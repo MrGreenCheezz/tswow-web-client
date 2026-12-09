@@ -110,7 +110,7 @@ import {
 import { GatewayTraffic, loopbackRequest, startTrafficReporter, type TrafficReporterOptions } from "./GatewayTraffic.js"; // 25.10 (serve S5)
 import { chooseEncoding, createResponseCompression, installCompression } from "./ResponseCompression.js"; // 25.10 (serve S1)
 import {
-  INTERFACE_ADDON_NAME, INTERFACE_BUNDLE_SETS, encodeInterfaceBundle, interfaceAddonToc, interfaceBundleTocs,
+  INTERFACE_ADDON_NAME, INTERFACE_BUNDLE_SETS, STOCK_INTERFACE_ADDON, encodeInterfaceBundle, interfaceAddonToc, interfaceBundleTocs,
   walkInterfaceCorpus, type InterfaceBundleSet,
 } from "./InterfaceBundle.js"; // 25.10 (serve S3)
 import { brotliCompress, gzip, constants as zlibConstants } from "node:zlib"; // 25.10 (serve S3)
@@ -2197,7 +2197,8 @@ export async function createGatewayAssetHandler(options: GatewayOptions): Promis
       const list = (name: string): string[] | undefined => {
         const names = (url.searchParams.get(name) ?? "").split(",").filter(Boolean);
         return names.length <= 128 && names.every((entry) => INTERFACE_ADDON_NAME.test(entry))
-          ? [...new Set(names.map((entry) => entry.toLowerCase()).filter((entry) => knownAddons.has(entry)))].sort() : undefined;
+          ? [...new Set(names.map((entry) => entry.toLowerCase())
+            .filter((entry) => knownAddons.has(entry) || STOCK_INTERFACE_ADDON.test(entry)))].sort() : undefined; // 12.19
       };
       const addons = list("addons");
       const tocs = list("tocs");

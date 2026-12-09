@@ -177,6 +177,14 @@ export async function walkInterfaceCorpus(
 /** An add-on name as Wow.exe and ClientAddons.ts accept it. */
 export const INTERFACE_ADDON_NAME = /^[!A-Za-z0-9_][!A-Za-z0-9_-]{0,63}$/;
 
+/**
+ * 12.19 (09.12): a stock add-on's name, lower case. The stock add-ons are in the client's archives, not in its
+ * AddOns folder, so the folder's listing does not know them; a bundle may name them all the same. Before this the
+ * route dropped the names in silence and the world mount fetched their 27 files one request at a time, each one
+ * waiting for the game's frames.
+ */
+export const STOCK_INTERFACE_ADDON = /^blizzard_[a-z0-9]{1,48}$/;
+
 /** One add-on's TOC path. */
 export function interfaceAddonToc(name: string): string {
   const lower = name.toLowerCase();

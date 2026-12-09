@@ -68,6 +68,12 @@ export const FRAMEXML_PRELOADED_OWNER_ADDONS: readonly string[] = Object.freeze(
  * 3.18 (owner, 12.10): the third-party load-on-demand add-ons — the client's LoD add-ons outside
  * FRAMEXML_LOD_POLICY (MSBTOptions) — which the mount prefetches (reads, runs nothing).
  */
+/**
+ * 12.19 (09.12): the stock add-ons the world mount loads by itself at entry, besides the preloaded ones: the clock
+ * and the combat log. Named in the mount's bundle request so their files come with it instead of one at a time.
+ */
+export const FRAMEXML_ENTRY_STOCK_ADDONS: readonly string[] = Object.freeze(["Blizzard_TimeManager", "Blizzard_CombatLog"]);
+
 export function frameXmlLodPrefetchNames(clientAddons: readonly FrameXmlClientAddon[]): readonly string[] {
   const policy = new Set(Object.keys(FRAMEXML_LOD_POLICY).map((name) => name.toLowerCase()));
   return clientAddons.filter((addon) => addon.loadOnDemand && !policy.has(addon.name.toLowerCase())).map((addon) => addon.name);

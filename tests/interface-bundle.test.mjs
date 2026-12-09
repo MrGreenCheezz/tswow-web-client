@@ -9,7 +9,7 @@ import test from "node:test";
 import zlib from "node:zlib";
 import { startGateway } from "../dist/code/gateway/Gateway.js";
 import {
-  encodeInterfaceBundle, interfaceTocEntries, interfaceXmlReferences, resolveInterfacePath, walkInterfaceCorpus,
+  STOCK_INTERFACE_ADDON, encodeInterfaceBundle, interfaceTocEntries, interfaceXmlReferences, resolveInterfacePath, walkInterfaceCorpus,
 } from "../dist/code/gateway/InterfaceBundle.js";
 import {
   createBundledFileProvider, interfaceBundleUrl, parseInterfaceBundle, resetInterfaceBundles,
@@ -231,6 +231,60 @@ test("review: names this client does not have are ignored, not keyed; a bundle w
     });
   } finally {
     console.log = log;
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
+// 12.19 (09.12): the stock add-ons live in the client's archives, not in its AddOns folder, so the listing does not
+// know them; the route keeps their names by this pattern (it lower-cases a name before the test).
+test("12.19: the stock add-on pattern takes a lower-case Blizzard_ name and nothing else", () => {
+  for (const name of ["Blizzard_TimeManager", "Blizzard_CombatLog", "Blizzard_TrainerUI", "Blizzard_GMSurveyUI",
+    "Blizzard_BattlefieldMinimap", "Blizzard_ItemSocketingUI"]) {
+    assert.ok(STOCK_INTERFACE_ADDON.test(name.toLowerCase()), name);
+  }
+  for (const name of ["blizzard_", "blizzard_time-manager", "blizzard_combat_log", "x_blizzard_timemanager", "blizzard_timemanager.toc",
+    "blizzard_timemanager/../x", "blizzardtimemanager", `blizzard_${"a".repeat(49)}`, "Blizzard_TimeManager", "msbtoptions"]) {
+    assert.equal(STOCK_INTERFACE_ADDON.test(name), false, name);
+  }
+});
+
+test("12.19: /client/interface-bundle keeps a stock add-on the listing does not know, and still drops an unknown name", async () => {
+  const directory = await mkdtemp(join(tmpdir(), "webclient-interface-bundle-stock-"));
+  try {
+    await publish(directory, {
+      ...CORPUS,
+      "Interface/AddOns/Blizzard_TimeManager/Blizzard_TimeManager.toc": "Blizzard_TimeManager.xml\n",
+      "Interface/AddOns/Blizzard_TimeManager/Blizzard_TimeManager.xml": '<Ui><Script file="Blizzard_TimeManager.lua"/></Ui>',
+      "Interface/AddOns/Blizzard_TimeManager/Blizzard_TimeManager.lua": "TIME = 1",
+      "Interface/AddOns/Blizzard_CombatLog/Blizzard_CombatLog.toc": "Blizzard_CombatLog.lua\n",
+      "Interface/AddOns/Blizzard_CombatLog/Blizzard_CombatLog.lua": "COMBAT = 1",
+      "Interface/AddOns/Nonexistent_One/Nonexistent_One.toc": "Nonexistent_One.lua\n",
+      "Interface/AddOns/Nonexistent_One/Nonexistent_One.lua": "NOPE = 1",
+    });
+    assert.equal(LISTING.some((addon) => /timemanager|combatlog/i.test(addon.name)), false, "the listing does not name them");
+    await withGateway(directory, async (base) => {
+      const ask = async (query) => {
+        const response = await fetch(`${base}/client/interface-bundle?v=1&set=world${query}`, { headers: { origin: ORIGIN } });
+        assert.equal(response.status, 200, query);
+        return { etag: response.headers.get("etag"), files: Object.keys((await response.json()).files).sort() };
+      };
+      const plain = await ask("");
+      const stock = await ask("&addons=blizzard_timemanager&tocs=Blizzard_CombatLog");
+      assert.deepEqual(stock.files.filter((path) => !plain.files.includes(path)), [
+        "interface/addons/blizzard_combatlog/blizzard_combatlog.toc",
+        "interface/addons/blizzard_timemanager/blizzard_timemanager.lua",
+        "interface/addons/blizzard_timemanager/blizzard_timemanager.toc",
+        "interface/addons/blizzard_timemanager/blizzard_timemanager.xml",
+      ], "the clock's files whole, the combat log's TOC alone");
+      // The page sends the names as the client writes them; the route lower-cases them before the test.
+      assert.equal((await ask("&addons=Blizzard_TimeManager&tocs=Blizzard_CombatLog")).etag, stock.etag);
+      // Neither known nor stock: dropped as before (its files are in the cache, but no bundle carries them).
+      const unknown = await ask("&addons=blizzard_timemanager,Nonexistent_One&tocs=Blizzard_CombatLog,Nonexistent_One");
+      assert.equal(unknown.etag, stock.etag);
+      assert.equal(unknown.files.some((path) => path.includes("nonexistent_one")), false);
+      assert.equal((await ask("&addons=blizzard_&tocs=Blizzard_Time-Manager")).etag, plain.etag, "names the pattern refuses");
+    });
+  } finally {
     await rm(directory, { recursive: true, force: true });
   }
 });

@@ -98,7 +98,7 @@ import {
 import { installFrameXmlWorldAddonApi, saveFrameXmlWorldAddonStates } from "./FrameXmlWorldAddonApi.js"; // 3.46 (11.11)
 import { frameXmlOwnerAddon } from "./FrameXmlAddonRuntime.js"; // 3.18
 import {
-  frameXmlLodPrefetchNames, frameXmlLodPreloadNames, frameXmlPreloadServerDown, startFrameXmlLodPreload,
+  FRAMEXML_ENTRY_STOCK_ADDONS, frameXmlLodPrefetchNames, frameXmlLodPreloadNames, frameXmlPreloadServerDown, startFrameXmlLodPreload,
 } from "./FrameXmlLodPreload.js"; // L5c 3.24: the stop; 3.18 (owner, 12.10): the prefetched names
 import { frameXmlLodPreloadStep } from "./FrameXmlOwnerPreload.js"; // L5c 3.24; 3.18 (owner, 12.10)
 import { frameXmlCombatLogOwned, loadFrameXmlCombatLog } from "./FrameXmlCombatLogOwner.js";
@@ -3618,7 +3618,7 @@ export async function mountFrameXmlVertical(
     // (their TOC) in one bundle request; /client/file for whatever it does not settle.
     provider: createBundledFileProvider({ gatewayOrigin: origin, bundle: {
       set: "world",
-      addons: [...frameXmlLodPreloadNames(clientAddons), ...clientAddons.filter((addon) => !addon.loadOnDemand).map((addon) => addon.name)],
+      addons: [...FRAMEXML_ENTRY_STOCK_ADDONS, ...frameXmlLodPreloadNames(clientAddons), ...clientAddons.filter((addon) => !addon.loadOnDemand).map((addon) => addon.name)], // 12.19: the stock ones at entry
       tocs: installedClientAddons.map((addon) => addon.name),
     } }),
     locale: clientLocale(),

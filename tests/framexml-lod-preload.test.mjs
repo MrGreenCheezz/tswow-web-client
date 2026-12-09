@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { callArguments, familyFunction, squeezed } from "./source-pins.mjs";
 
 // Plan items 3.18/3.24: the idle preloader of load-on-demand add-ons (FrameXmlLodPreload.ts).
 const { startFrameXmlLodPreload } = await import("../dist/code/browser/framexml/FrameXmlLodPreload.js");
@@ -112,4 +113,26 @@ test("3.18 (owner, 12.10): the owners' add-ons are loaded as decided 04.10; thir
   const step = frameXmlLodPreloadStep(boot, ["MSBTOptions"]);
   for (const name of ["Blizzard_TrainerUI", "msbtoptions", "Blizzard_TradeSkillUI"]) assert.deepEqual(await step(name), { ok: true });
   assert.deepEqual(calls, [["load", "Blizzard_TrainerUI"], ["prefetch", "msbtoptions"], ["load", "Blizzard_TradeSkillUI"]]);
+});
+
+/** The `addons` list of the world mount's bundle request (FrameXmlWorldMount.ts), whitespace and comments removed. */
+function mountBundleAddons(mount) {
+  const bundle = squeezed(callArguments(mount, "createBundledFileProvider")[0]);
+  assert.ok(bundle.includes("set:\"world\""), "the world set");
+  const at = bundle.indexOf("addons:[");
+  assert.ok(at >= 0, "the bundle names its add-ons");
+  return bundle.slice(at + "addons:".length);
+}
+
+test("12.19 (09.12): the clock and the combat log are named first in the world mount's bundle request", async () => {
+  const { FRAMEXML_ENTRY_STOCK_ADDONS } = await import("../dist/code/browser/framexml/FrameXmlLodPreload.js");
+  const { STOCK_INTERFACE_ADDON } = await import("../dist/code/gateway/InterfaceBundle.js");
+  assert.deepEqual([...FRAMEXML_ENTRY_STOCK_ADDONS], ["Blizzard_TimeManager", "Blizzard_CombatLog"]);
+  assert.ok(Object.isFrozen(FRAMEXML_ENTRY_STOCK_ADDONS));
+  for (const name of FRAMEXML_ENTRY_STOCK_ADDONS) {
+    assert.ok(STOCK_INTERFACE_ADDON.test(name.toLowerCase()), `${name}: the gateway's bundle route keeps it`);
+  }
+  const addons = mountBundleAddons(await familyFunction("worldMount", "mountFrameXmlVertical"));
+  assert.ok(addons.startsWith("[...FRAMEXML_ENTRY_STOCK_ADDONS,...frameXmlLodPreloadNames(clientAddons),"),
+    `the entry stock add-ons, then the preloaded ones: ${addons.slice(0, 120)}`);
 });
