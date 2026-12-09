@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
 import test from "node:test";
+import { callArguments, familyFunction, guardOf } from "./source-pins.mjs";
 import { installCountingUiDocument } from "./fixtures/counting-ui-document.mjs";
 
 // P1-20c: unit models are asked for from the store's events (a new object, a new display id, a new
@@ -143,6 +143,8 @@ test("100 world refreshes in a row add at most one sweep (before P1-20c: one per
 });
 
 test("EnterWorld binds the requests to the session's model client", async () => {
-  const source = await readFile(new URL("../src/browser/app/EnterWorld.ts", import.meta.url), "utf8");
-  assert.match(source, /bindUnitModelRequests\(game\.store, world\.state, creatureModels,/);
+  // 09.12 (13.09): inside `enterWorld`, by the call's arguments and its guard.
+  const source = await familyFunction("enterWorld", "enterWorld");
+  assert.deepEqual(callArguments(source, "bindUnitModelRequests").slice(0, 3), ["game.store", "world.state", "creatureModels"]);
+  assert.deepEqual(guardOf(source, "bindUnitModelRequests("), ["game.store"]);
 });

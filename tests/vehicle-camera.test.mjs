@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync } from "node:fs";
 import test from "node:test";
+import { assertOrder, callArguments, familyFunction } from "./source-pins.mjs";
 import { zoomedDistance } from "../dist/code/browser/game/CameraRig.js";
 import {
   SEAT_CAMERA_FLAGS_B, VEHICLE_FLAG_CAMERA_FADE, VEHICLE_ZOOM_DISTANCE, VehicleCameraTracker, seatHoldsCameraYaw, seatZoomTarget,
@@ -352,15 +353,15 @@ test("11.02-G: the seat is looked up when the transport block changes, not every
   assert.equal(lookups, 2, "a new seat byte is looked up once more");
 });
 
-test("11.02-G: the hooks — Loop.ts updates the page's tracker before the boom, Controls.ts asks it about the wheel", () => {
-  const loop = readFileSync(new URL("../src/browser/game/Loop.ts", import.meta.url), "utf8");
-  const controls = readFileSync(new URL("../src/browser/input/Controls.ts", import.meta.url), "utf8");
-  const update = loop.indexOf("vehicleCamera.update(world.state, vehicleCatalog(), game.camera, now)");
-  assert.ok(update > 0, "Loop.ts updates it");
-  assert.ok(loop.lastIndexOf("11.02-GF3", update) > loop.lastIndexOf("\n", update - 200), "marked");
-  assert.ok(update < loop.indexOf("advanceCameraView(position, world.mapId, elapsed, subject)"), "before the boom is scanned");
-  const zoom = controls.slice(controls.indexOf("function zoomCamera("), controls.indexOf("function zoomCamera(") + 400);
-  assert.ok(zoom.includes("vehicleCamera.zoom(game.camera.distance, step, cameraMaxDistance())"), "the wheel asks it");
+// 13.09 (09.12, second wave, lane input): by the `loop` part's frame and the `controls` part's wheel, their call
+// arguments and order; the «marked» check pinned a comment and is gone.
+test("11.02-G: the hooks — Loop.ts updates the page's tracker before the boom, Controls.ts asks it about the wheel", async () => {
+  const frame = await familyFunction("loop", "frame");
+  assert.deepEqual(callArguments(frame, "vehicleCamera.update"), ["world.state", "vehicleCatalog()", "game.camera", "now"],
+    "Loop.ts updates it");
+  assertOrder(frame, ["vehicleCamera.update(", "advanceCameraView("], "before the boom is scanned");
+  assert.deepEqual(callArguments(await familyFunction("controls", "zoomCamera"), "vehicleCamera.zoom"),
+    ["game.camera.distance", "step", "cameraMaxDistance()"], "the wheel asks it");
   assert.ok(vehicleCamera instanceof VehicleCameraTracker);
 });
 

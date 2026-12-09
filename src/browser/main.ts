@@ -7,6 +7,7 @@ import {
   benchmarkBrowserFromUserAgent, captureBenchmarkEnvironment, captureBenchmarkWebGl,
   type BenchmarkJsonObject,
 } from "./BenchmarkManifest.js";
+import { benchmarkMetadataSettings } from "./BenchmarkMetadataSettings.js"; // 09.12
 import type { FormalRenderBenchmarkConsoleApi } from "./FormalRenderBenchmarkConsole.js";
 import type { LiveFormalRenderGraphicsConfiguration } from "./LiveFormalRenderBenchmarkHost.js";
 import {
@@ -104,30 +105,7 @@ function captureLiveBenchmarkEnvironment(
   const values = settings();
   const requestedSettings: BenchmarkJsonObject = configuration?.settings ?? values;
   const applied = game.renderer?.benchmarkGraphicsConfiguration;
-  const metadataSettings: BenchmarkJsonObject = applied === undefined
-    ? requestedSettings
-    : {
-        ...requestedSettings,
-        lightingQuality: applied.lightingQuality,
-        renderScale: applied.renderScalePercent,
-        wmoOcclusion: applied.wmoOcclusion,
-        characterAtlasAnisotropy: applied.characterAtlasAnisotropy,
-        grassRadius: applied.grassRadius,
-        grassDense: applied.grassDense,
-        experimentalAerialHeightFog: applied.experimentalShaderProfile?.aerialHeightFog === true,
-        experimentalTerrainMicroNormals: applied.experimentalShaderProfile?.terrainMicroNormals === true,
-        experimentalWaterFresnel: applied.experimentalShaderProfile?.waterFresnel === true,
-        experimentalWaterMicroWaves: applied.experimentalShaderProfile?.waterMicroWaves === true,
-        experimentalWaterSunSparkle: applied.experimentalShaderProfile?.waterSunSparkle === true,
-        experimentalWaterFoam: applied.experimentalShaderProfile?.waterFoam === true,
-        experimentalVegetationWind: applied.experimentalShaderProfile?.vegetationWind === true,
-        experimentalFantasyGlow: applied.experimentalShaderProfile?.fantasyGlow === true,
-        // P3's applied override; the requested value already rides the settings blob spread above.
-        underwaterOverlay: applied.underwaterOverlay,
-        // And both independent post-process leaves: record what the renderer is actually doing.
-        fullscreenGlow: applied.fullscreenGlow,
-        godRays: applied.godRays,
-      };
+  const metadataSettings: BenchmarkJsonObject = benchmarkMetadataSettings(requestedSettings, applied); // 09.12
   const metadataNumber = (key: string, fallback: number): number => {
     const value = metadataSettings[key];
     return typeof value === "number" && Number.isFinite(value) ? value : fallback;

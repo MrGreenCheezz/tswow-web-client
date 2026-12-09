@@ -166,7 +166,13 @@ test("a model not published yet is published on its lane first; a model the clie
 });
 
 test("the client-media latch covers the route like its siblings", async () => {
-  const { readFile } = await import("node:fs/promises");
-  const source = await readFile(new URL("../src/gateway/Gateway.ts", import.meta.url), "utf8");
-  assert.match(source, /\|\| pathname === "\/visual\/wmo-lamps"/);
+  // 09.12 (13.09): the latch's own route test, compiled from the gateway's source and asked, instead of its text.
+  const [{ default: ts }, { familySource, topLevelDeclarations }] = await Promise.all([
+    import("typescript"), import("./source-pins.mjs"),
+  ]);
+  const { isClientVisualProfileRoute } = topLevelDeclarations(ts, await familySource("gateway"), ["isClientVisualProfileRoute"]);
+  assert.equal(isClientVisualProfileRoute("GET", "/visual/wmo-lamps"), true);
+  assert.equal(isClientVisualProfileRoute("GET", "/visual/model"), true, "like its siblings");
+  assert.equal(isClientVisualProfileRoute("POST", "/visual/wmo-lamps"), false);
+  assert.equal(isClientVisualProfileRoute("GET", "/visual/wmo-lamp"), false);
 });

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
 import test from "node:test";
+import { assertOrder, blockAfter, familyFunction } from "./source-pins.mjs";
 import { EventBus } from "../dist/code/world/EventBus.js";
 import { WorldEntryLifecycle } from "../dist/code/browser/app/WorldEntryLifecycle.js";
 
@@ -33,10 +33,13 @@ test("logout removes packet and store listeners before another character enters"
 });
 
 test("a reply from a retired character login is gated before rebuilding world clients", async () => {
-  const source = await readFile(new URL("../src/browser/app/EnterWorld.ts", import.meta.url), "utf8");
-  assert.match(source,
-    /await world\.loginCharacter\(character\.guid\);[\s\S]{0,250}?if \(!entryLifecycle\.isCurrent\(generation\) \|\| game\.world !== world\) return;/);
-  assert.match(source,
-    /if \(!entryLifecycle\.isCurrent\(generation\) \|\| game\.world !== world\) return;\s*hideLoadingScreen\(\);/,
-    "a late rejection cannot hide the new world loading screen");
+  // 09.12 (13.09): inside `enterWorld`: the guard sits between the login reply and the first client it builds.
+  const source = await familyFunction("enterWorld", "enterWorld");
+  const guard = "if (!entryLifecycle.isCurrent(generation) || game.world !== world) return;";
+  const [reply, gated] = assertOrder(source, ["await world.loginCharacter(character.guid);", guard, "new TerrainClient("],
+    "a reply from a retired login builds no asset client");
+  assert.doesNotMatch(source.slice(reply, gated).replace(/\/\/[^\n]*/g, ""), /\bnew \w|game\.\w+ = /,
+    "nothing is built between the reply and the guard");
+  const failed = blockAfter(source, "} catch (error) {");
+  assertOrder(failed, [guard, "hideLoadingScreen();"], "a late rejection cannot hide the new world loading screen");
 });

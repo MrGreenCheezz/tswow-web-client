@@ -32,7 +32,30 @@ function escaped(text) {
  * `  get name(`), a generator (`  *#name(`, `  * name(`) or a field with an initializer (`  readonly #name: T = …`).
  */
 function memberDeclaration(name) {
-  return new RegExp(`\\n  ${MODIFIERS}(?:\\*\\s*)?${escaped(name)}(?:\\(|[?!]?(?::[^\\n;]*?)? = )`);
+  return new RegExp(`\\n  ${MODIFIERS}(?:\\*\\s*)?${escaped(name)}(?:\\(|[?!]?(?::[^\\n;]*?)? = )`, "g");
+}
+
+/**
+ * The first declaration of class member `name` in `source` that has a body or an initializer. A signature without a
+ * body (`  dispose(): void;` in an interface above the class, or an overload) is passed over: 09.12, a pin on
+ * `dispose` of a file that declares an interface first read the interface's line as the member.
+ */
+function classMemberMatch(source, name) {
+  const declaration = memberDeclaration(name);
+  for (let match = declaration.exec(source); match; match = declaration.exec(source)) {
+    if (!match[0].endsWith("(")) return match;
+    const close = skipCode(source, match.index + match[0].length, ")");
+    if (close < 0) return match;
+    // After the parameter list a signature reaches its `;` before any `{`; a method reaches the `{` of its body.
+    const rest = source.slice(close + 1, source.indexOf("\n", close) < 0 ? source.length : source.indexOf("\n", close));
+    if (!/^[^{]*;\s*(?:\/\/.*)?$/.test(rest)) return match;
+  }
+  return null;
+}
+
+const OBJECT_MEMBER_PARAMETERS = "\\([^)]*\\)";
+function objectMemberDeclaration(name) {
+  return new RegExp(`[\\s{,.]${escaped(name)}(?:\\s*[:=]\\s*(?:async\\s*)?${OBJECT_MEMBER_PARAMETERS}\\s*=>\\s*\\{|${OBJECT_MEMBER_PARAMETERS}\\s*(?::\\s*[\\w<>[\\]|. ]+)?\\{)`);
 }
 
 /**
@@ -44,7 +67,7 @@ function memberDeclaration(name) {
  * Throws when the member is not there, so a renamed member fails loudly.
  */
 export function memberSource(source, name) {
-  const match = memberDeclaration(name).exec(source);
+  const match = classMemberMatch(source, name);
   if (!match) return objectMemberSource(source, name);
   const start = match.index + 1;
   if (!match[0].endsWith("(")) return source.slice(start, statementEnd(source, match.index + match[0].length, `field ${name}`) + 1);
@@ -57,7 +80,7 @@ export function memberSource(source, name) {
 }
 
 function objectMemberSource(source, name) {
-  const match = new RegExp(`[\\s{,.]${escaped(name)}(?:\\s*[:=]\\s*(?:async\\s*)?\\([^)]*\\)\\s*=>\\s*\\{|\\([^)]*\\)\\s*(?::\\s*[\\w<>[\\]|. ]+)?\\{)`).exec(source);
+  const match = objectMemberDeclaration(name).exec(source);
   assert.ok(match, `member ${name} is declared`);
   const open = match.index + match[0].length - 1; // the match ends at the block's `{`
   return source.slice(match.index + 1, closingBrace(source, open) + 1);
@@ -125,7 +148,9 @@ export async function rendererSource(family = RENDERER_FAMILY) {
  * none does, and when more than one does: a pin must not pass on another class's member of the same name.
  */
 export function memberAmong(texts, name) {
-  const declaring = texts.filter((text) => memberDeclaration(name).test(text));
+  let declaring = texts.filter((text) => classMemberMatch(text, name));
+  // No class of the family has it: an object literal's method or an assigned hook may (as {@link memberSource} reads).
+  if (declaring.length === 0) declaring = texts.filter((text) => objectMemberDeclaration(name).test(text));
   assert.equal(declaring.length, 1, `member ${name} is declared in exactly one file of the family (found ${declaring.length})`);
   return memberSource(declaring[0], name);
 }
@@ -139,14 +164,73 @@ export async function rendererMember(name, family = RENDERER_FAMILY) {
  * The text of one module-level function (`function name(` or `function name<`, optionally `export`/`async`), from its
  * declaration to the closing brace at column 0. Throws when the function is not there, so a renamed function fails
  * loudly. For files such as `game/Loop.ts` whose logic lives in module functions rather than class members.
+ * A function whose body holds code at column 0 (`installRenderBenchmarkConsoles` in `browser/main.ts` wraps module
+ * code without indenting it) is cut at the first column-0 brace: read the piece you pin with {@link blockAfter}.
  */
 export function functionSource(source, name) {
-  const match = new RegExp(`\\n(?:export )?(?:async )?function ${escaped(name)}\\s*[(<]`).exec(source);
+  const match = functionDeclaration(name).exec(source);
   assert.ok(match, `function ${name} is declared`);
   const start = match.index + 1;
   const end = source.indexOf("\n}\n", start);
   assert.ok(end > start, `function ${name} has a body`);
   return source.slice(start, end + 3);
+}
+
+function functionDeclaration(name) {
+  return new RegExp(`\\n(?:export )?(?:async )?function ${escaped(name)}\\s*[(<]`);
+}
+
+/**
+ * 09.12, second wave: the files each part of the client is written in. A pin names the part and a member or a module
+ * function of it, not a file: when a split moves code into a new file of the part, that file is added here and no
+ * test changes. A part that is one file today is listed all the same.
+ */
+export const SOURCE_FAMILIES = {
+  renderer: RENDERER_FAMILY,
+  enterWorld: ["browser/app/EnterWorld.ts"],
+  worldMount: ["browser/framexml/FrameXmlWorldMount.ts"],
+  login: ["browser/app/Login.ts"],
+  page: ["browser/main.ts"],
+  loop: ["browser/game/Loop.ts"],
+  controls: ["browser/input/Controls.ts"],
+  movement: ["browser/input/Movement.ts"],
+  gateway: ["gateway/Gateway.ts"],
+  gatewayConfiguration: ["gateway/GatewayConfiguration.ts"],
+  worldClient: ["world/WorldClient.ts"],
+  terrain: ["browser/Terrain.ts"],
+  glueStage: ["browser/glue/GlueModelStage.ts"],
+};
+
+function familyFiles(family) {
+  const files = typeof family === "string" ? SOURCE_FAMILIES[family] : family;
+  assert.ok(Array.isArray(files) && files.length > 0, `source family ${String(family)} is listed in SOURCE_FAMILIES`);
+  return files;
+}
+
+async function familyTexts(family) {
+  return Promise.all(familyFiles(family).map((path) => readSource(path)));
+}
+
+/** The text of every file of a family (a name from {@link SOURCE_FAMILIES}, or a list of paths), joined. */
+export async function familySource(family) {
+  return (await familyTexts(family)).join("\n");
+}
+
+/** The class member `name` from whichever file of the family declares it; exactly one must ({@link memberAmong}). */
+export async function familyMember(family, name) {
+  return memberAmong(await familyTexts(family), name);
+}
+
+/** The module function `name` ({@link functionSource}) from whichever of `texts` declares it; exactly one must. */
+export function functionAmong(texts, name) {
+  const declaring = texts.filter((text) => functionDeclaration(name).test(text));
+  assert.equal(declaring.length, 1, `function ${name} is declared in exactly one file of the family (found ${declaring.length})`);
+  return functionSource(declaring[0], name);
+}
+
+/** The module function `name` from whichever file of the family declares it. */
+export async function familyFunction(family, name) {
+  return functionAmong(await familyTexts(family), name);
 }
 
 /**

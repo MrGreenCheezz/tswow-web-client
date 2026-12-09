@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import test from "node:test";
+import { assertOrder, familyFunction, familySource, initializerOf, squeezed } from "./source-pins.mjs";
 
 import {
   noteGatewayCacheGeneration, resetGatewayGeneration, trustedGatewayIconUrl,
@@ -62,8 +62,10 @@ test("the URL ItemMetadata builds after a generation is published is still trust
   resetGatewayGeneration();
 });
 
-test("FrameXML's texture resolver uses the shared check instead of demanding an empty query", () => {
-  const source = readFileSync(new URL("../src/browser/framexml/FrameXmlWorldMount.ts", import.meta.url), "utf8");
-  assert.match(source, /trustedGatewayIconUrl\(path, origin\)/);
-  assert.doesNotMatch(source, /absolute\.search === ""/);
+test("FrameXML's texture resolver uses the shared check instead of demanding an empty query", async () => {
+  // 13.09 (w2-mount): the mount's `textureUrl` resolver by name: a trusted icon URL answers before the texture route.
+  const resolver = squeezed(initializerOf(await familyFunction("worldMount", "mountFrameXmlVertical"), "textureUrl"));
+  assertOrder(resolver, ["consttrusted=trustedGatewayIconUrl(path,origin);", "if(trusted!==undefined)returntrusted;", "newURL(\"/texture\",origin)"],
+    "the shared check answers before the /texture route");
+  assert.doesNotMatch(await familySource("worldMount"), /absolute\.search === ""/);
 });

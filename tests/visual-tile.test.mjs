@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readdirSync, statSync } from "node:fs";
 import { mkdtemp, readFile, rm, mkdir, writeFile, readdir } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import { visualTileTruncation } from "../dist/code/gateway/VisualTileGeneration.js";
+import { allCallArguments, alternativeTerms, familySource, initializerOf, memberSource, readSource } from "./source-pins.mjs";
 
 // Merged 2026-10-20 from 3 files; each block below is one former file,
 // kept in its own scope so its helpers and module loads stay as they were.
@@ -435,24 +436,70 @@ test("the asset worker passes the job's generation through, and a job without on
   assert.equal((await publish(undefined, 1, true)).stamp.generation, "visual-tile-v4");
 });
 
-test("one generation name in the generator, the gateway, its configuration and the client", () => {
-  const generator = readFileSync("tools/generate-visual-tile.mjs", "utf8");
-  const gatewaySide = readFileSync("src/gateway/VisualTileGeneration.ts", "utf8");
-  const gateway = readFileSync("src/gateway/Gateway.ts", "utf8");
-  const configuration = readFileSync("src/gateway/GatewayConfiguration.ts", "utf8");
-  const pregenerate = readFileSync("tools/pregenerate.mjs", "utf8");
-  const decoder = readFileSync("src/browser/EnvironmentTileDecode.ts", "utf8");
-  const name = generator.match(/export const VISUAL_TILE_GENERATION = "(visual-tile-v\d+)"/)?.[1];
+test("one generation name in the generator, the gateway, its configuration and the client", async () => {
+  // 09.12 (13.09): the values, not the text that declares them.
+  const { VISUAL_TILE_GENERATION: name } = await import("../tools/generate-visual-tile.mjs");
   assert.equal(name, "visual-tile-v8"); // P2-04x: v6; 12.10 6.25: v7; 15.11 (far8): v8
-  assert.match(gatewaySide, new RegExp(`VISUAL_TILE_GENERATION = "${name}"`));
-  assert.match(pregenerate, new RegExp(`VISUAL_TILE_GENERATION = "${name}"`));
-  assert.equal(decoder.match(/VISUAL_TILE_ROUTE_VERSION = (\d+)/)?.[1], name.replace("visual-tile-v", ""),
-    "the client's ?v= is the generation number");
-  // Every freshness check of the route and the preloader names it; no literal v4 left behind.
-  assert.equal(gateway.match(/ensureCurrent\(.*\{ generation: VISUAL_TILE_GENERATION \}/g)?.length, 3);
-  assert.doesNotMatch(gateway, /visual-tile-v4/);
-  assert.match(configuration, /kind: "visual-tile", map, gridX, gridY, generation: VISUAL_TILE_GENERATION/);
-  assert.match(configuration, /"generate-visual-tile\.mjs", \[String\(map\), String\(gridX\), String\(gridY\), VISUAL_TILE_GENERATION\]/);
+  const { VISUAL_TILE_GENERATION } = await import("../dist/code/gateway/VisualTileGeneration.js");
+  assert.equal(VISUAL_TILE_GENERATION, name);
+  // tools/pregenerate.mjs runs when imported: its constant is read through the helpers.
+  assert.equal(initializerOf(await familySource(["../tools/pregenerate.mjs"]), "VISUAL_TILE_GENERATION"), JSON.stringify(name));
+  const { VISUAL_TILE_ROUTE_VERSION } = await import("../dist/code/browser/EnvironmentTileDecode.js");
+  assert.equal(String(VISUAL_TILE_ROUTE_VERSION), name.replace("visual-tile-v", ""), "the client's ?v= is the generation number");
+  // The job and the one-shot generator's arguments both name it, and the configuration publishes with them.
+  const { visualTileArguments, visualTileJob } = await import("../dist/code/gateway/GeneratedTileJobs.js");
+  assert.deepEqual(visualTileJob(1, 2, 3), { kind: "visual-tile", map: 1, gridX: 2, gridY: 3, generation: name });
+  assert.deepEqual(visualTileArguments(1, 2, 3), ["1", "2", "3", name]);
+  const publishes = allCallArguments(await familySource("gatewayConfiguration"), "publish");
+  assert.deepEqual(publishes.find((args) => args[0] === "visualTileJob(map, gridX, gridY)"),
+    ["visualTileJob(map, gridX, gridY)", "0", '"generate-visual-tile.mjs"', "visualTileArguments(map, gridX, gridY)"]);
+  // The route's freshness check is shown by the route test below; the preloader's model list is held to the tile's
+  // generation as well, at every check of its hook. No literal v4 left behind.
+  const tileModels = allCallArguments(memberSource(await familySource("gateway"), "tileModels"), "fingerprint.ensureCurrent");
+  assert.ok(tileModels.length > 0);
+  for (const args of tileModels) assert.equal(args[1], "{ generation: VISUAL_TILE_GENERATION }");
+  assert.doesNotMatch(await familySource("gateway"), /visual-tile-v4/);
+});
+
+test("route: a tile stamped with another generation is rebuilt once, then served as it stands", async () => {
+  const { startGateway } = await import("../dist/code/gateway/Gateway.js");
+  const { VISUAL_TILE_GENERATION } = await import("../dist/code/gateway/VisualTileGeneration.js");
+  const box = await mkdtemp(join(tmpdir(), "webclient-visual-route-"));
+  const tiles = join(box, "tiles");
+  const dbc = join(box, "dbc"); // a dataset to watch: without one, every file is served as it stands
+  await mkdir(join(tiles, "0"), { recursive: true });
+  await mkdir(dbc);
+  const tile = join(tiles, "0", "32-32.json");
+  const write = async (generation, objects) => {
+    await writeFile(tile, JSON.stringify(objects));
+    await writeFile(`${tile}.src`, JSON.stringify({ generation, chain: "test-chain", sources: [], files: [] }));
+  };
+  await write("visual-tile-v4", [{ old: true }]); // what an older gateway left on disk
+  let calls = 0;
+  const origin = "http://127.0.0.1:5173";
+  const gateway = await startGateway({
+    host: "127.0.0.1", port: 0, auth: { host: "127.0.0.1", port: 9 }, world: { host: "127.0.0.1", port: 9 },
+    allowedOrigins: [origin], visualTilesDirectory: tiles, dbcDirectory: dbc, datasetPollMs: 0,
+    generateVisualTile: async () => {
+      calls++;
+      await write(VISUAL_TILE_GENERATION, []);
+    },
+  });
+  try {
+    const get = async () => {
+      const response = await fetch(`http://127.0.0.1:${gateway.port}/visual/environment/0/32/32`, { headers: { origin } });
+      return { status: response.status, body: await response.text() };
+    };
+    const first = await get();
+    assert.equal(first.status, 200);
+    assert.equal(calls, 1, "the other generation's tile was stale for this gateway");
+    assert.equal(first.body.includes("old"), false, "the rebuilt tile is served");
+    assert.equal((await get()).status, 200);
+    assert.equal(calls, 1, "the current generation's tile is served as it stands: no second run");
+  } finally {
+    await gateway.close();
+    await rm(box, { recursive: true, force: true });
+  }
 });
 
 test("the WMO namespace turns over with the tile: visual-wmo-v27 in the gateway and in the tools' key", async () => {
@@ -461,30 +508,39 @@ test("the WMO namespace turns over with the tile: visual-wmo-v27 in the gateway 
   const { visualModelNamespace } = await import("../tools/visual-model-key.mjs");
   assert.equal(visualModelNamespace("World\\wmo\\Test\\Inn.WMO"), "visual-wmo-v27");
   assert.equal(visualModelNamespace("World\\Tree.m2"), "visual-v24", "M2 artifacts turn over on their own (12.10 6.24)");
-  const gateway = readFileSync("src/gateway/Gateway.ts", "utf8");
   // 12.10 6.24; 26.10 (6.31): the spell models apart (tests/missile-sequence-6-31.test.mjs); 05.11 (6.45): visual-spell-v2.
-  assert.match(gateway, /if \(lower\.endsWith\("\.wmo"\)\) return "visual-wmo-v27";\s+if \(\/\^spells\[\\\\\/\]\/\.test\(lower\)\) return "visual-spell-v2";/);
-  const model = readFileSync("tools/generate-visual-model.mjs", "utf8");
-  assert.match(model, /const transition = hash === visualModelHash\(requestedPath\) \|\| hash === visualModelHash\(modelPath\);/);
-  assert.match(model, /const v26 = hash === visualModelHashIn\("visual-wmo-v26", requestedPath\)\r?\n\s+\|\| hash === visualModelHashIn\("visual-wmo-v26", modelPath\);/);
-  assert.match(model, /const composite = transition \|\| v26;/, "a v26 hash keeps its Composite streams");
-  assert.match(model, /const v25 = hash === visualModelHashIn\("visual-wmo-v25", requestedPath\)\r?\n\s+\|\| hash === visualModelHashIn\("visual-wmo-v25", modelPath\);/);
-  assert.match(model, /const effectiveDoodadSets = composite \|\| v25;/,
+  // 09.12 (13.09): the gateway's namespace is the tools' key for every family, a spell-folder WMO included.
+  const { visualModelCacheNamespace } = await import("../dist/code/gateway/Gateway.js");
+  for (const path of ["World\\wmo\\Test\\Inn.WMO", "Spells\\Test\\Bolt.wmo", "Spells\\Fireball_Missile.m2", "World\\Goober\\G_Chest.m2",
+    "Creature\\Wolf\\Wolf.m2", "Character\\Human\\Male\\HumanMale.m2", "World\\Tree.m2"]) {
+    assert.equal(visualModelCacheNamespace(path), visualModelNamespace(path), path);
+  }
+  assert.equal(visualModelCacheNamespace("Spells\\Test\\Bolt.wmo"), "visual-wmo-v27", "a WMO is a WMO before it is a spell model");
+  assert.equal(visualModelCacheNamespace("Spells\\Fireball_Missile.m2"), "visual-spell-v2");
+  // tools/generate-visual-model.mjs runs when imported: which hashes keep which streams, through the helpers.
+  const model = await familySource(["../tools/generate-visual-model.mjs"]);
+  assert.deepEqual(alternativeTerms(initializerOf(model, "transition")),
+    ["hash === visualModelHash(requestedPath)", "hash === visualModelHash(modelPath)"]);
+  assert.deepEqual(alternativeTerms(initializerOf(model, "v26")),
+    ['hash === visualModelHashIn("visual-wmo-v26", requestedPath)', 'hash === visualModelHashIn("visual-wmo-v26", modelPath)']);
+  assert.deepEqual(alternativeTerms(initializerOf(model, "composite")), ["transition", "v26"], "a v26 hash keeps its Composite streams");
+  assert.deepEqual(alternativeTerms(initializerOf(model, "v25")),
+    ['hash === visualModelHashIn("visual-wmo-v25", requestedPath)', 'hash === visualModelHashIn("visual-wmo-v25", modelPath)']);
+  assert.deepEqual(alternativeTerms(initializerOf(model, "effectiveDoodadSets")), ["composite", "v25"],
     "the effective room tables for a hash of v25 or v26 — a v22 request keeps its bytes");
 });
 
-test("/terrain-texture is documented as unused by the browser and the browser does not ask for it", () => {
-  const gateway = readFileSync("src/gateway/Gateway.ts", "utf8");
-  assert.match(gateway, /not used by the browser[\s\S]{0,200}terrain-texture/);
+test("/terrain-texture is documented as unused by the browser and the browser does not ask for it", async () => {
+  // 09.12 (13.09): the gateway's comment is no longer pinned; what matters is that no browser source asks for it.
   const offenders = [];
-  const walk = (directory) => {
-    for (const entry of readdirSync(directory)) {
-      const path = join(directory, entry);
-      if (statSync(path).isDirectory()) walk(path);
-      else if (/\.ts$/.test(entry) && readFileSync(path, "utf8").includes("terrain-texture")) offenders.push(path);
+  const walk = async (directory) => {
+    for (const entry of readdirSync(join("src", directory))) {
+      const path = `${directory}/${entry}`;
+      if (statSync(join("src", path)).isDirectory()) await walk(path);
+      else if (/\.ts$/.test(entry) && (await readSource(path)).includes("terrain-texture")) offenders.push(path);
     }
   };
-  walk("src/browser");
+  await walk("browser");
   assert.deepEqual(offenders, []);
 });
 }

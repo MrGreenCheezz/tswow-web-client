@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test, { after } from "node:test";
-import { readFileSync } from "node:fs";
+import { callArguments, familyFunction, squeezed } from "./source-pins.mjs";
 import { installFakeUiDocument } from "./fixtures/fake-ui-document.mjs";
 
 // FrameXmlWorldMount.js imports the native interface, which resolves its element handles at import.
@@ -215,7 +215,9 @@ test("06.10-dropdown: an unanchored root is undrawn until SetPoint, an anchored 
   }
 });
 
-test("06.10-dropdown: the world mount's renderer is the one that undraws unanchored roots", () => {
-  const source = readFileSync(new URL("../src/browser/framexml/FrameXmlWorldMount.ts", import.meta.url), "utf8");
-  assert.match(source, /new FrameXmlDomRenderer\(stage, \{[\s\S]{0,1200}unanchoredRootsUndrawn: true,/);
+test("06.10-dropdown: the world mount's renderer is the one that undraws unanchored roots", async () => {
+  // 13.09 (w2-mount): the renderer's options by argument, not a 1200-character window after the call.
+  const options = callArguments(await familyFunction("worldMount", "mountFrameXmlVertical"), "new FrameXmlDomRenderer");
+  assert.equal(options[0], "stage");
+  assert.ok(squeezed(options[1]).includes("unanchoredRootsUndrawn:true,"), "the world's renderer undraws unanchored roots");
 });

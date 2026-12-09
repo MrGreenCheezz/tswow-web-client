@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
 import test from "node:test";
+import { formalRenderBenchmarkLeaseIdExhausted } from "../dist/code/browser/RenderBenchmarkLeaseId.js";
+import { assertOrder, conditionTerms, familyFunction, ifCondition } from "./source-pins.mjs";
 
 import {
   acquireFormalRenderBenchmarkExclusiveLease,
@@ -49,8 +50,15 @@ test("formal render lease is exclusive, opaque, and idempotently released", () =
 test("formal render lease API is input-free and protects its safe-integer id", async () => {
   assert.equal(acquireFormalRenderBenchmarkExclusiveLease.length, 0);
   assert.equal(formalRenderBenchmarkExclusiveActive.length, 0);
-  const source = await readFile(new URL("../src/browser/RenderBenchmarkExclusiveLease.ts", import.meta.url), "utf8");
-  assert.match(source, /Number\.isSafeInteger\(nextFormalRenderBenchmarkExclusiveLeaseId\)/);
-  assert.match(source, /nextFormalRenderBenchmarkExclusiveLeaseId >= Number\.MAX_SAFE_INTEGER/);
-  assert.match(source, /Object\.freeze\(token\)/);
+  // 09.12 (13.09): the id rule on values (RenderBenchmarkLeaseId.ts), and its one call site through the helpers; the
+  // frozen token is the first test's `Object.isFrozen(first)`.
+  for (const next of [1, 2, Number.MAX_SAFE_INTEGER - 1]) assert.equal(formalRenderBenchmarkLeaseIdExhausted(next), false, String(next));
+  for (const next of [Number.MAX_SAFE_INTEGER, Number.MAX_SAFE_INTEGER + 2, 1.5, Number.NaN, Number.POSITIVE_INFINITY]) {
+    assert.equal(formalRenderBenchmarkLeaseIdExhausted(next), true, String(next));
+  }
+  const allocate = await familyFunction(["browser/RenderBenchmarkExclusiveLease.ts"], "allocateLeaseId");
+  assert.deepEqual(conditionTerms(ifCondition(allocate, "formalRenderBenchmarkLeaseIdExhausted")),
+    ["formalRenderBenchmarkLeaseIdExhausted(nextFormalRenderBenchmarkExclusiveLeaseId)"]);
+  assertOrder(allocate, ["formalRenderBenchmarkLeaseIdExhausted(", "throw new RangeError", "nextFormalRenderBenchmarkExclusiveLeaseId++"],
+    "the id is checked before it is handed out");
 });

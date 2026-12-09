@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { callArguments, familyFunction, familySource, squeezed } from "./source-pins.mjs";
 
 // The stock-menu owner and the routes that reach it without being rewritten: GameMenu.ts's
 // toggle/open/close (Escape, the gear button, the micro button, a world reset) and the host
@@ -306,16 +307,24 @@ test("Quit logs out and, once the server completes it, leaves to the login scree
 });
 
 test("the mount binds Quit/CancelLogout once and keeps Logout on the chat API", async () => {
-  const { readFile } = await import("node:fs/promises");
-  const mount = await readFile(new URL("../src/browser/framexml/FrameXmlWorldMount.ts", import.meta.url), "utf8");
-  const chat = await readFile(new URL("../src/browser/framexml/FrameXmlChatApi.ts", import.meta.url), "utf8");
-  assert.match(chat, /\n\s*Logout: withWorld\(\(world\) => world\.requestLogout\(\)\),/, "Logout stays FrameXmlChatApi's binding");
-  assert.doesNotMatch(mount, /registerGlobal\("Logout"/, "the mount never binds Logout a second time");
-  assert.equal(mount.match(/registerGlobal\("CancelLogout"/g)?.length, 1);
-  assert.equal(mount.match(/registerGlobal\("Quit"/g)?.length, 1);
-  assert.match(mount, /requestQuitToLogin\(\(\) => \{ leaveWorldForQuit\?\.\("relogin"\); \}\)/);
-  const adapters = mount.slice(mount.indexOf("installFrameXmlMicroButtonAdapters(loadedBoot, {"));
-  const actionMap = adapters.slice(0, adapters.indexOf("}) !== undefined;"));
-  assert.match(actionMap, /\n\s*gameMenu: toggleGameMenu,\n/, "MainMenuMicroButton goes through GameMenu.ts's toggle");
-  assert.match(actionMap, /\n\s*lfd: toggleFrameXmlLfd,\n/, "LFDMicroButton reaches the stock owner");
+  // 13.09 (w2-mount): the chat API's Logout is asked, not read; the mount's bindings are named through its family.
+  const { installFrameXmlChatApi } = await import("../dist/code/browser/framexml/FrameXmlChatApi.js");
+  const globals = new Map();
+  let logouts = 0;
+  const installed = installFrameXmlChatApi({
+    registerGlobal: (name, binding) => globals.set(name, binding),
+    execute: () => ({ ok: true }),
+  }, { world: () => ({ requestLogout: () => { logouts += 1; } }), notice() {}, cast() {}, use() {}, unitGuid: () => undefined });
+  assert.ok(installed.installed.includes("Logout"), "Logout stays FrameXmlChatApi's binding");
+  globals.get("Logout")([]);
+  assert.equal(logouts, 1, "the chat API's Logout asks the world to log out");
+  assert.doesNotMatch(await familySource("worldMount"), /registerGlobal\("Logout"/, "the mount never binds Logout a second time");
+  const mount = await familyFunction("worldMount", "mountFrameXmlVertical");
+  const bound = squeezed(mount);
+  assert.ok(bound.includes("boot.vm.registerGlobal(\"CancelLogout\",()=>{cancelLogoutRequest();"), "the mount binds CancelLogout");
+  assert.ok(bound.includes("boot.vm.registerGlobal(\"Quit\","), "the mount binds Quit");
+  assert.deepEqual(callArguments(mount, "requestQuitToLogin"), ["() => { leaveWorldForQuit?.(\"relogin\"); }"]);
+  const actionMap = squeezed(callArguments(mount, "installFrameXmlMicroButtonAdapters")[1]);
+  assert.ok(actionMap.includes("gameMenu:toggleGameMenu,"), "MainMenuMicroButton goes through GameMenu.ts's toggle");
+  assert.ok(actionMap.includes("lfd:toggleFrameXmlLfd,"), "LFDMicroButton reaches the stock owner");
 });

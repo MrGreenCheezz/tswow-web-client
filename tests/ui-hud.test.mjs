@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
+import { allCallArguments, assertGuard, assertOrder, familyFunction } from "./source-pins.mjs";
 
 const actionBarSource = new URL("../src/browser/ui/ActionBar.ts", import.meta.url);
 const aurasSource = new URL("../src/browser/ui/Auras.ts", import.meta.url);
-const controlsSource = new URL("../src/browser/input/Controls.ts", import.meta.url);
 const styleSource = new URL("../src/browser/style.css", import.meta.url);
 const indexSource = new URL("../index.html", import.meta.url);
 
@@ -83,14 +83,36 @@ test("the obsolete controls legend is not left behind the movable panels", async
     "there should be no obsolete legend layer behind panels");
 });
 
+// 13.09 (09.12, lane input): the rule is a function of its own (input/ContextMenuTarget.ts), asked here; the one
+// document-level handler that applies it is pinned by its call.
 test("the browser menu never covers right-click play, while editable fields keep theirs", async () => {
-  const source = await readFile(controlsSource, "utf8");
-  assert.match(source, /document\.addEventListener\("contextmenu"/,
-    "one document-level handler must cover every surface, not one listener per widget");
-  assert.match(source, /HTMLTextAreaElement/,
-    "chat and form fields keep paste/spellcheck menus");
-  assert.match(source, /isContentEditable/,
-    "editable regions keep their menu");
+  class FakeElement { isContentEditable = false; }
+  class FakeInput extends FakeElement {}
+  class FakeTextArea extends FakeElement {}
+  class FakeSelect extends FakeElement {}
+  const saved = ["HTMLElement", "HTMLInputElement", "HTMLTextAreaElement", "HTMLSelectElement"].map((name) => [name, globalThis[name]]);
+  Object.assign(globalThis, {
+    HTMLElement: FakeElement, HTMLInputElement: FakeInput, HTMLTextAreaElement: FakeTextArea, HTMLSelectElement: FakeSelect,
+  });
+  try {
+    const { keepsBrowserMenu } = await import("../dist/code/browser/input/ContextMenuTarget.js");
+    assert.equal(keepsBrowserMenu(new FakeTextArea()), true, "chat and form fields keep paste/spellcheck menus");
+    assert.equal(keepsBrowserMenu(new FakeInput()), true);
+    assert.equal(keepsBrowserMenu(new FakeSelect()), true);
+    const editable = new FakeElement();
+    editable.isContentEditable = true;
+    assert.equal(keepsBrowserMenu(editable), true, "editable regions keep their menu");
+    assert.equal(keepsBrowserMenu(new FakeElement()), false, "a panel, a bar or a dialog is the game's right button");
+    assert.equal(keepsBrowserMenu({}), false, "so is the canvas, or anything that is no element");
+    assert.equal(keepsBrowserMenu(null), false);
+  } finally {
+    for (const [name, value] of saved) globalThis[name] = value;
+  }
+  const wire = await familyFunction("controls", "wireMouse");
+  const handler = allCallArguments(wire, "document.addEventListener").find((args) => args[0] === "\"contextmenu\"");
+  assert.ok(handler, "one document-level handler must cover every surface, not one listener per widget");
+  assertGuard(handler[1], "return", ["keepsBrowserMenu(event.target)"], "the handler leaves an editable field's menu alone");
+  assertOrder(handler[1], ["keepsBrowserMenu(event.target)", "event.preventDefault()"], "and suppresses every other one");
 });
 
 test("a positive, non-passive aura on the player is eligible for CMSG_CANCEL_AURA", async () => {

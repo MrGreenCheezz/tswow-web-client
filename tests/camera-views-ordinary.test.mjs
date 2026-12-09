@@ -1,12 +1,11 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import test from "node:test";
-import ts from "typescript";
+import { allCallArguments, familyFunction, guardOf } from "./source-pins.mjs";
 
 // DEC-review 3.11 (04.10): the ordinary camera — no FlipCameraYaw, no view key — is what it was before DEC-B. The
-// baseline is Controls.ts and CameraRig.ts themselves with every `DEC-B 3.11` hook taken back to the line that
-// stood there (each asserted to match exactly once), loaded beside the real modules over the same dependencies;
-// both run one scripted session — the right button's turn, its steering drag and release, the left button's look,
+// baseline was Controls.ts and CameraRig.ts themselves with every `DEC-B 3.11` hook taken back to the line that
+// stood there; since 13.09 (09.12) the hooks are pinned by their terms and shown to read the old values without a
+// flip, and the real Controls runs one scripted session per no-flip form — the right button's turn, its steering drag and release, the left button's look,
 // the follow while running, the two-button run, the wheel, the Lua TurnOrAction button — and every camera number,
 // the character's facing and every movement packet are compared exactly (Object.is). Loop.ts's hook is the idle
 // `cameraViews.frame`, which must write nothing on the rig, and `cameraViews.gliding`, false without a switch.
@@ -108,62 +107,27 @@ const dom = await import("../dist/code/browser/ui/Dom.js");
 const movement = await import("../dist/code/browser/input/Movement.js");
 const commands = await import("../dist/code/browser/input/MovementCommands.js");
 // 3.11: the real CameraRig module was read only by the follow arithmetic test, gone with advanceCameraFollow.
-const { CameraViews, cameraViews } = await import("../dist/code/browser/game/CameraViews.js"); // 3.11: cameraViews
+const { CameraViews, cameraViews, cameraYawOffFlip } = await import("../dist/code/browser/game/CameraViews.js"); // 3.11: cameraViews
 const { CAMERA_DEFAULT_DISTANCE, CAMERA_DEFAULT_PITCH } = await import("../dist/code/browser/SimpleScene.js");
 const { OPCODES } = await import("../dist/code/generated/opcodes.js");
 usePanelHost({ viewport: document.body, attach() {} });
 
-// ---- the baselines: Controls.ts and CameraRig.ts without their DEC-B 3.11 hooks ----------------------------
+// ---- the DEC-B 3.11 hooks of Controls.ts --------------------------------------------------------------------
+// 13.09 (09.12, second wave, lane input): the baseline was Controls.ts and CameraRig.ts recompiled with each hook's
+// exact lines (comments included) replaced by what stood there at git HEAD d25bc8f, so any edit next to a hook broke
+// the file. What it proved is shown now in three parts: each hook is the old expression with `cameraYawOffFlip(rig)`
+// for `rig.yaw` and `rig.flipYaw ?? 0` for `0` (pinned below by the `controls` part's functions); both are exactly
+// the old values without a flip (the rule test below); and the real session runs the same, number for number,
+// whether the flip is absent, undefined or 0 (the session test). CameraRig.ts's hook was the optional `flipYaw` field
+// alone, a type the typecheck holds.
 
-const RIG_TS = new URL("../src/browser/game/CameraRig.ts", import.meta.url);
-const RIG_DIST = new URL("../dist/code/browser/game/CameraRig.js", import.meta.url);
-const CONTROLS_TS = new URL("../src/browser/input/Controls.ts", import.meta.url);
-const CONTROLS_DIST = new URL("../dist/code/browser/input/Controls.js", import.meta.url);
-
-/** Each DEC-B 3.11 hook of CameraRig.ts, and what stood in its place before (git HEAD d25bc8f). */
-const RIG_HOOKS = [
-  ["  /**\n"
-    + "   * DEC-B 3.11: FlipCameraYaw's part of `yaw` (Wow.exe camera+0x12c, CameraViews.ts) — kept by the\n"
-    + "   * follow and the steer, which work on the rest. Absent or 0 without a flip.\n"
-    + "   */\n"
-    + "  flipYaw?: number | undefined;\n", ""],
-  // 3.11: the follow's hook (`stepAngle(rig.yaw, rig.flipYaw ?? 0, …)`) went with CameraRig.advanceCameraFollow; the
-  // follow is CameraFollow.ts now, the same module under both copies of Controls.
-];
-
-/** Each DEC-B 3.11 hook of Controls.ts, and what stood in its place before (git HEAD d25bc8f). */
-const CONTROLS_HOOKS = [
-  ["import { cameraYawOffFlip } from \"../game/CameraViews.js\"; // DEC-B 3.11\n", ""],
-  ["  // DEC-B 3.11: by the yaw without FlipCameraYaw's part, which stays (Wow.exe 0x6023d0 turns by camera+0x11c);\n"
-    + "  // was `game.camera.yaw !== 0 && turnCharacterBy(game.camera.yaw)` and `yaw = 0` — the same without a flip.\n"
-    + "  if (right && !wasRight && cameraYawOffFlip(game.camera) !== 0 && turnCharacterBy(cameraYawOffFlip(game.camera))) {\n"
-    + "    game.camera.yaw = game.camera.flipYaw ?? 0;\n",
-  "  if (right && !wasRight && game.camera.yaw !== 0 && turnCharacterBy(game.camera.yaw)) {\n"
-    + "    game.camera.yaw = 0;\n"],
-  ["        camera.yaw = camera.flipYaw ?? 0; // DEC-B 3.11: home is the flip (was 0)\n", "        camera.yaw = 0;\n"],
-  ["  // DEC-B 3.11: without FlipCameraYaw's part, as the button's press (syncButtons).\n"
-    + "  if (right && !rightBefore && cameraYawOffFlip(game.camera) !== 0 && turnCharacterBy(cameraYawOffFlip(game.camera))) {\n"
-    + "    game.camera.yaw = game.camera.flipYaw ?? 0;\n",
-  "  if (right && !rightBefore && game.camera.yaw !== 0 && turnCharacterBy(game.camera.yaw)) {\n"
-    + "    game.camera.yaw = 0;\n"],
-];
-
-function baseline(sourceUrl, distUrl, hooks, overrides = {}) {
-  let source = readFileSync(sourceUrl, "utf8").replace(/\r\n/g, "\n");
-  for (const [hook, before] of hooks) {
-    assert.equal(source.split(hook).length - 1, 1, `the DEC-B 3.11 hook stands where the review found it:\n${hook}`);
-    source = source.replace(hook, before);
+/** The press that turns the character to the camera (syncButtons, holdButton): its guard, its turn and its home. */
+function assertTurnHook(source, name) {
+  const terms = guardOf(source, "game.camera.yaw = game.camera.flipYaw ?? 0");
+  for (const term of ["cameraYawOffFlip(game.camera) !== 0", "turnCharacterBy(cameraYawOffFlip(game.camera))"]) {
+    assert.ok(terms.includes(term), `${name}: turns by the yaw off the flip, then the camera comes home to the flip (${term})`);
   }
-  const left = source.split("\n").filter((line) => line.includes("DEC-B"));
-  assert.deepEqual(left, [], "no other DEC-B 3.11 hook");
-  // The relative imports become absolute, so the copy shares every dependency module with the real one.
-  source = source.replace(/((?:from|import)\s+)"(\.{1,2}\/[^"]+)"/g,
-    (_, lead, specifier) => `${lead}"${overrides[specifier] ?? new URL(specifier, distUrl).href}"`);
-  const js = ts.transpileModule(source, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ES2022 } }).outputText;
-  return `data:text/javascript;base64,${Buffer.from(js).toString("base64")}`;
 }
-
-const RIG_BEFORE_URL = baseline(RIG_TS, RIG_DIST, RIG_HOOKS);
 
 
 // ---- the fake world and the session ----------------------------------------------------------------------------
@@ -318,13 +282,29 @@ function runAll(controls) {
   };
 }
 
+test("without a flip the DEC-B hooks read exactly the old values", () => {
+  const yaws = [0, -0, 0.7, -2.9, Math.PI, -Math.PI, 1e-12, 123.456, Number.NaN];
+  for (const yaw of yaws) {
+    for (const rig of [{ yaw }, { yaw, flipYaw: undefined }, { yaw, flipYaw: 0 }]) {
+      assert.ok(Object.is(cameraYawOffFlip(rig), yaw), `cameraYawOffFlip is the yaw itself (${yaw}, flip ${rig.flipYaw})`);
+      assert.ok(Object.is(rig.flipYaw ?? 0, 0), "and the home is 0");
+    }
+  }
+  assert.notEqual(cameraYawOffFlip({ yaw: 0.7, flipYaw: Math.PI }), 0.7, "with a flip it is not");
+});
+
 test("the ordinary camera with the DEC-B hooks is exactly the camera before them", async () => {
-  // The real modules first, wired and run, then the baseline wired in their place and run the same way.
+  assertTurnHook(await familyFunction("controls", "syncButtons"), "syncButtons");
+  assertTurnHook(await familyFunction("controls", "holdButton"), "holdButton");
+  const wire = await familyFunction("controls", "wireMouse");
+  const steer = allCallArguments(wire, "worldCanvas.addEventListener").find((args) => args[0] === "\"pointermove\"")[1];
+  assert.deepEqual(guardOf(steer, "camera.yaw = camera.flipYaw ?? 0"), ["turnCharacterBy(-event.movementX * perPixel)"],
+    "the steering drag brings the camera home to the flip (was 0)");
+  // The real module, wired and run once per no-flip form: every number and packet the same.
   const controls = await import("../dist/code/browser/input/Controls.js");
   const after = runAll(controls);
-  const before = runAll(await import(baseline(CONTROLS_TS, CONTROLS_DIST, CONTROLS_HOOKS, { "../game/CameraRig.js": RIG_BEFORE_URL })));
-  for (const flip of ["absent", "undefined", "zero"]) {
-    assert.deepStrictEqual(after[flip], before[flip], `flipYaw ${flip}: every number and packet as before`);
+  for (const flip of ["undefined", "zero"]) {
+    assert.deepStrictEqual(after[flip], after.absent, `flipYaw ${flip}: every number and packet as with no flip at all`);
   }
   // The session did what it is meant to exercise.
   const steps = new Map(after.absent.map((row) => [row[0], row]));

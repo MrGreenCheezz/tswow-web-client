@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
 import test from "node:test";
+import { animateRun } from "./source-pins-w2-input.mjs";
 import {
   ENVIRONMENT_ANIMATION_CACHE_LIMIT,
   ENVIRONMENT_MODEL_CACHE_LIMIT,
@@ -830,15 +830,13 @@ test("EnvironmentClient animation LRU refetches an evicted positive entry", asyn
   }
 });
 
+// 13.09 (09.12, second wave, lane input): the loop's own `animate`, run (tests/source-pins-w2-input.mjs).
 test("production wraps warmup and renderer consumers in one committed EnvironmentClient frame", async () => {
-  const source = await readFile(new URL("../src/browser/game/Loop.ts", import.meta.url), "utf8");
-  const exclusive = source.indexOf("if (formalRenderBenchmarkExclusiveActive())");
-  const begin = source.indexOf("environment?.beginResourceFrame()", exclusive);
-  const frame = source.indexOf("frame(now)", begin);
-  const finallyAt = source.indexOf("finally", frame);
-  const end = source.indexOf("environment?.endResourceFrame()", finallyAt);
-  assert.ok(exclusive >= 0 && begin > exclusive, "formal-exclusive frames do not start live residency tracking");
-  assert.ok(frame > begin && finallyAt > frame && end > finallyAt,
+  const resources = (log) => log.filter((step) => step === "frame" || step.startsWith("resources-"));
+  assert.deepEqual(resources(await animateRun({ exclusive: true })), [],
+    "formal-exclusive frames do not start live residency tracking");
+  assert.deepEqual(resources(await animateRun({ exclusive: false })), ["resources-begin", "frame", "resources-end"]);
+  assert.deepEqual(resources(await animateRun({ exclusive: false, frameThrows: true })), ["resources-begin", "frame", "resources-end"],
     "the whole production frame commits resource pins from a finally block");
 });
 

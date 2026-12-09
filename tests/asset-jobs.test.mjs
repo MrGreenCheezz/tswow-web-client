@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
-import { join } from "node:path";
 import test from "node:test";
+import { readSource } from "./source-pins.mjs";
 import { ASSET_FAMILIES, ASSET_JOBS, runAssetJob } from "../tools/asset-jobs.mjs";
 import { repositoryRoot } from "../tools/paths.mjs";
 import {
@@ -12,10 +11,21 @@ import {
 // list twice — the `AssetWorkerJob` union and `ASSET_JOB_FAMILY` — and all three must agree, or a
 // job is sent that the worker calls unknown, or one runs in the wrong family's process.
 
+/**
+ * 09.12 (13.09): the `kind` of every member of the `AssetWorkerJob` union, read from the parsed type — a type has no
+ * runtime value to ask — rather than from a window of its text.
+ */
 async function unionKinds() {
-  const source = await readFile(join(repositoryRoot, "src/gateway/AssetWorker.ts"), "utf8");
-  const union = source.slice(source.indexOf("export type AssetWorkerJob"), source.indexOf(";\n", source.indexOf("export type AssetWorkerJob")));
-  return [...union.matchAll(/kind: "([a-z-]+)"/g)].map((match) => match[1]).sort();
+  const { default: ts } = await import("typescript");
+  const parsed = ts.createSourceFile("AssetWorker.ts", await readSource("gateway/AssetWorker.ts"), ts.ScriptTarget.ES2022, true);
+  const alias = parsed.statements.find((node) => ts.isTypeAliasDeclaration(node) && node.name.text === "AssetWorkerJob");
+  assert.ok(alias && ts.isUnionTypeNode(alias.type), "AssetWorkerJob is a union");
+  return alias.type.types.map((member) => {
+    const kind = ts.isTypeLiteralNode(member)
+      ? member.members.find((field) => field.name?.getText(parsed) === "kind") : undefined;
+    assert.ok(kind?.type && ts.isLiteralTypeNode(kind.type), `${member.getText(parsed)} names its kind`);
+    return kind.type.literal.text;
+  }).sort();
 }
 
 test("the registry, the gateway's job union and its family table name the same kinds", async () => {

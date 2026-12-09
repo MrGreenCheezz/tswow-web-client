@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
 import test from 'node:test';
+import { familySource } from './source-pins.mjs';
 import ts from 'typescript';
 import { FrameCapture, captureScriptFile } from '../dist/code/browser/FrameCapture.js';
 import { ShaderProgramTrace } from '../dist/code/browser/ShaderProgramTrace.js';
@@ -8,7 +8,8 @@ import { FrameExtraColumns, PhaseAccumulator, StackingProbe } from '../dist/code
 import { FRAME_BUDGET, frameBudgetProbe } from '../dist/code/browser/FrameBudgetProbe.js';
 
 // Execute the actual capture controller with browser/game dependencies replaced at the boundary.
-const source = await readFile(new URL('../src/browser/game/PerformanceCapture.ts', import.meta.url), 'utf8');
+// 13.09 (09.12, second wave, lane input): read as a part (`familySource`), not by its own readFile of one path.
+const source = await familySource(['browser/game/PerformanceCapture.ts']);
 const parsed = ts.createSourceFile('PerformanceCapture.ts', source, ts.ScriptTarget.ES2022, true);
 const body = parsed.statements.filter(s => !ts.isImportDeclaration(s)).map(s => s.getText(parsed))
   .join('\n').replace(/^export /gm, '');

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
 import test from "node:test";
+import { familySource, initializerOf, memberSource, topLevelSource } from "./source-pins.mjs";
 import * as THREE from "three";
 import {
   BLEND_ADD, BLEND_ALPHA, BLEND_ALPHA_KEY, BLEND_BLEND_ADD, BLEND_MOD, BLEND_MOD2X,
@@ -136,23 +136,13 @@ test("a texture slot cut short of its extension is not a file name, so it is not
 });
 
 test("the glue stage deduplicates URL textures and owns their disposal", async () => {
-  const source = await readFile(new URL("../src/browser/glue/GlueModelStage.ts", import.meta.url), "utf8");
-  const stageStart = source.indexOf("export class GlueModelStage {");
-  const constructorStart = source.indexOf("  constructor(", stageStart);
-  assert.ok(stageStart >= 0 && constructorStart > stageStart, "stage implementation is present");
-  assert.match(
-    source.slice(stageStart, constructorStart),
-    /readonly #textures = new ModelTextureLoader\(\{\s*cache:\s*true\s*\}\);/,
-    "the stage owns a URL-deduplicating texture loader",
-  );
-  const disposeStart = source.indexOf("  dispose(): void {", constructorStart);
-  const disposeEnd = source.indexOf("\n  }", disposeStart);
-  assert.ok(disposeStart >= 0 && disposeEnd > disposeStart, "stage disposal is present");
-  assert.match(
-    source.slice(disposeStart, disposeEnd),
-    /this\.\#textures\.clear\(\);/,
-    "disposing the stage releases its cached texture bases",
-  );
+  // 13.09 (w2-mount): the class by name (part `glueStage`), then its field and its `dispose` by member: the file's
+  // interface also declares a `dispose(): void;`, which is not taken.
+  const stage = topLevelSource(await familySource("glueStage"), "export class GlueModelStage");
+  assert.equal(initializerOf(stage, "#textures"), "new ModelTextureLoader({ cache: true })",
+    "the stage owns a URL-deduplicating texture loader");
+  assert.ok(memberSource(stage, "dispose").includes("this.#textures.clear();"),
+    "disposing the stage releases its cached texture bases");
 
   const originalLoad = THREE.TextureLoader.prototype.load;
   const requests = [];

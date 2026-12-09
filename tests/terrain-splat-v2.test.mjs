@@ -16,26 +16,31 @@ import { startGateway } from "../dist/code/gateway/Gateway.js";
 import { MCNK_HAS_SHADOW, mapChunkShadow } from "../tools/adt-alpha.mjs";
 import { TERRAIN_SPLAT_GENERATION, blpSize, resampledLayerPng } from "../tools/generate-terrain-splat.mjs"; // 15.11 (7.16): the current generation (v3)
 import { dbcDirectory } from "../tools/paths.mjs";
-
-const read = (path) => readFile(new URL(`../${path}`, import.meta.url), "utf8");
+import { allCallArguments, familySource, initializerOf } from "./source-pins.mjs";
 
 test("the generation is one string in the generator, the gateway, its job and pregenerate", async () => {
-  const tool = /export const TERRAIN_SPLAT_GENERATION = "([^"]+)"/.exec(await read("tools/generate-terrain-splat.mjs"))?.[1];
-  const gateway = /export const TERRAIN_SPLAT_GENERATION = "([^"]+)"/.exec(await read("src/gateway/TerrainSplatGeneration.ts"))?.[1];
-  const pregenerate = /const TERRAIN_SPLAT_GENERATION = "([^"]+)"/.exec(await read("tools/pregenerate.mjs"))?.[1];
+  // 09.12 (13.09): the values and what the worker does with a job, not the text. The route asking for the generation
+  // is the route test at the end of this file («the unversioned file was stale for this gateway»).
+  const tool = TERRAIN_SPLAT_GENERATION;
   assert.equal(tool, "terrain-splat-v3"); // 15.11 (7.16): v3, the cube maps
-  assert.equal(gateway, tool);
-  assert.equal(pregenerate, tool);
-  const route = await read("src/gateway/Gateway.ts");
-  assert.match(route, /ensureCurrent\(filename, \{ generation: TERRAIN_SPLAT_GENERATION \}/, "the route asks for the generation");
-  const configuration = await read("src/gateway/GatewayConfiguration.ts");
-  assert.match(configuration, /kind: "terrain-splat", map, gridX, gridY, generation: TERRAIN_SPLAT_GENERATION/, "the job names it");
-  assert.match(configuration, /"generate-terrain-splat\.mjs", \[String\(map\), String\(gridX\), String\(gridY\), TERRAIN_SPLAT_GENERATION\]/,
-    "and so does the command-line fallback");
-  const jobs = await read("tools/asset-jobs.mjs");
-  const entry = jobs.slice(jobs.indexOf('"terrain-splat": {'), jobs.indexOf('"visual-tile": {'));
-  assert.match(entry, /job\.generation === undefined \? undefined : \{ generation: String\(job\.generation\) \}/,
-    "the worker passes it on");
+  const gateway = await import("../dist/code/gateway/TerrainSplatGeneration.js");
+  assert.equal(gateway.TERRAIN_SPLAT_GENERATION, tool);
+  // tools/pregenerate.mjs runs when imported: its constant is read through the helpers.
+  assert.equal(initializerOf(await familySource(["../tools/pregenerate.mjs"]), "TERRAIN_SPLAT_GENERATION"), JSON.stringify(tool));
+  const { terrainSplatArguments, terrainSplatJob } = await import("../dist/code/gateway/GeneratedTileJobs.js");
+  assert.deepEqual(terrainSplatJob(604, 28, 29), { kind: "terrain-splat", map: 604, gridX: 28, gridY: 29, generation: tool },
+    "the job names it");
+  assert.deepEqual(terrainSplatArguments(604, 28, 29), ["604", "28", "29", tool], "and so does the command-line fallback");
+  const publishes = allCallArguments(await familySource("gatewayConfiguration"), "publish");
+  assert.deepEqual(publishes.find((args) => args[0] === "terrainSplatJob(map, gridX, gridY)"),
+    ["terrainSplatJob(map, gridX, gridY)", "0", '"generate-terrain-splat.mjs"', "terrainSplatArguments(map, gridX, gridY)"]);
+  const { assetJobEntry } = await import("../tools/asset-jobs.mjs");
+  const entry = assetJobEntry({ kind: "terrain-splat", map: 604, gridX: 28, gridY: 29 });
+  const module = { publishTerrainSplat: (...args) => args };
+  assert.deepEqual(entry.run(module, { kind: "terrain-splat", map: "604", gridX: 28, gridY: 29, generation: tool }, "archives"),
+    [604, 28, 29, "archives", { generation: tool }], "the worker passes it on");
+  assert.deepEqual(entry.run(module, { kind: "terrain-splat", map: 604, gridX: 28, gridY: 29 }, "archives"),
+    [604, 28, 29, "archives", undefined], "a job without one is an older gateway's");
 });
 
 /** A chunk of an ADT, `tag` as it reads, stored reversed like the client stores it. */

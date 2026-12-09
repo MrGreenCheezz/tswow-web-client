@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync } from "node:fs";
 import test from "node:test";
+import { assertSomeGuard, callArguments, familyFunction } from "./source-pins.mjs";
 import { game } from "../dist/code/browser/game/Context.js";
 import {
   advancePhysics, beginHeld, endHeld, flushFacing, forgetMovementState, releaseAllInput, requestMoverPitch, setSteering,
@@ -626,12 +627,18 @@ test("11.02-input review: a packet WorldClient refused is not the last one sent 
   near(seated[0].info.transport.orientation, 0.16, "the facing now");
 });
 
-test("11.02-input: the hooks stand where they belong", () => {
-  const movement = readFileSync(new URL("../src/browser/input/Movement.ts", import.meta.url), "utf8");
-  for (const hook of ["seatedFrame(world, elapsed); // 11.02-input", "seatedTurnBy(game.world", "seatedFlushFacing(game.world",
-    "seatedTurnSync(game.world", "seatedTurnSnapshot(world, guid", "forgetSeatedTurn(); // 11.02-input"]) {
-    assert.ok(movement.includes(hook), hook);
+// 13.09 (09.12, second wave, lane input): each hook by the `movement` part's function that holds it and what guards
+// it, instead of a piece of its line (two of them with their comment).
+test("11.02-input: the hooks stand where they belong", async () => {
+  const fn = (name) => familyFunction("movement", name);
+  assert.deepEqual(callArguments(await fn("advancePhysics"), "seatedFrame"), ["world", "elapsed"], "a held mover's frame");
+  for (const [name, call] of [["turnCharacterBy", "seatedTurnBy(game.world"], ["flushFacing", "seatedFlushFacing(game.world"],
+    ["syncMovement", "seatedTurnSync(game.world"], ["moverSnapshot", "seatedTurnSnapshot(world, guid"]]) {
+    const source = await fn(name);
+    assert.ok(source.includes(call), `${name} hands a seated turner to SeatedTurn.ts`);
+    assertSomeGuard(source, ["ownMovementServerControlled()"], `${name}: only for a held mover`);
   }
+  assert.ok((await fn("forgetMovementState")).includes("forgetSeatedTurn()"), "forgetting the movement state forgets the seat's");
 });
 
 test("11.02-input: the dataset — the turret's seat on the siege engine turns, its crew's seats do not", async (t) => {

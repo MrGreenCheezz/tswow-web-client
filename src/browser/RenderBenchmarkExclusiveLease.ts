@@ -6,6 +6,8 @@
  * ownership.
  */
 
+import { formalRenderBenchmarkLeaseIdExhausted } from "./RenderBenchmarkLeaseId.js"; // 09.12 (13.09)
+
 export interface FormalRenderBenchmarkExclusiveLease {
   readonly id: number;
   readonly release: () => void;
@@ -15,8 +17,7 @@ let activeLease: Readonly<FormalRenderBenchmarkExclusiveLease> | undefined;
 let nextFormalRenderBenchmarkExclusiveLeaseId = 1;
 
 function allocateLeaseId(): number {
-  if (!Number.isSafeInteger(nextFormalRenderBenchmarkExclusiveLeaseId)
-    || nextFormalRenderBenchmarkExclusiveLeaseId >= Number.MAX_SAFE_INTEGER) {
+  if (formalRenderBenchmarkLeaseIdExhausted(nextFormalRenderBenchmarkExclusiveLeaseId)) {
     throw new RangeError("formal render benchmark lease id exhausted");
   }
   const id = nextFormalRenderBenchmarkExclusiveLeaseId;

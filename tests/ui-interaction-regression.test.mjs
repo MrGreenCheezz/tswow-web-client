@@ -66,21 +66,48 @@ test("close controls have accessible names but no font-dependent multiplication 
 });
 
 test("active unresolved auras are retried and repainted when metadata later becomes available", async () => {
-  const [auras, metadata, client] = await Promise.all([
-    read("src/browser/ui/Auras.ts"),
-    read("src/gateway/SpellMetadata.ts"),
-    read("src/browser/SpellMetadata.ts"),
-  ]);
+  const auras = await read("src/browser/ui/Auras.ts");
   assert.match(auras, /scheduleAuraMetadataRetry\(world,/,
     "one empty or transient metadata answer must not leave a live buff unknown for the session");
   assert.match(auras, /clearAuraMetadataRetry\(world\)/,
     "a successful or stale load must retire its retry timer");
   assert.match(auras, /showAuras\(\)/,
     "metadata arrival must repaint the visible name and icon");
-  assert.match(metadata, /\[61418,\s*26023\]/,
-    "the server-only Pursuit of Justice aura must inherit its client-visible owner's metadata");
-  assert.match(metadata, /metadata\.set\(effectId,\s*\{\s*\.\.\.owner,\s*id:\s*effectId\s*\}\)/,
-    "a linked effect must be returned under the aura id requested by the browser");
-  assert.match(client, /\/dbc\/spells\?ids=\$\{[^}]+\}&v=23/, // 3.68 (15.11): v=23; 3.43 (15.11): v=22; 3.43: v=21; 13.10: v=20; 3.39: v=19 (12.10: v=18; L13: v=17)
+});
+
+// 09.12 (13.09): the two metadata halves of the test above, as behaviour instead of source text.
+let dbcDirectory;
+try {
+  dbcDirectory = (await import("../tools/paths.mjs")).dbcDirectory();
+} catch {
+  dbcDirectory = undefined;
+}
+
+test("the server-only Pursuit of Justice aura is served under its own id with its owner's metadata", {
+  skip: dbcDirectory ? false : "no tswow dataset on this machine",
+}, async () => {
+  const { loadSpellMetadata } = await import("../dist/code/gateway/SpellMetadata.js");
+  const metadata = await loadSpellMetadata(dbcDirectory);
+  const owner = metadata.get(26023);
+  assert.ok(owner, "the dataset has the visible owner 26023");
+  const effect = metadata.get(61418);
+  assert.ok(effect, "the server-only Pursuit of Justice aura must inherit its client-visible owner's metadata");
+  assert.equal(effect.id, 61418, "a linked effect must be returned under the aura id requested by the browser");
+  assert.deepEqual({ ...effect, id: owner.id }, owner, "every other field is the owner's");
+});
+
+test("the metadata key is past v=8, whose cached empty linked-aura answers must not be reused", async () => {
+  const { SpellMetadataClient } = await import("../dist/code/browser/SpellMetadata.js");
+  const urls = [];
+  const client = new SpellMetadataClient("ws://127.0.0.1:8090/", async (url) => {
+    urls.push(String(url));
+    return { ok: true, status: 200, json: async () => [] };
+  });
+  await client.load([61418]);
+  assert.equal(urls.length, 1);
+  const url = new URL(urls[0]);
+  assert.equal(url.pathname, "/dbc/spells");
+  assert.equal(url.searchParams.get("ids"), "61418");
+  assert.ok(Number(url.searchParams.get("v")) > 8,
     "the current targeting-contract metadata version also invalidates cached empty v=8 linked-aura responses");
 });

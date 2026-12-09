@@ -2,12 +2,13 @@
 // клиента", O) beside the frame times, and recorded with a freeze capture: a player on plain http
 // runs crowd poses on the main thread, and the panel now says so and why.
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import test from "node:test";
 
 import { poseWorkerReport, poseWorkerStatusLine } from "../dist/code/browser/ui/PoseWorkerStatus.js";
+import { assertGuard, assignedExpression, familyFunction } from "./source-pins.mjs";
 
-const source = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
+/** `browser/game/PerformanceCapture.ts`, a part with no family of its own yet. */
+const PERFORMANCE_CAPTURE = ["browser/game/PerformanceCapture.ts"];
 
 test("each state reads as where crowd poses run and why", () => {
   assert.equal(poseWorkerStatusLine({ state: "on" }), "Позы толпы: в воркере");
@@ -36,9 +37,10 @@ test("the capture report carries the state with its reason", () => {
   assert.match(String(report.reason), /cross-origin isolated/);
 });
 
-test("the diagnostics tick shows the line and the freeze capture records it", () => {
-  const loop = source("src/browser/game/Loop.ts");
-  assert.match(loop, /if \(!diagnosticsWindow\.hidden\) showPoseWorkerStatus\(fullFrameStatus\);/);
-  const capture = source("src/browser/game/PerformanceCapture.ts");
-  assert.match(capture, /metadata\["poseWorker"\] = poseWorkerReport\(\);/);
+// 13.09 (09.12, lane input): by the guard of the call in the loop's frame and the value the capture's start assigns.
+test("the diagnostics tick shows the line and the freeze capture records it", async () => {
+  assertGuard(await familyFunction("loop", "frame"), "showPoseWorkerStatus(fullFrameStatus)", ["!diagnosticsWindow.hidden"],
+    "the line is drawn while the diagnostics window is open");
+  const start = await familyFunction(PERFORMANCE_CAPTURE, "startPerformanceCapture");
+  assert.equal(assignedExpression(start, "metadata[\"poseWorker\"]"), "poseWorkerReport()", "the capture records it");
 });

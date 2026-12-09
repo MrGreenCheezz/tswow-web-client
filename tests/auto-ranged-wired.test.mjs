@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
 import test from "node:test";
+import { assignedExpression, familyFunction } from "./source-pins.mjs";
 import { PacketWriter } from "../dist/code/protocol/PacketWriter.js";
 import { OPCODES } from "../dist/code/generated/opcodes.js";
 import { UPDATE_FIELDS } from "../dist/code/generated/updateFields.js";
@@ -68,8 +68,9 @@ test("L18 5.05: the stock Combat panel's «Ближний/дальний бой�
 });
 
 test("L18 5.05: EnterWorld hands the world client the setting as the CVar hook", async () => {
-  const source = await readFile(new URL("../src/browser/app/EnterWorld.ts", import.meta.url), "utf8");
-  assert.match(source, /world\.autoRangedCombat = \(\) => settingOn\("autoRangedCombat"\);/);
+  // 09.12 (13.09): inside `enterWorld`, by what the hook is assigned.
+  const source = await familyFunction("enterWorld", "enterWorld");
+  assert.equal(assignedExpression(source, "world.autoRangedCombat"), '() => settingOn("autoRangedCombat")');
 });
 
 // ---- the controller under the wired default, end to end through WorldClient ---------------------

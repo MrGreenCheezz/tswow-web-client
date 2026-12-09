@@ -11,7 +11,15 @@ import {
   MATERIAL_UNLIT,
   decodeWvm9,
 } from "../dist/code/browser/Wvm.js";
+import * as sourceWind from "../dist/code/browser/VegetationWind.js";
 import {
+  createInstancedModelPlacementLocalLightMaterials, createModelPlacementLocalLightMaterials, createModelPlacementTintMaterials,
+} from "../dist/code/browser/ModelPlacementTint.js";
+import { applyWorldLight, createWorldLightUniforms } from "../dist/code/browser/WorldLighting.js";
+
+// 09.12 (13.09): the module is the one the source hook loads from `src/` (tools/register-test-sources.mjs); the test
+// no longer transpiles a second copy of its text by hand.
+const {
   VEGETATION_WIND_A_UNIFORM,
   VEGETATION_WIND_B_UNIFORM,
   VEGETATION_WIND_MARKER,
@@ -25,29 +33,7 @@ import {
   vegetationWindProfileKey,
   windFieldAmplitude,
   windShadowDepth,
-} from "../dist/code/browser/VegetationWind.js";
-import {
-  createInstancedModelPlacementLocalLightMaterials, createModelPlacementLocalLightMaterials, createModelPlacementTintMaterials,
-} from "../dist/code/browser/ModelPlacementTint.js";
-import { applyWorldLight, createWorldLightUniforms } from "../dist/code/browser/WorldLighting.js";
-import ts from "typescript";
-import { readFile } from "node:fs/promises";
-
-async function currentVegetationWind() {
-  const source = await readFile(new URL("../src/browser/VegetationWind.ts", import.meta.url), "utf8");
-  const wvmUrl = new URL("../dist/code/browser/Wvm.js", import.meta.url).href;
-  const windFieldUrl = new URL("../dist/code/browser/WindField.js", import.meta.url).href;
-  // P1-08: the module now builds `THREE.Vector4` uniforms, so "three" is a runtime import too.
-  const linked = source.replace('"./Wvm.js"', JSON.stringify(wvmUrl))
-    .replace('"./WindField.js"', JSON.stringify(windFieldUrl))
-    .replace('from "three"', `from ${JSON.stringify(import.meta.resolve("three"))}`);
-  const javascript = ts.transpileModule(linked, {
-    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ES2022 },
-  }).outputText;
-  return import(`data:text/javascript;base64,${Buffer.from(javascript).toString("base64")}`);
-}
-
-const sourceWind = await currentVegetationWind();
+} = sourceWind;
 
 function batch(overrides = {}) {
   return {
@@ -148,10 +134,36 @@ test("source wind varies by plant family and by instance origin", () => {
   assert.match(value.vertexShader, /dot\( vegetationWindWorldOrigin\.xz/);
 });
 
-test("the model build passes authored model identity into both wind decisions", async () => {
-  const source = await readFile(new URL("../src/browser/ModelBuild.ts", import.meta.url), "utf8");
-  assert.match(source, /vegetationWindProfile\(model\.bounds, options\.modelPath\)/);
-  assert.match(source, /isVegetationWindBatch\(model, batchIndex, path, options\.modelPath\)/);
+test("the model build passes authored model identity into both wind decisions", () => {
+  // 09.12 (13.09): what the build does with the path, not the text of its two calls. The profile: one card under a
+  // grass path and under a tree path sways with each path's own profile. The gate: the Elwynn ground-clutter test
+  // below sways a card only because its model path names it.
+  const bounds = { min: [0, 0, 0], max: [1, 1, 2], radius: 2 };
+  const uniformsFor = (modelPath) => {
+    const built = buildModel({
+      positions: Float32Array.from([0, 0, 0, 1, 0, 2, 0, 1, 2]),
+      normals: Float32Array.from([0, 0, 1, 0, 0, 1, 0, 0, 1]),
+      uv0: Float32Array.from([0, 0, 1, 0, 0, 1]),
+      uv1: new Float32Array(6),
+      indices: Uint16Array.from([0, 1, 2]),
+      submeshes: [{ geosetId: 0, indexStart: 0, indexCount: 3 }],
+      batches: [batch()],
+      textures: [{ type: 0, flags: 0, path: "World\\Grass\\Leaf.blp" }],
+      attachments: [],
+      bounds,
+      globalSequences: new Uint32Array(0),
+      particleEmitters: [], ribbonEmitters: [], colours: [], textureWeights: [], textureTransforms: [],
+    }, {
+      modelPath, baseUrl: "http://gateway", loadTexture: () => new THREE.Texture(), geosets: EVERY_GEOSET, vegetationWind: true,
+    });
+    const compiled = shader();
+    built.materials[0].onBeforeCompile(compiled, undefined);
+    return windUniforms(compiled);
+  };
+  for (const modelPath of ["World\\Plants\\Grass01.m2", "World\\Trees\\OakTree01.m2"]) {
+    assert.deepEqual(uniformsFor(modelPath), v1Literals(sourceWind.vegetationWindProfile(bounds, modelPath)).map(Number), modelPath);
+  }
+  assert.notDeepEqual(uniformsFor("World\\Plants\\Grass01.m2"), uniformsFor("World\\Trees\\OakTree01.m2"));
 });
 
 test("a botanical model path admits a safe generic foliage texture but never bark", () => {

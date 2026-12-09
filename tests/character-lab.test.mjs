@@ -11,6 +11,10 @@ import {
   CHARACTER_APPEARANCE_VERSION, CHARACTER_OPTIONS_VERSION, isCharacterOptions,
 } from "../dist/code/browser/CharacterAtlas.js";
 import { characterSlots, geosetList } from "../dist/code/browser/ModelBuild.js";
+import { assertOrder, familyFunction, familySource, squeezed } from "./source-pins.mjs";
+
+/** 13.09 (w2-mount): the character lab page has no family yet; the orchestrator lists it (part `lab`). */
+const LAB = ["browser/lab/CharacterLab.ts"];
 
 /**
  * A model with one geoset per interesting case: a body geoset the composed atlas fills, a geoset
@@ -267,10 +271,24 @@ test("the lab reads a look out of the query string the way the client spells one
     `${version}&race=6&sex=1&skin=2&face=3&hair=4&hairColor=5&facialHair=6&items=17%3A26%3A8106%3A19%2C6%3A7%3A9892%2C7%3A8%3A10141`);
   assert.equal(appearanceQuery(parseLabQuery("")),
     `${version}&race=1&sex=0&skin=0&face=0&hair=0&hairColor=0&facialHair=0`);
-  // And it really is the client's own number, not a second constant that happens to agree.
-  const client = await readFile(new URL("../src/browser/CreatureModelClient.ts", import.meta.url), "utf8");
-  assert.match(client, /`v=\$\{CHARACTER_APPEARANCE_VERSION\}/,
-    "the client has to send the shared version rather than a copy of it");
+  // And it really is the client's own question: 13.09 (w2-mount) asks the client and compares, instead of
+  // reading its source for the shared constant.
+  const { CreatureModelClient } = await import("../dist/code/browser/CreatureModelClient.js");
+  const originalFetch = globalThis.fetch;
+  const asked = [];
+  globalThis.fetch = async (url) => { asked.push(String(url)); return { ok: false, status: 503 }; };
+  try {
+    const client = new CreatureModelClient("ws://127.0.0.1:8090", () => 0, null);
+    client.onStatus = () => {};
+    assert.equal(client.playerAppearance(1, 0, 0, 0, 0, 0, 0), undefined);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+  assert.equal(asked.length, 1, "the client asked for the look once");
+  const search = new URL(asked[0]).search.slice(1).replace(/&mg=[^&]*$/, "");
+  assert.equal(search, appearanceQuery(parseLabQuery("")),
+    "the client has to send the shared version and the lab's spelling of a look");
 });
 
 test("the lab refuses a query it would otherwise draw the wrong character for", () => {
@@ -307,7 +325,7 @@ test("the lab page carries every element the lab reaches for", async () => {
   // `element()` throws on a missing id, and it runs while the module is being evaluated — so an id
   // that drifts out of the page turns the whole lab into a blank screen with a console message.
   // Nothing else in this repo can catch that: the page is never rendered by a test.
-  const source = await readFile(new URL("../src/browser/lab/CharacterLab.ts", import.meta.url), "utf8");
+  const source = await familySource(LAB);
   const html = await readFile(new URL("../character-lab.html", import.meta.url), "utf8");
   const ids = [...source.matchAll(/element<[^>]+>\("([^"]+)"\)/g)].map((match) => match[1]);
   assert.ok(ids.length >= 9, `the lab should be asking for its panel; found ${ids.length}`);
@@ -316,17 +334,16 @@ test("the lab page carries every element the lab reaches for", async () => {
 });
 
 test("the lab advances animations with the supported Timer API", async () => {
-  const source = await readFile(new URL("../src/browser/lab/CharacterLab.ts", import.meta.url), "utf8");
+  // 13.09 (w2-mount): named through the lab's `showOne`; the declaration line itself was restated text.
+  const source = await familySource(LAB);
   assert.doesNotMatch(source, /THREE\.Clock/, "three.Clock is deprecated");
-  assert.match(source, /let timer: THREE\.Timer \| undefined/);
-  assert.match(source, /timer\.update\(timestamp\)/);
-  assert.match(source, /timer\.getDelta\(\)/);
+  const one = await familyFunction(LAB, "showOne");
+  assert.ok(squeezed(one).includes("timer=newTHREE.Timer()"), "the lab's clock is a THREE.Timer");
+  assertOrder(squeezed(one), ["timer.update(timestamp);", "timer.getDelta()"], "the timer is advanced to the frame before its delta is read");
 });
 
 test("the lab reaches the shipping modules and none of the login flow", async () => {
-  const sources = await Promise.all(["CharacterLab", "LabReport", "LabQuery"].map((name) =>
-    readFile(new URL(`../src/browser/lab/${name}.ts`, import.meta.url), "utf8")));
-  const all = sources.join("\n");
+  const all = await familySource(["CharacterLab", "LabReport", "LabQuery"].map((name) => `browser/lab/${name}.ts`));
   // The point of the page is that it exercises the client's own code. A second copy of any of
   // these would make every observation it produces evidence about the copy instead.
   for (const module of [

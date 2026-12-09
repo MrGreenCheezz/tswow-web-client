@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
 import test from "node:test";
+import { familyFunction, familySource } from "./source-pins.mjs";
 
 /**
  * The loader: what a module ships, in what order it is switched on, and what is left behind when it
@@ -386,13 +386,16 @@ test("Ж0 every way out of a world drops what the realm owned", async () => {
   // moved the list into `resetWorldUi`, because five hand-copied halves would have been five
   // chances to forget the module loader. So the call is counted once, in the one function, and
   // what is pinned instead is that every exit reaches it.
-  const source = await readFile(new URL("../src/browser/app/Login.ts", import.meta.url), "utf8");
-  assert.equal((source.match(/\bclearWorldContext\(\)/g) ?? []).length, 1,
+  // 09.12 (13.09): through the `login` family, by the function each call belongs to.
+  const source = await familySource("login");
+  const reset = await familyFunction("login", "resetWorldUi");
+  const leave = await familyFunction("login", "leaveWorld");
+  assert.ok(reset.includes("clearWorldContext();"), "…and that function is resetWorldUi");
+  assert.ok(!source.replace(reset, "").includes("clearWorldContext()"),
     "the drop belongs to one function, so no exit can carry half of it");
-  assert.match(source, /export function resetWorldUi\(\): void \{[\s\S]{0,200}?clearWorldContext\(\);/,
-    "…and that function is resetWorldUi");
-  assert.equal((source.match(/^\s*resetWorldUi\(\);$/gm) ?? []).length, 1,
-    "leaveWorld, the one road out of a world");
+  assert.ok(leave.includes("resetWorldUi();"), "leaveWorld, the one road out of a world");
+  assert.ok(!source.replace(reset, "").replace(leave, "").includes("resetWorldUi()"),
+    "…and no other function of the login part resets on its own");
   // And the list of what that is stays in one place: a hand-copied half of it is what this
   // replaced, and the half that was missing was the module loader.
   for (const half of ["game.creatureMetadata = undefined", "game.spells.clear()"]) {

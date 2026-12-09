@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
+import { assertOrder, callArguments, familyFunction } from "./source-pins.mjs";
 
 // 11.02-F1: `GET /dbc/vehicles?v=1` — a CatalogRoutes.ts row over gateway/VehicleMetadata.ts — and the
 // page's VehicleClient. The gateway listens on 127.0.0.1 port 0 over synthetic DBC files; nothing here
@@ -335,9 +336,9 @@ test("a world leave stops the retries and keeps what arrived; another gateway is
 });
 
 test("EnterWorld.ts starts the tables at the world mount and stops them with the session", async () => {
-  const enter = await readFile(new URL("../src/browser/app/EnterWorld.ts", import.meta.url), "utf8");
-  const login = enter.indexOf("await world.loginCharacter(character.guid)");
-  const start = enter.indexOf("startVehicleData(gatewayInput.value);");
-  assert.ok(login > 0 && start > login, "after the world mounts");
-  assert.ok(enter.indexOf("entryLifecycle.track(stopVehicleData);", start) > start, "and retired with the session");
+  // 09.12 (13.09): inside `enterWorld`, by order and argument.
+  const enter = await familyFunction("enterWorld", "enterWorld");
+  assert.deepEqual(callArguments(enter, "startVehicleData"), ["gatewayInput.value"]);
+  assertOrder(enter, ["await world.loginCharacter(character.guid)", "startVehicleData("], "after the world mounts");
+  assertOrder(enter, ["startVehicleData(", "entryLifecycle.track(stopVehicleData)"], "and retired with the session");
 });

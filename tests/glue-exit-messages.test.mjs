@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
 import test from "node:test";
+import {
+  assertOrder, blockAfter, callArguments, familyFunction, familySource, guardOf, ifCondition, initializerOf, memberSource,
+} from "./source-pins.mjs";
 import {
   GATEWAY_RESTARTING, describeFailure, WORLD_CONNECTION_LOST, worldConnectionLost,
 } from "../dist/code/browser/glue/GlueMessages.js";
@@ -14,9 +16,8 @@ import { TransportClosedError } from "../dist/code/transport/WebSocketByteStream
  * character the core would kick with the client's own gate (FUN_004d9bd0), in its order.
  */
 
-const enterWorldSource = new URL("../src/browser/app/EnterWorld.ts", import.meta.url);
-const loginSource = new URL("../src/browser/app/Login.ts", import.meta.url);
-const frontDoorHostSource = new URL("../src/browser/glue/FrontDoorHost.ts", import.meta.url);
+/** The front door's host: no part of `SOURCE_FAMILIES` yet (09.12: named `frontDoorHost` in the lane's report). */
+const FRONT_DOOR_HOST = ["browser/glue/FrontDoorHost.ts"];
 
 test("a read that failed in the world is DISCONNECTED, whatever broke it", () => {
   assert.equal(WORLD_CONNECTION_LOST.key, "DISCONNECTED");
@@ -55,19 +56,28 @@ test("the enter gate: 0x4 → 84, 0x01000000 → 85, both before 0x4000", () => 
 });
 
 test("the entry is guarded before anything is sent", async () => {
-  const source = await readFile(enterWorldSource, "utf8");
-  assert.match(source,
-    /export async function enterWorld\([^)]*\): Promise<void> \{\s*if \(!game\.world\) return;[\s\S]{0,700}?if \(enterWorldRefusal\(character\.flags\)\) return;/,
-    "the gate runs before the world is touched");
+  // 09.12 (13.09): inside `enterWorld`, by order: both early returns come before the first thing the entry does.
+  const source = await familyFunction("enterWorld", "enterWorld");
+  assert.equal(ifCondition(source, "enterWorldRefusal("), "enterWorldRefusal(character.flags)");
+  assertOrder(source, ["if (!game.world) return;", "if (enterWorldRefusal(character.flags)) return;",
+    "entryLifecycle.begin()", "clearQuestLog();", "world.loginCharacter("], "the gate runs before the world is touched");
 });
 
 test("the world's two ways out carry coded messages, never error.message", async () => {
-  const source = await readFile(enterWorldSource, "utf8");
-  assert.match(source, /world\.onWorldError = \(error\) => \{[\s\S]{0,700}?const lost = worldConnectionLost\(error\);[\s\S]{0,700}?leaveWorld\("connection-lost", lost\);/);
-  assert.match(source, /const message = describeFailure\(error, "world"\);[\s\S]{0,900}?leaveWorld\("enter-failed", message\);/);
-  assert.doesNotMatch(source, /characterStatus\.textContent = message;/, "no raw exception text on the panel");
-  assert.doesNotMatch(source, /const message = error instanceof Error \? error\.message/);
-  const host = await readFile(frontDoorHostSource, "utf8");
-  assert.match(host, /if \(message\) handle\?\.runtime\.api\.showMessage\(message\);/);
-  assert.doesNotMatch(host, /fireEvent\("OPEN_STATUS_DIALOG", "OKAY", message\)/);
+  // 09.12 (13.09): each exit inside its own handler of `enterWorld`, by the argument it leaves with.
+  const source = await familyFunction("enterWorld", "enterWorld");
+  const lostBlock = blockAfter(source, "world.onWorldError = (error) => {");
+  assert.equal(initializerOf(lostBlock, "lost"), "worldConnectionLost(error)");
+  assert.deepEqual(callArguments(lostBlock, "leaveWorld"), ['"connection-lost"', "lost"]);
+  const failed = blockAfter(source, "} catch (error) {");
+  assert.equal(initializerOf(failed, "message"), 'describeFailure(error, "world")');
+  assert.deepEqual(callArguments(failed, "leaveWorld"), ['"enter-failed"', "message"]);
+  const whole = await familySource("enterWorld");
+  assert.doesNotMatch(whole, /characterStatus\.textContent = message;/, "no raw exception text on the panel");
+  assert.doesNotMatch(whole, /const message = error instanceof Error \? error\.message/);
+  // The front door draws the message through the corpus' own dialog, after the screen it belongs to.
+  const back = memberSource(await familySource(FRONT_DOOR_HOST), "returnFromWorld");
+  assert.deepEqual(guardOf(back, "handle?.runtime.api.showMessage(message)"), ["message"]);
+  assertOrder(back, ["handle?.resume(plan.screen)", "showMessage(message)"], "the dialog is drawn over the screen");
+  assert.doesNotMatch(back, /fireEvent\("OPEN_STATUS_DIALOG", "OKAY", message\)/);
 });

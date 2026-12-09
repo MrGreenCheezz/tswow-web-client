@@ -10,8 +10,8 @@ import { readPatchStatusChild } from "./PatchStatus.js";
 import { assertModuleWritePolicy } from "./ModuleWritePolicy.js";
 import { parseLoginAttemptEnv } from "./LoginAttemptLimiter.js";
 import { parseTrafficReportEnv } from "./GatewayTraffic.js"; // 25.10 (serve S5)
-import { VISUAL_TILE_GENERATION } from "./VisualTileGeneration.js"; // 05.10-A7b-1
-import { TERRAIN_SPLAT_GENERATION } from "./TerrainSplatGeneration.js"; // 05.10-A7b-7
+// 05.10-A7b-1, 05.10-A7b-7: the tile jobs that name their generation (09.12: moved to their own module).
+import { terrainSplatArguments, terrainSplatJob, visualTileArguments, visualTileJob } from "./GeneratedTileJobs.js";
 import { HdTextureSets, parseHdTexturesEnv } from "./HdTextures.js"; // 23.10 (7.48)
 import { parseRefinedModelsEnv } from "./RefinedModelRoute.js"; // 04.11 (7.62)
 import { parseNeuralReliefEnv } from "./NeuralReliefRoute.js"; // 25.10 (7.47)
@@ -279,13 +279,11 @@ export async function createGatewayConfiguration(): Promise<{ options: GatewayOp
     generateTerrainTexture: (map, gridX, gridY) => runAssetGenerator("generate-terrain-tile.mjs", [String(map), String(gridX), String(gridY)]),
     // 05.10-A7b-7: the splat generation is named too (v2: MCSH in the alpha, resampled odd layers).
     generateTerrainSplat: (map, gridX, gridY) => publish(
-      { kind: "terrain-splat", map, gridX, gridY, generation: TERRAIN_SPLAT_GENERATION }, 0,
-      "generate-terrain-splat.mjs", [String(map), String(gridX), String(gridY), TERRAIN_SPLAT_GENERATION]),
+      terrainSplatJob(map, gridX, gridY), 0, "generate-terrain-splat.mjs", terrainSplatArguments(map, gridX, gridY)),
     visualTilesDirectory: process.env.VISUAL_TILE_DIR ?? resolve(process.cwd(), "data/visual-tiles"),
     // 05.10-A7b-1: the generation is named, so the tools write v5 for this gateway and v4 for an older one.
     generateVisualTile: (map, gridX, gridY) => publish(
-      { kind: "visual-tile", map, gridX, gridY, generation: VISUAL_TILE_GENERATION }, 0,
-      "generate-visual-tile.mjs", [String(map), String(gridX), String(gridY), VISUAL_TILE_GENERATION]),
+      visualTileJob(map, gridX, gridY), 0, "generate-visual-tile.mjs", visualTileArguments(map, gridX, gridY)),
     visualModelsDirectory: process.env.VISUAL_MODEL_DIR ?? resolve(process.cwd(), "data/visual-models"),
     horizonDirectory: process.env.HORIZON_DIR ?? resolve(process.cwd(), "data/horizon"),
     generateHorizon: (map) => publish({ kind: "horizon", map }, 0, "generate-horizon.mjs", [String(map)]),

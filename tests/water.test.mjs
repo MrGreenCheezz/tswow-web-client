@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
 import test from "node:test";
+import { clearWorldContextOrder } from "./source-pins-w2-input.mjs";
 import * as THREE from "three";
 
 import { LiquidTextureClient } from "../dist/code/browser/Water.js";
@@ -231,15 +231,10 @@ test("late liquid class response after disposal cannot change readiness or class
   }
 });
 
+// 13.09 (09.12, second wave, lane input): the real `clearWorldContext`, run (tests/source-pins-w2-input.mjs).
 test("world teardown disposes liquids after renderer borrowers and before dropping the client", async () => {
-  const source = await readFile(new URL("../src/browser/game/Context.ts", import.meta.url), "utf8");
-  const start = source.indexOf("export function clearWorldContext(): void {");
-  const end = source.indexOf("\n}", start);
-  const clear = source.slice(start, end);
-  const renderer = clear.indexOf("game.renderer?.clearWorldResources();");
-  const liquids = clear.indexOf("game.liquids?.dispose();");
-  const drop = clear.indexOf("game.liquids = undefined;");
-  assert.ok(renderer >= 0 && liquids > renderer && drop > liquids);
+  const order = (await clearWorldContextOrder()).filter((step) => step !== "environment");
+  assert.deepEqual(order, ["renderer", "liquids", "dropped"]);
 });
 
 // 21.10 ARC-2 S1: the liquid strip is no longer an `<img>` (the render worker has no DOM). It goes

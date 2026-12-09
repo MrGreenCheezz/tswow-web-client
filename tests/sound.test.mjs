@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
@@ -1383,9 +1383,53 @@ test("creature exertion guard survives deferred metadata and reaches async sound
   } finally {
     world.restore();
   }
-  const soundSource = await readFile(new URL("../src/browser/Sound.ts", import.meta.url), "utf8");
-  assert.ok((soundSource.match(/if \(options\.guard && !options\.guard\(\)\)/g) ?? []).length >= 2,
-    "SoundPlayer checks lifecycle guard before fetch and after async decode");
+  // 09.12 (13.09): what the player does with the guard, not a count of its text.
+  const { SoundPlayer } = await import("../dist/code/browser/Sound.js");
+  const sources = [];
+  const fetched = [];
+  class FakeContext {
+    state = "running";
+    destination = {};
+    listener = {};
+    createGain() { return { gain: { value: 0 }, connect: (to) => to }; }
+    createPanner() { return { connect: (to) => to }; }
+    createBufferSource() {
+      const source = { connect: (to) => to, start() {}, stop() {}, addEventListener() {} };
+      sources.push(source);
+      return source;
+    }
+    async decodeAudioData() { return {}; }
+    async resume() {}
+    async close() {}
+  }
+  const originalContext = globalThis.AudioContext;
+  const originalFetch = globalThis.fetch;
+  globalThis.AudioContext = FakeContext;
+  globalThis.fetch = async (url) => {
+    fetched.push(new URL(String(url)).searchParams.get("path"));
+    return { ok: true, status: 200, arrayBuffer: async () => new ArrayBuffer(8) };
+  };
+  const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
+  const kit = (file) => ({ id: 1, type: 0, name: "exertion", files: [file], volume: 1, minDistance: 8, maxDistance: 45, flags: 0 });
+  try {
+    const player = new SoundPlayer("ws://127.0.0.1:8090/auth");
+    player.play(kit("before.wav"), { guard: () => false });
+    await settle();
+    assert.deepEqual(fetched, [], "SoundPlayer checks lifecycle guard before fetch");
+    let alive = true;
+    player.play(kit("after.wav"), { guard: () => alive });
+    alive = false;
+    await settle();
+    assert.deepEqual(fetched, ["after.wav"]);
+    assert.equal(sources.length, 0, "SoundPlayer checks lifecycle guard after async decode");
+    player.play(kit("live.wav"), { guard: () => true });
+    await settle();
+    assert.equal(sources.length, 1, "a live guard plays");
+    player.close();
+  } finally {
+    globalThis.AudioContext = originalContext;
+    globalThis.fetch = originalFetch;
+  }
 });
 
 const swingOf = ({

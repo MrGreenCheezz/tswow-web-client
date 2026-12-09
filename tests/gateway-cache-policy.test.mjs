@@ -2,7 +2,7 @@
 // the route runs), `tile` answers are immutable only under this gateway's `g`, older pages keep the
 // old lifetimes. 25.10 (serve S2): the tag and `g` name the served inputs, so a restart keeps them.
 import assert from "node:assert/strict";
-import { copyFile, mkdir, mkdtemp, readFile, rm, utimes, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, mkdtemp, rm, utimes, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
@@ -12,6 +12,7 @@ import {
   servedConfigIdentity, servedIdentity, tileCacheControl,
 } from "../dist/code/gateway/CachePolicy.js";
 import { dbcDirectory } from "../tools/paths.mjs";
+import { familySource } from "./source-pins.mjs";
 import { lockfileIdentity, scriptDirectoryIdentity, statTreeIdentity } from "../dist/code/gateway/AssetGeneration.js";
 
 const ORIGIN = "http://127.0.0.1:5173";
@@ -71,8 +72,9 @@ test("the dataset class names exactly the /dbc routes built from the dataset", (
 });
 
 test("Gateway.ts names no hour- or day-long lifetime of its own any more", async () => {
-  const source = await readFile(new URL("../src/gateway/Gateway.ts", import.meta.url), "utf8");
-  assert.doesNotMatch(source, /"cache-control": "public, max-age=(3600|86400)"/);
+  // 09.12 (13.09): a ban over the whole gateway part (every file of it after a split), not one file's text; what the
+  // routes answer instead is the revalidation tests below.
+  assert.doesNotMatch(await familySource("gateway"), /"cache-control": "public, max-age=(3600|86400)"/);
 });
 
 async function withGateway(options, run) {

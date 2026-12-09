@@ -4,8 +4,8 @@
 // `requestUnitModels`). Frame by frame, the renderer must read what the old in-draw call answered, and the same
 // requests must leave in the same frame and order — nothing for the units the renderer culled.
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import test from "node:test";
+import { assertOrder, callArguments, callArgumentsAt, familySource, rendererMember, rendererSource } from "./source-pins.mjs";
 import { UPDATE_FIELDS } from "../dist/code/generated/updateFields.js";
 
 // The same document stand-in replay-bound-lookups.test.mjs uses.
@@ -300,23 +300,31 @@ test("the read-only path asks for nothing: no load, look, mirror question or wea
   assert.deepEqual(state.log, []);
 });
 
-test("draw takes no model function; the loop, the replay host and the bench push the table instead", () => {
-  const source = (path) => readFileSync(new URL(`../src/browser/${path}`, import.meta.url), "utf8");
-  const renderer = source("WorldRenderer3D.ts");
-  const drawAt = renderer.indexOf("  draw(\n");
-  const signature = renderer.slice(drawAt, renderer.indexOf("): WorldSubmissionReceipt | undefined {", drawAt));
-  assert.ok(drawAt >= 0 && signature.length > 0);
-  assert.equal(signature.match(/\w+\??: \([^)]*\) =>/g), null, "no function-typed parameter (heightAt is HeightSampler)");
-  assert.doesNotMatch(renderer, /creatureModel\?\.\(/);
-  const loop = source("game/Loop.ts");
-  const call = loop.slice(loop.indexOf("renderer.draw("), loop.indexOf("renderer.renderPortraits(now)"));
-  assert.doesNotMatch(call.slice(0, call.indexOf("} finally {")), /unitModel/, "the loop hands draw no unit model");
-  assert.match(call, /renderLookups\.requestUnitModels\(world\.state\.objects, renderer\.unitModelWants\(\), unitModel\)/);
-  const host = source("LiveFormalRenderBenchmarkHost.ts");
-  assert.match(host, /requestUnitModels\(replay\.state\.objects, resources\.renderer\.unitModelWants\(\), bindings\.unitModel\)/);
+test("draw takes no model function; the loop, the replay host and the bench push the table instead", async () => {
+  // 09.12 (13.09): by member, declaration and call through tests/source-pins.mjs, not by windows of text.
+  const { default: ts } = await import("typescript");
+  const draw = ts.createSourceFile("draw.ts", `class R {\n${await rendererMember("draw")}}`, ts.ScriptTarget.ES2022, true)
+    .statements[0].members[0];
+  assert.ok(draw.parameters.length > 0);
+  const functionTyped = draw.parameters.filter((parameter) => parameter.type && ts.isFunctionTypeNode(parameter.type));
+  assert.deepEqual(functionTyped.map((parameter) => parameter.name.getText()), [],
+    "no function-typed parameter (heightAt is HeightSampler)");
+  assert.doesNotMatch(await rendererSource(), /creatureModel\?\.\(/);
+  const loop = await familySource("loop");
+  for (const callee of ["renderer.draw", "renderBridge.draw"]) {
+    assert.equal(callArguments(loop, callee).some((argument) => /unitModel/.test(argument)), false,
+      `the loop hands ${callee} no unit model`);
+  }
+  const asks = "renderLookups.requestUnitModels(world.state.objects";
+  assert.deepEqual(callArgumentsAt(loop, asks, "renderLookups.requestUnitModels"),
+    ["world.state.objects", "renderer.unitModelWants()", "unitModel"]);
+  assertOrder(loop, ["renderer.draw(", asks, "renderer.renderPortraits(now)"], "the asking path runs after draw, before the portraits");
+  const host = await familySource(["browser/LiveFormalRenderBenchmarkHost.ts"]);
+  assert.deepEqual(callArguments(host, "this.#renderLookups.requestUnitModels"),
+    ["replay.state.objects", "resources.renderer.unitModelWants()", "bindings.unitModel"]);
   // 22.10 ARC-2 S6a: the bench's table moved to BenchScene.ts so the worker bench page shares it.
-  assert.match(source("bench/BenchScene.ts"), /this\.models\.set\(object\.guid, model\)/);
-  assert.match(source("bench/Harness.ts"), /unitModels\.refresh\(state\)/);
+  assert.deepEqual(callArguments(await familySource(["browser/bench/BenchScene.ts"]), "this.models.set"), ["object.guid", "model"]);
+  assert.deepEqual(callArguments(await familySource(["browser/bench/Harness.ts"]), "unitModels.refresh"), ["state"]);
 });
 
 test("WorldState marks an object's fields written on every write path the unit table keys on", async () => {
@@ -328,6 +336,30 @@ test("WorldState marks an object's fields written on every write path the unit t
   assert.equal(fieldsVersion(fields), 1, "setField");
   assert.equal(state.patchField(5n, F("UNIT_FIELD_DISPLAYID"), 8), true);
   assert.equal(fieldsVersion(fields), 2, "patchField");
-  const source = readFileSync(new URL("../src/world/WorldState.ts", import.meta.url), "utf8");
-  assert.match(source, /changed\[slot\] = index;\n  \}\n  bumpFieldsVersion\(fields\);/, "create and values blocks (commitValues)");
+  // 09.12 (13.09): create and values blocks (commitValues), through applyUpdate rather than the function's text.
+  const { PacketWriter } = await import("../dist/code/protocol/index.js");
+  const values = new PacketWriter().u32(1).u8(0).packedGuid(5n);
+  writeUpdateFields(values, [[F("UNIT_FIELD_DISPLAYID"), 9]]);
+  state.applyUpdate(values.toUint8Array());
+  assert.equal(state.objects.get(5n).fields.get(F("UNIT_FIELD_DISPLAYID")), 9);
+  assert.equal(fieldsVersion(fields), 3, "a values block");
+  const guid = 0xf130000000001234n;
+  const create = new PacketWriter().u32(1).u8(2).packedGuid(guid).u8(3)
+    .u16(0x31).u32(0).u16(0).u32(123).f32(1).f32(2).f32(3).f32(4).u32(0);
+  for (let speed = 0; speed < 9; speed++) create.f32(speed + 1);
+  create.u32(0x0b);
+  writeUpdateFields(create, [[F("OBJECT_FIELD_ENTRY"), 42], [F("UNIT_FIELD_DISPLAYID"), 11]]);
+  state.applyUpdate(create.toUint8Array());
+  assert.equal(fieldsVersion(state.objects.get(guid).fields) > 0, true, "a create block");
 });
+
+/** The update mask and values of a create or values block (as tests/world.test.mjs writes them). */
+function writeUpdateFields(writer, entries) {
+  const sorted = entries.toSorted(([left], [right]) => left - right);
+  const blockCount = Math.floor(sorted.at(-1)[0] / 32) + 1;
+  const masks = Array.from({ length: blockCount }, () => 0);
+  for (const [index] of sorted) masks[Math.floor(index / 32)] |= 1 << (index % 32);
+  writer.u8(blockCount);
+  for (const mask of masks) writer.u32(mask);
+  for (const [, value] of sorted) writer.u32(value);
+}

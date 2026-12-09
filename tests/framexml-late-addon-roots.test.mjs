@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
 import test from "node:test";
+import { alternativeTerms, assignedExpression, familyFunction, ifCondition, squeezed } from "./source-pins.mjs";
 
 // 3.18 (owner, 12.10): a third-party LoD add-on now runs when Lua asks for it, after the HUD is up, so the
 // boot tells its listeners of the XML roots each load makes, with the add-on's name, and the world mount
@@ -65,10 +65,14 @@ test("3.18 the mount draws a late third-party add-on's parentless roots and leav
   assert.equal(frameXmlOwnerAddon("Blizzard_TalentUI"), true);
   assert.equal(frameXmlOwnerAddon("blizzard_trainerui"), true, "case-blind, as the policy");
   assert.equal(frameXmlOwnerAddon("MSBTOptions"), false);
-  const source = await readFile(new URL("../src/browser/framexml/FrameXmlWorldMount.ts", import.meta.url), "utf8");
-  assert.match(source,
-    /resources\.addonRootsCleanup = boot\.onAddonRoots\(\(roots, addon\) => \{\s*if \(resources\.renderer !== renderer \|\| frameXmlOwnerAddon\(addon\)\) return;\s*renderer\.addRoots\(roots\.filter\(\(root\) => !root\.parent\)\);/,
+  // 13.09 (w2-mount): the subscription by its assignment and the listener's guard by its terms, not by its lines.
+  const mount = await familyFunction("worldMount", "mountFrameXmlVertical");
+  const listener = assignedExpression(mount, "resources.addonRootsCleanup");
+  assert.match(listener, /^boot\.onAddonRoots\(\(roots, addon\) => \{/, "subscribed to the boot's late roots");
+  assert.deepEqual(alternativeTerms(ifCondition(listener, "resources.renderer")),
+    ["resources.renderer !== renderer", "frameXmlOwnerAddon(addon)"], "owners and a stale renderer are left out");
+  assert.ok(squeezed(listener).includes("return;renderer.addRoots(roots.filter((root)=>!root.parent));"),
     "subscribed right after the mount, owners and parented roots left out");
-  assert.match(source, /function cleanupPublishedMount\(record: FrameXmlMountResources\): void \{[\s\S]{0,200}record\.addonRootsCleanup\?\.\(\)/,
+  assert.ok(squeezed(await familyFunction("worldMount", "cleanupPublishedMount")).includes("bestEffortCleanup(()=>record.addonRootsCleanup?.());"),
     "and unsubscribed with the mount");
 });

@@ -262,13 +262,45 @@ test("GET /vmap/gobject-volumes: Origin, version, ids, one child per new root, m
   assert.equal(await serveGameObjectVolumesRoute(none.request, none.response, none.url, new Map(), { ...options, readConvexVolumes: undefined }), false);
 });
 
-test("the route is wired into the gateway with the child reader", async () => {
-  const { readFile } = await import("node:fs/promises");
-  const gateway = await readFile(new URL("../src/gateway/Gateway.ts", import.meta.url), "utf8");
-  const configuration = await readFile(new URL("../src/gateway/GatewayConfiguration.ts", import.meta.url), "utf8");
-  assert.match(gateway, /serveGameObjectVolumesRoute\(request, response, url, indexes\.catalogs/);
-  assert.match(gateway, /readConvexVolumes\?:/);
-  assert.match(configuration, /convex-volumes\.mjs/);
+test("the route is wired into the gateway with the child reader", async (t) => {
+  // 09.12 (13.09): the gateway's answer with a reader in its options, instead of its text. The configuration spawns
+  // the child, which a test does not run: that one stays a pin, by the spawn call's arguments.
+  const { allCallArguments, familySource } = await import("./source-pins.mjs");
+  const spawns = allCallArguments(await familySource("gatewayConfiguration"), "spawn");
+  assert.ok(spawns.some((args) => /"tools\/convex-volumes\.mjs"/.test(args[1] ?? "")), "the reader runs tools/convex-volumes.mjs");
+  let dbc;
+  try {
+    dbc = (await import("../tools/paths.mjs")).dbcDirectory();
+  } catch {
+    t.skip("no tswow dataset on this machine");
+    return;
+  }
+  const [{ copyFile, mkdtemp, rm }, { tmpdir }, { join }, { startGateway }, { loadGameObjectDisplayMetadata }] = await Promise.all([
+    import("node:fs/promises"), import("node:os"), import("node:path"), import("../dist/code/gateway/Gateway.js"),
+    import("../dist/code/gateway/GameObjectMetadata.js"),
+  ]);
+  const box = await mkdtemp(join(tmpdir(), "webclient-volumes-route-"));
+  await copyFile(join(dbc, "GameObjectDisplayInfo.dbc"), join(box, "GameObjectDisplayInfo.dbc"));
+  const displays = await loadGameObjectDisplayMetadata(box);
+  const asked = [];
+  const gateway = await startGateway({
+    host: "127.0.0.1", port: 0, auth: { host: "127.0.0.1", port: 9 }, world: { host: "127.0.0.1", port: 9 },
+    allowedOrigins: [ORIGIN], dbcDirectory: box, datasetPollMs: 0,
+    readConvexVolumes: async (paths) => {
+      asked.push(...paths);
+      return Object.fromEntries(paths.map((path) => [path, BOX]));
+    },
+  });
+  try {
+    const response = await fetch(`http://127.0.0.1:${gateway.port}/vmap/gobject-volumes?v=${GAME_OBJECT_VOLUMES_VERSION}&ids=3015`,
+      { headers: { origin: ORIGIN } });
+    assert.equal(response.status, 200);
+    assert.deepEqual((await response.json()).volumes, [{ displayId: 3015, planes: BOX }]);
+    assert.deepEqual(asked, [displays.get(3015).model], "the gateway's own reader option is the one asked");
+  } finally {
+    await gateway.close();
+    await rm(box, { recursive: true, force: true });
+  }
 });
 
 // ---------------------------------------------------------------------------------------------

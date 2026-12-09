@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test, { after } from "node:test";
+import { familyFunction, guardOf, squeezed } from "./source-pins.mjs";
 import { isolatedUi } from "./fixtures/isolated-ui.mjs";
 import { installFakeUiDocument } from "./fixtures/fake-ui-document.mjs";
 
@@ -157,10 +158,14 @@ test("11.02-F2: the world mount hides the native row by the mark, only with the 
 test("11.02-F2-review: a refused micro-button gate holds the stock row hidden past VehicleMenuBar_MoveMicroButtons", async () => {
   // The hold itself is exercised over the MPQ vertical (framexml-vehicle-vertical); here, that the mount's
   // refused branch uses it rather than a plain Hide, which the stock Lua undoes on the next loading screen.
-  const { readFile } = await import("node:fs/promises");
-  const source = await readFile(new URL("../src/browser/framexml/FrameXmlWorldMount.ts", import.meta.url), "utf8");
-  assert.match(source, /\} else holdFrameXmlMicroButtonsHidden\(boot, FRAMEXML_MICROBUTTON_NAMES\);/);
-  assert.doesNotMatch(source, /\} else hideFrameXmlMicroButtons\(boot\);/);
+  // 13.09 (w2-mount): named through the `worldMount` family; the branch by its guard, not its line.
+  const mount = await familyFunction("worldMount", "mountFrameXmlVertical");
+  assert.deepEqual(guardOf(mount, "setNativeMicroButtonsReplacementActive(true);"), ["microButtons"],
+    "the stock row replaces the native one only when the micro-button gate passed");
+  const refused = squeezed(mount);
+  assert.ok(refused.includes("setNativeMicroButtonsReplacementActive(true);}elseholdFrameXmlMicroButtonsHidden(boot,FRAMEXML_MICROBUTTON_NAMES);"),
+    "the refused branch holds the stock row hidden");
+  assert.ok(!refused.includes("}elsehideFrameXmlMicroButtons(boot);"));
 });
 
 // ---- the row itself (ui/PetBar.ts, transpiled on its own) ------------------------------------------

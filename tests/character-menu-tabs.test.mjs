@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
+import { assertOrder, assignedExpression, callArguments, familyFunction, guardedBlock, squeezed } from "./source-pins.mjs";
 
+// 13.09 (w2-mount): the action router has no family yet; the orchestrator lists it (part `actions`).
+const ACTIONS = ["browser/input/Actions.ts"];
 const root = new URL("../", import.meta.url);
 const source = (path) => readFile(new URL(path, root), "utf8");
 
@@ -40,62 +43,61 @@ test("character owns skills and collections as accessible fixed-size tabs", asyn
 });
 
 test("character/spellbook routes reach the gated original owners only", async () => {
-  const [bindings, actions, windows, mount, entry] = await Promise.all([
-    source("src/browser/input/Bindings.ts"),
-    source("src/browser/input/Actions.ts"),
+  const [windows, productionMount, owners, entry, actions] = await Promise.all([
     source("src/browser/ui/Windows.ts"),
-    source("src/browser/framexml/FrameXmlWorldMount.ts"),
-    source("src/browser/app/EnterWorld.ts"),
+    familyFunction("worldMount", "mountFrameXmlVertical"),
+    familyFunction("worldMount", "createFrameXmlTalentOwners"),
+    familyFunction("enterWorld", "enterWorld"),
+    familyFunction(ACTIONS, "runAction"),
   ]);
 
-  assert.match(bindings, /toggleCharacter:\s*\["KeyC",\s*""\]/);
-  assert.match(bindings, /toggleSpellbook:\s*\["KeyP",\s*""\]/);
-  assert.match(bindings, /toggleTalents:\s*\["KeyN",\s*""\]/);
-  assert.match(actions, /case "toggleCharacter":\s*toggleFrameXmlCharacter\(\);/);
-  assert.match(actions, /case "toggleSpellbook":\s*toggleFrameXmlSpellBook\(\);/);
-  assert.match(actions, /case "toggleTalents":\s*toggleFrameXmlTalent\(\);/);
+  // 13.09 (w2-mount): the default keys are read from the binding table itself, not its source text.
+  const { DEFAULT_BINDINGS } = await import("../dist/code/browser/input/Bindings.js");
+  assert.deepEqual(DEFAULT_BINDINGS.toggleCharacter, ["KeyC", ""]);
+  assert.deepEqual(DEFAULT_BINDINGS.toggleSpellbook, ["KeyP", ""]);
+  assert.deepEqual(DEFAULT_BINDINGS.toggleTalents, ["KeyN", ""]);
+  const routes = squeezed(actions);
+  assert.ok(routes.includes("case\"toggleCharacter\":toggleFrameXmlCharacter();"));
+  assert.ok(routes.includes("case\"toggleSpellbook\":toggleFrameXmlSpellBook();"));
+  assert.ok(routes.includes("case\"toggleTalents\":toggleFrameXmlTalent();"));
 
   assert.match(windows, /characterToggle\.addEventListener\("click",\s*\(\) => \{\s*toggleFrameXmlCharacter\(\);\s*\}\);/);
   assert.match(windows, /spellbookToggle\.addEventListener\("click",\s*\(\) => \{\s*toggleFrameXmlSpellBook\(\);\s*\}\);/);
   assert.match(windows, /talentsToggle\.addEventListener\("click",\s*\(\) => \{\s*toggleFrameXmlTalent\(\);\s*\}\);/);
 
-  const mountStart = mount.indexOf("export async function mountFrameXmlVertical");
-  const mountEnd = mount.indexOf("export function unmountFrameXmlVertical", mountStart);
-  assert.notEqual(mountStart, -1, "production mount entry point must remain discoverable");
-  assert.notEqual(mountEnd, -1, "production mount teardown must remain discoverable");
-  const productionMount = mount.slice(mountStart, mountEnd);
-
-  assert.match(productionMount, /spellBookGate\s*\(/);
-  assert.match(productionMount, /createFrameXmlTalentOwners\s*\(/);
-  assert.match(productionMount, /frameXmlCharacterModelGate\s*\(/);
-  assert.match(productionMount, /publishFrameXmlSpellBook\s*\(/);
-  assert.match(productionMount, /publishFrameXmlCharacter\s*\(/);
-  assert.match(productionMount, /includeActiveTsAddons:\s*options\.includeActiveTsAddons\s*\?\?\s*true/,
+  const mount = squeezed(productionMount);
+  for (const call of ["spellBookGate(", "createFrameXmlTalentOwners(", "frameXmlCharacterModelGate("]) {
+    assert.ok(mount.includes(call), `the production mount acquires its owner through ${call}`);
+  }
+  const boot = squeezed(callArguments(productionMount, "new FrameXmlBoot")[0]);
+  assert.ok(boot.includes("includeActiveTsAddons:options.includeActiveTsAddons??true"),
     "direct mounts retain generated blocks from the winning FrameXML TOC by default");
-  assert.match(entry, /new FrameXmlInterfaceController\([\s\S]*?mountFrameXmlVertical\(\{[\s\S]*?includeActiveTsAddons:\s*true/,
+  assert.ok(squeezed(callArguments(entry, "module.mountFrameXmlVertical")[0]).includes("includeActiveTsAddons:true"),
     "world entry runs the modules' addons (owner, 12.10: no switch)");
   // 9.10: N is an add-on's owner when an add-on replaced ToggleTalentFrame, else the lazy stock one.
-  assert.match(productionMount, /resources\.talentOwner\s*=\s*talentOwners\.talent;/);
-  const ownersStart = mount.indexOf("export function createFrameXmlTalentOwners");
-  assert.notEqual(ownersStart, -1);
-  const owners = mount.slice(ownersStart, mount.indexOf("\n}\n", ownersStart));
-  assert.match(owners, /createPatchedFrameXmlTalentOwner\s*\(/);
-  assert.match(owners, /createLazyFrameXmlTalentOwner\s*\(/);
-  assert.match(productionMount, /hideTalentsWindow\(\);\s*resources\.talentOwnerCleanup\s*=\s*publishFrameXmlTalent\(resources\.talentOwner\)/,
+  assert.equal(assignedExpression(productionMount, "resources.talentOwner"), "talentOwners.talent");
+  assert.ok(squeezed(owners).includes("createPatchedFrameXmlTalentOwner("));
+  assert.ok(squeezed(owners).includes("createLazyFrameXmlTalentOwner("));
+  const talent = guardedBlock(productionMount, "resources.talentOwnerCleanup = publishFrameXmlTalent(resources.talentOwner)");
+  assert.deepEqual(talent.terms, ["resources.talentOwner"]);
+  assertOrder(talent.body, ["hideTalentsWindow();", "publishFrameXmlTalent("],
     "patched acquisition closes native before publishing the one N owner");
-  assert.match(productionMount, /if \(resources\.characterOwner\)[\s\S]*?characterWindow\.hidden\s*=\s*true/);
-  assert.match(productionMount, /if \(resources\.spellbookFrame\)[\s\S]*?spellbookWindow\.hidden\s*=\s*true/);
-  assert.match(productionMount, /publishFrameXmlBags\s*\(/,
+  const character = guardedBlock(productionMount, "characterWindow.hidden = true;");
+  assert.deepEqual(character.terms, ["resources.characterOwner"]);
+  assert.ok(character.body.includes("publishFrameXmlCharacter("), "the character owner is published where native is hidden");
+  const spellbook = guardedBlock(productionMount, "spellbookWindow.hidden = true;");
+  assert.deepEqual(spellbook.terms, ["resources.spellbookFrame"]);
+  assert.ok(spellbook.body.includes("publishFrameXmlSpellBook("), "the spellbook owner is published where native is hidden");
+  assert.ok(mount.includes("publishFrameXmlBags("),
     "unrelated stock FrameXML capabilities must remain mounted");
-  assert.match(productionMount, /publishFrameXmlQuest\s*\(/,
+  assert.ok(mount.includes("publishFrameXmlQuest("),
     "the production-owner change must not disable the quest vertical");
 });
 
 test("HUD has one centered game-menu button and diagnostics only lives inside that menu", async () => {
-  const [html, windows, actions, menu, css] = await Promise.all([
+  const [html, windows, menu, css] = await Promise.all([
     source("index.html"),
     source("src/browser/ui/Windows.ts"),
-    source("src/browser/input/Actions.ts"),
     source("src/browser/ui/GameMenu.ts"),
     source("src/browser/style.css"),
   ]);
@@ -105,7 +107,7 @@ test("HUD has one centered game-menu button and diagnostics only lives inside th
   assert.doesNotMatch(html, /id="professions-toggle"/);
   assert.doesNotMatch(html, /id="diagnostics-toggle"/);
   assert.match(windows, /gameMenuToggle\.addEventListener\("click",\s*toggleGameMenu\)/);
-  assert.match(actions, /toggleFrameXmlCharacterTab\("SkillFrame"\)/);
+  assert.ok(squeezed(await familyFunction(ACTIONS, "runAction")).includes("toggleFrameXmlCharacterTab(\"SkillFrame\")"));
   assert.match(menu, /aria-expanded/);
   assert.match(css, /\.game-menu\s*\{[\s\S]*?top:\s*50%[\s\S]*?left:\s*50%[\s\S]*?resize:\s*none[\s\S]*?transform:\s*translate\(-50%,\s*-50%\)/,
     "the Escape menu opens as one stable centered game menu, not another drifting tool panel");

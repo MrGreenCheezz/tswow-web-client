@@ -16,9 +16,12 @@ import {
 import { TRANSITION_SIDECAR_WAIT, settleTransition } from "../dist/code/browser/PendingTransition.js";
 import { poseTransitionGivesWay } from "../dist/code/browser/PoseTransitionCut.js";
 import {
-  assertGuard, assertOrder, assignedExpression, callArguments, functionSource, ifConditions, initializerOf,
-  readSource, rendererMember,
+  assertGuard, assertOrder, assignedExpression, callArguments, familyFunction, ifConditions, initializerOf,
+  rendererMember,
 } from "./source-pins.mjs";
+
+/** `browser/game/Physics.ts`, a part with no family of its own yet. */
+const PHYSICS = ["browser/game/Physics.ts"];
 import { animationPlaysOnUpperBody, unitActionDisplay } from "../dist/code/browser/UnitActionArbiter.js";
 import { WorldState } from "../dist/code/world/WorldState.js";
 import { MOVEMENT_FLAGS as F } from "../dist/code/world/MovementProtocol.js";
@@ -43,17 +46,16 @@ test("0x007617f0: FALLING_FAR — a walk-off after 500 ms, a jump once 1/9 yard 
 
 test("the physics raises and clears the flag, and the own packets carry it", async () => {
   // 13.09 (09.12, lane units): by function, order, guard and assigned value instead of whole lines.
-  const physics = await readSource("browser/game/Physics.ts");
-  const airborne = functionSource(physics, "stepAirborne");
+  // 13.09 (09.12, second wave, lane input): named by part and function (`familyFunction`), not by file.
+  const airborne = await familyFunction(PHYSICS, "stepAirborne");
   assertOrder(airborne, ["motion.fallTime += elapsed * 1000", "motion.fallingFar = fallsFar("], "after the step moved the mover");
   assertGuard(airborne, "motion.fallingFar = fallsFar(", ["!motion.fallingFar"], "raised once per fall");
   assert.deepEqual(callArguments(airborne, "fallsFar"), ["motion", "position.z"]);
   assertGuard(airborne, "motion.fallStartZ = zBefore", ["Number.isNaN(motion.fallStartZ)"], "the fall's start is kept");
-  assert.equal(assignedExpression(functionSource(physics, "land"), "motion.fallingFar"), "false");
-  const movement = await readSource("browser/input/Movement.ts");
-  assertGuard(functionSource(movement, "movementFlags"), "flags |= MOVEMENT_FLAGS.fallingFar",
+  assert.equal(assignedExpression(await familyFunction(PHYSICS, "land"), "motion.fallingFar"), "false");
+  assertGuard(await familyFunction("movement", "movementFlags"), "flags |= MOVEMENT_FLAGS.fallingFar",
     ["motion.mode === \"air\"", "!flying", "motion.fallingFar"], "the own packets carry it");
-  const report = functionSource(movement, "reportPhysicsEvent");
+  const report = await familyFunction("movement", "reportPhysicsEvent");
   assertGuard(report, "self.fallJumped = ", ["self"], "the own fall remembers its jump");
   assert.equal(assignedExpression(report, "self.fallJumped"), "event === \"jump\"");
 });

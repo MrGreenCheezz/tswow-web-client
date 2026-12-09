@@ -1,9 +1,12 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
 import test from "node:test";
+import { callArguments, familyMember, familySource } from "./source-pins.mjs";
 import { IMAGE_RETRY_BACKOFF_MS } from "../dist/code/browser/CharacterAtlas.js";
 import { setRecencyStampLimitForTests } from "../dist/code/browser/RecencyStamps.js";
 import { EnvironmentClient, TERRAIN_GRID_SIZE } from "../dist/code/browser/Terrain.js";
+
+/** 09.12 (13.09): the environment client's files, for the few pins below (no SOURCE_FAMILIES entry yet). */
+const TERRAIN = "terrain";
 
 // Merged 2026-10-20 from 3 files; each block below is one former file,
 // kept in its own scope so its helpers and module loads stay as they were.
@@ -210,14 +213,11 @@ test("P1-10a-2: the same across frame renumbering", async () => {
 });
 
 test("P1-10a-2: frame demand is written in place, with no per-frame set", async () => {
-  const source = await readFile(new URL("../src/browser/Terrain.ts", import.meta.url), "utf8");
-  const body = (head) => {
-    const start = source.indexOf(`  ${head}(`);
-    assert.ok(start >= 0, head);
-    return source.slice(start, source.indexOf("\n  }\n", start));
-  };
-  assert.doesNotMatch(source, /this\.#(frameModelKeys|activeModelKeys)/, "the two sets are gone");
-  assert.match(body("#touchModelDemand"), /this\.#modelDemand\.set\(key, frame \* 2 \+ carried\);/);
+  // 09.12 (13.09): through the helpers, by member (the part: the environment client, browser/Terrain.ts). What the
+  // demand does is the replays above; these pins hold only that it is written in place.
+  assert.doesNotMatch(await familySource(TERRAIN), /this\.#(frameModelKeys|activeModelKeys)/, "the two sets are gone");
+  assert.deepEqual(callArguments(await familyMember(TERRAIN, "#touchModelDemand"), "this.#modelDemand.set"),
+    ["key", "frame * 2 + carried"]);
 });
 }
 
@@ -365,15 +365,10 @@ test("P1-10a: renumbering the stamps mid-run keeps the eviction order", async ()
 });
 
 test("P1-10a: model hits are stamped in place and the frame sets are not rebuilt at commit", async () => {
-  const source = await readFile(new URL("../src/browser/Terrain.ts", import.meta.url), "utf8");
-  const body = (head) => {
-    const start = source.indexOf(`  ${head}(`);
-    assert.ok(start >= 0, head);
-    return source.slice(start, source.indexOf("\n  }\n", start));
-  };
-  assert.doesNotMatch(body("#touchModel"), /\.delete\(/, "#touchModel re-inserts nothing");
-  assert.doesNotMatch(body("#lookupModel"), /\.delete\(/, "#lookupModel re-inserts nothing");
-  assert.doesNotMatch(body("endResourceFrame"), /new (Set|Map)/, "endResourceFrame allocates no frame sets");
+  // 09.12 (13.09): by member through the helpers; the eviction order itself is the replays above.
+  assert.doesNotMatch(await familyMember(TERRAIN, "#touchModel"), /\.delete\(/, "#touchModel re-inserts nothing");
+  assert.doesNotMatch(await familyMember(TERRAIN, "#lookupModel"), /\.delete\(/, "#lookupModel re-inserts nothing");
+  assert.doesNotMatch(await familyMember(TERRAIN, "endResourceFrame"), /new (Set|Map)/, "endResourceFrame allocates no frame sets");
 });
 }
 

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import test from "node:test";
+import { assertGuard, assertOrder, assignedExpression, familyFunction, readSource, squeezed } from "./source-pins.mjs";
 
 // Renderer and widget residuals other lanes asked for (wave 5, lane RZ): the profession and auction
 // GameTooltip setters, a FontString's vertex colour as its text colour, the implicit button label
@@ -322,8 +322,8 @@ test("the glue realm list's names are justified by their GlueFontNormalLeft, as 
   }
 });
 
-test("style.css keeps the page's focus ring off every drawn FrameXML widget", () => {
-  const css = readFileSync(new URL("../src/browser/style.css", import.meta.url), "utf8");
+test("style.css keeps the page's focus ring off every drawn FrameXML widget", async () => {
+  const css = await readSource("browser/style.css");
   // Outranks the page-wide `:focus-visible` ring (one pseudo-class) by the host id.
   assert.match(css, /#framexml-world-host \[data-framexml-name\]:focus-visible\s*\{\s*outline:\s*none;\s*\}/);
   assert.match(css, /^:focus-visible \{ outline: 2px solid/m);
@@ -511,11 +511,16 @@ test("/dbc/declined-words follows a rebuilt dataset: new tables are a new body a
   }
 });
 
-test("the world mount asks for the dictionary after the HUD is up and redraws what it declined", () => {
-  const source = readFileSync(new URL("../src/browser/framexml/FrameXmlWorldMount.ts", import.meta.url), "utf8");
-  assert.match(source, /loadFrameXmlDeclensionDictionary\(origin\)\.then\(\(installed\) => \{\s*if \(installed[^\n]*renderer\.refreshDeclinedText\(\)/);
+test("the world mount asks for the dictionary after the HUD is up and redraws what it declined", async () => {
+  // 13.09 (w2-mount): the mount named through its family; the guard by its terms, not its line.
+  const mount = await familyFunction("worldMount", "mountFrameXmlVertical");
+  const load = squeezed(mount);
+  assertOrder(load, ["loadFrameXmlDeclensionDictionary(origin).then((installed)=>{", "renderer.refreshDeclinedText()"],
+    "the declined text is redrawn when the dictionary arrives");
+  assertGuard(mount, "renderer.refreshDeclinedText()", ["installed", "resources.renderer === renderer"],
+    "only an installed dictionary of this mount's renderer redraws");
   // RZ7: a settings change only refits the stage; the renderer's container observer follows it.
-  assert.match(source, /resources\.settingsCleanup = watchSettingsApplied\(fit\);/);
+  assert.equal(assignedExpression(mount, "resources.settingsCleanup"), "watchSettingsApplied(fit)");
 });
 
 /**

@@ -3,7 +3,7 @@
 // copies it, applied by RenderFrameReceiver — then drawn later on the worker's clock with `advance`.
 import assert from "node:assert/strict";
 import test from "node:test";
-import { readFile } from "node:fs/promises";
+import { familySource, methodHarness, withInertFields } from "./source-pins.mjs";
 import { WorldState } from "../dist/code/world/WorldState.js";
 import { parseMonsterMove } from "../dist/code/world/MonsterMoveProtocol.js";
 import { UPDATE_FIELDS } from "../dist/code/generated/updateFields.js";
@@ -14,6 +14,8 @@ import {
 import { liftCarrierPose } from "../dist/code/browser/LiftClock.js";
 import { livingSplineCreatePacket, monsterMovePacket } from "./fixtures/world-packets.mjs";
 
+/** `browser/bench/BenchRender.worker.ts`, the bench's render worker: a part with no family of its own yet. */
+const BENCH_WORKER = ["browser/bench/BenchRender.worker.ts"];
 const F = (name) => UPDATE_FIELDS[name].offset;
 const ON_TRANSPORT = 0x200;
 const PERIOD = 10;
@@ -215,10 +217,18 @@ test("lockstep draws use the exact input: the bench worker restores it before ev
   receiver.advance(1200, PERIOD);
   receiver.exact();
   assert.equal(receiver.world.objects.get(1n).position.y, 0.5);
-  const source = await readFile(new URL("../src/browser/bench/BenchRender.worker.ts", import.meta.url), "utf8");
-  const drawNow = source.slice(source.indexOf("async #drawNow("), source.indexOf("#readiness() {"));
-  assert.match(drawNow, /this\.#receiver\.exact\(\);\s*(\/\/[^\n]*\n\s*)*this\.#draw\(undefined\)/, "drawNow draws the exact input");
-  assert.doesNotMatch(drawNow, /advance\(/);
+  // 13.09 (09.12, second wave, lane input): the bench worker's own `#drawNow`, run (`methodHarness`), instead of a
+  // window of its text.
+  const Session = await methodHarness(await familySource(BENCH_WORKER), "BenchRenderSession", ["#drawNow"]);
+  const steps = [];
+  const raw = new Session();
+  raw.receiver = {
+    exact: () => { steps.push("exact"); },
+    advance: () => { steps.push("advance"); },
+  };
+  raw.draw = (at) => { steps.push(`draw ${at}`); };
+  await withInertFields(raw).drawNow({ args: [] });
+  assert.deepEqual(steps, ["exact", "draw undefined"], "drawNow draws the exact input, never an advanced one");
 });
 
 test("the bench summary counts the worker frames by what they drew", () => {

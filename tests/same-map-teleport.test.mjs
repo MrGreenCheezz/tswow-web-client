@@ -9,6 +9,10 @@ import { MOVEMENT_FLAGS, readMovementInfo, writeMovementInfoBody } from "../dist
 import { WorldClient } from "../dist/code/world/WorldClient.js";
 import { classifyTeleport, NEAR_TELEPORT_YARDS } from "../dist/code/browser/game/TeleportKind.js";
 import { applySameMapTeleport, handleSameMapTeleport } from "../dist/code/browser/game/TeleportEffects.js";
+import { destinationStreamed } from "../dist/code/browser/app/DestinationStreamed.js";
+import {
+  assertOrder, assignedExpression, blockAfter, callArguments, familyFunction, guardOf, memberSource, squeezed,
+} from "./source-pins.mjs";
 
 const SELF = 0x1234n;
 const TRANSPORT = 0x1fc0_0000_0000_0042n;
@@ -267,33 +271,50 @@ test("the handler classifies with the destination's readiness and returns the ki
 
 // ---- the browser's wiring (EnterWorld.ts, Minimap.ts) -------------------------------------------
 
+test("a destination counts as streamed only when the terrain and then the collision have both answered", () => {
+  // 09.12 (13.09): the loading screen's own release test, out of EnterWorld.ts as a function of its own.
+  const asked = [];
+  const stream = (name, ready) => ({ isReady: (map, x, y) => { asked.push([name, map, x, y]); return ready; } });
+  assert.equal(destinationStreamed({ terrain: stream("terrain", true), collision: stream("collision", true) }, 530, 1, 2), true);
+  assert.deepEqual(asked, [["terrain", 530, 1, 2], ["collision", 530, 1, 2]], "both asked about the destination itself");
+  asked.length = 0;
+  assert.equal(destinationStreamed({ terrain: stream("terrain", false), collision: stream("collision", true) }, 530, 1, 2), false);
+  assert.deepEqual(asked, [["terrain", 530, 1, 2]], "the collision is not asked while the terrain has not answered");
+  assert.equal(destinationStreamed({ terrain: stream("terrain", true), collision: stream("collision", false) }, 530, 1, 2), false);
+  assert.equal(destinationStreamed({ terrain: undefined, collision: stream("collision", true) }, 530, 1, 2), false,
+    "no terrain client is not ready");
+  assert.equal(destinationStreamed({ terrain: stream("terrain", true), collision: undefined }, 530, 1, 2), false,
+    "no collision source is not ready");
+});
+
 test("EnterWorld answers onSameMapTeleport through handleSameMapTeleport with the loading screen's readiness", async () => {
-  const { readFile } = await import("node:fs/promises");
-  const enter = await readFile(new URL("../src/browser/app/EnterWorld.ts", import.meta.url), "utf8");
-  const start = enter.indexOf("world.onSameMapTeleport = (mapId, destination, origin) => {");
-  assert.ok(start > 0, "the handler is assigned");
-  const block = enter.slice(start, enter.indexOf("\n  };", start));
-  assert.match(block, /if \(game\.world !== world\) return;/, "a retired world's teleport does nothing");
-  assert.match(block, /handleSameMapTeleport\(\{/);
-  assert.match(block, /game\.terrain\?\.isReady\(map, x, y\) === true\s*&& game\.collision\?\.isReady\(map, x, y\) === true/,
+  // 09.12 (13.09): the handler inside `enterWorld` by its head, the effects by the object it hands over.
+  const enter = await familyFunction("enterWorld", "enterWorld");
+  const block = blockAfter(enter, "world.onSameMapTeleport = (mapId, destination, origin) => {");
+  assertOrder(block, ["game.world !== world", "handleSameMapTeleport("], "a retired world's teleport does nothing");
+  const [effects, ...where] = callArguments(block, "handleSameMapTeleport");
+  assert.deepEqual(where, ["mapId", "destination", "origin"]);
+  const handed = squeezed(effects);
+  assert.ok(handed.includes("destinationReady:(map,x,y)=>destinationStreamed(game,map,x,y)"),
     "near only onto terrain and collision that have both answered");
   for (const effect of ["resetCharacterMotion", "refreshCollision", "reissueHeldMovement", "spellVisualsWorldChanged",
     "showLoadingScreen", "clearHeldKeys", "invalidateGroundCover", "clearPortraitTargets", "holdUntilReady"]) {
-    assert.match(block, new RegExp(`\\b${effect}\\b`), effect);
+    assert.match(effects, new RegExp(`\\b${effect}\\b`), effect);
   }
-  assert.match(block, /refreshUnitFrames: \(\) => showUnitFrames\(\)/, "redraw, not forget, the encounter");
-  assert.match(block, /refreshMinimapZone: forgetMinimapZone/);
-  assert.match(block, /holdUntilReady: \(map\) => holdForGround\(/, "5.36: the unseen wait");
+  assert.ok(handed.includes("refreshUnitFrames:()=>showUnitFrames()"), "redraw, not forget, the encounter");
+  assert.ok(handed.includes("refreshMinimapZone:forgetMinimapZone"));
+  assert.ok(handed.includes("holdUntilReady:(map)=>holdForGround("), "5.36: the unseen wait");
   for (const never of ["collision?.reset(", "forgetUnitFrames(", "stopMusic(", "forgetZoneSound(", "forgetMinimap("]) {
     assert.ok(!block.includes(never), `a same-map teleport never calls ${never}`);
   }
 
-  const names = enter.slice(enter.indexOf("world.worldNames = worldNameSources({"));
-  const call = names.slice(0, names.indexOf("\n    });"));
-  assert.match(call, /spell: \(id\) => \{/, "spells are named from the session's rows");
-  assert.match(call, /ensureSpellNames\(\[id\]\)/, "and a missing row is asked for");
-  assert.match(call, /map: \(id\) => areas\.map\(id\)\?\.name/, "maps from Map.dbc");
+  const names = assignedExpression(enter, "world.worldNames");
+  const spell = memberSource(names, "spell");
+  assert.ok(spell.includes("game.spells.get(id)"), "spells are named from the session's rows");
+  assert.deepEqual(guardOf(spell, "ensureSpellNames([id])"), ["!row"], "and a missing row is asked for");
+  assert.ok(squeezed(names).includes("map:(id)=>areas.map(id)?.name"), "maps from Map.dbc");
 
+  const { readFile } = await import("node:fs/promises");
   const minimap = await readFile(new URL("../src/browser/ui/Minimap.ts", import.meta.url), "utf8");
   const forget = minimap.slice(minimap.indexOf("export function forgetMinimapZone(): void {"));
   const body = forget.slice(0, forget.indexOf("\n}"));

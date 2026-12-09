@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { callArguments, familyFunction, familySource } from "./source-pins.mjs";
 import { PacketWriter } from "../dist/code/protocol/PacketWriter.js";
 import { OPCODES } from "../dist/code/generated/opcodes.js";
 import { UPDATE_FIELDS } from "../dist/code/generated/updateFields.js";
@@ -243,9 +244,9 @@ test("WorldClient review 02.10: SMSG_DESTROY_OBJECT and a new CREATE within 30 s
   client.close();
 });
 
+// 13.09 (09.12, second wave, lane input): by the `loop` part and its frame's call, not by the file's text.
 test("the game loop pumps the queue and no longer polls every five seconds", async () => {
-  const { readFile } = await import("node:fs/promises");
-  const loop = await readFile(new URL("../src/browser/game/Loop.ts", import.meta.url), "utf8");
-  assert.doesNotMatch(loop, /requestQuestGiverStatus\(/);
-  assert.match(loop, /pumpQuestGiverStatus(?:\?\.)?\(now\)/);
+  assert.ok(!(await familySource("loop")).includes("requestQuestGiverStatus("), "no five-second poll");
+  assert.deepEqual(callArguments(await familyFunction("loop", "frame"), "game.world?.pumpQuestGiverStatus?."), ["now"],
+    "each frame pumps the queue with its own clock");
 });

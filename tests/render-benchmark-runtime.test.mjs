@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
 import test from "node:test";
+import { assertOrder, assignedExpression, callArguments, familyMember, familySource, initializerOf } from "./source-pins.mjs";
 
 import {
   RENDER_BENCHMARK_CHECKPOINT_INTERVAL_MS,
@@ -416,23 +416,18 @@ test("resource flattening preserves terrain/splat bytes and exposes labelled acc
 });
 
 test("main exposes start/finish/status hooks and closes pending GPU epoch before runtime finish", async () => {
-  const source = await readFile(new URL("../src/browser/main.ts", import.meta.url), "utf8");
-  assert.equal(source.includes("webclientRenderBenchmark"), true);
-  assert.equal(source.includes('game.renderer ? game.renderer.resetGpuTimingEpoch() : "unsupported"'), true,
+  // 09.12 (13.09): the console object's members through the `page` family, each by its own order.
+  const source = await familySource("page");
+  assert.equal(assignedExpression(source, ".webclientRenderBenchmark"), "renderBenchmarkConsole");
+  const start = await familyMember("page", "start");
+  assert.equal(initializerOf(start, "initialGpuReason"), 'game.renderer ? game.renderer.resetGpuTimingEpoch() : "unsupported"',
     "missing WebGL renderer is explicit CPU-only degradation");
-  const startBegin = source.indexOf("start(scenario: string, variant: string, runIndex: number)");
-  const activeGuard = source.indexOf("if (renderBenchmarkRuntime.active)", startBegin);
-  const cadenceReset = source.indexOf("resetFrameCadence()", activeGuard);
-  const startReset = source.indexOf("resetGpuTimingEpoch()", cadenceReset);
-  const startCapture = source.indexOf("captureRenderTelemetry(startedAt)", startReset);
-  const activate = source.indexOf("renderBenchmarkRuntime.start(", startCapture);
-  assert.ok(startBegin >= 0 && activeGuard > startBegin && cadenceReset > activeGuard
-    && startReset > cadenceReset
-    && startCapture > startReset && activate > startCapture,
+  assertOrder(start, ["if (renderBenchmarkRuntime.active)", "resetFrameCadence()", "resetGpuTimingEpoch()",
+    "captureRenderTelemetry(startedAt)", "renderBenchmarkRuntime.start("],
   "pre-run cadence/GPU reset and capture happen while the accumulator is inactive");
-  const finishStart = source.indexOf("finish(): LiveRenderBenchmarkSummary {");
-  const capture = source.indexOf("captureRenderTelemetry(endedAt)", finishStart);
-  const reset = source.indexOf("resetGpuTimingEpoch()", capture);
-  const finish = source.indexOf("renderBenchmarkRuntime.finish(endedAt, telemetry, environment)", reset);
-  assert.ok(finishStart >= 0 && capture > finishStart && reset > capture && finish > reset);
+  const finish = await familyMember("page", "finish");
+  assertOrder(finish, ["captureRenderTelemetry(endedAt)", "resetGpuTimingEpoch()", "renderBenchmarkRuntime.finish("],
+    "the pending GPU epoch is closed before the runtime finishes");
+  assert.deepEqual(callArguments(finish, "renderBenchmarkRuntime.finish"), ["endedAt", "telemetry", "environment"]);
+  assert.ok((await familyMember("page", "status")).includes("renderBenchmarkRuntime.status()"), "the status hook");
 });

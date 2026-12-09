@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import test from "node:test";
+import { assertOrder, callArguments, familyMember, initializerOf, squeezed } from "./source-pins.mjs";
 import * as THREE from "three";
 import {
   GLUE_MAX_POINT_LIGHTS, applyGlueBackdropPointLight, clampGlueLighting, glueBackdropPointLights,
@@ -86,11 +86,19 @@ test("a point light sits at its record in the model root's frame, scaled with it
   assert.equal(target.intensity, 0, "an unused light is switched off, never removed");
 });
 
-test("the stage gives every view the points and applies them after the race set", () => {
-  const source = readFileSync(new URL("../src/browser/glue/GlueModelStage.ts", import.meta.url), "utf8");
-  assert.match(source, /for \(let index = 0; index < GLUE_MAX_POINT_LIGHTS; index \+= 1\) \{\s+const point = new THREE\.PointLight\(0xffffff, 0, 1, 0\);\s+scene\.add\(point\);/);
-  assert.match(source, /const points = view\.wvm \? glueBackdropPointLights\(view\.wvm, view\.animationMs, nowMs\) : \[\];/);
-  assert.match(source, /applyGlueBackdropPointLight\(point, points\[index\], root, root\?\.scale\.x \?\? 1, GLUE_LIGHT_INTENSITY_SCALE\);/);
+/** 13.09 (w2-mount): the glue model stage and the glue character scene have no family yet (parts `glueStage`, `glueScene`). */
+const GLUE_STAGE = "glueStage";
+const GLUE_SCENE = ["browser/glue/GlueCharacterScene.ts"];
+
+test("the stage gives every view the points and applies them after the race set", async () => {
+  // 13.09 (w2-mount): named by member (`createView`, `applyState`), the loop and the call by their parts.
+  const view = squeezed(await familyMember(GLUE_STAGE, "createView"));
+  assertOrder(view, ["index<GLUE_MAX_POINT_LIGHTS;", "constpoint=newTHREE.PointLight(0xffffff,0,1,0);", "scene.add(point);"],
+    "every view holds GLUE_MAX_POINT_LIGHTS decay-free point lights in its scene");
+  const apply = await familyMember(GLUE_STAGE, "applyState");
+  assert.equal(initializerOf(apply, "points"), "view.wvm ? glueBackdropPointLights(view.wvm, view.animationMs, nowMs) : []");
+  assert.deepEqual(callArguments(apply, "applyGlueBackdropPointLight"),
+    ["point", "points[index]", "root", "root?.scale.x ?? 1", "GLUE_LIGHT_INTENSITY_SCALE"]);
 });
 
 test("a glue surface's light sum is clamped to 1, chained after the material's own steps", () => {
@@ -117,12 +125,13 @@ test("a glue surface's light sum is clamped to 1, chained after the material's o
   assert.equal(basic.onBeforeCompile, before);
 });
 
-test("both glue builds clamp what they built: the backdrop, the figure and its worn items", () => {
-  const stage = readFileSync(new URL("../src/browser/glue/GlueModelStage.ts", import.meta.url), "utf8");
-  assert.match(stage, /view\.built = built;\s+for \(const material of built\.materials\) clampGlueLighting\(material\);/);
-  const scene = readFileSync(new URL("../src/browser/glue/GlueCharacterScene.ts", import.meta.url), "utf8");
-  assert.equal(scene.match(/for \(const material of built\.materials\) clampGlueLighting\(material\);/g)?.length, 1);
+test("both glue builds clamp what they built: the backdrop, the figure and its worn items", async () => {
+  const stage = squeezed(await familyMember(GLUE_STAGE, "loadInto"));
+  assertOrder(stage, ["view.built=built;", "for(constmaterialofbuilt.materials)clampGlueLighting(material);"],
+    "the backdrop's materials are clamped as it is taken");
+  const scene = squeezed(await familyMember(GLUE_SCENE, "build"));
+  assert.ok(scene.includes("for(constmaterialofbuilt.materials)clampGlueLighting(material);"), "the figure's materials are clamped");
   // 15.11 (6.18): the worn pieces are prepared one material at a time (GlueWornPieces.ts), clamped as the figure is.
-  assert.match(scene, /prepare: \(material\) => \{\s+clampGlueLighting\(material\);/);
+  assert.ok(scene.includes("prepare:(material)=>{clampGlueLighting(material);"), "the worn pieces are clamped as the figure");
 });
 

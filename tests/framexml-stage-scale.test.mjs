@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import test from "node:test";
+import { familyFunction, familySource, initializerOf, squeezed } from "./source-pins.mjs";
 import { scaleFrameXmlStage } from "../dist/code/browser/framexml/FrameXmlStageScale.js";
 
 // 3.52: the in-world interface's stage is scaled by `zoom`, not by a `scale()` transform. Measured in
@@ -22,10 +22,11 @@ test("the stage is zoomed to the window, with no scale transform left on it", ()
   assert.equal(stage.style.isolation, "isolate", "the stacking context the transform made is kept");
 });
 
-test("both stages that host the stock interface are scaled through it", () => {
-  for (const file of ["src/browser/framexml/FrameXmlWorldMount.ts", "src/browser/framexml/main.ts"]) {
-    const source = readFileSync(new URL(`../${file}`, import.meta.url), "utf8");
-    assert.match(source, /scaleFrameXmlStage\(stage, /, `${file} scales its stage through the zoom`);
-    assert.doesNotMatch(source, /stage\.style\.transform = `scale\(/, `${file} writes no scale transform`);
+test("both stages that host the stock interface are scaled through it", async () => {
+  // 13.09 (w2-mount): each stage's `fit` by name (the world mount; the canned page `framexml/main.ts`, part `framexmlPage`).
+  for (const [part, name, family] of [["worldMount", "mountFrameXmlVertical", "worldMount"], ["framexmlPage", "main", ["browser/framexml/main.ts"]]]) {
+    const fit = initializerOf(await familyFunction(family, name), "fit");
+    assert.ok(squeezed(fit).includes("scaleFrameXmlStage(stage,"), `${part} scales its stage through the zoom`);
+    assert.doesNotMatch(await familySource(family), /stage\.style\.transform = `scale\(/, `${part} writes no scale transform`);
   }
 });

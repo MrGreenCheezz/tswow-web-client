@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { readFileSync } from "node:fs";
+import { assertGuard, assertOrder, callArguments, familyMember } from "./source-pins.mjs";
 import { UPDATE_FIELDS } from "../dist/code/generated/updateFields.js";
 import {
   DYNAMIC_OBJECT_CAST_WINDOW_MS, DynamicObjectAreas, dynamicObjectArea,
@@ -113,13 +113,17 @@ test("planPersistentArea: the PersistentAreaKit alone, held", () => {
   assert.equal(planPersistentArea({ id: 2 }, { x: 0, y: 0, z: 0 }, 0).instances.length, 0);
 });
 
-test("the coordinator hooks: noteCast on SPELL_GO, sync on tick, clear with the effects", () => {
-  const source = readFileSync(new URL("../src/browser/SpellVisualLifecycle.ts", import.meta.url), "utf8");
-  assert.match(source, /this\.#areas\.noteCast\(cast\.casterUnit !== 0n \? cast\.casterUnit : cast\.casterGuid, cast\.spellId, now\)/);
-  const tick = source.slice(source.indexOf("  tick(now = this.#now()): void {"), source.indexOf("if (this.#starts.size === 0) return;"));
-  assert.match(tick, /this\.#areas\.sync\(this\.#world\.state\.objects, now\)/);
-  const clear = source.slice(source.indexOf("  #clearEffects(): void {"), source.indexOf("  #clearEffects(): void {") + 400);
-  assert.match(clear, /this\.#areas\.clear\(\)/);
+test("the coordinator hooks: noteCast on SPELL_GO, sync on tick, clear with the effects", async () => {
+  // 09.12 (13.09): by member and call through the helpers (the part: the spell visual coordinator,
+  // browser/SpellVisualLifecycle.ts), not by windows of its text. What the areas do is the tests above.
+  const LIFECYCLE = ["browser/SpellVisualLifecycle.ts"];
+  assert.deepEqual(callArguments(await familyMember(LIFECYCLE, "#onSpellGo"), "this.#areas.noteCast"),
+    ["cast.casterUnit !== 0n ? cast.casterUnit : cast.casterGuid", "cast.spellId", "now"]);
+  const tick = await familyMember(LIFECYCLE, "tick");
+  assert.deepEqual(callArguments(tick, "this.#areas.sync"), ["this.#world.state.objects", "now"]);
+  assertGuard(tick, "this.#areas.sync(", ["this.#world"], "the areas sync only with a world");
+  assertOrder(tick, ["this.#areas.sync(","if (this.#starts.size === 0) return;"], "the areas sync before tick's early return");
+  assert.deepEqual(callArguments(await familyMember(LIFECYCLE, "#clearEffects"), "this.#areas.clear"), []);
 });
 
 // 05.10: ревью G2 — per-frame cost. An object whose spell row is still on its way (or answered "no

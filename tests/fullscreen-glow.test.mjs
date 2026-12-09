@@ -16,6 +16,7 @@ import {
   GLOW_BLUR_SPREAD, GLOW_BRIGHT_HEADROOM, GLOW_BRIGHT_KNEE, GLOW_BRIGHT_KNEE_DISPLAY, GLOW_MAX_STRENGTH,
   buildFullscreenGlowPasses, glowAddStrength, glowChainSize,
 } from "../dist/code/browser/WorldRenderer3D.js";
+import { benchmarkMetadataSettings } from "../dist/code/browser/BenchmarkMetadataSettings.js";
 import { cinematicShaftStrength } from "../dist/code/browser/CinematicShaftStrength.js";
 import { TONE_SHOULDER_GLSL, toneShoulder } from "../dist/code/browser/LightingQuality.js";
 import { resolveLighting } from "../dist/code/browser/LightClient.js";
@@ -557,9 +558,9 @@ test("the glow blends across a volume edge instead of stepping at it", () => {
 
 test("the reversibility checklist is wired end to end", async () => {
   const read = (path) => readSource(`browser/${path}`);
-  const [model, settings, host, console_, main] = await Promise.all([
+  const [model, settings, host, console_] = await Promise.all([
     read("ui/SettingsModel.ts"), read("ui/Settings.ts"),
-    read("LiveFormalRenderBenchmarkHost.ts"), read("FormalRenderBenchmarkConsole.ts"), read("main.ts"),
+    read("LiveFormalRenderBenchmarkHost.ts"), read("FormalRenderBenchmarkConsole.ts"),
   ]);
 
   assert.match(model, /id: "fullscreenGlow", label: "Полноэкранное свечение", group: "Эффекты", kind: "boolean", fallback: true,/,
@@ -587,6 +588,9 @@ test("the reversibility checklist is wired end to end", async () => {
 
   assert.match(console_, /base\.fullscreenGlow = false;/,
     "formal variants compare one pipeline against itself");
-  assert.match(main, /fullscreenGlow: applied\.fullscreenGlow,/,
+  // 09.12: the page's metadata merge is BenchmarkMetadataSettings.ts; the rule is checked on its answer.
+  assert.equal(benchmarkMetadataSettings({ fullscreenGlow: true }, { fullscreenGlow: false }).fullscreenGlow, false,
     "the run's metadata records what the renderer did, not what was asked of it");
+  assert.equal(benchmarkMetadataSettings({ fullscreenGlow: true }, undefined).fullscreenGlow, true,
+    "with no readback the request stands");
 });

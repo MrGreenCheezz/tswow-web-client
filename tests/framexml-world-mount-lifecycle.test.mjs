@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
 import test from "node:test";
+import { assertOrder, callArguments, familyFunction, initializerOf, squeezed } from "./source-pins.mjs";
 
 function fakeNode(tag) {
   const classes = new Set();
@@ -413,30 +413,31 @@ const { updateMinimap } = await import("../dist/code/browser/ui/Minimap.js");
 const { inventoryWindow } = await import("../dist/code/browser/ui/Dom.js");
 
 test("EnterWorld holds module messages from login until the JSON windows and the Lua are subscribed (9.03)", async () => {
-  const source = await readFile(new URL("../src/browser/app/EnterWorld.ts", import.meta.url), "utf8");
-  const begin = source.search(/\n    world\.customPackets\.beginBacklog\(\{ expect: \["modules", "lua"\] \}\);/);
-  const login = source.indexOf("await world.loginCharacter(");
-  assert.ok(begin > 0 && begin < login, "the backlog starts before the login packets can arrive");
-  assert.match(source, /void modules\.load\(\)\.finally\(\(\) => world\.customPackets\.consumerReady\("modules"\)\);/,
+  // 13.09 (w2-mount): named through the `enterWorld` family; the order and the two releases, not their lines.
+  const enter = squeezed(await familyFunction("enterWorld", "enterWorld"));
+  assertOrder(enter, ["world.customPackets.beginBacklog({expect:[\"modules\",\"lua\"]})", "awaitworld.loginCharacter("],
+    "the backlog starts before the login packets can arrive");
+  assert.ok(enter.includes("modules.load().finally(()=>world.customPackets.consumerReady(\"modules\"))"),
     "the windows report ready whether or not their load succeeded");
-  assert.match(source, /finally \{ finishModuleCommandLoad\(\); world\.customPackets\.consumerReady\("lua"\); \}/,
+  assert.ok(enter.includes("finally{finishModuleCommandLoad();world.customPackets.consumerReady(\"lua\");}"),
     "the Lua reports ready in the mount's finally, after the TOC's subscriptions");
 });
 
 test("EnterWorld keys saved variables by realm name, migrates the address key and reports problems (9.06)", async () => {
-  const source = await readFile(new URL("../src/browser/app/EnterWorld.ts", import.meta.url), "utf8");
-  const scope = source.slice(source.indexOf("const savedVariablesScope = "), source.indexOf("} : undefined;", source.indexOf("const savedVariablesScope = ")));
-  assert.match(scope, /\brealm: world\.realmName,/, "no gateway address in the realm part");
-  assert.match(scope, /legacyRealm: JSON\.stringify\(\[new URL\(gatewayInput\.value\.replace\(\/\^ws\/, "http"\)\)\.origin, world\.realmName\]\)/);
-  assert.match(source, /onSavedVariableProblem: \(problem\) => \{/);
-  const mount = await readFile(new URL("../src/browser/framexml/FrameXmlWorldMount.ts", import.meta.url), "utf8");
-  assert.match(mount, /removeItem: \(key: string\) => window\.localStorage\.removeItem\(key\)/);
-  assert.match(mount, /onProblem: options\.onSavedVariableProblem/);
+  const enter = await familyFunction("enterWorld", "enterWorld");
+  const scope = squeezed(initializerOf(enter, "savedVariablesScope"));
+  assert.ok(scope.includes("realm:world.realmName,"), "no gateway address in the realm part");
+  assert.ok(scope.includes("legacyRealm:JSON.stringify([newURL(gatewayInput.value.replace(/^ws/,\"http\")).origin,world.realmName])"),
+    "the v1 key (gateway origin and realm name) is named for the migration");
+  assert.ok(squeezed(enter).includes("onSavedVariableProblem:(problem)=>{"), "the entry reports a variable that will not save");
+  const boot = squeezed(callArguments(await familyFunction("worldMount", "mountFrameXmlVertical"), "new FrameXmlBoot")[0]);
+  assert.ok(boot.includes("removeItem:(key:string)=>window.localStorage.removeItem(key)"), "the boot's storage can remove a key");
+  assert.ok(boot.includes("onProblem:options.onSavedVariableProblem"), "the mount passes the problem callback to the boot");
 });
 
 test("the world mount tells the module loader which opcodes the TSWoW Lua holds (9.08)", async () => {
-  const mount = await readFile(new URL("../src/browser/framexml/FrameXmlWorldMount.ts", import.meta.url), "utf8");
-  assert.match(mount, /clientNetworkChanged: \(opcodes\) => game\.modules\?\.noteLuaOpcodes\(opcodes\),/);
+  const boot = squeezed(callArguments(await familyFunction("worldMount", "mountFrameXmlVertical"), "new FrameXmlBoot")[0]);
+  assert.ok(boot.includes("clientNetworkChanged:(opcodes)=>game.modules?.noteLuaOpcodes(opcodes)"));
 });
 
 test("chat explains pending addon commands and retires only the matching world load", async () => {

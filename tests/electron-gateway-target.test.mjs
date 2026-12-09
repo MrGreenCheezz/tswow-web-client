@@ -2,12 +2,15 @@
 // command line instead of a fixed 8090) and whether the checkout's built gateway is stale (10.11,
 // slice 3), plus source pins for the wiring in main.cjs and build.mjs, which need Electron to run.
 import assert from "node:assert/strict";
-import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, utimesSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, mkdtempSync, rmSync, utimesSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
+import {
+  allCallArguments, alternativeTerms, callArguments, conditionTerms, familyFunction, familySource, guardOf, ifCondition, initializerOf,
+} from "./source-pins.mjs";
 
 const require = createRequire(import.meta.url);
 const {
@@ -16,7 +19,6 @@ const {
 const { describeStaleness, gatewayBuildState } = require("../electron/gateway.cjs");
 
 const root = fileURLToPath(new URL("..", import.meta.url));
-const read = (path) => readFileSync(join(root, path), "utf8");
 
 test("server.json gateway settings: optional, checked, and said in words when wrong", () => {
   assert.deepEqual(parseGatewaySettings({ url: "http://203.0.113.10:8091/" }), {});
@@ -118,23 +120,32 @@ test("gatewayBuildState asks the checkout's build-gateway.mjs and reads its answ
   }
 });
 
-test("main.cjs takes the gateway from gateway-target.cjs and holds back a stale local gateway", () => {
-  const main = read("electron/main.cjs");
-  assert.doesNotMatch(main, /\$\{page\.hostname\}:\$\{GATEWAY_PORT\}/, "no gateway origin built from a fixed port");
+test("main.cjs takes the gateway from gateway-target.cjs and holds back a stale local gateway", async () => {
+  // 09.12 (13.09): main.cjs and build.mjs need Electron to run, so their wiring stays pinned, but by the declaration or
+  // call it lives in (tests/source-pins.mjs), not by whole lines. The part: the Electron shell, `electron/main.cjs`.
+  const MAIN = ["../electron/main.cjs"];
+  const main = await familySource(MAIN);
   assert.doesNotMatch(main, /\bGATEWAY_PORT\b/, "no fixed gateway port left");
-  assert.match(main, /require\("\.\/gateway-target\.cjs"\)/);
-  assert.match(main, /gatewayTarget\(explicitUrl, gatewaySettings\)/, "the secure-origin switch uses the configured gateway");
-  assert.match(main, /const pageUrl = await resolveGamePageUrl\(\)/, "the page gets ?gateway= when one is configured");
-  assert.match(main, /listening\(gateway\.port, host\)/, "the player app waits for the configured gateway");
-  assert.match(main, /--allow-stale/);
-  assert.match(main, /showStaleGatewayBuild\(window, root\)/, "the built page checks freshness before starting a gateway");
+  assert.match(main, /require\("\.\/gateway-target\.cjs"\)/,
+    "the gatewayTarget the shell calls is the module the tests above run, not a copy of its own");
+  assert.deepEqual(callArguments(initializerOf(main, "trusted"), "gatewayTarget"), ["explicitUrl", "gatewaySettings"],
+    "the secure-origin switch uses the configured gateway");
+  assert.equal(initializerOf(main, "pageUrl"), "await resolveGamePageUrl()", "the page gets ?gateway= when one is configured");
+  assert.deepEqual(callArguments(await familyFunction(MAIN, "resolveGamePageUrl"), "gatewayTarget"), ["url", "gatewaySettings"]);
+  const open = await familyFunction(MAIN, "openWhenGatewayListens");
+  assert.equal(initializerOf(open, "gateway"), "gatewayTarget(pageUrl, gatewaySettings)");
+  assert.equal(initializerOf(main, "allowStaleGateway"), 'process.argv.includes("--allow-stale")');
+  assert.ok(conditionTerms(ifCondition(open, "!allowStaleGateway")).includes("!allowStaleGateway"));
+  assert.deepEqual(callArguments(open, "showStaleGatewayBuild"), ["window", "root"],
+    "the built page checks freshness before starting a gateway");
   // L10-review: the built page with --gateway-url on another host probed 127.0.0.1:<that port>, tried
   // to start this checkout's gateway there and waited on 127.0.0.1 for good. A gateway elsewhere is
   // waited for where it is, like a players' server's; only a loopback one is started here.
-  assert.match(main, /if \(remoteUrl !== undefined \|\| !LOOPBACK_HOSTS\.has\(gateway\.hostname\)\)/,
-    "a configured gateway on another host is waited for, never started here");
-  const build = read("electron/build.mjs");
-  const files = /const APP_FILES = \[([^\]]*)\]/.exec(build)?.[1] ?? "";
-  assert.ok(files.includes('"gateway-target.cjs"'), "gateway-target.cjs must be packed or the app cannot require it");
-  assert.match(build, /playerServerConfig\(/, "server.json is written by the tested function");
+  const remote = guardOf(open, "listening(gateway.port, host)");
+  assert.equal(remote.length, 1);
+  assert.deepEqual(alternativeTerms(remote[0]).sort(), ["!LOOPBACK_HOSTS.has(gateway.hostname)", "remoteUrl !== undefined"],
+    "a configured gateway on another host is waited for, never started here; the player app waits for the configured gateway");
+  const build = await familySource(["../electron/build.mjs"]);
+  assert.ok(initializerOf(build, "APP_FILES").includes('"gateway-target.cjs"'), "gateway-target.cjs must be packed or the app cannot require it");
+  assert.ok(allCallArguments(build, "playerServerConfig").length > 0, "server.json is written by the tested function");
 });

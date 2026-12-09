@@ -1,5 +1,4 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import test from "node:test";
 
 const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
@@ -121,9 +120,10 @@ test("UnitRace answers a custom race's ClientFileString once learned", () => {
 
 test("the world FrameXML boot learns the class list with the stat catalog, from the glue's URL", async () => {
   // One cache entry with the glue screens: the version must be GlueNames' own.
-  const glue = readFileSync(new URL("../src/browser/glue/GlueNames.ts", import.meta.url), "utf8");
-  const version = /export const GLUE_CREATION_VERSION = (\d+);/.exec(glue)?.[1];
-  assert.equal(FRAMEXML_CREATION_NAMES_PATH, `/dbc/character-creation?v=${version}`);
+  // 13.09 (w2-mount): GlueNames' constant itself, not its declaration's text.
+  const { GLUE_CREATION_VERSION } = await import("../dist/code/browser/glue/GlueNames.js");
+  assert.equal(typeof GLUE_CREATION_VERSION, "number");
+  assert.equal(FRAMEXML_CREATION_NAMES_PATH, `/dbc/character-creation?v=${GLUE_CREATION_VERSION}`);
 
   forgetCreationNames();
   const requested = [];

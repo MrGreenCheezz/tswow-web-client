@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
 import test from "node:test";
+import { assignedExpression, familyFunction } from "./source-pins.mjs";
 import * as THREE from "three";
 
 // Stock SetPortraitTexture beyond the HUD/quest slots: the renderer's stock target set
@@ -814,9 +814,9 @@ test("the micro-button's face is a stock claim whose canvas carries the Texture'
 
 test("both teardowns of a published mount release the stock portrait host, the add-on overlay's too", async () => {
   // Source-level: a mount needs the lifecycle suite's whole fake page.
-  const source = await readFile(new URL("../src/browser/framexml/FrameXmlWorldMount.ts", import.meta.url), "utf8");
-  const body = /\nfunction cleanupPublishedMount\([^)]*\): void \{\n([\s\S]*?)\n\}\n/.exec(source)?.[1];
-  assert.ok(body, "cleanupPublishedMount");
+  // 13.09 (w2-mount): the teardown and the mount named through the `worldMount` family.
+  const body = await familyFunction("worldMount", "cleanupPublishedMount");
   assert.match(body, /record\.stockPortraitsCleanup\?\.\(\)/, "the teardown disposes the host");
-  assert.match(source, /resources\.stockPortraitsCleanup = /, "for the host every mount creates");
+  assert.equal(assignedExpression(await familyFunction("worldMount", "mountFrameXmlVertical"), "resources.stockPortraitsCleanup"),
+    "() => stockPortraits.dispose()", "for the host every mount creates");
 });

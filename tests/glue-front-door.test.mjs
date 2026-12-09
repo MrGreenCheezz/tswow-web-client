@@ -11,6 +11,10 @@ import { GlueRuntime } from "../dist/code/browser/glue/GlueRuntime.js";
 import { createFixtureProvider } from "../dist/code/browser/glue/GlueLoader.js";
 import { fakeGlueSession } from "../dist/code/browser/glue/GlueFakeSession.js";
 import { showGlueLoadFailure } from "../dist/code/browser/glue/GlueRetry.js";
+import {
+  alternativeTerms, assertOrder, assignedExpression, blockAfter, callArguments, familyFunction, familySource,
+  guardedBlock, guardOf, ifCondition, initializerOf, squeezed,
+} from "./source-pins.mjs";
 
 /**
  * G6: the GlueXML screens as the client's front door.
@@ -21,9 +25,6 @@ import { showGlueLoadFailure } from "../dist/code/browser/glue/GlueRetry.js";
  * `ui/Dom.ts`, which resolves 170 elements at import time and cannot exist in node.
  */
 
-const loginSource = new URL("../src/browser/app/Login.ts", import.meta.url);
-const enterWorldSource = new URL("../src/browser/app/EnterWorld.ts", import.meta.url);
-const mainSource = new URL("../src/browser/main.ts", import.meta.url);
 const indexSource = new URL("../index.html", import.meta.url);
 const glueSource = new URL("../glue.html", import.meta.url);
 const cssSource = new URL("../src/browser/glue/glue.css", import.meta.url);
@@ -392,23 +393,29 @@ test("the stage styles are shared rather than copied into the two pages", async 
 });
 
 test("main.ts opens the glue screens, and a failure says so instead of leaving a blank page", async () => {
-  const source = await readFile(mainSource, "utf8");
-  assert.match(source, /import\("\.\/glue\/FrontDoorHost\.js"\)/,
+  // 09.12 (13.09): through the `page` family and the pin helpers, by the call and its arguments, not by the line.
+  const source = await familySource("page");
+  assert.ok(source.includes('import("./glue/FrontDoorHost.js")'),
     "the glue runtime is a dynamic import, so the page's first chunk does not carry the Lua VM");
   assert.doesNotMatch(source, /^import .*glue\/(Bootstrap|FrontDoorHost)\.js/m,
     "…which a static import would defeat");
   assert.doesNotMatch(source, /legacy|loginPanel|characterPanel|wireLoginForms/);
   // The gateway override has to reach the field: `EnterWorld` builds every asset client from it.
-  assert.match(source, /gatewayInput\.value = gatewaySocketUrl\(frontDoorGateway, "\/auth"\)/);
+  assert.equal(assignedExpression(source, "gatewayInput.value"), 'gatewaySocketUrl(frontDoorGateway, "/auth")');
+  assert.deepEqual(guardOf(source, "gatewayInput.value = "), ["frontDoorGateway"]);
   // 10.03: the override goes through the policy, never straight from the query.
-  assert.match(source, /gatewayOverride\(frontDoorSearch, pageGatewayPolicy\(\)\)/);
+  assert.deepEqual(callArguments(source, "gatewayOverride"), ["frontDoorSearch", "pageGatewayPolicy()"]);
   assert.doesNotMatch(source, /parseGatewayOverride/);
-  // A runtime that never loaded has not shown its host, so the failure shows it.
-  assert.match(source, /\.catch\(\(error: unknown\) => \{\s*glueStage\.hidden = true;\s*glueHost\.hidden = false;/);
+  const failure = blockAfter(source, ".catch((error: unknown) => {");
+  // A runtime that never loaded has not shown its host, so the failure shows it — before either notice.
+  assertOrder(failure, ["glueStage.hidden = true", "glueHost.hidden = false", "showGlueServerUnavailable("],
+    "the host is shown before the failure is drawn into it");
   // The gateway down (10.16): the page says so and waits.
-  assert.match(source, /if \(error instanceof GlueServerUnavailableError\) \{[^}]*showGlueServerUnavailable\(/s);
+  const unavailable = guardedBlock(failure, "showGlueServerUnavailable(");
+  assert.deepEqual(unavailable.terms, ["error instanceof GlueServerUnavailableError"]);
+  assert.match(unavailable.body, /\breturn;/, "…and draws nothing else");
   // Anything else: the page says what happened and offers a reload.
-  assert.match(source, /showGlueLoadFailure\(\{[\s\S]*?onRetry: \(\) => window\.location\.reload\(\)/);
+  assert.ok(squeezed(callArguments(failure, "showGlueLoadFailure")[0]).includes("onRetry:()=>window.location.reload()"));
 });
 
 test("both failures of the login screen draw one notice that a retry can reach", () => {
@@ -440,41 +447,60 @@ test("both failures of the login screen draw one notice that a retry can reach",
 });
 
 test("the road into a world ends in one adoption, and the resets are written once", async () => {
-  const source = await readFile(loginSource, "utf8");
-  // One list of resets, in one function, called by every route out of a world.
-  assert.equal((source.match(/^export function resetWorldUi\(\): void \{$/gm) ?? []).length, 1);
-  for (const reset of [
+  // 09.12 (13.09): through the `login` family; each pin names the function it is about.
+  const source = await familySource("login");
+  // One list of resets, in one function (`familyFunction` fails unless exactly one file declares it), called by
+  // every route out of a world.
+  const reset = await familyFunction("login", "resetWorldUi");
+  const outsideReset = source.replace(reset, "");
+  for (const call of [
     "clearWorldContext();", "resetGuildBank();", "resetMacroWindow();", "resetLoadingScreen();",
     "resetDeathScreenEffect();", "settingsStore.detach();", "forgetMovementState();",
   ]) {
-    assert.equal((source.match(new RegExp(reset.replace(/[.()]/g, "\\$&"), "g")) ?? []).length, 1,
-      `${reset} must appear exactly once, inside resetWorldUi`);
+    assert.ok(reset.includes(call), `resetWorldUi makes ${call}`);
+    assert.ok(!outsideReset.includes(call), `${call} is made only inside resetWorldUi`);
   }
   // The adoption tail is the shared function and not a second copy of the five lines.
-  assert.equal((source.match(/adoptWorldConnection\(game, world, \{/g) ?? []).length, 1);
-  assert.match(source, /export function adoptWorld\(world: WorldClient\): void/);
+  const adopt = await familyFunction("login", "adoptWorld");
+  const adoption = callArguments(adopt, "adoptWorldConnection");
+  assert.deepEqual(adoption.slice(0, 2), ["game", "world"]);
+  assert.ok(squeezed(adoption[2]).includes("bindHud:bindPlayerHud"), "the HUD is bound by the shared function");
+  assert.ok(squeezed(adoption[2]).includes("bindDeathScreen:bindDeathScreenEffect"));
+  assert.ok(!source.replace(adopt, "").includes("adoptWorldConnection("), "no second adoption outside adoptWorld");
   assert.doesNotMatch(source, /new WorldStore\(/, "building the store is the shared function's job");
   assert.doesNotMatch(source, /bindPlayerHud\(game\.store\)/, "…and so is binding the HUD");
   // The way out asks the front door where to land.
-  assert.match(source, /export function leaveWorld\(exit: WorldExit, message\?: GlueAuthMessage\): void/);
-  assert.match(source, /const front = frontDoorHost\(\);\s*\n\s*if \(front\) \{/);
-  assert.match(source, /front\.returnFromWorld\(exit, message\);/);
-  assert.match(source, /world\?\.close\(\);/, "with no glue screens standing, nobody else closes the socket");
+  const leave = await familyFunction("login", "leaveWorld");
+  assert.equal(initializerOf(leave, "front"), "frontDoorHost()");
+  const handed = guardedBlock(leave, "front.returnFromWorld(");
+  assert.deepEqual(handed.terms, ["front"]);
+  assert.deepEqual(callArguments(leave, "front.returnFromWorld"), ["exit", "message"]);
+  assert.match(handed.body, /\breturn;/, "the glue screens own the socket from there");
+  // With no glue screens standing, nobody else closes the socket — the world held before the reset drops it.
+  assert.equal(initializerOf(leave, "world"), "game.world");
+  assertOrder(leave, ["const world = game.world", "resetWorldUi();", "front.returnFromWorld(", "world?.close();"],
+    "with no glue screens standing, nobody else closes the socket");
 });
 
 test("every path that used to leave the world half-way now routes through leaveWorld", async () => {
-  const source = await readFile(enterWorldSource, "utf8");
+  // 09.12 (13.09): each exit is pinned inside the handler it belongs to (`blockAfter` within `enterWorld`), by its
+  // guard and its order, so the coming split of `EnterWorld.ts` moves the lines without touching this test.
+  const source = await familyFunction("enterWorld", "enterWorld");
   // Logout. Before G6 `SMSG_LOGOUT_COMPLETE` was a notice and nothing else.
-  assert.match(source, /if \(!state\.complete\) return;[\s\S]{0,600}?leaveWorld\("logout"\);/);
+  const logout = blockAfter(source, 'onWorldEvent("LOGOUT_CHANGED", (state) => {');
+  assertOrder(logout, ["if (!state.complete) return;", "game.world !== world", "clearQuestLog();", 'leaveWorld("logout")'],
+    "a completed logout of this world clears the quest state and leaves");
   // Connection loss: `onWorldError` fires when the socket read threw, not on a bad packet.
-  assert.match(source, /world\.onWorldError = \(error\) => \{[\s\S]{0,1000}?leaveWorld\("connection-lost"/);
+  const lost = blockAfter(source, "world.onWorldError = (error) => {");
+  assertOrder(lost, ["game.world !== world", "clearQuestLog();", 'leaveWorld("connection-lost"'],
+    "a lost connection of this world clears the quest state and leaves");
   // The failed enter, guarded so a newer attempt is not torn down by an older one's unwinding.
-  assert.match(source,
-    /if \(!entryLifecycle\.isCurrent\(generation\) \|\| game\.world !== world\) return;\s*hideLoadingScreen\(\);[\s\S]*?clearQuestLog\(\);\s*leaveWorld\("enter-failed", message\);/,
-    "enter failure must clear quest state and leave only for the current generation");
-  assert.match(source, /const generation = entryLifecycle\.begin\(\);/);
-  assert.equal((source.match(/leaveWorld\(/g) ?? []).length, 3,
-    "exactly three ways out of a world, and no fourth hand-rolled one");
+  const failed = blockAfter(source, "} catch (error) {");
+  assert.deepEqual(alternativeTerms(ifCondition(failed, "!entryLifecycle.isCurrent(generation)")),
+    ["!entryLifecycle.isCurrent(generation)", "game.world !== world"]);
+  assertOrder(failed, ["if (!entryLifecycle.isCurrent(generation)", "hideLoadingScreen();", "clearQuestLog();",
+    'leaveWorld("enter-failed", message)'], "enter failure must clear quest state and leave only for the current generation");
+  assert.equal(initializerOf(source, "generation"), "entryLifecycle.begin()");
   // The old hand-rolled tail must be gone from the failure branch.
-  assert.doesNotMatch(source, /worldPanel\.hidden = true;\s*\n\s*document\.body\.classList\.remove/);
+  assert.ok(!squeezed(failed).includes("worldPanel.hidden=true"), "the failure branch leaves through leaveWorld only");
 });

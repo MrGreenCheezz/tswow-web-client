@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
-import { readFile } from "node:fs/promises";
 import test from "node:test";
+import { assertOrder, assignedExpression, blockAfter, familyFunction } from "./source-pins.mjs";
 
 // 2.01 — area triggers (docs/implementation/line-A3.ru.md): the AreaTrigger.dbc catalog
 // (gateway/AreaTriggerMetadata.ts) against this dataset's file, the core's geometry
@@ -665,23 +665,18 @@ test("a world leave stops the catalog's retries and forgets the session; the nex
 
 // ---- the hook lines ---------------------------------------------------------------------------
 
+// 13.09 (09.12, second wave, lane input): by the `loop` part's frame and the `enterWorld` part's entry, their world
+// block, order and the transfer hook's assigned value, not by indices into the files' text.
 test("Loop.ts checks right after the physics step; EnterWorld.ts starts the catalog at the mount and stops it at the leave", async () => {
-  const loop = await readFile(new URL("../src/browser/game/Loop.ts", import.meta.url), "utf8");
+  const frame = await familyFunction("loop", "frame");
+  const inWorld = blockAfter(frame, "if (world && player?.position && !worldPanel.hidden)");
   // 5.13 (02.10): the physics takes the real frame, `elapsedRaw`.
-  const physics = loop.indexOf("advancePhysics(elapsedRaw);");
-  const check = loop.indexOf("updateAreaTriggers(now);");
-  const heartbeat = loop.indexOf("sendMovement(OPCODES.MSG_MOVE_HEARTBEAT)");
-  assert.ok(physics > 0 && check > physics, "after the step that moved the character");
-  assert.ok(check < heartbeat, "before the periodic heartbeat, which the report's own heartbeat defers");
-  assert.ok(loop.lastIndexOf("if (world && player?.position && !worldPanel.hidden)", check) > 0, "inside the world block");
+  assertOrder(inWorld, ["advancePhysics(elapsedRaw)", "updateAreaTriggers(now)", "sendMovement(OPCODES.MSG_MOVE_HEARTBEAT)"],
+    "inside the world block, after the step that moved the character and before the periodic heartbeat, which the report's own heartbeat defers");
 
-  const enter = await readFile(new URL("../src/browser/app/EnterWorld.ts", import.meta.url), "utf8");
-  const login = enter.indexOf("await world.loginCharacter(character.guid)");
-  const start = enter.indexOf("startAreaTriggers(gatewayInput.value);");
-  assert.ok(login > 0 && start > login, "the catalog starts when the world mounts");
-  assert.ok(enter.indexOf("entryLifecycle.track(stopAreaTriggers);", start) > start, "and stops when the session is retired");
-  const changed = enter.indexOf("world.onWorldChanged = (mapId, position) => {");
-  const changedEnd = enter.indexOf("\n  };", changed);
-  assert.ok(changed > 0 && !enter.slice(changed, changedEnd).includes("areaTriggers"),
+  const enter = await familyFunction("enterWorld", "enterWorld");
+  assertOrder(enter, ["await world.loginCharacter(character.guid)", "startAreaTriggers(gatewayInput.value)", "entryLifecycle.track(stopAreaTriggers)"],
+    "the catalog starts when the world mounts, and stops when the session is retired");
+  assert.ok(!/areaTrigger/i.test(assignedExpression(enter, "world.onWorldChanged")),
     "no transfer handler touches the current trigger (the stock client's does not)");
 });

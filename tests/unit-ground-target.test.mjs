@@ -2,8 +2,9 @@
 // The page arms it for that unit when the spell's targeting contract says ground (fetching the row once when it is
 // not in), and the click sends CMSG_PET_CAST_SPELL from the unit, ranged from the unit.
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
 import test from "node:test";
+import ts from "typescript";
+import { callArguments, familyFunction, familySource, topLevelDeclarations } from "./source-pins.mjs";
 import { game } from "../dist/code/browser/game/Context.js";
 import { GROUND_TARGET_MODE, cancelGroundTarget, pendingGroundTarget, pendingGroundTargetCaster } from "../dist/code/browser/game/GroundTarget.js";
 import { installUnitGroundTarget } from "../dist/code/browser/game/UnitGroundTarget.js";
@@ -97,10 +98,44 @@ test("a spell whose row is not in is fetched once and decided when it comes (fai
   }
 });
 
+// 13.09 (09.12, second wave, lane input): the `controls` part's own `confirmGroundTargetAt`, run with its
+// collaborators recorded (`topLevelDeclarations`), instead of two of its lines; the entry hook by its call.
+async function confirmClick(caster) {
+  const SELF = 0x10n;
+  const point = { x: 5, y: 6, z: 7 };
+  const rangedFrom = [];
+  const sent = [];
+  const { confirmGroundTargetAt } = topLevelDeclarations(ts, await familySource("controls"), ["confirmGroundTargetAt"], {
+    worldCanvas: { getBoundingClientRect: () => ({ left: 0, top: 0, width: 100, height: 100 }) },
+    game: { spells: new Map([[BOULDER, { rangeMax: 30, recoveryTime: 0, categoryRecoveryTime: 0 }]]) },
+    groundTargetRange: (range) => range,
+    resolveGroundTarget: () => point,
+    pendingGroundTargetCaster: () => caster,
+    pendingGroundTargetItem: () => undefined,
+    groundPointInRange: (_point, from) => { rangedFrom.push(from); return true; },
+    notice: () => assert.fail("in range"),
+    cancelGroundTarget: () => {},
+    clearHoverCursor: () => {},
+  });
+  const world = {
+    state: {
+      selfGuid: SELF,
+      objects: new Map([[SELF, { position: { x: 1, y: 0, z: 0 } }], [VEHICLE, { position: { x: 2, y: 0, z: 0 } }]]),
+    },
+    castUnitSpellAt: (...args) => sent.push(["unit", ...args]),
+    castSpellAt: (spellId, at) => sent.push(["self", spellId, at]),
+    useItemAt: () => assert.fail("no item waits"),
+  };
+  confirmGroundTargetAt({ clientX: 50, clientY: 50 }, world, BOULDER);
+  return { rangedFrom, sent, point };
+}
+
 test("the click: ranged from the caster unit, sent from it (Controls.ts); the world gets the hook at entry", async () => {
-  const controls = await readFile(new URL("../src/browser/input/Controls.ts", import.meta.url), "utf8");
-  assert.match(controls, /const casterGuid = caster \?\? world\.state\.selfGuid;/);
-  assert.match(controls, /if \(caster !== undefined\) \{\s+world\.castUnitSpellAt\(caster, spellId, point\);/);
-  const enter = await readFile(new URL("../src/browser/app/EnterWorld.ts", import.meta.url), "utf8");
-  assert.match(enter, /installUnitGroundTarget\(world\);/);
+  const unit = await confirmClick(VEHICLE);
+  assert.deepEqual(unit.rangedFrom, [{ x: 2, y: 0, z: 0 }], "ranged from the steered unit");
+  assert.deepEqual(unit.sent, [["unit", VEHICLE, BOULDER, unit.point]], "sent from it");
+  const own = await confirmClick(undefined);
+  assert.deepEqual(own.rangedFrom, [{ x: 1, y: 0, z: 0 }], "the character's own spell is ranged from the character");
+  assert.deepEqual(own.sent, [["self", BOULDER, own.point]]);
+  assert.deepEqual(callArguments(await familyFunction("enterWorld", "enterWorld"), "installUnitGroundTarget"), ["world"]);
 });

@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
 import test from "node:test";
 import ts from "typescript";
+import {
+  assertOrder, assignedExpression, callArguments, familyFunction, familySource, initializerOf, squeezed,
+} from "./source-pins.mjs";
+import { benchmarkMetadataSettings } from "../dist/code/browser/BenchmarkMetadataSettings.js";
 
 import { WorldState } from "../dist/code/world/WorldState.js";
 import {
@@ -192,23 +195,50 @@ test("abort is idempotent and exposes no partial result", async () => {
   assert.equal(api.lastResult(), undefined);
 });
 
+test("benchmark metadata writes the renderer's applied values over the requested settings", () => {
+  // 09.12 (13.09): the merge, out of main.ts as a function of its own (BenchmarkMetadataSettings.ts).
+  const requested = { renderScale: 100, godRays: true, fullscreenGlow: true, keep: "this", underwaterOverlay: true };
+  assert.equal(benchmarkMetadataSettings(requested, undefined), requested, "no readback: the request stands as it is");
+  const applied = {
+    lightingQuality: 1, renderScalePercent: 75, wmoOcclusion: false, characterAtlasAnisotropy: 4, grassRadius: 60,
+    grassDense: false, experimentalShaderProfile: { waterFresnel: true, fantasyGlow: false },
+    underwaterOverlay: false, fullscreenGlow: false, godRays: false,
+  };
+  const metadata = benchmarkMetadataSettings(requested, applied);
+  assert.equal(metadata.keep, "this", "a setting the renderer does not report rides along");
+  assert.equal(metadata.renderScale, 75, "the applied render scale, not the requested one");
+  assert.equal(metadata.godRays, false, "formal metadata records the renderer's applied god-rays value");
+  assert.equal(metadata.fullscreenGlow, false);
+  assert.equal(metadata.underwaterOverlay, false);
+  assert.equal(metadata.lightingQuality, 1);
+  assert.equal(metadata.wmoOcclusion, false);
+  assert.equal(metadata.characterAtlasAnisotropy, 4);
+  assert.equal(metadata.grassRadius, 60);
+  assert.equal(metadata.grassDense, false);
+  assert.equal(metadata.experimentalWaterFresnel, true);
+  assert.equal(metadata.experimentalFantasyGlow, false);
+  assert.equal(metadata.experimentalVegetationWind, false, "a leaf the profile does not name is off");
+  assert.equal(benchmarkMetadataSettings(requested, { ...applied, experimentalShaderProfile: undefined })
+    .experimentalWaterFresnel, false, "no shader profile: every experimental leaf is off");
+  assert.equal(requested.renderScale, 100, "the request itself is not written to");
+});
+
 test("main wires the frozen formal console without replacing live diagnostics", async () => {
-  const source = await readFile(new URL("../src/browser/main.ts", import.meta.url), "utf8");
-  assert.match(source, /webclientRenderBenchmark\s*=\s*renderBenchmarkConsole/);
-  assert.match(source, /game\.renderer\?\.benchmarkGraphicsConfiguration/,
+  // 09.12 (13.09): through the `page` family and the pin helpers.
+  const source = await familySource("page");
+  assert.equal(assignedExpression(source, ".webclientRenderBenchmark"), "renderBenchmarkConsole");
+  const environment = await familyFunction("page", "captureLiveBenchmarkEnvironment");
+  assert.equal(initializerOf(environment, "applied"), "game.renderer?.benchmarkGraphicsConfiguration",
     "formal environment metadata reads applied renderer settings, not only requested settings");
-  assert.match(source, /godRays: applied\.godRays,/,
-    "formal metadata records the renderer's applied god-rays value");
-  assert.match(source, /createFormalRenderBenchmarkConsole\(\{/);
-  assert.match(source, /webclientFormalRenderBenchmark\s*=\s*formalRenderBenchmarkConsole/);
+  assert.deepEqual(callArguments(environment, "benchmarkMetadataSettings"), ["requestedSettings", "applied"],
+    "formal metadata records the renderer's applied values");
+  assert.ok(initializerOf(source, "formalRenderBenchmarkConsole").startsWith("createFormalRenderBenchmarkConsole({"));
+  assert.equal(assignedExpression(source, ".webclientFormalRenderBenchmark"), "formalRenderBenchmarkConsole");
   assert.doesNotMatch(source, /import\s+\{\s*createFormalRenderBenchmarkConsole/,
     "formal console implementation must not remain in the eager login graph");
   assert.doesNotMatch(source, /import\s+\{\s*FormalRenderBenchmarkRunner/,
     "formal runner implementation must not remain in the eager login graph");
-  assert.match(source, /webclientBenchmarksReady/);
-  const loginWired = source.lastIndexOf("wirePanelButtons()");
-  const demandGetter = source.lastIndexOf('Object.defineProperty(globalThis, "webclientBenchmarksReady"');
-  assert.ok(loginWired >= 0 && demandGetter > loginWired,
+  assertOrder(source, ["wirePanelButtons()", 'Object.defineProperty(globalThis, "webclientBenchmarksReady"'],
     "the page's handlers are wired before the demand-loaded benchmark promise is exposed");
   const parsed = ts.createSourceFile("main.ts", source, ts.ScriptTarget.Latest, false, ts.ScriptKind.TS);
   const installCallOwners = [];
@@ -224,6 +254,8 @@ test("main wires the frozen formal console without replacing live diagnostics", 
   visit(parsed, undefined);
   assert.deepEqual(installCallOwners, ["ensureRenderBenchmarkConsoles"],
     "only the public demand getter may fetch or parse benchmark chunks");
-  assert.match(source, /get:\s*ensureRenderBenchmarkConsoles/,
+  const [target, name, descriptor] = callArguments(source, "Object.defineProperty");
+  assert.deepEqual([target, name], ["globalThis", '"webclientBenchmarksReady"']);
+  assert.ok(squeezed(descriptor).includes("get:ensureRenderBenchmarkConsoles"),
     "awaiting the public promise must be the explicit demand signal");
 });

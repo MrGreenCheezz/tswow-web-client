@@ -5,9 +5,10 @@ import ts from "typescript";
 
 import {
   allCallArguments, alternativeTerms, assertEverySiteHooked, assertGuard, assertOrder, assertSomeGuard,
-  assignedExpression, assignedExpressions, blockAfter, callArguments, callArgumentsAt, conditionTerms, functionSource,
+  assignedExpression, assignedExpressions, blockAfter, callArguments, callArgumentsAt, conditionTerms, familyFunction,
+  familyMember, familySource, functionAmong, functionSource,
   guardedBlock, guardOf, ifCondition, ifConditions, inert, initializerOf, memberAmong, memberSource, methodHarness,
-  methodHarnessWith, mutated, productFactors, rendererHarness, rendererMember, rendererSource, squeezed,
+  methodHarnessWith, mutated, productFactors, rendererHarness, rendererMember, rendererSource, SOURCE_FAMILIES, squeezed,
   topLevelDeclarations, topLevelSource, withInertFields,
 } from "./source-pins.mjs";
 
@@ -285,4 +286,56 @@ test("a member is found in whichever file of the family declares it, and only wh
   const Harness = await rendererHarness(["#unitOpacityMeshes"]);
   assert.equal(typeof Harness.prototype.unitOpacityMeshes, "function", "a renderer harness compiles the family's member");
   await assert.rejects(rendererHarness(["#noSuchMember"]), /#noSuchMember/);
+});
+
+test("a signature without a body is not the member; an object literal's method is found at any depth", () => {
+  const text = [
+    "export interface Stage {",
+    "  dispose(): void;",
+    "  resize(width: number, height: number): void; // called by the host",
+    "}",
+    "",
+    "export class RealStage implements Stage {",
+    "  resize(width: number): void;",
+    "  resize(width: number, height?: number): void {",
+    "    this.#apply(width, height);",
+    "  }",
+    "",
+    "  dispose(): void {",
+    "    this.#release();",
+    "  }",
+    "}",
+    "",
+  ].join("\n");
+  const onlySignature = "export interface Other {\n  dispose(): void;\n}\n";
+  assert.ok(memberSource(text, "dispose").includes("this.#release();"), "the interface's line above the class is passed over");
+  assert.ok(memberSource(text, "resize").includes("this.#apply(width, height);"), "so is an overload and a signature with a comment");
+  assert.ok(memberAmong([onlySignature, text], "dispose").includes("this.#release();"),
+    "a file that only declares the signature is not the file that declares the member");
+  assert.throws(() => memberSource(onlySignature, "dispose"), /dispose is declared/, "a signature alone is no member");
+  const literal = "export function make(): Host {\n  return {\n    hooks: {\n      returnFromWorld(reason: string): void {\n        leave(reason);\n      },\n    },\n  };\n}\n";
+  assert.ok(memberAmong([text, literal], "returnFromWorld").includes("leave(reason);"),
+    "an object literal's method deeper than class indentation is found in its file of the family");
+  assert.throws(() => memberAmong([literal, literal], "returnFromWorld"), /exactly one file/);
+  assert.throws(() => memberAmong([text], "returnFromWorld"), /exactly one file/);
+});
+
+test("a part outside the renderer is a named family: its member or module function is found in whichever file holds it", async () => {
+  const stayed = "import { x } from \"./x.js\";\n\nexport function first(): void {\n  one();\n}\n\nasync function second(value: number): Promise<void> {\n  two();\n}\n";
+  const moved = "// the part's new file\nexport async function second(value: number): Promise<void> {\n  two();\n  three();\n}\n";
+  const rest = stayed.replace(/\nasync function second[\s\S]*?\n}\n/, "\n");
+  assert.ok(functionAmong([rest, moved], "second").includes("three();"), "the function moved to another file is still found");
+  assert.ok(functionAmong([rest, moved], "first").includes("one();"), "a function that stayed is found where it was");
+  assert.throws(() => functionAmong([stayed, moved], "second"), /exactly one file/, "two declarations are an error, not a guess");
+  assert.throws(() => functionAmong([rest], "second"), /exactly one file/, "a renamed function fails loudly");
+  assert.ok((await familyFunction("enterWorld", "enterWorld")).startsWith("export async function enterWorld("),
+    "a real module function of a part is found by the part's name");
+  assert.ok((await familySource("loop")).includes("export function recentFrameHitches("), "the part's text holds its file");
+  assert.equal(await familyMember("renderer", "#updateUnits"), await rendererMember("#updateUnits"),
+    "the renderer is one of the families");
+  assert.ok((await familyFunction(["browser/game/Loop.ts"], "lastFrameHitch")).includes("FrameHitch"), "a list of paths is a family too");
+  await assert.rejects(familySource("noSuchPart"), /listed in SOURCE_FAMILIES/, "an unlisted part fails loudly");
+  for (const [name, files] of Object.entries(SOURCE_FAMILIES)) {
+    assert.ok((await familySource(name)).length > 0, `every file of ${name} exists: ${files.join(", ")}`);
+  }
 });

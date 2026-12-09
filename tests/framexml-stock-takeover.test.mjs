@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { assertOrder, familyFunction } from "./source-pins.mjs";
 import test from "node:test";
 
 const { fetchCatalogJson, CATALOG_FETCH_DEFAULTS } = await import("../dist/code/browser/CatalogFetch.js");
@@ -158,14 +158,10 @@ test("a region in a frame's Layer is built even when it says virtual (WCollectio
   }
 });
 
-test("a native window opened while the corpus loaded closes when its stock owner is published", () => {
-  const source = readFileSync(new URL("../src/browser/framexml/FrameXmlWorldMount.ts", import.meta.url), "utf8");
-  const before = (close, publish) => {
-    const at = source.indexOf(`${close}();`);
-    assert.ok(at > 0, `${close} is called`);
-    const to = source.indexOf(publish, at);
-    assert.ok(to > at, `${close} runs before ${publish}`);
-  };
+test("a native window opened while the corpus loaded closes when its stock owner is published", async () => {
+  // 13.09 (w2-mount): within the mount, named through the `worldMount` family, not the whole file.
+  const mount = await familyFunction("worldMount", "mountFrameXmlVertical");
+  const before = (close, publish) => assertOrder(mount, [`${close}();`, publish], `${close} runs before ${publish}`);
   before("closeReputation", "publishFrameXmlCharacter(");
   before("closeArenaWindow", "publishFrameXmlPvp(");
   before("closeMacroWindow", "mountFrameXmlMacroBindingWindows(");

@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import test from "node:test";
 import ts from "typescript";
+import { familySource } from "./source-pins.mjs";
+import { stripSeatedHooks } from "./source-pins-w2-input.mjs";
 import { game } from "../dist/code/browser/game/Context.js";
 import * as current from "../dist/code/browser/input/Movement.js";
 import { setRideCarriers } from "../dist/code/browser/input/MovementRide.js";
@@ -38,55 +39,25 @@ const DECK_Z = 2;
 
 // ---- the baseline: Movement.ts without its 11.02-input hooks ------------------------------------------------
 
-const MOVEMENT_TS = new URL("../src/browser/input/Movement.ts", import.meta.url);
+// 13.09 (09.12, second wave, lane input): the hooks used to be found as their exact lines, comments included, so an
+// edit next to one broke the file. They are found by what they are now, on the syntax tree of the `movement` part:
+// - a call statement `seatedFrame(…)` or `forgetSeatedTurn()`, and `action = heldMovementAction(action)`: removed;
+// - `const seatedAim = …`: `false`, which makes `(movementBlocked() !== undefined && !seatedAim)` the old term;
+// - an `if` that asks `ownMovementServerControlled()` and holds a call into SeatedTurn.ts: its condition `false`, the
+//   same as the block not being there (none of them has an `else`).
+// What stood there before is what is left (docs/WORK_PLAN.ru.md 11.02). The check that replaces «no other 11.02-input
+// line»: no call into SeatedTurn.ts or to `heldMovementAction` is left alive in the baseline (outside an `if (false)`
+// or a module function nothing alive calls). The stripping is `stripSeatedHooks` in tests/source-pins-w2-input.mjs.
 const MOVEMENT_DIST = new URL("../dist/code/browser/input/Movement.js", import.meta.url);
 
-/** Each 11.02-input hook of Movement.ts, and what stood in its place before (docs/WORK_PLAN.ru.md 11.02). */
-const HOOKS = [
-  ["    seatedFrame(world, elapsed); // 11.02-input: a seat with ALLOW_TURNING turns (SeatedTurn.ts)\n", ""],
-  ["  // 11.02-input: a seated turner aims as well (Wow.exe 0x005fba60 asks 0x005fa110, which asks 0x0074b900).\n"
-    + "  const seatedAim = ownMovementServerControlled() && freeSeatedTurner(world) !== undefined;\n"
-    + "  if (!world || (movementBlocked() !== undefined && !seatedAim) || viewIsOut(world)) return false; // 11.02-input: `&& !seatedAim`\n",
-  "  if (!world || movementBlocked() !== undefined || viewIsOut(world)) return false;\n"],
-  ["  // 11.02-input: except a mover that turns on its seat: its seat with the facing and keys it has (SeatedTurn.ts).\n"
-    + "  if (world && guid === moverGuid(world) && !game.worldLoading && ownMovementServerControlled()) {\n"
-    + "    return seatedTurnSnapshot(world, guid, characterPitch);\n"
-    + "  }\n", ""],
-  ["  // 11.02-input: a held mover that turns on its seat reports its key edges with the seat (SeatedTurn.ts).\n"
-    + "  if (game.world?.movementReady && !game.worldLoading && ownMovementServerControlled()) {\n"
-    + "    const free = freeSeatedTurner(game.world) !== undefined;\n"
-    + "    seatedTurnSync(game.world, free ? turnAxis() : 0, free ? pitchAxis() : 0, characterPitch);\n"
-    + "    return;\n"
-    + "  }\n", ""],
-  ["  // 11.02-input: a held mover that turns on its seat is turned there, with the camera on it (SeatedTurn.ts).\n"
-    + "  if (ownMovementServerControlled()) {\n"
-    + "    return !viewIsOut(game.world) && freeSeatedTurner(game.world) !== undefined\n"
-    + "      && seatedTurnBy(game.world, radians, characterPitch);\n"
-    + "  }\n", ""],
-  ["  // 11.02-input: a seated turner's last facing of the drag (SeatedTurn.ts); any other held mover, nothing.\n"
-    + "  if (ownMovementServerControlled()) {\n"
-    + "    if (!viewIsOut(game.world) && freeSeatedTurner(game.world) !== undefined) seatedFlushFacing(game.world, characterPitch);\n"
-    + "    return;\n"
-    + "  }\n", ""],
-  ["  action = heldMovementAction(action); // 11.02-input: VEHICLEAIMUP/DOWN are the pitch keys themselves (Bindings.ts)\n", ""],
-  ["  action = heldMovementAction(action); // 11.02-input: as `beginHeld`\n", ""],
-  ["  forgetSeatedTurn(); // 11.02-input\n", ""],
-];
-
 function baselineSource() {
-  let source = readFileSync(MOVEMENT_TS, "utf8").replace(/\r\n/g, "\n");
-  for (const [hook, before] of HOOKS) {
-    assert.equal(source.split(hook).length - 1, 1, `the 11.02-input hook stands where the review found it:\n${hook}`);
-    source = source.replace(hook, before);
-  }
-  // What is left of the slice is two imports and the two helpers' doc comments, none of them on a path.
-  const left = source.split("\n").filter((line) => line.includes("11.02-input"));
-  assert.equal(left.length, 4, `no other 11.02-input hook in Movement.ts:\n${left.join("\n")}`);
+  const source = stripSeatedHooks(movementSource);
   // The relative imports become absolute, so the copy shares every dependency module with the real one.
   return source.replace(/((?:from|import)\s+)"(\.{1,2}\/[^"]+)"/g,
     (_, lead, specifier) => `${lead}"${new URL(specifier, MOVEMENT_DIST).href}"`);
 }
 
+const movementSource = await familySource("movement");
 const js = ts.transpileModule(baselineSource(), {
   compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ES2022 },
 }).outputText;

@@ -164,6 +164,7 @@ import {
 } from "../framexml/FrameXmlQuestGiverController.js";
 import { createFrameXmlMerchantMetadataCoordinator } from "../framexml/FrameXmlMerchantMetadata.js";
 import { WorldEntryLifecycle } from "./WorldEntryLifecycle.js";
+import { destinationStreamed } from "./DestinationStreamed.js"; // 1.17 (09.12)
 import { itemLimitCategoryClient } from "../ItemLimitCategoryClient.js"; // 05.10-3.02
 import { overrideSpellClient } from "../OverrideSpellClient.js"; // 5.05 (15.11, combat7)
 import { swingAction } from "../game/CombatAnimations.js"; // 05.10-A7a-D 6.06
@@ -474,8 +475,7 @@ export async function enterWorld(character: CharacterSummary): Promise<void> {
     if (game.world !== world) return;
     handleSameMapTeleport({
       // The loading screen's own release test (LoadingScreen.ts `terrainReady`/`collisionReady`).
-      destinationReady: (map, x, y) => game.terrain?.isReady(map, x, y) === true
-        && game.collision?.isReady(map, x, y) === true,
+      destinationReady: (map, x, y) => destinationStreamed(game, map, x, y),
       resetCharacterMotion,
       refreshCollision: (map, x, y) => game.collision?.refresh(map, x, y),
       reissueHeldMovement,

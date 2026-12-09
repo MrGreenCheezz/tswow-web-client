@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
+import { callArgumentsAt, familyFunction } from "./source-pins.mjs";
 import {
   HtmlFallbackLog, parseHtmlFallbackLog, visibleHtmlSurfaces,
 } from "../dist/code/browser/ui/HtmlFallbackLog.js";
@@ -87,8 +88,9 @@ test("a look reports the windows, looks inside the holders and passes over the r
 });
 
 test("the watch is on for each world and tells a stock interface still coming up from HTML on screen", async () => {
-  const enter = await readFile(new URL("../src/browser/app/EnterWorld.ts", import.meta.url), "utf8");
-  assert.match(enter, /entryLifecycle\.track\(watchHtmlFallbacks\(\)\);/);
+  // 09.12 (13.09): inside `enterWorld`, by what the session tracks.
+  const enter = await familyFunction("enterWorld", "enterWorld");
+  assert.deepEqual(callArgumentsAt(enter, "entryLifecycle.track(watchHtmlFallbacks", "entryLifecycle.track"), ["watchHtmlFallbacks()"]);
   const watch = await readFile(new URL("../src/browser/ui/HtmlFallbackWatch.ts", import.meta.url), "utf8");
   assert.match(watch, /nativeHudReplaced\(NATIVE_LANES_REPLACED\) \? visibleHtmlSurfaces\(viewport\) : new Set\(\[STOCK_NOT_UP\]\)/);
 });

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
 import test from "node:test";
+import { blockAfter, familySource, squeezed } from "./source-pins.mjs";
 import { FrameXmlBoot } from "../dist/code/browser/framexml/FrameXmlBoot.js";
 import { createFixtureProvider } from "../dist/code/browser/glue/GlueLoader.js";
 import { FrameXmlDomRenderer } from "../dist/code/browser/ui/framexml_compat/FrameXmlDomRenderer.js";
@@ -162,13 +162,9 @@ test("a paused renderer drops the cursor tooltip's document listener, and no pas
 
 test("the glue screens pause the renderer's pointer tracking on suspend and resume it on resume", async () => {
   // `Bootstrap.ts` imports its stylesheet and cannot be loaded here; its two handlers are read.
-  const source = await readFile(new URL("../src/browser/glue/Bootstrap.ts", import.meta.url), "utf8");
-  const body = (name) => {
-    const start = source.indexOf(`    ${name}(`);
-    assert.ok(start >= 0, `${name} is in the handle`);
-    const end = source.indexOf("\n    },", start);
-    return source.slice(start, end);
-  };
-  assert.match(body("suspend"), /renderer\.setPointerTracking\(false\);/);
-  assert.match(body("resume"), /renderer\.setPointerTracking\(true\);/);
+  // 13.09 (w2-mount): each handler's block by its signature (part `glueBootstrap`); the interface's
+  // declarations of the same names end in `;` and are not taken.
+  const source = await familySource(["browser/glue/Bootstrap.ts"]);
+  assert.ok(squeezed(blockAfter(source, "suspend(): void {")).includes("renderer.setPointerTracking(false);"));
+  assert.ok(squeezed(blockAfter(source, "resume(screen?: string): void {")).includes("renderer.setPointerTracking(true);"));
 });

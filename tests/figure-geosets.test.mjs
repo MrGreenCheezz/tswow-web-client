@@ -2,8 +2,8 @@
 // way the world does (`worldCharacterGeosets`), and the character-select figure wears what Wow.exe
 // 0x004e3cd0 puts on it from SMSG_CHAR_ENUM.
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
 import test from "node:test";
+import { familyFunction, familyMember, familySource, squeezed } from "./source-pins.mjs";
 import { figureGeosets } from "../dist/code/browser/FigureGeosets.js";
 import { EVERY_GEOSET, geosetList, worldCharacterGeosets } from "../dist/code/browser/ModelBuild.js";
 import { characterLook, wornQuery } from "../dist/code/browser/glue/GlueCharacterScene.js";
@@ -55,15 +55,16 @@ test("a figure without an appearance draws every geoset; a lab override is taken
 });
 
 test("glue, the model stage, the lab and the bench build through figureGeosets", async () => {
+  // 13.09 (w2-mount): each site by the member that builds the figure (parts `glueScene`, `glueStage`, `lab`; the
+  // bench harness is a top-level script, read whole).
   const sites = [
-    "src/browser/glue/GlueCharacterScene.ts",
-    "src/browser/glue/GlueModelStage.ts",
-    "src/browser/lab/CharacterLab.ts",
-    "src/browser/bench/Harness.ts",
+    ["GlueCharacterScene.build", await familyMember(["browser/glue/GlueCharacterScene.ts"], "build")],
+    ["GlueModelStage.loadInto", await familyMember("glueStage", "loadInto")],
+    ["CharacterLab makeCharacter", await familyFunction(["browser/lab/CharacterLab.ts"], "makeCharacter")],
+    ["bench/Harness.ts", await familySource(["browser/bench/Harness.ts"])],
   ];
-  for (const site of sites) {
-    const source = await readFile(new URL(`../${site}`, import.meta.url), "utf8");
-    assert.match(source, /figureGeosets\(/, `${site} chooses its geosets with figureGeosets`);
+  for (const [site, source] of sites) {
+    assert.ok(squeezed(source).includes("geosets:figureGeosets("), `${site} chooses its geosets with figureGeosets`);
     assert.doesNotMatch(source, /geosets:\s*(?:appearance \? )?geosetList\(/,
       `${site} no longer hands the gateway list straight to buildModel`);
   }

@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
 import test from "node:test";
+import {
+  assertOrder, callArguments, familyFunction, familyMember, familySource, initializerOf, squeezed,
+} from "./source-pins.mjs";
 
 import {
   benchmarkBrowserFromUserAgent,
@@ -91,13 +93,18 @@ test("live metadata records the renderer ratio rather than recomputing it from b
 });
 
 test("the browser console runner captures live environment before finishing", async () => {
-  const source = await readFile(new URL("../src/browser/main.ts", import.meta.url), "utf8");
-  assert.match(source, /captureBenchmarkEnvironment/);
+  // 09.12 (13.09): through the `page` family: the capture function by its locals, `finish` by its order.
+  const environment = await familyFunction("page", "captureLiveBenchmarkEnvironment");
+  const [record] = callArguments(environment, "return captureBenchmarkEnvironment");
+  assert.ok(squeezed(record).includes("webgl,") && squeezed(record).includes("canvas,"), "the record is the live capture");
   // 21.10 ARC-2 S1: from the renderer's own context; the canvas's getContext throws once transferred.
-  assert.match(source, /game\.renderer \? game\.renderer\.benchmarkWebGl\(\) : captureBenchmarkWebGl\(undefined\)/);
-  assert.doesNotMatch(source, /world3dCanvas\.getContext\(/);
-  assert.match(source, /game\.renderer\?\.pixelRatio \?\? \("unsupported" as const\)/);
-  assert.doesNotMatch(source, /benchmarkEffectivePixelRatio/);
-  assert.match(source, /settings\(\)/);
-  assert.match(source, /renderBenchmarkRuntime\.finish\(endedAt, telemetry, environment\)/);
+  assert.equal(initializerOf(environment, "webgl"), "game.renderer ? game.renderer.benchmarkWebGl() : captureBenchmarkWebGl(undefined)");
+  assert.doesNotMatch(await familySource("page"), /world3dCanvas\.getContext\(/);
+  assert.ok(squeezed(initializerOf(environment, "canvas")).includes('effectivePixelRatio:game.renderer?.pixelRatio??("unsupported"asconst)'));
+  assert.equal(initializerOf(environment, "values"), "settings()");
+  const finish = await familyMember("page", "finish");
+  assert.equal(initializerOf(finish, "environment"), "captureLiveBenchmarkEnvironment()");
+  assert.deepEqual(callArguments(finish, "renderBenchmarkRuntime.finish"), ["endedAt", "telemetry", "environment"]);
+  assertOrder(finish, ["captureLiveBenchmarkEnvironment()", "renderBenchmarkRuntime.finish("],
+    "the live environment is captured before the run finishes");
 });

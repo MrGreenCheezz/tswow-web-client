@@ -1,5 +1,4 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
 import test from "node:test";
 import * as THREE from "three";
 
@@ -10,7 +9,21 @@ import {
 } from "../dist/code/browser/TerrainSplat.js";
 import { applyWorldLight, createWorldLightUniforms } from "../dist/code/browser/WorldLighting.js";
 
-const terrainSplatSource = await readFile(new URL("../src/browser/TerrainSplat.ts", import.meta.url), "utf8");
+/** The vertex and fragment text of every splat program: plain and painted, micro-normals off and on, with world light. */
+function compiledVariants() {
+  const programs = [];
+  for (const painted of [false, true]) {
+    for (const micro of [false, true]) {
+      const material = new THREE.MeshLambertMaterial();
+      applyWorldLight(material, createWorldLightUniforms(), "terrain");
+      applyTerrainSplat(material, splat(painted));
+      setTerrainSplatMicroNormals(material, micro);
+      const compiled = compile(material);
+      programs.push(compiled.vertexShader, compiled.fragmentShader);
+    }
+  }
+  return programs;
+}
 
 function splat(painted = false) {
   return {
@@ -70,11 +83,14 @@ test("terrain micro-normal is bounded, versioned, and runs before authored world
   assert.match(onShader.fragmentShader, /dFdx\(terrainMicroHeight\)/);
   assert.match(onShader.fragmentShader, /dFdy\(terrainMicroHeight\)/);
   assert.match(onShader.fragmentShader, /smoothstep\(50\.0, 125\.0, length\(vViewPosition\)\)/);
-  assert.doesNotMatch(terrainSplatSource, /fract\(vSplatUv\s*\*\s*16\.0\)/,
-    "the optional detail pass must not draw a periodic line at every authored chunk border");
-  assert.doesNotMatch(terrainSplatSource, /terrainTileEdge(?:Distance|Footprint|Width|Fade)|fwidth\(vSplatUv\)/,
-    "an outer-edge guard still outlines every separately drawn ADT mesh");
-  assert.match(terrainSplatSource,
+  // 09.12 (13.09): the compiled programs, every variant the splat builds, instead of the template's source text.
+  for (const program of compiledVariants()) {
+    assert.doesNotMatch(program, /fract\(vSplatUv\s*\*\s*16\.0\)/,
+      "the optional detail pass must not draw a periodic line at every authored chunk border");
+    assert.doesNotMatch(program, /terrainTileEdge(?:Distance|Footprint|Width|Fade)|fwidth\(vSplatUv\)/,
+      "an outer-edge guard still outlines every separately drawn ADT mesh");
+  }
+  assert.match(onShader.fragmentShader,
     /terrainMicroGradient\s*\*=\s*0\.08\s*\*\s*terrainMicroOutlierFade\s*\*\s*terrainDistanceFade/,
     "only implausible derivative spikes and distance may attenuate micro normals");
   assert.match(onShader.fragmentShader, /normal = normalize\(/);

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test, { after } from "node:test";
+import { callArguments, familyFunction, familySource, squeezed } from "./source-pins.mjs";
 
 // This test is MPQ-backed on purpose: the production row must be the stock XML/Lua pair in the
 // stock TOC slot, not a browser-authored approximation. The native row remains the fallback until
@@ -161,12 +162,13 @@ test("microbutton contract closes UnitLevel/GetNetStats while the unsupported op
 test("the stock Help micro button opens HelpFrame instead of printing /help", async () => {
   // The owner's screenshot showed the native /help list («/chanlist …», «/duel …», «Эмоции (252)…»)
   // in the stock chat after the red «?» was clicked: the adapter printed helpLines() line by line.
-  const source = await readFile(new URL("../src/browser/framexml/FrameXmlWorldMount.ts", import.meta.url), "utf8");
-  const adapters = source.slice(source.indexOf("installFrameXmlMicroButtonAdapters(loadedBoot, {"));
-  const actionMap = adapters.slice(0, adapters.indexOf("}) !== undefined;"));
+  // 13.09 (w2-mount): the production action map is the second argument of the mount's one adapter install.
+  const mount = await familyFunction("worldMount", "mountFrameXmlVertical");
+  const actionMap = squeezed(callArguments(mount, "installFrameXmlMicroButtonAdapters")[1]);
   // 3.24: stock HelpFrame.
-  assert.match(actionMap, /\n\s*help: toggleFrameXmlHelp,\n/, "HelpMicroButton reaches the help window");
-  assert.doesNotMatch(source, /\bhelpLines\b/, "the mount no longer dumps the native command list");
+  assert.ok(actionMap.includes("help:toggleFrameXmlHelp,") || actionMap.endsWith("help:toggleFrameXmlHelp"),
+    "HelpMicroButton reaches the help window");
+  assert.doesNotMatch(await familySource("worldMount"), /\bhelpLines\b/, "the mount no longer dumps the native command list");
 });
 
 test("MainMenuMicroButton and LFDMicroButton open the stock GameMenuFrame and LFDParentFrame through their owners", withClient, async () => {

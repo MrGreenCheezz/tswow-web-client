@@ -51,6 +51,7 @@ import type { TooltipContent } from "../ui/TooltipTypes.js";
 import { unitTooltipContent, unitTooltipFacts, unitTooltipKey } from "../ui/UnitTooltip.js";
 import { NATIVE_LANES_REPLACED, nativeHudReplaced } from "../ui/NativeHudReplacement.js";
 import { runAction } from "./Actions.js";
+import { keepsBrowserMenu } from "./ContextMenuTarget.js"; // 13.09 (09.12)
 import { onFollowChange } from "./Follow.js";
 import { runEscapeChain, type EscapeStep } from "./EscapeChain.js";
 import { isStockAction } from "./StockActions.js";
@@ -1185,11 +1186,7 @@ function wireMouse(): void {
   // handler covers them all; editable fields keep theirs so chat/input menus (paste, spellcheck)
   // keep working.
   document.addEventListener("contextmenu", (event) => {
-    const target = event.target;
-    if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement
-      || target instanceof HTMLSelectElement || (target instanceof HTMLElement && target.isContentEditable)) {
-      return;
-    }
+    if (keepsBrowserMenu(event.target)) return; // 13.09 (09.12): the rule, ContextMenuTarget.ts
     event.preventDefault();
   });
 

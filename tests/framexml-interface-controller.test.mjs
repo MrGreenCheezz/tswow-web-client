@@ -1,7 +1,7 @@
 // 4.17 stage 3: the stock interface is the only one, so its failure is said and a world that ends cancels it.
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
 import test from "node:test";
+import { assertOrder, callArguments, familyFunction, familySource, initializerOf, squeezed } from "./source-pins.mjs";
 import { FrameXmlInterfaceController } from "../dist/code/browser/framexml/FrameXmlInterfaceController.js";
 import { frameXmlViewport } from "../dist/code/browser/framexml/FrameXmlWorldPolicy.js";
 import { defaultSettings } from "../dist/code/browser/ui/SettingsModel.js";
@@ -108,10 +108,13 @@ test("a late failure after the world ended is not said", async () => {
 
 test("there is no switch left, and world entry covers the world when the interface fails", async () => {
   assert.equal("originalFrameXml" in defaultSettings(), false);
-  const entry = await readFile(new URL("../src/browser/app/EnterWorld.ts", import.meta.url), "utf8");
-  assert.match(entry, /new FrameXmlInterfaceController\(/);
-  assert.match(entry, /showGlueLoadFailure\(\{\s*container: element\("world-viewport"\), heading: "Интерфейс не загрузился"/);
-  assert.match(entry, /entryLifecycle\.track\(\(\) => stockInterface\.dispose\(\)\);/);
-  assert.match(entry, /void stockInterface\.start\(\);/);
-  assert.doesNotMatch(entry, /addonsOnly|frameXmlFlagEnabled|originalFrameXml/);
+  // 09.12 (13.09): inside `enterWorld`, by the call's arguments and the order of dispose and start.
+  const entry = await familyFunction("enterWorld", "enterWorld");
+  assert.ok(initializerOf(entry, "stockInterface").startsWith("new FrameXmlInterfaceController("));
+  const [failure] = callArguments(entry, "showGlueLoadFailure");
+  assert.ok(squeezed(failure).includes('container:element("world-viewport")'), "the world is covered");
+  assert.ok(failure.includes('heading: "Интерфейс не загрузился"'));
+  assertOrder(entry, ["entryLifecycle.track(() => stockInterface.dispose())", "void stockInterface.start()"],
+    "the interface retires with the session, and is tracked before it starts");
+  assert.doesNotMatch(await familySource("enterWorld"), /addonsOnly|frameXmlFlagEnabled|originalFrameXml/);
 });

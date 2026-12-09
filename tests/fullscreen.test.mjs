@@ -1,8 +1,8 @@
 // 10.28 (26.10): full screen as in the game — Alt+Enter and the stock «Оконный режим» (gxWindow) switch the page's
 // full screen; while in it the keyboard is locked (Esc reaches the game, holding it leaves), and let go after.
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
 import test from "node:test";
+import { callArguments, familySource } from "./source-pins.mjs";
 import { installFullscreen, isFullscreen, isFullscreenChord, setFullscreen } from "../dist/code/browser/app/Fullscreen.js";
 import { createFrameXmlSettingsCVar } from "../dist/code/browser/framexml/FrameXmlSettingsCVar.js";
 import { FRAMEXML_OPTIONS_UNAVAILABLE } from "../dist/code/browser/framexml/FrameXmlOptions.js";
@@ -94,6 +94,6 @@ test("gxWindow is the window state, live: \"1\" in a window, \"0\" full screen; 
     globalThis.document = saved;
   }
   assert.equal(FRAMEXML_OPTIONS_UNAVAILABLE.has("VideoOptionsResolutionPanelWindowed"), false, "the check box is live");
-  const main = await readFile(new URL("../src/browser/main.ts", import.meta.url), "utf8");
-  assert.match(main, /installFullscreen\(\);/);
+  // 09.12 (13.09): the page installs it, once, with no argument.
+  assert.deepEqual(callArguments(await familySource("page"), "installFullscreen"), []);
 });

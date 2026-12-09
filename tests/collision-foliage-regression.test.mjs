@@ -1,54 +1,16 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { readFile } from "node:fs/promises";
-import ts from "typescript";
-
-async function sourceUrl(path, replacements = []) {
-  let source = await readFile(new URL(path, import.meta.url), "utf8");
-  for (const [from, to] of replacements) source = source.replace(from, to);
-  const javascript = ts.transpileModule(source, {
-    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ES2022 },
-  }).outputText;
-  return `data:text/javascript;base64,${Buffer.from(javascript).toString("base64")}`;
-}
-
-async function sourceModule(path, replacements = []) {
-  return import(await sourceUrl(path, replacements));
-}
-
-const wvmUrl = new URL("../dist/code/browser/Wvm.js", import.meta.url).href;
-const collisionFormatUrl = new URL("../dist/code/world/CollisionFormat.js", import.meta.url).href;
-const collisionClientUrl = new URL("../dist/code/browser/CollisionClient.js", import.meta.url).href;
-const terrainUrl = new URL("../dist/code/browser/Terrain.js", import.meta.url).href;
-const collisionUrl = new URL("../dist/code/browser/game/Collision.js", import.meta.url).href;
-// The gateway-generation helper has no build output of its own yet; both collision clients import it.
-const gatewayGenerationUrl = await sourceUrl("../src/browser/GatewayGeneration.ts");
-const physics = await sourceModule("../src/browser/game/Physics.ts");
-const wind = await sourceModule("../src/browser/VegetationWind.ts", [
-  ['"./Wvm.js"', JSON.stringify(wvmUrl)],
-  ['"./WindField.js"', JSON.stringify(new URL("../dist/code/browser/WindField.js", import.meta.url).href)],
-  // P1-08: the module builds `THREE.Vector4` uniforms, so "three" is a runtime import too
-  // (the same loader fix as tests/vegetation-wind.test.mjs).
-  ['from "three"', `from ${JSON.stringify(import.meta.resolve("three"))}`],
-]);
-const collisionClient = await sourceModule("../src/browser/CollisionClient.ts", [
-  ['"../world/CollisionFormat.js"', JSON.stringify(collisionFormatUrl)],
-  ['"./GatewayGeneration.js"', JSON.stringify(gatewayGenerationUrl)],
-]);
-const collisionSource = await sourceModule("../src/browser/game/CollisionSource.ts", [
-  ['"../CollisionClient.js"', JSON.stringify(collisionClientUrl)],
-  ['"../Terrain.js"', JSON.stringify(terrainUrl)],
-  ['"./Collision.js"', JSON.stringify(collisionUrl)],
-  // 5.14 (15.11): the liquid sample of a standing group (the camera's water gate).
-  ['"./CollisionLiquid.js"', JSON.stringify(new URL("../dist/code/browser/game/CollisionLiquid.js", import.meta.url).href)],
-  ['"../GatewayGeneration.js"', JSON.stringify(gatewayGenerationUrl)],
-  // P2-09a: the frame budget sensor (off in tests; `refresh` asks it for a start time).
-  ['"../FrameBudgetProbe.js"', JSON.stringify(new URL("../dist/code/browser/FrameBudgetProbe.js", import.meta.url).href)],
-]);
-const collisionFormat = await import(collisionFormatUrl);
+// 13.09 (09.12, second wave, lane input): the modules are imported through their dist paths, which the test hook
+// (tools/register-test-sources.mjs) serves from the current sources. They used to be read as text and compiled with
+// their import lines rewritten by string replacement, which silently did nothing once an import line changed.
+const physics = await import("../dist/code/browser/game/Physics.js");
+const wind = await import("../dist/code/browser/VegetationWind.js");
+const collisionClient = await import("../dist/code/browser/CollisionClient.js");
+const collisionSource = await import("../dist/code/browser/game/CollisionSource.js");
+const collisionFormat = await import("../dist/code/world/CollisionFormat.js");
 const {
   BLEND_ALPHA_KEY, MATERIAL_NO_DEPTH_TEST, MATERIAL_TWO_SIDED, MATERIAL_UNLIT,
-} = await import(wvmUrl);
+} = await import("../dist/code/browser/Wvm.js");
 
 function input(overrides = {}) {
   return {

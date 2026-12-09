@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync } from "node:fs";
 import test from "node:test";
+import { allCallArguments, conditionTerms, familyFunction, guardedBlock, initializerOf } from "./source-pins.mjs";
 import { game } from "../dist/code/browser/game/Context.js";
 import {
   advancePhysics, aimMoverPitchBy, beginHeld, characterPitchNow, endHeld, flushFacing, forgetMovementState, moverRefusesStrafe,
@@ -442,19 +443,19 @@ test("11.02-F3: FIXED_POSITION — keys and the mouse turn the cannon only insid
   });
 });
 
-test("11.02-F3: the hooks are where the rules apply (Movement.ts, Controls.ts carry the 11.02-GF3 marks)", () => {
-  const movement = readFileSync(new URL("../src/browser/input/Movement.ts", import.meta.url), "utf8");
-  const controls = readFileSync(new URL("../src/browser/input/Controls.ts", import.meta.url), "utf8");
-  assert.ok(movement.includes("moverVehicleRules"), "Movement.ts reads the rules");
-  assert.ok(controls.includes("aimMoverPitchBy("), "Controls.ts hands the drag's vertical to an aiming vehicle");
-  const pointer = controls.slice(controls.indexOf("\"pointermove\""), controls.indexOf("\"pointerup\""));
-  assert.ok(pointer.includes("aimMoverPitchBy(") && pointer.includes("11.02-GF3"), "inside the drag handler, marked");
+// 13.09 (09.12, second wave, lane input): by the `controls` part's functions, the drag handler's argument and the
+// terms of the two decisions, not by windows between `indexOf`s. That Movement reads the rules is what the behaviour
+// tests in this file show (moverRefusesStrafe, the pitch and the turn above), so it is not pinned as text.
+test("11.02-F3: the hooks are where the rules apply (Movement.ts, Controls.ts carry the 11.02-GF3 marks)", async () => {
+  const wire = await familyFunction("controls", "wireMouse");
+  const pointer = allCallArguments(wire, "worldCanvas.addEventListener").find((args) => args[0] === "\"pointermove\"");
+  assert.ok(pointer?.[1].includes("aimMoverPitchBy("), "Controls.ts hands the drag's vertical to an aiming vehicle, inside the drag handler");
   // 0x005fb0b0: a NO_STRAFE mover's turn keys are not turned into strafes by the steer — both places
   // that decide it (the modifier's refresh and a key going down) ask Movement.moverRefusesStrafe.
-  const refresh = controls.slice(controls.indexOf("function refreshStrafeModifier("), controls.indexOf("function onKeyDown("));
-  assert.ok(refresh.includes("&& !moverRefusesStrafe()"), "refreshStrafeModifier");
-  const keyDown = controls.slice(controls.indexOf("if (HELD_ACTIONS.has(action))"), controls.indexOf("heldByCode.set(event.code"));
-  assert.ok(keyDown.includes("&& !moverRefusesStrafe() ? strafeInsteadOfTurn(action) : action"), "the key going down");
+  const refresh = initializerOf(await familyFunction("controls", "refreshStrafeModifier"), "strafing");
+  assert.ok(conditionTerms(refresh).includes("!moverRefusesStrafe()"), "refreshStrafeModifier");
+  const keyDown = initializerOf(guardedBlock(await familyFunction("controls", "onKeyDown"), "heldByCode.set(event.code").body, "current");
+  assert.ok(conditionTerms(keyDown).includes("!moverRefusesStrafe() ? strafeInsteadOfTurn(action) : action"), "the key going down");
 });
 
 test("11.02-F3: moverRefusesStrafe — the driven NO_STRAFE vehicle only", async () => {

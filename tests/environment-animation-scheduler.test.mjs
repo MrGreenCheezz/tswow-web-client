@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
 import test from "node:test";
+import { clearWorldContextOrder } from "./source-pins-w2-input.mjs";
 import {
   ENVIRONMENT_ANIMATION_LOAD_CONCURRENCY,
   ENVIRONMENT_ANIMATION_QUEUE_LIMIT,
@@ -388,6 +388,7 @@ test("dispose aborts every owned request and ignores late tile, model, and anima
     globalThis.fetch = originalFetch;
   }
 
-  const source = await readFile(new URL("../src/browser/game/Context.ts", import.meta.url), "utf8");
-  assert.ok(source.indexOf("game.environment?.dispose();") < source.indexOf("game.environment = undefined;"));
+  // 13.09 (09.12, second wave, lane input): the real `clearWorldContext`, run (tests/source-pins-w2-input.mjs).
+  assert.deepEqual((await clearWorldContextOrder()).filter((step) => step.startsWith("environment") || step === "dropped"),
+    ["environment", "dropped"], "the world's teardown disposes the client before dropping it");
 });

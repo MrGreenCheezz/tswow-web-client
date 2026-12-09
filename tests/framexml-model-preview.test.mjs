@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { assertOrder, assignedExpression, familyFunction, squeezed } from "./source-pins.mjs";
 import { createFixtureProvider } from "../dist/code/browser/glue/GlueLoader.js";
 import { FrameXmlBoot } from "../dist/code/browser/framexml/FrameXmlBoot.js";
 import { FrameXmlModelPreview, frameXmlPreviewSource } from "../dist/code/browser/framexml/FrameXmlModelPreview.js";
@@ -56,9 +57,11 @@ test("3.61: with nothing shown by id the step touches no stage, so a world witho
 });
 
 test("3.61: the page frame draws it: the world mount's step runs the stage and the teardown ends it", async () => {
-  const { readFile } = await import("node:fs/promises");
-  const mount = await readFile(new URL("../src/browser/framexml/FrameXmlWorldMount.ts", import.meta.url), "utf8");
-  assert.match(mount, /resources\.models = new FrameXmlModelPreview\(\{/);
-  assert.match(mount, /renderer\.tickMessageFades\(\);\s*resources\.models\?\.frame\(elapsed, performance\.now\(\)\);/);
-  assert.match(mount, /bestEffortCleanup\(\(\) => record\.models\?\.dispose\(\)\);/);
+  // 13.09 (w2-mount): named through the `worldMount` family (the mount and its teardown), not by line.
+  const mount = await familyFunction("worldMount", "mountFrameXmlVertical");
+  assert.match(assignedExpression(mount, "resources.models"), /^new FrameXmlModelPreview\(\{/);
+  assertOrder(squeezed(mount), ["renderer.tickMessageFades();", "resources.models?.frame(elapsed,performance.now());"],
+    "the page frame's step draws the stage");
+  assert.ok(squeezed(await familyFunction("worldMount", "cleanupPublishedMount")).includes("bestEffortCleanup(()=>record.models?.dispose());"),
+    "the teardown ends the stage");
 });

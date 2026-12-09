@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { WorldCpuWindow, fpsCounterText } from "../dist/code/browser/ui/FpsCounterText.js";
+import { assertGuard, callArguments, familyFunction, initializerOf, memberSource } from "./source-pins.mjs";
 
 /**
  * 25.10 (12.14): the FPS line says what a world frame cost the processor («ЦП мира»), in the worker and in the page,
@@ -30,10 +31,16 @@ test("the CPU window averages the frames since the last line and starts over", (
   assert.equal(window.take(), undefined);
 });
 
+// 13.09 (09.12, second wave, lane input): the loop's two sites by their functions, guards and values (the `loop` part).
 test("both world paths feed the line: after an in-page draw and per render-worker results", async () => {
-  const loop = await readFile(new URL("../src/browser/game/Loop.ts", import.meta.url), "utf8");
-  const notes = loop.match(/noteWorldFrameCpu\((milliseconds|rendererElapsed)\)/g) ?? [];
-  assert.deepEqual(notes.sort(), ["noteWorldFrameCpu(milliseconds)", "noteWorldFrameCpu(rendererElapsed)"]);
+  // In the page: the renderer's own CPU span, once it reported one.
+  const frame = await familyFunction("loop", "frame");
+  assert.equal(initializerOf(frame, "rendererElapsed"), "renderer.results.rendererFrameMs");
+  assertGuard(frame, "noteWorldFrameCpu(rendererElapsed)", ["rendererElapsed !== undefined"], "after an in-page draw");
+  // In the render worker: each result's span, the one the benchmark records too.
+  const worker = memberSource(await familyFunction("loop", "renderWorkerResultSteps"), "recordRendererFrame");
+  assert.deepEqual(callArguments(worker, "noteWorldFrameCpu"), ["milliseconds"], "per render-worker results");
+  assert.deepEqual(callArguments(worker, "renderBenchmarkRuntime.recordRendererFrameCpu"), ["milliseconds"]);
   const counter = await readFile(new URL("../src/browser/ui/FpsCounter.ts", import.meta.url), "utf8");
   assert.match(counter, /fpsCounterText\([^)]*worldCpu\.take\(\)\)/);
 });

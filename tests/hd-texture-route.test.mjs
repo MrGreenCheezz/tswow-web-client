@@ -2,7 +2,6 @@
 // copy, never a file named by the request; immutable only under both generations; switched off, nothing changes.
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -10,6 +9,7 @@ import test from "node:test";
 import { startGateway } from "../dist/code/gateway/Gateway.js";
 import { IMMUTABLE, REVALIDATE } from "../dist/code/gateway/CachePolicy.js";
 import { HdTextureSets, hdTextureId, parseHdTexturesEnv } from "../dist/code/gateway/HdTextures.js";
+import { assignedExpression, familySource, squeezed } from "./source-pins.mjs";
 
 const ORIGIN = "http://127.0.0.1:5173";
 const PATH = "Spells\\Clouds8x8.blp";
@@ -153,10 +153,12 @@ test("switched off (HD_TEXTURES=0, bat/32 by default): no generation published a
     assert.equal(parseHdTexturesEnv({ HD_TEXTURES: "off" }), false);
     assert.equal(parseHdTexturesEnv({ HD_TEXTURES: "1" }), true);
     // Public serving (bat/32) forces the switch off unless the owner opts players in; the gateway reads the switch.
-    const server = readFileSync(new URL("../tools/start-server.mjs", import.meta.url), "utf8");
-    assert.match(server, /process\.env\.HD_TEXTURES = process\.env\.PUBLIC_HD_TEXTURES\?\.trim\(\) === "1" \? "1" : "0";/);
-    const configuration = readFileSync(new URL("../src/gateway/GatewayConfiguration.ts", import.meta.url), "utf8");
-    assert.match(configuration, /parseHdTexturesEnv\(process\.env\) \? \{\s*hdTextures:/);
+    // 09.12 (13.09): both start processes when run, so they stay pinned, by the assignment and the option's condition
+    // (tests/source-pins.mjs) rather than whole lines.
+    const server = await familySource(["../tools/start-server.mjs"]);
+    assert.equal(assignedExpression(server, "process.env.HD_TEXTURES"), 'process.env.PUBLIC_HD_TEXTURES?.trim() === "1" ? "1" : "0"');
+    assert.ok(squeezed(await familySource("gatewayConfiguration")).includes("...(parseHdTexturesEnv(process.env)?{hdTextures:"),
+      "the gateway's HD sets exist only when the switch is on");
   } finally {
     await rm(root, { recursive: true, force: true });
   }

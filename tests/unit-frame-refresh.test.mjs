@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
 import test from "node:test";
+import { assertOrder, callArguments, familyFunction, familySource } from "./source-pins.mjs";
 import { installCountingUiDocument, resetStats, stats, textUnder } from "./fixtures/counting-ui-document.mjs";
 
 // P1-20b: the five packet events behind the unit frames (ENCOUNTER_FRAME, RAID_TARGET_UPDATE,
@@ -160,8 +160,11 @@ test("switching the interface between stock FrameXML and native and back keeps t
 });
 
 test("EnterWorld binds the five events to the queued refresh, and none of them paints directly", async () => {
-  const source = await readFile(new URL("../src/browser/app/EnterWorld.ts", import.meta.url), "utf8");
-  assert.match(source, /bindUnitFrameRefresh\(world\.events, \(\) => queueWorldState\(world\.state\)\)/);
+  // 09.12 (13.09): the call inside `enterWorld` by its arguments; the negatives over the whole `enterWorld` part.
+  const enter = await familyFunction("enterWorld", "enterWorld");
+  assert.deepEqual(callArguments(enter, "bindUnitFrameRefresh"), ["world.events", "() => queueWorldState(world.state)"]);
+  assertOrder(enter, ["bindUnitFrameRefresh(", "entryLifecycle.track(stop)"], "its listeners retire with the session");
+  const source = await familySource("enterWorld");
   for (const name of ["ENCOUNTER_FRAME", "RAID_TARGET_UPDATE", "PARTY_MEMBER_STATS", "THREAT_CHANGED"]) {
     assert.equal(source.includes(`onWorldEvent("${name}"`), false, `${name} is bound only through bindUnitFrameRefresh`);
   }

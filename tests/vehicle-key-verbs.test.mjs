@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
+import { assignedExpressions, familyFunction } from "./source-pins.mjs";
 import { isolatedModule } from "./fixtures/isolated-ui.mjs";
 
 // 11.02-input: the native keys of Bindings.xml's VEHICLE section (input/StockActions.ts rows, input/Actions.ts
@@ -288,9 +289,11 @@ test("11.02-input: in the stock UI the keys are the same table — SetBinding/Ge
   }
 });
 
-test("11.02-input: Actions.ts and Movement.ts carry the hooks", () => {
-  const actions = readFileSync(new URL("../src/browser/input/Actions.ts", import.meta.url), "utf8");
-  for (const name of ["vehicleExitKey", "vehicleSeatKey", "vehicleAimStepKey", "zoomBy"]) assert.ok(actions.includes(name), name);
-  const movement = readFileSync(new URL("../src/browser/input/Movement.ts", import.meta.url), "utf8");
-  assert.equal(movement.split("action = heldMovementAction(action); // 11.02-input").length - 1, 2, "beginHeld and endHeld");
+// 13.09 (09.12, second wave, lane input): that Actions.ts runs the verbs is what the tests above show through
+// `runAction` (VEHICLEEXIT, the seat steps, the aim steps, the camera zoom); Movement's two hooks by function.
+test("11.02-input: Actions.ts and Movement.ts carry the hooks", async () => {
+  for (const name of ["beginHeld", "endHeld"]) {
+    const held = await familyFunction("movement", name);
+    assert.ok(assignedExpressions(held, "action").includes("heldMovementAction(action)"), `${name}: the aim rows are the pitch keys`);
+  }
 });

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
 import test from "node:test";
+import { assignedExpression, blockAfter, familyFunction } from "./source-pins.mjs";
+import { animateRun } from "./source-pins-w2-input.mjs";
 
 import {
   LiveFormalRenderBenchmarkHost,
@@ -1178,20 +1179,16 @@ test("pure evidence helpers include all generations and filter only per-frame re
   assert.equal(Object.isFrozen(checkpoint), true);
 });
 
+// 13.09 (09.12, second wave, lane input): the loop's own `animate`, run (tests/source-pins-w2-input.mjs) with its
+// collaborators recording what they are asked, instead of indices into the file's text.
 test("ordinary animate checks the exclusive gate before clocks and every live mutation", async () => {
-  const source = await readFile(new URL("../src/browser/game/Loop.ts", import.meta.url), "utf8");
-  const animateStart = source.indexOf("export function animate(now: number): void {");
-  const animateEnd = source.indexOf("\n}\n\n/** Starts the frame loop", animateStart);
-  const animate = source.slice(animateStart, animateEnd);
-  const gate = animate.indexOf("if (formalRenderBenchmarkExclusiveActive()) {");
-  const rebase = animate.indexOf("lastFrame = now;", gate);
-  const rearm = animate.indexOf("requestAnimationFrame(animate);", gate);
-  const begin = animate.indexOf("fullFrameClock.begin()");
-  const liveFrame = animate.indexOf("frame(now)");
-  const outerFinally = animate.lastIndexOf("} finally {", rearm);
-  assert.ok(gate >= 0 && rebase > gate && begin > rebase && liveFrame > begin
-    && outerFinally > liveFrame && rearm > outerFinally);
-  assert.match(animate.slice(gate, begin), /return;/);
-  assert.equal((animate.match(/requestAnimationFrame\(animate\)/g) ?? []).length, 1,
-    "the exclusive early return and live frame share one guaranteed RAF re-arm");
+  const live = ["due", "capture", "gate", "clock", "resources-begin", "frame", "resources-end", "clock-end", "raf"];
+  assert.deepEqual(await animateRun({ exclusive: true }), ["due", "capture", "gate", "raf"],
+    "the exclusive gate returns before the clocks and the live frame, and still re-arms the frame");
+  assert.deepEqual(await animateRun({ exclusive: false }), live, "an ordinary frame runs inside the clock");
+  assert.deepEqual(await animateRun({ exclusive: false, frameThrows: true }), live,
+    "the exclusive early return and live frame share one guaranteed RAF re-arm, a failed frame too");
+  // The rebase is a module variable the run cannot read back: the gate's block sets it.
+  const gate = blockAfter(await familyFunction("loop", "animate"), "if (formalRenderBenchmarkExclusiveActive())");
+  assert.equal(assignedExpression(gate, "lastFrame"), "now", "live time is rebased so release creates no catch-up step");
 });

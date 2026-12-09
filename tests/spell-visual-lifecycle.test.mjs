@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { readFile } from "node:fs/promises";
+import {
+  assertOrder, blockAfter, callArguments, callArgumentsAt, familyFunction, familySource, guardedBlock, ifCondition,
+} from "./source-pins.mjs";
 import { SpellVisualCoordinator, usesStockRangedRelease } from "../dist/code/browser/SpellVisualLifecycle.js";
 import { CAST_END_GRACE_MS, IMPACT_KIT_MS, PACKET_KIT_MS } from "../dist/code/browser/SpellVisuals.js";
 
@@ -616,16 +618,26 @@ test("aura remove followed by re-add drops stale pending StateDone", () => {
 });
 
 test("failed enterWorld login cleans only its own spell visual coordinator/client", async () => {
-  const source = await readFile(new URL("../src/browser/app/EnterWorld.ts", import.meta.url), "utf8");
-  assert.match(source, /if \(game\.spellVisualCoordinator === spellVisualCoordinator\) \{[\s\S]*?spellVisualCoordinator\.clear\(\);/);
-  assert.match(source, /if \(game\.spellVisuals === spellVisuals\) \{[\s\S]*?spellVisuals\.onLoaded = undefined;[\s\S]*?game\.spellVisuals = undefined;/);
-  assert.equal((source.match(/world\.events\.on\("SPELL_GO"/g) ?? []).length, 0,
-    "SPELL_GO must not manufacture a creature exertion for healing or utility casts");
-  assert.match(source, /for \(const voice of spellCombatVoices\(line\)\)/,
+  // 09.12 (13.09): the failure branch of `enterWorld` by its guards; GameSounds' function by its own name.
+  const enter = await familyFunction("enterWorld", "enterWorld");
+  const failed = blockAfter(enter, "} catch (error) {");
+  const coordinator = guardedBlock(failed, "spellVisualCoordinator.clear();");
+  assert.deepEqual(coordinator.terms, ["game.spellVisualCoordinator === spellVisualCoordinator"]);
+  assert.ok(coordinator.body.includes("game.spellVisualCoordinator = undefined"));
+  const client = guardedBlock(failed, "spellVisuals.onLoaded = undefined;");
+  assert.deepEqual(client.terms, ["game.spellVisuals === spellVisuals"]);
+  assertOrder(client.body, ["spellVisuals.onLoaded = undefined", "game.spellVisuals = undefined"], "the client is detached, then dropped");
+  const whole = await familySource("enterWorld");
+  for (const route of ['world.events.on("SPELL_GO"', 'onWorldEvent("SPELL_GO"']) {
+    assert.ok(!whole.includes(route), "SPELL_GO must not manufacture a creature exertion for healing or utility casts");
+  }
+  assert.deepEqual(callArguments(enter, "spellCombatVoices"), ["line"],
     "semantic combat-log classification owns the optional damage effort voice");
-  const sounds = await readFile(new URL("../src/browser/game/GameSounds.ts", import.meta.url), "utf8");
-  assert.match(sounds, /playCreatureSound\(guid: bigint, which: CreatureSound, guard\?: \(\) => boolean\)/);
-  assert.match(sounds, /deferSound\(\(\) => playCreatureSound\(guid, which, guard\)\)/);
+  assert.deepEqual(callArgumentsAt(enter, "playCreatureSound(voice.guid", "playCreatureSound"), ["voice.guid", "voice.voice"]);
+  // `game/GameSounds.ts` (no part of SOURCE_FAMILIES yet): a deferred creature sound keeps its guard.
+  const play = await familyFunction(["browser/game/GameSounds.ts"], "playCreatureSound");
+  assert.equal(ifCondition(play, "guard"), "guard && !guard()", "the guard is asked first");
+  assert.deepEqual(callArguments(play, "deferSound"), ["() => playCreatureSound(guid, which, guard)"]);
 });
 
 test("pending visual and sound queues stay within their configured caps", () => {
