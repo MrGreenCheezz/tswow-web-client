@@ -14,7 +14,7 @@ import type { FrameXmlFrame } from "../ui/framexml_compat/FrameXmlTypes.js";
 import type { FrameXmlFriendsModel } from "./FrameXmlFriends.js";
 import { frameXmlChannelRow } from "./FrameXmlFriendsChannels.js";
 import type { FrameXmlFriendsOwner, FrameXmlFriendsTab } from "./FrameXmlFriendsController.js";
-import { frameXmlSilentProbe } from "./FrameXmlGameMenuOwner.js";
+import { FRAMEXML_PROBE_PUBLISHES_SCROLL_RANGE, frameXmlSilentProbe } from "./FrameXmlGameMenuOwner.js";
 
 /** `IGNORES_TO_DISPLAY`, `GUILDMEMBERS_TO_DISPLAY` (FriendsFrame.lua:3, :13). */
 const IGNORE_BUTTONS = 19;
@@ -348,7 +348,7 @@ export function frameXmlFriendsGate(
         CloseDropDownMenus()
       end
       return shown, ignore, ignoreRows, who, guild, guildRows, channel, raid, FriendsFrame:IsShown() and 1 or 0, menu
-    `, 10));
+    `, 10, FRAMEXML_PROBE_PUBLISHES_SCROLL_RANGE)); // 12.19: the ignore and who lists
     if (!probe) return undefined;
     const [shown, ignore, ignoreRows, who, guild, guildRows, channel, raid, stillShown, menu] = probe.map((value) => Number(value));
     const ignores = friends.numIgnores();

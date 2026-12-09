@@ -129,9 +129,47 @@ export function canonicalFrameXmlWidgetType(value: string): FrameXmlWidgetType |
 
 /** Set-compatible vocabulary whose membership test follows FrameXML's case-insensitive parser. */
 class FrameXmlWidgetTypeSet extends Set<string> {
+  /**
+   * 12.19 (09.12): the answer for each spelling that is not a member as written. Most questions are such: every
+   * `<Size>`, `<Anchors>` and `<Layers>` of the corpus is asked whether it is a widget, and each one used to copy the
+   * vocabulary and lower-case every member of it — the hottest function of the interface load on the profile, about
+   * 15 % of the XML phase (PERF_STATUS, step 35). The spellings are the corpus's element names, a small closed set;
+   * the memo is dropped when the vocabulary changes and when it outgrows any real corpus. Not a `#private` field:
+   * `Set`'s constructor adds the initial members through `add` before a subclass field exists.
+   */
+  private answers: Map<string, boolean> | undefined;
+
   override has(value: string): boolean {
-    return super.has(value) || super.has(value.trim())
-      || [...this].some((type) => type.toLowerCase() === value.trim().toLowerCase());
+    if (super.has(value)) return true;
+    const answers = this.answers ??= new Map<string, boolean>();
+    const known = answers.get(value);
+    if (known !== undefined) return known;
+    const wanted = value.trim().toLowerCase();
+    let answer = false;
+    for (const type of this) {
+      if (type.toLowerCase() === wanted) {
+        answer = true;
+        break;
+      }
+    }
+    if (answers.size >= 4096) answers.clear();
+    answers.set(value, answer);
+    return answer;
+  }
+
+  override add(value: string): this {
+    this.answers = undefined;
+    return super.add(value);
+  }
+
+  override delete(value: string): boolean {
+    this.answers = undefined;
+    return super.delete(value);
+  }
+
+  override clear(): void {
+    this.answers = undefined;
+    super.clear();
   }
 }
 

@@ -124,7 +124,8 @@ export class FrameXmlFontLoader {
   readonly #resolve: (file: string) => string;
   readonly #fetch: typeof globalThis.fetch;
   readonly #outcomes: FrameXmlFontOutcome[] = [];
-  readonly #started = new Set<string>();
+  /** One load per file, in flight or finished: a file asked for twice is fetched and published once. */
+  readonly #loads = new Map<string, Promise<FrameXmlFontOutcome>>();
 
   constructor(options: FrameXmlFontLoaderOptions) {
     this.#resolve = options.resolve;
@@ -136,15 +137,33 @@ export class FrameXmlFontLoader {
     return this.#outcomes;
   }
 
-  /** Fetch, repair if needed, and publish one file under `family`. Idempotent per file. */
-  async load(file: string, family: string): Promise<FrameXmlFontOutcome> {
+  /**
+   * Fetch, repair if needed, and publish one file under `family`. Idempotent per file, a load still in flight
+   * included (12.19, 09.12: the world mount asks for the fonts before its renderer does, and a second question
+   * used to fetch and publish the face a second time).
+   */
+  load(file: string, family: string): Promise<FrameXmlFontOutcome> {
     const key = file.toLowerCase();
-    const existing = this.#outcomes.find((outcome) => outcome.file.toLowerCase() === key);
-    if (existing) return existing;
-    this.#started.add(key);
-    const outcome = await this.loadOnce(file, family);
-    this.#outcomes.push(outcome);
-    return outcome;
+    let load = this.#loads.get(key);
+    if (!load) {
+      load = this.loadOnce(file, family).then((outcome) => {
+        this.#outcomes.push(outcome);
+        return outcome;
+      });
+      this.#loads.set(key, load);
+    }
+    return load;
+  }
+
+  /** Whether `file`'s load has finished: its face is in the page, or it failed for good. */
+  arrived(file: string): boolean {
+    const key = file.toLowerCase();
+    return this.#outcomes.some((outcome) => outcome.file.toLowerCase() === key);
+  }
+
+  /** Resolves when every load asked for so far has finished. */
+  async settled(): Promise<void> {
+    await Promise.all([...this.#loads.values()]);
   }
 
   private async loadOnce(file: string, family: string): Promise<FrameXmlFontOutcome> {

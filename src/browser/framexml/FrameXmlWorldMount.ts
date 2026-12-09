@@ -76,7 +76,8 @@ import {
 } from "../ui/Minimap.js";
 import { compileFrameXmlMinimapHover } from "./FrameXmlMinimapHover.js"; // 3.13 (07.11)
 import { liveIndoorZoneTexts, liveWmoInterior } from "../AreaLocatorLive.js"; // 05.10-A7b-4 (+ review)
-import { FrameXmlDomRenderer } from "../ui/framexml_compat/FrameXmlDomRenderer.js";
+import { FrameXmlDomRenderer, fontFamilyName } from "../ui/framexml_compat/FrameXmlDomRenderer.js";
+import { startFrameXmlInterfaceFonts } from "./FrameXmlInterfaceFonts.js";
 import { FrameXmlFontLoader } from "../ui/framexml_compat/FrameXmlFonts.js";
 import { FrameXmlTextureCache } from "../ui/framexml_compat/FrameXmlTextures.js";
 import { loadFrameXmlDeclensionDictionary } from "../ui/framexml_compat/FrameXmlDeclension.js";
@@ -224,7 +225,7 @@ export { createPatchedFrameXmlTalentOwner };
 import { mountFrameXmlToken } from "./FrameXmlTokenOwner.js";
 import { publishFrameXmlGameMenu, type FrameXmlGameMenuOwner } from "./FrameXmlGameMenuController.js";
 import {
-  createFrameXmlGameMenuOwner, frameXmlGameMenuGate, installFrameXmlGameMenuButtons,
+  beginFrameXmlProbeBatching, createFrameXmlGameMenuOwner, frameXmlGameMenuGate, installFrameXmlGameMenuButtons,
 } from "./FrameXmlGameMenuOwner.js";
 import { publishFrameXmlLfd, toggleFrameXmlLfd, type FrameXmlLfdOwner } from "./FrameXmlLfdController.js";
 import {
@@ -3719,9 +3720,20 @@ export async function mountFrameXmlVertical(
   };
   pendingMount = pending;
 
+  const clientFileUrl = (path: string): string => {
+    const url = new URL("/client/file", origin);
+    url.searchParams.set("path", path.replaceAll("/", "\\"));
+    return url.href;
+  };
+  const fonts = new FrameXmlFontLoader({ resolve: clientFileUrl });
+  /** How the wait for the fonts ended and what it took, for `frameXmlWorld().fonts`. */
+  let fontWait: { readonly ended: "arrived" | "late"; readonly ms: number } | undefined;
   let inventory;
   try {
     inventory = await boot.load();
+    // 12.19 (09.12): the font objects exist now; their files load while the entry add-ons below do, and the page
+    // is built when they have arrived (FrameXmlInterfaceFonts.ts).
+    const fontsArrived = startFrameXmlInterfaceFonts({ loader: fonts, styles: boot.bridge.fontStyles, family: fontFamilyName });
     // 9.09: a TSWoW block's `_G:Name(…)`, where the module's Lua errors go (lua.onError above).
     for (const call of boot.tsAddonHints) {
       const hint = frameXmlGlobalSelfCallHint(call);
@@ -3793,6 +3805,12 @@ export async function mountFrameXmlVertical(
       });
       await lodPreload.done;
     }
+    // 12.19 (09.12): from here to the end of the mount nothing yields, so a face not in the page by now could
+    // only come after the mount, and the first build and every gate would measure in the fallback face.
+    if (epoch === mountEpoch) {
+      const asked = performance.now();
+      fontWait = { ended: await fontsArrived, ms: Math.round(performance.now() - asked) };
+    }
     if (epoch !== mountEpoch) {
       cancelPendingMount(pending);
       return { ok: false, message: "FrameXML монтаж отменён" };
@@ -3824,12 +3842,10 @@ export async function mountFrameXmlVertical(
   // (CVars, events), whose mutations the renderer already hears. A structural pass on top cost
   // 18-23 ms per change on the rich route and drew the same boxes (lane RZ, rz7-settings.mjs).
   resources.settingsCleanup = watchSettingsApplied(fit);
+  // 12.19 (09.12): from here to the end of the mount nothing yields, and every window gate below proves its window
+  // by a silent probe: each probe is one pass of the renderer instead of one per change (frameXmlSilentProbe).
+  const endProbeBatching = beginFrameXmlProbeBatching();
   try {
-    const clientFileUrl = (path: string): string => {
-      const url = new URL("/client/file", origin);
-      url.searchParams.set("path", path.replaceAll("/", "\\"));
-      return url.href;
-    };
     const sharpInterface = settingOn("experimentalSharpUiTextures"); // 3.63: read once, a window keeps its pictures
     const textureUrl = (path: string): string => {
       // Live item metadata can return an already trusted gateway URL. Keep that route intact so
@@ -3850,7 +3866,6 @@ export async function mountFrameXmlVertical(
       resolve: textureUrl,
       onChange: (path, kind) => { if (pictures) pictures.pictureArrived(path, kind); else touchAll(); },
     });
-    const fonts = new FrameXmlFontLoader({ resolve: clientFileUrl });
     // 3.24: a stock window whose gate refuses is told to the player once per kind (a canned world
     // only warns), and listed in frameXmlWorld().fallbacks.
     const fallbacks = createFrameXmlFallbackNotices({
@@ -3875,6 +3890,10 @@ export async function mountFrameXmlVertical(
       // windows keep their input and the chat box its focus (the login screens keep modal dialogs).
       dialogs: "modeless",
       fontLoader: (file, family) => {
+        // 12.19 (09.12): a face that was in the page before it was built changes no metrics when the renderer
+        // registers it; one that comes later (past the wait's limit, or a file Lua names afterwards) is measured
+        // again on arrival.
+        if (fonts.arrived(file)) return;
         void fonts.load(file, family).then(() => { if (pictures) pictures.fontArrived(); else touchAll(); });
       },
     });
@@ -4698,6 +4717,8 @@ export async function mountFrameXmlVertical(
     // (`frameXmlWorld().boot.vm.call(...)`); `copy(frameXmlWorld().errors)` never touches them.
     const diagnostic = (): unknown => ({ ...inventory, errors: boot.errors, numbers, cooldownWidgets: renderer.cooldownCount,
       fallbacks: fallbacks.records,
+      // 12.19: how the mount's wait for its fonts ended, and what became of each file.
+      fonts: { wait: fontWait, outcomes: fonts.outcomes },
       widgetStubs: boot.binder.stubDiagnostics, savedVariables: boot.savedVariableDiagnostics, boot, renderer });
     Object.defineProperty(window, "frameXmlWorld", {
       configurable: true,
@@ -4720,6 +4741,8 @@ export async function mountFrameXmlVertical(
   } catch (error) {
     cleanupPublishedMount(resources);
     return { ok: false, message: `FrameXML не смонтировался: ${String(error)}` };
+  } finally {
+    endProbeBatching();
   }
 }
 

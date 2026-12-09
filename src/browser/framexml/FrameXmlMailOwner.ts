@@ -11,7 +11,7 @@ import type { FrameXmlDomRenderer } from "../ui/framexml_compat/FrameXmlDomRende
 import type { FrameXmlFrame } from "../ui/framexml_compat/FrameXmlTypes.js";
 import type { FrameXmlMailModel } from "./FrameXmlMail.js";
 import type { FrameXmlMailOwner } from "./FrameXmlMailController.js";
-import { frameXmlSilentProbe } from "./FrameXmlGameMenuOwner.js";
+import { FRAMEXML_PROBE_PUBLISHES_SCROLL_RANGE, frameXmlSilentProbe } from "./FrameXmlGameMenuOwner.js";
 
 /** `INBOXITEMS_TO_DISPLAY`, `ATTACHMENTS_MAX_SEND`, `ATTACHMENTS_MAX_RECEIVE` (MailFrame.lua:1-9). */
 const INBOX_ROWS = 7;
@@ -140,7 +140,7 @@ export function frameXmlMailGate(
       local inbox = (InboxFrame:IsShown() and not SendMailFrame:IsShown()) and 1 or 0
       HideUIPanel(MailFrame)
       return shown, send, inbox, (MailFrame:IsShown() or OpenMailFrame:IsShown()) and 1 or 0
-    `, 4));
+    `, 4, FRAMEXML_PROBE_PUBLISHES_SCROLL_RANGE)); // 12.19: the letter being written
     if (!probe) return undefined;
     const [shown, send, inbox, stillShown] = probe.map((value) => Number(value));
     if (shown !== 1 || send !== 1 || inbox !== 1 || stillShown !== 0 || root.visible

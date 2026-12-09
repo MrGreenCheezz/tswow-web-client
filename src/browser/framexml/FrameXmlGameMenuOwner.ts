@@ -308,15 +308,57 @@ function renderedFrameElement(element: HTMLElement | undefined, frame: FrameXmlF
     && dataAttribute(element, "data-framexml-type") === frame.type;
 }
 
+export interface FrameXmlSilentProbeOptions {
+  /** Reconcile the page after every change the chunk makes, inside a batching span too. */
+  readonly renderEachChange?: boolean;
+}
+
+/**
+ * 12.19 (09.12): for a gate whose probe page overflows a stock scroll frame. Rendered while it is shown, the page
+ * publishes that frame's range (`OnScrollRangeChanged`), and what the range handler leaves — the bar's limits, the
+ * thumb hidden once the range is back at zero — is the state the window is first really opened in. A scroll frame
+ * whose first measured range is zero is told nothing (FrameXmlDomRenderer.applyScrollFrame), so without that pass
+ * its thumb stays as declared, shown. Measured on the stand over the 58 stock scroll frames: batched, five end the
+ * mount in another state (the friends window's ignore and who lists, the gossip text, the dungeon finder's list,
+ * the mail's body), all of them in these four gates. Retire it with plan 3.70: whether Wow.exe tells a scroll
+ * frame its first range when it is zero is not measured.
+ */
+export const FRAMEXML_PROBE_PUBLISHES_SCROLL_RANGE: FrameXmlSilentProbeOptions = Object.freeze({ renderEachChange: true });
+
+let probeBatchingSpans = 0;
+
+/**
+ * 12.19 (09.12): open a span in which every silent probe runs as one mutation batch (see `frameXmlSilentProbe`),
+ * and answer the call that closes it; closing twice closes once. The world mount opens it for its gates.
+ */
+export function beginFrameXmlProbeBatching(): () => void {
+  probeBatchingSpans += 1;
+  let open = true;
+  return () => {
+    if (!open) return;
+    open = false;
+    probeBatchingSpans -= 1;
+  };
+}
+
 /**
  * Run `code` (a Lua function body returning values) with PlaySound silenced, so a mount-time
  * probe of a stock window does not play its open/close sounds. Answers undefined on a Lua failure.
+ *
+ * 12.19 (09.12): inside a span opened by `beginFrameXmlProbeBatching` — the world mount's gates — the chunk runs
+ * as one mutation batch, as a handler does in play. Run bare, every change it made outside a handler was announced
+ * on its own and the renderer reconciled the page after each one: measured on the world mount, 1,339 passes (35 of
+ * them walks of the whole tree), about a second of a 3.8 s mount (PERF_STATUS, step 35). In a batch the page is
+ * reconciled once, when the chunk ends, before the caller looks at it, and errors a handler raises in that pass
+ * still fail the probe. Outside such a span, and for a boot handed over without a batching bridge (a narrowed
+ * stand-in), the chunk runs bare, as before: the gates of load-on-demand windows were not measured.
  */
 export function frameXmlSilentProbe(
-  boot: Pick<FrameXmlBoot, "vm">,
+  boot: Pick<FrameXmlBoot, "vm"> & { readonly bridge?: object },
   chunk: string,
   code: string,
   results: number,
+  options?: FrameXmlSilentProbeOptions,
 ): readonly unknown[] | undefined {
   const probe = boot.vm.compileFunction(`
 local playSound = PlaySound
@@ -329,7 +371,13 @@ return select(2, table.unpack(results, 1, ${results + 1}))
   if (!probe) return undefined;
   try {
     const errors = boot.vm.errors.length;
-    const values = boot.vm.call(probe, [], results);
+    const run = (): readonly unknown[] => boot.vm.call(probe, [], results);
+    // 12.19: one pass for the whole chunk. Callers narrow the boot they hand over, so the bridge is asked, not assumed.
+    const bridge = boot.bridge as Partial<Pick<FrameXmlBoot["bridge"], "runInMutationBatch">> | undefined;
+    const batching = probeBatchingSpans > 0 && options?.renderEachChange !== true;
+    const values = batching && bridge && typeof bridge.runInMutationBatch === "function"
+      ? bridge.runInMutationBatch(run)
+      : run();
     return boot.vm.errors.length === errors ? values : undefined;
   } finally {
     boot.vm.release(probe);

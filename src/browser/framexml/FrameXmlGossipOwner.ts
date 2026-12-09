@@ -12,7 +12,7 @@ import type { FrameXmlDomRenderer } from "../ui/framexml_compat/FrameXmlDomRende
 import type { FrameXmlFrame } from "../ui/framexml_compat/FrameXmlTypes.js";
 import type { FrameXmlGossipModel, FrameXmlGossipProbePage } from "./FrameXmlGossip.js";
 import type { FrameXmlGossipOwner } from "./FrameXmlGossipController.js";
-import { frameXmlSilentProbe } from "./FrameXmlGameMenuOwner.js";
+import { FRAMEXML_PROBE_PUBLISHES_SCROLL_RANGE, frameXmlSilentProbe } from "./FrameXmlGameMenuOwner.js";
 import {
   frameXmlNpcClean, frameXmlNpcFrames, frameXmlNpcRegistered, frameXmlNpcRendered,
   type FrameXmlNpcFrameSpec,
@@ -147,7 +147,7 @@ export function frameXmlGossipGate(
         HideUIPanel(GossipFrame)
         return shown, rows, confirm, (GossipGreetingText:GetText() == "WebClient") and 1 or 0,
           (GossipFrame:IsShown() or StaticPopup_Visible("GOSSIP_CONFIRM")) and 1 or 0
-      `, 5)));
+      `, 5, FRAMEXML_PROBE_PUBLISHES_SCROLL_RANGE))); // 12.19: the greeting text
     if (!probe) return undefined;
     const [shown, rows, confirm, text, still] = probe.map((value) => Number(value));
     if (shown !== 1 || rows !== 4 || confirm !== 1 || text !== 1 || still !== 0 || frame.visible) return undefined;

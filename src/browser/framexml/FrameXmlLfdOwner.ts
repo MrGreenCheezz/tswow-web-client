@@ -11,7 +11,7 @@ import type { FrameXmlDomRenderer } from "../ui/framexml_compat/FrameXmlDomRende
 import type { FrameXmlFrame } from "../ui/framexml_compat/FrameXmlTypes.js";
 import type { FrameXmlLfdModel } from "./FrameXmlLfd.js";
 import type { FrameXmlLfdOwner } from "./FrameXmlLfdController.js";
-import { frameXmlSilentProbe } from "./FrameXmlGameMenuOwner.js";
+import { FRAMEXML_PROBE_PUBLISHES_SCROLL_RANGE, frameXmlSilentProbe } from "./FrameXmlGameMenuOwner.js";
 
 /** `NUM_LFD_CHOICE_BUTTONS` (LFDFrame.lua:5). */
 const LFD_LIST_BUTTONS = 15;
@@ -148,7 +148,7 @@ export function frameXmlLfdGate(
         LFDQueueFrameRandom:Hide()
       end
       return shown, rows, listed, known, LFDParentFrame:IsShown() and 1 or 0
-    `, 5));
+    `, 5, FRAMEXML_PROBE_PUBLISHES_SCROLL_RANGE)); // 12.19: the specific dungeons list
     if (!probe) return undefined;
     const [shown, rows, listed, known, stillShown] = probe.map((value) => Number(value));
     if (shown !== 1 || stillShown !== 0 || parent.visible
