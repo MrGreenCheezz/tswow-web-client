@@ -256,19 +256,42 @@ test("a carrier's arithmetic is the lone pass's: tint where colour and opacity w
 });
 
 test("the wiring: unit meshes carry the slot depth, and the warm pass reads it", async () => {
-  const { readFile } = await import("node:fs/promises");
-  const animated = await readFile(new URL("../src/browser/AnimatedModel.ts", import.meta.url), "utf8");
-  const renderer = await readFile(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
+  // 13.09 (09.12, lane look): the renderer's side runs `#wvmBuild` on its own text; the build sites are checked over
+  // the whole renderer family (a site moved to another file of the family is still found).
+  const { readSource, rendererHarness, rendererSource, withInertFields } = await import("./source-pins.mjs");
+  const animated = await readSource("browser/AnimatedModel.ts");
   assert.match(animated, /const slotDepth = slotDepthMaterialFor\(material\);\s+if \(slotDepth\) mesh\.customDepthMaterial = slotDepth;/);
-  // Every plain Mesh made from a build (a mount without a rig, attachments) takes it too.
-  // (15.11: bow9's arrow in the hand, `#bowDrawHost.rigid`, is the fifth.) Each one is followed by it: a new build
-  // site that forgets it fails here, whatever the count.
-  const built = renderer.match(/const mesh = new THREE\.Mesh\(built\.geometry, (?:built\.)?materials\);/g) ?? [];
-  const meshes = renderer.match(/const mesh = new THREE\.Mesh\(built\.geometry, (?:built\.)?materials\);\n\s*applySlotDepth\(mesh\);/g) ?? [];
-  assert.ok(built.length >= 5, `the unit build sites are found (${built.length})`);
-  assert.equal(meshes.length, built.length, "every plain mesh of a unit build carries the slot depth");
-  const warmup = await readFile(new URL("../src/browser/ProgramWarmup.ts", import.meta.url), "utf8");
+  // Every plain Mesh made from a build (a mount without a rig, attachments, bow9's arrow in the hand) takes it too:
+  // each one is followed by it, so a new build site that forgets it fails here, whatever the count.
+  const renderer = await rendererSource();
+  const sites = [...renderer.matchAll(/const mesh = new THREE\.Mesh\(built\.geometry, (?:built\.)?materials\);/g)];
+  assert.ok(sites.length > 0, "the unit build sites are found");
+  for (const site of sites) {
+    const next = renderer.slice(site.index + site[0].length).trimStart();
+    assert.ok(next.startsWith("applySlotDepth(mesh);"), `the plain mesh at offset ${site.index} carries the slot depth`);
+  }
+  const warmup = await readSource("browser/ProgramWarmup.ts");
   assert.match(warmup, /shadowDepthStandIn\(material, \(mesh as THREE\.Mesh \| undefined\)\?\.customDepthMaterial\)/);
-  assert.match(renderer, /slotFold: cache === this\.#builtUnits && skinned \? UNIT_SLOT_FOLD : "off",/);
-  assert.match(renderer, /slotLimit: Math\.min\(WVM_SLOT_SAMPLERS, this\.#renderer\.capabilities\.maxTextures - 8\),/);
+
+  // Rigged unit bodies fold their passes into slot carriers and nothing else does; the sampler budget keeps eight
+  // units of the context's texture units for the rest of the program.
+  let options;
+  const Harness = await rendererHarness(["#wvmBuild"], {
+    buildModel: (_wvm, given) => { options = given; return { built: true }; },
+    UNIT_SLOT_FOLD: "unit-fold", WVM_SLOT_SAMPLERS: 12,
+  });
+  const h = withInertFields(new Harness());
+  const units = new Map();
+  Object.assign(h, { builtUnits: units, builtCacheKey: (_cache, key) => key, renderer: { capabilities: { maxTextures: 16 } } });
+  const cacheOf = (map) => ({ get: (key) => map.get(key), set: (key, value) => map.set(key, value) });
+  h.builtUnits = cacheOf(units);
+  h.wvmBuild(h.builtUnits, "a", "Character/A.m2", {}, undefined, undefined, true);
+  assert.equal(options.slotFold, "unit-fold", "a rigged unit body folds");
+  assert.equal(options.slotLimit, 8, "16 texture units leave 8 for slots");
+  h.wvmBuild(h.builtUnits, "b", "Creature/B.m2", {}, undefined, undefined, false);
+  assert.equal(options.slotFold, "off", "an unrigged unit model does not");
+  h.renderer = { capabilities: { maxTextures: 32 } };
+  h.wvmBuild(cacheOf(new Map()), "c", "World/C.m2", {}, undefined, undefined, true);
+  assert.equal(options.slotFold, "off", "a world model never folds");
+  assert.equal(options.slotLimit, 12, "and the slot samplers are capped");
 });

@@ -9,7 +9,9 @@ import {
   wmoOpenAirNoteWalk, wmoOpenAirWalkStale,
 } from "../dist/code/browser/WmoOpenAir.js";
 import { selectWmoPortalGroups } from "../dist/code/browser/WmoOcclusion.js";
-import { assertGuard, assertOrder, memberSource, readSource } from "./source-pins.mjs";
+import {
+  assertGuard, assertOrder, callArguments, conditionTerms, memberSource, readSource,
+} from "./source-pins.mjs";
 
 const IDENTITY = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
 
@@ -71,7 +73,11 @@ test("the renderer walks from open air only for static buildings with a street, 
   const source = await readSource("browser/WorldRenderer3D.ts");
   const groups = memberSource(source, "#updateWmoGroups");
   // 22.10 (7.41): a static building admitted for its shadow alone is not viewed, so it does not walk.
-  assert.match(groups, /const viewed = staticEnvironment && !shadowOnly;/);
+  // 13.09 (09.12, lane look): the remaining whole-line pins below go by terms, member, argument and guard.
+  const viewedAt = groups.indexOf("const viewed = ");
+  assert.ok(viewedAt >= 0, "the view's flag is named");
+  assert.deepEqual(conditionTerms(groups.slice(viewedAt + "const viewed = ".length, groups.indexOf(";", viewedAt))),
+    ["staticEnvironment", "!shadowOnly"]);
   assertGuard(groups, "this.#wmoRoomsFromOpenAir(placed, player, selected, walked)",
     ["!fromCamera", "viewed", "!entered", "this.#wmoOcclusion", "placed.model.portals", "!wmoInteriorOnly(placed.model)"],
     "a viewed building with a street and portals that no other walk answered, behind the occlusion switch");
@@ -79,22 +85,27 @@ test("the renderer walks from open air only for static buildings with a street, 
   assertOrder(groups, ["if (portalSelection.used) {", "selected = portalSelection.groups;", "walked = true;"],
     "an indoor walk that answered is told apart from one that fell back");
   const openAir = memberSource(source, "#wmoRoomsFromOpenAir");
-  assert.match(openAir, /if \(wmoOpenAirWalkStale\(state, clip, rooms\)\) \{/, "walked again only on change");
+  assertGuard(openAir, "this.#wmoCameraModel.copy(this.#camera.position)", ["wmoOpenAirWalkStale(state, clip, rooms)"],
+    "walked again only on change");
   // 15.11 (7.03, far8): the walked rooms bind their doodads on the open-air leash of this lighting path (the leash's
   // values: `wmoOpenAirRoomRange`, tests/wmo-faithful-rooms); without a walk they keep the interior range.
-  assert.match(openAir, /this\.#bindWmoDoodads\(placed, walk\.groups, true, wmoOpenAirRoomRange\(/);
-  assert.match(openAir, /this\.#bindWmoDoodads\(placed, selected, false, INTERIOR_RANGE\)/);
-  assert.match(source, /= this\.#bindWmoDoodads\(placed, selected, clipped\);/,
+  const binds = [...openAir.matchAll(/this\.#bindWmoDoodads\(/g)]
+    .map((match) => callArguments(openAir.slice(match.index, openAir.indexOf(";", match.index)), "this.#bindWmoDoodads"));
+  assert.deepEqual(binds.map((args) => args.slice(1, 3)), [["selected", "false"], ["walk.groups", "true"]]);
+  assert.equal(binds[0][3], "INTERIOR_RANGE");
+  assert.match(binds[1][3], /^wmoOpenAirRoomRange\(/);
+  assert.deepEqual(callArguments(memberSource(source, "#noteInteriorOnly"), "this.#bindWmoDoodads"), ["placed", "selected", "clipped"],
     "a building of rooms alone binds as before, on the environment range");
   // A room's doodad no walk has bound keeps the rooms' sixty yards, by behaviour; a bound one takes its rooms' leash
   // through the size class (`boundDoodadClassLeash`'s values: tests/wmo-faithful-rooms), pinned by its one call.
   const { environmentDrawRange } = await import("../dist/code/browser/WorldRenderer3D.js");
   assert.equal(environmentDrawRange({ id: -7_000_001, kind: "m2", interior: true, position: { x: 0, y: 0, z: 0 } }), 60);
-  assert.match(source, /boundDoodadClassLeash\(object, rooms\?\.leash \?\? INTERIOR_ONLY_RANGE, rooms\?\.classDetail\)/);
+  assert.deepEqual(callArguments(source, "return boundDoodadClassLeash"),
+    ["object", "rooms?.leash ?? INTERIOR_ONLY_RANGE", "rooms?.classDetail"]);
   // Only the static-environment call opts in (moving game objects keep distance selection).
   // 05.10-7.05-review: the game-object call measures from the transport viewer and passes false.
-  const calls = [...source.matchAll(/this\.#updateWmoGroups\(rendered\.wmo, (?:player|viewer), rendered\.node, client, (true|false)\b/g)];
-  assert.deepEqual(calls.map((match) => match[1]), ["true", "false"]);
+  assert.equal(callArguments(memberSource(source, "#updateEnvironment"), "this.#updateWmoGroups")[4], "true");
+  assert.equal(callArguments(memberSource(source, "#updateGameObjects"), "this.#updateWmoGroups")[4], "false");
 });
 
 // 05.10 review A7b-2: since slice 3 every admitted building with a street and WME4 binds its doodads,

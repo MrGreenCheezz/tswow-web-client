@@ -17,6 +17,9 @@ import { LIGHT_POOL_DARKNESS_GLSL, LIGHT_POOL_LAMP_GLSL, LIGHT_POOL_LIT_GLSL } f
 import { LightPoolPass } from "../dist/code/browser/LightPoolPass.js";
 import { LocalLightSelection } from "../dist/code/browser/LocalLighting.js";
 import { WORLD_LIGHT_BODY, WORLD_LOCAL_LIGHT_LIMIT, createWorldLightUniforms } from "../dist/code/browser/WorldLighting.js";
+import {
+  assertGuard, assertOrder, callArguments, conditionTerms, ifCondition, rendererMember,
+} from "./source-pins.mjs";
 
 const close = (a, b, epsilon = 1e-6, message = "") => assert.ok(Math.abs(a - b) < epsilon, `${message} ${a} != ${b}`);
 
@@ -251,16 +254,19 @@ test("no pools in view: the pass draws nothing and the capture stands", () => {
 });
 
 test("the renderer's wiring: enhanced lights only, after the forward set, before the post chain reads the frame", async () => {
-  const { readFile } = await import("node:fs/promises");
-  const renderer = await readFile(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-  assert.match(renderer, /if \(this\.#lightingProfile\.localLights > 0\) \{\n\s+this\.#lightPools\.update\(this\.#farLightGlows, focus, selection\.cut, this\.#camera\);/,
+  // 13.09 (09.12): by member, guard terms, argument position and order (was whole lines and slices of the file).
+  const fixture = await rendererMember("#updateFixtureLights");
+  assertGuard(fixture, "this.#lightPools.update(", ["this.#lightingProfile.localLights > 0"], "enhanced lights only");
+  assert.deepEqual(callArguments(fixture, "this.#lightPools.update"), ["this.#farLightGlows", "focus", "selection.cut", "this.#camera"],
     "weighed against this frame's forward cut, ranked from the same focus");
-  const compose = renderer.slice(renderer.indexOf("#composeFullscreenGlow(targets: GlowChainTargets | undefined): void {"));
-  const pooled = compose.indexOf("sceneTexture = this.#lightPoolPass.render(");
-  assert.ok(pooled > 0 && pooled < compose.indexOf("uniforms.source.value = sceneTexture;"), "the classic glow reads the pooled frame");
-  assert.ok(pooled < compose.indexOf("scene: sceneTexture, // 24.10 (7.50)"), "and so does the cinematic chain");
-  assert.match(compose.slice(0, pooled), /if \(this\.#cinematic\.active && this\.#lightPools\.count > 0\) \{/);
-  assert.match(compose.slice(0, pooled), /targets\.godRays && depth instanceof THREE\.DepthTexture && !this\.#underwater/);
+  assertOrder(fixture, ["selection.write(", "this.#lightPools.update("], "after the forward set is written");
+  const compose = await rendererMember("#composeFullscreenGlow");
+  assertOrder(compose, ["this.#lightPoolPass.render(", "uniforms.source.value = sceneTexture", "scene: sceneTexture"],
+    "the classic glow reads the pooled frame, and so does the cinematic chain");
+  const outer = conditionTerms(ifCondition(compose, "this.#cinematic.active && this.#lightPools"));
+  for (const term of ["this.#cinematic.active", "this.#lightPools.count > 0"]) assert.ok(outer.includes(term), term);
+  assertGuard(compose, "this.#lightPoolPass.render(", ["targets.godRays", "depth instanceof THREE.DepthTexture", "!this.#underwater"],
+    "the pass needs the world's depth and is off under water");
 });
 
 test("halos and far glows are drawn after the pools, tested against the world depth, then hidden again", async () => {

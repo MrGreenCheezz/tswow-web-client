@@ -28,7 +28,7 @@ import { enhancedGraphicsSettings } from "../dist/code/browser/ui/EnhancedGraphi
 import { COMPARISON_GRAPHICS_OVERRIDES } from "../dist/code/browser/ui/ComparisonProfile.js";
 import { defaultSettings, parseSettings, settingDefinition, settingNumber } from "../dist/code/browser/ui/SettingsModel.js";
 import { SETTING_SECTIONS } from "../dist/code/browser/ui/SettingsSections.js";
-import { memberSource } from "./source-pins.mjs";
+import { callArguments, memberSource } from "./source-pins.mjs";
 
 const source = (path) => readFile(new URL(`../src/browser/${path}`, import.meta.url), "utf8");
 
@@ -66,7 +66,9 @@ test("setting: the enhanced preset keeps the player's value; the comparison prof
 });
 
 test("setting: both appliers push it as a multiplier; the render worker forwards it as a setting", async () => {
-  for (const [file, receiver] of [["RendererGraphicsSettings.ts", "renderer"], ["ui/Settings.ts", "game\\.renderer\\?"]]) {
+  // 13.09 (09.12, lane look): the RendererGraphicsSettings line pin went; the applier's push is the behaviour below
+  // (`applyRendererGraphicsSettings` → `setReliefStrength(2.5)`). The old-UI page's pin stays (src/browser/ui/).
+  for (const [file, receiver] of [["ui/Settings.ts", "game\\.renderer\\?"]]) {
     assert.match(await source(file),
       new RegExp(`${receiver}\\.setReliefStrength\\?\\.\\(settingNumber\\(values, "reliefStrength"\\) / 100\\);`), file);
   }
@@ -87,7 +89,7 @@ test("setting: both appliers push it as a multiplier; the render worker forwards
 test("renderer: the setter writes the shared value only — no rebuild, no re-key, nothing re-synced", async () => {
   // Pinned (a member's whole body: what it does not do is the rule, and no output shows an absent rebuild cheaply).
   const body = memberSource(await source("WorldRenderer3D.ts"), "setReliefStrength");
-  assert.match(body, /setSharedReliefStrength\(scale\);/);
+  assert.deepEqual(callArguments(body, "setSharedReliefStrength"), ["scale"]);
   assert.doesNotMatch(body, /rebuild|sync|needsUpdate|this\.#/i);
 });
 

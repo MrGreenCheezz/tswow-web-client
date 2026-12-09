@@ -3,7 +3,6 @@
 // What this does NOT prove: the look against the original at sunrise / at the moon (14.25).
 
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
 import test from "node:test";
 import * as THREE from "three";
 
@@ -168,7 +167,11 @@ test("the horizon fade replaces the body's alpha (0x7edee0), and the stars leave
   assert.deepEqual(removed, [node]);
   sky.clearStars();
   assert.equal(removed.length, 1, "only a node that was there");
-  const renderer = await readFile(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-  assert.match(renderer, /this\.#skyCelestials\.onStarsRemoved = \(node\) => this\.#skyWarmup\.unregisterObject\(node\);/);
+  // 13.09 (09.12, lane look): the constructor by member and argument (it cannot run without a WebGL context).
+  const { assertOrder, callArguments, rendererMember } = await import("./source-pins.mjs");
+  const built = await rendererMember("constructor");
+  assertOrder(built, ["this.#skyCelestials.onStarsRemoved = (node) =>", "this.#skyWarmup.unregisterObject("],
+    "the warm pass forgets the stars it was given");
+  assert.deepEqual(callArguments(built, "this.#skyWarmup.unregisterObject"), ["node"]);
   sky.dispose();
 });

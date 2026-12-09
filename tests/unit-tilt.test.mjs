@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync } from "node:fs";
+import { callArguments, functionSource, initializerOf, rendererMember } from "./source-pins.mjs";
 import {
   ShownGroundNormal, UNIT_TILT_LEFT_AFTER_A_SECOND, UNIT_TILT_MIN_UP, UNIT_TILT_PITCH, UNIT_TILT_ROLL, unitTiltAngles,
 } from "../dist/code/world/UnitTilt.js";
@@ -211,12 +212,15 @@ test("the normals cross to the renderer by difference and arrive whole", () => {
   assert.equal(NO_RENDER_INPUTS.groundNormals.size, 0, "nothing pushed: nothing leans");
 });
 
-test("the artifact says how a model leans; the renderer asks the mount first and leaves the facing alone", () => {
+test("the artifact says how a model leans; the renderer asks the mount first and leaves the facing alone", async () => {
   assert.equal(WVM9_TILT_X, 0x20);
   assert.equal(WVM9_TILT_Y, 0x40);
-  const generator = readFileSync(new URL("../tools/generate-visual-model.mjs", import.meta.url), "utf8");
-  assert.match(generator, /tiltBits: asWowExe \? m2Data\.readUInt32LE\(0x10\) & 3 : 0/);
-  const renderer = readFileSync(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-  assert.match(renderer, /\(unit\.mount\?\.wvm \?\? unit\.wvm\)\?\.tiltBits/);
-  assert.match(renderer, /rotation\.set\(lean\.roll, rotation\.y, lean\.pitch, "YXZ"\)/);
+  // 13.09 (09.12, lane units): by function/member, the encoder's last argument, a local initializer and call arguments.
+  const generator = functionSource(readFileSync(new URL("../tools/generate-visual-model.mjs", import.meta.url), "utf8"), "publishVisualModel");
+  assert.match(callArguments(generator, "encodeWvm9").at(-1), /\btiltBits: asWowExe \? m2Data\.readUInt32LE\(0x10\) & 3 : 0\b/,
+    "`M2Header.flags & 3`, Wow.exe's own models only");
+  const lean = await rendererMember("#leanUnit");
+  assert.equal(initializerOf(lean, "bits"), "object.transport === undefined ? (unit.mount?.wvm ?? unit.wvm)?.tiltBits ?? 0 : 0",
+    "the mount speaks for the rider; a passenger stands");
+  assert.deepEqual(callArguments(lean, "rotation.set"), ["lean.roll", "rotation.y", "lean.pitch", '"YXZ"'], "the facing is left alone");
 });

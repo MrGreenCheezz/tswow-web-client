@@ -5,6 +5,9 @@ import * as THREE from "three";
 
 import { WmoRangeTable, sameWmoSelection } from "../dist/code/browser/WmoGroupRange.js";
 import { wmoGroupsInRange, wmoShellRange } from "../dist/code/browser/WorldRenderer3D.js";
+import {
+  assertOrder, callArguments, memberSource, readSource, rendererHarness, rendererMember, rendererSource, withInertFields,
+} from "./source-pins.mjs";
 
 // P1-12a (ENV-7): a placed building's distance rooms answered from a rest radius. The reference is
 // the unchanged `wmoGroupsInRange`; the table must agree with it on every call, bit for bit.
@@ -185,29 +188,39 @@ test("P1-12: the bench reads the counters over the measured frames only", async 
 });
 
 test("P1-12: the renderer sums both kinds of table into telemetry and the harness marks the start", async () => {
-  const [source, harness, run] = await Promise.all([
-    readFile(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8"),
-    readFile(new URL("../src/browser/bench/Harness.ts", import.meta.url), "utf8"),
-    readFile(new URL("../bench/run.mjs", import.meta.url), "utf8"),
-  ]);
-  const update = source.slice(source.indexOf("  #updateWmoGroups("), source.indexOf("  #wmoRoomsFromOpenAir("));
-  assert.match(update, /placed\.ranges\.totals \?\?= this\.#wmoRangeGroups;\n\s*placed\.ranges\.setShellCap[^\n]*\n\s*let distanceGroups = placed\.ranges\.select\(player\.x, player\.y, shellRange\);/);
-  const openAir = source.slice(source.indexOf("  #wmoRoomsFromOpenAir("), source.indexOf("  #considerWmoFog("));
-  assert.match(openAir, /ranges\.totals \?\?= this\.#wmoRangeOpenAir;[^\n]*\n\s*wmoOpenAirNoteCandidates\(state, ranges\.select\(player\.x, player\.y\)/);
+  // 13.09 (09.12, lane look): by member, order and argument; the bench harness and runner through readSource.
+  const [harness, run] = await Promise.all([readSource("browser/bench/Harness.ts"), readFile(new URL("../bench/run.mjs", import.meta.url), "utf8")]);
+  const update = await rendererMember("#updateWmoGroups");
+  assertOrder(update, ["placed.ranges.totals ??= this.#wmoRangeGroups", "placed.ranges.setShellCap?.(", "let distanceGroups = placed.ranges.select("],
+    "the building's table counts into the renderer's totals before it answers");
+  assert.deepEqual(callArguments(update, "let distanceGroups = placed.ranges.select"), ["player.x", "player.y", "shellRange"]);
+  const openAir = await rendererMember("#wmoRoomsFromOpenAir");
+  assertOrder(openAir, ["ranges.totals ??= this.#wmoRangeOpenAir", "wmoOpenAirNoteCandidates(state, ranges.select("]);
   // Robust to a fake `ranges` holding only `select` (tests, Pick<> typing): nothing else is read off it.
   assert.doesNotMatch(update, /placed\.ranges\.(?!select\(|totals \?\?=|setShellCap\?\.\()/); // 22.10 (7.39): and the optional shell cap
-  const telemetry = source.slice(source.indexOf("  get telemetry(): "), source.indexOf("  get builtModelResidencyStats("));
-  assert.match(telemetry, /groups: Object\.freeze\(\{ selects: this\.#wmoRangeGroups\.selects, recomputes: this\.#wmoRangeGroups\.recomputes \}\)/);
-  assert.match(telemetry, /openAir: Object\.freeze\(\{ selects: this\.#wmoRangeOpenAir\.selects, recomputes: this\.#wmoRangeOpenAir\.recomputes \}\)/);
-  assert.match(harness, /world\?\.poseWorkerStats\(true\);[\s\S]{0,200}const wmoRangeAtStart = world\?\.telemetry\.wmoRange \?\? null;\n\s*const start = await nextFrame\(\);/);
-  assert.match(harness, /telemetry: world\?\.telemetry \?\? null, wmoRangeAtStart,/);
-  assert.match(run, /wmoRange: wmoRangeSummary\(raw\)/);
+  // The counters as the bench reads them: the getter runs on its own text over two tables.
+  const Harness = await rendererHarness(["telemetry"]);
+  const h = withInertFields(new Harness());
+  h.wmoRangeGroups = { selects: 5, recomputes: 2 };
+  h.wmoRangeOpenAir = { selects: 3, recomputes: 1 };
+  const counters = h.telemetry.wmoRange;
+  assert.deepEqual(counters, { groups: { selects: 5, recomputes: 2 }, openAir: { selects: 3, recomputes: 1 } });
+  assert.ok(Object.isFrozen(counters.groups) && Object.isFrozen(counters.openAir), "a snapshot, not the live table");
+  const bench = memberSource(harness, "run");
+  assertOrder(bench, ["world?.poseWorkerStats(true)", "const wmoRangeAtStart = world?.telemetry.wmoRange ?? null",
+    "const start = await nextFrame()"], "the start is marked right before the measured frames");
+  assert.ok(bench.includes("telemetry: world?.telemetry ?? null, wmoRangeAtStart,"));
+  assert.ok(run.includes("wmoRange: wmoRangeSummary(raw)"));
 });
 
 test("P1-12a: the reference and the shell rule stay untouched in the renderer", async () => {
-  const source = await readFile(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-  assert.match(source, /if \(Math\.hypot\(outsideX, outsideZ\) < range\) chosen\.push\(index\);/);
-  assert.match(source, /ranges: new WmoRangeTable\(model, boxes, INTERIOR_RANGE, WMO_SKYLINE_SHELL_RANGE, wmoHousePlacement\(object\)\), \/\/ P1-12a/); // 22.10 (7.39) skyline, 7.44 house
+  // 13.09 (09.12, lane look): the reference's edge by behaviour: a group exactly at its leash is out.
+  const room = { triangleCount: 1, exterior: false, indoor: true };
+  const at = (distance) => new THREE.Box3(new THREE.Vector3(distance, 0, -1), new THREE.Vector3(distance + 1, 1, 1));
+  assert.deepEqual(wmoGroupsInRange({ groups: [room, room] }, [at(60), at(59.99)], { x: 0, y: 0, z: 0 }, 60), [1]);
+  assert.deepEqual(callArguments(await rendererMember("#wmoNode"), "ranges: new WmoRangeTable"),
+    ["model", "boxes", "INTERIOR_RANGE", "WMO_SKYLINE_SHELL_RANGE", "wmoHousePlacement(object)"]); // 22.10 (7.39) skyline, 7.44 house
+  const source = await rendererSource();
   const placed = source.slice(source.indexOf("interface PlacedWmo {"), source.indexOf("\n}\n", source.indexOf("interface PlacedWmo {")));
   assert.ok(!placed.includes("rangePlayer") && !placed.includes("rangeGroups"), "the exact-position cache is gone");
 });

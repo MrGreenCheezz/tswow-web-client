@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
 import test from "node:test";
 import * as THREE from "three";
+import { assertOrder, rendererHarness, rendererMember, rendererSource, withInertFields } from "./source-pins.mjs";
+import { wmoRunMaterialHarness } from "./fixtures/wmo-run-material-harness.mjs";
 
 import { ResourceAccountingLedger } from "../dist/code/browser/ResourceAccounting.js";
 import { ModelTextureLoader } from "../dist/code/browser/TextureLoad.js";
@@ -205,39 +206,35 @@ test("P1-10c: a Map of WMO borrowers pins exactly what the array of them pins, i
 });
 
 test("renderer WMO cache wiring detaches before teardown and replaces the late-callback lane", async () => {
-  const source = await readFile("src/browser/WorldRenderer3D.ts", "utf8");
-  const clear = source.slice(
-    source.indexOf("  clearWorldResources(): void {"),
-    source.indexOf("\n  dispose(): void {"),
-  );
-  const detachEnvironment = clear.indexOf("this.#disposeEnvironment(rendered)");
-  const detachGameObjects = clear.indexOf("this.#disposeGameObject(rendered)");
-  const disposeCache = clear.indexOf("this.#worldMaterials.dispose()");
-  const replaceLoader = clear.indexOf("this.#worldMaterialTextures = new ModelTextureLoader", disposeCache);
-  const replaceCache = clear.indexOf("this.#worldMaterials = new WorldMaterialCache", replaceLoader);
-  assert.ok(detachEnvironment >= 0 && detachEnvironment < disposeCache);
-  assert.ok(detachGameObjects >= 0 && detachGameObjects < disposeCache);
-  assert.ok(disposeCache < replaceLoader && replaceLoader < replaceCache);
-  assert.equal(clear.match(/this\.#worldMaterials\.dispose\(\)/g)?.length, 1);
-  assert.doesNotMatch(source, /#wmoRunMaterials/);
+  // 13.09 (09.12, lane look): the teardown by member and order; the run's material and the stats getters on their text.
+  const clear = await rendererMember("clearWorldResources");
+  assertOrder(clear, ["this.#disposeEnvironment(rendered)", "this.#worldMaterials.dispose()",
+    "this.#worldMaterialTextures = new ModelTextureLoader", "this.#worldMaterials = new WorldMaterialCache"],
+    "the buildings detach before the cache is torn down, then a fresh lane replaces it");
+  assertOrder(clear, ["this.#disposeGameObject(rendered)", "this.#worldMaterials.dispose()"]);
+  assert.doesNotMatch(await rendererSource(), /#wmoRunMaterials/);
 
-  const runMaterial = source.slice(
-    source.indexOf("  #wmoRunMaterial("),
-    source.indexOf("\n  #modelNode(", source.indexOf("  #wmoRunMaterial(")),
-  );
-  assert.match(runMaterial, /this\.#wmoModelKey\(model\)/);
-  assert.match(runMaterial, /kind:\s*"wmo-run"/);
-  // 13.10 7.11: only a clamped run (MOMT 0x40/0x80) owns a private sampler view of the shared base.
-  assert.match(runMaterial, /\.\.\.\(url && clamped \? \{\r?\n\s+createPrivateView:/);
-  assert.equal(runMaterial.match(/createPrivateView/g)?.length, 1);
+  const runMaterial = await rendererMember("#wmoRunMaterial");
   assert.doesNotMatch(runMaterial, /#loadWorldTexture/);
+  const { build } = await wmoRunMaterialHarness(withInertFields);
+  const plain = build({}).spec;
+  assert.equal(plain.kind, "wmo-run");
+  assert.equal(plain.key[0], "key:building", "keyed under the building's model");
+  // 13.10 7.11: only a clamped run (MOMT 0x40/0x80) owns a private sampler view of the shared base.
+  assert.equal(plain.createPrivateView, undefined);
+  assert.equal(typeof build({ clampT: true }).spec.createPrivateView, "function");
+  assert.equal(build({ clampT: true }, false, false, false, "").spec.createPrivateView, undefined, "no texture, no view");
 
-  assert.match(source,
-    /get worldMaterialResidencyStats\(\): Readonly<WorldMaterialResidencyStats>[\s\S]*return this\.#worldMaterials\.residencyStats/);
-  assert.match(source,
-    /materialEntries:\s*this\.#worldMaterials\.entryCount\("wmo-run"\)/);
-  assert.match(source,
-    /const materialEntries = Object\.freeze\(\[\.\.\.new Set\(runEntries\)\]\)/);
+  const Stats = await rendererHarness(["worldMaterialResidencyStats", "builtModelResidencyStats"]);
+  const h = withInertFields(new Stats());
+  const residency = { entries: 3 };
+  const asked = [];
+  h.worldMaterials = { residencyStats: residency, entryCount: (kind) => { asked.push(kind); return 7; } };
+  assert.equal(h.worldMaterialResidencyStats, residency);
+  assert.equal(h.builtModelResidencyStats.wmoGroups.materialEntries, 7);
+  assert.deepEqual(asked, ["wmo-run"]);
+  assert.ok((await rendererMember("#wmoGroupMesh")).includes("const materialEntries = Object.freeze([...new Set(runEntries)])"),
+    "a group's runs name each entry once");
 });
 
 test("a disposed WMO lane makes old completions inert while a fresh lane can reuse the URL", () => {

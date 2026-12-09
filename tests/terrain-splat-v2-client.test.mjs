@@ -124,10 +124,9 @@ test("TerrainSplatClient: ?v=2 on splat.json and alpha.png only; the array takes
 });
 
 test("the renderer sets the baked strength from the lighting preset, once per quality change", async () => {
-  const { readFile } = await import("node:fs/promises");
-  const source = await readFile(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-  const body = source.slice(source.indexOf("  setLightingQuality(quality: number): void {"));
-  const end = body.indexOf("\n  }\n");
-  assert.match(body.slice(0, end), /setTerrainBakedShadowStrength\(terrainBakedShadowStrength\(next\.quality\)\)/);
-  assert.equal(source.split("setTerrainBakedShadowStrength(").length - 1, 1, "and nowhere per frame");
+  // 13.09 (09.12): the call's argument inside its member, and its single call site across the renderer family.
+  const { callArguments, rendererMember, rendererSource } = await import("./source-pins.mjs");
+  assert.deepEqual(callArguments(await rendererMember("setLightingQuality"), "setTerrainBakedShadowStrength"),
+    ["terrainBakedShadowStrength(next.quality)"]);
+  callArguments(await rendererSource(), "setTerrainBakedShadowStrength"); // asserts the call is made once: nowhere per frame
 });

@@ -1,8 +1,8 @@
 // 22.10 (7.39 review): the skyline's 1,100 yards and the wider footprint only while the enhanced
 // fog stretch shows them; the faithful levels keep 750 and the 810-yard footprint.
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
 import test from "node:test";
+import { assertGuard, assertOrder, callArguments, readSource, rendererMember } from "./source-pins.mjs";
 import * as THREE from "three";
 import { environmentShellRange, environmentStreamRange } from "../dist/code/browser/SceneryReach.js";
 import { ENVIRONMENT_FAR_RANGE, ENVIRONMENT_SHELL_RANGE, ENVIRONMENT_STREAM_RANGE } from "../dist/code/browser/Terrain.js";
@@ -52,16 +52,23 @@ test("a WMO range table's skyline groups are capped per path, and refill when th
 });
 
 test("the renderer asks the path for both, and reselects when the path changes", async () => {
-  const source = await readFile(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-  assert.match(source, /queryCached\(\s+player\.x, player\.y, this\.environmentStreamRange,/);
+  // 13.09 (09.12): by member, argument position, guard and order (was whole lines of the file).
+  const update = await rendererMember("#updateEnvironment");
+  assert.equal(callArguments(update, "this.#environmentSpatialIndex?.queryCached")[2], "this.environmentStreamRange",
+    "the footprint the index is asked for is the path's");
   // 15.11 (7.66 tail): with the faithful levels' rule beside the reach.
-  assert.match(source, /environmentRankInRange\(pool, player, this\.#environmentDetail, this\.environmentShellRange, this\.#faithfulLevel, true\)/); // fade9: view slack
-  // 15.11 (7.03, far8): + the faithful levels' small groups at the cap.
-  assert.match(source, /placed\.ranges\.setShellCap\?\.\(this\.environmentShellRange, environmentHouseRange\(this\.environmentShellRange, this\.#faithfulLevel\), this\.#faithfulLevel\)/); // 7.44: and the house leash
-  assert.match(source, /ranges\.setShellCap\(this\.environmentShellRange, environmentHouseRange\(this\.environmentShellRange, this\.#faithfulLevel\), this\.#faithfulLevel\)/, "the open-air table too");
-  assert.match(source, /if \(this\.environmentShellRange !== oldShellRange\) this\.#environmentCandidatesAt = undefined;/);
+  const ranked = callArguments(update, "environmentRankInRange");
+  assert.deepEqual([ranked[3], ranked[4]], ["this.environmentShellRange", "this.#faithfulLevel"]);
+  // 15.11 (7.03, far8): + the faithful levels' small groups at the cap; 7.44: and the house leash.
+  const cap = ["this.environmentShellRange", "environmentHouseRange(this.environmentShellRange, this.#faithfulLevel)", "this.#faithfulLevel"];
+  assert.deepEqual(callArguments(await rendererMember("#updateWmoGroups"), "placed.ranges.setShellCap?."), cap);
+  assert.deepEqual(callArguments(await rendererMember("#wmoRoomsFromOpenAir"), "ranges.setShellCap"), cap, "the open-air table too");
+  const quality = await rendererMember("setLightingQuality");
+  assertGuard(quality, "this.#environmentCandidatesAt = undefined", ["this.environmentShellRange !== oldShellRange"],
+    "a changed shell leash reselects");
+  assertOrder(quality, ["const oldShellRange = this.environmentShellRange", "this.#lightingProfile = next",
+    "this.environmentShellRange !== oldShellRange"], "the leash before and after the new profile");
   for (const file of ["RenderWorkerSession.ts", "bench/Harness.ts", "bench/BenchRender.worker.ts"]) {
-    const text = await readFile(new URL(`../src/browser/${file}`, import.meta.url), "utf8");
-    assert.match(text, /\.environmentStreamRange\)/, `${file} streams the renderer's band`);
+    assert.ok((await readSource(`browser/${file}`)).includes(".environmentStreamRange)"), `${file} streams the renderer's band`);
   }
 });

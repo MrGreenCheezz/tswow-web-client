@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
 import test from "node:test";
+import {
+  assertGuard, assertOrder, callArguments, functionSource, memberSource, methodHarness, readSource, rendererMember,
+  rendererSource, withInertFields,
+} from "./source-pins.mjs";
 import { M2_TO_SCENE } from "../dist/code/browser/AnimatedModel.js";
 import { mountNesting, mountSeatOffset } from "../dist/code/browser/Attachment.js";
 import { appearanceKey, IMAGE_RETRY_BACKOFF_MS } from "../dist/code/browser/CharacterAtlas.js";
@@ -1044,82 +1047,80 @@ test("render telemetry is immutable and keeps renderer counters separate from fu
   assert.throws(() => { capture.resources = {}; }, TypeError);
 });
 
+/**
+ * 13.09 (09.12): the renderer's frame envelope run as written (`beginRenderFrame`, `endRenderFrame`, `#closeRenderFrame`)
+ * against a recording `renderer.info` and GPU timer. Every other field is inert.
+ */
+async function envelopeHarness() {
+  const Harness = await methodHarness(await rendererSource(), "WorldRenderer3D",
+    ["beginRenderFrame", "endRenderFrame", "#closeRenderFrame"]);
+  const log = [];
+  const h = withInertFields(new Harness());
+  let autoReset = true;
+  Object.assign(h, {
+    renderFrameDepth: 0, renderFrameStartedAt: undefined, renderFrameGpuActive: false, renderFrameAutoReset: undefined,
+    drawCalls: 0, triangles: 0, results: {}, inputs: { publishStatus: false }, frames: { add() {} },
+    renderer: {
+      info: {
+        reset: () => log.push(h.renderFrameStartedAt === undefined ? "reset before the clock" : "reset"),
+        get autoReset() { return autoReset; },
+        set autoReset(value) { autoReset = value; log.push(`autoReset=${value}`); },
+        render: {
+          get calls() { log.push("calls"); return 7; },
+          get triangles() { return 11; },
+        },
+      },
+    },
+    gpuTimer: { beginFrame: () => (log.push("gpuBegin"), true), endFrame: () => log.push("gpuEnd") },
+  });
+  return { h, log };
+}
+
 test("the renderer envelope spans draw entry through dirty portrait readback and restores in finally", async () => {
-  const [rendererSource, loopSource] = await Promise.all([
-    readFile(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8"),
-    readFile(new URL("../src/browser/game/Loop.ts", import.meta.url), "utf8"),
-  ]);
-  const beginStart = rendererSource.indexOf("  beginRenderFrame(): void {");
-  const endStart = rendererSource.indexOf("  endRenderFrame(): number | undefined {");
-  const portraitCleanup = rendererSource.indexOf("  /** Drops all portrait instances", endStart);
-  assert.ok(beginStart >= 0 && endStart > beginStart && portraitCleanup > endStart,
-    "renderer envelope source boundaries must exist");
-  const begin = rendererSource.slice(
-    beginStart,
-    endStart,
-  );
-  const end = rendererSource.slice(
-    endStart,
-    portraitCleanup,
-  );
-  const drawStart = rendererSource.indexOf("  draw(\n");
-  const drawEnd = rendererSource.indexOf("  /**\n   * Lighting quality", drawStart);
-  const frameStart = loopSource.indexOf("function frame(now: number): void {");
-  const frameEnd = loopSource.indexOf("export function animate(now: number): void {");
-  assert.ok(drawStart >= 0 && drawEnd > drawStart && frameStart >= 0 && frameEnd > frameStart,
-    "draw/frame source boundaries must exist");
-  const draw = rendererSource.slice(drawStart, drawEnd);
-  const frame = loopSource.slice(frameStart, frameEnd);
-  assert.ok(frame.indexOf("game.renderer?.markFrameNotRendered();") < frame.indexOf("renderer.beginRenderFrame();"),
+  // 13.09 (09.12): the renderer's half is behaviour now (the envelope's own methods run on a recording renderer); the
+  // loop's half is the order of the calls inside `frame`, by function and call, not by line.
+  const loop = functionSource(await readSource("browser/game/Loop.ts"), "frame");
+  assertOrder(loop, ["markFrameNotRendered()", "renderer.beginRenderFrame()"],
     "a loading/hidden/throwing pre-render frame clears stale submission counters");
 
-  assert.ok(begin.indexOf("performance.now()") < begin.indexOf("this.#renderer.info.reset()"),
-    "CPU timing begins before renderer counter setup and draw entry");
-  assert.equal((begin.match(/this\.#renderer\.info\.reset\(\)/g) ?? []).length, 1);
-  assert.equal((begin.match(/this\.#gpuTimer\.beginFrame\(\)/g) ?? []).length, 1);
-  assert.equal(draw.includes("this.#renderer.info.reset()"), false,
-    "the world pass cannot reset away portrait-inclusive counters");
-  assert.equal(draw.includes("this.#gpuTimer.beginFrame()"), false,
-    "the world pass cannot open a second GPU query");
-  assert.equal(end.includes("finally {"), true);
-  assert.equal((end.match(/this\.#gpuTimer\.endFrame\(\)/g) ?? []).length, 1);
-  assert.ok(end.indexOf("this.#gpuTimer.endFrame()") < end.indexOf("this.#renderer.info.render.calls"));
-  assert.ok(end.indexOf("this.#renderer.info.render.calls") < end.indexOf("this.#renderer.info.autoReset ="),
+  const { h, log } = await envelopeHarness();
+  h.beginRenderFrame();
+  assert.deepEqual(log, ["reset", "autoReset=false", "gpuBegin"],
+    "CPU timing begins before renderer counter setup; one counter reset and one GPU query per frame");
+  h.beginRenderFrame(); // a nested begin (the portraits inside the frame) opens nothing
+  h.endRenderFrame();
+  assert.deepEqual(log, ["reset", "autoReset=false", "gpuBegin"], "the nested end closes nothing either");
+  assert.equal(typeof h.endRenderFrame(), "number");
+  assert.deepEqual(log.slice(3), ["gpuEnd", "calls", "autoReset=true"],
     "counters are read after all passes and before the saved auto-reset mode is restored");
+  assert.equal(h.drawCalls, 7);
+  assert.equal(h.triangles, 11);
+  // A throwing GPU query still reads the counters and restores the mode.
+  const failing = await envelopeHarness();
+  failing.h.gpuTimer.endFrame = () => { throw new Error("context lost"); };
+  failing.h.beginRenderFrame();
+  failing.h.endRenderFrame();
+  assert.deepEqual(failing.log.slice(3), ["calls", "autoReset=true"]);
 
-  const envelopeStart = frame.indexOf("renderer.beginRenderFrame();");
-  const worldDraw = frame.indexOf("renderer.draw(", envelopeStart);
-  const portraits = frame.indexOf("renderer.renderPortraits(now);", worldDraw);
-  const envelopeEnd = frame.indexOf("renderer.endRenderFrame();", portraits);
-  assert.ok(envelopeStart >= 0 && envelopeStart < worldDraw && worldDraw < portraits && portraits < envelopeEnd);
-  assert.equal(frame.slice(portraits, envelopeEnd).includes("} finally {"), true,
-    "a throwing world/portrait pass still closes the renderer envelope");
+  for (const name of ["draw", "#drawFrame"]) {
+    const member = await rendererMember(name);
+    assert.equal(member.includes("info.reset()"), false, `${name}: the world pass cannot reset away portrait-inclusive counters`);
+    assert.equal(member.includes("gpuTimer.beginFrame()"), false, `${name}: the world pass cannot open a second GPU query`);
+  }
+
+  assertOrder(loop, ["renderer.beginRenderFrame()", "renderer.draw(", "renderer.renderPortraits(now)", "} finally {",
+    "renderer.endRenderFrame()"], "a throwing world/portrait pass still closes the renderer envelope");
 });
 
 test("P1-20a: the state section is marked in four pieces, each reaching both the hitch ring and the averages", async () => {
-  const source = await readFile(new URL("../src/browser/game/Loop.ts", import.meta.url), "utf8");
-  const frame = source.slice(source.indexOf("function frame(now: number): void {"),
-    source.indexOf("export function animate(now: number): void {"));
-  const at = (text) => {
-    const index = frame.indexOf(text);
-    assert.ok(index >= 0, `${text} must be in frame()`);
-    return index;
-  };
-  const marks = [
-    at("const stateFlushStart = performance.now();"),
-    at("game.store?.flush();"),
-    at("const stateFlushed = performance.now();"),
-    at("world?.state.updateMotions(now);"),
-    at("const stateMoved = performance.now();"),
-    at("game.spellVisualCoordinator?.tick(now);"),
-    at("const stateVisuals = performance.now();"),
-    at("drainWorldState();"),
-    at("const stateViewed = performance.now();"),
-    at("const hitchState = performance.now();"),
-  ];
-  for (let index = 1; index < marks.length; index++) {
-    assert.ok(marks[index - 1] < marks[index], `mark ${index} is out of order: flush < motions < visuals < view < hitchState`);
-  }
+  // 13.09 (09.12): the marks by name and call, in order, inside `frame` wherever it sits in the file.
+  const frame = functionSource(await readSource("browser/game/Loop.ts"), "frame");
+  assertOrder(frame, [
+    "stateFlushStart = performance.now()", "store?.flush()", "stateFlushed = performance.now()",
+    "state.updateMotions(now)", "stateMoved = performance.now()", "spellVisualCoordinator?.tick(now)",
+    "stateVisuals = performance.now()", "drainWorldState()", "stateViewed = performance.now()",
+    "hitchState = performance.now()",
+  ], "flush < motions < visuals < view < hitchState");
   for (const name of ["state.flush", "state.motions", "state.visuals", "state.view"]) {
     assert.ok(frame.includes(`hitchSections["${name}"] =`), `${name} is a hitch section`);
     assert.ok(frame.includes(`addSectionAverage("${name}",`), `${name} is an average leaf`);
@@ -1129,86 +1130,80 @@ test("P1-20a: the state section is marked in four pieces, each reaching both the
   assert.ok(frame.includes(`addCheckpointSection("state.view",`), "the capture's checkpoints carry state.view");
 });
 
+/** 13.09 (09.12): `#resetFrameCounters` run as written over counters all set to 5. */
+async function resetCountersHarness() {
+  const Harness = await methodHarness(await rendererSource(), "WorldRenderer3D", ["#resetFrameCounters"]);
+  const idled = [];
+  const h = withInertFields(new Harness());
+  const counters = [
+    "drawCalls", "triangles", "unitsDrawn", "unitsDropped", "gameObjectsDrawn", "gameObjectsDropped", "doodadsPosed",
+    "effectsDrawn", "effectsDropped", "groundCoverDrawn", "wmoPortalModels", "wmoPortalCandidates", "wmoPortalCulled",
+    "groundCoverSelected",
+  ];
+  for (const name of counters) h[name] = 5;
+  h.drawPhaseMs = { "visuals.rigs": 5, "visuals.effects": 5, "visuals.particles": 5 };
+  h.submitStats = {};
+  h.standIns = { idle: () => idled.push("units") };
+  h.environmentStandIns = { idle: () => idled.push("environment") };
+  h.resetFrameCounters();
+  return { h, idled, counters };
+}
+
 test("draw clears per-frame admission counters before a player-less early return", async () => {
-  const source = await readFile(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-  const resetStart = source.indexOf("  #resetFrameCounters(): void {");
-  const resetEnd = source.indexOf("\n  }", resetStart);
-  const resets = source.slice(resetStart, resetEnd);
-  const drawStart = source.indexOf("  draw(\n");
-  const draw = source.slice(drawStart, source.indexOf("    if (wmoFloor", drawStart));
-  const playerGuard = draw.indexOf("if (!player?.position)");
-  assert.ok(resetStart >= 0 && resetEnd > resetStart && drawStart >= 0 && playerGuard >= 0);
-  assert.ok(draw.indexOf("this.#resetFrameCounters();") < playerGuard,
+  // 13.09 (09.12): the reset is behaviour (the member run on counters set to 5); where it runs is an order inside
+  // `#drawFrame`, by call.
+  assertOrder(await rendererMember("#drawFrame"), ["this.#resetFrameCounters()", "if (!player?.position)"],
     "draw entry resets counters before its player-less return");
-  for (const reset of [
-    "this.#drawCalls = 0;", "this.#triangles = 0;", "this.#unitsDrawn = 0;",
-    "this.#unitsDropped = 0;", "this.#gameObjectsDrawn = 0;", "this.#gameObjectsDropped = 0;",
-    "this.#doodadsPosed = 0;", "this.#effectsDrawn = 0;", "this.#effectsDropped = 0;",
-    "this.#groundCoverDrawn = 0;", "this.#wmoPortalModels = 0;",
-    "this.#wmoPortalCandidates = 0;", "this.#wmoPortalCulled = 0;", "this.#standIns.idle();",
-  ]) {
-    assert.equal(resets.includes(reset), true, `${reset} must be part of the shared reset`);
+  const { h, idled, counters } = await resetCountersHarness();
+  for (const name of counters.filter((each) => each !== "groundCoverSelected")) {
+    assert.equal(h[name], 0, `${name} is part of the shared reset`);
   }
-  assert.equal(draw.includes("this.#groundCoverSelected = 0;"), false,
+  assert.deepEqual(idled, ["units", "environment"], "both stand-in sets start the frame idle");
+  assert.equal(h.groundCoverSelected, 5,
     "selection state may survive, but groundCoverDrawn is the frame-submission count");
 });
 
 test("P1-04: the visuals subphases exist, are reset every frame and are clocked only during a capture", async () => {
-  const source = await readFile(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-  const literalStart = source.indexOf("  readonly #drawPhaseMs: Record<string, number> = {");
-  const literal = source.slice(literalStart, source.indexOf("\n  };", literalStart));
-  const resetStart = source.indexOf("  #resetFrameCounters(): void {");
-  const resets = source.slice(resetStart, source.indexOf("\n  }", resetStart));
-  assert.ok(literalStart >= 0 && resetStart >= 0);
+  // 13.09 (09.12): the reset is behaviour; the writes are pinned by guard (the capture flag) and order inside their
+  // members, not by line. The literal's keys stay a text check: they are the object's starting shape.
+  const literal = memberSource(await rendererSource(), "#drawPhaseMs");
+  const { h } = await resetCountersHarness();
   for (const key of ["visuals.rigs", "visuals.effects", "visuals.particles"]) {
-    assert.ok(literal.includes(`"${key}": 0,`), `${key} is in the #drawPhaseMs literal`);
+    assert.ok(literal.includes(`"${key}": 0`), `${key} is in the #drawPhaseMs literal`);
     // Unrolled, as every other phase: a missed reset would carry the last capture frame's value on.
-    assert.ok(resets.includes(`this.#drawPhaseMs["${key}"] = 0;`), `${key} is reset in #resetFrameCounters`);
+    assert.equal(h.drawPhaseMs[key], 0, `${key} is reset in #resetFrameCounters`);
   }
 
   // Every write to a visuals subphase sits behind the capture flag, which is the shader trace.
-  const writes = [...source.matchAll(/^.*#drawPhaseMs\["visuals\.\w+"\] = (?!0;).*$/gm)].map(match => match[0]);
-  assert.equal(writes.length, 3, writes.join("\n"));
-  for (const write of writes) assert.match(write, /^\s*if \(detailedCapture\) this\.#drawPhaseMs\["visuals\.\w+"\] = /);
-  const drawStart = source.indexOf("  draw(\n");
-  const draw = source.slice(drawStart, source.indexOf("\n  #resetFrameCounters(): void {", drawStart));
-  const flag = draw.indexOf("const detailedCapture = this.#shaderProgramTrace !== undefined;");
-  const rigs = draw.indexOf("this.#updateVisuals(now, elapsed, environmentClient);");
-  const effects = draw.indexOf("this.#updateEffects(player.position, now, elapsed);");
-  assert.ok(flag >= 0 && flag < rigs && rigs < draw.indexOf(`#drawPhaseMs["visuals.rigs"] = performance.now()`));
-  assert.ok(draw.indexOf(`#drawPhaseMs["visuals.rigs"] = performance.now()`) < effects
-    && effects < draw.indexOf(`#drawPhaseMs["visuals.effects"] = performance.now()`));
-  assert.match(draw, /let visualPartAt = detailedCapture \? performance\.now\(\) : 0;/, "no clock read without a capture");
+  const frame = await rendererMember("#drawFrame");
+  assertGuard(frame, 'this.#drawPhaseMs["visuals.rigs"] =', ["detailedCapture"], "rigs");
+  assertGuard(frame, 'this.#drawPhaseMs["visuals.effects"] =', ["detailedCapture"], "effects");
+  assertOrder(frame, [
+    "detailedCapture = this.#shaderProgramTrace !== undefined", "this.#updateVisuals(",
+    '#drawPhaseMs["visuals.rigs"] =', "this.#updateEffects(", '#drawPhaseMs["visuals.effects"] =',
+  ], "the rigs are clocked around the visuals, the effects around the emitters");
+  assert.match(frame, /visualPartAt = detailedCapture \? performance\.now\(\) : 0/, "no clock read without a capture");
 
   // Particles: summed over every updateModelEffects call inside #updateEffects (so inside visuals.effects).
-  const effectsStart = source.indexOf("  #updateEffects(player: WorldPosition, now: number, elapsed: number): void {");
-  const updateEffects = source.slice(effectsStart, source.indexOf("\n  }\n", effectsStart));
-  assert.equal(updateEffects.split("updateModelEffects(").length - 1, 1, "one particle step call site");
-  assert.match(updateEffects, /const particleAt = detailedCapture \? performance\.now\(\) : 0;\n\s*updateModelEffects\(/);
-  assert.match(updateEffects, /if \(detailedCapture\) particleMs \+= performance\.now\(\) - particleAt;/);
-  assert.match(updateEffects, /if \(detailedCapture\) this\.#drawPhaseMs\["visuals\.particles"\] = particleMs;\s*$/);
+  const effects = await rendererMember("#updateEffects");
+  callArguments(effects, "updateModelEffects"); // asserts the one particle step call site
+  assertOrder(effects, ["particleAt = detailedCapture ? performance.now() : 0", "updateModelEffects(",
+    "particleMs += performance.now() - particleAt", '#drawPhaseMs["visuals.particles"] = particleMs'],
+    "the particle step is clocked around its one call and written after the loop");
+  assertGuard(effects, "particleMs += performance.now() - particleAt", ["detailedCapture"], "particles");
+  assertGuard(effects, 'this.#drawPhaseMs["visuals.particles"] = particleMs', ["detailedCapture"], "particles");
 
   // ENV-12: the posed-doodad count rides in telemetry.animationLod.
-  const telemetry = source.slice(source.indexOf("  get telemetry(): "), source.indexOf("  get builtModelResidencyStats("));
-  assert.match(telemetry, /doodadsPosed: number;/);
-  assert.match(telemetry, /doodadsPosed: this\.#doodadsPosed,/);
+  assert.ok((await rendererMember("telemetry")).includes("doodadsPosed: this.#doodadsPosed"));
 });
 
 test("animate re-arms exactly one RAF even when frame work or final telemetry throws", async () => {
-  const source = await readFile(new URL("../src/browser/game/Loop.ts", import.meta.url), "utf8");
-  const animateStart = source.indexOf("export function animate(now: number): void {");
-  const animateEnd = source.indexOf("export function startRenderLoop(): void {");
-  assert.ok(animateStart >= 0 && animateEnd > animateStart, "animate source boundaries must exist");
-  const animate = source.slice(animateStart, animateEnd);
-  assert.equal((animate.match(/requestAnimationFrame\(animate\)/g) ?? []).length, 1);
-  const clockEnd = animate.indexOf("fullFrameClock.end()");
-  const outerFinally = animate.lastIndexOf("} finally {", clockEnd);
-  const checkpoint = animate.indexOf("captureRenderTelemetry(now)", clockEnd);
-  const raf = animate.indexOf("requestAnimationFrame(animate)", clockEnd);
-  assert.ok(outerFinally >= 0 && clockEnd > outerFinally && checkpoint > clockEnd && raf > checkpoint,
-    "resource capture is outside the full-frame CPU sample and still precedes RAF re-arm");
-  assert.equal(animate.slice(clockEnd, raf).includes("} finally {"), true,
-    "RAF scheduling is itself the finally of full-frame finalization");
+  // 13.09 (09.12): by function and call, in order; `callArguments` asserts the one re-arm.
+  const animate = functionSource(await readSource("browser/game/Loop.ts"), "animate");
+  callArguments(animate, "requestAnimationFrame");
+  assertOrder(animate, ["} finally {", "fullFrameClock.end()", "} finally {", "captureRenderTelemetry(now)",
+    "} finally {", "requestAnimationFrame(animate)"],
+    "resource capture is outside the full-frame CPU sample, and RAF scheduling is the outer finally");
 });
 
 test("render telemetry keeps an immutable empty resources aggregate when clients are absent", () => {
@@ -1497,16 +1492,13 @@ test("a frozen placement keeps its matrix, and a room hung on it afterwards stil
 });
 
 test("new emitter sets build a bounded few per frame so bursts cannot hitch one", async () => {
-  const source = await readFile(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-  assert.match(source, /const EFFECT_BUILD_BUDGET = 6;/,
-    "the stagger budget is a named constant beside the effect budgets");
-  const effectsStart = source.indexOf("  #updateEffects(");
-  const effectsEnd = source.indexOf("\n  #", effectsStart + 10);
-  const update = source.slice(effectsStart, effectsEnd);
-  assert.match(update, /let effectBuilds = 0;/, "the build count resets every frame");
-  assert.match(update, /if \(effectBuilds >= EFFECT_BUILD_BUDGET\) continue;/,
-    "a skipped entry is rebuilt on a later frame rather than dropped");
-  assert.match(update, /effectBuilds\+\+;/, "only completed builds spend the budget");
+  // 13.09 (09.12): by member and order. The constant stays in the renderer (spell-matrix-propagation's harness compiles
+  // `#updateEffects` with the renderer's own constants), so its value is read from the renderer's text.
+  assert.match(await rendererSource(), /\nconst EFFECT_BUILD_BUDGET = 6;/, "the stagger budget is a named constant");
+  const update = await rendererMember("#updateEffects");
+  assertOrder(update, ["let effectBuilds = 0", "for (const entry of wanted)", "if (effectBuilds >= EFFECT_BUILD_BUDGET) continue",
+    "buildModelEffects(", "if (!built)", "effectBuilds++"],
+  "the count starts every frame, an entry over the budget is skipped before its build (rebuilt on a later frame), and only a completed build spends it");
 });
 
 test("a built model carries a bounding sphere that encloses it, computed once", () => {

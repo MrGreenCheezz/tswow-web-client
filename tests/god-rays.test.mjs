@@ -5,7 +5,7 @@ import test from "node:test";
 import * as THREE from "three";
 
 import {
-  GOD_RAY_SAMPLES, buildFullscreenGlowPasses, buildWorldCamera, godRaySunDirection,
+  GOD_RAY_SAMPLES, buildFullscreenGlowPasses, buildWorldCamera, glowChainSize, godRaySunDirection,
   godRayScreenSource, godRayVisibility,
 } from "../dist/code/browser/WorldRenderer3D.js";
 import {
@@ -25,7 +25,10 @@ import { COMPARISON_GRAPHICS_OVERRIDES } from "../dist/code/browser/ui/Compariso
 import { enhancedGraphicsSettings } from "../dist/code/browser/ui/EnhancedGraphics.js";
 import { AtmosphereEffects } from "../dist/code/browser/AtmosphereEffects.js";
 import { cinematicShaftStrength } from "../dist/code/browser/CinematicShaftStrength.js";
-import { memberSource } from "./source-pins.mjs";
+import {
+  assertGuard, assertOrder, callArguments, initializerOf, readSource, rendererHarness, rendererMember, rendererSource,
+  withInertFields,
+} from "./source-pins.mjs";
 
 const hour = (value) => value * 120;
 const worldCameraAtPitch = (pitch, yaw = 0) => {
@@ -46,8 +49,6 @@ const worldCameraAtPitch = (pitch, yaw = 0) => {
   camera.updateMatrixWorld();
   return camera;
 };
-const rendererSource = await readFile(
-  new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
 
 test("the visible solar source sets at night while the shaping light remains independent", () => {
   assert.ok(godRaySunDirection(hour(0)).y < 0, "midnight is below the horizon");
@@ -146,7 +147,7 @@ test("«Сила солнечных лучей» is a percentage under its leaf,
 
   // Both appliers push the multiplier right after the leaf: the page and the bench draw the same.
   const page = await readFile(new URL("../src/browser/ui/Settings.ts", import.meta.url), "utf8");
-  const helper = await readFile(new URL("../src/browser/RendererGraphicsSettings.ts", import.meta.url), "utf8");
+  const helper = await readSource("browser/RendererGraphicsSettings.ts");
   for (const [source, receiver] of [[page, "game\\.renderer\\?"], [helper, "renderer"]]) {
     const leaf = source.search(new RegExp(`${receiver}\\.setGodRays\\?\\.\\(settingBoolean\\(values, "godRays"\\)\\)`));
     const slider = source.search(
@@ -167,21 +168,40 @@ test("cinematic shafts: the quality's share of the full strength, held to 1, tim
   assert.equal(cinematicShaftStrength(lightingProfile(0).godRayStrength, full, 3, 1.5), 0, "quality 0 stays exact");
 });
 
-test("the multiplier enters both shaft paths without touching what enables them", () => {
-  assert.match(rendererSource, /#godRayStrengthScale = 1;/);
-  assert.match(memberSource(rendererSource, "#godRaysActive"),
-    /return this\.#godRaysEnabled && this\.#lightingProfile\.godRayStrength > 0;/,
-    "the switch and the quality alone decide; the slider never enables the depth pass");
-  const setter = memberSource(rendererSource, "setGodRayStrength");
-  assert.match(setter, /this\.#godRayStrengthScale = godRayStrengthScale\(scale\);/);
-  assert.equal(setter.includes("#syncFullscreenGlowTargets"), false, "no target rebuild: a stored number only");
-  assert.equal(setter.includes("#disposeFullscreenGlowTargets"), false);
-  // Classic: the last factor of the visibility product, after the storm fade.
-  assert.match(memberSource(rendererSource, "#prepareGodRays"), /this\.#weatherFade\.storm,\s+this\.#godRayStrengthScale,\s+\);/);
+// 13.09 (09.12, lane look): the switch, the setter, the classic pass's early outs and arguments, and the release run on
+// the renderer's own text (`rendererHarness`, tests/source-pins.mjs).
+const shaftHarness = async () => {
+  const Harness = await rendererHarness(
+    ["#godRaysActive", "setGodRayStrength", "#prepareGodRays", "#disposeFullscreenGlowTargets"], { godRayStrengthScale });
+  const h = withInertFields(new Harness());
+  Object.assign(h, { godRaysEnabled: true, lightingProfile: { godRayStrength: 0.2 }, godRayStrengthScale: 1 });
+  // Wrapped: an inert-field proxy answers `then`, so an async function must not resolve to it directly.
+  return { h };
+};
+
+test("the multiplier enters both shaft paths without touching what enables them", async () => {
+  assert.equal(initializerOf(await rendererSource(), "#godRayStrengthScale"), "1", "a renderer starts at 100 %"); // 13.09 (09.12, lane look)
+  const { h } = await shaftHarness();
+  const calls = [];
+  h.syncFullscreenGlowTargets = () => calls.push("sync");
+  h.disposeFullscreenGlowTargets = () => calls.push("dispose");
+  assert.equal(h.godRaysActive(), true);
+  for (const scale of [0, 3]) {
+    h.setGodRayStrength(scale);
+    assert.equal(h.godRayStrengthScale, scale);
+    assert.equal(h.godRaysActive(), true, "the switch and the quality alone decide; the slider never enables the depth pass");
+  }
+  h.setGodRayStrength(Number.NaN);
+  assert.equal(h.godRayStrengthScale, 1, "the setter stores the bounded number (godRayStrengthScale)");
+  assert.deepEqual(calls, [], "no target rebuild: a stored number only");
+  h.godRaysEnabled = false;
+  assert.equal(h.godRaysActive(), false);
+  h.godRaysEnabled = true;
+  h.lightingProfile = { godRayStrength: 0 };
+  assert.equal(h.godRaysActive(), false, "quality 0 has no shafts");
+  // Classic: the last factor of the visibility product, after the storm fade (the pass itself is run below).
   // Cinematic: the same multiplier and the canopy boost reach the strength function.
-  const cinematic = /cinematicShaftStrength\(([^;]*)\)/.exec(rendererSource);
-  assert.ok(cinematic, "the cinematic path asks cinematicShaftStrength");
-  assert.deepEqual(cinematic[1].split(",").map((argument) => argument.trim()), [
+  assert.deepEqual(callArguments(await rendererMember("#composeFullscreenGlow"), "cinematicShaftStrength"), [
     "this.#lightingProfile.godRayStrength", "GOD_RAY_FULL_STRENGTH", "this.#godRayStrengthScale", "this.#atmosphere?.shaftBoost ?? 1",
   ]);
 });
@@ -388,58 +408,78 @@ test("the opt-in leaf shares capture with glow and pays depth only while active"
   assert.match(model, /id: "godRays", label: "Солнечные лучи"/);
   assert.match(settings, /setGodRays\?\.\(settingBoolean\(values, "godRays"\)\)/);
 
-  assert.match(rendererSource, /#godRaysEnabled = false;/);
-  assert.match(rendererSource,
-    /return this\.#godRaysEnabled && this\.#lightingProfile\.godRayStrength > 0;/);
-  assert.match(rendererSource,
-    /if \(!this\.#fullscreenGlowEnabled && !this\.#godRaysActive\(\) && !this\.#cinematic\.active\) return undefined;/,
-  "OFF/OFF (and no cinematic post leaf) retains the original direct sky-plus-world path");
+  // 13.09 (09.12): OFF/OFF (and no cinematic post leaf) keeping the direct path, the depth texture and resolve only
+  // while shafts are on, and blurB's reuse after the vertical blur are run in tests/fullscreen-glow.
+  assert.equal(initializerOf(await rendererSource(), "#godRaysEnabled"), "false", "the leaf starts off"); // 13.09 (09.12, lane look)
 
-  const sync = rendererSource.slice(
-    rendererSource.indexOf("#syncFullscreenGlowTargets(): void {"),
-    rendererSource.indexOf("#disposeFullscreenGlowTargets(): void {"));
-  assert.match(sync, /current\.godRays === godRays/,
-    "changing the depth topology invalidates an otherwise same-sized target");
-  assert.match(sync, /new THREE\.DepthTexture\(size\.width, size\.height, THREE\.UnsignedIntType\)/);
-  assert.match(sync, /resolveDepthBuffer: godRays,/,
-    "glow alone keeps its no-depth-resolve baseline; shafts explicitly pay the resolve");
-  assert.match(sync, /godRays,/);
+  // Changing the depth topology invalidates an otherwise same-sized target.
+  const Sync = await rendererHarness(["#syncFullscreenGlowTargets"], { glowChainSize });
+  const sync = withInertFields(new Sync());
+  const made = [];
+  let shafts = false;
+  Object.assign(sync, {
+    fullscreenGlowEnabled: true, godRaysActive: () => shafts, cinematic: { active: false, needsDepth: false },
+    canvas: { width: 640, height: 360 }, webGlContextGeneration: 1, glowTargets: undefined,
+    disposeFullscreenGlowTargets: () => { sync.glowTargets = undefined; },
+    createFullscreenGlowTargets: (size, godRays) => { const t = { ...size, godRays, contextGeneration: 1 }; made.push(t); return t; },
+  });
+  sync.syncFullscreenGlowTargets();
+  shafts = true;
+  sync.syncFullscreenGlowTargets();
+  sync.syncFullscreenGlowTargets();
+  assert.deepEqual(made.map((t) => t.godRays), [false, true], "the shafts rebuild the capture with depth, once");
 
-  const draw = rendererSource.slice(
-    rendererSource.indexOf("  draw("), rendererSource.indexOf("  #resetFrameCounters(): void {"));
-  const enableResolve = draw.indexOf("if (glow?.godRays) glow.scene.resolveDepthBuffer = true;");
-  const worldDraw = draw.indexOf("this.#renderer.render(this.#scene, this.#camera);", enableResolve);
-  const overlayDraw = draw.indexOf("this.#drawUnderwaterOverlay(now);", worldDraw);
-  const disableResolve = draw.indexOf("if (glow?.godRays) glow.scene.resolveDepthBuffer = false;", overlayDraw);
-  assert.ok(enableResolve >= 0 && worldDraw > enableResolve && overlayDraw > worldDraw
-    && disableResolve > overlayDraw,
+  // Sky skips the depth resolve; the world and a rare overlay draw keep depth for the radial pass.
+  const draw = await rendererMember("#drawFrame");
+  assertGuard(draw, "glow.scene.resolveDepthBuffer = true", ["glow?.godRays"], "the resolve is switched on for shafts only");
+  assertGuard(draw, "glow.scene.resolveDepthBuffer = false", ["glow?.godRays"], "and off again");
+  assertOrder(draw, ["glow.scene.resolveDepthBuffer = true", "this.#renderer.render(this.#scene, this.#camera)",
+    "this.#drawUnderwaterOverlay(now)", "glow.scene.resolveDepthBuffer = false"],
   "sky skips depth resolve; world and a rare overlay draw preserve depth before the radial pass");
 
-  const composeStart = rendererSource.indexOf(
-    "#composeFullscreenGlow(targets: GlowChainTargets | undefined): void {",
-  );
-  const compose = rendererSource.slice(
-    composeStart,
-    rendererSource.indexOf("#endFullscreenGlow(", composeStart));
-  const vertical = compose.indexOf("this.#renderer.setRenderTarget(targets.blurA);");
-  const radial = compose.indexOf("quad.material = this.#glowPasses.godRays;", vertical);
-  const reuse = compose.indexOf("this.#renderer.setRenderTarget(targets.blurB);", radial);
-  assert.ok(vertical >= 0 && radial > vertical && reuse > radial,
-    "blurB is reused only after vertical bloom has preserved its result in blurA");
-  assert.match(compose, /!this\.#lightSample \|\| this\.#underwater\) return 0;/,
-    "no authored sky and underwater views stay free of synthetic shafts");
-  assert.match(compose, /this\.#weatherFade\.storm/);
+  // No authored sky and underwater views stay free of synthetic shafts; the storm fade and the multiplier are the
+  // visibility's last two factors.
+  const asked = [];
+  const passes = buildFullscreenGlowPasses();
+  const Pass = await rendererHarness(["#prepareGodRays"], {
+    godRayScreenSource: () => ({ ndcX: 0, ndcY: 0.5, visibilityY: 0.5, facing: 1 }),
+    godRayVisibility: (...args) => { asked.push(args); return 0.7; },
+  });
+  const pass = Object.assign(withInertFields(new Pass()), {
+    lightSample: {}, underwater: false, weatherFade: { storm: 0.25 }, godRayStrengthScale: 2, glowPasses: passes,
+    visibleSun: () => new THREE.Vector3(0, 0.5, -1), worldLight: { wowDiffuse: { value: { r: 1, g: 0.5, b: 0.25 } } },
+    godRaysActive: () => true, lightingProfile: { godRayStrength: 0.2 },
+  });
+  const depth = new THREE.DepthTexture(4, 4);
+  const targets = { godRays: true, scene: { depthTexture: depth }, width: 4, height: 2 };
+  assert.equal(pass.prepareGodRays(targets), 0.7);
+  assert.deepEqual(asked[0].slice(-3), [0.2, 0.25, 2], "quality's strength, the storm fade, then the multiplier");
+  assert.equal(passes.uniforms.depth.value, depth, "the radial pass samples the resolved depth");
+  pass.lightSample = undefined;
+  assert.equal(pass.prepareGodRays(targets), 0, "no authored sky, no shafts");
+  pass.lightSample = {};
+  pass.underwater = true;
+  assert.equal(pass.prepareGodRays(targets), 0, "no shafts under water");
+  pass.underwater = false;
+  assert.equal(pass.prepareGodRays({ ...targets, godRays: false }), 0, "a capture without depth draws none");
+  assert.equal(asked.length, 1, "none of the early outs reached the visibility");
 });
 
-test("depth samplers and the fourth material are released with the shared chain", () => {
-  const dispose = rendererSource.slice(
-    rendererSource.indexOf("  dispose(): void {"),
-    rendererSource.indexOf("The rings, laid on whatever the two marked units"));
-  assert.match(dispose, /this\.#glowPasses\.godRays,/);
-  const release = rendererSource.slice(
-    rendererSource.indexOf("#disposeFullscreenGlowTargets(): void {"),
-    rendererSource.indexOf("setLightingQuality", rendererSource.indexOf("#disposeFullscreenGlowTargets(): void {")));
-  assert.match(release, /this\.#glowPasses\.uniforms\.depth\.value = null;/);
-  assert.match(release, /this\.#glowPasses\.uniforms\.rays\.value = null;/);
-  assert.match(release, /for \(const target of \[targets\.scene, targets\.blurA, targets\.blurB\]\) target\.dispose\(\);/);
+test("depth samplers and the fourth material are released with the shared chain", async () => {
+  assert.ok((await rendererMember("dispose")).includes("this.#glowPasses.godRays,"));
+  const { h } = await shaftHarness();
+  const passes = buildFullscreenGlowPasses();
+  const disposed = [];
+  const target = (name) => ({ dispose: () => disposed.push(name) });
+  h.glowPasses = passes;
+  h.glowTargets = { scene: target("scene"), blurA: target("blurA"), blurB: target("blurB") };
+  passes.uniforms.depth.value = new THREE.DepthTexture(4, 4);
+  passes.uniforms.rays.value = new THREE.Texture();
+  passes.uniforms.rayStrength.value = 0.5;
+  h.disposeFullscreenGlowTargets();
+  assert.equal(passes.uniforms.depth.value, null);
+  assert.equal(passes.uniforms.rays.value, null);
+  assert.equal(passes.uniforms.rayStrength.value, 0);
+  assert.deepEqual(disposed, ["scene", "blurA", "blurB"]);
+  assert.equal(h.glowTargets, undefined);
 });

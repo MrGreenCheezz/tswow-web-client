@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
+import {
+  assertGuard, functionSource, initializerOf, memberSource, readSource, rendererMember,
+} from "./source-pins.mjs";
 import * as THREE from "three";
 
 // 11.02-tails: the overlays of a seated vehicle passenger follow its model to the seat point
@@ -484,16 +487,15 @@ test("11.02-tails: the sight line to a seated passenger aims at its drawn chest"
 // ---- the hook points in the shared files -------------------------------------------------------------
 
 test("11.02-tails: the selection ring, the canvas overlay, the bubbles and the sight test read the drawn place", async () => {
-  const read = (path) => readFile(new URL(`../${path}`, import.meta.url), "utf8");
-  const [renderer, scene, overlay, targeting, pose] = await Promise.all([
-    read("src/browser/WorldRenderer3D.ts"), read("src/browser/SimpleScene.ts"), read("src/browser/ui/HeadOverlay.ts"),
-    read("src/browser/game/Targeting.ts"), read("src/browser/VehiclePassengerPose.ts"),
-  ]);
-  assert.match(renderer, /#updateSelectionRings[\s\S]{0,400}?drawnUnitPosition\(object, [^)]*\)[^\n]*11\.02-tails/,
+  // 13.09 (09.12, lane units): by member/function and guard terms instead of character windows (HeadOverlay is ui/, 4.17).
+  const overlay = await readFile(new URL("../src/browser/ui/HeadOverlay.ts", import.meta.url), "utf8");
+  assert.match(initializerOf(await rendererMember("#updateSelectionRings"), "position"), /\.drawnUnitPosition\(object, /,
     "the target ring is laid round the drawn feet");
-  assert.match(scene, /hiddenBySeat\(object\)[^\n]*11\.02-tails/, "no body box for a hidden passenger");
+  assertGuard(memberSource(await readSource("browser/SimpleScene.ts"), "draw"), "this.#pushUnitHit(",
+    ["clickable", "!hiddenBySeat(object)"], "no body box for a hidden passenger");
   assert.match(overlay, /function anchorFor[\s\S]{0,900}?drawnUnitPosition\(object, /, "bubbles and numbers");
-  assert.match(targeting, /export function inSightFromCamera[\s\S]{0,500}?drawnUnitPosition\(/, "the sight line");
+  assert.match(functionSource(await readSource("browser/game/Targeting.ts"), "inSightFromCamera"), /drawnUnitPosition\(/, "the sight line");
   // 22.10 ARC-2 S3a: the poser's own records, published by guid; the loop accepts them after draw.
-  assert.match(pose, /this\.#seatRecords\.begin\(\);/, "every place starts a new frame of records");
+  assert.match(memberSource(await readSource("browser/VehiclePassengerPose.ts"), "place"), /this\.#seatRecords\.begin\(\)/,
+    "every place starts a new frame of records");
 });

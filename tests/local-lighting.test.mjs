@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
 import test from "node:test";
 import * as THREE from "three";
-import ts from "typescript";
+import { rendererHarness, withInertFields } from "./source-pins.mjs";
+import { fixtureLightClockMs } from "../dist/code/browser/FixtureLightClock.js";
+import { renderSwitches } from "../dist/code/browser/RenderSwitches.js";
 import {
   LocalLightSelection, localLightFalloff, modelFixtureLights, sampleFixtureLight,
 } from "../dist/code/browser/LocalLighting.js";
@@ -151,17 +152,14 @@ test("lamp daylight weighting follows the true sun elevation continuously, not t
 });
 
 test("production fixture pass keeps instanced offscreen lamps, skips interiors and culls before bone work", async () => {
-  const source = await readFile(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-  const parsed = ts.createSourceFile("WorldRenderer3D.ts", source, ts.ScriptTarget.ES2022, true);
-  const renderer = parsed.statements.find(node => ts.isClassDeclaration(node) && node.name?.text === "WorldRenderer3D");
-  const method = renderer.members.find(node => node.name?.getText(parsed) === "#updateFixtureLights");
-  const js = ts.transpileModule(`class Harness { ${method.getText(parsed).replaceAll("#", "")} }`, {
-    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.None },
-  }).outputText;
+  // 13.09 (09.12, lane look): compiled from the member's own text by the shared harness (tests/source-pins.mjs), with
+  // the real rules: the fixture list, the sampler, the source predicate, the focus and the light's clock.
   // 15.11 (7.50): the built lamp's sampler keeps a blinking light ranked while dark (LightTemplateMotion.ts).
-  const Harness = Function("modelFixtureLights", "sampleFixtureLightKept", "fixtureLightSource", "LOCAL_LIGHT_FOCUS_AHEAD",
-    js + ";return Harness;")(modelFixtureLights, sampleFixtureLightKept, fixtureLightSource, LOCAL_LIGHT_FOCUS_AHEAD); // 06.10-render-fix; 22.10 (7.36)
-  const harness = new Harness();
+  const Harness = await rendererHarness(["#updateFixtureLights"], {
+    modelFixtureLights, sampleFixtureLightKept, fixtureLightSource, LOCAL_LIGHT_FOCUS_AHEAD, fixtureLightClockMs, renderSwitches,
+  }); // 06.10-render-fix; 22.10 (7.36)
+  const harness = withInertFields(new Harness());
+  harness.livingSpells = false;
   const model = lampModel();
   const placement = new THREE.Group();
   placement.position.set(2, 0, 0);

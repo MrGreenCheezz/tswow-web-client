@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import * as THREE from "three";
-import { readFile } from "node:fs/promises";
+import {
+  assertGuard, assertOrder, assertSomeGuard, callArguments, functionSource, memberSource, methodHarness, readSource,
+  rendererMember, rendererSource, withInertFields,
+} from "./source-pins.mjs";
 import {
   clonePortraitMaterials,
   portraitLightingProfile,
@@ -772,45 +775,77 @@ test("changing a target invalidates the previous 3D canvas immediately", async (
   assert.equal(output.dataset.portraitReady, "false");
 });
 
+// 13.09 (09.12, lane units): the renderer's half is shown by running `#portraitSource` and pinned by member, guard
+// and order; the `ui/` half (Frames, UnitFrames, Portraits — the old HTML interface, plan 4.17) is left as it was.
+test("the renderer hands a portrait the world unit's own build and live bones, keyed by its atlas generation", async () => {
+  const Harness = await methodHarness(await rendererSource(), "WorldRenderer3D", ["#portraitSource"]);
+  const bones = [{ name: "root" }];
+  const unit = { wvm: { model: 1 }, applied: "body-key", template: { rig: 1 }, skinned: { skeleton: { bones } }, scale: 1.5 };
+  const built = { geometry: 1 };
+  let generation = 3;
+  const renderer = withInertFields(Object.assign(new Harness(), {
+    units: new Map([[7n, unit], [8n, { wvm: { model: 2 } }]]),
+    builtUnits: new Map([["cache:body-key", built]]),
+    builtCacheKey: (_map, applied) => `cache:${applied}`,
+    atlases: { generation: (key) => (key === "body-key" ? generation : -1) },
+  }));
+  const first = renderer.portraitSource(7n);
+  assert.equal(first.key, "body-key@atlas:3", "a repainted atlas gives the portrait a new key");
+  assert.equal(first.buildKey, "body-key");
+  assert.equal(first.built, built, "the world's own build, never a copy");
+  assert.equal(first.model, unit.wvm);
+  assert.equal(first.liveBones, bones, "the live skeleton's own bone array, not a copy of it");
+  assert.equal(first.scale, 1.5);
+  generation = 4;
+  assert.equal(renderer.portraitSource(7n).key, "body-key@atlas:4");
+  assert.equal(renderer.portraitSource(8n), undefined, "no applied appearance, no portrait source");
+  assert.equal(renderer.portraitSource(9n), undefined);
+  unit.applied = "unbuilt";
+  assert.equal(renderer.portraitSource(7n), undefined, "an appearance not yet built gives no portrait source");
+});
+
 test("integration wires shared portrait and paperdoll slots through one renderer", async () => {
   const [world, loop, frames, unitFrames, portraits, enterWorld, portraitRenderer] = await Promise.all([
-    readFile(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8"),
-    readFile(new URL("../src/browser/game/Loop.ts", import.meta.url), "utf8"),
-    readFile(new URL("../src/browser/ui/Frames.ts", import.meta.url), "utf8"),
-    readFile(new URL("../src/browser/ui/UnitFrames.ts", import.meta.url), "utf8"),
-    readFile(new URL("../src/browser/ui/Portraits.ts", import.meta.url), "utf8"),
-    readFile(new URL("../src/browser/app/EnterWorld.ts", import.meta.url), "utf8"),
-    readFile(new URL("../src/browser/PortraitRenderer.ts", import.meta.url), "utf8"),
+    rendererSource(),
+    readSource("browser/game/Loop.ts"),
+    readSource("browser/ui/Frames.ts"),
+    readSource("browser/ui/UnitFrames.ts"),
+    readSource("browser/ui/Portraits.ts"),
+    readSource("browser/app/EnterWorld.ts"),
+    readSource("browser/PortraitRenderer.ts"),
   ]);
-  assert.equal((world.match(/new THREE\.WebGLRenderer/g) ?? []).length, 1);
+  // The portraits draw through the world's own WebGLRenderer and the world unit's build.
+  assert.deepEqual(callArguments(await rendererMember("constructor"), "new PortraitRenderer").slice(0, 2),
+    ["this.#renderer", "(guid) => this.#portraitSource(guid)"]);
+  assert.match(await rendererMember("setPortraitTargets"), /this\.#portraits\.setTargets\(inputs\)/);
+  assert.match(await rendererMember("renderPortraits"), /this\.#portraits\.render\(/);
+  assert.match(await rendererMember("clearPortraits"), /this\.#portraits\./);
+  // A static portrait still waiting for its first pose keeps an offscreen unit's mixer running.
+  const animate = await rendererMember("#animateUnit");
+  assert.match(animate, /const portraitNeedsPose = this\.#portraits\.needsPose\(object\.guid\)/);
+  assertSomeGuard(animate, ["!portraitNeedsPose", "!this.#frustum.intersectsSphere(this.#unitSphere)"], "offscreen freeze");
+  // The loop pushes the page's targets, then submits the readbacks after the world pass.
+  const frame = functionSource(loop, "frame");
+  assertOrder(frame, ["syncPortraitTargets(", "renderer.renderPortraits(now)"], "the frame's portrait pass");
+  // A map change, a teleport's curtain and leaving the world drop both the page's targets and the renderer's.
+  assertOrder(memberSource(enterWorld, "onWorldChanged"), ["clearPortraitTargets()", "game.renderer?.clearPortraits()"], "map change");
+  assertOrder(memberSource(enterWorld, "clearPortraitTargets"), ["clearPortraitTargets()", "game.renderer?.clearPortraits()"], "same-map teleport");
+  assertGuard(frame, "clearPortraitTargets();", ["!world"], "no world");
+  assertOrder(frame, ["clearPortraitTargets();", "game.renderer?.clearPortraits()"], "no world");
   for (const slot of ["player", "target", "focus", "tot", "pet", "paperdoll"])
     assert.match(portraits + world + portraitRenderer, new RegExp(`['\"]${slot}['\"]`));
-  assert.match(world, /setPortraitTargets/);
-  assert.match(world, /renderPortraits/);
-  assert.match(world, /clearPortraits/);
-  assert.match(world, /@atlas/);
-  assert.match(world, /liveBones: unit\.skinned\?\.skeleton\.bones/);
-  assert.doesNotMatch(world, /skeleton\.bones\.map/);
-  assert.match(world, /needsPose\(object\.guid\)/);
-  assert.match(await readFile(new URL("../src/browser/CharacterAtlas.ts", import.meta.url), "utf8"), /generation\(key: string\)/);
-  assert.match(loop, /syncPortraitTargets/);
-  assert.match(loop, /renderPortraits/);
   assert.match(frames, /setPlayerPortrait/);
   assert.match(frames, /setTargetPortrait/);
   assert.match(unitFrames, /portrait: true/);
   assert.match(portraits, /playerIcon\.hidden/);
   assert.match(portraits, /targetIcon\.hidden/);
-  assert.match(enterWorld, /clearPortraitTargets/);
-  assert.match(enterWorld, /clearPortraits/);
   assert.match(portraits, /setPortraitCanvasBackingStore/);
   assert.match(portraits, /adoptCharacterPortraitCanvas/);
-  assert.match(portraitRenderer, /fullBodyCameraSpec/);
   assert.match(unitFrames, /portrait: true/);
-  assert.match(portraitRenderer, /applyBillboardBones\(surface\.skinned, source\.template/);
-  assert.match(portraitRenderer, /staticPoseCaptured/);
-  assert.match(portraitRenderer, /sourceGuid/);
-  assert.match(portraitRenderer, /needsPose\(guid: bigint\)/);
-  assert.doesNotMatch(portraitRenderer, /mixer\.update/);
+  // The paperdoll's full-body camera and the rig's billboard bones are one call each in PortraitRenderer; the frozen
+  // pose, the GUID check and the absence of a per-frame mixer are shown by the behaviour tests above.
+  assert.deepEqual(callArguments(portraitRenderer, "fullBodyCameraSpec"), ["cameraInput"]);
+  assert.deepEqual(callArguments(portraitRenderer, "applyBillboardBones").slice(0, 2), ["surface.skinned", "source.template"]);
 });
 
 /** DOM minimum for testing the character canvas adoption without a browser dependency. */

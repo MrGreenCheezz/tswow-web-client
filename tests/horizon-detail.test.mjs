@@ -1,8 +1,9 @@
 // 22.10 (7.44): the far ground's minimap detail (HorizonDetail.ts) — the clipmap's slots and
 // windows, its streaming and upload budget, the shader it installs and who gets it.
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
 import test from "node:test";
+import { lightingClassicLook } from "../dist/code/browser/LightingQuality.js";
+import { methodHarness, rendererSource, withInertFields } from "./source-pins.mjs";
 import * as THREE from "three";
 import {
   HORIZON_DETAIL_LEVELS, HORIZON_DETAIL_UPLOADS_PER_FRAME, HorizonDetail, horizonDetailBytes,
@@ -146,7 +147,32 @@ test("only a caller on the enhanced path gets the detailed material; the faithfu
 });
 
 test("the renderer hands the detail to the enhanced path only (lightingClassicLook)", async () => {
-  const source = await readFile(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-  const body = source.slice(source.indexOf("#updateHorizonDetail(map: number"), source.indexOf("get horizonDetailPending"));
-  assert.match(body, /if \(lightingClassicLook\(this\.#lightingProfile\.quality\) \|\| !horizonClient\) \{[\s\S]*?dispose\(\);[\s\S]*?return undefined;/);
+  // 13.09 (09.12): `#updateHorizonDetail` run as it is, with the real `lightingClassicLook` (was a regex over a slice).
+  const updates = [];
+  let disposed = 0;
+  class Detail {
+    update(...args) { updates.push(args); }
+    dispose() { disposed++; }
+  }
+  const Harness = await methodHarness(await rendererSource(), "WorldRenderer3D", ["#updateHorizonDetail"],
+    { lightingClassicLook, HorizonDetail: Detail });
+  const renderer = withInertFields(new Harness());
+  Object.assign(renderer, { horizonDetail: undefined, renderer: { gl: 1 }, lightingProfile: { quality: 2 } });
+  const client = { detail: { tiles: 1 } };
+  const cell = 31 * 64 + 49;
+  const detail = renderer.updateHorizonDetail(0, cell, client);
+  assert.ok(detail instanceof Detail, "the enhanced path gets the detail");
+  assert.deepEqual(updates[0].slice(0, 5), [renderer.renderer, 0, 31, 49, client.detail], "streamed around the player's tile");
+  assert.equal(renderer.updateHorizonDetail(0, cell, client), detail, "one detail, kept across frames");
+  assert.equal(renderer.updateHorizonDetail(0, cell, undefined), undefined, "no horizon client: none");
+  assert.equal(disposed, 1, "and the detail is released");
+  for (const quality of [0, 3]) {
+    renderer.lightingProfile = { quality: 2 };
+    renderer.updateHorizonDetail(0, cell, client);
+    renderer.lightingProfile = { quality };
+    assert.equal(lightingClassicLook(quality), true);
+    assert.equal(renderer.updateHorizonDetail(0, cell, client), undefined, `the faithful level ${quality} gets none`);
+    assert.equal(renderer.horizonDetail, undefined);
+  }
+  assert.equal(disposed, 3);
 });

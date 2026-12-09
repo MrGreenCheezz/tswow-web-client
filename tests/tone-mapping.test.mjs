@@ -7,6 +7,9 @@ import * as THREE from "three";
 import {
   TONE_MAPPING_STUB_GLSL, TONE_SHOULDER_GLSL, lightingProfile, toneShoulder, withToneShoulder,
 } from "../dist/code/browser/LightingQuality.js";
+import {
+  assertOrder, readSource, rendererHarness, rendererMember, rendererSource, withInertFields,
+} from "./source-pins.mjs";
 
 /**
  * The curve the client used to run, transcribed from three's own
@@ -205,44 +208,44 @@ test("the knee is a linear value here and a screen value in the file it came fro
   assert.equal(screenSide(230), 230, "and sRGB 230 is where that file's own knee sits");
 });
 
-/** Kept apart so restoring ACES in the renderer breaks three of them rather than the first one. */
-const worldRenderer = readFile(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-
-async function rendererRegions() {
-  const world = await worldRenderer;
-  // 22.10 ARC-2 S1: the renderer takes an OffscreenCanvas and a RenderHost too.
-  const built = world.indexOf("constructor(canvas: HTMLCanvasElement | OffscreenCanvas, host?: RenderHost)");
-  const quality = world.indexOf("setLightingQuality(quality: number)");
-  return {
-    world,
-    constructorBody: world.slice(built, world.indexOf("this.setLightingQuality(1);", built)),
-    qualityBody: world.slice(quality, world.indexOf("#syncSun(player", quality)),
-  };
-}
-
+// 13.09 (09.12, lane look): the constructor by member and order (it cannot run without a WebGL context);
+// `setLightingQuality` runs on its own text (`rendererHarness`).
 test("the chunk is patched once, ahead of the renderer and so ahead of the first material", async () => {
-  const { constructorBody } = await rendererRegions();
-  assert.match(constructorBody,
-    /ShaderChunk\.tonemapping_pars_fragment = withToneShoulder\(THREE\.ShaderChunk\.tonemapping_pars_fragment\)/);
-  assert.ok(constructorBody.indexOf("withToneShoulder") < constructorBody.indexOf("new THREE.WebGLRenderer"),
-    "patching after a program is built would leave that program on the old curve");
+  const constructorBody = await rendererMember("constructor");
+  assertOrder(constructorBody, [
+    "ShaderChunk.tonemapping_pars_fragment = withToneShoulder(THREE.ShaderChunk.tonemapping_pars_fragment)",
+    "new THREE.WebGLRenderer",
+  ], "patching after a program is built would leave that program on the old curve");
 });
 
 test("the renderer is built on the custom curve", async () => {
-  const { constructorBody } = await rendererRegions();
-  assert.match(constructorBody, /this\.#renderer\.toneMapping = THREE\.CustomToneMapping;/);
+  const constructorBody = await rendererMember("constructor");
+  assertOrder(constructorBody, ["new THREE.WebGLRenderer", "this.#renderer.toneMapping = THREE.CustomToneMapping"],
+    "the renderer is set to the custom curve once it exists");
   assert.equal(THREE.CustomToneMapping, 5, "the constant the renderer is set to is three's own");
 });
 
 test("changing lighting quality keeps the curve and only re-applies the profile exposure", async () => {
-  const { qualityBody } = await rendererRegions();
-  assert.match(qualityBody, /this\.#renderer\.toneMapping = THREE\.CustomToneMapping;/);
-  assert.match(qualityBody, /this\.#renderer\.toneMappingExposure = next\.exposure;/);
+  // Every shipped profile carries exposure 1 today; each quality gets its own here, so the one applied is visible.
+  const profileOf = (quality, capabilities) => ({ ...lightingProfile(quality, capabilities), exposure: 0.9 + quality / 10 });
+  const Harness = await rendererHarness(["setLightingQuality"], { lightingProfile: profileOf });
+  const h = withInertFields(new Harness());
+  const capabilities = { maxTextureSize: 4096 };
+  Object.assign(h, {
+    renderer: { getContext: () => ({ isContextLost: () => false }), capabilities, shadowMap: {} },
+    lightingProfile: { shadowMapSize: 0 }, sun: { shadow: {} }, worldLight: { wowLocalLightCount: {}, wowLocalLightPool: {} },
+  });
+  for (const quality of [0, 1, 2, 3, 0]) {
+    h.renderer.toneMapping = THREE.NoToneMapping;
+    h.setLightingQuality(quality);
+    assert.equal(h.renderer.toneMapping, THREE.CustomToneMapping, `quality ${quality} keeps the shoulder`);
+    assert.equal(h.renderer.outputColorSpace, THREE.SRGBColorSpace);
+    assert.equal(h.renderer.toneMappingExposure, 0.9 + quality / 10, `quality ${quality} re-applies its profile's exposure`);
+  }
 });
 
 test("nothing in the renderer names ACES", async () => {
-  const { world } = await rendererRegions();
-  assert.doesNotMatch(world, /ACESFilmicToneMapping/, "a curve the original client never had");
+  assert.doesNotMatch(await rendererSource(), /ACESFilmicToneMapping/, "a curve the original client never had");
 });
 
 test("the portraits are outside the curve, because material.toneMapped is not the only gate", async () => {
@@ -254,9 +257,10 @@ test("the portraits are outside the curve, because material.toneMapped is not th
   assert.match(programs, /if \( material\.toneMapped \)\s*\{\s*if \( currentRenderTarget === null \|\| currentRenderTarget\.isXRRenderTarget === true \)/,
     "three 0.185.1 still gates the curve on the render target as well as on the material");
 
-  const portraits = await readFile(new URL("../src/browser/PortraitRenderer.ts", import.meta.url), "utf8");
-  assert.match(portraits, /PORTRAIT_SLOTS = \["player", "target", "focus", "tot", "pet"\]/);
-  assert.match(portraits, /this\.#renderer\.setRenderTarget\(surface\.target\);/,
+  const portraits = await readSource("browser/PortraitRenderer.ts");
+  const { PORTRAIT_SLOTS } = await import("../dist/code/browser/PortraitRenderer.js");
+  assert.deepEqual([...PORTRAIT_SLOTS], ["player", "target", "focus", "tot", "pet"]);
+  assert.ok(portraits.includes("this.#renderer.setRenderTarget(surface.target)"),
     "every slot is painted through this one call, so the gate above covers all five");
 
   assert.doesNotMatch(portraits, /toneMapping|toneMapped/,

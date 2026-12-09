@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
+import { rendererMember, rendererSource } from "./source-pins.mjs";
 
 // R4.0a contract under test (the implementation is intentionally not wired into the renderer):
 //
@@ -362,17 +363,17 @@ test("offline audit names canonical authored profiles while generator remains 00
 });
 
 test("R4.0a stays offline while terrain streaming retains its visible and dependency rings", async () => {
-  const terrain = await readFile(new URL("../src/browser/Terrain.ts", import.meta.url), "utf8");
-  const renderer = await readFile(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-  assert.match(terrain, /ENVIRONMENT_RANGE\s*=\s*400/);
+  // 13.09 (09.12): the range by its exported value, the renderer's use of the plan by member and argument.
+  const { ENVIRONMENT_RANGE } = await import("../dist/code/browser/Terrain.js");
+  assert.equal(ENVIRONMENT_RANGE, 400);
   const { TerrainStreamingWindow } = await import("../dist/code/browser/TerrainStreaming.js");
   const plan = new TerrainStreamingWindow().update(0, 0, 0, false);
   assert.equal(plan.visible.length, 9, "foreground terrain remains 3x3");
   assert.equal(plan.dependencies.length, 25, "CPU sampling retains a 5x5 dependency ring");
-  assert.match(renderer, /terrainClient\?\.setActiveTiles\(map, plan\.dependencies\);/,
+  const update = await rendererMember("#updateTerrain");
+  assert.ok(update.includes("terrainClient?.setActiveTiles(map, plan.dependencies)"),
     "renderer pins the planned CPU dependencies");
-  assert.match(renderer, /const grids = plan\.visible;/,
-    "renderer draws only the visible ring");
-  assert.doesNotMatch(renderer, /selectM2LodProfile|createM2LodDescriptor|m2-lod/i,
+  assert.ok(update.includes("const grids = plan.visible;"), "renderer draws only the visible ring");
+  assert.doesNotMatch(await rendererSource(), /selectM2LodProfile|createM2LodDescriptor|m2-lod/i,
     "R4.0a must not wire low-skin policy into runtime terrain/world streaming");
 });

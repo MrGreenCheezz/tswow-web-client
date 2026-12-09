@@ -1,35 +1,30 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import ts from 'typescript';
 import * as THREE from 'three';
 import { UPDATE_FIELDS } from '../dist/code/generated/updateFields.js';
 import { NO_RENDER_INPUTS } from '../dist/code/browser/RenderInputs.js';
 import { attachedGlow, enchantGlowSource } from '../dist/code/browser/ItemEnchantments.js';
+import { rendererHarness, withInertFields } from './source-pins.mjs';
 
-// Exercise the actual attachment construction method; the asset request/build boundary is stubbed.
-const source = readFileSync(new URL('../src/browser/WorldRenderer3D.ts', import.meta.url), 'utf8');
-const parsed = ts.createSourceFile('renderer.ts', source, ts.ScriptTarget.ES2022, true);
-const renderer = parsed.statements.find(n => ts.isClassDeclaration(n) && n.name?.text === 'WorldRenderer3D');
-const method = renderer.members.find(m => m.name?.getText(parsed) === '#updateAttachments');
-const js = ts.transpileModule(`class Harness { ${method.getText(parsed).replaceAll('#', '')} }`, {
-  compilerOptions: { target: ts.ScriptTarget.ES2022 },
-}).outputText;
+// Exercise the actual attachment construction method; the asset request/build boundary is stubbed. 13.09 (09.12, lane
+// look): compiled from the member's own text by the shared harness; the collaborators whose answer is nothing to this
+// test (slot depth, glow anchors and models, the item's emitters) are left to `inert`.
+const Harness = await rendererHarness(['#updateAttachments'], {
+  UPDATE_FIELDS, attachmentPoint: () => 1, worldAttachmentPoint: () => 1, sheatheOf: () => undefined, // 05.10-A7a-G2 6.08
+  glowSlotsKey: () => "", glowPlacement: () => [], mountGlowBodies: () => 0, glowAnchorsOf: () => [], // 05.10-A7a-G2: 6.14
+  attachmentOffset: () => new THREE.Vector3(), attachmentRotation: () => undefined,
+  TEXTURE_TYPE_OBJECT_SKIN: 2, EVERY_GEOSET: 'all',
+  attachedOf: (metadata) => metadata?.appearance?.attached, // 05.10-A7a-B 6.02
+  attachedGlow, enchantGlowSource, // 22.10 ARC-2 S2a: the glow is read from the pushed tables
+  boneOf: (...args) => currentBone(...args),
+});
+let currentBone = () => undefined;
 
 function fixture() {
   const root = new THREE.Group(), bone = new THREE.Bone();
   root.add(bone);
-  // P2-03a: a folded build's slot depth; these meshes are plain fixtures.
-  const deps = { THREE, UPDATE_FIELDS, applySlotDepth: () => {}, attachmentPoint: () => 1, boneOf: () => bone,
-    worldAttachmentPoint: () => 1, sheatheOf: () => undefined, // 05.10-A7a-G2 6.08
-    glowSlotsKey: () => "", glowPlacement: () => [], attachGlowAnchors() {}, resolveGlowModels() {}, mountGlowBodies: () => 0, glowAnchorsOf: () => [], // 05.10-A7a-G2: 6.14 helpers the harness lacked
-    rememberItemModel() {}, // 13.10 6.15: the item's emitters (AttachedEmitters.ts)
-    attachmentOffset: () => new THREE.Vector3(), attachmentRotation: () => undefined,
-    TEXTURE_TYPE_OBJECT_SKIN: 2, EVERY_GEOSET: 'all',
-    attachedOf: (metadata) => metadata?.appearance?.attached, // 05.10-A7a-B 6.02
-    attachedGlow, enchantGlowSource }; // 22.10 ARC-2 S2a: the glow is read from the pushed tables
-  const Harness = Function(...Object.keys(deps), js + '; return Harness;')(...Object.values(deps));
-  const harness = new Harness();
+  currentBone = () => bone;
+  const harness = withInertFields(new Harness());
   const geometry = new THREE.BoxGeometry(1, 2, 0.5);
   geometry.computeBoundingSphere();
   // 22.10 ARC-2 S2a: nothing pushed (`setRenderInputs`), so no enchant tables and no glow, as before.

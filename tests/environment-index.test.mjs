@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
 import test from "node:test";
+import { assertOrder, blockAfter, rendererMember } from "./source-pins.mjs";
 import { EnvironmentGridIndex } from "../dist/code/browser/EnvironmentGridIndex.js";
 import { ENVIRONMENT_SPATIAL_MAX_CELLS_PER_OBJECT, ENVIRONMENT_SPATIAL_MAX_INDEX_ENTRIES, EnvironmentSpatialIndex, ENVIRONMENT_SPATIAL_CELL_SIZE } from "../dist/code/browser/EnvironmentSpatialIndex.js";
 import { ENVIRONMENT_RESIDENT_HYSTERESIS, ENVIRONMENT_STREAM_RANGE } from "../dist/code/browser/Terrain.js";
@@ -391,47 +391,24 @@ test("100k far placements stay outside a bounded local query", () => {
 });
 
 test("WorldRenderer builds the spatial index on identity changes and queries it before cached range candidates", async () => {
-  const source = await readFile(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-  const spatialSource = await readFile(new URL("../src/browser/EnvironmentSpatialIndex.ts", import.meta.url), "utf8");
-  assert.match(spatialSource, /Immutable[\s\S]{0,220}(?:environment object array|snapshot)/i,
-    "the index documents an immutable source snapshot precondition");
-  assert.match(spatialSource, /Object\.freeze\(\[\.\.\.objects\]\)/,
-    "the index owns a frozen source-array snapshot");
-  const updateAt = source.indexOf("#updateEnvironment(player:");
-  const endAt = source.indexOf("  #disposeEnvironment(", updateAt);
-  assert.ok(updateAt >= 0 && endAt > updateAt, "WorldRenderer3D updateEnvironment is present");
-  const update = source.slice(updateAt, endAt);
-
-  const identityAt = update.indexOf("objects !== this.#environmentObjects");
-  const candidatesAt = update.indexOf("this.#environmentCandidates = ranked.candidates;");
-  // P2-04c: the update pass admits through the allocation-free single pass.
-  const admissionAt = update.indexOf("admitEnvironmentInto(");
-  assert.ok(identityAt >= 0, "environment identity is the rebuild key");
-  assert.ok(candidatesAt > identityAt, "exact range candidates remain in the identity/movement-gated update");
-  assert.ok(admissionAt > candidatesAt, "camera visibility admission follows the cached range answer");
-
-  const guardStart = update.indexOf("{", identityAt);
-  assert.ok(guardStart > identityAt, "identity guard has a body");
-  let depth = 0;
-  let guardEnd = -1;
-  for (let index = guardStart; index < update.length; index++) {
-    if (update[index] === "{") depth++;
-    else if (update[index] === "}" && --depth === 0) {
-      guardEnd = index + 1;
-      break;
-    }
-  }
-  assert.ok(guardEnd > guardStart, "identity guard closes");
-  const identityBlock = update.slice(identityAt, guardEnd);
+  // 13.09 (09.12): the snapshot is shown by behaviour, and the renderer's side by member, block and order (was a
+  // regex over the index's doc comment and slices of the renderer between two members).
+  const source = [placement("a", 0, 0), placement("b", 1, 0)];
+  const snapshot = new EnvironmentSpatialIndex(source);
+  source.push(placement("late", 0, 0));
+  source[0] = placement("swapped", 0, 0);
+  assert.deepEqual(ids(snapshot.query(Number.NaN, 0, 1)), ["a", "b"], "the index owns its own snapshot of the source array");
+  const update = await rendererMember("#updateEnvironment");
   // P2-04a: the renderer builds the grid index, whose answers equal this reference (environment-grid-index).
-  assert.match(identityBlock, /new\s+EnvironmentGridIndex\s*\(/,
-    "the index is constructed only in the objects-identity branch");
-
-  const queryAt = update.indexOf(".queryCached(");
-  assert.ok(queryAt > identityAt && queryAt < candidatesAt,
-    "the spatial query feeds exact range filtering before environmentRankInRange runs");
-  assert.match(update.slice(candidatesAt, admissionAt), /#environmentCandidatesAt\s*=\s*\{/,
-    "only distance candidates share the four-yard cache; frustum admission stays outside it");
+  assert.ok(blockAfter(update, "if (objects !== this.#environmentObjects)").includes("new EnvironmentGridIndex(objects)"),
+    "the index is constructed in the objects-identity branch");
+  assertOrder(update, [
+    "objects !== this.#environmentObjects", // environment identity is the rebuild key
+    ".queryCached(", // the spatial query feeds exact range filtering before environmentRankInRange runs
+    "this.#environmentCandidates = ranked.candidates",
+    "this.#environmentCandidatesAt = {", // only distance candidates share the four-yard cache
+    "admitEnvironmentInto(", // P2-04c: frustum admission follows the cached range answer, outside it
+  ], "identity, pool, range candidates and their cache, then admission");
 });
 
 test("cached queries reuse one exact cell rectangle and expose immutable pools without changing legacy query ownership", () => {

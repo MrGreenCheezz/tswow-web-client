@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
 import test from "node:test";
+import { WARM_PRUNE_INTERVAL_FRAMES, prefetchScanDue, warmPruneDue } from "../dist/code/browser/EnvironmentCadence.js";
+import {
+  alternativeTerms, assertGuard, assertOrder, assignedExpression, callArguments, conditionTerms, ifCondition,
+  methodHarness, rendererMember, rendererSource, squeezed, withInertFields,
+} from "./source-pins.mjs";
 import { ENVIRONMENT_REQUEST_CRITICAL_SPARE, ENVIRONMENT_REQUEST_LIMIT, EnvironmentRequestBudget, environmentFetchPriority } from "../dist/code/browser/EnvironmentRequestBudget.js";
 import { BoundedTopK, stableBoundedTopKWhere } from "../dist/code/browser/RenderAdmission.js";
 import { COLLISION_HULL_RESPONSE_LIMIT_BYTES, ENVIRONMENT_ANIMATION_ENTRY_TYPED_BACKING_LIMIT_BYTES, ENVIRONMENT_ANIMATION_TYPED_BACKING_BUDGET_BYTES, ENVIRONMENT_MODEL_ENTRY_NUMERIC_ARRAY_LIMIT_ELEMENTS, ENVIRONMENT_MODEL_ENTRY_TYPED_BACKING_LIMIT_BYTES, ENVIRONMENT_MODEL_NUMERIC_ARRAY_BUDGET_ELEMENTS, ENVIRONMENT_MODEL_TYPED_BACKING_BUDGET_BYTES, VISUAL_MODEL_RESPONSE_LIMIT_BYTES, WMO_GROUP_RESPONSE_LIMIT_BYTES, WVA_ANIMATION_RESPONSE_LIMIT_BYTES, EnvironmentClient, decodedResidencyCost } from "../dist/code/browser/Terrain.js";
@@ -697,8 +701,6 @@ test("10.21 (c): scenery asks Chromium for a low fetch priority, everything else
 
 // ── environment-visibility-admission.test.mjs
 {
-const WORLD_SOURCE = new URL("../src/browser/WorldRenderer3D.ts", import.meta.url);
-
 function bounds(minX, minY, minZ, maxX, maxY, maxZ) {
   return { minX, minY, minZ, maxX, maxY, maxZ };
 }
@@ -756,16 +758,8 @@ function distanceOf(entry, player) {
   return entry?.distance ?? placementDistance(objectOf(entry), player);
 }
 
-async function worldSource() {
-  return readFile(WORLD_SOURCE, "utf8");
-}
-
-function updateEnvironmentSource(source) {
-  const start = source.indexOf("  #updateEnvironment(");
-  assert.notEqual(start, -1, "WorldRenderer3D must retain a dedicated environment admission pass");
-  const end = source.indexOf("\n  /** Releases one scenery placement", start);
-  return source.slice(start, end === -1 ? source.length : end);
-}
+// 13.09 (09.12, lane admission): the environment pass is read member by member (`rendererMember`), never as a slice
+// from one member's declaration to a comment that happened to follow the next three; rules are asked of functions.
 
 test("environment admission exports bounded hidden budgets and preserves strict leashes", () => {
   assert.equal(ENVIRONMENT_WARM_EXTERIOR_BUDGET, 960);
@@ -941,40 +935,70 @@ test("vegetation holds a longer leash and grows in instead of popping", () => {
 });
 
 test("the renderer grows admitted vegetation and freezes it settled", async () => {
-  const source = await worldSource();
-  const update = updateEnvironmentSource(source);
-  assert.match(update, /const growing = environmentVegetation\(object\) && rendered\.skinned === undefined/,
-    "only unrigged vegetation grows; sails keep their live matrices");
-  assert.match(update, /&& rendered\.actual && rendered\.visual !== undefined && !everVisible && !suppressGrowth;/,
-    "loading cones appear as they always have; only real first sights ease in, never mid-sweep");
-  assert.match(update, /rendered\.growthStartedAt = this\.#submissionSerial;/,
+  // 13.09 (09.12): the start of a grow-in is pinned in `#updateEnvironment` by the terms of its condition and the
+  // statements it writes; the growth pass itself runs from `#updateVegetationGrowth`'s own code below.
+  const update = await rendererMember("#updateEnvironment");
+  const growing = conditionTerms(assignedExpression(update, "const growing"));
+  for (const term of ["environmentVegetation(object)", "rendered.skinned === undefined"]) {
+    assert.ok(growing.includes(term), `only unrigged vegetation grows; sails keep their live matrices (${term})`);
+  }
+  for (const term of ["rendered.actual", "rendered.visual !== undefined", "!everVisible", "!suppressGrowth"]) {
+    assert.ok(growing.includes(term), `loading cones appear as they always have; only real first sights ease in (${term})`);
+  }
+  assert.equal(assignedExpression(update, "rendered.growthStartedAt"), "this.#submissionSerial",
     "growth is clocked in submitted frames, so hitches do not fast-forward it");
-  assert.match(update, /node\.scale\.setScalar\(object\.scale \* VEGETATION_GROWTH_FROM\)/,
+  assert.deepEqual(callArguments(update, "node.scale.setScalar"), ["object.scale * VEGETATION_GROWTH_FROM"],
     "growth multiplies the placement scale rather than replacing it");
-  assert.match(update, /node\.matrixAutoUpdate = !growing;/,
+  assert.equal(assignedExpression(update, "node.matrixAutoUpdate"), "!growing",
     "a growing subtree stays live: freezing it would pin the first scale until the settle pop");
-  assert.match(update, /if \(!growing\) this\.#assignEnvironmentInstance\(/,
-    "a mid-growth matrix never becomes instance state");
-  assert.match(update, /this\.#updateVegetationGrowth\(client\);/,
-    "the growth pass runs inside the environment update");
-  const growthStart = source.indexOf("  #updateVegetationGrowth(");
-  const growthEnd = source.indexOf("\n  #", growthStart + 10);
-  const growth = source.slice(growthStart, growthEnd);
-  assert.match(growth, /node\.scale\.setScalar\(baseScale\);/,
-    "a settled tree is restored to exactly its authored scale");
-  assert.match(growth, /part\.matrixWorldAutoUpdate = false;/,
-    "settling re-freezes the subtree like any other placement");
-  assert.match(growth, /rendered\.growthStartedAt = undefined;/,
-    "a settled tree costs no per-frame work afterwards");
-  assert.match(growth, /node\.updateMatrix\(\);/,
+  assertGuard(update, "this.#assignEnvironmentInstance(", ["!growing"], "a mid-growth matrix never becomes instance state");
+  assert.ok(update.includes("this.#updateVegetationGrowth(client)"), "the growth pass runs inside the environment update");
+  assertOrder(update, ["const everVisible = rendered?.everVisible;", "this.#disposeEnvironment(rendered)"],
+    "a seen placement is remembered across a rebuild so frustum re-entry reads whole at once");
+
+  const Harness = await methodHarness(await rendererSource(), "WorldRenderer3D", ["#updateVegetationGrowth"], {
+    VEGETATION_GROWTH_FRAMES: 30, vegetationGrowthScale,
+  });
+  const h = withInertFields(new Harness());
+  const node = new THREE.Group();
+  const leaf = new THREE.Mesh();
+  node.add(leaf);
+  const tree = { scale: 2, name: "World\\Trees\\Pine01.m2" };
+  const rendered = { node, source: tree, admitted: true, growthStartedAt: 100, growthTotal: 30 };
+  const spheres = new Map();
+  let sphereTakenAt;
+  Object.assign(h, {
+    growingVegetation: 1, environment: new Map([[1, rendered]]), submissionSerial: 115, instancesDirty: false,
+    environmentVisibilitySpheres: spheres,
+    environmentVisibilitySphere(measured) {
+      sphereTakenAt = measured.node.matrixWorld.elements[0];
+      return { x: 0, y: 0, z: 0, radius: 9 };
+    },
+  });
+  h.updateVegetationGrowth(undefined);
+  assert.ok(Math.abs(node.matrix.elements[0] - 2 * vegetationGrowthScale(100, 115, 30)) < 1e-12,
     "same-frame readers see the stepped scale, not last render's");
+  assert.equal(rendered.growthStartedAt, 100);
+  assert.equal(h.instancesDirty, false);
+  rendered.admitted = false;
+  h.submissionSerial = 200;
+  h.updateVegetationGrowth(undefined);
+  assert.equal(rendered.growthStartedAt, 100, "a hidden tree does not settle while it is not admitted");
+  rendered.admitted = true;
+  h.updateVegetationGrowth(undefined);
+  assert.equal(node.scale.x, 2, "a settled tree is restored to exactly its authored scale");
+  assert.equal(leaf.matrixAutoUpdate, false, "settling re-freezes the subtree like any other placement");
+  assert.equal(leaf.matrixWorldAutoUpdate, false);
+  assert.equal(rendered.growthStartedAt, undefined, "a settled tree costs no per-frame work afterwards");
+  assert.equal(h.growingVegetation, 0);
+  assert.equal(h.instancesDirty, true, "and it joins the instances it waited out of");
   // 06.11 (7.58): the culling sphere was taken at a quarter size and kept; a grown tree's crown left it.
-  assert.match(growth, /const settledSphere = this\.#environmentVisibilitySphere\(rendered\);[\s\S]*rendered\.visibilitySphere = settledSphere;[\s\S]*this\.#environmentVisibilitySpheres\.set\(rendered\.source, settledSphere\);/,
-    "a settled tree's admission sphere is taken again at its full size");
-  assert.ok(growth.indexOf("const settledSphere") > growth.indexOf("node.updateMatrixWorld(true);"),
-    "after the full-size matrix is composed");
-  assert.match(source, /everVisible: boolean \| undefined;/,
-    "a seen placement is remembered so frustum re-entry reads whole at once");
+  assert.equal(sphereTakenAt, 2, "a settled tree's admission sphere is taken again after the full-size matrix is composed");
+  assert.equal(rendered.visibilitySphere.radius, 9);
+  assert.equal(spheres.get(tree), rendered.visibilitySphere, "and kept for warm re-entry");
+  rendered.growthStartedAt = 300;
+  h.updateVegetationGrowth(undefined);
+  assert.equal(rendered.growthStartedAt, 300, "the growth scan is skipped until a grow-in starts");
 });
 
 test("frustum visibility is applied before independent quotas and all-visible ties match legacy selection", () => {
@@ -1025,142 +1049,154 @@ test("frustum visibility is applied before independent quotas and all-visible ti
 });
 
 test("environment update admits candidates before resource lookup and keeps warm residents separate from disposal", async () => {
-  const source = await worldSource();
-  const update = updateEnvironmentSource(source);
-  const candidateAt = update.indexOf("environmentRankInRange(");
+  // 13.09 (09.12): by member, order and argument position; the retained sphere and the admission state change run
+  // from their own code. (The old slice ran from `#updateEnvironment` into the members that follow it, and its
+  // `selectEnvironmentAdmission(` anchor was not in the pass at all, so three order checks compared against -1.)
+  const update = await rendererMember("#updateEnvironment");
   // P2-04c: the update pass admits through the allocation-free single pass.
-  const admissionAt = update.indexOf("admitEnvironmentInto(");
-  const modelAt = update.indexOf("client?.model(");
-  assert.ok(candidateAt >= 0, "the update pass must produce cheap wire candidates first");
-  assert.ok(admissionAt > candidateAt, "frustum/admission follows candidate collection");
-  assert.ok(modelAt > admissionAt, "model lookup begins only after admission");
-
+  const [candidateAt, , modelAt] = assertOrder(update, ["environmentRankInRange(", "admitEnvironmentInto(", "client?.model("],
+    "cheap wire candidates first, then frustum/admission, and model lookup only after admission");
   const preResource = update.slice(candidateAt, modelAt);
   for (const forbidden of ["requestModel", "#collisionModel(", "#buildWmoLiquid", "#updateWmoGroups", "image("]) {
     assert.equal(preResource.includes(forbidden), false, `candidate pass must not call ${forbidden}`);
   }
-
-  const retainedVisibilityAt = update.indexOf("admitEnvironmentInto(");
-  assert.ok(retainedVisibilityAt >= 0, "static admission must consult the frustum-aware selector");
-  assert.match(update.slice(retainedVisibilityAt, retainedVisibilityAt + 400), /this\.#retainedEnvironmentSphere,/,
+  assert.equal(callArguments(update, "admitEnvironmentInto")[2], "this.#retainedEnvironmentSphere",
     "the retained-sphere lookup is the renderer's own field, not a closure per run");
-  const sphereAt = source.indexOf("readonly #retainedEnvironmentSphere = ");
-  assert.ok(sphereAt >= 0);
-  const retainedContext = source.slice(sphereAt, sphereAt + 600);
-  assert.match(retainedContext, /rendered(?:\?\.)?source\s*===\s*object/,
-    "retained static spheres must be borrowed only from the exact placement entry");
-  assert.match(retainedContext, /#environmentVisibilitySpheres\.get\(object\)/,
-    "a measured sphere survives warm-node eviction without rebuilding the hidden M2");
-  assert.doesNotMatch(retainedContext, /client\?\.model|#collisionModel\(|requestModel|image\(/, // 22.10 ARC-2 S2b
-    "retained-sphere admission cannot perform a resource lookup");
-  assert.match(source,
-    /WeakMap<EnvironmentObject, EnvironmentVisibilitySphere>/,
-    "evicted-node measurements must not retain tile objects or model resources");
-  assert.match(update, /#environmentVisibilitySpheres\.set\(object, visibilitySphere\)/,
-    "a safe static measurement is cached before its warm node can be evicted");
-  assert.match(update,
-    /else if \(model\)[\s\S]{0,260}#environmentVisibilitySpheres\.delete\(object\)/,
-    "a temporary model cache miss cannot erase the exact sphere used for warm re-entry");
-  assert.match(update,
-    /rendered\.wvm !== undefined && rendered\.wvm !== model\.wvm/,
-    "a resolved WVM identity replacement invalidates the retained node and its measurement");
 
-  const admissionStateAt = update.indexOf("#setEnvironmentAdmitted(");
-  assert.ok(admissionStateAt >= 0, "in-range residents must be reconciled against draw admission");
-  const disposalAt = update.lastIndexOf("#removeEnvironment(");
-  assert.match(update, /if\s*\(!?\s*inRange\.has\([^)]*\)\)/,
-    "disposal must be keyed to leaving the spatial range, not merely losing the frame quota");
-  assert.ok(disposalAt >= 0 && disposalAt > admissionStateAt,
-    "out-of-range disposal is a separate later branch");
+  // The retained sphere, from the field's own code: borrowed only from the exact placement entry, else the measured
+  // one kept for warm re-entry; it asks no resource client (none is given to it — an inert one would answer).
+  const Retained = await methodHarness(await rendererSource(), "WorldRenderer3D", ["#retainedEnvironmentSphere"]);
+  const retained = new Retained();
+  const placed = placement("placed", 0, 0);
+  const reloaded = placement("placed", 0, 0);
+  const kept = { x: 1, y: 2, z: 3, radius: 4 };
+  const live = { x: 5, y: 6, z: 7, radius: 8 };
+  retained.environment = new Map([["placed", { source: placed, visibilitySphere: live }]]);
+  retained.environmentVisibilitySpheres = new WeakMap([[reloaded, kept]]);
+  assert.equal(retained.retainedEnvironmentSphere(placed), live, "the exact placement entry lends its sphere");
+  assert.equal(retained.retainedEnvironmentSphere(reloaded), kept,
+    "a reused id never lends another placement's sphere; a measured one survives warm-node eviction");
+  assert.equal(retained.retainedEnvironmentSphere(placement("never", 0, 0)), undefined);
 
-  const admittedStart = source.indexOf("  #setEnvironmentAdmitted(");
-  const admittedEnd = source.indexOf("\n  #", admittedStart + 1);
-  const admittedState = source.slice(admittedStart, admittedEnd < 0 ? source.length : admittedEnd);
-  assert.match(admittedState, /rendered\.node\.visible\s*=\s*false/,
-    "a non-admitted retained placement becomes warm-hidden");
-  assert.doesNotMatch(admittedState, /#disposeEnvironment|#dropEffects|#environment\.delete/,
-    "changing draw admission must not dispose, drop effects, or delete the resident");
+  assertOrder(update, ["if (visibilitySphere)", "this.#environmentVisibilitySpheres.set(object, visibilitySphere)",
+    "else if (model)", "this.#environmentVisibilitySpheres.delete(object)"],
+  "a safe static measurement is cached before its warm node can be evicted; a temporary model cache miss cannot erase it");
+  const replacesWvm = conditionTerms(assignedExpression(update, "const replacesWvm"));
+  for (const term of ["rendered.wvm !== undefined", "rendered.wvm !== model.wvm"]) {
+    assert.ok(replacesWvm.includes(term), `a resolved WVM identity replacement invalidates the retained node (${term})`);
+  }
+  assert.ok(ifCondition(update, "!rendered ||").includes("replacesWvm"), "and the replacement rebuilds the node");
+
+  // Disposal is keyed to leaving the spatial range, not to losing the frame quota; the reconcile is behaviour in
+  // tests/environment-membership-cache (a stale resident removed, a warm one kept and hidden).
+  assert.equal(ifCondition(update, "!inRange.has("), "!inRange.has(id)");
+  assertOrder(update, ["if (!inRange.has(id))", "this.#removeEnvironment(id, rendered)", "this.#setEnvironmentAdmitted("],
+    "in-range residents are reconciled against draw admission after out-of-range disposal");
+
+  // A change of draw admission hides and shows; it never disposes, drops effects or deletes the resident.
+  const Admitted = await methodHarness(await rendererSource(), "WorldRenderer3D", ["#setEnvironmentAdmitted"]);
+  const admittedState = withInertFields(new Admitted());
+  const forbidden = (what) => () => assert.fail(`changing draw admission must not ${what}`);
+  Object.assign(admittedState, {
+    submissionSerial: 40, instancesDirty: false, disposeEnvironment: forbidden("dispose"), dropEffects: forbidden("drop effects"),
+    environment: { delete: forbidden("delete the resident") }, plainShown: new Set(),
+  });
+  const water = new THREE.Object3D();
+  const resident = { node: new THREE.Group(), liquid: [water], admitted: true, lastAdmittedFrame: 0 };
+  admittedState.setEnvironmentAdmitted(resident, false);
+  assert.equal(resident.node.visible, false, "a non-admitted retained placement becomes warm-hidden");
+  assert.equal(water.visible, false);
+  assert.equal(resident.admitted, false);
+  assert.equal(admittedState.instancesDirty, true);
+  admittedState.setEnvironmentAdmitted(resident, true);
+  assert.equal(resident.node.visible, true);
+  assert.equal(resident.lastAdmittedFrame, 40, "an admitted frame is stamped for the warm LRU");
 });
 
 test("warm-cap enforcement is cadenced instead of scanning every frame", async () => {
-  const source = await worldSource();
-  assert.match(source, /const WARM_PRUNE_INTERVAL_FRAMES = 30;/,
-    "the enforcement cadence is a named constant beside the warm budgets");
-  const update = updateEnvironmentSource(source);
-  assert.match(update, /#warmPruneAtSerial/,
+  // 13.09 (09.12): the cadence by behaviour (EnvironmentCadence.ts, moved out of the renderer unchanged).
+  assert.equal(WARM_PRUNE_INTERVAL_FRAMES, 30, "the enforcement cadence is a named constant");
+  assert.equal(warmPruneDue(29, 0), false);
+  assert.equal(warmPruneDue(30, 0), true, "enforcement runs at most every thirty submitted frames");
+  assert.equal(warmPruneDue(59, 30), false);
+  assert.equal(warmPruneDue(60, 30), true);
+  const update = await rendererMember("#updateEnvironment");
+  assert.equal(ifCondition(update, "warmPruneDue("), "warmPruneDue(this.#submissionSerial, this.#warmPruneAtSerial)");
+  assertOrder(update, ["if (warmPruneDue(", "this.#warmPruneAtSerial = this.#submissionSerial;", "this.#pruneWarmEnvironment();"],
     "the last enforcement frame is tracked on the renderer");
-  assert.match(update, /#submissionSerial - this\.#warmPruneAtSerial >= WARM_PRUNE_INTERVAL_FRAMES/,
-    "enforcement runs at most every thirty submitted frames");
+  // The cap itself, from `#pruneWarmEnvironment`'s own code: hidden residents only, the least recently admitted first,
+  // exterior and interior on their own budgets.
+  const removed = [];
+  const Prune = await methodHarness(await rendererSource(), "WorldRenderer3D", ["#pruneWarmEnvironment"], {
+    ENVIRONMENT_WARM_EXTERIOR_BUDGET: 2, ENVIRONMENT_WARM_INTERIOR_BUDGET: 1,
+  });
+  const prune = withInertFields(new Prune());
+  const resident = (admitted, interior, lastAdmittedFrame) => ({ admitted, interior, lastAdmittedFrame });
+  prune.environment = new Map([
+    [1, resident(false, false, 5)], [2, resident(false, false, 1)], [3, resident(true, false, 0)],
+    [4, resident(false, false, 9)], [5, resident(false, true, 3)], [6, resident(false, true, 4)],
+  ]);
+  prune.removeEnvironment = (id) => removed.push(id);
+  prune.pruneWarmEnvironment();
+  assert.deepEqual(removed, [2, 5], "the oldest hidden exterior and interior go; the admitted one is never a candidate");
 });
 
 test("draw admission and prefetch are cadenced while growth skips without growers", async () => {
-  const source = await worldSource();
-  const update = updateEnvironmentSource(source);
-  assert.match(update, /#cameraTurnRate > CAMERA_FAST_TURN_RATE/,
-    "a fast sweep keeps every-frame admission while calm frames reuse the set");
-  assert.match(update, /#lastAdmitted/, "the admitted set is retained across skipped frames");
-  const prefetch = update.slice(update.indexOf("  #prefetchEnvironmentModels(client:"),
-    update.indexOf("  #updateVegetationGrowth(client:"));
-  const renewAt = prefetch.indexOf("client.retainModelPrefetch(");
-  const gateAt = prefetch.indexOf("if ((this.#submissionSerial & 3) !== 0) return;");
-  const scanAt = prefetch.indexOf("selectPrefetchModels(");
-  assert.ok(renewAt >= 0 && gateAt > renewAt && scanAt > gateAt,
-    "renew pending work each frame while scanning only every fourth frame");
-  assert.match(update, /if \(this\.#growingVegetation <= 0\) return;/,
-    "the growth scan is skipped until a grow-in starts");
+  // 13.09 (09.12): the half-rate admission is behaviour in tests/environment-membership-cache («fresh even-frame and
+  // fast-camera admission…», run from `#updateEnvironment`'s own code); here the terms of its condition.
+  const update = await rendererMember("#updateEnvironment");
+  const due = alternativeTerms(ifCondition(update, "admitted === undefined"));
+  for (const term of ["admitted === undefined", "this.#cameraTurnRate > CAMERA_FAST_TURN_RATE", "(this.#submissionSerial & 1) === 0"]) {
+    assert.ok(due.includes(term), `a fast sweep keeps every-frame admission while calm frames reuse the set (${term})`);
+  }
+  assert.equal(assignedExpression(update, "let admitted"), "this.#lastAdmitted", "the admitted set is retained across skipped frames");
+  // The prefetch scan's rate by behaviour (EnvironmentCadence.ts); the renewal still runs every frame, before it.
+  assert.deepEqual([0, 1, 2, 3, 4, 7, 8].map(prefetchScanDue), [true, false, false, false, true, false, true],
+    "scanning only every fourth frame");
+  assertOrder(await rendererMember("#prefetchEnvironmentModels"), [
+    "client.retainModelPrefetch(", "if (!prefetchScanDue(this.#submissionSerial)) return;", "selectPrefetchModels(",
+  ], "renew pending work each frame while scanning only every fourth frame");
+  // The growth scan's skip is behaviour in «the renderer grows admitted vegetation…» above.
 });
 
 test("hidden warm caps and admitted-only draw paths are explicit in the renderer", async () => {
-  const source = await worldSource();
-  const update = updateEnvironmentSource(source);
-  assert.match(source, /export\s+const\s+ENVIRONMENT_WARM_EXTERIOR_BUDGET\s*=\s*960/);
-  assert.match(source, /export\s+const\s+ENVIRONMENT_WARM_INTERIOR_BUDGET\s*=\s*1_080/);
-  assert.match(update, /ENVIRONMENT_WARM_EXTERIOR_BUDGET/);
-  assert.match(update, /ENVIRONMENT_WARM_INTERIOR_BUDGET/);
-  assert.match(source, /warm[\s\S]{0,180}(?:LRU|budget)|(?:LRU|budget)[\s\S]{0,180}warm/i,
-    "warm resident accounting must be explicitly bounded");
-
-  const instancesStart = source.indexOf("  #updateInstances(");
-  const instancesEnd = source.indexOf("\n  #", instancesStart + 1);
-  const instances = source.slice(instancesStart, instancesEnd < 0 ? source.length : instancesEnd);
-  assert.match(instances, /(?:admitted|drawn)/i,
+  // 13.09 (09.12): the warm budgets' values are asserted on the exports in the first test of this block and their
+  // use is behaviour in «warm-cap enforcement…» (`#pruneWarmEnvironment` from its own code); the draw paths by guard.
+  assert.ok(alternativeTerms(ifCondition(await rendererMember("#updateInstances"), "!rendered.admitted")).includes("!rendered.admitted"),
     "instance submission must consume the admitted/drawn set rather than all warm residents");
-
-  const effectsStart = source.indexOf("  #updateEffects(");
-  const effectsEnd = source.indexOf("\n  #", effectsStart + 1);
-  const effects = source.slice(effectsStart, effectsEnd < 0 ? source.length : effectsEnd);
-  assert.match(effects, /!\s*rendered\.admitted[\s\S]{0,220}(?:particleEmitters|ribbonEmitters)/,
+  assert.ok(alternativeTerms(ifCondition(await rendererMember("#updateEffects"), "!rendered.admitted")).includes("!rendered.admitted"),
     "hidden warm environment residents must not submit emitters");
-
-  const doodadsStart = source.indexOf("  #poseDoodads(");
-  const doodadsEnd = source.indexOf("\n  #", doodadsStart + 1);
-  const doodads = source.slice(doodadsStart, doodadsEnd < 0 ? source.length : doodadsEnd);
-  assert.match(doodads, /if \(!rendered\.admitted/,
+  assertOrder(await rendererMember("#poseDoodads"), ["if (!rendered.admitted", "posed.push"],
     "doodad posing must be restricted to admitted/drawn residents");
-  assert.match(doodads, /posed\.push/);
 
-  const wmoAt = update.indexOf("#updateWmoGroups(");
-  const liquidAt = update.indexOf("#buildWmoLiquid(");
-  assert.ok(wmoAt > admissionAt(update), "WMO portal groups remain refinement after parent admission");
-  assert.ok(liquidAt > admissionAt(update), "liquid construction remains after parent admission");
   // 22.10 (7.41): the loop takes the admitted list, then the shadow-only one (SceneryShadowAdmission.ts).
-  const drawLoopAt = update.indexOf("for (let order = 0; order < passCount; order++)");
-  assert.ok(drawLoopAt > admissionAt(update), "resource work iterates only the admitted parent list");
-  assert.ok(wmoAt > drawLoopAt, "WMO group work stays inside the admitted parent path");
-  assert.ok(liquidAt > drawLoopAt, "liquid work stays inside the admitted parent path");
+  const update = await rendererMember("#updateEnvironment");
+  assertOrder(update, ["admitEnvironmentInto(", "for (let order = 0; order < passCount; order++)", "this.#updateWmoGroups("],
+    "WMO portal groups remain refinement inside the admitted parent path");
+  assertOrder(update, ["for (let order = 0; order < passCount; order++)", "this.#buildWmoLiquid("],
+    "liquid construction stays inside the admitted parent path");
 
-  const sphereStart = source.indexOf("  #environmentVisibilitySphere(");
-  const sphereEnd = source.indexOf("\n  #", sphereStart + 1);
-  const sphere = source.slice(sphereStart, sphereEnd < 0 ? source.length : sphereEnd);
-  assert.match(sphere, /rendered\.skinned|rendered\.wmo/,
-    "animated and composite WMO placements cannot lend a static retained sphere");
-  assert.match(sphere, /particleEmitters|ribbonEmitters/,
+  // `#environmentVisibilitySphere` from its own code: only a static, emitter-free M2 lends a retained sphere.
+  const Sphere = await methodHarness(await rendererSource(), "WorldRenderer3D", ["#environmentVisibilitySphere"], {
+    VEGETATION_WIND_CULL_PADDING: 1,
+  });
+  const measure = withInertFields(new Sphere());
+  measure.experimentalShaderProfile = { vegetationWind: false };
+  const geometry = new THREE.BufferGeometry();
+  geometry.boundingSphere = new THREE.Sphere(new THREE.Vector3(1, 0, 0), 2);
+  const visual = new THREE.Object3D();
+  visual.scale.setScalar(3);
+  visual.updateMatrixWorld(true);
+  const still = { wvm: { particleEmitters: [], ribbonEmitters: [] }, built: { geometry }, visual };
+  assert.deepEqual(measure.environmentVisibilitySphere(still), { x: 3, y: 0, z: 0, radius: 6 });
+  assert.equal(measure.environmentVisibilitySphere({ ...still, skinned: {} }), undefined,
+    "animated placements cannot lend a static retained sphere");
+  assert.equal(measure.environmentVisibilitySphere({ ...still, wmo: {} }), undefined, "nor composite WMO ones");
+  assert.equal(measure.environmentVisibilitySphere({ ...still, wvm: { particleEmitters: [{}], ribbonEmitters: [] } }), undefined,
     "separately-rendered emitters keep their placement fail-open");
+  measure.experimentalShaderProfile = { vegetationWind: true };
+  assert.equal(measure.environmentVisibilitySphere(still).radius, 9, "wind sway widens the sphere by its padding");
 });
-
-function admissionAt(update) {
-  return update.indexOf("selectEnvironmentAdmission(");
-}
 
 test("camera snap detection wraps around PI and ignores non-finite input", () => {
   assert.equal(cameraAngleDelta(0, 0), 0);
@@ -1174,47 +1210,40 @@ test("camera snap detection wraps around PI and ignores non-finite input", () =>
 });
 
 test("a camera snap suppresses grow-ins while sustained sweeps keep them", async () => {
-  const source = await worldSource();
-  assert.match(source, /const CAMERA_FLICK_RADIANS = 0\.3;/,
-    "a single-frame snap past seventeen degrees masks an instant appearance");
-  assert.match(source, /const CAMERA_FAST_TURN_RATE = 3\.0;/,
-    "a sustained sweep keeps suppression alive without another snap");
-  // 22.10 ARC-2 S3a: `draw` publishes the record around `#drawFrame`, the frame body.
-  const drawStart = source.indexOf("  #drawFrame(");
-  const drawEnd = source.indexOf("\n  #", drawStart + 10);
-  const draw = source.slice(drawStart, drawEnd);
-  assert.match(draw, /cameraAngleDelta\(this\.#lastCameraYaw, cameraYaw\)/,
+  // 13.09 (09.12): the thresholds' literal values are no longer pinned (a tuning, restated text); what uses them is
+  // pinned by the terms of the condition in the frame body (22.10 ARC-2 S3a: `#drawFrame`).
+  const draw = await rendererMember("#drawFrame");
+  assert.ok(squeezed(draw).includes("cameraAngleDelta(this.#lastCameraYaw,cameraYaw)"),
     "snap detection compares against the previous drawn frame");
-  assert.match(draw, /this\.#turnSuppressUntilSerial = this\.#submissionSerial \+ CAMERA_FLICK_SUPPRESS_FRAMES;/,
+  const flick = alternativeTerms(ifCondition(draw, "snap > "));
+  assert.ok(flick.includes("snap > CAMERA_FLICK_RADIANS"), "a single-frame snap masks an instant appearance");
+  assert.ok(flick.includes("this.#cameraTurnRate > CAMERA_FAST_TURN_RATE"), "a sustained sweep keeps suppression alive without another snap");
+  assert.equal(assignedExpression(draw, "this.#turnSuppressUntilSerial"), "this.#submissionSerial + CAMERA_FLICK_SUPPRESS_FRAMES",
     "suppression is clocked in submission serials, like the growth it gates");
-  const update = updateEnvironmentSource(source);
+  const update = await rendererMember("#updateEnvironment");
   // 22.10 (7.41): a shadow-only build is never seen, so it never grows in either.
   // 15.11 (fade9): and where the doodad fade brings it in (DoodadFade.ts).
-  assert.match(update, /const suppressGrowth = shadowOnly \|\| this\.#submissionSerial < this\.#turnSuppressUntilSerial\s+\|\| this\.#faithfulLevel \|\| doodadFirstSightFades\(/,
-    "first sights admitted mid-sweep read whole at once");
-  assert.match(update, /else if \(rendered\.actual && rendered\.visual !== undefined\) \{/,
+  const suppress = alternativeTerms(assignedExpression(update, "const suppressGrowth"));
+  for (const term of ["shadowOnly", "this.#submissionSerial < this.#turnSuppressUntilSerial", "this.#faithfulLevel"]) {
+    assert.ok(suppress.includes(term), `first sights admitted mid-sweep read whole at once (${term})`);
+  }
+  assert.ok(suppress.some((term) => term.startsWith("doodadFirstSightFades(")), "and where the doodad fade brings it in");
+  assertOrder(update, ["if (growing) {", "if (rendered.actual && rendered.visual !== undefined)", "rendered.everVisible = true;"],
     "a suppressed first sight is stamped seen so a later calm frame cannot shrink it");
 });
 
 test("turn-frame intake is capped for nodes and WMO rooms, shells first", async () => {
-  const source = await worldSource();
-  assert.match(source, /const ENVIRONMENT_BUILD_BUDGET = 16;/,
-    "a 180-degree snap ramps admitted nodes over frames instead of landing in one");
-  assert.match(source, /const WMO_GROUP_BUILD_BUDGET = 6;/,
-    "a newly admitted castle ramps its rooms instead of hitching one frame");
-  const update = updateEnvironmentSource(source);
-  assert.match(update, /let environmentBuilds = 0;/, "the node budget resets every frame");
+  // 13.09 (09.12): the caps run from the members' own code in tests/scenery-build-budget: «environment construction
+  // observes elapsed time and resumes…» (a node budget per frame, a skipped admission built on a later frame), «a costly
+  // WMO room stops construction across buildings until the next frame» (one room budget shared across buildings,
+  // reset per submitted frame, the shell first, hiding immediate after the slice is spent) and «cheap WMO groups
+  // retain the six-build ceiling». The budgets' literal values (16, 6) are tuning and no longer pinned. Here the node
+  // budget's reset and its skip, by member.
+  const update = await rendererMember("#updateEnvironment");
+  assertOrder(update, ["let environmentBuilds = 0;", "for (let order = 0; order < passCount; order++)"], "the node budget resets every frame");
   // 05.10 suite-fix 2: 7.18 (05.10-A7b-9) counts the waiting stand-in inside the skip block.
-  assert.match(update, /if \(environmentBuilds >= ENVIRONMENT_BUILD_BUDGET(?: \|\| !this\.#environmentBuildBudget\.take\(\))?\) \{[^{}]*\bcontinue;\s*\}/,
+  assert.ok(alternativeTerms(ifCondition(update, "environmentBuilds >= ")).includes("environmentBuilds >= ENVIRONMENT_BUILD_BUDGET"),
     "a skipped admission is retried while it is still admitted");
-  const wmoStart = source.indexOf("  #updateWmoGroups(");
-  const wmoEnd = source.indexOf("\n  #", wmoStart + 10);
-  const wmo = source.slice(wmoStart, wmoEnd);
-  assert.match(wmo, /if \(this\.#wmoGroupBuildSerial !== this\.#submissionSerial\) \{/,
-    "the room budget is shared across buildings and resets per submitted frame");
-  assert.match(wmo, /if \(buildable\.length > 1\) buildable\.sort\(shellFirst\);/,
-    "the skyline attaches first even when a small room set exceeds the elapsed slice");
-  assert.match(wmo, /if \(this\.#wmoGroupBuilds >= WMO_GROUP_BUILD_BUDGET\) break;/,
-    "detaches stay uncapped while builds wait their turn");
+  assertOrder(update, ["if (environmentBuilds >= ", "continue;", "environmentBuilds++;"], "a skip builds nothing that frame");
 });
 }

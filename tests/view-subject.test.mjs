@@ -1,5 +1,8 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+import {
+  assertGuard, assertOrder, assertSomeGuard, callArguments, functionSource, initializerOf, readSource, rendererMember,
+} from "./source-pins.mjs";
 import test from "node:test";
 import { game } from "../dist/code/browser/game/Context.js";
 import {
@@ -515,30 +518,34 @@ test("11.02-I: possession turns the possessed unit with the mouse; control befor
 // ---- the hook lines --------------------------------------------------------------------------
 
 test("11.02-I: the frame, the reticle and the overlay build their cameras from the view subject", async () => {
-  const loop = await readFile(new URL("../src/browser/game/Loop.ts", import.meta.url), "utf8");
-  assert.match(loop, /const subject = viewSubject\(world\) \?\? player;/);
-  assert.match(loop, /const position = subject\.position \?\? player\.position \?\?/,
+  // 13.09 (09.12, lane units): by function, local initializer, call arguments and guard — not whole lines.
+  const loop = await readSource("browser/game/Loop.ts");
+  const frame = functionSource(loop, "frame");
+  assert.equal(initializerOf(frame, "subject"), "viewSubject(world) ?? player");
+  assert.match(initializerOf(frame, "position"), /^subject\.position \?\? player\.position \?\?/,
     "everything built around the camera reads the subject's position");
   // 22.10 ARC-2 S3a: from the renderer's record (RenderResults.ts), not its getters.
-  assert.match(loop, /resultUnitPivotHeight\(game\.renderer\?\.results, subject\.guid\)/);
-  assert.match(loop, /resultUnitEyeHeight\(game\.renderer\?\.results, subject\.guid\)/);
-  assert.match(loop, /viewTracker\.settle\(game\.camera, subject\.guid, world, game\.worldLoading\);/);
+  assert.deepEqual(callArguments(frame, "resultUnitPivotHeight"), ["game.renderer?.results", "subject.guid"]);
+  assert.deepEqual(callArguments(frame, "resultUnitEyeHeight"), ["game.renderer?.results", "subject.guid"]);
+  assert.deepEqual(callArguments(frame, "viewTracker.settle"), ["game.camera", "subject.guid", "world", "game.worldLoading"]);
   // DEC-review 3.11: DEC-B added `&& !cameraViews.gliding` (the follow waits for a camera view's glide); the
   // 11.02-I half — no follow while the view is out — is the same (was `/if \(!viewIsOut\(world\)\) advance…/`).
   // 3.11: the follow is Wow.exe 0x00602760 on the input word's edges (CameraFollow.ts); a view that is out passes no
   // subject — the edges are taken, nothing glides (was `if (!viewIsOut(world) && !cameraViews.gliding) advance…(elapsed)`).
-  assert.match(loop, /advanceCameraAutoFollow\(now, viewIsOut\(world\) \? undefined : subject\);/);
-  assert.match(loop, /advanceCameraView\(position, world\.mapId, elapsed, subject\);/);
-  assert.match(loop, /farSightLink\.update\(world, game\.worldLoading\);\n\s*if \(!world \|\| game\.worldLoading\) viewTracker\.reset\(\);/,
+  assert.deepEqual(callArguments(frame, "advanceCameraAutoFollow"), ["now", "viewIsOut(world) ? undefined : subject"]);
+  assert.deepEqual(callArguments(frame, "advanceCameraView"), ["position", "world.mapId", "elapsed", "subject"]);
+  assertOrder(frame, ["farSightLink.update(world, game.worldLoading)", "viewTracker.reset()", "const subject ="],
     "outside the drawn block, so a transfer without a position still starts the subject over");
-  const helper = loop.slice(loop.indexOf("function updateTerrainActiveTiles"), loop.indexOf("function frame("));
-  assert.match(helper, /const player = viewSubject\(world\);/, "the terrain ring follows the subject");
+  assertGuard(frame, "viewTracker.reset()", ["!world || game.worldLoading"],
+    "outside the drawn block, so a transfer without a position still starts the subject over");
+  assert.equal(initializerOf(functionSource(loop, "updateTerrainActiveTiles"), "player"), "viewSubject(world)",
+    "the terrain ring follows the subject");
 
   const overlay = await readFile(new URL("../src/browser/ui/HeadOverlay.ts", import.meta.url), "utf8");
   assert.match(overlay, /const player = viewSubjectPosition\(world\);/, "the bubbles hang off the same camera");
   // The world pass resolves the subject from the state it is handed (the plates' pass is tested above).
-  const renderer = await readFile(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-  const draw = renderer.slice(renderer.indexOf("  draw(\n"), renderer.indexOf("\n  #resetFrameCounters(): void {"));
-  assert.match(draw, /const player = viewSubjectIn\(state\);\n\s*if \(!player\?\.position\) \{/);
-  assert.match(draw, /this\.#updateCamera\(player\.position, cameraYaw/);
+  const draw = await rendererMember("#drawFrame");
+  assert.equal(initializerOf(draw, "player"), "viewSubjectIn(state)");
+  assertSomeGuard(draw, ["!player?.position"], "no subject position, no world pass");
+  assert.deepEqual(callArguments(draw, "this.#updateCamera").slice(0, 2), ["player.position", "cameraYaw"]);
 });

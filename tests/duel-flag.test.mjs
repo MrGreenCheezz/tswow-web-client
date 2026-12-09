@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { callArguments, functionSource, initializerOf, readSource, rendererMember } from "./source-pins.mjs";
 import test from "node:test";
 import {
   DUEL_BACK_IN_BOUNDS_YARDS,
@@ -121,12 +121,18 @@ test("declining drops the flag with the prompt", async () => {
 });
 
 test("the loop resolves the flag to a ring, the renderer draws it at fifty", async () => {
-  const loop = await readFile(new URL("../src/browser/game/Loop.ts", import.meta.url), "utf8");
-  assert.match(loop, /world\.duelFlag/, "the frame sync reads the retained flag");
-  assert.match(loop, /setDuelRing/, "and pushes it where the selection rings go");
-  assert.match(loop, /duelInBounds !== false/, "unknown bounds read as inside, not as alarming");
-  const renderer = await readFile(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-  assert.match(renderer, /DUEL_OUT_OF_BOUNDS_YARDS/, "the drawn radius is the protocol constant");
-  assert.match(renderer, /#updateDuelRing\(heightAt\)/, "laid on the ground like every other ring");
-  assert.match(renderer, /ring\.inBounds \? 0x63d6a0 : 0xff5f4a/, "green inside, reticle-red outside");
+  // 13.09 (09.12, lane units): by function/member, local initializer and call arguments.
+  const frame = functionSource(await readSource("browser/game/Loop.ts"), "frame");
+  assert.equal(initializerOf(frame, "duelFlag"), "world.duelFlag === undefined ? undefined : world.state.objects.get(world.duelFlag)",
+    "the frame sync reads the retained flag");
+  const [ring] = callArguments(frame, "game.renderer?.setDuelRing");
+  assert.match(ring, /^duelPosition === undefined \? undefined :/, "and pushes it where the selection rings go");
+  assert.match(ring, /inBounds: world\.duelInBounds !== false\b/, "unknown bounds read as inside, not as alarming");
+  const update = await rendererMember("#updateDuelRing");
+  assert.deepEqual(callArguments(update, "updateSelectionRing"), ["mesh.mesh.geometry", "ring", "DUEL_OUT_OF_BOUNDS_YARDS", "heightAt"],
+    "the drawn radius is the protocol constant");
+  assert.deepEqual(callArguments(await rendererMember("#drawFrame"), "this.#updateDuelRing"), ["heightAt"],
+    "laid on the ground like every other ring");
+  assert.deepEqual(callArguments(update, "mesh.material.color.setHex"), ["ring.inBounds ? 0x63d6a0 : 0xff5f4a"],
+    "green inside, reticle-red outside");
 });

@@ -1,7 +1,6 @@
 // 22.10 (7.36): the cinematic fixture light — wide warm pools, the selection fade, the WMO street
 // lamps and the halos — on the high profile only; quality 0 stays the client's frame.
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
 import test from "node:test";
 import * as THREE from "three";
 import {
@@ -66,8 +65,24 @@ test("the pool is one uniform-gated branch of the shared program, bound to every
   uniforms.wowLocalLightPool.value = 1;
   assert.equal(material.customProgramCacheKey(), key, "the strength is not part of the program key");
   material.dispose();
-  const renderer = await readFile(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-  assert.match(renderer, /this\.#worldLight\.wowLocalLightPool\.value = next\.cinematicLights;/);
+  // 13.09 (09.12, lane look): `setLightingQuality` on its own text: each quality's profile sets the pool's strength.
+  const { lightingProfile } = await import("../dist/code/browser/LightingQuality.js");
+  const { rendererHarness, withInertFields } = await import("./source-pins.mjs");
+  const Harness = await rendererHarness(["setLightingQuality"], { lightingProfile });
+  const h = withInertFields(new Harness());
+  const capabilities = { maxTextureSize: 4096 };
+  Object.assign(h, {
+    renderer: { getContext: () => ({ isContextLost: () => false }), capabilities, shadowMap: {} },
+    lightingProfile: { shadowMapSize: 0 }, sun: { shadow: {} }, worldLight: { wowLocalLightCount: {}, wowLocalLightPool: {} },
+  });
+  const pools = [];
+  for (const quality of [0, 1, 2, 3]) {
+    h.setLightingQuality(quality);
+    const expected = lightingProfile(quality, { shadowMaps: true, ...capabilities }).cinematicLights;
+    assert.equal(h.worldLight.wowLocalLightPool.value, expected, `quality ${quality}`);
+    pools.push(expected);
+  }
+  assert.ok(pools.some((pool) => pool > 0) && pools.includes(0), "the pool is on at some qualities and off at others");
 });
 
 test("a selected light fades out before the nearest-N set drops it, so swaps are continuous", () => {

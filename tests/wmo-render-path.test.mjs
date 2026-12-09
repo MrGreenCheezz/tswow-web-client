@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import * as THREE from "three";
-import { assertGuard, assertOrder, conditionTerms, memberSource, readSource } from "./source-pins.mjs";
+import {
+  assertGuard, assertOrder, callArguments, conditionTerms, functionSource, memberSource, readSource,
+} from "./source-pins.mjs";
 import { parseWmoVisual, wmoDependencies, wmoGroupMeshes } from "../tools/wmo-visual.mjs";
 import { WWM_CLASSIC_VERTEX_LIGHT, WWM_VERTEX_ALPHA_UNFIXED, encodeWwm } from "../tools/wwm.mjs";
 import {
@@ -271,20 +273,32 @@ test("the renderer notes interior-only buildings, lights units by the room and h
   const source = await readSource("browser/WorldRenderer3D.ts");
   const groups = memberSource(source, "#updateWmoGroups");
   // 22.10 (7.41): a building admitted for its shadow alone is not "viewed" and never enters its rooms.
-  assert.match(groups, /const viewed = staticEnvironment && !shadowOnly;/);
-  assert.match(groups, /const entered = viewed && wmoInteriorOnly\(placed\.model\) && this\.#enteredInteriorOnly\(placed, player\);/);
+  // 13.09 (09.12, lane look): the flags by their terms, not their lines.
+  const valueOf = (name) => {
+    const at = groups.indexOf(`const ${name} = `);
+    assert.ok(at >= 0, `${name} is named`);
+    return groups.slice(at + `const ${name} = `.length, groups.indexOf(";", at)).replace(/\s+/g, " ");
+  };
+  assert.deepEqual(conditionTerms(valueOf("viewed")), ["staticEnvironment", "!shadowOnly"]);
+  assert.deepEqual(conditionTerms(valueOf("entered")),
+    ["viewed", "wmoInteriorOnly(placed.model)", "this.#enteredInteriorOnly(placed, player)"]);
   assertGuard(groups, "this.#interiorOnlyRange(placed, player)", ["entered"], "an entered building takes the far leash");
   // P1-12c: named once, for the walk and for its memo (`WmoPortalMemo.ts`).
-  assert.match(groups, /const screenApertures = entered \? this\.#interiorOnlyRoomsOf\(placed\)\.apertures : undefined;/);
+  assert.equal(valueOf("screenApertures"), "entered ? this.#interiorOnlyRoomsOf(placed).apertures : undefined");
+  assert.equal(callArguments(groups, "let portalSelection = wmoPortalMemoAnswer").at(-1), "screenApertures");
+  assert.equal(callArguments(groups, "portalSelection = selectWmoPortalGroups").at(-1), "screenApertures");
   assertOrder(groups, ["if (portalSelection.used) {", "clipped = entered;", "if (entered && !clipped) selected = roomLeash;",
     "this.#noteInteriorOnly(placed, player, selected, clipped)"],
   "the rectangles count only when the walk was used; without one an entered building keeps the sixty-yard rooms");
   assertGuard(groups, "this.#noteInteriorOnly(placed, player, selected, clipped)", ["entered"], "only an entered building is noted");
   // The settle runs first in the dome's update, before anything reads the interior state it settles.
-  assert.match(memberSource(source, "#updateSkybox"), /^[^\n]*\{\n\s+this\.#settleInteriorOnly\(\);/);
+  const skybox = memberSource(source, "#updateSkybox");
+  const settle = skybox.indexOf("this.#settleInteriorOnly()");
+  assert.ok(settle > 0 && /^\s*$/.test(skybox.slice(skybox.indexOf("{") + 1, settle)), "the settle is the update's first statement");
   assertOrder(source, ["setWorldLightIndoor(this.#worldLight, room,", "setWorldLightShadowSuppressed(this.#worldLight, room !== undefined)"],
     "a unit in the room takes its light and no sun shadow");
-  assert.match(source, /interiorOnlyDoodadShown\(object\) === false \? undefined : "interior"/);
+  assert.ok(functionSource(source, "environmentAdmissionTier").includes("interiorOnlyDoodadShown(object) === false"),
+    "a room's doodad is admitted while one of its rooms is shown");
   // 05.11 (7.61, c1996c52) adds a second reason the dome goes (a room that shows no sky); the camera in an
   // interior-only building still hides it on its own.
   const sky = /this\.#sky\.visible = ([^;]+);/.exec(source);

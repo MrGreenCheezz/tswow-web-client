@@ -2,9 +2,8 @@
 // 0x00747d70, 0x0074a7f0): which seats arc, the pre-delay, the motion's duration and arc, the eased progress, and the
 // renderer holding the node at the start, then carrying it along the arc to where the seat put it.
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
 import test from "node:test";
-import { assertGuard, assertOrder } from "./source-pins.mjs";
+import { assertGuard, assertOrder, callArguments, rendererMember } from "./source-pins.mjs";
 import * as THREE from "three";
 import {
   SEAT_TRANSITION_FLAGS, VehicleSeatTransitions, seatTransitionArc, seatTransitionArcs, seatTransitionBlend,
@@ -95,30 +94,31 @@ test("a start further than 60 yards is not a boarding", () => {
 });
 
 test("the renderer starts a transition when a drawn unit's seat changes, and applies them after the seat pass", async () => {
-  const source = await readFile(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
+  // 13.09 (09.12, lane units): inside the members (`rendererMember`), not the whole file.
+  const draw = await rendererMember("#drawUnit");
   // The transition starts from where the node stood last frame, so `begin` must read the node before this frame's
   // placement writes it, and nothing may move the node in between. (15.11: the ride block between the two grew by
   // vehicle8's `#copySeatAnimation`, so this is an order, not a character window.)
-  const beginCall = "this.#seatTransitions.begin(object.guid, unit.seatedRow, seatNow, unit.node, now)";
-  assertGuard(source, beginCall, ["unit.seatTracked === true"], "a seat change of a unit already drawn begins a transition");
-  const begin = source.indexOf(beginCall);
-  const place = source.indexOf("unit.node.position.set(position.x, position.z, -position.y);", begin);
-  assert.ok(place > begin, "the frame's placement follows the begin");
-  const between = source.slice(begin, place);
-  assert.doesNotMatch(between, /unit\.node\.position\.(set|copy)\(|unit\.node\.position\.[xyz] =/,
+  const beginCall = "this.#seatTransitions.begin(";
+  assertGuard(draw, beginCall, ["unit.seatTracked === true"], "a seat change of a unit already drawn begins a transition");
+  assert.deepEqual(callArguments(draw, "this.#seatTransitions.begin"), ["object.guid", "unit.seatedRow", "seatNow", "unit.node", "now"]);
+  const [begin, place] = assertOrder(draw, [beginCall, "unit.node.position.set(position.x, position.z, -position.y)"],
+    "the frame's placement follows the begin");
+  assert.doesNotMatch(draw.slice(begin, place), /unit\.node\.position\.(set|copy)\(|unit\.node\.position\.[xyz] =/,
     "nothing moves the node between the begin and the placement");
-  assert.doesNotMatch(between, /\n  (?:async )?#?\w+\([^)]*\)[^\n]*\{\n/, "both in the same method");
   // 13.09 (pins9): the transitions are applied after the seat pass has placed every passenger (an order, not a
   // two-line window), and nothing re-places the passengers between the two.
-  const [placed, applied] = assertOrder(source, ["this.#vehiclePassengers.place(", "this.#seatTransitions.apply(this.#seatTransitionNode, now)"],
+  const update = await rendererMember("#updateUnits");
+  const [placed, applied] = assertOrder(update, ["this.#vehiclePassengers.place(", "this.#seatTransitions.apply(this.#seatTransitionNode, now)"],
     "the seat pass, then the transitions");
-  assert.doesNotMatch(source.slice(placed + "this.#vehiclePassengers.place(".length, applied), /#vehiclePassengers\.place\(|\n  (?:async )?#?\w+\([^)]*\)[^\n]*\{\n/,
-    "in the same method, with no second seat pass in between");
+  assert.doesNotMatch(update.slice(placed + "this.#vehiclePassengers.place(".length, applied), /#vehiclePassengers\.place\(/,
+    "with no second seat pass in between");
 });
 
 test("2.11: scenery emitters hang from its bones or its node, never from the world's origin", async () => {
-  const source = await readFile(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-  assert.match(source, /if \(rendered\.skinned\) entry\.posed = rendered;\s+else entry\.visual = rendered\.visual \?\? rendered\.node;/);
+  const effects = await rendererMember("#updateEffects");
+  assertGuard(effects, "entry.posed = rendered", ["rendered.skinned"], "a rigged scenery model's emitters ride its bones");
+  assert.match(effects, /else entry\.visual = rendered\.visual \?\? rendered\.node\b/, "else its node — never the world's origin");
 });
 
 test("6.40: a ring in the air stays flat; near the ground it still follows it", async () => {
@@ -158,8 +158,8 @@ test("the pose on the way: EnterAnimStart then EnterAnimLoop in, ExitAnimStart t
   assert.equal(vehicleSeatTransition(undefined, enter), 37, "boarding plays EnterAnimStart");
   assert.equal(vehicleSeatTransition(seated, exit), 39, "leaving plays ExitAnimStart");
   assert.deepEqual([...vehicleSeatTransitionPose({ ...row, flags: 0 }, "exit").wanted], [], "no exit flags: the ordinary pose");
-  const source = await readFile(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-  assert.match(source, /seatTransition !== undefined \? vehicleSeatTransitionPose\(seatTransition\.seat, seatTransition\.kind\)/);
+  assert.match(await rendererMember("#animateUnit"),
+    /seatTransition !== undefined \? vehicleSeatTransitionPose\(seatTransition\.seat, seatTransition\.kind\)/);
 });
 
 test("a way out past a quarter turn leaves the node's facing to be written by its y alone (04.11, a catapult left the model turning backwards)", () => {

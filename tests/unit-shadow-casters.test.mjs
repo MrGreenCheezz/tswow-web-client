@@ -1,8 +1,10 @@
 // 06.10-shadow: unit shadow casters must not come and go while nothing about the caster changed
 // (owner's live report 06.10 on level 3 «сравнение»: «тени … пропадают и появляются резко»).
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import test from "node:test";
+import {
+  assertOrder, callArguments, methodHarness, rendererMember, rendererSource, squeezed, withInertFields,
+} from "./source-pins.mjs";
 import * as THREE from "three";
 
 import {
@@ -253,13 +255,53 @@ test("over a city walk the hard shadow pops halve, with the pass still bounded",
   assert.ok(after.maxCasters <= comparison.shadowCasters + UNIT_SHADOW_RANK_SLACK, `casters ${after.maxCasters}`);
 });
 
-test("the renderer decides unit casters through the set and admits shadow-visible units", () => {
-  const source = readFileSync(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-  assert.match(source, /this\.#unitShadowCasters\.decide\(object\.guid, rank, distance, this\.#lightingProfile\)/);
-  assert.match(source, /this\.#unitShadowCasters\.begin\(\);[^\n]*\n {4}for \(const \[rank, \{ value: object, distance \}\] of admission\.admitted\.entries\(\)\)/);
-  assert.match(source, /this\.#unitShadowCasters\.end\(\);/);
-  assert.match(source, /visible: visible \|\| this\.#unitShadowSeen\(object\.position, distance, radius!\)/);
-  assert.match(source, /!unitShadowInReach\(distance, this\.#lightingProfile\)\) return false;/);
-  assert.match(source, /this\.#sunCascades\.viewFittedCovers\(sphere\.x, sphere\.y, sphere\.z, sphere\.radius\)/);
-  assert.doesNotMatch(source, /unitCastsEnhancedShadow\(rank, distance, this\.#lightingProfile\)\)/);
+test("the renderer decides unit casters through the set and admits shadow-visible units", async () => {
+  // 13.09 (09.12): `#updateUnits` by member, order and argument position (was whole lines of the file); the units
+  // pass itself runs in tests/unit-visibility-admission.test.mjs.
+  const update = await rendererMember("#updateUnits");
+  assertOrder(update, ["this.#unitShadowCasters.begin()", "of admission.admitted.entries()", "this.#unitShadowCasters.decide(",
+    "this.#unitShadowCasters.end()"], "one caster frame around the admitted units");
+  assert.deepEqual(callArguments(update, "this.#unitShadowCasters.decide"), ["object.guid", "rank", "distance", "this.#lightingProfile"],
+    "the held set decides, by the unit's rank and distance");
+  assert.deepEqual(callArguments(update, "this.#unitShadowSeen"), ["object.position", "distance", "radius!"]);
+  assert.ok(squeezed(update).includes("visible:visible||this.#unitShadowSeen("), "a unit whose shadow is seen is admitted as visible");
+});
+
+test("#unitShadowSeen: a unit behind the camera is seen by the shadow it lays in the view's near map", async () => {
+  const Seen = await methodHarness(await rendererSource(), "WorldRenderer3D", ["#unitShadowSeen"], {
+    unitShadowInReach, unitShadowFootprint, unitSphereVisibleInFrustum, UNIT_FRUSTUM_MARGIN: 1,
+  });
+  const seen = withInertFields(new Seen());
+  const camera = new THREE.PerspectiveCamera(60, 16 / 9, 0.2, 500);
+  camera.position.set(0, 3, 0);
+  camera.lookAt(0, 0, -20);
+  camera.updateMatrixWorld();
+  const elevation = (20 * Math.PI) / 180;
+  const covered = [];
+  let covers = true;
+  Object.assign(seen, {
+    sunCascades: { active: true, viewFittedCovers: (x, y, z, radius) => { covered.push([x, y, z, radius]); return covers; } },
+    interiorLight: undefined,
+    lightingProfile: comparison,
+    sunOffset: new THREE.Vector3(0, Math.sin(elevation), Math.cos(elevation)),
+    unitShadowSphere: { x: 0, y: 0, z: 0, radius: 0 },
+    frustum: new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)),
+  });
+  // World (x, y, z) is scene (x, z, −y): 6.5 yards behind the camera.
+  const behind = { x: 0, y: -6.5, z: 0 };
+  assert.equal(seen.unitShadowSeen(behind, 6.5, 3), true, "its shadow reaches in front of the camera");
+  const sphere = seen.unitShadowSphere;
+  assert.deepEqual(covered.at(-1), [sphere.x, sphere.y, sphere.z, sphere.radius], "coverage is asked for the footprint");
+  covers = false;
+  assert.equal(seen.unitShadowSeen(behind, 6.5, 3), false, "outside the view-fitted map: not admitted for it");
+  covers = true;
+  assert.equal(seen.unitShadowSeen(behind, 32 + UNIT_SHADOW_DISTANCE_SLACK + 1, 3), false, "out of shadow reach");
+  seen.interiorLight = {};
+  assert.equal(seen.unitShadowSeen(behind, 6.5, 3), false, "no sun indoors");
+  seen.interiorLight = undefined;
+  seen.sunCascades.active = false;
+  assert.equal(seen.unitShadowSeen(behind, 6.5, 3), false, "no cascades, no shadow");
+  seen.sunCascades.active = true;
+  seen.sunOffset.set(0, Math.sin(elevation), -Math.cos(elevation));
+  assert.equal(seen.unitShadowSeen(behind, 6.5, 3), false, "with the sun in front the shadow runs away behind it");
 });

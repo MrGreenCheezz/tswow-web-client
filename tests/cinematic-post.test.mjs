@@ -39,6 +39,13 @@ import { copyWaterSkyBands, createWaterShaderSharedUniforms, setLiquidWaterShade
 import { ENHANCED_GRAPHICS_OVERRIDES } from "../dist/code/browser/ui/EnhancedGraphics.js";
 import { COMPARISON_GRAPHICS_OVERRIDES } from "../dist/code/browser/ui/ComparisonProfile.js";
 import { settingDefinition } from "../dist/code/browser/ui/SettingsModel.js";
+import { LIGHTING_QUALITY_COMPARISON } from "../dist/code/browser/LightingQuality.js";
+import { sceneryShadowsWanted } from "../dist/code/browser/SceneryShadowFlags.js";
+import { cinematicProfileFor } from "../dist/code/browser/CinematicProfileGate.js";
+import {
+  assertOrder, callArguments, memberSource, productFactors, readSource, rendererHarness, rendererMember,
+  withInertFields,
+} from "./source-pins.mjs";
 
 const luma = (c) => c.r * 0.2126 + c.g * 0.7152 + c.b * 0.0722;
 const close = (a, b, eps = 1e-6) => Math.abs(a - b) <= eps;
@@ -404,36 +411,62 @@ test("the frame's shaft ceiling passes the account's multiplier above one instea
   assert.equal(shaftCeiling(1), 1, "100 % at the high quality is today's ceiling");
   assert.equal(shaftCeiling(3), 3, "300 % survives to the march's strength");
   assert.equal(shaftCeiling(10), GOD_RAY_STRENGTH_SCALE_MAX, "and a settings file stops at the shared bound");
-  const source = await readFile(new URL("../src/browser/CinematicPost.ts", import.meta.url), "utf8");
-  assert.match(source, /const ceiling = shaftCeiling\(frame\.shafts\);/);
-  assert.match(source, /const wanted = this\.#shaftGain \* ceiling \* source\.weight;/,
+  // 13.09 (09.12): by member and factor, not by line (CinematicPost.render needs a WebGL context to run).
+  const render = memberSource(await readSource("browser/CinematicPost.ts"), "render");
+  assert.ok(render.includes("const ceiling = shaftCeiling(frame.shafts)"));
+  const from = render.indexOf("const wanted = ") + "const wanted = ".length;
+  assert.ok(productFactors(render.slice(from, render.indexOf(";", from))).includes("ceiling"),
     "the ceiling multiplies the strength linearly: three times the ceiling is three times the beams");
-  assert.match(source, /shaftStrength = wanted;/);
+  assertOrder(render, ["const wanted = ", "shaftStrength = wanted", "u.shaftStrength.value = shaftStrength"],
+    "the wanted strength is what the composite reads");
 });
 
 test("the renderer only enters the cinematic path when a post leaf is active", async () => {
-  const source = await readFile(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-  assert.match(source, /if \(!this\.#fullscreenGlowEnabled && !this\.#godRaysActive\(\) && !this\.#cinematic\.active\) return undefined;/);
-  assert.match(source, /if \(this\.#cinematic\.active\) \{\s+const depth = targets\.scene\.depthTexture;/);
-  // Scenery shadows need a shadow map and the leaf; off, the branch is walked once to clear flags.
-  // And not inside a building made only of rooms, where the sun's term is suppressed for every
-  // receiver and its casters would only cost shadow-pass draws (`#interiorLight`, set by the room
-  // the player stands in).
-  // 11.10: the answer is `sceneryShadowsWanted` (scenery-shadow-flags covers the comparison level).
-  assert.match(source, /const wanted = this\.#sceneryShadowsWanted\(\);/);
-  assert.match(source, /this\.#cinematic\.profile\.sceneryShadows,\s+this\.#lightingProfile\.shadowMapSize,\s+this\.#interiorLight !== undefined,/);
-  assert.match(source, /if \(!wanted && !this\.#sceneryShadowsApplied\) return;/);
-  // Lighting quality 0 is the faithful frame: it overrides every requested cinematic leaf. Since
-  // 05.10-7.20 the renderer asks `lightingClassicLook`, which also covers the comparison level 3.
-  assert.match(source, /const profile = lightingClassicLook\(this\.#lightingProfile\.quality\) \? undefined : this\.#cinematicRequested;/);
-  const { lightingClassicLook } = await import("../dist/code/browser/LightingQuality.js");
-  assert.equal(lightingClassicLook(0), true, "quality 0 still drops the cinematic leaves");
-  assert.equal(lightingClassicLook(1), false);
-  assert.equal(lightingClassicLook(2), false);
-  // Under the cinematic chain the shaft leaf is CinematicPost's march; the classic pass is skipped.
-  assert.match(source, /const rayStrength = this\.#cinematic\.active \? 0 : this\.#prepareGodRays\(targets\);/);
-  assert.match(source, /shafts: cinematicShafts,/);
-  assert.match(source, /copyWaterSkyBands\(this\.#waterShaderUniforms, this\.#skyUniforms\);/);
+  // 13.09 (09.12): which leaf takes the capture, the skipped classic radial pass and the shaft share handed to the
+  // march are run on the renderer's own text in tests/fullscreen-glow («the post-process leaves decide the path…»,
+  // «under the cinematic chain…»).
+  // Scenery shadows need a shadow map and the leaf; off, the branch is walked once to clear flags. And not inside a
+  // building made only of rooms, where the sun's term is suppressed for every receiver and its casters would only
+  // cost shadow-pass draws (`#interiorLight`, set by the room the player stands in). 11.10: the answer is
+  // `sceneryShadowsWanted` (scenery-shadow-flags covers the comparison level).
+  const Harness = await rendererHarness(["#sceneryShadowsWanted", "#syncSceneryShadows"], {
+    sceneryShadowsWanted, LIGHTING_QUALITY_COMPARISON,
+  });
+  const h = withInertFields(new Harness());
+  Object.assign(h, {
+    lightingProfile: { quality: 2, shadowMapSize: 2048 }, cinematicRequested: { sceneryShadows: true },
+    cinematic: { profile: { sceneryShadows: true } }, interiorLight: undefined, sceneryShadowsApplied: false,
+    sceneryShadowFrame: 0,
+  });
+  assert.equal(h.sceneryShadowsWanted(), true);
+  h.interiorLight = {};
+  assert.equal(h.sceneryShadowsWanted(), false, "not inside a building made only of rooms");
+  h.interiorLight = undefined;
+  h.lightingProfile = { quality: 2, shadowMapSize: 0 };
+  assert.equal(h.sceneryShadowsWanted(), false, "no map, no casters");
+  h.lightingProfile = { quality: 2, shadowMapSize: 2048 };
+  h.cinematic = { profile: { sceneryShadows: false } };
+  assert.equal(h.sceneryShadowsWanted(), false, "the effective leaf decides above the comparison level");
+  h.lightingProfile = { quality: LIGHTING_QUALITY_COMPARISON, shadowMapSize: 2048 };
+  assert.equal(h.sceneryShadowsWanted(), true, "the comparison level keeps the account's leaf");
+  h.lightingProfile = { quality: 2, shadowMapSize: 2048 };
+  h.syncSceneryShadows(true);
+  assert.equal(h.sceneryShadowFrame, 0, "off and never applied: nothing is walked, even when forced");
+
+  // Lighting quality 0 is the faithful frame: it overrides every requested cinematic leaf. Since 05.10-7.20 the gate
+  // asks `lightingClassicLook`, which also covers the comparison level 3; the request itself is kept.
+  const requested = { bloom: true, grade: true };
+  assert.equal(cinematicProfileFor(0, requested), undefined, "quality 0 still drops the cinematic leaves");
+  assert.equal(cinematicProfileFor(LIGHTING_QUALITY_COMPARISON, requested), undefined, "and so does the comparison level");
+  assert.equal(cinematicProfileFor(1, requested), requested);
+  assert.equal(cinematicProfileFor(2, requested), requested);
+  assert.equal(cinematicProfileFor(2, undefined), undefined);
+  const apply = await rendererMember("#applyCinematicProfile");
+  assert.deepEqual(callArguments(apply, "cinematicProfileFor"), ["this.#lightingProfile.quality", "this.#cinematicRequested"]);
+  assert.deepEqual(callArguments(apply, "this.#cinematic.setProfile"), ["profile"]);
+  // The sky-reflection leaf mirrors the bands the dome is drawn with (copyWaterSkyBands is tested above).
+  assert.deepEqual(callArguments(await rendererMember("updateLighting"), "copyWaterSkyBands"),
+    ["this.#waterShaderUniforms", "this.#skyUniforms"]);
 });
 
 test("bright authored textures do not bloom onto themselves; the sun's glare stays near the disc", () => {

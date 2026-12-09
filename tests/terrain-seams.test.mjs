@@ -5,6 +5,7 @@ import { TERRAIN_GRID_SIZE, TerrainTile } from "../dist/code/browser/Terrain.js"
 import { terrainHeightField, terrainNormals } from "../dist/code/browser/WorldRenderer3D.js";
 import { terrainGeometryData } from "../dist/code/browser/TerrainGeometry.js";
 import { rendererMethods } from "./terrain-streaming-harness.mjs";
+import { rendererSource } from "./source-pins.mjs";
 
 const SIDE = 129;
 const SKIRT = SIDE + 2;
@@ -68,7 +69,7 @@ test("the edge skirt and shared endpoints ask all canonical neighbouring owners"
 });
 
 test("a late canonical neighbour rebuilds positions as well as normals", async () => {
-  const source = await readFile(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
+  const source = await rendererSource(); // 13.09 (09.12): the renderer family through the shared reader
   const Harness = rendererMethods(source, ["#repairTerrainSteps", "#terrainBoundingSphereSteps"]);
   const grid = { x: 32, y: 32 }, player = { x: 0, y: 0, z: 1, orientation: 0 };
   const ownOnly = (x) => Math.floor(32 - x / TERRAIN_GRID_SIZE) === 32 ? 1 : undefined;

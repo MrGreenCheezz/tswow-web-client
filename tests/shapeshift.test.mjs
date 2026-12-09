@@ -19,6 +19,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
+import { assertOrder, assignedExpression, initializerOf, productFactors, rendererMember } from "./source-pins.mjs";
 
 let dbcDirectory;
 try {
@@ -404,38 +405,10 @@ test("П1 the size on the wire is read, and clamped where the core clamps it", (
   assert.equal(scaled(4, undefined), 1);
 });
 
-/**
- * The paragraph over `unitObjectScale`, which is where both wrong numbers were written down.
- *
- * Unwrapped to one line, so that the assertions below are about the sentences and not about where
- * the eighty-column wrap happens to fall.
- */
-async function scaleComment() {
-  const source = await readFile(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-  const start = source.indexOf("How large the server says this unit is");
-  const end = source.indexOf("export function unitObjectScale", start);
-  assert.ok(start >= 0 && end > start, "the comment over unitObjectScale has to be findable");
-  return source.slice(start, end).replace(/\s*\n\s*\*\s?/g, " ");
-}
-
-test("П1 the scale paragraph names the aura the core names, and the count that goes with it", async () => {
-  // Two reviews caught the same pair, so it is pinned rather than left in prose. 231 is
-  // `SPELL_AURA_PROC_TRIGGER_SPELL_WITH_VALUE` (`SpellAuraDefines.h:311`) and matches 24 rows —
-  // which is exactly the «(231, в 24)» that was written; the second scale aura is
-  // `SPELL_AURA_MOD_SCALE_2` = 239 (`:319`) and matches 10, so the union with aura 61 is 527 and
-  // not 541. The other pair: `MinScale` and `MaxScale` are two columns, and 1,40 belongs to the
-  // second (family 8) — writing «0,30…1,40» as one range gave `MinScale` a top it does not have.
-  const comment = await scaleComment();
-  assert.match(comment, /`SPELL_AURA_MOD_SCALE_2` \(239, in 10\)/);
-  assert.match(comment, /527 of 49 842 rows of `Spell\.dbc`/);
-  assert.match(comment, /`MinScale` 0,30…1,00, `MaxScale` 0,50…1,40/);
-  assert.doesNotMatch(comment, /\b231\b/, "231 is a proc trigger with value, not the second scale slot");
-  assert.doesNotMatch(comment, /\b541\b/, "541 counted those 24 proc triggers as scale auras");
-  // And the claim the numbers were carrying: not *every* hunter pet, because a pet at or past
-  // `MaxScaleLevel` is drawn at `MaxScale` flat and seven families put exactly 1,0 there.
-  assert.doesNotMatch(comment, /\*every\* hunter/);
-  assert.match(comment, /seven hunter families carry exactly 1,0 there/);
-});
+// 13.09 (09.12, lane units): «the scale paragraph names the aura the core names…» pinned the prose over
+// `unitObjectScale` (239 not 231, 527 not 541, the two scale columns, the seven hunter families at 1,0). A comment is
+// restated text; the facts it records are measured by the dataset test below (aura columns 61/239/231, `MinScale`
+// 0,30…1,00, `MaxScale` 0,50…1,40, the seven hunter families at 1,0).
 
 test("П1 local scale aura columns match the wire layout independently of dataset size", withDataset, async (t) => {
   // The paragraph above records a historical stock census. Modules can add spells; compare
@@ -521,23 +494,13 @@ test("П1 the drawn unit is scaled by it, and its name plate moves with it", asy
   // the same factor. The capsule branch must stay out of it: `Creature::SetObjectScale`
   // (`Creature.cpp:3448-3457`) already multiplies BOUNDINGRADIUS and COMBATREACH by this number
   // before sending them, and the pill is built from those two.
-  const source = await readFile(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-  const draw = source.indexOf("#drawUnit(");
-  const drawnText = "const drawn = metadata.scale * currentObjectScale;";
-  const guard = source.lastIndexOf("if (unit.applied === key)", source.indexOf(drawnText, draw));
-  const guardEnd = source.indexOf("    } else {", guard);
-  const guardedModel = source.slice(guard, guardEnd);
-  const scaleRead = guardedModel.indexOf("currentObjectScale = unitObjectScale(object);");
-  const applied = guardedModel.indexOf(drawnText, scaleRead);
-  assert.ok(draw >= 0 && guard > draw && guardEnd > guard && scaleRead >= 0 && applied > scaleRead,
-    "the wire scale is read and applied inside the model guard");
-  assert.match(guardedModel,
-    /currentObjectScale = unitObjectScale\(object\);\s*(?:(?:\/\/[^\r\n]*(?:\r?\n|$))|(?:\/\*[\s\S]*?\*\/\s*))*const drawn = metadata\.scale \* currentObjectScale;/,
-    "the drawn scale immediately uses the freshly read wire scale");
-  const appliedInSource = guard + applied;
-  const block = source.slice(appliedInSource, source.indexOf("} else {", appliedInSource));
-  assert.match(block, /unit\.height = \(unit\.height \/ unit\.scale\) \* drawn/);
-  assert.match(block, /unit\.node\.scale\.setScalar\(drawn\)/);
+  // 13.09 (09.12, lane units): by member, order, local initializer and assignment instead of character windows.
+  const draw = await rendererMember("#drawUnit");
+  assertOrder(draw, ["if (unit.applied === key)", "currentObjectScale = unitObjectScale(object)", "const drawn =",
+    "unit.height = ", "unit.node.scale.setScalar(drawn)"], "the wire scale is read and applied inside the model guard");
+  assert.deepEqual(productFactors(initializerOf(draw, "drawn")), ["metadata.scale", "currentObjectScale"],
+    "the drawn scale uses the freshly read wire scale");
+  assert.deepEqual(productFactors(assignedExpression(draw, "unit.height")), ["(unit.height / unit.scale)", "drawn"]);
 });
 
 test("П1 a module window can ask which shape a unit is in", () => {

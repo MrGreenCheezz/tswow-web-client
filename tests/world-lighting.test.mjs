@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
 import test from "node:test";
 import * as THREE from "three";
+
+import { assertGuard, assertOrder, readSource, rendererMember, rendererSource } from "./source-pins.mjs";
+import { buildTerrainMaterial, createUnitCapsuleMaterial } from "../dist/code/browser/WorldRenderer3D.js";
 
 import {
   WORLD_LIGHT_BODY, WORLD_LIGHT_TARGET, applyLightHeadroom, applyWorldLight,
@@ -323,20 +325,25 @@ test("the terrain mode survives the splat hook that arrives after the base mater
 });
 
 test("renderer material policy hooks every lit world path and leaves authored flat paths alone", async () => {
-  const [world, models] = await Promise.all([
-    readFile(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8"),
-    readFile(new URL("../src/browser/ModelBuild.ts", import.meta.url), "utf8"),
-  ]);
+  // 13.09 (09.12): the exported builders by behaviour; the members by call inside the member; the absences over the
+  // whole renderer family. (The fallback liquid's MeshBasic material is run in tests/water-shader-profile.)
+  const world = await rendererSource();
+  const models = await readSource("browser/ModelBuild.ts");
   assert.doesNotMatch(world, /new THREE\.HemisphereLight/);
   assert.doesNotMatch(world, /^\s*readonly #ambient\s*=/m);
   assert.doesNotMatch(world, /^\s*#applyGroundBounce\(\): void/m);
-  assert.match(world, /#sun = new THREE\.DirectionalLight\(0xffffff, 0\)/);
-  assert.match(world, /#horizonMaterial = new THREE\.MeshBasicMaterial/);
-  assert.match(world, /#fallbackLiquidMaterials = new Map<LiquidClass/);
-  assert.match(world, /buildTerrainMaterial[\s\S]*applyWorldLight\(material, worldLight, "terrain"\)/);
-  assert.match(world, /this\.#wmoMaterial, this\.#m2Material, this\.#stoneMaterial,[\s\S]*applyWorldLight\(material, this\.#worldLight, "surface"\)/);
-  assert.match(world, /value instanceof THREE\.MeshStandardMaterial[\s\S]*applyWorldLight\(value, this\.#worldLight, "surface"\)/);
-  assert.match(world, /new THREE\.MeshStandardMaterial\(\{ color: tint[\s\S]*applyWorldLight\(material, this\.#worldLight, "surface"\)/);
+  assert.ok(world.includes("#sun = new THREE.DirectionalLight(0xffffff, 0)"), "the three sun adds no light of its own");
+  assert.ok(world.includes("#horizonMaterial = new THREE.MeshBasicMaterial"), "the far horizon stays an unlit flat path");
+  const uniforms = createWorldLightUniforms();
+  assert.match(buildTerrainMaterial(uniforms).customProgramCacheKey(), /^world-light-[^|]*:terrain/);
+  assert.equal(buildTerrainMaterial().customProgramCacheKey(), new THREE.MeshLambertMaterial().customProgramCacheKey(),
+    "no uniforms, no world light");
+  assert.match(createUnitCapsuleMaterial(0x808080, uniforms).customProgramCacheKey(), /^world-light-[^|]*:surface/);
+  const constructor = await rendererMember("constructor");
+  assertOrder(constructor, ["this.#wmoMaterial, this.#m2Material, this.#stoneMaterial,",
+    'applyWorldLight(material, this.#worldLight, "surface")'], "the shared fallback surfaces take the world light");
+  assertGuard(await rendererMember("#wmoRunMaterial"), 'applyWorldLight(value, this.#worldLight, "surface")',
+    ["value instanceof THREE.MeshStandardMaterial"], "a lit WMO run takes the world light");
   assert.match(models,
     /material instanceof THREE\.MeshStandardMaterial && options\.worldLight[\s\S]*applyWorldLight\(material, options\.worldLight, "surface"\)/);
   assert.match(models, /const material = unlit\s*\? new THREE\.MeshBasicMaterial\(\)\s*:\s*new THREE\.MeshStandardMaterial/);

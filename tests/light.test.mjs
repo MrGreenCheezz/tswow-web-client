@@ -563,24 +563,37 @@ test("a clear override keeps its transition duration instead of snapping at pack
 });
 
 test("transparent authored sky is a background prepass, never a main-scene overlay", async () => {
-  const source = await readFile(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-  const sky = source.indexOf("this.#renderer.render(this.#skyScene, this.#camera)");
-  const depth = source.indexOf("this.#renderer.clearDepth()", sky);
-  const world = source.indexOf("this.#renderer.render(this.#scene, this.#camera)", depth);
-  assert.ok(sky >= 0 && depth > sky && world > depth, "sky must render before world depth");
-  assert.match(source.slice(sky, world), /autoClear = false/);
+  // 13.09 (09.12, lane look): the submission's order in `#drawFrame`.
+  const { assertOrder, rendererMember } = await import("./source-pins.mjs");
+  assertOrder(await rendererMember("#drawFrame"), [
+    "this.#renderer.render(this.#skyScene, this.#camera)", "this.#renderer.autoClear = false", "this.#renderer.clearDepth()",
+    "this.#renderer.render(this.#scene, this.#camera)",
+  ], "sky must render before world depth, and the world must not clear it");
 });
 
 test("a missing light sample clears the previous map's authored skybox", async () => {
-  const source = await readFile(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-  const method = source.indexOf("updateLighting(sample");
-  const missing = source.indexOf("if (!sample) {", method);
-  const assignment = source.indexOf("this.#lightSample = sample;", missing);
-  assert.ok(method >= 0 && missing > method && assignment > missing);
-  assert.match(source.slice(missing, assignment), /this\.#skyboxPath = undefined/);
-  assert.match(source.slice(missing, assignment), /this\.#resetLightingDefaults\(\)/);
-  assert.match(source, /#resetLightingDefaults\(\): void[\s\S]*fog\.near = 180[\s\S]*fog\.far = 640/);
-  assert.match(source, /#resetLightingDefaults\(\): void[\s\S]*#sunOffset\.set\(0, 400, 0\)[\s\S]*#sun\.position\.copy\(this\.#sun\.target\.position\)\.add\(this\.#sunOffset\)/);
+  // 13.09 (09.12, lane look): `updateLighting` and `#resetLightingDefaults` on their own text.
+  const THREE = await import("three");
+  const { rendererHarness, withInertFields } = await import("./source-pins.mjs");
+  const Harness = await rendererHarness(["updateLighting", "#resetLightingDefaults"]);
+  const h = withInertFields(new Harness());
+  const sun = new THREE.DirectionalLight();
+  sun.target.position.set(10, 20, 30);
+  Object.assign(h, {
+    lightSample: { stale: true }, skyboxPath: "previous/map/sky.m2", lightTime: 700, glowStrength: 0.5,
+    scene: { fog: new THREE.Fog(0x000000, 1, 2) }, skyScene: { background: new THREE.Color() },
+    zoneFogColour: new THREE.Color(), sun, sunOffset: new THREE.Vector3(),
+    waterShaderUniforms: { underwater: { value: 0 }, sunDirection: { value: new THREE.Vector3() },
+      sunColour: { value: new THREE.Color() }, skyColour: { value: new THREE.Color() } },
+  });
+  h.updateLighting(undefined, 900, false);
+  assert.equal(h.lightSample, undefined);
+  assert.equal(h.skyboxPath, undefined, "the previous map's dome is gone");
+  assert.equal(h.glowStrength, 0);
+  assert.deepEqual([h.scene.fog.near, h.scene.fog.far, h.zoneFogNear, h.zoneFogFar], [180, 640, 180, 640]);
+  assert.deepEqual(h.sunOffset.toArray(), [0, 400, 0]);
+  assert.deepEqual(h.sun.position.toArray(), [10, 420, 30], "the sun stands over its target");
+  assert.equal(h.sun.intensity, 0);
 });
 
 test("a liquid cell's class comes out of the flag byte the map file already carries", async () => {
@@ -744,7 +757,8 @@ test("the underwater light slot follows the camera eye rather than submerged fee
 });
 
 test("only the underwater slot follows the eye; spatial Light.dbc volumes still follow the player", async () => {
-  const source = await readFile(new URL("../src/browser/game/Loop.ts", import.meta.url), "utf8");
+  const { readSource } = await import("./source-pins.mjs");
+  const source = await readSource("browser/game/Loop.ts");
   const camera = source.indexOf("const lightCamera = createCamera(");
   const sample = source.indexOf("const lightSample = game.light?.sample(", camera);
   assert.ok(camera >= 0 && sample > camera);

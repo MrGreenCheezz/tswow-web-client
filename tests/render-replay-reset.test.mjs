@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { assertOrder, callArguments, methodHarness, rendererMember, rendererSource, withInertFields } from "./source-pins.mjs";
 import test from "node:test";
 import * as THREE from "three";
 
@@ -212,66 +212,66 @@ test("replay boundary and placement seed behavior are runtime-testable", () => {
 });
 
 test("renderer replay epoch rewinds every temporal owner without disposal", async () => {
-  const source = await readFile(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-  const start = source.indexOf("  resetReplayEpoch(rngSeed: number): void {");
-  const end = source.indexOf("\n  /** Leaves deterministic evolution", start);
-  const reset = source.slice(start, end);
-  assert.ok(start >= 0 && end > start);
+  // 13.09 (09.12): `resetReplayEpoch` and `endReplayEpoch` run as written on recording owners; the two wiring points
+  // in `#updateEffects` and `#drawFrame` by argument and order.
+  const log = [];
+  const boundaries = [];
+  const reseeded = [];
+  const EMPTY = { empty: true };
+  const Harness = await methodHarness(await rendererSource(), "WorldRenderer3D", ["resetReplayEpoch", "endReplayEpoch"], {
+    validateReplayEpochBoundary: (boundary) => boundaries.push({ ...boundary, seedAtCheck: h.replaySeed }),
+    resetModelEffects: (effects, seed) => reseeded.push([effects, seed]),
+    modelEffectSeed: (key, seed) => `${key}@${seed}`,
+    EMPTY_EFFECTS: EMPTY,
+  });
+  const mixer = (name) => ({ stopAllAction: () => log.push(`${name}.stop`), setTime: (t) => log.push(`${name}.t${t}`) });
+  const h = withInertFields(new Harness());
+  const unit = { skinned: { mixer: mixer("unit") }, pose: { moving: true }, action: {}, animationId: 4,
+    mount: { skinned: { mixer: mixer("mount") }, action: {}, animationId: 9 } };
+  const gameObject = { skinned: { mixer: mixer("object") }, state: 1, phaseMs: 50, phaseAt: 10, action: {} };
+  const effects = { live: true };
+  Object.assign(h, {
+    renderFrameDepth: 0, replaySeed: undefined, lastFrame: 0,
+    visuals: [{ key: "state:7:1" }], pendingVisualAnimations: [], actions: new Map(), gameObjectAnimations: new Map(),
+    mountSpecials: new Map(),
+    frames: { reset: () => log.push("frames") }, cadence: { reset: () => log.push("cadence"), fps: 0 },
+    gpuTimer: { resetEpoch: () => log.push("gpu") }, renderer: { info: { reset: () => log.push("info") } },
+    resetFrameCounters: () => log.push("counters"),
+    environment: new Map([[1, { skinned: { mixer: mixer("scenery") } }]]),
+    skyboxSkinned: { mixer: mixer("sky") }, skyboxAnimationMs: 900,
+    gameObjects: new Map([[2n, gameObject]]), units: new Map([[3n, unit]]),
+    weatherPacket: { kind: "rain" },
+    weather: { reset: (t) => log.push(`weather.reset${t}`), set: (fade, abrupt) => log.push(`weather.set:${fade.kind}:${abrupt}`) },
+    effects: new Map([["campfire", { effects }], ["nothing", { effects: EMPTY }]]),
+    results: {},
+  });
+  h.resetReplayEpoch(77);
+  assert.equal(boundaries.length, 1);
+  assert.equal(boundaries[0].seedAtCheck, undefined, "the full transient boundary is checked before mutation");
+  assert.deepEqual([boundaries[0].renderFrameActive, boundaries[0].transientVisuals, boundaries[0].persistentStateVisuals],
+    [false, 0, 1]);
+  assert.equal(h.replaySeed, 77);
+  for (const owner of ["frames", "cadence", "gpu", "info", "counters", "scenery.t0", "sky.t0", "object.stop", "object.t0",
+    "unit.stop", "unit.t0", "mount.stop", "mount.t0", "weather.reset0", "weather.set:fine:false"]) {
+    assert.ok(log.includes(owner), `${owner} is rewound`);
+  }
+  assert.deepEqual([gameObject.state, gameObject.phaseMs, gameObject.phaseAt], [undefined, undefined, undefined]);
+  assert.equal(unit.pose, undefined);
+  assert.equal(h.weatherPacket, undefined);
+  assert.deepEqual(reseeded, [[effects, "campfire@77"]], "every live emitter set restarts from its replay seed, in place");
+  assert.ok(!(await rendererMember("resetReplayEpoch")).includes(".dispose("), "nothing is disposed");
+  assert.ok(!(await rendererMember("resetReplayEpoch")).includes("uncacheRoot"));
 
-  const guard = reset.indexOf("validateReplayEpochBoundary({");
-  const mutation = reset.indexOf("this.#replaySeed = seed;");
-  assert.ok(guard >= 0 && mutation > guard, "the full transient boundary is checked before mutation");
-  for (const field of [
-    "renderFrameActive: this.#renderFrameDepth > 0",
-    "transientVisuals: this.#visuals.filter((visual) => !visual.key.startsWith(\"state:\")).length",
-    "persistentStateVisuals: this.#visuals.filter((visual) => visual.key.startsWith(\"state:\")).length",
-    "pendingVisualAnimations: this.#pendingVisualAnimations.length",
-    "pendingUnitActions: this.#actions.size",
-    "pendingGameObjectAnimations: this.#gameObjectAnimations.size",
-  ]) assert.equal(reset.includes(field), true, field);
+  assert.deepEqual(callArguments(await rendererMember("#updateEffects"), "modelEffectSeed"), ["entry.key", "this.#replaySeed"]);
+  assertOrder(await rendererMember("#drawFrame"), [
+    "validateRenderEvolutionMode(this.#replaySeed !== undefined, frameTime !== undefined)", "const evolutionTime =",
+  ], "epoch/time consistency is validated before a logical ticket is consumed");
 
-  for (const expected of [
-    "this.#frames.reset();",
-    "this.#cadence.reset();",
-    "this.#gpuTimer.resetEpoch();",
-    "this.#renderer.info.reset();",
-    "this.#resetFrameCounters();",
-    "rendered.skinned?.mixer.setTime(0)",
-    "this.#skyboxSkinned.mixer.setTime(0);",
-    "rendered.skinned.mixer.stopAllAction();",
-    "unit.skinned.mixer.stopAllAction();",
-    "mount.skinned.mixer.stopAllAction();",
-    "rendered.state = undefined;",
-    "rendered.phaseMs = undefined;",
-    "rendered.phaseAt = undefined;",
-    "unit.pose = undefined;",
-    "this.#weatherPacket = undefined;",
-    "this.#weather?.reset(0);",
-    "this.#weather?.set(this.#weatherFade, false);",
-    "resetModelEffects(held.effects, modelEffectSeed(key, seed));",
-  ]) assert.equal(reset.includes(expected), true, expected);
-  assert.equal(reset.includes(".dispose("), false);
-  assert.equal(reset.includes("uncacheRoot"), false);
-
-  const updateEffectsStart = source.indexOf("  #updateEffects(");
-  const updateEffectsEnd = source.indexOf("\n  #dropEffects(", updateEffectsStart);
-  assert.match(source.slice(updateEffectsStart, updateEffectsEnd),
-    /seed: modelEffectSeed\(entry\.key, this\.#replaySeed\)/);
-
-  const drawStart = source.indexOf("  draw(\n");
-  const drawTime = source.indexOf("const evolutionTime =", drawStart);
-  const modeGuard = source.indexOf(
-    "validateRenderEvolutionMode(this.#replaySeed !== undefined, frameTime !== undefined);",
-    drawStart,
-  );
-  assert.ok(drawStart >= 0 && modeGuard > drawStart && drawTime > modeGuard,
-    "epoch/time consistency is validated before a logical ticket is consumed");
-
-  const leaveStart = source.indexOf("  endReplayEpoch(): void {");
-  const leaveEnd = source.indexOf("\n  }", leaveStart) + 4;
-  const leave = source.slice(leaveStart, leaveEnd);
-  assert.match(leave, /this\.#replaySeed = undefined;/);
-  assert.match(leave, /this\.#lastFrame = performance\.now\(\);/);
-  assert.match(leave, /this\.#cadence\.reset\(\);/);
-  assert.equal(leave.includes("dispose"), false);
+  log.length = 0;
+  h.endReplayEpoch();
+  assert.equal(h.replaySeed, undefined);
+  assert.ok(h.lastFrame > 0, "live time restarts from now");
+  assert.deepEqual(log, ["cadence"], "only the cadence restarts; nothing is disposed");
+  h.renderFrameDepth = 1;
+  assert.throws(() => h.endReplayEpoch(), /active render frame/);
 });

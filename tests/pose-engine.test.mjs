@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import { assertOrder, initializerOf, rendererMember } from './source-pins.mjs';
 import { Worker } from 'node:worker_threads';
 import * as THREE from 'three';
 import {
@@ -436,14 +436,13 @@ test('06.11 (12.13): a rider posed on the worker under a flat-posed mount matche
   engine.dispose();
 });
 
-test('06.11 (12.13): the renderer shares a rider\'s pose, keeps its mount on this thread and composes the mount first', () => {
-  const source = readFileSync(new URL('../src/browser/WorldRenderer3D.ts', import.meta.url), 'utf8');
-  const step = source.slice(source.indexOf('  #animateUnit('), source.indexOf('  #flatPose('));
-  assert.match(step, /this\.#flatPose\(unit, unit\.wvm, true, channels\)/);
-  assert.match(step, /this\.#flatPose\(mount, mount\.wvm, false\)/);
-  const mountCompose = step.indexOf('mountFlat.compose(mount.skinned.root, this.#camera)');
-  const riderCompose = step.indexOf('flat.compose(skinned.root, this.#camera)');
-  assert.ok(mountCompose > 0 && riderCompose > mountCompose, 'the saddle is posed before the rider\'s step is published');
+test('06.11 (12.13): the renderer shares a rider\'s pose, keeps its mount on this thread and composes the mount first', async () => {
+  // 13.09 (09.12, lane units): inside `#animateUnit` (`rendererMember`), by initializers and order.
+  const step = await rendererMember('#animateUnit');
+  assert.match(initializerOf(step, 'flat'), /\? this\.#flatPose\(unit, unit\.wvm, true, channels\) : undefined$/, 'the rider is shared');
+  assert.match(initializerOf(step, 'mountFlat'), /: this\.#flatPose\(mount, mount\.wvm, false\)$/, 'the mount is not');
+  assertOrder(step, ['mountFlat.compose(mount.skinned.root, this.#camera)', ' flat.compose(skinned.root, this.#camera)'],
+    'the saddle is posed before the rider\'s step is published');
 });
 
 test('without cross-origin isolation there is no pose worker', () => {

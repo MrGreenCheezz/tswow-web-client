@@ -6,6 +6,10 @@ import test from "node:test";
 import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
+import * as THREE from "three";
+import {
+  assertGuard, assertOrder, callArguments, guardedBlock, rendererHarness, rendererMember, withInertFields,
+} from "./source-pins.mjs";
 
 import { clientDirectory, vmapsDirectory } from "../tools/paths.mjs";
 import { parseWmoVisual, wmoDependencies, wmoGroupMeshes } from "../tools/wmo-visual.mjs";
@@ -218,24 +222,82 @@ test("the switch is off by default (until the 14.25 frame) and can be turned on"
 });
 
 test("the renderer writes the room's fog into the scene once a frame, behind the switch", async () => {
-  const source = await readFile(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-  const start = source.indexOf("  #applyWmoFogCandidate(): void {");
-  const method = source.slice(start, source.indexOf("\n  }\n", start));
-  assert.doesNotMatch(method, /if \(this\.#underwater \|\| !candidate\) return;/, "under water no longer skips the record");
-  assert.match(method, /if \(this\.#underwater && !renderSwitches\.wmoRoomFogOnScene\) return;/,
-    "switched off, under water stays exactly as before");
-  assert.match(method, /\? !candidate\.fog \|\| !wmoRoomFogFor\(candidate\.fog, true, room\)\r?\n\s+: !wmoGroupLandFog\(candidate\.fogs, candidate\.fogIds, candidate\.x, candidate\.y, candidate\.z, room\)\) return;/);
-  assert.match(method, /if \(!this\.#underwater && candidate\.shaped && this\.#sceneFogDensity !== 1\) shapeWmoRoomFog\(room, this\.#wmoInteriorFog\.far\.value\);/,
-    "7.66: on a shaped map the room is shaped to the zone's end");
-  assert.match(method, /mixZoneIntoRoomFog\(zone, room, candidate\.share\);/, "7.55: the zone's fog mixed in by the share");
-  const gate = method.indexOf("if (!renderSwitches.wmoRoomFogOnScene) return;");
-  const write = method.indexOf("const scene = this.#scene.fog as THREE.Fog;");
-  assert.ok(gate > 0 && write > gate);
-  assert.match(method, /scene\.near = room\.near;\r?\n\s+scene\.far = room\.far;\r?\n\s+this\.#sceneFogDensity = room\.density; \/\/ 7\.66\r?\n\s+this\.#wmoRoomFogApplied = true;/);
+  // 13.09 (09.12, lane look): `#applyWmoFogCandidate` on its own text. The record lookups answer as the test says and
+  // write the room they are given; the shaping and the share mix are recorded; the fogs are three's own.
+  const calls = [];
+  let waterHalf = true, landFog = true;
+  const ROOM = { r: 0.2, g: 0.3, b: 0.4, near: 5, far: 60, density: 0.5 };
+  const switches = { wmoRoomFogOnScene: true };
+  const Harness = await rendererHarness(["#applyWmoFogCandidate"], {
+    renderSwitches: switches,
+    wmoRoomFogFor: (fog, underwater, room) => { calls.push(["water", underwater]); return waterHalf && Object.assign(room, ROOM); },
+    wmoGroupLandFog: (fogs, ids, x, y, z, room) => { calls.push(["land"]); return landFog && Object.assign(room, ROOM); },
+    shapeWmoRoomFog: (room, far) => calls.push(["shape", far]),
+    mixZoneIntoRoomFog: (zone, room, share) => calls.push(["mix", share]),
+  });
+  const h = withInertFields(new Harness());
+  const reset = (underwater, candidate) => {
+    calls.length = 0;
+    Object.assign(h, {
+      wmoFogCandidate: candidate, underwater, wmoRoomFogApplied: true, sceneFogDensity: 0.25, interiorFogDensity: 1,
+      wmoRoomFog: {}, wmoZoneFog: {}, wmoZoneRgb: { r: 0, g: 0, b: 0 }, scene: { fog: new THREE.Fog(0x000000, 1, 900) },
+      wmoInteriorFog: { colour: { value: new THREE.Color() }, near: { value: 1 }, far: { value: 900 } },
+    });
+  };
+  const candidate = { fog: {}, fogs: [], fogIds: [], x: 0, y: 0, z: 0, shaped: true, share: 0.4 };
+  reset(false, undefined);
+  h.applyWmoFogCandidate();
+  assert.equal(h.wmoRoomFogApplied, false, "no room: nothing applied");
+  // Switched off, under water stays exactly as before: the record is not even read.
+  switches.wmoRoomFogOnScene = false;
+  reset(true, candidate);
+  h.applyWmoFogCandidate();
+  assert.deepEqual(calls, []);
+  assert.equal(h.wmoInteriorFog.far.value, 900);
+  // Switched on, under water no longer skips the record: its water half is the frame's fog.
+  switches.wmoRoomFogOnScene = true;
+  reset(true, candidate);
+  h.applyWmoFogCandidate();
+  assert.deepEqual(calls, [["water", true]], "no shaping, no zone mixed under water");
+  assert.deepEqual([h.scene.fog.near, h.scene.fog.far, h.sceneFogDensity, h.wmoRoomFogApplied], [5, 60, 0.5, true]);
+  waterHalf = false;
+  reset(true, candidate);
+  h.applyWmoFogCandidate();
+  assert.equal(h.wmoRoomFogApplied, false, "no authored water half: the zone's fog stays");
+  // On land: the group's fog, 7.66 shaped to the zone's end on a shaped map, 7.55 the zone's fog mixed in by the share.
+  reset(false, candidate);
+  h.applyWmoFogCandidate();
+  assert.deepEqual(calls, [["land"], ["shape", 900], ["mix", 0.4]]);
+  assert.deepEqual([h.wmoInteriorFog.near.value, h.wmoInteriorFog.far.value, h.interiorFogDensity], [5, 60, 0.5]);
+  assert.deepEqual([h.scene.fog.near, h.scene.fog.far, h.sceneFogDensity, h.wmoRoomFogApplied], [5, 60, 0.5, true]);
+  reset(false, { ...candidate, shaped: false });
+  h.applyWmoFogCandidate();
+  assert.deepEqual(calls.map(([name]) => name), ["land", "mix"], "an unshaped map's room is not shaped");
+  reset(false, candidate);
+  h.sceneFogDensity = 1;
+  h.applyWmoFogCandidate();
+  assert.deepEqual(calls.map(([name]) => name), ["land", "mix"], "nor is a room under the zone's linear fog");
+  landFog = false;
+  reset(false, candidate);
+  h.applyWmoFogCandidate();
+  assert.equal(h.wmoInteriorFog.far.value, 900, "no fog for the group: the zone's stays");
+  // Behind the switch the scene's fog stays the zone's; the room's materials still take it.
+  landFog = true;
+  switches.wmoRoomFogOnScene = false;
+  reset(false, candidate);
+  h.applyWmoFogCandidate();
+  assert.equal(h.wmoInteriorFog.far.value, 60);
+  assert.deepEqual([h.scene.fog.near, h.scene.fog.far, h.sceneFogDensity, h.wmoRoomFogApplied], [1, 900, 0.25, false]);
+  switches.wmoRoomFogOnScene = true;
+
   // The zone's fog comes back at the top of every submission, before the room is looked for.
-  assert.match(source, /this\.#wmoFogCandidate = undefined;\r?\n\s+this\.#wmoFloor = undefined;\r?\n\s+this\.#wmoFogVisualId = undefined;\r?\n\s+this\.#restoreZoneFog\(\);/);
-  assert.match(source, /if \(atmosphere\.haze > 0 && !this\.#underwater && !this\.#wmoRoomFogApplied\) applyPrecipitationHaze\(/,
-    "no rain veil pulled over a room's fog");
-  assert.match(source, /if \(this\.#wmoRoomFogApplied && this\.#underwater\) \{\r?\n\s+uniforms\.tint\.value\.set\(this\.#wmoRoomFog\.r, this\.#wmoRoomFog\.g, this\.#wmoRoomFog\.b, frame\.fogStrength\);/,
-    "the underwater overlay takes the authored water colour");
+  assertOrder(await rendererMember("#drawFrame"), ["this.#wmoFogCandidate = undefined", "this.#wmoFloor = undefined",
+    "this.#wmoFogVisualId = undefined", "this.#restoreZoneFog()", "this.#applyWmoFogCandidate()"]);
+  assertGuard(await rendererMember("#updateAtmosphere"), "applyPrecipitationHaze(",
+    ["atmosphere.haze > 0", "!this.#underwater", "!this.#wmoRoomFogApplied"], "no rain veil pulled over a room's fog");
+  const overlay = await rendererMember("#drawUnderwaterOverlay");
+  const tint = guardedBlock(overlay, "uniforms.tint.value.set(this.#wmoRoomFog.r");
+  assert.deepEqual(tint.terms, ["this.#wmoRoomFogApplied", "this.#underwater"], "the underwater overlay takes the authored water colour");
+  assert.deepEqual(callArguments(tint.body, "uniforms.tint.value.set"),
+    ["this.#wmoRoomFog.r", "this.#wmoRoomFog.g", "this.#wmoRoomFog.b", "frame.fogStrength"]);
 });

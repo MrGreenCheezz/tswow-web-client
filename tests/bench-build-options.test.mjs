@@ -9,6 +9,7 @@ import {
   DEFAULT_BENCHMARK_ENV, DEFAULT_BENCHMARK_NAMES, parseBundleOptions, resolveBenchmarkEnv, resolveBenchmarkNames,
   resolveBenchmarkTarget, VITE_MODULES_TARGET,
 } from '../bench/run-options.mjs';
+import { functionSource, rendererSource } from './source-pins.mjs';
 
 // What `vite build` used before MEM-1 (Vite 6.4.3 `modules`): `--target modules` rebuilds that form.
 const PREVIOUS_PRODUCTION_TARGET = ['es2020', 'edge88', 'firefox78', 'chrome87', 'safari14'];
@@ -55,10 +56,9 @@ test('--bench-env is prod by default, dev on request, and nothing else (P1-02a)'
  * bench env's `define` and run: what `renderer.debug.checkShaderErrors` becomes in the benchmark.
  */
 async function shaderChecksUnder(env) {
-  const source = await readFile(new URL('../src/browser/WorldRenderer3D.ts', import.meta.url), 'utf8');
-  const body = /export function rendererDebugShaderErrors\(\): boolean \{[\s\S]*?\n\}/.exec(source);
-  assert.ok(body, 'rendererDebugShaderErrors is in WorldRenderer3D.ts');
-  const { code } = await transform(body[0], { loader: 'ts', format: 'esm', target: 'es2022', define: benchmarkEnvDefine(env) });
+  // 13.09 (09.12): the function by name, from whichever file of the renderer family declares it.
+  const body = functionSource(await rendererSource(), 'rendererDebugShaderErrors');
+  const { code } = await transform(body, { loader: 'ts', format: 'esm', target: 'es2022', define: benchmarkEnvDefine(env) });
   const module = await import(`data:text/javascript;base64,${Buffer.from(code).toString('base64')}`);
   return module.rendererDebugShaderErrors();
 }

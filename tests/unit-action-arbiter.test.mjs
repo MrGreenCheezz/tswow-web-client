@@ -2,16 +2,15 @@
 //
 // Three levels: the pure queue and display rules; the real HumanMale rig, for the claim that the
 // underlay cut makes an upper-body cast exact; and the renderer's own executor methods, extracted
-// from WorldRenderer3D.ts source the way unit-model-streaming.test.mjs does, driven over a small
-// three.js rig so the hand-overs between layers are asserted on real mixer weights and phases.
+// from the renderer family's source (tests/source-pins.mjs), driven over a small three.js rig so the
+// hand-overs between layers are asserted on real mixer weights and phases.
 //
-// `UNIT_ACTION_ARBITER_MODULE` points the suite at another build of the module, and
-// `UNIT_ACTION_RENDERER_SOURCE` at another copy of the renderer source (mutation checks on scratch
-// copies; the real files are never edited for that).
+// `UNIT_ACTION_ARBITER_MODULE` points the suite at another build of the module. 13.09 (09.12): the
+// renderer's text comes through `rendererSource()`; a mutation check mutates it in memory (the
+// `UNIT_ACTION_RENDERER_SOURCE` override was set by nothing in the tree and is gone).
 
 import assert from "node:assert/strict";
 import test from "node:test";
-import { readFileSync } from "node:fs";
 import ts from "typescript";
 import * as THREE from "three";
 import { m2Animations, parseM2Skeleton } from "../tools/m2.mjs";
@@ -47,7 +46,7 @@ const { cycleEndIsSheathStart } = await import("../dist/code/browser/SheathCycle
 const { shownParryPayload } = await import("../dist/code/browser/ShownParry.js"); // 5.05 (15.11, combat7)
 // 11.02 (15.11, vehicle9): #settleUnitAction's display goes through the vehicle pose narrowing (0x00724500).
 const { narrowedActionDisplay } = await import("../dist/code/browser/VehiclePoseNarrowing.js");
-import { methodHarnessWith, withInertFields } from "./source-pins.mjs";
+import { methodHarnessWith, rendererSource, withInertFields } from "./source-pins.mjs";
 
 const withAnimationData = { skip: ANIMATION_DATA_AVAILABLE ? false : "no locally generated animation data" };
 
@@ -300,8 +299,7 @@ test("on HumanMale the underlay makes a moving cast exact on the upper body whil
 
 /* --- The renderer's executor ------------------------------------------------------------------- */
 
-const source = readFileSync(process.env.UNIT_ACTION_RENDERER_SOURCE
-  ?? new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
+const source = await rendererSource();
 // 15.11 (tests9): the executor's methods through pins9's `methodHarness` (tests/source-pins.mjs): a module-level name
 // the test does not give is inert, so a collaborator a later lane adds to these methods no longer throws
 // "x is not defined" in every executor test. Every name the arbitration rule itself reads is still given below.

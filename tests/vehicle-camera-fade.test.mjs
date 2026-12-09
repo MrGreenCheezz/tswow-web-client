@@ -2,8 +2,8 @@
 // fades between CameraFadeDistScalarMax and …Min times its model's radius, measured from the camera to the model; a
 // seated unit stands for its vehicle; without the flag, the model or a catalog the plain subject fade is unchanged.
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
 import test from "node:test";
+import { assertGuard, assertOrder, rendererMember } from "./source-pins.mjs";
 import { cameraSubjectOpacity } from "../dist/code/browser/game/CameraClip.js";
 import { cameraChainFade } from "../dist/code/browser/VehicleCameraFade.js";
 
@@ -58,7 +58,11 @@ test("without the flag, the model or a catalog the plain fade on the drawn arm i
 });
 
 test("the renderer draws the whole chain at the answer, with the camera it has just placed", async () => {
-  const source = await readFile(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-  assert.match(source, /this\.#updateCamera\([^\n]*\);\n[^\n]*\n\s+if \(!this\.#firstPerson\) this\.#vehicleCameraFade\(/);
-  assert.match(source, /this\.#subjectFadeGuids\.includes\(object\.guid\) \? this\.#subjectFade : 1/);
+  // 13.09 (09.12, lane units): inside `#drawFrame` by order and guard, not adjacent lines.
+  const frame = await rendererMember("#drawFrame");
+  const [placed, faded] = assertOrder(frame, ["this.#updateCamera(", "this.#vehicleCameraFade("], "the camera is placed first");
+  assert.doesNotMatch(frame.slice(placed + 1, faded), /this\.#updateCamera\(|this\.#camera\.position\.(set|copy)\(/,
+    "and nothing moves it before the fade is measured");
+  assertGuard(frame, "this.#vehicleCameraFade(", ["!this.#firstPerson"]);
+  assert.match(await rendererMember("#drawUnit"), /this\.#subjectFadeGuids\.includes\(object\.guid\) \? this\.#subjectFade : 1/);
 });

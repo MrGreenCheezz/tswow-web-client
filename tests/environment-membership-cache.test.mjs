@@ -1,58 +1,46 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import ts from 'typescript';
 import * as THREE from 'three';
+import { warmPruneDue } from '../dist/code/browser/EnvironmentCadence.js';
+import { methodHarnessWith, rendererSource, withInertFields } from './source-pins.mjs';
 
-const source = readFileSync(new URL('../src/browser/WorldRenderer3D.ts', import.meta.url), 'utf8');
+// 13.09 (09.12, lane admission): `methodHarness` + `withInertFields` — the pass's own members compiled from the
+// renderer family; a collaborator the test does not set (a stand-in ledger, a fade pass, a publisher) is inert, so a
+// new one does not break this harness. The fields the membership rule reads are set below.
+const source = await rendererSource();
 const parsed = ts.createSourceFile('renderer.ts', source, ts.ScriptTarget.ES2022, true);
 const renderer = parsed.statements.find(node => ts.isClassDeclaration(node) && node.name?.text === 'WorldRenderer3D');
-const member = name => {
-  const found = renderer.members.find(node => node.name?.getText(parsed) === name);
-  assert.ok(found, name);
-  return found;
-};
-const reset = member('clearWorldResources');
+const reset = renderer.members.find(node => node.name?.getText(parsed) === 'clearWorldResources');
 const membershipReset = reset.body.statements.filter(statement => ts.isExpressionStatement(statement)
   && ts.isBinaryExpression(statement.expression)
   && ['this.#residentMembership', 'this.#admittedMembership'].includes(statement.expression.left.getText(parsed)));
 assert.equal(membershipReset.length, 2, 'world-resource reset must release both membership caches');
-const body = ts.transpileModule(`class Harness {
-  ${['#residentMembership', '#admittedMembership', '#admissionRun', '#admissionBuffers', '#admissionFlip',
-    '#retainedEnvironmentSphere', '#updateEnvironment'].map(name => member(name).getText(parsed)).join('\n')}
-  resetMembership() { ${membershipReset.map(statement => statement.getText(parsed)).join('\n')} }
-}`.replaceAll('#', ''), { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.None } }).outputText;
+const resetMembership = Function(membershipReset.map(statement => statement.getText(parsed)).join('\n').replaceAll('#', ''));
+const Harness = methodHarnessWith(ts, source, 'WorldRenderer3D', ['#residentMembership', '#admittedMembership', '#admissionRun',
+  '#admissionBuffers', '#admissionFlip', '#retainedEnvironmentSphere', '#updateEnvironment'], {
+  THREE, shouldReselect: () => false, CAMERA_FAST_TURN_RATE: 3, warmPruneDue,
+  ENVIRONMENT_BUILD_BUDGET: 16,
+  // P2-04c: the update pass admits into one of two alternating arrays.
+  admitEnvironmentInto: (candidates, planes, sphere, padding, out) => {
+    out.length = 0;
+    for (const row of candidates) if (row.object.selected !== false) out.push(row);
+    return out;
+  },
+});
 
 function fixture() {
-  const dependencies = {
-    THREE, shouldReselect: () => false, CAMERA_FAST_TURN_RATE: 3, WARM_PRUNE_INTERVAL_FRAMES: 60,
-    ENVIRONMENT_BUILD_BUDGET: 16, MODEL_RANGE: 100, legacyDecodedModelReplaced: () => false,
-    environmentVegetation: () => false,
-    // 05.10 suite-fix 2: the 7.18 stand-in ledger (05.10-A7b-9) names the far-eligible rule.
-    environmentFarEligible: () => false, drawableModel: model => model !== undefined, standInKind: () => 'none',
-    // P2-04c: the update pass admits into one of two alternating arrays.
-    admitEnvironmentInto: (candidates, planes, sphere, padding, out) => {
-      out.length = 0;
-      for (const row of candidates) if (row.object.selected !== false) out.push(row);
-      return out;
-    },
-  };
-  const Harness = Function(...Object.keys(dependencies), body + '; return Harness;')(...Object.values(dependencies));
-  const harness = new Harness(), decisions = [], sourceObjects = [];
+  const harness = withInertFields(new Harness()), decisions = [], sourceObjects = [];
+  harness.resetMembership = () => resetMembership.call(harness);
   Object.assign(harness, {
     environmentObjects: sourceObjects, environmentCandidates: [], environmentResidents: [],
-    cameraTurnRate: 0, submissionSerial: 1, warmPruneAtSerial: 0, turnSuppressUntilSerial: 0,
-    experimentalShaderProfile: { vegetationWind: false },
-    environment: new Map(), environmentGroup: new THREE.Group(), camera: new THREE.PerspectiveCamera(),
+    cameraTurnRate: 0, submissionSerial: 1, warmPruneAtSerial: 0,
+    environment: new Map(), camera: new THREE.PerspectiveCamera(),
     frustum: new THREE.Frustum(), frustumMatrix: new THREE.Matrix4(),
     environmentBuildBudget: { begin() {}, take: () => false },
-    environmentStandIns: { begin() {} }, environmentStandInMarkers: { beginFrame() {}, endFrame() {} },
-    noteEnvironmentStandIn() {},
-    // 22.10 (7.41): the frustum's rejects and the shadow-only admissions (SceneryShadowAdmission.ts); none here.
-    admissionRejected: [], shadowAdmitted: [], admitShadowCasters() {},
-    prefetchEnvironmentModels() {}, updateVegetationGrowth() {}, poseDoodads() {}, updateInstances() {},
-    // 15.11 (fade9): the view doodads are measured under, and the fade pass (DoodadFade.ts); not measured here.
-    doodadView: { eye: new THREE.Vector3(), player: { x: 0, y: 0 }, camera3d: false }, updateDoodadFades() {},
+    // 22.10 (7.41): the shadow-only admissions (SceneryShadowAdmission.ts); none here.
+    shadowAdmitted: [],
+    outsideHiddenFor: 0, admittedOutsideHiddenFor: 0,
     setEnvironmentAdmitted(rendered, drawn) { decisions.push([rendered.source, drawn ? 'draw' : 'warm']); },
     removeEnvironment(id, rendered) { decisions.push([rendered.source, 'remove']); this.environment.delete(id); },
   });

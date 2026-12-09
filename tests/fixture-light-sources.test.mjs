@@ -8,7 +8,6 @@
 // and the pools on the furniture, crates and benches around them switch on and off. Before 05.10 a
 // building's doodads never lit anything (their room light is baked); this file pins that again.
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
 import test from "node:test";
 
 import { fixtureLightSource } from "../dist/code/browser/FixtureLightSources.js";
@@ -33,25 +32,52 @@ test("a terrain lamp (ADT placement) still lights, unless it is indoors or room-
 });
 
 test("the renderer's fixture-light pass asks this predicate for environment placements", async () => {
-  const source = await readFile(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-  // 24.10 (7.50): the pass also takes the environment client (the lamp models of PrelitLights.ts).
-  const body = source.slice(source.indexOf("#updateFixtureLights(now: number, client: EnvironmentClient | undefined): void {"));
-  const loop = body.slice(0, body.indexOf("for (const rendered of this.#gameObjects.values())"));
+  // 13.09 (09.12, lane look): by member and argument.
+  const { callArguments, rendererMember } = await import("./source-pins.mjs");
+  const pass = await rendererMember("#updateFixtureLights");
   // 22.10 (7.36): the cinematic profile's flag admits a building's outdoor lamps (cinematic-lights.test.mjs).
   // 23.10 (7.46): and, on it, a building's doodad that only open-air groups name (wmo-open-air-lamps.test.mjs).
   // 23.10 (7.46 review): the answer kept on the entry, asked only of interior placements.
-  assert.match(loop, /if \(!fixtureLightSource\(rendered\.source, cinematic, cinematic && rendered\.source\.interior === true\n\s+&& rendered\.source\.id < 0 \? rendered\.openAirLamp \?\? this\.#openAirDoodad\(rendered\.source\) : false\)\) continue;/);
-  assert.doesNotMatch(loop, /if \(rendered\.interior \|\| rendered\.source\.localLight\) continue;/);
+  assert.deepEqual(callArguments(pass, "if (!fixtureLightSource"), ["rendered.source", "cinematic",
+    "cinematic && rendered.source.interior === true && rendered.source.id < 0 ? rendered.openAirLamp ?? this.#openAirDoodad(rendered.source) : false"]);
+  assert.doesNotMatch(pass, /if \(rendered\.interior \|\| rendered\.source\.localLight\) continue;/);
 });
 
 test("25.10 (perf): the fixture pass keeps each placement's fixture answer instead of asking every frame", async () => {
-  const renderer = await readFile(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-  const pass = renderer.slice(renderer.indexOf("#updateFixtureLights(now: number"), renderer.indexOf("#addWmoFixtureLights("));
-  // The shared cache is asked only when the placement's own answer is missing or stale (another model or switch).
-  assert.match(pass, /const known = rendered\.fixtureLights;/);
-  assert.match(pass, /known\.wvm === model && known\.cinematic === cinematic\s+&& known\.m2Lights === renderSwitches\.m2Lights/);
-  assert.match(pass, /} else {\s+fixtures = modelFixtureLights\(model, name, cinematic\);/);
-  assert.equal((pass.match(/modelFixtureLights\(/g) ?? []).length, 1, "one ask, in the stale branch");
+  // 13.09 (09.12, lane look): `#updateFixtureLights` on its own text, faithful profile, one lamp placement; the shared
+  // cache's answer (`modelFixtureLights`) is counted. No fixtures: the pass stops before it places a light.
+  const { assertOrder, rendererHarness, rendererMember, withInertFields } = await import("./source-pins.mjs");
+  let asked = 0;
+  const switches = { m2Lights: true };
+  const Harness = await rendererHarness(["#updateFixtureLights"], {
+    fixtureLightSource, renderSwitches: switches, modelFixtureLights: () => { asked++; return []; },
+  });
+  const h = withInertFields(new Harness());
+  const model = { lamp: 1 };
+  const lamp = { source: { id: 136661, name: "ELWYNNLAMPPOST01.M2" }, wvm: model, openAirLamp: undefined, fixtureLights: undefined, node: {} };
+  Object.assign(h, {
+    forwardLightLimit: -1, lightingProfile: { localLights: 4, cinematicLights: 0 }, livingSpells: false,
+    environment: new Map([[1, lamp]]), gameObjects: new Map(),
+  });
+  h.updateFixtureLights(0, undefined);
+  assert.equal(asked, 1);
+  assert.equal(lamp.fixtureLights?.wvm, model, "the placement keeps its answer");
+  h.updateFixtureLights(16, undefined);
+  assert.equal(asked, 1, "while its model and switches hold, the shared cache is not asked");
+  switches.m2Lights = false;
+  h.updateFixtureLights(32, undefined);
+  assert.equal(asked, 2, "a switch changed: asked again");
+  lamp.wvm = { lamp: 2 };
+  h.updateFixtureLights(48, undefined);
+  assert.equal(asked, 3, "another model: asked again");
+  // A game object carries no field: its answer stays the shared cache's, nothing is allocated for it.
+  const object = { wvm: model, model: "LANTERN.M2", node: { visible: true } };
+  h.environment = new Map();
+  h.gameObjects = new Map([[1, object]]);
+  h.updateFixtureLights(64, undefined);
+  h.updateFixtureLights(80, undefined);
+  assert.equal(asked, 5);
+  assert.equal("fixtureLights" in object, false);
   // Every environment entry is born with the field, so its hidden class never changes when the answer lands.
-  assert.match(renderer, /openAirLamp: undefined,\s+fixtureLights: undefined,/);
+  assertOrder(await rendererMember("#updateEnvironment"), ["openAirLamp: undefined", "fixtureLights: undefined"]);
 });

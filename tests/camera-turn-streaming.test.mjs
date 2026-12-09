@@ -1,13 +1,18 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { prefetchScanDue } from "../dist/code/browser/EnvironmentCadence.js";
 import {
   ENVIRONMENT_RANGE,
   ENVIRONMENT_RESIDENT_HYSTERESIS,
   environmentCandidatesInRange,
+  environmentModelPrefetchEligible,
   environmentResidentsInRange,
   selectEnvironmentAdmission,
   selectPrefetchModels,
 } from "../dist/code/browser/WorldRenderer3D.js";
+import {
+  assertOrder, callArguments, methodHarness, readSource, rendererMember, rendererSource, withInertFields,
+} from "./source-pins.mjs";
 
 const D2R = Math.PI / 180;
 const HALF_FOV = 35 * D2R;
@@ -210,35 +215,55 @@ test("repeated sweeps do not grow the resident set", () => {
 });
 
 test("the renderer retains the wider resident set and warms ahead", async () => {
-  const { readFile } = await import("node:fs/promises");
-  const source = await readFile(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-  const loop = await readFile(new URL("../src/browser/game/Loop.ts", import.meta.url), "utf8");
   // 22.10 (12.14): the page asks for the band through pageEnvironmentRange — the in-page renderer's
   // whole band, or only its own tile while a worker streams the band with its own client at the
   // same point. 22.10 (7.39): the in-page band is the renderer's `environmentStreamRange`, which
   // covers the far tier and its resident band (tests/distance-view-gate.test.mjs pins the values).
+  // 13.09 (09.12): the loop and the renderer by call and member; the prefetch pass is behaviour (its member run as
+  // written with the real selection functions).
+  const loop = await readSource("browser/game/Loop.ts");
   assert.match(loop, /objectsAround\(world\.mapId, position\.x, position\.y,\s+pageEnvironmentRange\(game\.renderer\)\)/,
     "the placement pool covers the far tier and its resident band");
-  assert.match(loop, /game\.renderer\?\.renderWorker\?\.queryEnvironmentAt\(position\.x, position\.y\);/,
+  assert.deepEqual(callArguments(loop, "game.renderer?.renderWorker?.queryEnvironmentAt"), ["position.x", "position.y"],
     "a worker renderer streams its band at the same point");
-  const range = await readFile(new URL("../src/browser/game/PageEnvironmentRange.ts", import.meta.url), "utf8");
+  const range = await readSource("browser/game/PageEnvironmentRange.ts");
   assert.match(range, /environmentStreamRange\s+\?\? ENVIRONMENT_STREAM_RANGE/, "in page: the renderer's own band");
-  assert.match(source, /const ranked = environmentRankInRange\(pool, player, this\.#environmentDetail, this\.environmentShellRange, this\.#faithfulLevel, true\);[^\n]*\s+this\.#environmentCandidates = ranked\.candidates;\s+this\.#environmentResidents = ranked\.residents;/,
-    "residents are computed from the wide pool on reselect, like candidates");
+  const update = await rendererMember("#updateEnvironment");
+  assert.equal(callArguments(update, "environmentRankInRange")[0], "pool", "ranked from the wide pool");
+  assertOrder(update, ["const ranked = environmentRankInRange(", "this.#environmentCandidates = ranked.candidates",
+    "this.#environmentResidents = ranked.residents"], "residents are computed from the wide pool on reselect, like candidates");
   // The actual disposal/admission decisions are exercised through #updateEnvironment in
   // environment-membership-cache.test.mjs. This test covers the wider source and prefetch path.
-  assert.match(source, /this\.#prefetchEnvironmentModels\(client\);/,
+  assert.deepEqual(callArguments(update, "this.#prefetchEnvironmentModels"), ["client"],
     "near off-screen models warm every frame without building anything");
-  const prefetch = source.slice(source.indexOf("  #prefetchEnvironmentModels(client:"),
-    source.indexOf("  #updateVegetationGrowth(client:"));
-  assert.match(prefetch, /const candidates = this\.#environmentResidents;/,
-    "small models warm in the band before their draw leash");
-  assert.doesNotMatch(prefetch, /this\.#prefetchCursor = 0;/,
-    "walking must not restart a dense sweep at its first candidate");
-  assert.ok(prefetch.indexOf("client.retainModelPrefetch(") < prefetch.indexOf("this.#submissionSerial & 3"),
-    "skipped scans still renew pending background demand");
-  assert.match(prefetch, /for \(const name of names\) client\.prefetchModel\(name\);/,
-    "speculative loads use the unpinned background queue");
+
+  const Harness = await methodHarness(await rendererSource(), "WorldRenderer3D", ["#prefetchEnvironmentModels"], {
+    environmentModelPrefetchEligible, prefetchScanDue, selectPrefetchModels,
+  });
+  const h = withInertFields(new Harness());
+  const near = (id, name) => ({ object: placement(id, 60, 0, { name }), distance: 60, range: ENVIRONMENT_RANGE });
+  const residents = [near(1, "World\\Trees\\PineA.m2"), near(2, "World\\Trees\\PineB.m2"), near(3, "World\\Trees\\PineC.m2")];
+  Object.assign(h, {
+    environmentResidents: residents, prefetchCandidates: undefined, prefetchNames: [], prefetchCursor: 0,
+    submissionSerial: 1, environment: new Map(),
+  });
+  const retained = [];
+  const fetched = [];
+  const client = { retainModelPrefetch: (names) => retained.push(names), prefetchModel: (name) => fetched.push(name) };
+  h.prefetchEnvironmentModels(client);
+  assert.equal(retained.length, 1, "skipped scans still renew pending background demand");
+  assert.deepEqual(fetched, [], "a frame off the scan cadence fetches nothing");
+  h.submissionSerial = 4;
+  h.prefetchEnvironmentModels(client);
+  assert.ok(fetched.length > 0, "small models warm in the band before their draw leash, through the background queue");
+  assert.ok(fetched.every((name) => residents.some(({ object }) => object.name === name)), "from the resident band");
+  h.prefetchCursor = 2; // mid-sweep
+  h.environmentResidents = residents.slice(); // a four-yard move: a new array, the same band
+  h.submissionSerial = 8;
+  fetched.length = 0;
+  h.prefetchEnvironmentModels(client);
+  assert.equal(fetched[0], "World\\Trees\\PineC.m2", "walking must not restart a dense sweep at its first candidate");
+  assert.equal(h.prefetchCandidates, h.environmentResidents, "the new band is taken");
 });
 
 test("prefetch warms the approach band without increasing draw admission", () => {

@@ -1,7 +1,6 @@
 // 22.10 (7.46): distant lamps glow — a cheap instanced glow on every outdoor fixture out to a few
 // hundred yards, continuous with the near halo at 64 yards, night weighted, capped, enhanced only.
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
 import test from "node:test";
 import * as THREE from "three";
 import {
@@ -141,16 +140,20 @@ test("sources: a room's lamp or an interior doodad never glows (no light through
 test("gating: enhanced lighting only; the renderer gathers incrementally", async () => {
   assert.ok(lightingProfile(2).cinematicLights > 0);
   for (const quality of [0, 1, 3]) assert.equal(lightingProfile(quality).cinematicLights, 0);
-  const renderer = await readFile(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
+  // 13.09 (09.12, lane look): by member, guarded block, argument and order.
+  const { assertOrder, callArguments, guardedBlock, rendererMember } = await import("./source-pins.mjs");
+  const fixtures = (await rendererMember("#updateFixtureLights")).replace(/\/\/[^\n]*/g, "");
   // 24.10 (7.50): the lamps not built yet come along (PrelitLights.ts), superseding 23.10's templates.
-  assert.match(renderer, /if \(cinematic\) \{\n(?:\s+\/\/.*\n)?\s+this\.#farLightGlows\.update\(this\.#environment, /);
+  const glows = guardedBlock(fixtures, "this.#farLightGlows.update(");
+  assert.deepEqual(glows.terms, ["cinematic"]);
   // 23.10 (7.46): with the open-air test for a building's doodads (WmoOpenAirLamps.ts).
-  assert.match(renderer, /this\.#zoneFogFar, this\.#prelitFar, this\.#openAirDoodad\);/);
+  assert.deepEqual(callArguments(glows.body, "this.#farLightGlows.update"), ["this.#environment", "this.#camera.position",
+    "this.#worldLight.wowDaylight.value", "this.#zoneFogFar", "this.#prelitFar", "this.#openAirDoodad"]);
   // 24.10 (7.50): the screen-space pools (LightPools.ts) are cleared with them.
-  assert.match(renderer, /\} else \{\n\s+this\.#farLightGlows\.clear\(\);\n\s+this\.#lightPools\.clear\(\);/);
-  assert.match(renderer, /this\.#scene\.add\(this\.#farLightGlows\.mesh\);/);
+  assertOrder(glows.elseBody ?? "", ["this.#farLightGlows.clear()", "this.#lightPools.clear()"], "off the profile both are cleared");
+  assert.ok((await rendererMember("constructor")).includes("this.#scene.add(this.#farLightGlows.mesh)"));
   // The source list is rebuilt only when the placement set changes.
-  assert.match(renderer, /this\.#environment\.set\(object\.id, rendered\);\n\s+this\.#farLightGlows\.invalidate\(\);/);
-  assert.match(renderer, /this\.#environment\.delete\(id\);\n\s+this\.#farLightGlows\.invalidate\(\);/);
-  assert.match(renderer, /this\.#environment\.clear\(\);\n\s+this\.#farLightGlows\.invalidate\(\);/);
+  assertOrder(await rendererMember("#updateEnvironment"), ["this.#environment.set(object.id, rendered)", "this.#farLightGlows.invalidate()"]);
+  assertOrder(await rendererMember("#removeEnvironment"), ["this.#environment.delete(id)", "this.#farLightGlows.invalidate()"]);
+  assertOrder(await rendererMember("clearWorldResources"), ["this.#environment.clear()", "this.#farLightGlows.invalidate()"]);
 });

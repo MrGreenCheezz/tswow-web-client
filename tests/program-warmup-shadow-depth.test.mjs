@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
 import test from "node:test";
+import { assertOrder, methodHarness, rendererMember, rendererSource, withInertFields } from "./source-pins.mjs";
 import * as THREE from "three";
 import {
   PROGRAM_WARMUP_DEPTH_VARIANTS, ProgramWarmup, shadowDepthStandIn,
@@ -162,18 +162,51 @@ test("a material is linked once its warmed or drawn programs report ready", () =
 });
 
 test("a new WMO room is held out of the frame until its programs are linked, and never for long", async () => {
-  const source = await readFile(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-  const attach = source.slice(source.indexOf("  #updateWmoGroups("), source.indexOf("  #holdWmoGroupUntilWarm("));
-  assert.match(attach, /node\.add\(rendered\.mesh\);\s*this\.#holdWmoGroupUntilWarm\(rendered\.mesh\);/);
-  const draw = source.slice(source.indexOf("  draw(\n"), source.indexOf("\n  #resetFrameCounters(): void {"));
-  const tick = draw.indexOf("this.#programWarmup.tick(this.#camera);");
-  const release = draw.indexOf("this.#releaseWarmWmoGroups();");
-  const submit = draw.indexOf("this.#renderer.render(this.#scene, this.#camera);");
-  assert.ok(tick >= 0 && release > tick && submit > release,
-    "held rooms are released after the warm pass settles and before the frame is submitted");
-  const hold = source.slice(source.indexOf("  #holdWmoGroupUntilWarm("), source.indexOf("  #wmoGroupMesh("));
-  assert.match(hold, /frames >= WMO_WARM_HOLD_FRAMES/);
-  assert.match(hold, /this\.#wmoGroupsPending \+= this\.#wmoWarmHolds\.size;/,
-    "readiness counts a held room as one not yet on screen");
-  assert.match(source, /const WMO_WARM_HOLD_FRAMES = \d+;/);
+  // 13.09 (09.12): the hold, its release and its readiness count are behaviour (the three members run as written);
+  // where they are called is an order inside `#updateWmoGroups` and `#drawFrame`.
+  assertOrder(await rendererMember("#updateWmoGroups"), ["node.add(rendered.mesh)", "this.#holdWmoGroupUntilWarm(rendered.mesh)"],
+    "a room is held as it is hung");
+  assertOrder(await rendererMember("#drawFrame"), ["this.#programWarmup.tick(this.#camera)", "this.#releaseWarmWmoGroups()",
+    "this.#renderer.render(this.#scene, this.#camera)"],
+  "held rooms are released after the warm pass settles and before the frame is submitted");
+  assert.match(await rendererSource(), /\nconst WMO_WARM_HOLD_FRAMES = \d+;/);
+
+  const Harness = await methodHarness(await rendererSource(), "WorldRenderer3D",
+    ["#holdWmoGroupUntilWarm", "#releaseWarmWmoGroups", "#wmoGroupProgramsReady"], { WMO_WARM_HOLD_FRAMES: 3 });
+  const h = withInertFields(new Harness());
+  let linked = false;
+  Object.assign(h, {
+    wmoWarmHolds: new Map(), wmoHeldFar: new Map(), wmoGroupsPending: 0,
+    programWarmup: { isLinked: (material, geometry, kind) => (assert.equal(kind, "mesh"), linked) },
+  });
+  const room = () => {
+    const mesh = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial());
+    new THREE.Group().add(mesh);
+    return mesh;
+  };
+  const cold = room();
+  h.holdWmoGroupUntilWarm(cold);
+  assert.equal(cold.visible, false, "a room whose programs are not linked is held out of the frame");
+  h.releaseWarmWmoGroups();
+  assert.equal(cold.visible, false);
+  assert.equal(h.wmoGroupsPending, 1, "readiness counts a held room as one not yet on screen");
+  linked = true;
+  h.releaseWarmWmoGroups();
+  assert.equal(cold.visible, true, "shown after the warm pass that linked it");
+  assert.equal(h.wmoWarmHolds.size, 0);
+  const warm = room();
+  h.holdWmoGroupUntilWarm(warm);
+  assert.equal(warm.visible, true, "a linked room is never held");
+  linked = false;
+  const slow = room();
+  h.holdWmoGroupUntilWarm(slow);
+  for (let frame = 0; frame < 3; frame++) h.releaseWarmWmoGroups();
+  assert.equal(slow.visible, false);
+  h.releaseWarmWmoGroups();
+  assert.equal(slow.visible, true, "and never for long: shown at the cap, linked or not");
+  const detached = room();
+  h.holdWmoGroupUntilWarm(detached);
+  detached.removeFromParent();
+  h.releaseWarmWmoGroups();
+  assert.deepEqual([detached.visible, h.wmoWarmHolds.size], [true, 0], "a room detached while waiting is forgotten");
 });

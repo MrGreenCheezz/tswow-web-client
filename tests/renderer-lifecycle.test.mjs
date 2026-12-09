@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
 import test from "node:test";
+import {
+  assertOrder, callArguments, functionSource, readSource, rendererMember, rendererSource,
+} from "./source-pins.mjs";
 import * as THREE from "three";
 
 import {
@@ -99,16 +101,13 @@ test("renderer world cache keys include the monotonic session epoch", () => {
 });
 
 test("renderer lifecycle routes realm and full teardown through one world clear", async () => {
+  // 13.09 (09.12): each check reads its own member (`rendererMember`, `functionSource`) instead of a window between
+  // two neighbouring declarations; orders by `assertOrder`.
   const [renderer, context, portrait] = await Promise.all([
-    readFile(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8"),
-    readFile(new URL("../src/browser/game/Context.ts", import.meta.url), "utf8"),
-    readFile(new URL("../src/browser/PortraitRenderer.ts", import.meta.url), "utf8"),
+    rendererSource(), readSource("browser/game/Context.ts"), readSource("browser/PortraitRenderer.ts"),
   ]);
 
-  const clearStart = renderer.indexOf("  clearWorldResources(): void {");
-  const clearEnd = renderer.indexOf("\n  dispose(): void {", clearStart);
-  assert.ok(clearStart >= 0 && clearEnd > clearStart, "world clear and full dispose boundaries exist");
-  const clear = renderer.slice(clearStart, clearEnd);
+  const clear = await rendererMember("clearWorldResources");
   for (const expected of [
     "this.#disposeEnvironment(rendered)",
     "this.#disposeGameObject(rendered)",
@@ -119,34 +118,24 @@ test("renderer lifecycle routes realm and full teardown through one world clear"
     "this.#baseUrl = \"\"",
     "this.#worldResourceEpoch++",
   ]) assert.ok(clear.includes(expected), `world clear must contain ${expected}`);
-  assert.match(renderer, /#wvmBuild\([\s\S]*const cacheKey = this\.#builtCacheKey\(cache, key\);[\s\S]*cache\.get\(cacheKey\)/,
+  assertOrder(await rendererMember("#wvmBuild"), ["const cacheKey = this.#builtCacheKey(cache, key)", "cache.get(cacheKey)"],
     "built-model lookup uses the session-qualified key");
-  assert.match(renderer, /#loadWorldTexture\([\s\S]*const epoch = this\.#worldResourceEpoch;[\s\S]*epoch !== this\.#worldResourceEpoch/,
-    "generic texture callbacks are guarded by the captured world epoch");
+  assertOrder(await rendererMember("#loadWorldTexture"), ["const epoch = this.#worldResourceEpoch",
+    "epoch !== this.#worldResourceEpoch"], "generic texture callbacks are guarded by the captured world epoch");
 
-  const evictionStart = renderer.indexOf("  #evictBuiltModelCaches(): void {");
-  const evictionEnd = renderer.indexOf("\n  #drawUnit(", evictionStart);
-  const eviction = renderer.slice(evictionStart, evictionEnd);
-  assert.match(eviction, /const liveAtlases = new Set<string>\(\);/);
-  assert.match(eviction, /atlases\?\.commitPins\(liveAtlases, activeAtlases\)/,
+  // The atlas pins themselves run in built-model-cache.test.mjs (the `#evictBuiltModelCaches` harness).
+  const eviction = await rendererMember("#evictBuiltModelCaches");
+  assert.deepEqual(callArguments(eviction, "atlases?.commitPins"), ["liveAtlases", "activeAtlases"],
     "character atlases retain their raw appearance keys rather than epoch-qualified build keys");
-  assert.doesNotMatch(eviction, /commitPins\([^)]*worldResourceCacheKey/);
+  assert.ok(!eviction.includes("worldResourceCacheKey"));
 
-  const full = renderer.slice(clearEnd, renderer.indexOf("\n  /**", clearEnd));
-  assert.ok(full.indexOf("this.clearWorldResources();") >= 0);
-  assert.ok(full.indexOf("this.#renderer.dispose();") > full.indexOf("this.clearWorldResources();"));
-  assert.match(full, /if \(this\.#disposed\) return;/);
+  assertOrder(await rendererMember("dispose"), ["if (this.#disposed) return", "this.clearWorldResources()",
+    "this.#renderer.dispose()"]);
 
-  const contextStart = context.indexOf("export function clearWorldContext(): void {");
-  const contextEnd = context.indexOf("\n}", contextStart);
-  const contextClear = context.slice(contextStart, contextEnd);
-  const rendererClear = contextClear.indexOf("game.renderer?.clearWorldResources();");
-  const splatDispose = contextClear.indexOf("game.terrainSplat?.dispose();");
-  const environmentDispose = contextClear.indexOf("game.environment?.dispose();");
-  assert.ok(rendererClear >= 0 && splatDispose > rendererClear,
-    "renderer releases all world users before realm-owned clients are disposed");
-  assert.ok(environmentDispose > rendererClear,
-    "old decoded model sources are detached only after renderer instances and builds are gone");
+  assertOrder(functionSource(context, "clearWorldContext"), ["game.renderer?.clearWorldResources()",
+    "game.terrainSplat?.dispose()"], "renderer releases all world users before realm-owned clients are disposed");
+  assertOrder(functionSource(context, "clearWorldContext"), ["game.renderer?.clearWorldResources()",
+    "game.environment?.dispose()"], "old decoded model sources are detached only after renderer instances and builds are gone");
 
   assert.equal((renderer.match(/\.mixer\.uncacheRoot\(/g) ?? []).length, 0,
     "WorldRenderer3D uses the shared instance disposer on every removal path");

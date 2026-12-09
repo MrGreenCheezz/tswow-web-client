@@ -1,6 +1,5 @@
 // 22.10 (7.44): the first ring past the near window from the terrain's own heights (HorizonLodRing.ts).
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
 import test from "node:test";
 import * as THREE from "three";
 import {
@@ -125,12 +124,45 @@ test("the terrain probe never starts a download", () => {
 });
 
 test("the renderer draws the ring on the enhanced path only and keys the WDL ring on its inner reach", async () => {
-  const source = await readFile(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-  assert.match(source, /const enhanced = !lightingClassicLook\(this\.#lightingProfile\.quality\);\n\s*const inner = enhanced \? HORIZON_LOD_REACH : 1;/);
+  // 13.09 (09.12): `#updateHorizon` run as it is, with the real `lightingClassicLook` and ring reach (was whole lines).
+  const { lightingClassicLook } = await import("../dist/code/browser/LightingQuality.js");
+  const { HORIZON_LOD_REACH } = await import("../dist/code/browser/HorizonLodRing.js");
+  const { terrainGridIndex } = await import("../dist/code/browser/Terrain.js");
+  const { methodHarness, rendererSource, withInertFields } = await import("./source-pins.mjs");
+  const asked = [];
+  let builds = 0;
+  const Pass = await methodHarness(await rendererSource(), "WorldRenderer3D", ["#updateHorizon"], {
+    THREE, terrainGridIndex, lightingClassicLook, HORIZON_LOD_REACH, distanceHorizonRange: () => 0,
+    horizonTiles: (world, centre, size, inner, exclude) => { asked.push({ inner, exclude }); return [{}]; },
+    buildHorizonGeometry: () => { builds++; return new THREE.BufferGeometry(); },
+  });
+  const pass = withInertFields(new Pass());
+  const ring = [];
+  const material = new THREE.MeshBasicMaterial();
+  Object.assign(pass, {
+    scene: new THREE.Scene(), horizon: undefined, windowWorld: undefined, detailWindow: { drawnRect: undefined },
+    terrainPlan: undefined, lightingProfile: { quality: 0 }, horizonMaterials: { select: () => material },
+    horizonLod: { update: (...args) => ring.push(["update", args.length]), clear: () => ring.push(["clear"]) },
+  });
+  const client = { revision: 1, get: () => ({ tiles: new Map() }) };
+  const frame = (quality) => {
+    pass.lightingProfile = { quality };
+    ring.length = 0;
+    pass.updateHorizon({ x: 0, y: 0, z: 0 }, 0, client);
+    return ring[0];
+  };
+  assert.deepEqual(frame(0), ["clear"], "the faithful levels keep the WDL alone");
+  assert.equal(asked.at(-1).inner, 1);
+  assert.equal(frame(2)[0], "update", "the enhanced path draws the ring");
+  assert.equal(asked.at(-1).inner, HORIZON_LOD_REACH, "and the WDL ring leaves it out");
+  assert.equal(builds, 2, "the WDL ring is keyed on its inner reach: a change of path rebuilds it");
+  frame(2);
+  assert.equal(builds, 2, "the same reach keeps it");
   // 15.11 (7.08 slice B): with the detailed window drawn the ring covers the window's far tiles instead, and the WDL
   // leaves the window to them (tests/terrain-detail-window.test.mjs).
-  assert.match(source, /\} else if \(enhanced\) \{\n\s*this\.#horizonLod\.update\([^\n]*\n\s*\} else this\.#horizonLod\.clear\(this\.#scene\);/);
-  assert.match(source, /const wdlInner = detailRect \? 1 : inner;/);
-  assert.match(source, /this\.#horizon\.inner === wdlInner/);
-  assert.match(source, /horizonTiles\(world, centre, undefined, wdlInner, detailRect\)/);
+  const rect = { minX: 1, minY: 1, maxX: 2, maxY: 2 };
+  pass.detailWindow = { drawnRect: rect };
+  pass.terrainPlan = { standIns: [{}] };
+  assert.deepEqual(frame(0), ["update", 9], "on every level, with the window's far tiles");
+  assert.deepEqual(asked.at(-1), { inner: 1, exclude: rect });
 });

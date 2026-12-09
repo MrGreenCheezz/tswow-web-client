@@ -1,8 +1,15 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
 import test from "node:test";
+import ts from "typescript";
 
 import { webGlContextCanSubmit } from "../dist/code/browser/WorldRenderer3D.js";
+import { submissionSerialExhausted } from "../dist/code/browser/SubmissionSerial.js";
+import { TERRAIN_GRID_SIZE, terrainGridDependencyFootprint, terrainGridIndex } from "../dist/code/browser/Terrain.js";
+import {
+  assertOrder, assignedExpression, methodHarness, readSource, rendererMember, rendererSource, topLevelDeclarations,
+  withInertFields,
+} from "./source-pins.mjs";
+import { streamingHarness } from "./terrain-streaming-harness.mjs";
 
 test("context-loss submission guard is fail-closed", () => {
   assert.equal(webGlContextCanSubmit({ isContextLost: () => false }), true);
@@ -12,185 +19,200 @@ test("context-loss submission guard is fail-closed", () => {
 });
 
 test("world draw receipt is created only after both renderer submissions", async () => {
-  const source = await readFile(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-  const drawStart = source.indexOf("  draw(\n");
-  const drawEnd = source.indexOf("\n  #resetFrameCounters(): void {", drawStart);
-  assert.ok(drawStart >= 0 && drawEnd > drawStart, "draw source boundary must exist");
-  const draw = source.slice(drawStart, drawEnd);
+  // 13.09 (09.12): `draw` delegates its frame to `#drawFrame`; the order is pinned inside that member by call, not
+  // by a slice up to the next member. The receipt's type and `draw`'s return type are the compiler's to check.
+  const frame = await rendererMember("#drawFrame");
+  const [, , , sky, world, overlay, compose, proof] = assertOrder(frame, [
+    "if (!player?.position) {",
+    "return undefined;", // missing player exits without a receipt
+    // P4. `#beginFullscreenGlow` binds the offscreen buffer *before* the sky pass, or the sky would land on the
+    // canvas and the world beside it.
+    "const glow = this.#beginFullscreenGlow();",
+    "this.#renderer.render(this.#skyScene, this.#camera)",
+    "this.#renderer.render(this.#scene, this.#camera)",
+    // P3. The underwater overlay is the one pass allowed between the world render and the context proof: after
+    // the world so it tints a finished frame, inside the same try so it inherits `autoClear = false`, and before
+    // the proof so a context lost while it draws still cannot produce a receipt.
+    "this.#drawUnderwaterOverlay(now)",
+    // The composite runs after the overlay, so the tint is part of the frame that blooms.
+    "this.#composeFullscreenGlow(glow)",
+    "if (!webGlContextCanSubmit(submissionContext)) return undefined;",
+    // The release sits in `finally`, because a throw between them would otherwise leave the renderer pointed at a
+    // render target and the next portrait would be drawn inside it.
+    "} finally {",
+    "this.#endFullscreenGlow(glow)",
+    "Number.isSafeInteger(submissionSerial)",
+    "this.#submissionSerial = submissionSerial;",
+    "return Object.freeze({ submitted: true as const, submissionSerial })",
+  ], "receipt must follow sky, world, post-render context proof, and renderer cleanup");
+  assert.ok(sky < world && world < overlay && overlay < compose && compose < proof);
+  assert.equal(frame.indexOf("this.#renderer.render(", overlay), -1, "no further renderer submission may follow the overlay");
 
-  assert.match(source, /export interface WorldSubmissionReceipt\s*\{[\s\S]*readonly submitted: true;[\s\S]*readonly submissionSerial: number;/);
-  assert.match(draw, /\): WorldSubmissionReceipt \| undefined \{/);
+  // The serial is checked before anything is submitted (the rule: SubmissionSerial.ts).
+  assertOrder(frame, ["submissionSerialExhausted(this.#submissionSerial)", "const glow = this.#beginFullscreenGlow();"],
+    "an exhausted serial throws before the frame is submitted");
+  assert.equal(submissionSerialExhausted(0), false);
+  assert.equal(submissionSerialExhausted(41), false);
+  assert.equal(submissionSerialExhausted(Number.MAX_SAFE_INTEGER - 1), false, "the last serial that can still be advanced");
+  assert.equal(submissionSerialExhausted(Number.MAX_SAFE_INTEGER), true, "the next would not be safe");
+  assert.equal(submissionSerialExhausted(1.5), true);
+  assert.equal(submissionSerialExhausted(Number.NaN), true);
+  assert.equal(submissionSerialExhausted(Infinity), true);
 
-  const guard = draw.indexOf("if (!player?.position) {");
-  const earlyReturn = draw.indexOf("return undefined;", guard);
-  const sky = draw.indexOf("this.#renderer.render(this.#skyScene, this.#camera);");
-  const world = draw.indexOf("this.#renderer.render(this.#scene, this.#camera);");
-  const contextGuard = draw.indexOf("if (!webGlContextCanSubmit(submissionContext)) return undefined;", world);
-  const finallyBlock = draw.indexOf("} finally {", world);
-  const receipt = draw.indexOf("return Object.freeze({ submitted: true as const, submissionSerial });");
-  assert.ok(guard >= 0 && earlyReturn > guard, "missing player exits without a receipt");
-  assert.ok(sky > earlyReturn && world > sky && contextGuard > world && finallyBlock > contextGuard && receipt > finallyBlock,
-    "receipt must follow sky, world, post-render context proof, and renderer cleanup");
-
-  // P3. The underwater overlay is the one pass allowed between the world render and the context
-  // proof, and its position is the whole design: after the world so it tints a finished frame,
-  // inside the same try so it inherits `autoClear = false`, and before the proof so a context lost
-  // while it draws still cannot produce a receipt. Anything else appearing in that gap is a
-  // regression, not a refactor.
-  const overlay = draw.indexOf("this.#drawUnderwaterOverlay(now);", world);
-  assert.ok(overlay > world && overlay < contextGuard,
-    "the underwater overlay is submitted after the world pass and before the context proof");
-  assert.equal(draw.indexOf("this.#renderer.render(", overlay), -1,
-    "no further renderer submission may follow the overlay inside draw()");
-
-  // P4. The glow chain wraps the three submissions above rather than joining them, and every part
-  // of that is load-bearing. `#beginFullscreenGlow` binds the offscreen buffer *before* the sky
-  // pass, or the sky would land on the canvas and the world beside it; the composite runs after the
-  // overlay, so the tint is part of the frame that blooms; and the release sits in `finally`,
-  // because a throw between them would otherwise leave the renderer pointed at a render target and
-  // the next portrait would be drawn inside it. The chain's own four submissions deliberately live
-  // in helpers below `#resetFrameCounters`, which is why the assertion above still holds.
-  const glowBegin = draw.indexOf("const glow = this.#beginFullscreenGlow();");
-  const glowCompose = draw.indexOf("this.#composeFullscreenGlow(glow);", overlay);
-  const glowEnd = draw.indexOf("this.#endFullscreenGlow(glow);", finallyBlock);
-  assert.ok(glowBegin > earlyReturn && glowBegin < sky,
-    "the offscreen target is bound before the sky pass");
-  assert.ok(glowCompose > overlay && glowCompose < contextGuard,
-    "the glow composite runs after the underwater overlay and before the context proof");
-  assert.ok(glowEnd > finallyBlock,
-    "the render target is handed back in the same finally that restores autoClear");
-
-  assert.match(draw, /Number\.isSafeInteger\(this\.#submissionSerial\)/);
-  assert.match(draw, /this\.#submissionSerial >= Number\.MAX_SAFE_INTEGER/);
-  assert.match(draw, /Number\.isSafeInteger\(submissionSerial\)/);
-  assert.ok(draw.indexOf("this.#submissionSerial = submissionSerial;") > world);
-
-  const resetStart = source.indexOf("  resetReplayEpoch(rngSeed: number): void {");
-  const resetEnd = source.indexOf("\n  /** Leaves deterministic evolution", resetStart);
-  assert.ok(resetStart >= 0 && resetEnd > resetStart, "reset source boundary must exist");
-  assert.equal(source.slice(resetStart, resetEnd).includes("#submissionSerial"), false,
-    "replay reset must not rewind the lifetime submission serial");
+  // Replay reset must not rewind the lifetime submission serial (was: its text must not name the field).
+  const Reset = await methodHarness(await rendererSource(), "WorldRenderer3D", ["resetReplayEpoch", "#resetFrameCounters"]);
+  const reset = withInertFields(new Reset());
+  Object.assign(reset, { submissionSerial: 42, renderFrameDepth: 0, visuals: [], pendingVisualAnimations: [], actions: new Map(),
+    gameObjectAnimations: new Map(), mountSpecials: new Map(), environment: new Map(), gameObjects: new Map(), units: new Map(),
+    effects: new Map(), skyboxSkinned: undefined, drawPhaseMs: {} });
+  reset.resetReplayEpoch(7);
+  assert.equal(reset.submissionSerial, 42, "replay reset must not rewind the lifetime submission serial");
 });
 
+function cpuClient() {
+  const calls = [];
+  return {
+    calls, pins: [], version: 1,
+    setActiveTiles(map, grids) { calls.push(["cpu", map, grids.length]); this.pins = [...grids]; },
+    tileRevision() { return this.version * 9; }, ownRevision() { return this.version; },
+    heightAt() { return 1; }, isHole() { return false; }, isReady() { return true; },
+  };
+}
+const position = (gx, fraction = 0.5) => ({ x: (32 - gx - fraction) * TERRAIN_GRID_SIZE, y: -0.5 * TERRAIN_GRID_SIZE, z: 0, orientation: 0 });
+
 test("world terrain update pins its complete CPU dependency ring and clears invalid centres", async () => {
-  const source = await readFile(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-  const start = source.indexOf("  #updateTerrain(");
-  const end = source.indexOf("\n  /**\n   * The ground beyond the ring", start);
-  assert.ok(start >= 0 && end > start, "terrain update source boundary must exist");
-  const update = source.slice(start, end);
-
-  assert.match(update, /if \(map === undefined \|\| !center\) \{[\s\S]*terrainClient\?\.setActiveTiles\(undefined, \[\]\);[\s\S]*return;/,
-    "an invalid map or centre clears stale pins");
-  assert.match(update, /terrainClient\?\.setActiveTiles\(map, plan\.dependencies\);/,
-    "the renderer pins every dependency selected by the bounded streaming plan");
-  assert.match(update, /const grids = plan\.visible;/,
-    "only the plan's visible 3x3 enters foreground builds");
-
-  const invalid = update.indexOf("if (map === undefined || !center) {");
-  const invalidClear = update.indexOf("this.clearTerrain();", invalid);
-  const invalidSplat = update.indexOf("splatClient?.setActiveTiles(undefined, []);", invalid);
-  const invalidCpu = update.indexOf("terrainClient?.setActiveTiles(undefined, []);", invalid);
-  assert.ok(invalidClear > invalid && invalidSplat > invalidClear && invalidCpu > invalidSplat,
-    "invalid terrain detaches renderer materials before splat eviction and CPU pin clearing");
-
-  const visible = update.indexOf("if (plan !== this.#terrainPlan)");
-  const removal = update.indexOf("this.#removeTerrain", visible);
-  const splatPins = update.indexOf("splatClient?.setActiveTiles(map, plan.retained);", visible);
-  // P1-13b: an indexed walk over the plan's visible tiles and their prebuilt keys.
-  const build = update.indexOf("for (let index = 0; index < grids.length; index++)", splatPins);
-  assert.ok(visible >= 0 && removal > visible && splatPins > removal && build > splatPins,
+  // 13.09 (09.12): `#updateTerrain` run as it is (terrain-streaming-harness), not its text.
+  const renderer = streamingHarness(await rendererSource());
+  const cpu = cpuClient();
+  const splatCalls = [];
+  const splat = { stats: { active: 0 }, get() {},
+    setActiveTiles: (map, tiles) => splatCalls.push({ map, tiles: tiles.length, terrains: [...renderer.terrains.keys()] }) };
+  renderer.updateTerrain(position(32), 0, () => 1, cpu, splat);
+  const plan = renderer.terrainPlan;
+  assert.deepEqual(cpu.pins, [...plan.dependencies], "the renderer pins every dependency selected by the bounded streaming plan");
+  assert.ok(plan.dependencies.length > plan.visible.length);
+  for (const key of renderer.terrains.keys()) assert.ok(plan.visibleKeys.has(key), `only the plan's visible 3x3 enters foreground builds (${key})`);
+  assert.equal(splatCalls.at(-1).map, 0);
+  for (const key of splatCalls.at(-1).terrains) assert.ok(plan.retainedKeys.has(key),
     "old materials are detached before retained splat eviction and new tile lookup");
-  assert.match(source, /public clearTerrain\(\): void \{[\s\S]*this\.#removeTerrain/,
-    "public terrain cleanup reuses the normal removal path");
+
+  // An invalid map or centre clears stale pins, materials first.
+  cpu.calls.length = 0;
+  splatCalls.length = 0;
+  renderer.updateTerrain(position(32), undefined, () => 1, cpu, splat);
+  assert.equal(renderer.terrains.size, 0, "invalid terrain detaches renderer materials");
+  assert.deepEqual(splatCalls, [{ map: undefined, tiles: 0, terrains: [] }], "before splat eviction");
+  assert.deepEqual(cpu.calls, [["cpu", undefined, 0]], "and CPU pin clearing");
+  renderer.updateTerrain(position(32), 0, () => 1, cpu, splat);
+  renderer.updateTerrain({ x: 1e9, y: 1e9, z: 0, orientation: 0 }, 0, () => 1, cpu, splat);
+  assert.equal(renderer.terrains.size, 0, "a centre off the map clears too");
+  assert.deepEqual(cpu.pins, []);
+
+  // Public terrain cleanup reuses the normal removal path.
+  renderer.updateTerrain(position(32), 0, () => 1, cpu, splat);
+  assert.ok(renderer.terrains.size > 0);
+  renderer.clearTerrain();
+  assert.equal(renderer.terrains.size, 0);
+  assert.equal(renderer.scene.children.length, 0, "every removed tile leaves the scene");
 });
 
 test("terrain tile builds are staggered so a tile crossing cannot hitch one frame", async () => {
-  const source = await readFile(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-  assert.match(source, /const TERRAIN_BUILD_BUDGET = 1;/,
-    "the stagger budget is a named constant beside the other build budgets");
-  assert.match(source, /const TERRAIN_REPAIR_STEPS = 128;/);
-  const start = source.indexOf("  #updateTerrain(");
-  const end = source.indexOf("\n  /**\n   * The ground beyond the ring", start);
-  assert.ok(start >= 0 && end > start, "terrain update source boundary must exist");
-  const update = source.slice(start, end);
-  assert.match(update, /let terrainBuilds = 0;/, "the build count resets every frame");
-  assert.match(update, /this\.#terrainRepairsPending = 0;/, "visible repair demand resets every frame");
-  assert.match(update, /if \(!isCenterTile && terrainBuilds >= TERRAIN_BUILD_BUDGET\) continue;/,
-    "a skipped tile keeps its stale state and is rebuilt on a later frame rather than dropped");
-  assert.match(update, /terrainBuilds\+\+;/, "only completed builds spend the budget");
-  assert.match(update, /step < TERRAIN_REPAIR_STEPS && performance\.now\(\) < deadline/,
-    "repair work is bounded by both the time allowance and the step cap");
-  assert.match(update, /const settled = this\.#terrains\.get\(key\);/,
-    "a budgeted-out tile has no entry until its build runs");
+  // The harness compiles the members with the renderer's budgets; these two say they are the product's.
+  const source = await rendererSource();
+  assert.equal(assignedExpression(source, "const TERRAIN_BUILD_BUDGET"), "1", "one tile build per frame beside the centre");
+  const repairSteps = Number(assignedExpression(source, "const TERRAIN_REPAIR_STEPS"));
+  assert.ok(Number.isInteger(repairSteps) && repairSteps > 0);
+
+  const renderer = streamingHarness(source);
+  const cpu = cpuClient();
+  renderer.updateTerrain(position(32), 0, () => 1, cpu, undefined);
+  const first = renderer.builds;
+  assert.ok(first >= 1 && first <= 2, "the centre tile is exempt; one more tile at most spends the frame's budget");
+  assert.ok(renderer.terrains.has(renderer.terrainPlan.visibleTileKeys[renderer.terrainPlan.visible.findIndex((grid) =>
+    terrainGridIndex(position(32).x, position(32).y) === terrainGridIndex((31.5 - grid.x) * TERRAIN_GRID_SIZE, (31.5 - grid.y) * TERRAIN_GRID_SIZE))]),
+  "the tile under the player is built on the first frame");
+  assert.equal(renderer.terrains.size, first, "a budgeted-out tile has no entry until its build runs");
+  renderer.updateTerrain(position(32), 0, () => 1, cpu, undefined);
+  assert.equal(renderer.builds, first + 1, "the build count resets every frame; a skipped tile is built on a later frame");
+  for (let frame = 0; frame < 10; frame++) renderer.updateTerrain(position(32), 0, () => 1, cpu, undefined);
+  assert.equal(renderer.terrains.size, 9, "rather than dropped");
+
+  // Visible repair demand resets every frame: a frame with nothing due reports none.
+  cpu.version++;
+  renderer.updateTerrain(position(32), 0, () => 1, cpu, undefined);
+  assert.ok(renderer.terrainRepairsPending > 0);
+  cpu.version--;
+  for (let frame = 0; frame < 40; frame++) renderer.updateTerrain(position(32), 0, () => 1, cpu, undefined);
+  assert.equal(renderer.terrainRepairsPending, 0);
+
+  // Repair work is bounded by both the time allowance and the step cap.
+  const advanced = async (clock) => {
+    const Repair = await methodHarness(source, "WorldRenderer3D", ["#advanceTerrainRepair"],
+      { performance: clock, TERRAIN_PREPARE_MS: 1.5, TERRAIN_REPAIR_STEPS: repairSteps });
+    const repair = withInertFields(new Repair());
+    let steps = 0;
+    repair.terrainRepair = { steps: { next() { steps++; return { done: false }; } } };
+    repair.advanceTerrainRepair();
+    return steps;
+  };
+  assert.equal(await advanced({ now: () => 0 }), repairSteps, "a frozen clock stops at the step cap");
+  let time = 0;
+  assert.equal(await advanced({ now: () => (time += 1) }), 1, "a slow step stops at the time allowance");
 });
 
 test("terrain pins reuse a stable streaming plan between centre and approach changes", async () => {
-  const source = await readFile(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-  const start = source.indexOf("  #updateTerrain(");
-  const end = source.indexOf("\n  /**\n   * The ground beyond the ring", start);
-  assert.ok(start >= 0 && end > start, "terrain update source boundary must exist");
-  const update = source.slice(start, end);
-  assert.match(update, /if \(plan !== this\.#terrainPlan\) \{/,
-    "pin ring and removals are skipped while the streaming plan is unchanged");
-  assert.match(update, /const grids = plan\.visible;/,
-    "the revision loop reuses the cached footprint instead of rebuilding it");
+  const renderer = streamingHarness(await rendererSource());
+  const cpu = cpuClient();
+  renderer.updateTerrain(position(32), 0, () => 1, cpu, undefined);
+  const plan = renderer.terrainPlan;
+  renderer.updateTerrain(position(32, 0.4), 0, () => 1, cpu, undefined);
+  assert.equal(renderer.terrainPlan, plan, "the same centre keeps its plan");
+  assert.equal(cpu.calls.length, 1, "pin ring and removals are skipped while the streaming plan is unchanged");
+  renderer.updateTerrain(position(31), 0, () => 1, cpu, undefined);
+  assert.notEqual(renderer.terrainPlan, plan);
+  assert.equal(cpu.calls.length, 2, "a new centre re-pins");
 });
 
 test("missing-player draw and world teardown release renderer users before splat ownership", async () => {
-  const rendererSource = await readFile(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-  const drawStart = rendererSource.indexOf("  draw(\n");
-  const drawEnd = rendererSource.indexOf("\n  #resetFrameCounters(): void {", drawStart);
-  const draw = rendererSource.slice(drawStart, drawEnd);
-  const guard = draw.indexOf("if (!player?.position) {");
-  const clear = draw.indexOf("this.clearTerrain();", guard);
-  const splat = draw.indexOf("splatClient?.setActiveTiles(undefined, []);", guard);
-  const cpu = draw.indexOf("terrainClient?.setActiveTiles(undefined, []);", guard);
-  assert.ok(guard >= 0 && clear > guard && splat > clear && cpu > splat,
-    "draw without a player detaches materials before splat eviction");
+  assertOrder(await rendererMember("#drawFrame"), ["if (!player?.position) {", "this.clearTerrain()",
+    "splatClient?.setActiveTiles(undefined, [])", "terrainClient?.setActiveTiles(undefined, [])", "return undefined"],
+  "draw without a player detaches materials before splat eviction");
 
-  const context = await readFile(new URL("../src/browser/game/Context.ts", import.meta.url), "utf8");
-  const contextStart = context.indexOf("export function clearWorldContext(): void {");
-  const contextEnd = context.indexOf("\n}", contextStart);
-  const cleanup = context.slice(contextStart, contextEnd);
-  const contextClear = cleanup.indexOf("game.renderer?.clearTerrain();");
-  const contextDispose = cleanup.indexOf("game.terrainSplat?.dispose();");
-  const dropSplat = cleanup.indexOf("game.terrainSplat = undefined;");
-  assert.ok(contextClear >= 0 && contextDispose > contextClear && dropSplat > contextDispose,
+  const cleanup = topLevelDeclarations(ts, await readSource("browser/game/Context.ts"), ["clearWorldContext"]).clearWorldContext.toString();
+  assertOrder(cleanup, ["game.renderer?.clearTerrain()", "game.terrainSplat?.dispose()", "game.terrainSplat = undefined"],
     "world teardown drops material users, disposes splats, then drops references");
 
-  const loop = await readFile(new URL("../src/browser/game/Loop.ts", import.meta.url), "utf8");
-  const player = loop.indexOf("const player = world?.state.selfGuid");
-  const branch = loop.indexOf("if (world && player?.position && !worldPanel.hidden)", player);
-  const noPlayer = loop.slice(player, branch);
-  const liveClear = noPlayer.indexOf("game.renderer?.clearTerrain();");
-  const liveSplat = noPlayer.indexOf("game.terrainSplat?.setActiveTiles(undefined, []);");
-  assert.ok(liveClear >= 0 && liveSplat > liveClear,
-    "the live no-player path releases renderer users before emptying the splat active set");
+  const frame = topLevelDeclarations(ts, await readSource("browser/game/Loop.ts"), ["frame"]).frame.toString();
+  assertOrder(frame, ["const player = world?.state.selfGuid", "game.renderer?.clearTerrain()",
+    "game.terrainSplat?.setActiveTiles(undefined, [])", "if (world && player?.position && !worldPanel.hidden)"],
+  "the live no-player path releases renderer users before emptying the splat active set");
 });
 
 test("the production loop updates terrain pins after state drain and before loading", async () => {
-  const source = await readFile(new URL("../src/browser/game/Loop.ts", import.meta.url), "utf8");
-  const frameStart = source.indexOf("function frame(now: number): void {");
-  const frameEnd = source.indexOf("\n}\n\n/**\n * One frame", frameStart);
-  assert.ok(frameStart >= 0 && frameEnd > frameStart, "frame source boundary must exist");
-  const frame = source.slice(frameStart, frameEnd);
-  const drained = frame.indexOf("drainWorldState();");
-  const pins = frame.indexOf("updateTerrainActiveTiles");
-  const loading = frame.indexOf("updateLoadingScreen(now);");
-  const rendererBranch = frame.indexOf("if (renderer) {");
-  assert.ok(drained >= 0 && pins > drained && loading > pins,
+  const loop = await readSource("browser/game/Loop.ts");
+  const frame = topLevelDeclarations(ts, loop, ["frame"]).frame.toString();
+  assertOrder(frame, ["drainWorldState()", "updateTerrainActiveTiles(", "updateLoadingScreen(now)"],
     "active terrain pins must be refreshed after state drain and before loading readiness");
-  assert.ok(pins < rendererBranch,
+  assertOrder(frame, ["updateTerrainActiveTiles(", "if (renderer) {"],
     "the live terrain pin caller must be outside the renderer/WebGL branch");
 
-  const helperStart = source.indexOf("function updateTerrainActiveTiles");
-  const helperEnd = source.indexOf("\n}\n\nfunction frame", helperStart);
-  assert.ok(helperStart >= 0 && helperEnd > helperStart, "terrain pin helper boundary must exist");
-  const helper = source.slice(helperStart, helperEnd);
-  assert.match(helper, /if \(world\?\.mapId === undefined \|\| !player\?\.position\) \{[\s\S]*setActiveTiles\(undefined, \[\]\);/,
-    "no world, map, or player clears stale active pins");
-  assert.match(helper, /terrainGridDependencyFootprint\(player\.position\.x, player\.position\.y\)/,
+  // The helper run as it is, over a recorded terrain client.
+  const calls = [];
+  const game = { terrain: { setActiveTiles: (map, grids) => calls.push([map, grids.length]) } };
+  let subject;
+  const { updateTerrainActiveTiles: update } = topLevelDeclarations(ts, loop, ["updateTerrainActiveTiles"], {
+    game, viewSubject: () => subject, terrainGridIndex, terrainGridDependencyFootprint,
+    lastTerrainFootprintKey: Number.NaN, NO_TERRAIN_FOOTPRINT: -1,
+  });
+  update(undefined);
+  assert.deepEqual(calls, [[undefined, 0]], "no world, map, or player clears stale active pins");
+  subject = { position: { x: position(32).x, y: position(32).y } };
+  update({ mapId: 0 });
+  assert.deepEqual(calls[1], [0, terrainGridDependencyFootprint(subject.position.x, subject.position.y).length],
     "valid player positions use the clipped dependency footprint");
-  assert.match(helper, /if \(grids\.length === 0\) \{[\s\S]*setActiveTiles\(undefined, \[\]\);/,
-    "an out-of-map player centre also clears stale active pins");
+  update({ mapId: 0 });
+  assert.equal(calls.length, 2, "standing still re-pins nothing");
+  subject = { position: { x: 1e9, y: 1e9 } };
+  update({ mapId: 0 });
+  assert.deepEqual(calls[2], [undefined, 0], "an out-of-map player centre also clears stale active pins");
 });

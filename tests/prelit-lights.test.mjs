@@ -18,6 +18,11 @@ import { ADT_MODEL_TO_SCENE, placeEnvironmentNode } from "../dist/code/browser/W
 import { MemoryAssetBackend, PersistentAssetStore } from "../dist/code/browser/PersistentAssetStore.js";
 import { wmoLanterns } from "../dist/code/browser/WmoOpenAirLamps.js";
 import { noteGatewayAssetGenerations, resetGatewayGeneration } from "../dist/code/browser/GatewayGeneration.js";
+import { fixtureLightClockMs } from "../dist/code/browser/FixtureLightClock.js";
+import {
+  assertGuard, assertOrder, callArguments, guardedBlock, readSource, rendererHarness, rendererMember,
+  withInertFields,
+} from "./source-pins.mjs";
 
 const cache = new URL("../bench/cache/", import.meta.url);
 const noCache = existsSync(new URL("index.json", cache))
@@ -454,33 +459,73 @@ test("24.10 (7.50): the catalog asks for lamp models nearest first and learns wh
   assert.equal(prelit.count, 2);
 });
 
-test("24.10 (7.50): the renderer's wiring — cinematic only, the built mesh's frame, built lamps skipped", () => {
-  const renderer = readFileSync(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
+test("24.10 (7.50): the renderer's wiring — cinematic only, the built mesh's frame, built lamps skipped", async () => {
+  // 13.09 (09.12, lane look): by member, guard and argument; the curtain runs on its own text; the doodad clock is a
+  // rule of its own (FixtureLightClock.ts).
+  const fixtures = await rendererMember("#updateFixtureLights");
   // The faithful profile never reaches the prelit list, the catalog or its model requests.
   // 24.10 (7.50): and the buildings' lamp tables ride the same pump (WmoLampTableClient.ts).
   // 25.10 (7.50): and the lit-model index (LitModelIndexClient.ts, tests/lit-model-index.test.mjs).
-  assert.match(renderer, /if \(cinematic\) \{\n\s+this\.#lightModels = client;\n\s+this\.#lightCatalog\.pump\(client, client \? this\.#lampTableSource\(client\.baseUrl\) : undefined,.*\n\s+client \? this\.#litModelSource\(client\.baseUrl\) : undefined\);.*\n\s+this\.#prelitLights\.update\(/);
-  assert.match(renderer, /if \(cinematic\) this\.#lightCatalog\.noteLit\(name, model\);/);
+  assertGuard(fixtures, "this.#lightCatalog.noteLit(name, model)", ["cinematic"], "a lit model is noted");
+  const prelit = guardedBlock(fixtures, "this.#lightModels = client");
+  assert.deepEqual(prelit.terms, ["cinematic"]);
+  assertOrder(prelit.body, ["this.#lightCatalog.pump(", "this.#prelitLights.update(", "this.#prelitLights.forEachNear("],
+    "the prelit lamps, cinematic only");
+  assert.deepEqual(callArguments(fixtures, "this.#lightCatalog.pump"), ["client",
+    "client ? this.#lampTableSource(client.baseUrl) : undefined", "client ? this.#litModelSource(client.baseUrl) : undefined"]);
   // Placed as `#wvmNode` places the mesh, and a placement with a built model is left to itself.
-  assert.match(renderer, /target\.makeRotationFromQuaternion\(ADT_MODEL_TO_SCENE\)\.premultiply\(frame\.matrix\)/);
-  assert.match(renderer, /built: \(id\) => this\.#environment\.get\(id\)\?\.wvm !== undefined/);
-  assert.match(renderer, /this\.#zoneFogFar, this\.#prelitFar, this\.#openAirDoodad\)/);
-  // The curtain: off the cinematic profile nothing waits, and no lamp holds it past the cap.
-  assert.match(renderer, /lightsReadyAround\(map: number, x: number, y: number\): boolean \{\n\s+if \(this\.#lightingProfile\.cinematicLights <= 0\) return true;/);
-  assert.match(renderer, /if \(now - wait\.since > LIGHTS_READY_WAIT_MS\) return true;/);
-  // Ready only a frame after the light lists were told to rebuild at once (no half-second throttle at the lift).
-  assert.match(renderer, /if \(!wait\.flushed\) \{\n\s+wait\.flushed = true;\n\s+this\.#prelitLights\.flush\(\);\n\s+this\.#farLightGlows\.flush\(\);\n\s+return false;/);
+  const host = await rendererMember("#prelitHost");
+  assert.ok(host.includes("target.makeRotationFromQuaternion(ADT_MODEL_TO_SCENE).premultiply(frame.matrix)"));
+  assert.ok(host.includes("built: (id) => this.#environment.get(id)?.wvm !== undefined"));
+  assert.deepEqual(callArguments(fixtures, "this.#farLightGlows.update").slice(3),
+    ["this.#zoneFogFar", "this.#prelitFar", "this.#openAirDoodad"]);
   // 15.11 (7.50): an environment doodad's light runs on the frame clock its batch materials are drawn on, the clock
   // the prelit stand-in samples (a game object's keeps its mixer's).
-  assert.match(renderer, /const animationMs = rendered\.skinned && !\("fixtureLights" in rendered\) \? rendered\.skinned\.mixer\.time \* 1000 : now;/);
+  const skinned = { mixer: { time: 2.5 } };
+  assert.equal(fixtureLightClockMs(skinned, true, 900), 900, "an environment doodad: the frame clock");
+  assert.equal(fixtureLightClockMs(skinned, false, 900), 2500, "a posed game object: its mixer");
+  assert.equal(fixtureLightClockMs(undefined, false, 900), 900, "unposed: the frame clock");
+  assert.deepEqual(callArguments(fixtures, "const animationMs = fixtureLightClockMs"),
+    ["rendered.skinned", "\"fixtureLights\" in rendered", "now"]);
   // lamps7 follow-up: and a blinking built lamp keeps its rank while dark, as the prelit one does.
-  assert.match(renderer, /if \(sampleFixtureLightKept\(fixture, model, matrix, animationMs, now, this\.#localLightSample\)\) \{/);
+  assert.deepEqual(callArguments(fixtures, "sampleFixtureLightKept"),
+    ["fixture", "model", "matrix", "animationMs", "now", "this.#localLightSample"]);
+  assertGuard(fixtures, "selection.add(this.#localLightSample, focus)",
+    ["sampleFixtureLightKept(fixture, model, matrix, animationMs, now, this.#localLightSample)"]);
+
+  // The curtain: off the cinematic profile nothing waits, and no lamp holds it past the cap; ready only a frame after
+  // the light lists were told to rebuild at once (no half-second throttle at the lift).
+  let clock = 0;
+  const flushed = [];
+  const Harness = await rendererHarness(["lightsReadyAround"], {
+    terrainGridIndex: () => 0, performance: { now: () => clock }, LIGHTS_READY_WAIT_MS: 1000, LIGHTS_READY_RANGE: 1,
+  });
+  const h = withInertFields(new Harness());
+  let pending = 1;
+  Object.assign(h, {
+    lightingProfile: { cinematicLights: 0 }, lightsWait: undefined, lightModels: { tileAnswered: () => true },
+    prelitLights: { pendingNear: () => pending, flush: () => flushed.push("prelit") },
+    farLightGlows: { flush: () => flushed.push("far") },
+  });
+  assert.equal(h.lightsReadyAround(0, 0, 0), true, "off the cinematic profile nothing waits");
+  h.lightingProfile.cinematicLights = 1;
+  assert.equal(h.lightsReadyAround(0, 0, 0), false, "a lamp model still to come");
+  pending = 0;
+  assert.equal(h.lightsReadyAround(0, 0, 0), false, "known: the lists rebuild first");
+  assert.deepEqual(flushed, ["prelit", "far"]);
+  assert.equal(h.lightsReadyAround(0, 0, 0), true, "and a frame later the curtain may lift");
+  pending = 1;
+  h.lightsWait = undefined;
+  assert.equal(h.lightsReadyAround(0, 0, 0), false);
+  clock = 1001;
+  assert.equal(h.lightsReadyAround(0, 0, 0), true, "no lamp holds the curtain past the cap");
   const curtain = readFileSync(new URL("../src/browser/ui/LoadingScreen.ts", import.meta.url), "utf8");
   // 05.11 (5.36): a short hop holds the player with no curtain shown (`groundHold`); nothing is lifted at its end,
   // so it waits for the ground only and never for lamps. Red since then (13.09): this line still read the 24.10 form.
   assert.match(curtain, /\} else if \(!groundHold && !pageLightsReady\(world\.mapId, position\.x, position\.y\)\) \{/);
-  const worker = readFileSync(new URL("../src/browser/RenderWorkerSession.ts", import.meta.url), "utf8");
-  assert.match(worker, /clients\.terrain\.isReady\(map, at\[0\], at\[1\]\) && this\.#renderer\.lightsReadyAround\(map, at\[0\], at\[1\]\)/);
+  const worker = await readSource("browser/RenderWorkerSession.ts");
+  assert.ok(worker.includes("clients.terrain.isReady(map, at[0], at[1]) && this.#renderer.lightsReadyAround(map, at[0], at[1])"),
+    "the worker folds the lamps into its readiness");
 });
 
 test("24.10 (7.50): a city's lamp posts read in an earlier session light before their groups arrive", async () => {

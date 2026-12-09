@@ -3,7 +3,6 @@
 // stored the MODD light bytes through three's normalized `setXYZ`, which expects 0…1 and stores
 // round(v * 255) into a Uint8Array — 256 - v per channel. Real bytes from the inn below.
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import test from "node:test";
 import * as THREE from "three";
 import { writeInstancedLocalLight } from "../dist/code/browser/InstancedLocalLight.js";
@@ -57,13 +56,15 @@ test("the Goldshire inn's room-lit furniture keeps its warm MODD light in the in
   assert.deepEqual(decoded(wrong, 0), [150, 180, 205]);
 });
 
-test("the world renderer writes instanced local light as bytes, never through normalized setXYZ", () => {
-  const renderer = readFileSync("src/browser/WorldRenderer3D.ts", "utf8");
-  // Booleans, not assert.match: a failure must not print the whole renderer.
-  assert.equal(/new THREE\.InstancedBufferAttribute\(new Uint8Array\(capacity \* 3\), 3, true\)/.test(renderer), true,
+test("the world renderer writes instanced local light as bytes, never through normalized setXYZ", async () => {
+  // 13.09 (09.12, lane look): by member and argument.
+  const { callArguments, rendererMember, rendererSource } = await import("./source-pins.mjs");
+  const instances = await rendererMember("#updateInstances");
+  assert.deepEqual(callArguments(instances, "new THREE.InstancedBufferAttribute"), ["new Uint8Array(capacity * 3)", "3", "true"],
     "the bucket's attribute is the normalized byte attribute this writer is for");
-  assert.equal(/writeInstancedLocalLight\(entry\.localLight\.attribute,\s*index,\s*localLight\)/.test(renderer), true,
+  assert.deepEqual(callArguments(instances, "writeInstancedLocalLight"), ["entry.localLight.attribute", "index", "localLight"],
     "each copy's MODD bytes go through the byte writer");
-  assert.equal(/localLight\.attribute\.setXYZ\(/.test(renderer), false,
+  // Booleans, not assert.match: a failure must not print the whole renderer.
+  assert.equal(/localLight\.attribute\.setXYZ\(/.test(await rendererSource()), false,
     "setXYZ on a normalized attribute rescales 0..255 bytes and inverts the colour");
 });

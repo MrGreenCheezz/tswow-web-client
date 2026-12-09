@@ -7,7 +7,6 @@
 
 import assert from "node:assert/strict";
 import test from "node:test";
-import { readFile } from "node:fs/promises";
 import * as THREE from "three";
 
 import {
@@ -15,6 +14,7 @@ import {
 } from "../dist/code/browser/WmoRunLook.js";
 import { applyWorldLight, createWorldLightUniforms } from "../dist/code/browser/WorldLighting.js";
 import { applyWmoInteriorFog, wmoRunMaterialCacheKey } from "../dist/code/browser/WorldRenderer3D.js";
+import { assertGuard, assertOrder, callArguments, rendererMember } from "./source-pins.mjs";
 
 const record = (shader, { flags = 0, sidn = [0, 0, 0, 0], texture2 = "" } = {}) => ({
   flags, shader, blendMode: 0, groundType: 0, sidnColour: sidn, diffColour: [0, 0, 0, 0], colour2: [0, 0, 0, 0], texture2,
@@ -71,15 +71,19 @@ test("a run with no look keeps the exact cache key it always had; a look makes i
 });
 
 test("the renderer applies a look only when the run names a record that has one", async () => {
-  const source = await readFile(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-  const body = source.slice(source.indexOf("  #wmoRunMaterial("), source.indexOf("  #wmoEnvTexture("));
+  // 13.09 (09.12, lane look): by member, argument, guard and order.
+  const body = await rendererMember("#wmoRunMaterial");
   // 13.10 7.11: an F_UNLIT run asks for its look as an unlit one does (no night glow).
-  assert.match(body, /const look = record === undefined\r?\n\s+\? undefined\r?\n\s+: wmoRunLook\(wmoRunMaterial\(model, run\), interior \|\| state\.unlit, model\.materialTextureUrls\?\.\[record\],\r?\n\s+group\.mesh\?\.secondUvs !== undefined\);/);
-  assert.match(body, /look === undefined \? undefined : \{ record: record!, key: wmoRunLookKey\(look\) \}/);
-  assert.match(body, /if \(look\) \{ \/\/ 05\.10-A7b-2 \(7\.11 P1\)\r?\n\s+applyWmoRunLook\(value, look, \{ daylight: this\.#worldLight\.wowDaylight \},/);
+  assertOrder(body, ["const look = record === undefined", "wmoRunLook("], "a run without a record has no look");
+  assert.deepEqual(callArguments(body, "wmoRunLook"), ["wmoRunMaterial(model, run)", "interior || state.unlit",
+    "model.materialTextureUrls?.[record]", "group.mesh?.secondUvs !== undefined"]);
+  assert.equal(callArguments(body, "wmoRunMaterialCacheKey")[6],
+    "look === undefined ? undefined : { record: record!, key: wmoRunLookKey(look) }", "the look is part of the material's key");
+  assertGuard(body.replace(/\/\/[^\n]*/g, ""), "applyWmoRunLook(", ["look"], "a look only when there is one");
+  assert.deepEqual(callArguments(body, "applyWmoRunLook").slice(0, 3), ["value", "look", "{ daylight: this.#worldLight.wowDaylight }"]);
   // Before the world light and the room fog wrap it: their hooks run first, the look's after.
-  assert.ok(body.indexOf("applyWmoRunLook(") < body.indexOf("applyWmoInteriorFog(value"));
-  assert.ok(body.indexOf("applyWmoRunLook(") < body.indexOf("applyWorldLight(value"));
+  assertOrder(body, ["applyWmoRunLook(", "applyWmoInteriorFog(value"]);
+  assertOrder(body, ["applyWmoRunLook(", "applyWorldLight(value"]);
 });
 
 test("a look with nothing for its material installs no hook", () => {

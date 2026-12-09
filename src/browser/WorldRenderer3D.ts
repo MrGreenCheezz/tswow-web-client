@@ -78,6 +78,7 @@ import { setWmoReliefActive, trackWmoReliefMaterial, wmoReliefActive, wmoRunReli
 import { setReliefStrength as setSharedReliefStrength } from "./ReliefStrength.js"; // 24.10 (7.47)
 import { M2_RELIEF_BUILD, M2_RELIEF_BUILD_PREFIX, m2ReliefActive, type M2ReliefBuild } from "./M2Relief.js"; // 23.10 (7.47 stage 3)
 import { setTerrainSpecularColour, setTerrainSpecularStrength, terrainGlintDrawn, terrainSpecularStrength } from "./TerrainSplat.js"; // 05.10-A7b-7Г; 13.10 7.16
+import { liveFrameElapsed } from "./LiveFrameElapsed.js"; // 13.09 (09.12)
 import {
   GROUND_COVER_BUDGET, GROUND_COVER_MARGIN, GROUND_COVER_MAX_RADIUS, createGroundCoverCellCache,
   groundCoverRecipeSource, hypot2, scatterGroundCover, writeGroundCoverInstanceMatrices,
@@ -106,7 +107,12 @@ import { sampleFixtureLightKept } from "./LightTemplateMotion.js"; // 15.11 (7.5
 import { SpellLights } from "./SpellLights.js"; // 23.10 (6.27); 25.10 kinds
 import { spellLightKind } from "./SpellLightKind.js"; // 13.09: out of the renderer, tests/spell-light-rules
 import { cinematicShaftStrength } from "./CinematicShaftStrength.js"; // 13.09: tests/god-rays
+import { cinematicProfileFor } from "./CinematicProfileGate.js"; // 13.09 (09.12): tests/cinematic-post
+import { instanceBucketKey } from "./InstanceBucketKey.js"; // 13.09 (09.12): tests/wmo-doodad-tint
+import { fixtureLightClockMs } from "./FixtureLightClock.js"; // 13.09 (09.12): tests/prelit-lights
 import { poseTransitionGivesWay } from "./PoseTransitionCut.js"; // 13.09: tests/fall-and-transitions
+import { spellKitPhaseAdmitted } from "./SpellKitAdmission.js"; // 13.09 (09.12): tests/world-visibility
+import { prefetchScanDue, WARM_PRUNE_INTERVAL_FRAMES, warmPruneDue } from "./EnvironmentCadence.js"; // 13.09 (09.12): tests/environment-admission
 import { MissileTrails, missileTrailColour } from "./MissileTrails.js"; // 26.10 (6.27, test)
 import { LootBeams } from "./LootBeams.js"; // 26.10
 import { UnitTints, WHITE } from "./UnitTints.js"; // 25.10 (6.27)
@@ -154,6 +160,8 @@ import {
   SCENERY_SHADOW_CAST, SCENERY_SHADOW_FAR, SCENERY_SHADOW_RECEIVE, sceneryShadowFlags, type SceneryShadowTraits,
   sceneryShadowsWanted, // 11.10
 } from "./SceneryShadowFlags.js"; // P2-02a
+import { anyPosedFar } from "./SceneryFarPosed.js"; // 13.09 (09.12): tests/scenery-shadow-flags
+import { submissionSerialExhausted } from "./SubmissionSerial.js"; // 13.09 (09.12): tests/world-renderer-submission
 import {
   applyHorizonAerialFog, applyWorldLight, createWorldLightUniforms,
   setWorldLightAerialFog, setWorldLightDaylight, setWorldLightImmersiveStrength, setWorldLightUniforms,
@@ -1023,11 +1031,7 @@ export function worldBuiltModelCacheKey(
 const ENVIRONMENT_BUDGET = 320;
 /** Hidden placements retained from roughly three previous camera sectors for a bounded 360° turn. */
 export const ENVIRONMENT_WARM_EXTERIOR_BUDGET = 960;
-/**
- * Warm-cap enforcement cadence, in submitted frames (~0.5 s at 60 fps). Eviction is invisible
- * (warm residents are hidden), so it does not need to run on the frame the overflow appears.
- */
-const WARM_PRUNE_INTERVAL_FRAMES = 30;
+// 13.09 (09.12): the warm-cap cadence (`WARM_PRUNE_INTERVAL_FRAMES`, `warmPruneDue`) is in EnvironmentCadence.ts.
 /**
  * A WMO's own doodads — the tables, kegs and book stacks inside a building — are drawn on a much
  * shorter leash. They arrive as placements without their source-room ordinal, so WMO portal
@@ -5647,7 +5651,7 @@ export class WorldRenderer3D {
    */
   #applyCinematicProfile(): void {
     // 05.10-7.20: the comparison level (3) is the same classic frame with shadows: no cinematic leaf.
-    const profile = lightingClassicLook(this.#lightingProfile.quality) ? undefined : this.#cinematicRequested;
+    const profile = cinematicProfileFor(this.#lightingProfile.quality, this.#cinematicRequested);
     const before = this.#cinematic.profile;
     const postChanged = this.#cinematic.setProfile(profile);
     const next = this.#cinematic.profile;
@@ -9498,7 +9502,7 @@ export class WorldRenderer3D {
     if (evolutionTime === undefined) {
       now = performance.now();
       // Animation mixers advance by real time, clamped so a backgrounded tab does not jump.
-      elapsed = Math.min(0.1, Math.max(0, (now - this.#lastFrame) / 1000));
+      elapsed = liveFrameElapsed(now, this.#lastFrame);
       this.#lastFrame = now;
     } else {
       now = evolutionTime.nowMs;
@@ -9645,8 +9649,7 @@ export class WorldRenderer3D {
     // world with clouds. Draw the procedural dome and authored sky in a dedicated prepass, then
     // clear only depth and draw the world over it.
     const autoClear = this.#renderer.autoClear;
-    if (!Number.isSafeInteger(this.#submissionSerial)
-      || this.#submissionSerial >= Number.MAX_SAFE_INTEGER) {
+    if (submissionSerialExhausted(this.#submissionSerial)) {
       throw new RangeError("world submission serial exhausted");
     }
     // The one offscreen path this client has: classic glow and the optional sun shafts share the
@@ -10821,7 +10824,7 @@ export class WorldRenderer3D {
         // 15.11 (7.50): an environment doodad's light tracks run on the frame clock its shared batch materials are
         // drawn on (`#updateBatchColours(now)`), not its mixer's (which runs only while posed): the light follows the
         // glow card on screen, and an unbuilt placement's stand-in samples the same moment (LightTemplateMotion.ts).
-        const animationMs = rendered.skinned && !("fixtureLights" in rendered) ? rendered.skinned.mixer.time * 1000 : now;
+        const animationMs = fixtureLightClockMs(rendered.skinned, "fixtureLights" in rendered, now);
         for (const fixture of fixtures) {
           const bone = rendered.skinned?.skeleton.bones[fixture.bone];
           const inverse = rendered.template?.boneInverses[fixture.bone];
@@ -11171,8 +11174,7 @@ export class WorldRenderer3D {
       const phaseKey = visualEffectPhaseKey(visual.handle.id, visual.instance.startedAt);
       const groupKey = `${visual.handle.id}:${phaseKey}`;
       const phaseHasEmitters = phaseEmitterGroups.has(groupKey);
-      const admitted = !phaseAdmissionRejected.has(groupKey)
-        && (!phaseHasEmitters || selectedSpellGroups.has(groupKey));
+      const admitted = spellKitPhaseAdmitted(groupKey, phaseHasEmitters, selectedSpellGroups, phaseAdmissionRejected);
       if (!readyPhaseKeys.has(phaseKey)) continue;
       // 6.31 (26.10): a phase not admitted this frame keeps the origin it was released with. Cleared, a phase that
       // dropped out for a frame (a sibling's root, the budget, the range) was released again at `now` — its clip
@@ -12712,7 +12714,7 @@ export class WorldRenderer3D {
         this.#clearWmoGroups(rendered.wmo, rendered.node); // its shadow hold ran out
       }
     });
-    if (this.#submissionSerial - this.#warmPruneAtSerial >= WARM_PRUNE_INTERVAL_FRAMES) {
+    if (warmPruneDue(this.#submissionSerial, this.#warmPruneAtSerial)) {
       this.#warmPruneAtSerial = this.#submissionSerial;
       this.#pruneWarmEnvironment();
     }
@@ -13009,7 +13011,7 @@ export class WorldRenderer3D {
       // A four-yard move changes the candidate array, not the progress through the warm sweep.
     }
     client.retainModelPrefetch(this.#prefetchNames);
-    if ((this.#submissionSerial & 3) !== 0) return;
+    if (!prefetchScanDue(this.#submissionSerial)) return;
     const { names, nextCursor } = selectPrefetchModels(candidates, (id) => {
       const rendered = this.#environment.get(id);
       return rendered !== undefined
@@ -13281,11 +13283,7 @@ export class WorldRenderer3D {
     posed.sort((left, right) => left.distance - right.distance);
     this.#doodadsPosed = Math.min(posed.length, DOODAD_ANIMATION_BUDGET);
     // P2-02b: a far shadow that moves keeps the cached cascade on its frame interval.
-    let farPosed = false;
-    for (let index = 0; index < this.#doodadsPosed && !farPosed; index++) {
-      if (this.#sceneryFarAnimated.has(posed[index]!.rendered)) farPosed = true;
-    }
-    this.#sceneryFarPosed = farPosed;
+    this.#sceneryFarPosed = anyPosedFar(posed, this.#doodadsPosed, this.#sceneryFarAnimated);
 
     for (let index = 0; index < this.#doodadsPosed; index++) {
       const { rendered } = posed[index]!;
@@ -13349,7 +13347,7 @@ export class WorldRenderer3D {
       // A local-light shader has deliberately unwrapped the outdoor world-light hook. It must
       // never share an InstancedMesh/material array with an outdoor placement of the same model.
       const bucket = rendered.instanceBucket
-        ??= `${rendered.instanceKey}\0${rendered.source.localLight ? "local" : "world"}`;
+        ??= instanceBucketKey(rendered.instanceKey, rendered.source.localLight);
       const list = byModel.get(bucket);
       if (list) list.push(rendered);
       else byModel.set(bucket, [rendered]);

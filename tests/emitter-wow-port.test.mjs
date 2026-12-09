@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import test from "node:test";
+import { assertSomeGuard, callArguments, callArgumentsAt, initializerOf, rendererMember } from "./source-pins.mjs";
 import * as THREE from "three";
 import {
   EMITTER_CAPACITY, PARTICLE_FLAG_RANDOM_FLIPBOOK, PARTICLE_FLAG_SPIN_EITHER_WAY,
@@ -300,16 +300,18 @@ test("6.15 a worn item's model and the clip's slot reach the effects pass", () =
   assert.equal(playingSequence(undefined), undefined);
 });
 
-test("6.15 the renderer runs worn items' and mounts' emitters and samples on the playing slot", () => {
-  const source = readFileSync(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-  const start = source.indexOf("#updateEffects(player: WorldPosition");
-  const effects = source.slice(start, source.indexOf("#markExpiredSpellEffectPhases(now: number)", start));
-  assert.ok(effects.length > 1000, "the effects pass is found");
-  assert.match(effects, /mount\?\.skinned && modelEmits\(mount\.wvm\) && glowShown\(mount\.skinned\.root\)/, "the mount, when shown");
-  assert.match(effects, /posed: mount, fade: unit\.unitOpacity/, "on its own rig, faded with its rider");
-  assert.match(effects, /const itemWvm = emittingItemModel\(node\);\s*if \(itemWvm && glowShown\(node\)\)/, "each shown worn piece");
-  assert.match(effects, /visual: node, fade: unit\.unitOpacity/, "in the piece's own frame");
+// 13.09 (09.12, lane units): by member, guard terms, local initializer and call arguments.
+test("6.15 the renderer runs worn items' and mounts' emitters and samples on the playing slot", async () => {
+  const effects = await rendererMember("#updateEffects");
+  assertSomeGuard(effects, ["mount?.skinned", "modelEmits(mount.wvm)", "glowShown(mount.skinned.root)"], "the mount, when shown");
+  const mountEntry = callArgumentsAt(effects, "wanted.push({ key: itemEffectKey(mount.node", "wanted.push")[0];
+  assert.match(mountEntry, /posed: mount\b/, "on its own rig");
+  assert.match(mountEntry, /fade: unit\.unitOpacity\b/, "faded with its rider");
+  assert.equal(initializerOf(effects, "itemWvm"), "emittingItemModel(node)");
+  assertSomeGuard(effects, ["itemWvm", "glowShown(node)"], "each shown worn piece");
+  const pieceEntry = callArgumentsAt(effects, "wanted.push({ key: itemEffectKey(node,", "wanted.push")[0];
+  assert.match(pieceEntry, /visual: node\b/, "in the piece's own frame");
+  assert.match(pieceEntry, /fade: unit\.unitOpacity\b/);
   assert.match(effects, /sequence: playingSequence\(entry\.spell \? entry\.spell\.action : posed\?\.action\)/);
-  const attachments = source.slice(source.indexOf("#updateAttachments(unit: RenderedUnit"), source.indexOf("#glowBodyBuild ="));
-  assert.match(attachments, /rememberItemModel\(mesh, itemModel\)/);
+  assert.deepEqual(callArguments(await rendererMember("#updateAttachments"), "rememberItemModel"), ["mesh", "itemModel"]);
 });

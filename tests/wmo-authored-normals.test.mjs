@@ -1,5 +1,4 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
 import test from "node:test";
 import * as THREE from "three";
 import {
@@ -324,10 +323,8 @@ test("WMO model-to-scene mapping, gateway namespaces, Terrain compatibility, and
   authoredGeometry.dispose();
   fallbackGeometry.dispose();
   recomputed.dispose();
-  const renderer = await readFile(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-  const start = renderer.indexOf("  #wmoGroupMesh(");
-  const end = renderer.indexOf("\n  /**", start + 1);
-  assert.ok(start >= 0 && end > start);
-  const body = renderer.slice(start, end);
-  assert.match(body, /#wmoGeometryBuild\.request\(cacheKey, model, index, this\.#submissionSerial\)/);
+  // 13.09 (09.12, lane look): by member and argument.
+  const { callArguments, rendererMember } = await import("./source-pins.mjs");
+  assert.deepEqual(callArguments(await rendererMember("#wmoGroupMesh"), "this.#wmoGeometryBuild.request"),
+    ["cacheKey", "model", "index", "this.#submissionSerial"]);
 });

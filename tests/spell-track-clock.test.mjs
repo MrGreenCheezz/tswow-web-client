@@ -3,8 +3,8 @@
 // their own key span: Thunder Clap's `ThunderClap_Cast_Base.m2` emitter is enabled 0–166 ms of a 4,933 ms Stand, and
 // wrapped on 166 ms it spawned shockwave rings for the whole clip; its 466 ms batch fades blinked back on.
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
 import test from "node:test";
+import { allCallArguments, assignedExpression, functionSource, readSource, rendererMember } from "./source-pins.mjs";
 
 import { sampleTrack } from "../dist/code/browser/Particles.js";
 
@@ -25,13 +25,15 @@ test("without it (a doodad's wall clock) the span is still the only period known
 });
 
 test("wiring: spell effects pass their clip time (or a once-played model's age) as sequence time; the scratch frame carries it", async () => {
-  const renderer = await readFile(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-  assert.match(renderer, /entry\.spell && \(entry\.spell\.action \|\| entry\.spell\.instance\.modelPlayback !== "hold"\) \? \{ inSequence: true \} : \{\}/);
-  assert.match(renderer, /updateBatchColours\(visual\.built\.animatedBatches, visual\.action\.time \* 1000, now, undefined, true\)/);
-  assert.match(renderer, /visual\.instance\.modelPlayback !== "hold"\); \/\/ 26\.10/);
-  const render = await readFile(new URL("../src/browser/ParticleRender.ts", import.meta.url), "utf8");
-  assert.match(render, /emitterFrame\.inSequence = frame\.inSequence;/);
-  const particles = await readFile(new URL("../src/browser/Particles.ts", import.meta.url), "utf8");
+  // 13.09 (09.12, lane units): inside `#updateEffects`, the three `updateBatchColours` calls by their arguments.
+  const effects = await rendererMember("#updateEffects");
+  assert.match(effects, /entry\.spell && \(entry\.spell\.action \|\| entry\.spell\.instance\.modelPlayback !== "hold"\) \? \{ inSequence: true \} : \{\}/);
+  const colours = allCallArguments(effects, "updateBatchColours").map((args) => `${args[1]} | ${args[4]}`);
+  assert.ok(colours.includes("visual.action.time * 1000 | true"), `an action's clip time (${colours})`);
+  assert.ok(colours.includes('Math.max(0, now - origin) | visual.instance.modelPlayback !== "hold"'), `a once-played model's age (${colours})`);
+  assert.equal(assignedExpression(functionSource(await readSource("browser/ParticleRender.ts"), "updateModelEffects"), "emitterFrame.inSequence"),
+    "frame.inSequence");
+  const particles = await readSource("browser/Particles.ts");
   // 11.11 (6.15): the emission rate's variation is read on the same clock, a sixth read.
   assert.equal((particles.match(/frame\.inSequence === true/g) ?? []).length, 6, "every emitter track read takes it");
 });

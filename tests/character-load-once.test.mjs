@@ -3,10 +3,9 @@
 // sessions under them, a body is painted while its model is still on its way, and a unit's model, look and body
 // start loading when it arrives rather than when it is first drawn.
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import test from "node:test";
-import ts from "typescript";
 import * as THREE from "three";
+import { methodHarness, rendererSource, withInertFields } from "./source-pins.mjs";
 import {
   applyGatewayGenerationPush, gatewayGenerationPush, gatewayMetadataGeneration, gatewayVisualGeneration,
   noteGatewayAssetGenerations, noteGatewayCacheGeneration, resetGatewayGeneration, withMetadataGeneration,
@@ -326,32 +325,18 @@ test("the page asks the nearest units' looks every few frames, players and creat
   assert.equal(asked.length, 6);
 });
 
-const source = readFileSync(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-function methods(names, dependencies = {}) {
-  const parsed = ts.createSourceFile("renderer.ts", source, ts.ScriptTarget.ES2022, true);
-  const renderer = parsed.statements.find((n) => ts.isClassDeclaration(n) && n.name?.text === "WorldRenderer3D");
-  const members = names.map((name) => {
-    const member = renderer.members.find((m) => m.name?.getText(parsed) === name);
-    assert.ok(member, name);
-    return member.getText(parsed).replaceAll("#", "");
-  });
-  const body = ts.transpileModule(`class Harness { ${members.join("\n")} }`, {
-    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.None },
-  }).outputText;
-  return Function(...Object.keys(dependencies), `${body}; return Harness;`)(...Object.values(dependencies));
-}
-
-test("a waiting model's body is painted ahead, and the chosen undrawn units are asked for on every frame", () => {
+test("a waiting model's body is painted ahead, and the chosen undrawn units are asked for on every frame", async () => {
+  // 13.09 (09.12): `methodHarness` + `withInertFields` — a collaborator added to either member no longer needs a stub.
   const composed = [];
-  const Harness = methods(["#prefetchUnits", "#composeBodyAhead"], {
+  const Harness = await methodHarness(await rendererSource(), "WorldRenderer3D", ["#prefetchUnits", "#composeBodyAhead"], {
     selectUnitPrefetch, UNIT_PREFETCH_EVERY,
     CharacterAtlasClient: class { get() { return undefined; } compose(key) { composed.push(key); } },
   });
-  const h = new Harness();
+  const h = withInertFields(new Harness());
   const player = { model: "Character\\Human\\Male\\HumanMale.m2", appearance: { body: LAYERS, attached: [{ model: "Helm.m2" }] } };
   const wolf = { model: "Creature\\Wolf\\Wolf.m2" };
   Object.assign(h, {
-    unitPrefetchFrame: 0, unitPrefetchGuids: [], atlasFrameDemands: new Set(), baseUrl: GATEWAY,
+    unitPrefetchFrame: 0, unitPrefetchGuids: [], atlasFrameDemands: new Set(), baseUrl: GATEWAY, atlases: undefined,
     lookups: { unitModels: new Map([[1n, player], [2n, wolf], [3n, wolf]]) },
     unitKey: (metadata) => `key:${metadata.model}`,
   });

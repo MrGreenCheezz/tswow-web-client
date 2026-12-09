@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
 import test from "node:test";
+import { rendererSource } from "./source-pins.mjs";
 import { TerrainClient } from "../dist/code/browser/Terrain.js";
 import { streamingHarness } from "./terrain-streaming-harness.mjs";
 
@@ -10,7 +10,7 @@ import { streamingHarness } from "./terrain-streaming-harness.mjs";
 // built anyway — flat at the character's height in the bare terrain green, through the whole cave.
 // Wow.exe asks for an ADT only where the WDT's MAIN cell has bit 0x1 (0x007bf8b0, 0x007b5950).
 
-const source = await readFile(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
+const source = await rendererSource(); // 13.09 (09.12): the renderer family through the shared reader
 const MAP = 389;
 // Where `areatrigger_teleport` 2230 (the Dungeon Finder's way in) puts the character: tile 31/32.
 const ARRIVAL = { x: 3.81, y: -14.82, z: -17.84, orientation: 0 };

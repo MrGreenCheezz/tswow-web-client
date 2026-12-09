@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
 import test from "node:test";
+import {
+  assertOrder, callArguments, methodHarness, rendererMember, rendererSource, topLevelSource, withInertFields,
+} from "./source-pins.mjs";
 import * as THREE from "three";
 
 import { buildSkinnedTemplate } from "../dist/code/browser/AnimatedModel.js";
@@ -255,78 +257,69 @@ test("failed legacy template construction releases its geometry and is weakly to
     THREE.BufferGeometry.prototype.dispose = originalDispose;
   }
 
-  const source = await readFile("src/browser/WorldRenderer3D.ts", "utf8");
-  const method = source.slice(
-    source.indexOf("  #legacySkinnedGeometry("),
-    source.indexOf("\n  /** One exact material", source.indexOf("  #legacySkinnedGeometry(")),
-  );
-  assert.ok(method.indexOf("this.#legacySkinnedFailures.has(model)")
-    < method.indexOf("buildSkinnedTemplate(model)"));
-  assert.match(method, /this\.#legacySkinnedFailures\.add\(model\)/);
+  // 13.09 (09.12): the renderer's half is behaviour — `#legacySkinnedGeometry` run as written: a model whose template
+  // could not be built is tombstoned, and asked again it is not rebuilt.
+  let builds = 0;
+  const Harness = await methodHarness(await rendererSource(), "WorldRenderer3D", ["#legacySkinnedGeometry"], {
+    buildSkinnedTemplate: () => { builds++; return undefined; },
+    legacyGeometryCacheKey: (parent, domain) => `${parent}|${domain}`,
+  });
+  const h = withInertFields(new Harness());
+  Object.assign(h, { legacySkinnedFailures: new WeakSet(), legacyGeometries: new Map(), legacyModelKey: () => "1|parent:1" });
+  const model = {};
+  assert.equal(h.legacySkinnedGeometry(model), undefined);
+  assert.equal(h.legacySkinnedFailures.has(model), true, "the failure is tombstoned");
+  assert.equal(h.legacySkinnedGeometry(model), undefined);
+  assert.equal(builds, 1, "a tombstoned model is not built again");
+  assert.equal(h.legacyGeometries.size, 0, "nothing is cached for it");
 });
 
 test("renderer wiring unions WMO and legacy pins once and tears borrowers down before owners", async () => {
-  const source = await readFile("src/browser/WorldRenderer3D.ts", "utf8");
+  // 13.09 (09.12): by member, call and order. The eviction's own behaviour is wmo-geometry-residency's harness of
+  // `#evictWmoResources` (legacy evicted geometry disposed, legacy material pins added to the rooms' set).
+  const source = await rendererSource();
   assert.doesNotMatch(source, /#geometries\b|#modelMaterials\b|disposeCachedMaterial/);
-  const legacyEntry = source.slice(
-    source.indexOf("interface LegacyGeometryEntry {"),
-    source.indexOf("\n}\n\n/** One placement-local borrower", source.indexOf("interface LegacyGeometryEntry {")),
-  );
+  const legacyEntry = topLevelSource(source, "interface LegacyGeometryEntry");
   assert.doesNotMatch(legacyEntry, /EnvironmentModel|readonly parent/,
     "dormant geometry entries retain only the compact parent token embedded in their key");
-  assert.equal(source.match(/this\.#worldMaterials\.commitPins\(/g)?.length, 1,
-    "the combined world lane has one post-admission pin commit");
+  callArguments(source, "this.#worldMaterials.commitPins"); // the combined world lane has one post-admission pin commit
 
-  const eviction = source.slice(
-    source.indexOf("  #evictWmoResources(): void {"),
-    source.indexOf("\n\n  /**\n   * Soft-caps both built caches"),
-  );
-  assert.match(eviction, /const wmo = this\.#wmoGroupBorrowers\(\)/);
-  assert.match(eviction, /const legacy = this\.#legacyResourceBorrowers\(\)/);
-  assert.match(eviction, /this\.#legacyGeometries\.evictUnpinned\(legacy\.geometryPins\)/);
-  assert.match(eviction, /for \(const entry of legacy\.materialPins\) materialPins\.add\(entry\)/);
+  const eviction = await rendererMember("#evictWmoResources");
+  assert.deepEqual(callArguments(eviction, "this.#legacyGeometries.evictUnpinned"), ["legacy.geometryPins"]);
+  assertOrder(eviction, ["this.#wmoGroupBorrowers()", "this.#legacyResourceBorrowers()",
+    "for (const entry of legacy.materialPins) materialPins.add(entry)", "this.#worldMaterials.commitPins(materialPins)"],
+  "both borrower sets are gathered and the legacy material pins joined before the one commit");
 
-  const clear = source.slice(
-    source.indexOf("  clearWorldResources(): void {"),
-    source.indexOf("\n  dispose(): void {"),
-  );
-  const environment = clear.indexOf("this.#disposeEnvironment(rendered)");
-  const game = clear.indexOf("this.#disposeGameObject(rendered)");
-  const units = clear.indexOf("this.#clearUnitNode(unit)");
-  const sky = clear.indexOf("this.#clearSkybox()");
-  const materials = clear.indexOf("this.#worldMaterials.dispose()");
-  const legacyGeometry = clear.indexOf("for (const entry of this.#legacyGeometries.values())");
-  const reset = clear.indexOf("this.#legacyModelKeys = new WeakMap<EnvironmentModel, string>()");
-  const freshLane = clear.indexOf("this.#worldMaterialTextures = new ModelTextureLoader", materials);
-  assert.ok(environment < units && game < units && units < sky && sky < materials);
-  assert.ok(materials < legacyGeometry && legacyGeometry < reset && reset < freshLane);
+  const clear = await rendererMember("clearWorldResources");
+  assertOrder(clear, ["this.#disposeEnvironment(rendered)", "this.#clearUnitNode(unit)", "this.#clearSkybox()",
+    "this.#worldMaterials.dispose()", "this.#legacyGeometries.values()", "this.#legacyModelKeys = new WeakMap",
+    "this.#worldMaterialTextures = new ModelTextureLoader"], "borrowers are torn down before their owners");
+  assertOrder(clear, ["this.#disposeGameObject(rendered)", "this.#clearUnitNode(unit)"], "game objects before units");
   assert.match(clear, /this\.#worldMaterialGenerationOffset \+= this\.#worldMaterialTextures\.stats\.generation/);
-  assert.match(clear, /this\.#legacySkinnedFailures = new WeakSet<EnvironmentModel>\(\)/);
+  assert.match(clear, /this\.#legacySkinnedFailures = new WeakSet/);
 
-  assert.equal(source.match(/const replacesLegacy =/g)?.length, 4,
-    "environment, game-object, unit, and same-path sky transitions compare exact decoded identity");
-  const unitAttach = source.slice(
-    source.indexOf("  #drawUnit("),
-    source.indexOf("\n  /**\n   * A name for exactly what will be built", source.indexOf("  #drawUnit(")),
-  );
-  assert.match(unitAttach, /const decodedModel = client\?\.model\(metadata\.model, "critical"\)/);
+  // Environment, game-object, unit, and same-path sky transitions compare exact decoded identity.
+  for (const name of ["#updateEnvironment", "#updateGameObjects", "#drawUnit", "#updateSkybox"]) {
+    assert.ok((await rendererMember(name)).includes("const replacesLegacy ="), `${name} compares decoded identity`);
+  }
+  const unitAttach = await rendererMember("#drawUnit");
+  assert.deepEqual(callArguments(unitAttach, "client?.model"), ["metadata.model", "\"critical\""]);
   assert.match(unitAttach, /legacyDecodedModelReplaced\([\s\S]*unit\.decodedModel[\s\S]*unit\.legacyGeometry/);
   // S1 threaded the environment client into the attach path so a freshly built rig can start its
   // sidecar fetch immediately; the pin follows the real call shape rather than the pre-S1 one.
-  assert.match(unitAttach, /#attachSkinnedModel\(unit, metadata, key, decodedModel, client\)/);
-  assert.match(source, /unit\.decodedModel = model;\s*unit\.legacyGeometry = legacy/);
-  assert.match(source,
-    /unit\.wvm = undefined;\s*unit\.visual = undefined;\s*unit\.decodedModel = undefined;\s*unit\.legacyGeometry = undefined;/,
-    "format replacement cannot retain old WVM attachment, portrait, height, or emitter sources");
-  assert.match(source, /materialEntries:\s*this\.#worldMaterials\.entryCount\("wmo-run"\)/);
-  assert.match(source,
+  assert.deepEqual(callArguments(unitAttach, "this.#attachSkinnedModel"), ["unit", "metadata", "key", "decodedModel", "client"]);
+  assertOrder(await rendererMember("#attachSkinnedModel"), ["unit.decodedModel = model", "unit.legacyGeometry = legacy"],
+    "the decoded parent and its legacy geometry are recorded together");
+  const clearNode = await rendererMember("#clearUnitNode");
+  for (const field of ["unit.wvm = undefined", "unit.visual = undefined", "unit.decodedModel = undefined",
+    "unit.legacyGeometry = undefined"]) {
+    assert.ok(clearNode.includes(field), `format replacement cannot retain old WVM attachment, portrait, height, or emitter sources: ${field}`);
+  }
+  assert.match(await rendererMember("builtModelResidencyStats"), /materialEntries:\s*this\.#worldMaterials\.entryCount\("wmo-run"\)/);
+  assert.match(await rendererMember("benchmarkReadiness"),
     /worldTexturesGeneration:\s*this\.#worldTextureGeneration\s*\+\s*this\.#worldMaterialGenerationOffset/);
 
-  const accounting = source.slice(
-    source.indexOf("  visitRetainedResources(visitor: RetainedResourceVisitor): void {"),
-    source.indexOf("\n  /**\n   * What the last frame cost"),
-  );
-  assert.match(accounting, /for \(const entry of this\.#legacyGeometries\.values\(\)\)/);
-  assert.match(accounting, /if \(entry\.template\) visitSkinnedTemplateResources/);
-  assert.match(accounting, /else visitGeometryBuffers\(visitor, entry, entry\.geometry\)/);
+  const accounting = await rendererMember("visitRetainedResources");
+  assertOrder(accounting, ["this.#legacyGeometries.values()", "if (entry.template) visitSkinnedTemplateResources",
+    "else visitGeometryBuffers(visitor, entry, entry.geometry)"], "a legacy entry is visited as a template or as buffers");
 });

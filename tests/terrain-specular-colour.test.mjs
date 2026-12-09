@@ -4,8 +4,8 @@
 // What this does NOT prove: the glint's strength against the original's wet stone (14.25).
 
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
 import test from "node:test";
+import { assertOrder, callArguments, rendererMember } from "./source-pins.mjs";
 
 import { setTerrainSpecularColour, terrainSpecularColourValue } from "../dist/code/browser/TerrainSplat.js";
 import { renderSwitches } from "../dist/code/browser/RenderSwitches.js";
@@ -22,8 +22,10 @@ test("c[27].rgb: band 9's bytes over 255, the diffuse band without the v5 channe
 });
 
 test("the renderer feeds band 9 with the world light, and the glint is on by default", async () => {
-  const source = await readFile(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-  assert.match(source,
-    /setWorldLightUniforms\(this\.#worldLight, colours\.ambient, colours\.diffuse\);\r?\n.*\r?\n\s+setTerrainSpecularColour\(sample\.skyChannels \? sample\.sunColour : undefined, colours\.diffuse\);/);
+  // 13.09 (09.12): the call's arguments inside `updateLighting`, after the world light's own uniforms.
+  const lighting = await rendererMember("updateLighting");
+  assert.deepEqual(callArguments(lighting, "setTerrainSpecularColour"),
+    ["sample.skyChannels ? sample.sunColour : undefined", "colours.diffuse"]);
+  assertOrder(lighting, ["setWorldLightUniforms(this.#worldLight, colours.ambient, colours.diffuse)", "setTerrainSpecularColour("]);
   assert.equal(renderSwitches.terrainSpecular, true);
 });

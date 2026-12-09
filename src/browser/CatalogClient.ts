@@ -43,7 +43,14 @@ export const CATALOG_MAX_ATTEMPTS = 6;
 export const CATALOG_STALE_GATEWAY_DELAY = 15_000;
 
 const SYSTEM_CLOCK: CatalogClock = {
-  setTimeout: (callback, milliseconds) => globalThis.setTimeout(callback, milliseconds),
+  // 09.12: under Node the handle is an object and a pending retry kept the process alive for the whole schedule
+  // (2 + 5 + 15 + 60 + 60 s): a test file that met no gateway ended 142 s after its last test. A page's handle is a
+  // number and has no `unref`, so nothing changes there.
+  setTimeout: (callback, milliseconds) => {
+    const handle: unknown = globalThis.setTimeout(callback, milliseconds);
+    (handle as { unref?: () => void } | null)?.unref?.();
+    return handle;
+  },
   clearTimeout: (handle) => globalThis.clearTimeout(handle as ReturnType<typeof globalThis.setTimeout>),
 };
 

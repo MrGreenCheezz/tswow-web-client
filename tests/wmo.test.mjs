@@ -185,22 +185,21 @@ test("the same interior batch is a room's wall or a city street depending on the
 
 test("and the renderer picks the material by that rule, not by the batch on its own", async () => {
   // The rule above is a pure function and well covered; its one call site was not covered at all.
-  // `#wmoRunMaterial` is private, is called from one line and needs a WebGL context, so no test in
-  // this directory builds a `WorldRenderer3D`. Measured before this test existed: putting
-  // `run.lighting !== WMO_LIGHT_EXTERIOR` back on that line brings the whole Dalaran defect back
-  // and all 1,512 tests that ran still passed. Asserting on the source text is how this file is
-  // pinned elsewhere for the same reason (`light.test.mjs`, `wmo-occlusion.test.mjs`,
-  // `portraits.test.mjs`, `tone-mapping.test.mjs`).
-  const source = await readFile(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-  const method = source.indexOf("  #wmoRunMaterial(");
-  assert.ok(method > 0, "the material for one run is still chosen in one named place");
-  const body = source.slice(method, source.indexOf("\n  }", method));
-  // 22.10 (7.37): a v27 transition run is the one exception — lit and mixed with its room light.
-  assert.match(body, /const interior = !blendsSun && wmoRunIsInterior\(group, run\)/,
+  // Measured before this test existed: putting `run.lighting !== WMO_LIGHT_EXTERIOR` back on that line brings the whole
+  // Dalaran defect back and all 1,512 tests that ran still passed. 13.09 (09.12, lane look): `#wmoRunMaterial` runs on
+  // its own text (tests/fixtures/wmo-run-material-harness.mjs `wmoRunMaterialHarness`); the rule's inputs by argument.
+  const { callArguments, rendererMember, withInertFields } = await import("./source-pins.mjs");
+  const { wmoRunMaterialHarness } = await import("./fixtures/wmo-run-material-harness.mjs");
+  const body = await rendererMember("#wmoRunMaterial");
+  assert.deepEqual(callArguments(body, "const interior = !blendsSun && wmoRunIsInterior"), ["group", "run"],
     "the group and the batch together decide which material a run gets");
   assert.doesNotMatch(body, /run\.lighting !== WMO_LIGHT_EXTERIOR/,
     "and the batch order alone must not decide it again behind the rule's back");
-  assert.match(source.slice(0, method), /this\.#wmoRunMaterial\(model, group, run\)/,
+  const { build } = await wmoRunMaterialHarness(withInertFields);
+  assert.equal(build({}, true).value.type, "MeshBasicMaterial", "a room's run is drawn with the room's light");
+  // 22.10 (7.37): a v27 transition run is the one exception — lit and mixed with its room light.
+  assert.equal(build({}, true, true).value.type, "MeshStandardMaterial", "a transition run is lit");
+  assert.deepEqual(callArguments(await rendererMember("#wmoGroupMesh"), "this.#wmoRunMaterial"), ["model", "group", "run"],
     "the group reaches it: dropping the argument is the same defect one call up");
 });
 

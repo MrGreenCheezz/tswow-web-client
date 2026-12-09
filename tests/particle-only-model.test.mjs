@@ -5,6 +5,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
+import { assertGuard, assertOrder, assertSomeGuard, initializerOf, rendererMember } from "./source-pins.mjs";
 import { particleOnlyModel } from "../dist/code/browser/ParticleOnlyModel.js";
 import { decodeWvm9 } from "../dist/code/browser/Wvm.js";
 import { parseM2, parseM2Skeleton } from "../tools/m2.mjs";
@@ -46,19 +47,19 @@ test("a model whose mesh draws nothing is particle-only; a mesh that draws, or n
   assert.equal(particleOnlyModel(model({ emitters: 0 })), false, "no emitters: nothing to rank");
 });
 
-test("the renderer ranks particle-only sets apart, past EFFECT_RANGE, under their own allowance", () => {
-  const source = readFileSync(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-  const pass = source.slice(source.indexOf("  #updateEffects("), source.indexOf("  #markExpiredSpellEffectPhases("));
-  const env = pass.slice(pass.indexOf("this.#environment.forEach"), pass.indexOf("this.#gameObjects.forEach"));
-  const objects = pass.slice(pass.indexOf("this.#gameObjects.forEach"), pass.indexOf("this.#units.forEach"));
-  for (const [label, loop] of [["placements", env], ["game objects", objects]]) {
-    assert.match(loop, /const only = particleOnlyModel\(rendered\.wvm\);/, label);
-    assert.match(loop, /if \(!only && distance > EFFECT_RANGE_SQUARED\) return;/, label);
-    assert.match(loop, /\(only \? particleOnly : wanted\)\.push\(entry\);/, label);
+test("the renderer ranks particle-only sets apart, past EFFECT_RANGE, under their own allowance", async () => {
+  // 13.09 (09.12, lane units): inside `#updateEffects` (`rendererMember`), each loop by its forEach, then
+  // initializer, guard terms and order.
+  const pass = await rendererMember("#updateEffects");
+  const [envAt, objectsAt, unitsAt] = assertOrder(pass, ["this.#environment.forEach", "this.#gameObjects.forEach", "this.#units.forEach"]);
+  for (const [label, loop] of [["placements", pass.slice(envAt, objectsAt)], ["game objects", pass.slice(objectsAt, unitsAt)]]) {
+    assert.equal(initializerOf(loop, "only"), "particleOnlyModel(rendered.wvm)", label);
+    assertSomeGuard(loop, ["!only", "distance > EFFECT_RANGE_SQUARED"], `${label}: only a particle-only set passes EFFECT_RANGE`);
+    assert.match(loop, /\(only \? particleOnly : wanted\)\.push\(entry\)/, label);
   }
-  assert.match(pass, /if \(particleOnly\.length > PARTICLE_ONLY_EFFECT_BUDGET\) particleOnly\.length = PARTICLE_ONLY_EFFECT_BUDGET;/);
+  assertGuard(pass, "particleOnly.length = PARTICLE_ONLY_EFFECT_BUDGET", ["particleOnly.length > PARTICLE_ONLY_EFFECT_BUDGET"]);
   // Appended after the shared budget has been cut, so a torch cannot spend a portal's slot.
-  assert.ok(pass.indexOf("wanted.length = EFFECT_BUDGET") < pass.indexOf("wanted.push(particleOnly[index]!)"));
+  assertOrder(pass, ["wanted.length = EFFECT_BUDGET", "wanted.push(particleOnly[index]!)"]);
 });
 
 async function decoded(path) {

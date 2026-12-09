@@ -1,5 +1,4 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import test from "node:test";
 
 import * as THREE from "three";
@@ -9,6 +8,12 @@ import {
   SCENERY_FAR_SHADOW_MIN_RADIUS, SCENERY_SHADOW_CAST, SCENERY_SHADOW_FAR, SCENERY_SHADOW_MIN_RADIUS,
   SCENERY_SHADOW_RECEIVE, sceneryShadowFlags, sceneryShadowsWanted,
 } from "../dist/code/browser/SceneryShadowFlags.js";
+import { anyPosedFar } from "../dist/code/browser/SceneryFarPosed.js";
+import { LIGHTING_QUALITY_COMPARISON } from "../dist/code/browser/LightingQuality.js";
+import {
+  assertEverySiteHooked, assertGuard, assertOrder, assignedExpression, callArguments, methodHarness, rendererMember,
+  rendererSource, withInertFields,
+} from "./source-pins.mjs";
 
 const CAST = SCENERY_SHADOW_CAST;
 const RECEIVE = SCENERY_SHADOW_RECEIVE;
@@ -73,16 +78,14 @@ test("the same answer as the pre-P2-02a closure on every input", () => {
   assert.equal(checked, 176);
 });
 
-const source = readFileSync(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-
-function body(name) {
-  const start = source.indexOf(`\n  ${name}(`);
-  assert.ok(start >= 0, `${name} not found`);
-  const next = source.slice(start + 1).search(/\n {2}(?:readonly |get |set |static |async )*#?[A-Za-z_$][\w$]*\s*[(<=:]/);
-  return next < 0 ? source.slice(start) : source.slice(start, start + 1 + next);
+// 13.09 (09.12): the renderer's members below run as they are (`methodHarness`), with the collaborators the rule
+// reads set by hand and every other field inert.
+async function harness(names, dependencies = {}, source) {
+  const Harness = await methodHarness(source ?? await rendererSource(), "WorldRenderer3D", names, dependencies);
+  return withInertFields(new Harness());
 }
 
-test("11.10: the comparison level keeps the account's world-shadow leaf; the other levels take the profile's copy", () => {
+test("11.10: the comparison level keeps the account's world-shadow leaf; the other levels take the profile's copy", async () => {
   // The live recording of 11.10 (lighting quality 3, leaf on): the cached cascade rendered 333 times
   // with no draw, because the classic look cleared the profile's copy of the leaf.
   assert.equal(sceneryShadowsWanted(true, true, false, 512, false), true, "comparison level, leaf on");
@@ -93,73 +96,242 @@ test("11.10: the comparison level keeps the account's world-shadow leaf; the oth
   assert.equal(sceneryShadowsWanted(true, true, true, 0, false), false, "no map, no casters");
   assert.equal(sceneryShadowsWanted(false, true, true, 1024, true), false, "an interior-only room suppresses the sun");
   assert.equal(sceneryShadowsWanted(true, true, true, 512, true), false);
+
+  // The renderer's own question hands its state to the rule in the rule's order (was a whole-statement regex).
+  const asked = await harness(["#sceneryShadowsWanted"], { sceneryShadowsWanted, LIGHTING_QUALITY_COMPARISON });
+  const state = (quality, requested, profile, mapSize = 512, interior = undefined) => Object.assign(asked, {
+    lightingProfile: { quality, shadowMapSize: mapSize },
+    cinematicRequested: requested === undefined ? undefined : { sceneryShadows: requested },
+    cinematic: { profile: { sceneryShadows: profile } },
+    interiorLight: interior,
+  });
+  state(LIGHTING_QUALITY_COMPARISON, true, false);
+  assert.equal(asked.sceneryShadowsWanted(), true, "the comparison level reads the account's leaf");
+  state(LIGHTING_QUALITY_COMPARISON, false, true);
+  assert.equal(asked.sceneryShadowsWanted(), false, "and not the profile's copy");
+  state(LIGHTING_QUALITY_COMPARISON, undefined, true);
+  assert.equal(asked.sceneryShadowsWanted(), false, "no request is no leaf");
+  state(1, false, true);
+  assert.equal(asked.sceneryShadowsWanted(), true, "other levels read the profile's copy");
+  state(1, false, true, 0);
+  assert.equal(asked.sceneryShadowsWanted(), false, "the map size is passed");
+  state(1, false, true, 512, {});
+  assert.equal(asked.sceneryShadowsWanted(), false, "a room light is passed");
 });
 
-test("11.10: a profile or quality change that flips the answer re-walks the world at once", () => {
-  assert.match(body("#applyCinematicProfile"),
-    /if \(before\.sceneryShadows !== next\.sceneryShadows \|\| this\.#sceneryShadowsWanted\(\) !== this\.#sceneryShadowsApplied\) \{\s+this\.#syncSceneryShadows\(true\);/);
+test("11.10: a profile or quality change that flips the answer re-walks the world at once", async () => {
+  const applied = await harness(["#applyCinematicProfile"], { cinematicProfileFor: (_quality, requested) => requested });
+  const forced = [];
+  const run = ({ before, next, wanted, applied: was }) => {
+    forced.length = 0;
+    Object.assign(applied, {
+      lightingProfile: { quality: 1 },
+      cinematicRequested: next,
+      cinematic: { profile: before, setProfile(profile) { this.profile = profile; return false; }, settle() {} },
+      liquidMaterials: new Map(),
+      sceneryShadowsWanted: () => wanted,
+      sceneryShadowsApplied: was,
+      syncSceneryShadows: (force) => forced.push(force),
+    });
+    applied.applyCinematicProfile();
+    return [...forced];
+  };
+  assert.deepEqual(run({ before: { sceneryShadows: false }, next: { sceneryShadows: true }, wanted: false, applied: false }), [true],
+    "the leaf flipped");
+  assert.deepEqual(run({ before: { sceneryShadows: true }, next: { sceneryShadows: true }, wanted: true, applied: false }), [true],
+    "the answer flipped (the comparison level reads the account's leaf)");
+  assert.deepEqual(run({ before: { sceneryShadows: true }, next: { sceneryShadows: true }, wanted: true, applied: true }), [],
+    "nothing changed, nothing walked");
 });
 
-test("the environment is walked only on a transition, not on the thirtieth light push", () => {
-  const sync = body("#syncSceneryShadows");
-  // Correction 7: both lines stay as they were (11.10: the answer moved to `#sceneryShadowsWanted`).
-  assert.match(sync, /const wanted = this\.#sceneryShadowsWanted\(\);/);
-  assert.match(body("#sceneryShadowsWanted"), /return sceneryShadowsWanted\(\s+this\.#lightingProfile\.quality === LIGHTING_QUALITY_COMPARISON,\s+this\.#cinematicRequested\?\.sceneryShadows === true,\s+this\.#cinematic\.profile\.sceneryShadows,\s+this\.#lightingProfile\.shadowMapSize,\s+this\.#interiorLight !== undefined,\s+\);/);
-  assert.match(sync, /if \(!wanted && !this\.#sceneryShadowsApplied\) return;/);
-  // Switching on waits for the cadence as before (a flickering room light costs one walk per thirty
-  // pushes); switching off and forced syncs are immediate.
-  assert.match(sync, /if \(!force && wanted && this\.#sceneryShadowFrame % 30 !== 0\) return;\s+const transition = force \|\| wanted !== this\.#sceneryShadowsApplied;/);
-  const guarded = /if \(transition\) \{[^}]*for \(const rendered of this\.#environment\.values\(\)\)[^}]*for \(const \{ mesh \} of this\.#instances\.values\(\)\)/s;
-  assert.match(sync, guarded, "the placement and instance loops sit under `if (transition)`");
-  assert.equal(sync.match(/this\.#environment\.values\(\)/g)?.length, 1, "no second, unguarded environment walk");
-  assert.equal(sync.match(/this\.#instances\.values\(\)/g)?.length, 1);
-  assert.match(sync, /for \(const terrain of this\.#terrains\.values\(\)\)/, "the terrain stays on the cadence");
-  // P2-02b: against the folds as the cached cascade last drew them, plus the marks no fold sees.
-  assert.match(sync, /if \(this\.#sceneryFarDirty \|\| farCasters !== this\.#sceneryTerrainDrawnFold\s+\|\| this\.#sceneryFarFold !== this\.#sceneryFarDrawnFold \|\| this\.#sceneryFarCount !== this\.#sceneryFarDrawnCount\) \{/,
-    "a change of the scenery in the cached cascade since its last render re-renders it on the cadence");
-  assert.match(source, /readonly #noteFarRendered = \(\): void => \{\s+this\.#sceneryFarDrawnFold = this\.#sceneryFarFold;\s+this\.#sceneryFarDrawnCount = this\.#sceneryFarCount;\s+this\.#sceneryTerrainDrawnFold = this\.#sceneryTerrainFold;/);
-  assert.match(source, /this\.#sunCascades\.setFarRenderListener\(this\.#noteFarRendered\);/);
+/** `#syncSceneryShadows` over one placement, one instance bucket and one terrain tile. */
+async function syncScenery(source) {
+  const sync = await harness(["#syncSceneryShadows", "#noteFarRendered"], { SHADOW_FAR_LAYER: 3 }, source);
+  const walks = { placements: [], instances: [], invalidated: 0, terrainSets: 0 };
+  const terrainMesh = { id: 7, castShadow: false, layers: new THREE.Layers() };
+  Object.assign(sync, {
+    wanted: false,
+    sceneryShadowsWanted: () => sync.wanted,
+    sceneryShadowsApplied: false,
+    sceneryShadowFrame: 0,
+    sunCascades: { active: true, invalidateFar: () => walks.invalidated++ },
+    environment: new Map([[1, { placement: 1 }]]),
+    instances: new Map([[1, { mesh: { bucket: 1 } }]]),
+    sceneryShadowsForPlacement: (rendered, wanted, cascades) => walks.placements.push([wanted, cascades]),
+    sceneryShadowsForInstance: (mesh, wanted, cascades) => walks.instances.push([wanted, cascades]),
+    groundCoverMeshes: new Map(),
+    terrains: new Map([[1, { mesh: terrainMesh }]]),
+    horizon: undefined,
+    shadowCasters: { set: (mesh) => { if (mesh === terrainMesh) walks.terrainSets++; } },
+    sceneryFarDirty: false,
+    sceneryFarFold: 0, sceneryFarCount: 0, sceneryTerrainFold: 0,
+    sceneryFarDrawnFold: 0, sceneryFarDrawnCount: 0, sceneryTerrainDrawnFold: 0,
+  });
+  const step = (state, force = false) => {
+    Object.assign(sync, state);
+    walks.placements.length = 0;
+    walks.instances.length = 0;
+    walks.invalidated = 0;
+    walks.terrainSets = 0;
+    sync.syncSceneryShadows(force);
+    return { placements: walks.placements.length, instances: walks.instances.length,
+      invalidated: walks.invalidated, terrainSets: walks.terrainSets, applied: sync.sceneryShadowsApplied };
+  };
+  return { sync, walks, terrainMesh, step };
+}
+
+test("the environment is walked only on a transition, not on the thirtieth light push", async () => {
+  const { sync, walks, terrainMesh, step } = await syncScenery();
+  // Never applied and not wanted: nothing at all, not even the cadence counter.
+  assert.deepEqual(step({ wanted: false, sceneryShadowsApplied: false, sceneryShadowFrame: 0 }),
+    { placements: 0, instances: 0, invalidated: 0, terrainSets: 0, applied: false });
+  assert.equal(sync.sceneryShadowFrame, 0);
+  // Switching on waits for the cadence as before (a flickering room light costs one walk per thirty pushes).
+  assert.deepEqual(step({ wanted: true, sceneryShadowFrame: 0 }), { placements: 0, instances: 0, invalidated: 0, terrainSets: 0, applied: false });
+  const on = step({ wanted: true, sceneryShadowFrame: 29 });
+  assert.equal(on.placements, 1, "the thirtieth push walks every placement once");
+  assert.equal(on.instances, 1, "and every instance bucket once");
+  assert.equal(on.applied, true);
+  assert.deepEqual(walks.placements, [[true, true]], "with the new answer and the cascades' state");
+  // Applied and still wanted: the terrain stays on the cadence, the environment is not walked again.
+  const steady = step({ sceneryShadowFrame: 59 });
+  assert.equal(steady.placements + steady.instances, 0, "no second, unguarded environment walk");
+  assert.equal(steady.terrainSets, 1, "the terrain stays on the cadence");
+  assert.equal(terrainMesh.castShadow, true);
+  // Switching off and forced syncs are immediate.
+  assert.equal(step({ sceneryShadowFrame: 0 }, true).placements, 1, "a forced sync walks");
+  const off = step({ wanted: false, sceneryShadowFrame: 0 });
+  assert.equal(off.placements, 1, "switching off does not wait for the cadence");
+  assert.equal(off.applied, false);
+  assert.equal(terrainMesh.castShadow, false);
 });
 
-test("every place scenery joins the scene flags it, and every place it leaves reports the cached cascade", () => {
-  const update = body("#updateEnvironment");
-  assert.match(update, /this\.#assignEnvironmentInstance\(rendered, object, visual, model\);\s+\/\/ P2-02a[^\n]*\n\s+this\.#sceneryShadowsForPlacement\(rendered\);/,
+test("P2-02b: a change of the scenery in the cached cascade since its last render re-renders it on the cadence", async () => {
+  const { sync, step } = await syncScenery();
+  assert.equal(step({ wanted: true, sceneryShadowsApplied: true, sceneryShadowFrame: 29 }).invalidated, 1,
+    "the terrain fold differs from what the cascade drew");
+  sync.noteFarRendered();
+  assert.equal(sync.sceneryTerrainDrawnFold, sync.sceneryTerrainFold, "a render notes what it drew");
+  assert.equal(step({ sceneryShadowFrame: 59 }).invalidated, 0, "nothing changed since the render");
+  assert.equal(step({ sceneryShadowFrame: 59, sceneryFarFold: 5 }).invalidated, 1, "a fold changed");
+  sync.noteFarRendered();
+  assert.equal(sync.sceneryFarDrawnFold, 5);
+  assert.equal(step({ sceneryShadowFrame: 59, sceneryFarCount: 2 }).invalidated, 1, "the count changed");
+  sync.noteFarRendered();
+  assert.equal(sync.sceneryFarDrawnCount, 2);
+  assert.equal(step({ sceneryShadowFrame: 59, sceneryFarDirty: true }).invalidated, 1, "a mark no fold sees");
+  assert.equal(sync.sceneryFarDirty, false, "the mark is spent");
+  assert.equal(step({ sceneryShadowFrame: 59 }).invalidated, 0);
+  // An owner that came and went between two renders leaves the cascade as it was.
+  sync.sceneryFarFold = 9;
+  step({ sceneryShadowFrame: 59 });
+  assert.equal(step({ sceneryShadowFrame: 59, sceneryFarFold: 5 }).invalidated, 0, "against the last render, not the last reconcile");
+  assert.deepEqual(callArguments(await rendererSource(), "this.#sunCascades.setFarRenderListener"), ["this.#noteFarRendered"],
+    "the cascade reports its renders to the renderer");
+});
+
+test("P2-02a: the far set folds an owner once and forgets it exactly", async () => {
+  const far = await harness(["#noteSceneryFar", "#forgetSceneryFar"]);
+  Object.assign(far, { sceneryFarOwners: new WeakMap(), sceneryFarAnimated: new WeakSet(), sceneryFarFold: 0, sceneryFarCount: 0 });
+  const owner = {};
+  far.noteSceneryFar(owner, 12, true, true);
+  far.noteSceneryFar(owner, 12, true, true);
+  assert.equal(far.sceneryFarCount, 1, "an owner is noted once");
+  assert.notEqual(far.sceneryFarFold, 0);
+  assert.equal(far.sceneryFarAnimated.has(owner), true, "a rigged owner is marked animated");
+  far.noteSceneryFar(owner, 12, false);
+  assert.equal(far.sceneryFarCount, 0, "not far any more: forgotten");
+  assert.equal(far.sceneryFarFold, 0, "the fold returns to what it was");
+  assert.equal(far.sceneryFarAnimated.has(owner), false, "and the animated mark goes with it");
+});
+
+test("every place scenery joins the scene flags it, and every place it leaves reports the cached cascade", async () => {
+  assertOrder(await rendererMember("#updateEnvironment"),
+    ["this.#assignEnvironmentInstance(rendered, object, visual, model)", "this.#sceneryShadowsForPlacement(rendered)"],
     "a built placement, after its matrices");
-  const growth = body("#updateVegetationGrowth");
-  assert.match(growth, /this\.#growingVegetation--;[\s\S]*?this\.#assignEnvironmentInstance\([\s\S]*?if \(this\.#sceneryFarOwners\.has\(rendered\)\) this\.#sceneryFarDirty = true;\s+this\.#sceneryShadowsForPlacement\(rendered\);/,
-    "a settled tree, after its instance key; one already far re-renders the cached map");
-  assert.ok(growth.indexOf("node.updateMatrixWorld(true)") < growth.indexOf("#sceneryShadowsForPlacement"),
-    "after its full-size world matrix");
-  const instances = body("#updateInstances");
-  assert.match(instances, /\.add\(mesh\);\s+this\.#sceneryShadowsForInstance\(mesh\);/, "a fresh instance bucket");
-  const rooms = body("#updateWmoGroups");
-  assert.match(rooms, /node\.add\(rendered\.mesh\);[\s\S]{0,1200}if \(staticEnvironment && this\.#sceneryShadowsApplied\) \{\s+this\.#syncWmoRoomShadow\(placed, index, rendered, true, this\.#sunCascades\.active\);/,
+  const growth = await rendererMember("#updateVegetationGrowth");
+  assertOrder(growth, ["this.#growingVegetation--", "this.#assignEnvironmentInstance(", "this.#sceneryFarDirty = true",
+    "this.#sceneryShadowsForPlacement(rendered)"], "a settled tree, after its instance key");
+  assertGuard(growth, "this.#sceneryFarDirty = true", ["this.#sceneryFarOwners.has(rendered)"], "one already far re-renders the cached map");
+  assertOrder(growth, ["node.updateMatrixWorld(true)", "this.#sceneryShadowsForPlacement("], "after its full-size world matrix");
+  assertOrder(await rendererMember("#updateInstances"), [".add(mesh)", "this.#sceneryShadowsForInstance(mesh)"], "a fresh instance bucket");
+  const rooms = await rendererMember("#updateWmoGroups");
+  assertOrder(rooms, ["node.add(rendered.mesh)", "this.#syncWmoRoomShadow(placed, index, rendered, true, this.#sunCascades.active)"],
     "a room hung on a placed building");
-  assert.equal(rooms.match(/node\.remove\(built\.mesh\);\s+this\.#releaseWmoRoomShadow\(built\.mesh\)/g)?.length, 2, "both room detaches");
-  assert.match(body("#clearWmoGroups"), /node\.remove\(mesh\);\s+this\.#releaseWmoRoomShadow\(mesh\)/);
-  assert.match(body("#releaseWmoRoomShadow"), /this\.#forgetSceneryFar\(mesh\);[\s\S]*if \(proxy\) this\.#shadowCasters\.set\(proxy, false\);/,
-    "a detached room's stand-in leaves the caster list at once");
-  assert.match(body("#disposeEnvironment"), /this\.#forgetSceneryFar\(rendered\)/);
+  assertGuard(rooms, "this.#syncWmoRoomShadow(", ["staticEnvironment", "this.#sceneryShadowsApplied"], "placed buildings only, once applied");
+  assertEverySiteHooked(rooms, "node.remove(built.mesh)", "this.#releaseWmoRoomShadow(built.mesh)", "every room detach");
+  assertEverySiteHooked(await rendererMember("#clearWmoGroups"), "node.remove(mesh)", "this.#releaseWmoRoomShadow(mesh)", "a cleared building");
+  assert.deepEqual(callArguments(await rendererMember("#disposeEnvironment"), "this.#forgetSceneryFar"), ["rendered"]);
+
+  // A detached room's stand-in leaves the caster list at once, and the far set with it.
+  const release = await harness(["#releaseWmoRoomShadow"]);
+  const mesh = {};
+  const proxy = {};
+  const calls = [];
+  Object.assign(release, {
+    forgetSceneryFar: (owner) => calls.push(["forget", owner]),
+    wmoHeldFar: new Map([[mesh, 3]]),
+    wmoShadowProxies: new Map([[mesh, proxy]]),
+    shadowCasters: { set: (object, casts) => calls.push(["set", object, casts]) },
+  });
+  release.releaseWmoRoomShadow(mesh);
+  assert.deepEqual(calls, [["forget", mesh], ["set", proxy, false]]);
+  assert.equal(release.wmoHeldFar.has(mesh), false);
+
   // P2-02b: instance buckets are not far owners (their placements are), so a rebuild is no change.
-  assert.doesNotMatch(body("#sceneryShadowsForInstance"), /#noteSceneryFar/);
-  assert.match(body("#syncWmoRoomShadow"), /this\.#noteSceneryFar\(mesh, \(mesh\.parent\?\.id \?\? 0\) \* 4096 \+ index, casts\)/,
-    "a room folds under its building and group, not its fresh mesh");
-  const admitted = body("#setEnvironmentAdmitted");
-  assert.match(admitted, /if \(rendered\.growthStartedAt !== undefined\) \{\s+if \(this\.#sceneryFarOwners\.has\(rendered\)\) this\.#sceneryFarDirty = true;[^\n]*\n\s+this\.#sceneryShadowsForPlacement\(rendered\);/,
-    "a tree hidden mid-growth is flagged at the size it stopped at");
-  assert.doesNotMatch(admitted, /rendered\.interior[^\n]*#sceneryFarDirty/,
-    "interior admission is left to the interval: the city orbit flips it on every reconcile");
+  const noted = [];
+  const flags = await harness(["#sceneryShadowsForPlacement", "#sceneryShadowsForInstance"]);
+  Object.assign(flags, {
+    sceneryShadowsApplied: true,
+    sunCascades: { active: true },
+    applySceneryShadowFlags: () => true,
+    noteSceneryFar: (...args) => noted.push(args),
+    syncWmoShadows: () => {},
+  });
+  flags.sceneryShadowsForInstance({});
+  assert.deepEqual(noted, [], "an instance bucket is no far owner");
+
+  // A room folds under its building and group, not its fresh mesh.
+  const room = await harness(["#syncWmoRoomShadow"], { THREE });
+  const fold = [];
+  const roomMesh = { material: new THREE.MeshBasicMaterial(), parent: { id: 5 }, castShadow: false, receiveShadow: false };
+  Object.assign(room, {
+    wmoShadowProxies: new Map([[roomMesh, { castShadow: false, visible: false }]]),
+    environment: new Map(),
+    shadowCasters: { set() {} },
+    noteSceneryFar: (...args) => fold.push(args),
+  });
+  room.syncWmoRoomShadow({ visualId: 1, model: { groups: [undefined, undefined, { indoor: false }] } }, 2, { mesh: roomMesh }, true, true);
+  assert.deepEqual(fold, [[roomMesh, 5 * 4096 + 2, true]]);
+
+  // A tree hidden mid-growth is flagged at the size it stopped at.
+  const admitted = await harness(["#setEnvironmentAdmitted"]);
+  const placed = [];
+  const growing = { admitted: true, growthStartedAt: 4, node: { visible: true } };
+  const interior = { admitted: true, interior: true, node: { visible: true } };
+  Object.assign(admitted, {
+    sceneryFarOwners: new WeakMap([[growing, 1], [interior, 2]]),
+    sceneryFarDirty: false,
+    plainShown: new Set(),
+    sceneryShadowsForPlacement: (rendered) => placed.push(rendered),
+  });
+  admitted.setEnvironmentAdmitted(growing, false);
+  assert.equal(admitted.sceneryFarDirty, true, "one already far re-renders the cached map");
+  assert.deepEqual(placed, [growing]);
+  admitted.sceneryFarDirty = false;
+  admitted.setEnvironmentAdmitted(interior, false);
+  admitted.setEnvironmentAdmitted(interior, true);
+  assert.equal(admitted.sceneryFarDirty, false, "interior admission is left to the interval: the city orbit flips it on every reconcile");
 });
 
-test("scenery joins the scene at exactly the three hooked sites", () => {
+test("scenery joins the scene at exactly the three hooked sites", async () => {
   // A new site adding placements, instance buckets or rooms needs its flagging helper: the caster
   // list drops an entry detached for SHADOW_CASTER_PRUNE_FRAMES and no cadence re-sets scenery now.
-  const placements = source.match(/(?:#environmentGroup|#animatedEnvironmentGroup)\)?\.add\(/g) ?? [];
-  assert.equal(placements.length, 1, "one placement attach site");
-  assert.match(source, /\(rendered\.skinned \? this\.#animatedEnvironmentGroup : this\.#environmentGroup\)\.add\(node\);[\s\S]{0,8000}?this\.#sceneryShadowsForPlacement\(rendered\);/);
-  const buckets = source.match(/(?:#instanceGroup|#localLightInstanceGroup)\)?\.add\(/g) ?? [];
-  assert.equal(buckets.length, 1, "one instance bucket attach site");
-  assert.equal(source.match(/node\.add\(rendered\.mesh\);/g)?.length, 1, "one room attach site");
+  // 13.09 (09.12): every such site, wherever it is, must be hooked (was a count of sites).
+  const source = await rendererSource();
+  assertEverySiteHooked(source, /(?:#environmentGroup|#animatedEnvironmentGroup)\)?\.add\(/, "this.#sceneryShadowsForPlacement(", "a placement attach site");
+  assertEverySiteHooked(source, /(?:#instanceGroup|#localLightInstanceGroup)\)?\.add\(/, "this.#sceneryShadowsForInstance(", "an instance bucket attach site");
+  assertEverySiteHooked(source, /node\.add\(rendered\.mesh\);/, "this.#syncWmoRoomShadow(", "a room attach site");
 });
 
 test("the caster list forgets an entry detached for the prune interval until it is set again", () => {
@@ -181,27 +353,101 @@ test("the caster list forgets an entry detached for the prune interval until it 
   assert.equal(list.stats.emitted, 1);
 });
 
-test("a posed rigged far placement keeps the cached cascade on its frame interval", () => {
-  assert.match(body("#sceneryShadowsForPlacement"), /this\.#noteSceneryFar\(rendered, rendered\.node\.id, far, rendered\.skinned !== undefined\);/);
-  assert.match(source, /this\.#sunCascades\.setFarAnimated\(this\.#sceneryFarPosed\);\s+this\.#sunCascades\.update\(/);
-  assert.match(body("#poseDoodads"), /for \(let index = 0; index < this\.#doodadsPosed && !farPosed; index\+\+\) \{\s+if \(this\.#sceneryFarAnimated\.has\(posed\[index\]!\.rendered\)\) farPosed = true;/,
-    "only rigs actually posed this frame, not every retained one");
-  assert.match(body("#forgetSceneryFar"), /this\.#sceneryFarAnimated\.delete\(owner\);/);
+test("a posed rigged far placement keeps the cached cascade on its frame interval", async () => {
+  const placement = await harness(["#sceneryShadowsForPlacement"]);
+  const noted = [];
+  Object.assign(placement, {
+    sceneryShadowsApplied: true,
+    sunCascades: { active: true },
+    applySceneryShadowFlags: () => true,
+    noteSceneryFar: (...args) => noted.push(args),
+  });
+  const rigged = { node: { id: 21 }, skinned: {} };
+  placement.sceneryShadowsForPlacement(rigged);
+  placement.sceneryShadowsForPlacement({ node: { id: 22 } });
+  assert.deepEqual(noted, [[rigged, 21, true, true], [noted[1][0], 22, true, false]], "a rigged placement is noted animated, by its node's id");
+
+  assertOrder(await rendererMember("#syncSun"), ["this.#sunCascades.setFarAnimated(this.#sceneryFarPosed)", "this.#sunCascades.update("],
+    "the cascades hear of a moving far caster before they place themselves");
+  // Only rigs actually posed this frame, not every retained one.
+  const a = { rendered: {} };
+  const b = { rendered: {} };
+  const animated = new WeakSet([b.rendered]);
+  assert.equal(anyPosedFar([a, b], 2, animated), true);
+  assert.equal(anyPosedFar([a, b], 1, animated), false, "a retained rig past the posing budget does not count");
+  assert.equal(anyPosedFar([], 0, animated), false);
+  assert.deepEqual(callArguments(await rendererMember("#poseDoodads"), "anyPosedFar"),
+    ["posed", "this.#doodadsPosed", "this.#sceneryFarAnimated"]);
+  assertOrder(await rendererMember("#poseDoodads"), ["this.#doodadsPosed = ", "anyPosedFar("], "after the budget is set");
 });
 
-test("the cached map's other blind spots are marked", () => {
-  assert.match(body("#commitTerrainRepair"), /rendered\.mesh\.geometry = geometry;[\s\S]{0,300}if \(rendered\.mesh\.castShadow && rendered\.mesh\.layers\.isEnabled\(SHADOW_FAR_LAYER\)\) this\.#sunCascades\.invalidateFar\(\);/,
+test("the cached map's other blind spots are marked", async () => {
+  const repair = await rendererMember("#commitTerrainRepair");
+  assertGuard(repair, "this.#sunCascades.invalidateFar()", ["rendered.mesh.castShadow", "rendered.mesh.layers.isEnabled(SHADOW_FAR_LAYER)"],
     "a repaired tile keeps its mesh");
-  assert.match(body("#updateWmoGroups"), /this\.#holdWmoGroupUntilWarm\(rendered\.mesh\);[\s\S]{0,1200}?\/\/ P2-02b: a held room[^\n]*\n\s+const heldFar = rendered\.mesh\.visible \? undefined : this\.#sceneryFarOwners\.get\(rendered\.mesh\);\s+if \(heldFar !== undefined\) \{\s+this\.#forgetSceneryFar\(rendered\.mesh\);\s+this\.#wmoHeldFar\.set\(rendered\.mesh, heldFar\);/,
-    "a room held until warm is out of the far set");
-  assert.match(body("#releaseWarmWmoGroups"), /const heldFar = this\.#wmoHeldFar\.get\(mesh\);\s+if \(heldFar !== undefined\) \{\s+this\.#wmoHeldFar\.delete\(mesh\);\s+if \(this\.#wmoShadowProxies\.get\(mesh\)\?\.castShadow\) this\.#noteSceneryFar\(mesh, heldFar, true\);/,
-    "and joins it when shown");
-  assert.match(body("#applySceneryShadowFlags"), /if \(rendered\?\.instanceKey !== undefined\) traits\.farRadius = geometry\.boundingSphere\?\.radius \?\? 0;/,
-    "a copy the instance pass may draw takes its bucket's far answer");
+  assertOrder(repair, ["rendered.mesh.geometry = geometry", "this.#sunCascades.invalidateFar()"], "after its new ground");
+
+  const rooms = await rendererMember("#updateWmoGroups");
+  assert.equal(assignedExpression(rooms, "const heldFar"), "rendered.mesh.visible ? undefined : this.#sceneryFarOwners.get(rendered.mesh)",
+    "a room held until warm (hidden) is out of the far set");
+  assertGuard(rooms, "this.#forgetSceneryFar(rendered.mesh)", ["heldFar !== undefined"], "a held room");
+  assertOrder(rooms, ["this.#holdWmoGroupUntilWarm(rendered.mesh)", "const heldFar", "this.#forgetSceneryFar(rendered.mesh)",
+    "this.#wmoHeldFar.set(rendered.mesh, heldFar)"], "held, then out of the far set");
+
+  // And joins it when shown.
+  const warm = await harness(["#releaseWarmWmoGroups"], { WMO_WARM_HOLD_FRAMES: 30 });
+  const shown = { parent: {}, visible: false };
+  const shownNoProxy = { parent: {}, visible: false };
+  const waiting = { parent: {}, visible: false };
+  const joined = [];
+  Object.assign(warm, {
+    wmoWarmHolds: new Map([[shown, 30], [shownNoProxy, 30], [waiting, 1]]),
+    wmoHeldFar: new Map([[shown, 11], [shownNoProxy, 12], [waiting, 13]]),
+    wmoShadowProxies: new Map([[shown, { castShadow: true }], [shownNoProxy, { castShadow: false }]]),
+    wmoGroupProgramsReady: () => false,
+    noteSceneryFar: (...args) => joined.push(args),
+    wmoGroupsPending: 0,
+  });
+  warm.releaseWarmWmoGroups();
+  assert.deepEqual(joined, [[shown, 11, true]], "a shown room whose stand-in casts rejoins the far set under its held id");
+  assert.equal(warm.wmoHeldFar.has(shown) || warm.wmoHeldFar.has(shownNoProxy), false);
+  assert.equal(warm.wmoHeldFar.get(waiting), 13, "a room still held keeps its id");
+
+  // A copy the instance pass may draw takes its bucket's far answer.
+  const seen = [];
+  const apply = await harness(["#applySceneryShadowFlags"], {
+    THREE, WMO_SHADOW_PROXY: "wowShadowProxy", SHADOW_FAR_LAYER: 3,
+    SCENERY_SHADOW_CAST, SCENERY_SHADOW_RECEIVE, SCENERY_SHADOW_FAR,
+    sceneryShadowFlags: (traits, ...rest) => { seen.push({ ...traits }); return sceneryShadowFlags(traits, ...rest); },
+  });
+  Object.assign(apply, { sceneryShadowTraits: {}, sceneryMaterialEligible: () => true, shadowCasters: { set() {} }, environmentShadowGate: () => 1 });
+  const geometry = new THREE.SphereGeometry(4);
+  const copy = new THREE.Mesh(geometry, new THREE.MeshLambertMaterial());
+  copy.scale.setScalar(0.6);
+  copy.updateMatrixWorld(true);
+  assert.equal(apply.applySceneryShadowFlags(copy, true, { instanceKey: "k", node: copy }, true, true), true, "far like its bucket");
+  assert.equal(apply.applySceneryShadowFlags(copy, true, { node: copy }, true, true), false, "alone, by its own scaled radius");
+  assert.ok(Math.abs(seen[0].radius - 2.4) < 1e-6 && Math.abs(seen[0].farRadius - 4) < 1e-6, JSON.stringify(seen[0]));
+  assert.equal(seen[1].farRadius, undefined);
 });
 
-test("the event helpers do nothing while the leaf was never applied", () => {
-  for (const name of ["#sceneryShadowsForPlacement", "#sceneryShadowsForInstance"]) {
-    assert.match(body(name), /wanted = this\.#sceneryShadowsApplied,[\s\S]*if \(!wanted && !this\.#sceneryShadowsApplied\) return;/, name);
-  }
+test("the event helpers do nothing while the leaf was never applied", async () => {
+  const flags = await harness(["#sceneryShadowsForPlacement", "#sceneryShadowsForInstance"]);
+  let applied = 0;
+  Object.assign(flags, {
+    sceneryShadowsApplied: false,
+    sunCascades: { active: true },
+    applySceneryShadowFlags: () => { applied++; return false; },
+    noteSceneryFar: () => {},
+    syncWmoShadows: () => {},
+  });
+  flags.sceneryShadowsForPlacement({ node: { id: 1 } });
+  flags.sceneryShadowsForInstance({});
+  assert.equal(applied, 0, "never applied: no flag is touched");
+  flags.sceneryShadowsForPlacement({ node: { id: 1 } }, true, true);
+  flags.sceneryShadowsForInstance({}, true, true);
+  assert.equal(applied, 2, "the full walk switching on passes `wanted` and is answered");
+  flags.sceneryShadowsApplied = true;
+  flags.sceneryShadowsForPlacement({ node: { id: 1 } });
+  assert.equal(applied, 3, "applied: the event helpers take the applied answer");
 });

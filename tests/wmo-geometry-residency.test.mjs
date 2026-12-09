@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
 import test from "node:test";
+import {
+  assertGuard, assertOrder, callArguments, methodHarness, rendererMember, rendererSource, topLevelSource,
+  withInertFields,
+} from "./source-pins.mjs";
 import * as THREE from "three";
 import { BuiltModelCache, knownGeometryBufferBytes } from "../dist/code/browser/BuiltModelCache.js";
 import {
@@ -125,93 +128,119 @@ test("geometry-only eviction can rebuild a WMO group without disposing its mater
   assert.equal(mesh.material, material);
 });
 
+/** 13.09 (09.12): renderer members run as written; unset fields are inert. */
+async function wmoHarness(names, dependencies = {}) {
+  const Harness = await methodHarness(await rendererSource(), "WorldRenderer3D", names, dependencies);
+  return withInertFields(new Harness()); // not a thenable since 09.12: `withInertFields` leaves `then` unset
+}
+
+/** A recording BuiltModelCache stand-in: which keys were touched, which pins it was asked to keep. */
+function recordingGeometries(evicted = []) {
+  return {
+    touched: [], pins: undefined,
+    get(key) { this.touched.push(key); },
+    evictUnpinned(pins) { this.pins = pins; return evicted; },
+  };
+}
+
 test("renderer WMO integration detaches final-demand borrowers and evicts resources post-admission", async () => {
-  const source = await readFile(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-  const groupUpdate = source.slice(
-    source.indexOf("  #updateWmoGroups("),
-    source.indexOf("\n  /** Keep the one collision-proven room answer"),
-  );
+  // 13.09 (09.12): the detach, eviction and borrower walk are behaviour (their members run on recording collaborators);
+  // what stays text is inside `#updateWmoGroups` (too wide to run here) and the frame order, by member and call.
+  const groupUpdate = await rendererMember("#updateWmoGroups");
   // P1-12b: the wanted rooms are a mask filled from the final (portal-refined) selection.
-  assert.ok(groupUpdate.includes("for (let at = 0; at < selected.length; at++) wanted[selected[at]!] = 1;"),
-    "portal-refined selection is authoritative");
+  assert.match(groupUpdate, /wanted\[selected\[at\]!\] = 1/, "portal-refined selection is authoritative");
   assert.ok(!groupUpdate.includes("new Set(selected)"), "P1-12b: no Set per building per frame");
-  assert.ok(groupUpdate.includes("node.remove(built.mesh);"));
-  assert.ok(groupUpdate.includes("placed.built.delete(index);"));
-  assert.ok(groupUpdate.includes("if (this.#wmoGeometries.peek(built.entry.cacheKey) === built.entry) continue;"),
+  assert.match(groupUpdate, /if \(this\.#wmoGeometries\.peek\(built\.entry\.cacheKey\) === built\.entry\) continue/,
     "P1-12b: a live room is checked against its exact entry without touching it or building a key");
-  assert.ok(groupUpdate.includes("this.#wmoGeometries.get(built.entry.cacheKey);\n          placed.built.delete(index);"),
-    "P1-12b: a leaving room becomes recent as it detaches");
+  assertOrder(groupUpdate, ["if (!wanted[index])", "node.remove(built.mesh)", "this.#wmoGeometries.get(built.entry.cacheKey)",
+    "placed.built.delete(index)"], "P1-12b: a leaving room becomes recent as it detaches");
   assert.ok(!groupUpdate.includes("this.#wmoGeometries.get(this.#wmoGroupCacheKey("),
     "P1-12b: no key string per attached room");
 
-  const entryType = source.slice(
-    source.indexOf("interface WmoGroupGeometryEntry {"),
-    source.indexOf("\n}\n\n/** One placement-local borrower"),
-  );
+  const entryType = topLevelSource(await rendererSource(), "interface WmoGroupGeometryEntry");
   assert.ok(entryType.includes("readonly cacheKey: string"));
   assert.ok(!entryType.includes("WmoModel"), "an inactive renderer entry must not retain its decoded CPU parent");
   assert.ok(!entryType.includes("readonly parent"));
 
-  const clear = source.slice(
-    source.indexOf("  #clearWmoGroups("),
-    source.indexOf("\n  /** Builds and attaches only the rooms"),
-  );
-  assert.ok(clear.includes("node.remove(mesh)"));
-  assert.ok(clear.includes("placed.built.clear()"));
-  assert.ok(!clear.includes("dispose"), "detaching a wrapper does not dispose borrowed resources");
+  // #clearWmoGroups: every wrapper leaves its node and becomes recent; nothing it borrows is disposed.
+  {
+    const h = await wmoHarness(["#clearWmoGroups"]);
+    h.wmoGeometries = recordingGeometries();
+    const disposed = [];
+    const mesh = (name) => ({ name, geometry: { dispose: () => disposed.push(name) }, material: { dispose: () => disposed.push(name) } });
+    const placed = { built: new Map([[0, { entry: { cacheKey: "a#0" }, mesh: mesh("a") }], [3, { entry: { cacheKey: "a#3" }, mesh: mesh("b") }]]), appliedSettled: true };
+    const removed = [];
+    h.clearWmoGroups(placed, { remove: (each) => removed.push(each.name) });
+    assert.deepEqual(removed, ["a", "b"]);
+    assert.equal(placed.built.size, 0);
+    assert.deepEqual(h.wmoGeometries.touched, ["a#0", "a#3"]);
+    assert.deepEqual(disposed, [], "detaching a wrapper does not dispose borrowed resources");
+    assert.equal(placed.appliedSettled, false, "the next frame attaches in full");
+  }
+  const clear = await rendererMember("#clearWmoGroups");
   assert.ok(!clear.includes("dropWmoLiquid"), "group demand does not own placement liquid geometry");
 
-  const wmoEviction = source.slice(
-    source.indexOf("  #evictWmoResources(): void {"),
-    source.indexOf("\n\n  /**\n   * Soft-caps both built caches"),
-  );
-  assert.ok(wmoEviction.includes("this.#wmoGeometries.evictUnpinned(geometryPins)"));
-  assert.ok(wmoEviction.includes("built.geometry.dispose()"));
-  assert.ok(wmoEviction.includes("this.#worldMaterials.commitPins(materialPins)"));
-  assert.ok(!wmoEviction.includes("wmoRunMaterials"));
-  assert.ok(!wmoEviction.includes("material.dispose"));
-  assert.ok(!wmoEviction.includes("new Set<WorldMaterialEntry>(wmo.materialPins)"),
-    "P1-10c: the room pins are committed as built, not copied");
-  const borrowersStart = source.indexOf("  #wmoGroupBorrowers(): {");
-  const borrowers = source.slice(borrowersStart, source.indexOf("\n  }\n", borrowersStart));
-  assert.ok(borrowers.includes("placed.built,"), "P1-10c: the borrower map itself is walked");
-  assert.ok(!borrowers.includes("placed.built.values()"), "P1-10c: no iterator per placed building");
+  // #evictWmoResources: the evicted geometries are disposed, the rooms' material pins are committed as built.
+  {
+    const h = await wmoHarness(["#evictWmoResources"]);
+    const disposed = [];
+    const evictedGeometry = { dispose: () => disposed.push("wmo") };
+    const roomGeometryPins = new Set(["room"]);
+    const roomMaterialPins = new Set(["roomMaterial"]);
+    const legacyMaterial = { dispose: () => disposed.push("material") };
+    h.wmoPreparedGeometryPins = new Set();
+    h.wmoGeometries = recordingGeometries([{ built: { geometry: evictedGeometry } }]);
+    h.legacyGeometries = recordingGeometries([{ built: { geometry: { dispose: () => disposed.push("legacy") } } }]);
+    h.wmoGroupBorrowers = () => ({ geometryPins: roomGeometryPins, materialPins: roomMaterialPins, wrapperCount: 1 });
+    h.legacyResourceBorrowers = () => ({ geometryPins: new Set(), materialPins: new Set([legacyMaterial]), borrowerCount: 1 });
+    let committed;
+    h.worldMaterials = { commitPins: (pins) => { committed = pins; } };
+    h.evictWmoResources();
+    assert.equal(h.wmoGeometries.pins, roomGeometryPins, "the attached rooms are the pins");
+    assert.deepEqual(disposed, ["wmo", "legacy"], "evicted geometry is disposed; no material is");
+    assert.equal(committed, roomMaterialPins, "P1-10c: the room pins are committed as built, not copied");
+    assert.deepEqual([...committed], ["roomMaterial", legacyMaterial]);
+  }
 
-  const admission = source.indexOf("this.#updateEffects(player.position, now, elapsed);");
-  const eviction = source.indexOf("this.#evictWmoResources();");
-  const submission = source.indexOf("this.#renderer.render(this.#skyScene, this.#camera);");
-  assert.ok(admission >= 0 && admission < eviction && eviction < submission);
+  // #wmoGroupBorrowers: the borrower map itself is handed on, for environment and game objects alike.
+  {
+    const handed = [];
+    const h = await wmoHarness(["#wmoGroupBorrowers"], {
+      collectAttachedWmoGroupResourcePins: (_node, built) => { handed.push(built); return built.size; },
+    });
+    const first = new Map([[0, {}]]);
+    const second = new Map([[1, {}], [2, {}]]);
+    h.environment = new Map([[1, { wmo: { built: first }, node: {} }], [2, { node: {} }]]);
+    h.gameObjects = new Map([[3n, { wmo: { built: second }, node: {} }]]);
+    assert.equal(h.wmoGroupBorrowers().wrapperCount, 3);
+    assert.equal(handed[0], first, "P1-10c: the borrower map itself is walked, no iterator per placed building");
+    assert.equal(handed[1], second);
+  }
+
+  assertOrder(await rendererMember("#drawFrame"), ["this.#updateEffects(", "this.#evictWmoResources()",
+    "this.#renderer.render(this.#skyScene"], "eviction runs after final admission and before submission");
 });
 
 test("renderer WMO parent and session guards cover dormancy, replacement, and reset", async () => {
-  const source = await readFile(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-  assert.equal(source.match(/model\?\.wmo === rendered\.wmo\.model/g)?.length, 2,
-    "environment and game-object WMO updates both require the current exact parent");
-  assert.equal(source.match(/const replacesWmo =/g)?.length, 2);
-  assert.ok(source.includes("if (rendered.wmo) this.#clearWmoGroups(rendered.wmo, rendered.node);"));
+  // 13.09 (09.12): by member (the two update paths, the two disposals, the world clear), order and call.
+  for (const name of ["#updateEnvironment", "#updateGameObjects"]) {
+    const member = await rendererMember(name);
+    assert.ok(member.includes("model?.wmo === rendered.wmo.model"), `${name} requires the current exact parent`);
+    assert.ok(member.includes("const replacesWmo ="), `${name} knows a replacing WMO`);
+  }
+  for (const name of ["#disposeEnvironment", "#disposeGameObject"]) {
+    assertGuard(await rendererMember(name), "this.#clearWmoGroups(rendered.wmo, rendered.node)", ["rendered.wmo"], name);
+  }
 
-  const gameObjects = source.slice(
-    source.indexOf("  #updateGameObjects("),
-    source.indexOf("\n  /** Releases one live game-object rig"),
-  );
-  const dormant = gameObjects.indexOf("if (inRange.has(guid) && !drawn.has(guid))");
-  const dormantClear = gameObjects.indexOf("this.#clearWmoGroups(rendered.wmo, rendered.node)", dormant);
-  const dormantHide = gameObjects.indexOf("rendered.node.visible = false", dormant);
-  assert.ok(dormant >= 0 && dormant < dormantClear && dormantClear < dormantHide);
+  const gameObjects = await rendererMember("#updateGameObjects");
+  assertOrder(gameObjects, ["if (inRange.has(guid) && !drawn.has(guid))", "this.#clearWmoGroups(rendered.wmo, rendered.node)",
+    "rendered.node.visible = false"], "a dormant game object detaches its rooms before it hides");
 
-  const clearWorld = source.slice(
-    source.indexOf("  clearWorldResources(): void {"),
-    source.indexOf("\n  dispose(): void {"),
-  );
-  const borrowers = clearWorld.indexOf("this.#disposeEnvironment(rendered)");
-  const materialCache = clearWorld.indexOf("this.#worldMaterials.dispose()");
-  const geometries = clearWorld.indexOf("for (const entry of this.#wmoGeometries.values())");
-  const reset = clearWorld.indexOf("this.#wmoModelKeys = new WeakMap<WmoModel, string>()");
-  assert.ok(borrowers >= 0 && borrowers < materialCache && materialCache < geometries && geometries < reset);
-  assert.equal(clearWorld.match(/this\.#worldMaterials\.dispose\(\)/g)?.length, 1);
-  assert.ok(clearWorld.indexOf("this.#worldMaterialTextures = new ModelTextureLoader", materialCache)
-    > materialCache);
-  assert.ok(clearWorld.indexOf("this.#worldMaterials = new WorldMaterialCache", materialCache)
-    > materialCache);
+  const clearWorld = await rendererMember("clearWorldResources");
+  assertOrder(clearWorld, ["this.#disposeEnvironment(rendered)", "this.#worldMaterials.dispose()",
+    "this.#worldMaterialTextures = new ModelTextureLoader", "this.#worldMaterials = new WorldMaterialCache",
+    "this.#wmoGeometries.values()", "this.#wmoModelKeys = new WeakMap"],
+  "borrowers leave before the material cache is drained and rebuilt, the geometries before the keys reset");
+  callArguments(clearWorld, "this.#worldMaterials.dispose"); // asserts one drain
   assert.ok(clearWorld.includes("this.#wmoModelSerial = 0"));
 });

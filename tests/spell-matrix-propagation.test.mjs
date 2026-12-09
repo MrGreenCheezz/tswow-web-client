@@ -1,5 +1,4 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import ts from 'typescript';
 import * as THREE from 'three';
@@ -14,39 +13,30 @@ import { effectFixture, compareArrays } from './fixtures/billboard-effects.mjs';
 import * as missileFlight from '../dist/code/browser/MissileFlight.js'; // 05.10: ревью G2 — straight homing (slice E)
 import * as spellSequence from '../dist/code/browser/SpellModelSequence.js'; // 25.10 (6.27)
 import * as missileSequence from '../dist/code/browser/MissileSequence.js'; // 26.10 (6.31)
+import { spellKitPhaseAdmitted } from '../dist/code/browser/SpellKitAdmission.js'; // 13.09 (09.12): #updateVisuals' phase admission
+import { methodHarnessWith, rendererSource, topLevelDeclarations, withInertFields } from './source-pins.mjs';
 
 // Execute the production visual/effect passes without a WebGL constructor. Only asset loading,
 // prewarming and expiry are stubbed; placement, billboards, admission and emitters are real.
-const source = readFileSync(new URL('../src/browser/WorldRenderer3D.ts', import.meta.url), 'utf8');
-const parsed = ts.createSourceFile('renderer.ts', source, ts.ScriptTarget.ES2022, true);
-const renderer = parsed.statements.find(n => ts.isClassDeclaration(n) && n.name?.text === 'WorldRenderer3D');
+// 13.09 (09.12): the members and the module-level constants they read come from the renderer family's own text through
+// the shared harness (tests/source-pins.mjs): `topLevelDeclarations` compiles the constants as declared, fresh for each
+// harness; a module-level name neither given nor listed is inert, and so is a field the fixture does not set.
+const source = await rendererSource();
 const methods = ['#updateVisuals', '#faceModelSpace', '#orientVisualFrame', '#applySpellVisualTransform',
   '#applySpellBillboards', '#attachmentBone', '#updateEffects',
   '#sequenceSpellModel', '#spellGround', // 25.10 (6.27): Stand → Hold/Decay; the floor for 0x2000 particles
   '#sequenceMissileModel', '#holdModelSequence', // 26.10 (6.31): InFlight; 03.11 (6.37): a mark's sequence
-].map(name => {
-  const member = renderer.members.find(m => m.name?.getText(parsed) === name);
-  assert.ok(member, name);
-  return member.getText(parsed).replaceAll('#', '');
-});
+];
 const constants = ['EFFECT_RANGE', 'EFFECT_RANGE_SQUARED', 'EFFECT_BUDGET', 'EFFECT_BUILD_BUDGET',
   'VISUAL_EFFECT_BUDGET', 'EMPTY_EFFECTS', 'IDENTITY_MATRIX', '_scratchScale', // 05.10: ревью G2 — slice E dropped the arc scratch `_flightPoint`
   'IDENTITY_QUATERNION', 'M2_FROM_SCENE',
   '_missileSample', // 05.10: ревью G2 — slice E's homing sample
   '_spellDurations', '_spellPick', '_particleNormal', 'MODEL_VFX_MAX_MS', '_spellLightAt', // 25.10 (6.27)
   '_missilePick', 'missileInFlightFlags', 'missileFlightSeconds', // 26.10 (6.31)
-].map(name => {
-  const declaration = parsed.statements.filter(ts.isVariableStatement)
-    .flatMap(s => [...s.declarationList.declarations]).find(d => d.name.getText(parsed) === name);
-  assert.ok(declaration, name);
-  return `const ${declaration.getText(parsed)};`;
-});
-const js = ts.transpileModule(`${constants.join('\n')}\nclass Harness { ${methods.join('\n')} }`, {
-  compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.None },
-}).outputText;
+];
 
 function harness(legacy) {
-  const deps = { THREE, ...animation, ...world, ...spells, ...particles, ...missileFlight, ...spellSequence, ...missileSequence, boneOf, updateBatchColours }; // 05.10: ревью G2 — + MissileFlight
+  const deps = { THREE, ...animation, ...world, ...spells, ...particles, ...missileFlight, ...spellSequence, ...missileSequence, boneOf, updateBatchColours, spellKitPhaseAdmitted }; // 05.10: ревью G2 — + MissileFlight
   if (legacy) {
     // Restore exactly the two former eager propagation points around the unchanged real passes.
     deps.applyGlobalSequenceBones = (...args) => {
@@ -55,8 +45,9 @@ function harness(legacy) {
     };
     deps.applyBillboardBones = (instance, template, camera) => animation.applyBillboardBones(instance, template, camera);
   }
-  const Harness = Function(...Object.keys(deps), `${js}; return Harness;`)(...Object.values(deps));
-  const h = new Harness();
+  const Harness = methodHarnessWith(ts, source, 'WorldRenderer3D', methods,
+    { ...deps, ...topLevelDeclarations(ts, source, constants, deps) });
+  const h = withInertFields(new Harness());
   Object.assign(h, {
     visuals: [], pendingVisualAnimations: [], units: new Map(), environment: new Map(), gameObjects: new Map(),
     effects: new Map(), visualGroup: new THREE.Group(), effectGroup: new THREE.Group(),

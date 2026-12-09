@@ -3,8 +3,8 @@
 // Core: GameObjectModel.cpp:129/:174 put the model at position + Rz(o)·v, v in the M2's own axes
 // (vmap4_extractor model.cpp:56 + :118-123); GameObject.cpp:1808 seats the player facing o.
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import test from "node:test";
+import { methodHarness, rendererMember, rendererSource, withInertFields } from "./source-pins.mjs";
 import * as THREE from "three";
 import { PacketWriter } from "../dist/code/protocol/PacketWriter.js";
 import { WorldState } from "../dist/code/world/WorldState.js";
@@ -130,19 +130,35 @@ test("the pick box is the display's box, scaled, turned by the object's rotation
   }
 });
 
-test("the renderer turns game objects, their build placement and the placement ghost by the node yaw", () => {
-  const source = readFileSync(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-  const place = source.slice(source.indexOf("  #placeGameObject("), source.indexOf("  #poseGameObject("));
-  assert.match(place, /sceneYaw\(gameObjectNodeYaw\(position\.orientation\), GAME_OBJECT_TILT\)/);
-  assert.match(source, /rotationY: THREE\.MathUtils\.radToDeg\(gameObjectNodeYaw\(position\.orientation\)\)/);
-  assert.match(source, /radToDeg\(gameObjectNodeYaw\(preview\.orientation\)\)/);
+// 13.09 (09.12, lane units): the yaw calls by member; the click box is run (`#gameObjectPickCorners` harness).
+test("the renderer turns game objects, their build placement and the placement ghost by the node yaw", async () => {
+  assert.match(await rendererMember("#placeGameObject"), /sceneYaw\(gameObjectNodeYaw\(position\.orientation\), GAME_OBJECT_TILT\)/);
+  assert.match(await rendererMember("#updateGameObjects"), /rotationY: THREE\.MathUtils\.radToDeg\(gameObjectNodeYaw\(position\.orientation\)\)/);
+  assert.match(await rendererMember("#updateGameObjectPreview"), /radToDeg\(gameObjectNodeYaw\(preview\.orientation\)\)/);
   // The click box turns with the same world rotation, from where the node is drawn (scene → world).
   // 22.10 ARC-2 S3a: private now; `#publishResults` writes its corners into the renderer's record.
-  const pick = source.slice(source.indexOf("  #gameObjectPickCorners("), source.indexOf("  #publishResults("));
-  assert.ok(pick.length > 0, "the pick corners source is found");
-  assert.match(pick, /GAME_OBJECT_PICK_AT\.y = -at\.z;[\s\S]*GAME_OBJECT_PICK_AT\.z = at\.y;/);
-  assert.match(pick, /gameObjectWorldRotation\(object, rendered\.base\.orientation, GAME_OBJECT_PICK_ROTATION\)/);
-  assert.match(pick, /placedBoxCorners\(rendered\.pickBox, GAME_OBJECT_PICK_AT, GAME_OBJECT_PICK_ROTATION, rendered\.node\.scale\.x, out\)/);
+  const Harness = await methodHarness(await rendererSource(), "WorldRenderer3D", ["#gameObjectPickCorners"], {
+    gameObjectWorldRotation, placedBoxCorners,
+    GAME_OBJECT_PICK_AT: { x: 0, y: 0, z: 0 }, GAME_OBJECT_PICK_ROTATION: { x: 0, y: 0, z: 0, w: 1 },
+  });
+  const renderer = withInertFields(new Harness());
+  const o = CHAIRS[0].orientation;
+  const object = created(o, CHAIRS[0].packed);
+  const node = { visible: true, position: new THREE.Vector3(...toScene([100, 200, 30])), scale: new THREE.Vector3(1.5, 1.5, 1.5) };
+  const shown = { actual: true, node, pickBox: CHAIR_BOX, base: { orientation: o } };
+  const corners = new Float64Array(24);
+  assert.equal(renderer.gameObjectPickCorners(object, shown, corners), true);
+  for (let corner = 0; corner < 8; corner++) {
+    const vx = ((corner & 1) ? CHAIR_BOX.maxX : CHAIR_BOX.minX) * 1.5;
+    const vy = ((corner & 2) ? CHAIR_BOX.maxY : CHAIR_BOX.minY) * 1.5;
+    const vz = ((corner & 4) ? CHAIR_BOX.maxZ : CHAIR_BOX.minZ) * 1.5;
+    close([...corners.subarray(corner * 3, corner * 3 + 3)],
+      [100 + vx * Math.cos(o) - vy * Math.sin(o), 200 + vx * Math.sin(o) + vy * Math.cos(o), 30 + vz], 1e-4,
+      `the drawn node's corner ${corner}, back in world axes`);
+  }
+  assert.equal(renderer.gameObjectPickCorners(object, { ...shown, node: { ...node, visible: false } }, corners), false,
+    "a hidden node gives no click box");
+  assert.equal(renderer.gameObjectPickCorners(object, { ...shown, pickBox: null }, corners), false, "nor does one without a box");
 });
 
 // 06.10: ревью 7.24 — the same chair model placed by Blizzard. GoldshireInn.wmo (client

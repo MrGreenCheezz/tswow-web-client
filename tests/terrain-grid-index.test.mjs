@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
 import test from "node:test";
+import { functionSource, memberSource, readSource, rendererMember } from "./source-pins.mjs";
 
 import {
   TERRAIN_GRID_SIZE,
@@ -112,32 +112,32 @@ test("P1-13a: footprint cells come out ascending, so equal sets are equal sequen
 
 /** Source text without line comments, which may quote code in backticks. */
 const code = (text) => text.replace(/\/\/.*$/gm, "");
+/** 13.09 (09.12): a member's hit path — its text up to the early return that ends it (the marker must be in it). */
+function hitPath(member, marker) {
+  const at = member.indexOf(marker);
+  assert.ok(at >= 0, `the member has ${marker}`);
+  return code(member.slice(0, at));
+}
 
 test("P1-13a: the per-frame keys compare numbers, not built strings", async () => {
-  const terrain = await readFile(new URL("../src/browser/Terrain.ts", import.meta.url), "utf8");
-  const aroundStart = terrain.indexOf("  objectsAround(map: number | undefined");
-  const around = code(terrain.slice(aroundStart, terrain.indexOf("return this.#objectsCache;", aroundStart)));
+  // 13.09 (09.12): each path is cut from its own member (`memberSource`, `functionSource`, `rendererMember`), not from
+  // a file offset; these are absence checks on allocation, which a behaviour test cannot see.
+  const terrain = await readSource("browser/Terrain.ts");
+  const around = hitPath(memberSource(terrain, "objectsAround"), "return this.#objectsCache;");
   for (const forbidden of ["`", ".sort(", ".join(", ".map("]) {
     assert.ok(!around.includes(forbidden), `objectsAround's hit path has no ${forbidden}`);
   }
-  const streaming = await readFile(new URL("../src/browser/TerrainStreaming.ts", import.meta.url), "utf8");
-  const updateStart = streaming.indexOf("  update(map: number");
-  const update = code(streaming.slice(updateStart, streaming.indexOf("return this.#plan;", updateStart)));
+  const update = hitPath(memberSource(await readSource("browser/TerrainStreaming.ts"), "update"), "return this.#plan;");
   for (const forbidden of ["`", ".sort(", ".join(", ".map("]) {
     assert.ok(!update.includes(forbidden), `the streaming plan's hit path has no ${forbidden}`);
   }
-  const revisionStart = terrain.indexOf("  tileRevision(map: number, grid: TerrainGrid): number {");
-  const revision = code(terrain.slice(revisionStart, terrain.indexOf("\n  }\n", revisionStart)));
+  const revision = code(memberSource(terrain, "tileRevision"));
   assert.ok(!revision.includes("`") && !revision.includes("#tileRevisions"), "tileRevision reads the numeric mirror");
-  const loop = await readFile(new URL("../src/browser/game/Loop.ts", import.meta.url), "utf8");
-  const helperStart = loop.indexOf("function updateTerrainActiveTiles");
-  const helper = code(loop.slice(helperStart, loop.indexOf("if (key === lastTerrainFootprintKey) return;", helperStart)));
+  const helper = hitPath(functionSource(await readSource("browser/game/Loop.ts"), "updateTerrainActiveTiles"),
+    "if (key === lastTerrainFootprintKey) return;");
   assert.ok(!helper.includes("`") && helper.includes("terrainGridIndex("), "the loop's ring key is a number");
-  const renderer = await readFile(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-  const terrainStart = renderer.indexOf("  #updateTerrain(");
-  const updateTerrain = renderer.slice(terrainStart, renderer.indexOf("\n  #cancelTerrainPreparation(", terrainStart));
-  assert.ok(!updateTerrain.includes("`${map}/${grid.x}/${grid.y}`"), "P1-13b: the plan's keys, not one string per tile");
-  const horizonStart = renderer.indexOf("  #updateHorizon(");
-  const horizon = code(renderer.slice(horizonStart, renderer.indexOf("this.#horizon?.tile === tile", horizonStart)));
+  assert.ok(!(await rendererMember("#updateTerrain")).includes("`${map}/${grid.x}/${grid.y}`"),
+    "P1-13b: the plan's keys, not one string per tile");
+  const horizon = hitPath(await rendererMember("#updateHorizon"), "this.#horizon?.tile === tile");
   assert.ok(!horizon.includes("`"), "P1-13b: the horizon's unchanged test builds no string");
 });

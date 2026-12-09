@@ -5,8 +5,11 @@
 // (0x0051a6b0 → 0x006e23a0 → 0x00736d30(next, 0, 0)) does it; a field update (0x00737aa0 → 0x00736d30(byte,
 // 1, 1)) moves the pieces at once. See src/browser/SheathCeremony.ts and src/browser/SheathArms.ts.
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import test from "node:test";
+import {
+  assertGuard, assertOrder, callArguments, conditionTerms, functionSource, initializerOf, memberSource, readSource,
+  rendererMember, rendererSource,
+} from "./source-pins.mjs";
 import * as THREE from "three";
 import { buildSkinnedTemplateFrom, instantiateSkinned, applyGlobalSequenceBones } from "../dist/code/browser/AnimatedModel.js";
 import {
@@ -308,24 +311,28 @@ test("the arm plays the clip over Three's pose, a closed hand keeps its own, and
   }
 });
 
-test("the renderer: only the active player's toggle plays; every other unit hangs by the field at once", () => {
-  const source = readFileSync(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-  const draw = source.slice(source.indexOf("  #drawUnit("), source.indexOf("  #updateAttachments("));
-  assert.match(draw, /if \(self\) this\.#ownSheath\(unit, metadata, object, now\);/);
-  assert.ok(draw.indexOf("#ownSheath(") < draw.indexOf("#updateAttachments("), "the ceremony settles before the pieces hang");
-  assert.equal((source.match(/unit\.sheathCeremony = /g) ?? []).length, 2, "set only in #ownSheath");
-  const hang = source.slice(source.indexOf("  #updateAttachments("), source.indexOf("  #glowBody("));
-  assert.match(hang, /worldAttachmentPoint\(item, ceremony \? ceremonySheath\(ceremony, item\.slot, now\) : sheath,/);
-  const step = source.slice(source.indexOf("  #animateUnit("), source.indexOf("  #flatPose("));
-  assert.match(step, /const sheathArms = this\.#sheathArmsStep\(unit, template, skinned, now\);/);
-  assert.match(step, /!portraitNeedsPose && sheathArms === undefined && this\.#strafeYawIdle/);
-  assert.ok(step.indexOf("#sheathArmsStep(") < step.indexOf("skinned.mixer.update(poseElapsed)"));
-  assert.ok(step.indexOf("poseSheathArm(") > step.indexOf("applyGlobalSequenceBones(skinned, channels"));
-  assert.match(step, /if \(self && sidecarClaims\(template, SHEATH_ANIMATIONS\)\)/);
-  const actions = readFileSync(new URL("../src/browser/input/Actions.ts", import.meta.url), "utf8");
-  const toggle = actions.slice(actions.indexOf("function toggleSheath("), actions.indexOf("function castShapeshiftForm("));
-  assert.ok(toggle.indexOf("ownSheathRefused(now)") < toggle.indexOf("world.setSheathed(next)"), "the guards before the packet");
-  assert.ok(toggle.indexOf("requestOwnSheath(next, now)") > toggle.indexOf("world.setSheathed(next)"));
+test("the renderer: only the active player's toggle plays; every other unit hangs by the field at once", async () => {
+  // 13.09 (09.12, lane units): by member, guard terms, call arguments, initializers and order.
+  const draw = await rendererMember("#drawUnit");
+  assertGuard(draw, "this.#ownSheath(", ["self"], "only the active player's toggle plays");
+  assert.deepEqual(callArguments(draw, "this.#ownSheath"), ["unit", "metadata", "object", "now"]);
+  assertOrder(draw, ["this.#ownSheath(", "this.#updateAttachments("], "the ceremony settles before the pieces hang");
+  const source = await rendererSource();
+  const own = memberSource(source, "#ownSheath");
+  assert.match(own, /unit\.sheathCeremony = /, "#ownSheath sets it");
+  assert.doesNotMatch(source.replace(own, ""), /unit\.sheathCeremony = /, "set only in #ownSheath");
+  const hang = await rendererMember("#updateAttachments");
+  assert.equal(callArguments(hang, "worldAttachmentPoint")[1], "ceremony ? ceremonySheath(ceremony, item.slot, now) : sheath");
+  const step = await rendererMember("#animateUnit");
+  assert.equal(initializerOf(step, "sheathArms"), "this.#sheathArmsStep(unit, template, skinned, now)");
+  assert.deepEqual(conditionTerms(initializerOf(step, "flat").split(" ? ")[0]).slice(0, 3),
+    ["!portraitNeedsPose", "sheathArms === undefined", "this.#strafeYawIdle(unit, template, pose)"], "an arm in play poses on Three's bones");
+  assertOrder(step, ["this.#sheathArmsStep(", "skinned.mixer.update(poseElapsed)"]);
+  assertOrder(step, ["applyGlobalSequenceBones(skinned, channels", "poseSheathArm("]);
+  assertGuard(step, "this.#requestAnimations(template, SHEATH_ANIMATIONS", ["self", "sidecarClaims(template, SHEATH_ANIMATIONS)"]);
+  const toggle = functionSource(await readSource("browser/input/Actions.ts"), "toggleSheath");
+  assertOrder(toggle, ["ownSheathRefused(now)", "world.setSheathed(next)", "requestOwnSheath(next, now)"],
+    "the guards before the packet, the arms' clips after it");
 });
 
 test("SHEATH_EVENTS is what the clean client's playable rigs key in sequences 89 and 90", withClient, async () => {

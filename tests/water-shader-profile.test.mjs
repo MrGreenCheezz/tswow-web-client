@@ -1,7 +1,11 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
 import test from "node:test";
 import * as THREE from "three";
+
+import {
+  assertGuard, assertOrder, callArguments, rendererHarness, rendererMember, withInertFields,
+} from "./source-pins.mjs";
+import { setWaterRainRipples } from "../dist/code/browser/WetSurfaces.js";
 
 import {
   applyFallbackLiquidShaderProfile,
@@ -287,14 +291,36 @@ test("water/ocean bind shared effects while magma/slime use an exact reversible 
 });
 
 test("fallback lane is lazy, class-bounded, and cleaned independently", async () => {
-  const source = await readFile(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-  assert.match(source, /#fallbackLiquidMaterials = new Map<LiquidClass/);
-  assert.match(source, /#fallbackLiquidMaterial\(liquidClass: LiquidClass\)/);
-  assert.match(source, /for \(const material of this\.#fallbackLiquidMaterials\.values\(\)\) material\.dispose\(\)/);
-  assert.match(source, /this\.#fallbackLiquidMaterials\.clear\(\)/);
-  assert.match(source, /applyFallbackLiquidShaderProfile\(material, liquidClass/);
-  assert.ok((source.match(/#fallbackLiquidMaterial\(liquidClass\)/g) ?? []).length >= 2);
-  assert.match(source, /visitMaterialTextures\(visitor, material\)/);
+  // 13.09 (09.12): `#fallbackLiquidMaterial` runs on its own text: one material per class, made on first ask, with
+  // the water profile applied; the release and the texture visit are pinned as calls inside their members.
+  const Harness = await rendererHarness(["#fallbackLiquidMaterial"], {
+    applyFallbackLiquidShaderProfile, setWaterRainRipples,
+    WATER_FALLBACK_OPACITY: currentWater.WATER_FALLBACK_OPACITY,
+  });
+  const h = withInertFields(new Harness());
+  const lane = createWaterShaderSharedUniforms();
+  Object.assign(h, {
+    fallbackLiquidMaterials: new Map(), waterProfile: () => PROFILE_ON, waterShaderUniforms: lane,
+    atmosphereProfile: { rainSplashes: false },
+  });
+  assert.equal(h.fallbackLiquidMaterials.size, 0, "nothing is made before a liquid asks");
+  const water = h.fallbackLiquidMaterial("water");
+  assert.equal(h.fallbackLiquidMaterial("water"), water, "one material per class, reused");
+  const magma = h.fallbackLiquidMaterial("magma");
+  assert.notEqual(magma, water);
+  assert.deepEqual([...h.fallbackLiquidMaterials.keys()], ["water", "magma"]);
+  assert.equal(water.opacity, currentWater.WATER_FALLBACK_OPACITY);
+  const compiled = basicShader();
+  water.onBeforeCompile(compiled);
+  assert.match(compiled.fragmentShader, /water-profile-v3/, "the water profile is applied to the fallback");
+  assert.equal(magma.transparent, false, "magma takes its own fantasy branch, opaque");
+  for (const material of h.fallbackLiquidMaterials.values()) material.dispose();
+  assertOrder(await rendererMember("clearWorldResources"),
+    ["this.#fallbackLiquidMaterials.values()) material.dispose()", "this.#fallbackLiquidMaterials.clear()"],
+    "the fallback lane is released and emptied with the world");
+  assert.ok((await rendererMember("visitRetainedResources")).includes("this.#fallbackLiquidMaterials.values()) visitMaterialTextures(visitor, material)"));
+  // The water profile reaches every fallback material when the profile changes.
+  assert.ok((await rendererMember("setExperimentalShaderProfile")).includes("applyFallbackLiquidShaderProfile(material, liquidClass"));
   // The fallback has no texture/map dependency; the same real MeshBasic shader path is sufficient
   // to prove the water hook does not accidentally rely on liquid strip uniforms.
   const shared = createWaterShaderSharedUniforms();
@@ -442,13 +468,19 @@ test("the shipped maps load once, only on request, and a failure keeps the proce
 });
 
 test("renderer fetches the maps only under an enhanced water leaf and tags still water", async () => {
-  const source = await readFile(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-  assert.match(source, /if \(next\.waterSunGlitter \|\| next\.waterSkyReflection\) this\.#waterDetailMaps\.request\(\);/);
-  // 06.10: 05.10-7.20 widened «classic» to the comparison level too; quality 0 must still be classic.
-  assert.match(source, /const profile = lightingClassicLook\(this\.#lightingProfile\.quality\) \? undefined : this\.#cinematicRequested;/);
-  const { lightingClassicLook } = await import("../dist/code/browser/LightingQuality.js");
-  assert.equal(lightingClassicLook(0), true);
-  assert.match(source, /this\.#waterShaderUniforms\.visibleSun\.value\.copy\(sun\);/);
-  assert.match(source, /geometry\.setAttribute\("liquidCalm", new THREE\.Float32BufferAttribute\(surface\.calm, 1\)\);/);
-  assert.match(source, /this\.#waterDetailMaps\.dispose\(\);/);
+  // 13.09 (09.12): by member and guard, not by line.
+  const apply = await rendererMember("#applyCinematicProfile");
+  assertGuard(apply, "this.#waterDetailMaps.request()", ["next.waterSunGlitter || next.waterSkyReflection"],
+    "the maps are fetched only under an enhanced water leaf");
+  // 06.10: 05.10-7.20 widened «classic» to the comparison level too; quality 0 must still be classic. The gate
+  // (`cinematicProfileFor`) is behaviour-tested in tests/cinematic-post; here the profile it answers is `next`.
+  assertOrder(apply, ["cinematicProfileFor(this.#lightingProfile.quality,", "const next = this.#cinematic.profile",
+    "this.#waterDetailMaps.request()"], "quality 0 drops the leaves before the maps are asked");
+  const { cinematicProfileFor } = await import("../dist/code/browser/CinematicProfileGate.js");
+  assert.equal(cinematicProfileFor(0, { waterSunGlitter: true }), undefined);
+  assert.deepEqual(callArguments(await rendererMember("#syncCinematicLight"), "this.#waterShaderUniforms.visibleSun.value.copy"),
+    ["sun"], "glints follow the visible disc");
+  assert.ok((await rendererMember("#waterGeometrySteps")).includes('"liquidCalm", new THREE.Float32BufferAttribute(surface.calm, 1)'),
+    "still water is tagged per vertex");
+  assert.ok((await rendererMember("dispose")).includes("this.#waterDetailMaps.dispose()"));
 });

@@ -1,13 +1,17 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
+import * as THREE from "three";
 import ts from "typescript";
+import { ENVIRONMENT_WARM_INTERIOR_BUDGET, selectEnvironment } from "../dist/code/browser/WorldRenderer3D.js";
+import {
+  callArguments, methodHarness, readSource, rendererMember, rendererSource, withInertFields,
+} from "./source-pins.mjs";
 
-const terrainSplat = await readFile(new URL("../src/browser/TerrainSplat.ts", import.meta.url), "utf8");
-const renderer = await readFile(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-const wmoOcclusion = await readFile(new URL("../src/browser/WmoOcclusion.ts", import.meta.url), "utf8");
-const gateway = await readFile(new URL("../src/gateway/Gateway.ts", import.meta.url), "utf8");
-const fingerprint = await readFile(new URL("../src/gateway/DatasetFingerprint.ts", import.meta.url), "utf8");
+const terrainSplat = await readSource("browser/TerrainSplat.ts");
+const wmoOcclusion = await readSource("browser/WmoOcclusion.ts");
+const gateway = await readSource("gateway/Gateway.ts");
+const fingerprint = await readSource("gateway/DatasetFingerprint.ts");
 const visualTileGenerator = await readFile(new URL("../tools/generate-visual-tile.mjs", import.meta.url), "utf8");
 
 function currentPortalSelector() {
@@ -16,12 +20,6 @@ function currentPortalSelector() {
     compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.None },
   }).outputText;
   return Function(`${javascript}; return selectWmoPortalGroups;`)();
-}
-
-function rendererConstant(name) {
-  const match = new RegExp(`(?:export\\s+)?const\\s+${name}\\s*=\\s*(\\d[\\d_]*)`).exec(renderer);
-  assert.ok(match, `${name} constant exists`);
-  return Number(match[1].replaceAll("_", ""));
 }
 
 test("terrain micro-normal does not paint either chunk or tile boundaries into the light", () => {
@@ -35,7 +33,7 @@ test("terrain micro-normal does not paint either chunk or tile boundaries into t
     "only implausible derivative spikes and distance should bound the subtle profile");
 });
 
-test("portal refinement seeds both the camera and the player so a third-person doorway cannot empty the inn", () => {
+test("portal refinement seeds both the camera and the player so a third-person doorway cannot empty the inn", async () => {
   const select = currentPortalSelector();
   const groups = [
     {
@@ -64,28 +62,47 @@ test("portal refinement seeds both the camera and the player so a third-person d
   assert.equal(selected.used, true);
   assert.equal(selected.culled, 0);
 
-  assert.match(renderer,
-    /#wmoViewerModel\.set\(player\.x,\s*player\.z,\s*-player\.y\)\.applyMatrix4\(placed\.worldToModel\)/,
+  // 13.09 (09.12): by member and argument position.
+  const update = await rendererMember("#updateWmoGroups");
+  assert.ok(update.includes("this.#wmoViewerModel.set(player.x, player.z, -player.y).applyMatrix4(placed.worldToModel)"),
     "the production caller must convert WoW x/y/z into the renderer's x/z/-y scene frame before model space");
-  assert.match(renderer,
-    /selectWmoPortalGroups\([\s\S]*?this\.#wmoCameraModel,[\s\S]*?this\.#wmoModelToClip\.elements,[\s\S]*?this\.#wmoViewerModel,[\s\S]*?\)/,
+  assert.deepEqual(callArguments(update, "selectWmoPortalGroups").slice(3, 6),
+    ["this.#wmoCameraModel", "this.#wmoModelToClip.elements", "this.#wmoViewerModel"],
     "a selector-only fix is inert unless the renderer passes the player seed");
 });
 
-test("an indoor WMO fog record never replaces the whole scene fog seen through a door", () => {
-  const start = renderer.indexOf("  #applyWmoFogCandidate(): void {");
-  const end = renderer.indexOf("\n  }", start) + 4;
-  assert.ok(start >= 0 && end > start, "WMO fog application seam exists");
-  const method = renderer.slice(start, end);
+test("an indoor WMO fog record never replaces the whole scene fog seen through a door", async () => {
   // 05.10-A7b-2 (7.12): the client's one fog per frame — the room's record does become the scene's
   // fog while the camera is in it, behind `renderSwitches.wmoRoomFogOnScene`; switched off, nothing
-  // past the gate touches the scene fog (the reading this test guarded until then).
-  const gate = method.indexOf("if (!renderSwitches.wmoRoomFogOnScene) return;");
-  assert.ok(gate > 0, "the scene-fog write sits behind the switch");
-  assert.doesNotMatch(method.slice(0, gate), /this\.#scene\.fog|fog\.color|fog\.near|fog\.far/,
+  // touches the scene fog (the reading this test guarded until then). 13.09 (09.12): `#applyWmoFogCandidate` run as
+  // written, both ways.
+  const switches = { wmoRoomFogOnScene: false };
+  const Harness = await methodHarness(await rendererSource(), "WorldRenderer3D", ["#applyWmoFogCandidate"], {
+    THREE, renderSwitches: switches, wmoGroupLandFog: () => true, wmoRoomFogFor: () => true,
+    mixZoneIntoRoomFog() {}, shapeWmoRoomFog() {},
+  });
+  const run = () => {
+    const h = withInertFields(new Harness());
+    Object.assign(h, {
+      wmoFogCandidate: { fogs: [], fogIds: [], x: 0, y: 0, z: 0, share: 1, shaped: false },
+      underwater: false, sceneFogDensity: 1, interiorFogDensity: 1, wmoRoomFogApplied: false,
+      wmoRoomFog: { r: 0.98, g: 0.81, b: 0.62, near: 5, far: 83.3333, density: 1 }, wmoZoneFog: {}, wmoZoneRgb: {},
+      wmoInteriorFog: { colour: { value: new THREE.Color(1, 1, 1) }, near: { value: 100 }, far: { value: 500 } },
+      scene: { fog: new THREE.Fog(0xffffff, 100, 500) },
+    });
+    h.applyWmoFogCandidate();
+    return h;
+  };
+  const off = run();
+  assert.deepEqual([off.scene.fog.near, off.scene.fog.far, off.scene.fog.color.getHex()], [100, 500, 0xffffff],
     "Goldshire's peach 83-yard MFOG is room metadata, not a global outdoor fog state");
-  assert.match(method, /#wmoInteriorFog/,
+  assert.equal(off.wmoRoomFogApplied, false);
+  assert.equal(off.wmoInteriorFog.far.value, 83.3333,
     "the authored room record stays available to the WMO-only material path");
+  switches.wmoRoomFogOnScene = true;
+  const on = run();
+  assert.deepEqual([on.scene.fog.near, on.scene.fog.far], [5, 83.3333], "switched on, the room's fog is the frame's");
+  assert.equal(on.wmoRoomFogApplied, true);
 });
 
 test("Goldshire inn furniture cannot be evicted by the interior draw quota while still in the room", () => {
@@ -93,8 +110,11 @@ test("Goldshire inn furniture cannot be evicted by the interior draw quota while
   // 10 yards and 275 within 20, so the old quota of 120 made ordinary camera/player movement swap
   // visible tables and chairs for nearer bottles and cutlery even though everything remained in
   // range. Static duplicates are instanced later, so this is placement admission, not 338 draws.
-  const drawBudget = rendererConstant("INTERIOR_BUDGET");
-  const warmBudget = rendererConstant("ENVIRONMENT_WARM_INTERIOR_BUDGET");
+  // 13.09 (09.12): the draw quota is read off `selectEnvironment`'s answer (the constant is not exported).
+  const interior = Array.from({ length: 1000 }, (_, index) => ({ id: -(index + 1), kind: "m2", name: "CHAIR.M2",
+    interior: true, x: 2 + (index % 10) * 0.1, y: 1, z: 0, rotationX: 0, rotationY: 0, rotationZ: 0, scale: 1 }));
+  const drawBudget = selectEnvironment(interior, { x: 0, y: 0, z: 0, orientation: 0 }).length;
+  const warmBudget = ENVIRONMENT_WARM_INTERIOR_BUDGET;
   assert.ok(drawBudget >= 338, `interior draw budget ${drawBudget} cannot hold Goldshire inn's 338 doodads`);
   assert.ok(warmBudget >= drawBudget * 3,
     `warm interior budget ${warmBudget} must retain three previous ${drawBudget}-placement view sectors`);

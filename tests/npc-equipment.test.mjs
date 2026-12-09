@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import test from "node:test";
+import { callArguments, conditionTerms, initializerOf, rendererMember } from "./source-pins.mjs";
 
 // 6.01 / 6.02 (line A7a, slice B, 05.10): what an NPC wears on its head and shoulders
 // (CreatureDisplayInfoExtra.NPCItemDisplay) and what it holds (UNIT_VIRTUAL_ITEM_SLOT_ID, three item
@@ -377,15 +377,11 @@ test("6.02 attachedOf allocates nothing when one side is empty", () => {
   assert.equal(attachedOf(undefined), undefined);
 });
 
-test("6.02 the renderer hangs and swings the merged list (WorldRenderer3D hook lines)", () => {
-  const source = readFileSync(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-  const body = (name) => {
-    const start = source.indexOf(`  ${name}(`);
-    assert.ok(start > 0, name);
-    return source.slice(start, source.indexOf("\n  }\n", start));
-  };
-  assert.match(body("#updateAttachments"), /const attached = attachedOf\(metadata\);/);
-  const entry = body("#entryAnimation");
-  assert.match(entry, /weaponPose\(attachedOf\(metadata\), /);
-  assert.match(entry, /&& weaponMetadataPending\(metadata\);/);
+// 13.09 (09.12, lane units): by member, local initializer and call arguments.
+test("6.02 the renderer hangs and swings the merged list (WorldRenderer3D hook lines)", async () => {
+  assert.equal(initializerOf(await rendererMember("#updateAttachments"), "attached"), "attachedOf(metadata)");
+  const entry = await rendererMember("#entryAnimation");
+  assert.equal(callArguments(entry, "weaponPose")[0], "attachedOf(metadata)");
+  assert.ok(conditionTerms(initializerOf(entry, "shootMetadataPending")).includes("weaponMetadataPending(metadata)"),
+    "a creature's `held` answers the shot too");
 });

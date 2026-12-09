@@ -6,12 +6,12 @@
 // each doodad under the object's node where the tile generator would have put it.
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import * as THREE from "three";
+import { assertGuard, assertOrder, callArguments, initializerOf, rendererMember } from "./source-pins.mjs";
 import { encodeWmoDoodadList } from "../tools/wmo-doodad-list.mjs";
 import { worldDoodad } from "../tools/generate-visual-tile.mjs";
 import { wmoDependencies } from "../tools/wmo-visual.mjs";
@@ -220,17 +220,26 @@ test("6.25: the gateway serves the list beside the WMO artifact and refuses it f
   }
 });
 
-test("6.25: the renderer hangs, poses, pins and releases a game object's doodads", () => {
-  const source = readFileSync(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
+// 13.09 (09.12, lane units): by member, order and call arguments instead of whole lines.
+test("6.25: the renderer hangs, poses, pins and releases a game object's doodads", async () => {
   // Asked for right after the object's own rooms, only while its model is the WMO it was built from.
-  assert.match(source, /#updateWmoGroups\(rendered\.wmo, viewer, rendered\.node, client, false,\s*transportShell \? GAMEOBJECT_TRANSPORT_SHELL_RANGE : undefined\);\s*this\.#updateGameObjectDoodads\(rendered, client, elapsed\);/);
+  const objects = await rendererMember("#updateGameObjects");
+  assertOrder(objects, ["this.#updateWmoGroups(rendered.wmo, viewer, rendered.node, client, false,",
+    "this.#updateGameObjectDoodads(", "this.#clearWmoGroups(rendered.wmo"], "the doodads follow the object's own rooms");
+  assert.deepEqual(callArguments(objects, "this.#updateGameObjectDoodads"), ["rendered", "client", "elapsed"]);
   // Each doodad under the object's node, at its MODD transform.
-  assert.match(source, /const wrapper = placeWmoDoodad\(entry\.placement, new THREE\.Group\(\)\);/);
-  assert.match(source, /rendered\.node\.add\(wrapper\);/);
+  const doodads = await rendererMember("#updateGameObjectDoodads");
+  assert.deepEqual(callArguments(doodads, "placeWmoDoodad"), ["entry.placement", "new THREE.Group()"]);
+  assert.equal(initializerOf(doodads, "wrapper"), "placeWmoDoodad(entry.placement, new THREE.Group())");
+  assert.deepEqual(callArguments(doodads, "rendered.node.add"), ["wrapper"]);
   // Its build is pinned against the cache's eviction like the object's own.
-  assert.match(source, /if \(rendered\.doodads\) for \(const doodad of rendered\.doodads\.entries\) if \(doodad\.built\) modelPins\.add\(doodad\.built\);/);
+  const evict = await rendererMember("#evictBuiltModelCaches");
+  assertOrder(evict, ["if (rendered.doodads)", "for (const doodad of rendered.doodads.entries)", "modelPins.add(doodad.built)"],
+    "a ship's sails are pinned");
+  assertGuard(evict, "modelPins.add(doodad.built)", ["doodad.built"], "a ship's sails are pinned");
   // And it goes with the object.
-  assert.match(source, /this\.#disposeGameObjectDoodads\(rendered\);[^\n]*\n\s*this\.#gameObjectGroup\.remove\(rendered\.node\);/);
+  assertOrder(await rendererMember("#disposeGameObject"),
+    ["this.#disposeGameObjectDoodads(rendered)", "this.#gameObjectGroup.remove(rendered.node)"], "the sails go with the ship");
 });
 
 test("6.25: every transport WMO in the client carries its moving parts in set 0", withClient, async () => {

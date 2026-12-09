@@ -2,6 +2,9 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 import {
+  assertGuard, assertOrder, callArguments, guardOf, methodHarness, rendererMember, rendererSource, withInertFields,
+} from "./source-pins.mjs";
+import {
   STAND_IN_REASONS, STAND_IN_SAMPLE_LIMIT, STAND_IN_SAMPLE_RESERVE, StandInLedger, standInSummary,
 } from "../dist/code/browser/StandIn.js";
 import { // 05.10-A7b-9 (7.18)
@@ -181,17 +184,13 @@ test("П1 the renderer writes a reason down whether or not the capsule is still 
   // The renderer half of the same fix, and it can only be read off the source: `#drawUnit` needs a
   // WebGL context and a scene graph. The claim is narrow — the note is no longer gated on the
   // capsule mesh existing, and which of the two the unit is wearing goes out with it.
-  const source = await readFile(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-  const draw = source.indexOf("#drawUnit(");
-  const note = source.indexOf("this.#standIns.note(", draw);
-  assert.ok(draw >= 0 && note > draw);
-  const line = source.slice(source.lastIndexOf("\n", note - 1), source.indexOf("\n", note));
-  assert.match(line, /standIn && shown/);
-  assert.match(line, /wearing\)/, "the ledger is told what the unit is standing in");
-  assert.ok(!/unit\.body !== undefined\s*&&/.test(source.slice(draw, note)),
+  // 13.09 (09.12): by member, guard terms and argument position.
+  const draw = await rendererMember("#drawUnit");
+  assertGuard(draw, "this.#standIns.note(", ["standIn", "shown"], "the note");
+  assert.equal(callArguments(draw, "this.#standIns.note").at(-1), "wearing", "the ledger is told what the unit is standing in");
+  assert.ok(!guardOf(draw, "this.#standIns.note(").some((term) => term.includes("unit.body")),
     "the guard that hid every unit already wearing a model is gone");
-  assert.match(source.slice(draw, note),
-    /const wearing: StandInWearing = unit\.body === undefined \? "model" : "capsule"/);
+  assert.match(draw, /const wearing: StandInWearing = unit\.body === undefined \? "model" : "capsule"/);
 });
 
 test("the capsule line says how many and why, and says so in words when there are none", () => {
@@ -306,14 +305,20 @@ test("7.18 retryingCount counts keys that will be asked again, not the ones give
 
 test("7.18 the renderer writes the environment's reason down from the admission loop", async () => {
   // Read off the source for the same reason as the capsule test above: the loop needs WebGL.
-  const source = await readFile(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-  const update = source.indexOf("#updateEnvironment(player: WorldPosition");
-  const end = source.indexOf("this.#prefetchEnvironmentModels(client);", update);
-  assert.ok(update >= 0 && end > update);
-  const body = source.slice(update, end);
-  assert.match(body, /this\.#environmentStandIns\.begin\(\)/);
-  // Both places a placement leaves the loop with its stand-in still up are counted.
-  assert.equal(body.match(/this\.#noteEnvironmentStandIn\(/g)?.length, 2);
+  // 13.09 (09.12): by member and order; the report's merge is behaviour (the member run as written).
+  const body = await rendererMember("#updateEnvironment");
+  assertOrder(body, ["this.#environmentStandIns.begin()", "for ("], "the ledger starts the frame before the loop");
+  // Both places a placement leaves the loop with its stand-in still up are counted: the build budget's skip, and
+  // the end of an admitted placement's pass.
+  assertOrder(body, ["environmentBuilds >= ENVIRONMENT_BUILD_BUDGET", "this.#noteEnvironmentStandIn(",
+    "if (rendered.actual) this.#realModels++", "this.#noteEnvironmentStandIn("], "both stand-in exits are counted");
   assert.match(body, /rendered\.standIn = model \? "hull" : standInKind\(object\) === "tree" \? "canopy" : "empty"/);
-  assert.match(source, /standInReport\(\): WorldStandInReport \{\s*return \{ \.\.\.this\.#standIns\.report\(\), environment: this\.#environmentStandIns\.report\(\) \};/);
+
+  const Harness = await methodHarness(await rendererSource(), "WorldRenderer3D", ["standInReport"]);
+  const h = withInertFields(new Harness());
+  const environment = { capsules: 0 };
+  h.standIns = { report: () => ({ capsules: 2, reasons: ["pending"] }) };
+  h.environmentStandIns = { report: () => environment };
+  assert.deepEqual(h.standInReport(), { capsules: 2, reasons: ["pending"], environment },
+    "the window gets both ledgers in one report");
 });

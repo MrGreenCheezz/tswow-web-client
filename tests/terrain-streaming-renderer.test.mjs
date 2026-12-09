@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import {readFile} from "node:fs/promises";
 import {createHash} from "node:crypto";
+import {rendererSource} from "./source-pins.mjs";
 import * as THREE from "three";
 import {TERRAIN_GRID_SIZE} from "../dist/code/browser/Terrain.js";
 import {rendererMethods, streamingHarness, waterFixture} from "./terrain-streaming-harness.mjs";
 
-const source=await readFile(new URL("../src/browser/WorldRenderer3D.ts",import.meta.url),"utf8");
+const source=await rendererSource(); // 13.09 (09.12): the renderer family through the shared reader
 const position=(gx,fraction=0.5)=>({x:(32-gx-fraction)*TERRAIN_GRID_SIZE,y:-0.5*TERRAIN_GRID_SIZE,z:0,orientation:0});
 function cpuClient() {
   return {stats:{active:0}, pins:[], version:1,

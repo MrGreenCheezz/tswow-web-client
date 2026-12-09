@@ -21,7 +21,9 @@ import {
 import { CollisionMesh, CollisionWorld } from "../dist/code/browser/game/Collision.js";
 import { createMapOccluderFrame, mapOccluderMode, mapOccludersForModel } from "../dist/code/browser/MapOccluders.js";
 import { readMapOccluders } from "../dist/code/gateway/MapOccluderTable.js";
-import { callArguments } from "./source-pins.mjs";
+import {
+  assertGuard, assertOrder, callArguments, readSource, rendererHarness, rendererMember, withInertFields,
+} from "./source-pins.mjs";
 
 const IDENTITY = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
 const INDOOR = 0x2000, OUTDOOR = 0x8;
@@ -164,14 +166,16 @@ test("the surface under a point can be a roof too steep to stand on", () => {
 });
 
 test("the renderer asks the walk first, keeps what it leaves out hung, and is told by the live loop", async () => {
-  const renderer = await readFile(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-  const update = renderer.slice(renderer.indexOf("  #updateWmoGroups("), renderer.indexOf("  #wmoGroupsFromCamera("));
-  assert.match(update, /this\.#wmoGroupsFromCamera\(placed, player\)/);
-  assert.match(update, /hung = distanceGroups;/, "the distance leash stays attached for its shadows");
-  assert.match(update, /if \(!fromCamera && viewed && \(this\.#indoors \|\| entered\)/, "the older walks stand aside");
-  assert.match(update, /if \(!fromCamera && viewed && !entered/);
-  assert.match(update, /placed\.appliedHung === hung/, "a change of what hangs is a change");
-  const loop = await readFile(new URL("../src/browser/game/Loop.ts", import.meta.url), "utf8");
+  // 13.09 (09.12, lane look): by member, guard terms and order, not by window.
+  const update = await rendererMember("#updateWmoGroups");
+  assert.deepEqual(callArguments(update, "this.#wmoGroupsFromCamera"), ["placed", "player"]);
+  assertGuard(update, "selected = fromCamera", ["fromCamera"], "the camera's walk answers first");
+  assertOrder(update, ["selected = fromCamera", "hung = distanceGroups"], "the distance leash stays attached for its shadows");
+  assertGuard(update, "this.#wmoViewerModel.set(player.x, player.z, -player.y)",
+    ["!fromCamera", "viewed", "(this.#indoors || entered)"], "the older walks stand aside");
+  assertGuard(update, "this.#wmoRoomsFromOpenAir(", ["!fromCamera", "viewed", "!entered"], "and so does the open-air walk");
+  assert.ok(update.includes("placed.appliedHung === hung"), "a change of what hangs is a change");
+  const loop = await readSource("browser/game/Loop.ts");
   assert.match(loop, /staticWmoSurfaceState\(/);
   assert.match(loop, /if \(cameraWmoSurface !== undefined\) game\.renderer\?\.setCameraWmoSurface\(cameraWmoSurface\);/,
     "while the collision is not current the last answer stands");
@@ -235,26 +239,60 @@ test("out of the view a mesh still casts: only the shadow cameras see it", () =>
 });
 
 test("the renderer hides the world before admission, and hears a door coming into view at once", async () => {
-  const renderer = await readFile(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-  const at = renderer.indexOf("this.#updateOutsideHidden(player.position);");
-  assert.ok(renderer.indexOf("this.#updateCamera(player.position, cameraYaw") < at, "the walk needs this frame's camera");
-  assert.ok(renderer.indexOf("this.#updateHorizon(player.position, map") < at, "what lands this frame is hidden this frame");
-  assert.ok(at < renderer.indexOf("this.#updateEnvironment(", at), "admission reads the answer");
-  const hide = renderer.slice(renderer.indexOf("  #updateOutsideHidden("), renderer.indexOf("  #walkFromCamera("));
-  assert.match(hide, /walk\.walkedRoom >= 0 && !walk\.reachedOutside && !placed\.cameraSurfaceTwin/, "from a room, sure of which");
-  assert.match(hide, /!wmoInteriorOnly\(placed\.model\)/, "a building with no outdoors stays on its own path");
-  for (const part of ["rendered.mesh", "rendered.water", "this.#horizon.mesh", "this.#horizonLod.meshes", "this.#groundCoverMeshes", "this.#farLightGlows.mesh"]) {
-    assert.ok(hide.includes(part), part);
+  // 13.09 (09.12, lane look): the frame's order by member; `#updateOutsideHidden` runs on its own text.
+  assertOrder(await rendererMember("#drawFrame"), [
+    "this.#updateCamera(player.position, cameraYaw", "this.#updateHorizon(player.position, map",
+    "this.#updateOutsideHidden(player.position)", "this.#updateEnvironment(",
+  ], "the walk needs this frame's camera; what lands this frame is hidden this frame; admission reads the answer");
+
+  let calls = 0;
+  const Harness = await rendererHarness(["#updateOutsideHidden"], {
+    wmoInteriorOnly: (model) => model.interiorOnly === true, wmoGroupShowsSky: () => false,
+    setOutsideInView: (mesh, inView) => { calls++; setOutsideInView(mesh, inView); },
+  });
+  const h = withInertFields(new Harness());
+  const meshes = { ground: new THREE.Mesh(), water: new THREE.Mesh(), horizon: new THREE.Mesh(), lod: new THREE.Mesh(),
+    grass: new THREE.Mesh(), glows: new THREE.Mesh() };
+  const placed = { visualId: 7, model: { groups: [{}] }, cameraSurfaceTwin: false };
+  let walk = { walkedRoom: 0, reachedOutside: false };
+  Object.assign(h, {
+    cameraSurfaceKnown: true, cameraWmoSurface: {}, cameraSurfaceVisualId: 7, wmoOcclusion: true,
+    environment: new Map([[7, { wmo: placed }]]), walkFromCamera: () => walk, outsideHiddenFor: undefined,
+    terrains: new Map([[1, { mesh: meshes.ground, water: [meshes.water] }]]), horizon: { mesh: meshes.horizon },
+    horizonLod: { meshes: [meshes.lod] }, groundCoverMeshes: new Map([[1, { mesh: meshes.grass }]]),
+    farLightGlows: { mesh: meshes.glows },
+  });
+  const shown = () => Object.values(meshes).map((mesh) => mesh.layers.isEnabled(0));
+  h.updateOutsideHidden({ x: 0, y: 0, z: 0 });
+  assert.equal(h.outsideHiddenFor, 7, "from a room, sure of which, the world outside is hidden");
+  assert.equal(h.outsideSkyHidden, true);
+  assert.deepEqual(shown(), [false, false, false, false, false, false],
+    "terrain, its water, the horizon and its ring, the grass and the far glows");
+  walk = { walkedRoom: 0, reachedOutside: true };
+  h.updateOutsideHidden({ x: 0, y: 0, z: 0 });
+  assert.equal(h.outsideHiddenFor, undefined, "a door on screen shows it again");
+  assert.deepEqual(shown(), [true, true, true, true, true, true]);
+  for (const [name, change] of [
+    ["the walk from what may be the wrong room", () => { walk = { walkedRoom: 0, reachedOutside: false }; placed.cameraSurfaceTwin = true; }],
+    ["a building with no outdoors stays on its own path", () => { placed.cameraSurfaceTwin = false; placed.model.interiorOnly = true; }],
+    ["no room walked", () => { placed.model.interiorOnly = false; walk = { walkedRoom: -1, reachedOutside: false }; }],
+  ]) {
+    change();
+    calls = 0;
+    h.updateOutsideHidden({ x: 0, y: 0, z: 0 });
+    assert.equal(h.outsideHiddenFor, undefined, name);
+    assert.equal(calls, 0, `${name}: nothing to do costs nothing`);
   }
-  assert.match(hide, /if \(hiddenFor === undefined && before === undefined\) return;/, "nothing to do costs nothing");
+
   // The hidden-for placement is admission's `onlyBuilding` (its 7th parameter; what it turns away is tested in
   // scenery-shadow-admission). 15.11: far8's quotas and fade9's doodad view came after it — pinned by position, so
   // later parameters do not move this pin (tests/source-pins.mjs `callArguments`).
-  const admission = callArguments(renderer, "admitted = admitEnvironmentInto");
+  const environment = await rendererMember("#updateEnvironment");
+  const admission = callArguments(environment, "admitted = admitEnvironmentInto");
   assert.deepEqual(admission.slice(5, 7), ["this.#admissionRejected", "this.#outsideHiddenFor"], "admission turns the rest away");
-  assert.match(renderer, /\|\| this\.#admittedOutsideHiddenFor !== this\.#outsideHiddenFor/, "half-rate admission does not delay a door");
-  const reset = renderer.slice(renderer.indexOf("this.#cameraSurfaceKnown = false;\n    this.#outsideHiddenFor"));
-  assert.match(reset, /^this\.#cameraSurfaceKnown = false;\n\s*this\.#outsideHiddenFor = undefined;/, "a new world starts with the world shown");
+  assert.ok(environment.includes("|| this.#admittedOutsideHiddenFor !== this.#outsideHiddenFor"), "half-rate admission does not delay a door");
+  assertOrder(await rendererMember("clearWorldResources"), ["this.#cameraSurfaceKnown = false", "this.#outsideHiddenFor = undefined"],
+    "a new world starts with the world shown");
 });
 
 // ---- Against the recordings.

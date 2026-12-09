@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import test from "node:test";
+import { callArguments, initializerOf, rendererMember } from "./source-pins.mjs";
 import { particleColourOverride, particleTableMiddle } from "../dist/code/browser/CreatureDisplayLook.js";
 import { mountBuildKey, mountGeosets } from "../dist/code/browser/MountDisplayLook.js";
 import { EVERY_GEOSET, geosetVisible } from "../dist/code/browser/ModelBuild.js";
@@ -60,9 +60,13 @@ test("6.11 a mount's display picks its geosets and keys its build by them", () =
   assert.equal(mountBuildKey("drake.m2|a", 0), "drake.m2|a");
 });
 
-test("6.11 the renderer applies the mount display's geosets and particle colours", () => {
-  const source = readFileSync(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-  assert.match(source, /const key = mountBuildKey\(modelKey\(metadata\.model, metadata\.textures\), metadata\.geosetData\);/);
-  assert.match(source, /mountGeosets\(wvm, unitGeosets\(undefined,[\s\S]{0,120}?metadata\.geosetData\)/);
-  assert.match(source, /wvm: particleColouredWvm\(mount\.wvm, mount\.metadata\.particleColors\)/);
+test("6.11 the renderer applies the mount display's geosets and particle colours", async () => {
+  // 13.09 (09.12, lane units): by member, initializer and call arguments.
+  assert.equal(initializerOf(await rendererMember("#updateMount"), "key"),
+    "mountBuildKey(modelKey(metadata.model, metadata.textures), metadata.geosetData)");
+  const geosets = callArguments(await rendererMember("#attachMount"), "mountGeosets");
+  assert.equal(geosets[0], "wvm");
+  assert.match(geosets[1], /^unitGeosets\(undefined,/);
+  assert.equal(geosets[2], "metadata.geosetData");
+  assert.match(await rendererMember("#updateEffects"), /wvm: particleColouredWvm\(mount\.wvm, mount\.metadata\.particleColors\)/);
 });

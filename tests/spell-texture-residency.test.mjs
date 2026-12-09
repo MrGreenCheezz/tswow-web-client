@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { assertOrder, rendererMember } from "./source-pins.mjs";
 import test from "node:test";
 import * as THREE from "three";
 
@@ -898,19 +898,23 @@ test("R2.4 ordinary build ownership remains historical while spell production us
   });
   assert.deepEqual(ordinary.ownedTextures, [ordinaryBase]);
 
-  const source = await readFile(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-  assert.match(source, /#acquireSpellTexture\(visual: RenderedVisual, url: string\)[\s\S]*textureLeases\.get\(url\)[\s\S]*#spellTextures\.acquire\(url, visual\)/);
-  assert.match(source, /#spellAssetState\(visual: RenderedVisual\)[\s\S]*#acquireSpellTexture\(visual,/);
-  assert.match(source, /buildModel\(model\.wvm,[\s\S]*borrowLoadedTextures: true[\s\S]*privateLoadedTextureViews: true/);
-  assert.match(source, /buildModelEffects\(entry\.wvm,[\s\S]*#acquireSpellTexture\(entry\.spell, url\)[\s\S]*privateTextureViews: true/);
-  assert.match(source, /#updateEffects\([\s\S]*#spellTextures\.evictUnleased\(\);[\s\S]*#renderer\.render\(this\.#scene/);
-  assert.match(source, /#disposeRenderedVisual\(visual: RenderedVisual\)[\s\S]*built\.ownedTextures[\s\S]*lease\.release\(\)/,
+  // 13.09 (09.12): by member and order (the former whole-file `[\s\S]*` patterns could be satisfied across members).
+  assertOrder(await rendererMember("#acquireSpellTexture"), ["textureLeases.get(url)", "this.#spellTextures.acquire(url, visual)"],
+    "a visual's lease is reused before a new one is acquired");
+  assert.ok((await rendererMember("#spellAssetState")).includes("this.#acquireSpellTexture(visual,"));
+  assertOrder(await rendererMember("#updateVisuals"), ["buildModel(model.wvm,", "this.#acquireSpellTexture(visual, url)",
+    "borrowLoadedTextures: true", "privateLoadedTextureViews: true"], "a spell model borrows leased textures through private views");
+  assertOrder(await rendererMember("#updateEffects"), ["buildModelEffects(entry.wvm,", "this.#acquireSpellTexture(entry.spell, url)",
+    "privateTextureViews: true"], "a spell's emitters take leased textures through private views");
+  assertOrder(await rendererMember("#drawFrame"), ["this.#updateEffects(", "this.#spellTextures.evictUnleased()",
+    "this.#renderer.render(this.#scene"], "unleased spell textures are evicted after the effects and before submission");
+  assertOrder(await rendererMember("#disposeRenderedVisual"), ["built.ownedTextures", "lease.release()"],
     "private clones are disposed before cached-base release");
-  assert.match(source, /clearSpellVisuals\(\): void[\s\S]*#dropEffects\(visual\.key\);\s*this\.#disposeRenderedVisual\(visual\);/,
+  assertOrder(await rendererMember("clearSpellVisuals"), ["this.#dropEffects(visual.key)", "this.#disposeRenderedVisual(visual)"],
     "effect borrowers detach before visual leases release");
-  const clear = source.slice(source.indexOf("  clearWorldResources(): void {"), source.indexOf("\n  dispose(): void {"));
-  assert.ok(clear.indexOf("this.clearSpellVisuals();") < clear.indexOf("this.#spellTextures.clear();"));
-  assert.match(source, /#spellTextures\.visitRetainedResources\(visitor\)/);
+  assertOrder(await rendererMember("clearWorldResources"), ["this.clearSpellVisuals()", "this.#spellTextures.clear()"],
+    "the visuals release their leases before the cache is cleared");
+  assert.ok((await rendererMember("visitRetainedResources")).includes("#spellTextures.visitRetainedResources(visitor)"));
 });
 
 test("world model URL deduplication shares pixels and preserves private wrap, UV and transform state", () => {

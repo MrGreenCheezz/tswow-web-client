@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
 import test from "node:test";
+import { assertOrder, methodHarnessWith, rendererMember, rendererSource, withInertFields } from "./source-pins.mjs";
 import ts from "typescript";
 import * as THREE from "three";
 import { disposeSkinnedInstance } from "../dist/code/browser/AnimatedModel.js";
@@ -395,31 +395,22 @@ test("queued dispose listeners are removed on compile, cancellation and reset", 
 });
 
 test("new weather enters shader warmup before its first world submission", async () => {
-  const source = await readFile(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-  const draw = source.slice(source.indexOf("  draw(\n"), source.indexOf("\n  #resetFrameCounters(): void {"));
-  const weather = draw.indexOf("this.#updateWeather(elapsed);");
-  const warmup = draw.indexOf("this.#programWarmup.tick(this.#camera);");
-  const submit = draw.indexOf("this.#renderer.render(this.#scene, this.#camera);");
-  assert.ok(weather >= 0 && warmup > weather && submit > warmup,
-    "weather construction must precede warmup and its first visible submission");
+  // 13.09 (09.12): an order inside `#drawFrame` (the frame body `draw` delegates to).
+  assertOrder(await rendererMember("#drawFrame"), ["this.#updateWeather(elapsed)", "this.#programWarmup.tick(this.#camera)",
+    "this.#renderer.render(this.#scene, this.#camera)"],
+  "weather construction must precede warmup and its first visible submission");
 });
 
 test("renderer detach paths cancel queued borrowers while shared builds remain cached", async () => {
   // Execute the real teardown methods with lightweight scene state, without a browser renderer.
-  const source = await readFile(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-  const parsed = ts.createSourceFile("WorldRenderer3D.ts", source, ts.ScriptTarget.ES2022, true);
-  const declaration = parsed.statements.find(n => ts.isClassDeclaration(n) && n.name?.text === "WorldRenderer3D");
+  // 13.09 (09.12): `methodHarness` + `withInertFields` — a collaborator added to a teardown member needs no stub here.
   const names = ["#disposeEnvironment", "#disposeGameObject", "#clearUnitNode", "#clearWmoGroups",
     "#disposeAttachedGlow", "#detachAll", "#dropMount",
     "#disposeGameObjectDoodads"]; // 12.10 6.25: a ship's sails go with the ship
-  const methods = names.map(name => declaration.members.find(m => m.name?.getText(parsed) === name)
-    .getText(parsed).replaceAll("#", ""));
-  const js = ts.transpileModule(`class Harness { ${methods.join("\n")} }`, {
-    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.None },
-  }).outputText;
-  const Harness = Function("disposeSkinnedInstance", "disposeModelPlacementTintMaterials", "dropDeathFade", "detachGlowAnchors",
-    "dropBowDrawVisuals", js + "; return Harness;")( // 5.05 (15.11, bow9): `#clearUnitNode` lets the bow draw's pieces go
-    disposeSkinnedInstance, disposeModelPlacementTintMaterials, dropDeathFade, detachGlowAnchors, dropBowDrawVisuals);
+  const Harness = await methodHarnessWith(ts, await rendererSource(), "WorldRenderer3D", names, {
+    disposeSkinnedInstance, disposeModelPlacementTintMaterials, dropDeathFade, detachGlowAnchors,
+    dropBowDrawVisuals, // 5.05 (15.11, bow9): `#clearUnitNode` lets the bow draw's pieces go
+  });
 
   for (const path of ["environment", "gameObject", "gameObjectDoodad", "unit", "wmo", "attachments", "mount"]) {
     const renderer = fakeRenderer(), warmup = new ProgramWarmup(renderer, targetScene());
@@ -430,7 +421,7 @@ test("renderer detach paths cancel queued borrowers while shared builds remain c
     geometry.addEventListener("dispose", () => disposed++);
     material.addEventListener("dispose", () => disposed++);
     warmup.registerObject(node);
-    const harness = Object.assign(new Harness(), { programWarmup: warmup, environmentGroup: scene,
+    const harness = Object.assign(withInertFields(new Harness()), { programWarmup: warmup, environmentGroup: scene,
       gameObjectGroup: scene, dropWmoLiquid() {}, releaseUnitOpacity() {}, clearOverlay() {}, showCapsule() {},
       // 25.10 (6.27): the unit teardown gives back spell-tint copies first; not under test here.
       releaseUnitTint() {},

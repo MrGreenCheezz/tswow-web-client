@@ -136,37 +136,49 @@ test("character atlas anisotropy is an opt-in account experiment", async () => {
 });
 
 test("world integration confines shadow flags to ranked units and terrain receivers", async () => {
-  const [world, settings] = await Promise.all([
-    readFile(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8"),
-    readFile(new URL("../src/browser/ui/Settings.ts", import.meta.url), "utf8"),
-  ]);
+  const settings = await readFile(new URL("../src/browser/ui/Settings.ts", import.meta.url), "utf8");
   assert.match(settings, /setLightingQuality\(settingNumber\(values, "lightingQuality"\)\)/);
-  const updateStart = world.indexOf("  #updateUnits(");
-  const updateEnd = world.indexOf("  #wmoGroupBorrowers(", updateStart);
-  assert.ok(updateStart >= 0 && updateEnd > updateStart, "unit admission method is findable");
-  const updateUnits = world.slice(updateStart, updateEnd);
-  const candidatePush = updateUnits.indexOf("candidates.push({");
-  const admissionCallText = "const admission = selectUnitAdmission(candidates, UNIT_BUDGET);";
-  const admissionCall = updateUnits.indexOf(admissionCallText, candidatePush);
-  const admittedLoopText = "for (const [rank, { value: object, distance }] of admission.admitted.entries())";
-  const admittedLoop = updateUnits.indexOf(admittedLoopText, admissionCall);
+  // 13.09 (09.12, lane look): the admission by member, order and argument; the shadow policy and the terrain
+  // receivers on their own text.
+  const THREE = await import("three");
+  const { assertOrder, callArguments, rendererHarness, rendererMember, withInertFields } = await import("./source-pins.mjs");
+  const updateUnits = await rendererMember("#updateUnits");
+  assertOrder(updateUnits, ["const distance = hypot2(object.position.x - player.x, object.position.y - player.y)",
+    "candidates.push({", "distance: Number.isFinite(distance) ? distance : Number.MAX_VALUE",
+    "const admission = selectUnitAdmission(", "admission.admitted.entries()", "this.#unitShadowCasters.decide("],
+    "unit candidates flow, with their finite distance, through admission to the ranked shadow call");
+  assert.deepEqual(callArguments(updateUnits, "const admission = selectUnitAdmission"), ["candidates", "UNIT_BUDGET"]);
   // 06.10-shadow: the strict rule is unitCastsEnhancedShadow, applied with hysteresis (UnitShadowCasters.ts).
-  const shadowCallText = "this.#unitShadowCasters.decide(object.guid, rank, distance, this.#lightingProfile)";
-  const shadowCall = updateUnits.indexOf(shadowCallText, admittedLoop);
-  const distanceText = "const distance = hypot2(object.position.x - player.x, object.position.y - player.y);";
-  const distanceRead = updateUnits.indexOf(distanceText);
-  assert.ok(distanceRead >= 0 && candidatePush > distanceRead && admissionCall > candidatePush
-    && admittedLoop > admissionCall && shadowCall > admittedLoop,
-    "unit candidates flow through admission to the ranked shadow call");
-  assert.equal(updateUnits.slice(admissionCall, admissionCall + admissionCallText.length), admissionCallText);
-  assert.equal(updateUnits.slice(admittedLoop, admittedLoop + admittedLoopText.length), admittedLoopText);
-  assert.equal(updateUnits.slice(shadowCall, shadowCall + shadowCallText.length), shadowCallText);
-  assert.match(updateUnits.slice(distanceRead, admissionCall),
-    /const distance = hypot2\(object\.position\.x - player\.x, object\.position\.y - player\.y\);[\s\S]*candidates\.push\(\{[\s\S]*distance: Number\.isFinite\(distance\) \? distance : Number\.MAX_VALUE,/,
-    "the candidate retains the finite distance derived from the unit/player positions");
-  assert.match(world, /unit\.node\.traverse/);
-  assert.match(world, /terrain\.mesh\.receiveShadow = shadows/);
-  const policy = world.slice(world.indexOf("#applyUnitShadow"), world.indexOf("setRenderScale", world.indexOf("#applyUnitShadow")));
-  assert.doesNotMatch(policy, /material\.(transparent|alphaTest|opacity|map|blending)\s*=(?!=)/,
+  assert.deepEqual(callArguments(updateUnits, "this.#unitShadowCasters.decide"),
+    ["object.guid", "rank", "distance", "this.#lightingProfile"]);
+
+  const Policy = await rendererHarness(["#applyUnitShadow"], { shadowMaterialEligible });
+  const policy = withInertFields(new Policy());
+  policy.shadowCasters = new Map();
+  const opaque = new THREE.Mesh(undefined, new THREE.MeshStandardMaterial());
+  const glass = new THREE.Mesh(undefined, new THREE.MeshStandardMaterial({ transparent: true, opacity: 0.5 }));
+  const node = new THREE.Group().add(opaque, glass);
+  const before = [opaque.material, glass.material].map((m) => [m.transparent, m.alphaTest, m.opacity, m.map, m.blending]);
+  const unit = { node, shadowCaster: undefined };
+  policy.applyUnitShadow(unit, true);
+  assert.deepEqual([opaque.castShadow, opaque.receiveShadow, glass.castShadow, glass.receiveShadow], [true, true, false, false]);
+  assert.deepEqual([...policy.shadowCasters.values()], [true, false]);
+  assert.deepEqual([opaque.material, glass.material].map((m) => [m.transparent, m.alphaTest, m.opacity, m.map, m.blending]), before,
     "the policy reads material traits but never rewrites authored texture/alpha state");
+  policy.applyUnitShadow(unit, false);
+  assert.equal(opaque.castShadow, false);
+
+  const Quality = await rendererHarness(["setLightingQuality"], { lightingProfile });
+  const h = withInertFields(new Quality());
+  const terrain = new THREE.Mesh();
+  Object.assign(h, {
+    renderer: { getContext: () => ({ isContextLost: () => false }), capabilities: { maxTextureSize: 4096 }, shadowMap: {} },
+    lightingProfile: { shadowMapSize: 0 }, sun: { shadow: {} }, worldLight: { wowLocalLightCount: {}, wowLocalLightPool: {} },
+    terrains: new Map([[1, { mesh: terrain }]]), units: new Map(),
+  });
+  for (const quality of [0, 1, 2, 3, 0]) {
+    h.setLightingQuality(quality);
+    const shadows = lightingProfile(quality, { shadowMaps: true, maxTextureSize: 4096 }).shadowMapSize > 0;
+    assert.equal(terrain.receiveShadow, shadows, `quality ${quality}: the terrain receives exactly when there are maps`);
+  }
 });

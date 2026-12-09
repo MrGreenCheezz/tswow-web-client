@@ -2,8 +2,11 @@
 // display's own glow through the attached piece's displayId (gateway CharacterAppearance/NpcWeapons,
 // browser NpcWeapons/ItemEnchantments), and the renderer's hook lines.
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import test from "node:test";
+import {
+  assertOrder, assertSomeGuard, callArguments, functionSource, memberAmong, readSource, RENDERER_FAMILY,
+  rendererMember,
+} from "./source-pins.mjs";
 import * as THREE from "three";
 import { loadItemVisualSlots } from "../dist/code/gateway/ItemEnchantments.js";
 import { attachedGlow } from "../dist/code/browser/ItemEnchantments.js";
@@ -208,14 +211,17 @@ test("dataset: the gateway's attached weapon and NPC weapon carry the ItemDispla
   if (entry !== undefined) assert.equal(npcWeaponsFor(items, index, [entry])[0]?.displayId, glowing);
 });
 
-test("the renderer's hooks: bodies mount, pose, pin, and the display id reaches the glow resolver", () => {
-  const source = readFileSync(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-  assert.match(source, /attachedGlow\(object, item\.slot, enchantGlowSource\(glowTables\), item\.displayId\)/); // 22.10 ARC-2 S2a
-  assert.match(source, /mountGlowBodies\(glowAnchorsOf\(node\), /);
-  assert.match(source, /poseGlowBodies\(glowAnchorsOf\(node\), elapsed, now, this\.#camera\)/);
-  assert.match(source, /pinGlowBuilds\(glowAnchorsOf\(node\), unitPins\)/);
-  const loop = readFileSync(new URL("../src/browser/game/Loop.ts", import.meta.url), "utf8");
-  assert.match(loop, /enchantments: enchantClient/); // 22.10 ARC-2 S2a: the tables, not a resolver
+// 13.09 (09.12, lane units): the hooks by member and call arguments.
+test("the renderer's hooks: bodies mount, pose, pin, and the display id reaches the glow resolver", async () => {
+  const attachments = await rendererMember("#updateAttachments");
+  assert.deepEqual(callArguments(attachments, "attachedGlow"),
+    ["object", "item.slot", "enchantGlowSource(glowTables)", "item.displayId"]); // 22.10 ARC-2 S2a
+  assert.equal(callArguments(attachments, "mountGlowBodies")[0], "glowAnchorsOf(node)");
+  assert.deepEqual(callArguments(await rendererMember("#updateEffects"), "poseGlowBodies"),
+    ["glowAnchorsOf(node)", "elapsed", "now", "this.#camera"]);
+  assert.deepEqual(callArguments(await rendererMember("#evictBuiltModelCaches"), "pinGlowBuilds"), ["glowAnchorsOf(node)", "unitPins"]);
+  // 22.10 ARC-2 S2a: the tables, not a resolver
+  assert.match(functionSource(await readSource("browser/game/Loop.ts"), "frame"), /enchantments: enchantClient\b/);
 });
 
 // 05.10: ревью E2 — a glow follows the unit the way the blade it sits on does: faded with it (stealth,
@@ -301,24 +307,24 @@ test("review E2: the emitter entries carry the unit's opacity", () => {
   assert.equal(entries[0].fade, 0.35);
 });
 
-test("review E2: the renderer's hooks fade and hide the glows with their unit", () => {
-  const source = readFileSync(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-  const meshes = source.slice(source.indexOf("* #unitOpacityMeshes("), source.indexOf("#applyUnitShadow(unit: RenderedUnit"));
+test("review E2: the renderer's hooks fade and hide the glows with their unit", async () => {
+  const meshes = memberAmong(await Promise.all(RENDERER_FAMILY.map(readSource)), "#unitOpacityMeshes");
   assert.match(meshes, /yield\* glowBodyMeshes\(glowAnchorsOf\(node\)\)/, "the fade reaches the bodies");
-  const effects = source.slice(source.indexOf("#updateEffects(player: WorldPosition"), source.indexOf("// Spell visuals are ranked and budgeted apart"));
-  assert.match(effects, /if \(!glowAnchorsOf\(node\) \|\| !glowShown\(node\)\) continue;/, "a hidden blade's glow is not emitted");
-  assert.match(effects, /glowEmitterEntries\(node, distance, glowEntry, wanted, unit\.unitOpacity\)/);
+  const effects = await rendererMember("#updateEffects");
+  assertSomeGuard(effects, ["!glowAnchorsOf(node) || !glowShown(node)"], "a hidden blade's glow is not emitted");
+  assertOrder(effects, ["!glowShown(node)", "poseGlowBodies(", "glowEmitterEntries("], "a hidden blade's glow is not emitted");
+  assert.deepEqual(callArguments(effects, "glowEmitterEntries"), ["node", "distance", "glowEntry", "wanted", "unit.unitOpacity"]);
   // 11.11 (6.11): the fade now reaches the emitters as the model's alpha (ParticleRender `modelAlpha`, Wow.exe's
   // m_alphaScale), not through their materials; `tests/particle-model-alpha.test.mjs` checks what it does.
-  assert.match(source, /modelAlpha: entry\.fade,/);
+  assert.match(effects, /modelAlpha: entry\.fade\b/);
 });
 
 // 05.10-A7a-G2 (ревью E2, pre-existing): a unit's own model emitters went with neither its visibility nor its
 // opacity — a stealthed rogue, an invisible mage or a first-person rider still drew the model's particles.
-test("05.10-A7a-G2: a unit's own emitters hide and fade with the unit, as its glows do", () => {
-  const source = readFileSync(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-  const effects = source.slice(source.indexOf("#updateEffects(player: WorldPosition"), source.indexOf("// Spell visuals are ranked and budgeted apart"));
-  const units = effects.slice(effects.indexOf("this.#units.forEach((unit, guid) => {"), effects.indexOf("enchantment glow effects on worn weapons"));
-  assert.match(units, /if \(!glowShown\(unit\.skinned\?\.root \?\? unit\.visual!\)\) return;/, "a hidden unit emits nothing");
-  assert.match(units, /fade: unit\.unitOpacity/, "its emitters fade with it");
+test("05.10-A7a-G2: a unit's own emitters hide and fade with the unit, as its glows do", async () => {
+  const effects = await rendererMember("#updateEffects");
+  assertSomeGuard(effects, ["!glowShown(unit.skinned?.root ?? unit.visual!)"], "a hidden unit emits nothing");
+  const own = effects.indexOf("!glowShown(unit.skinned?.root ?? unit.visual!)");
+  assert.match(effects.slice(own, effects.indexOf("wanted.push(entry)", own)), /fade: unit\.unitOpacity\b/,
+    "its emitters fade with it");
 });

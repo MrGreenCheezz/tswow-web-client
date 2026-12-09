@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
 import test from "node:test";
+import { functionSource, readSource, rendererMember } from "./source-pins.mjs";
 import * as THREE from "three";
 
 import { ResourceAccountingLedger, visitMaterialTextures } from "../dist/code/browser/ResourceAccounting.js";
@@ -229,16 +229,16 @@ test("weather, ground-cover, and horizon cache visitors retain their exact resou
 });
 
 test("R1 cache visitors are wired through the frame capture and renderer cache paths", async () => {
-  const loop = await readFile("src/browser/game/Loop.ts", "utf8");
-  const world = await readFile("src/browser/WorldRenderer3D.ts", "utf8");
-  assert.match(loop, /game\.environment\?\.visitRetainedResources\(accounting\)/);
-  assert.match(loop, /game\.liquids\?\.visitRetainedResources\(accounting\)/);
-  assert.match(loop, /game\.groundCover\?\.visitRetainedResources\(accounting\)/);
-  assert.match(loop, /game\.horizon\?\.visitRetainedResources\(accounting\)/);
-  assert.match(world, /#spellTextures\.visitRetainedResources\(visitor\)/);
-  assert.match(world, /#worldMaterials\.visitRetainedResources\(visitor\)/);
-  assert.match(world, /#weather\?\.visitRetainedResources\(visitor\)/);
-  assert.match(world, /#portraits\.visitRetainedResources\(visitor\)/);
-  assert.match(world, /this\.\#liquidTextures\?\.visitRetainedResources\(visitor\)/);
-  assert.match(world, /referenceGpuRenderTarget\(this\.#sun, shadow\.map\)/);
+  // 13.09 (09.12): by function and member — the capture visits each client, the renderer's visitor each cache — so a
+  // move of either into another file keeps the pin. The visitors' own counting is the behaviour tests above.
+  const loop = functionSource(await readSource("browser/game/Loop.ts"), "captureRenderTelemetry");
+  for (const client of ["environment", "liquids", "groundCover", "horizon"]) {
+    assert.ok(loop.includes(`game.${client}?.visitRetainedResources(accounting)`), `the capture visits ${client}`);
+  }
+  const world = await rendererMember("visitRetainedResources");
+  for (const call of ["#spellTextures.visitRetainedResources(visitor)", "#worldMaterials.visitRetainedResources(visitor)",
+    "#weather?.visitRetainedResources(visitor)", "#portraits.visitRetainedResources(visitor)",
+    "this.#liquidTextures?.visitRetainedResources(visitor)", "referenceGpuRenderTarget(this.#sun, shadow.map)"]) {
+    assert.ok(world.includes(call), `the renderer's visitor makes ${call}`);
+  }
 });

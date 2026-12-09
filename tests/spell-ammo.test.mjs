@@ -5,6 +5,9 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import test from "node:test";
+import {
+  assertGuard, callArguments, functionSource, initializerOf, memberSource, readSource, rendererMember,
+} from "./source-pins.mjs";
 import { parseSpellGo, parseSpellStart } from "../dist/code/world/SpellProtocol.js";
 import { CAST_FLAG_AMMO, castCarriesAmmo, castFlightAmmo } from "../dist/code/world/SpellAmmo.js";
 import { PacketWriter } from "../dist/code/protocol/PacketWriter.js";
@@ -306,12 +309,17 @@ test("dataset: the gateway marks the ammo missiles — Auto Shot's, and MissileM
 });
 
 test("wiring: the page hands the coordinator its ammo client, and the renderer skins an ammo missile", async () => {
-  const enter = await readFile(new URL("../src/browser/app/EnterWorld.ts", import.meta.url), "utf8");
-  assert.match(enter, /const ammoModels = new AmmoModelClient\(gatewayInput\.value\);/);
-  assert.match(enter, /\n\s+ammoModels, \/\/ 29\.10\n/);
-  assert.match(enter, /ammoModels\.onLoaded = \(models\) => \{ \/\/ 29\.10\n\s+spellVisualCoordinator\.onAmmoModelsLoaded\(\);/);
-  const renderer = await readFile(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-  assert.match(renderer, /\.\.\.\(instance\.objectSkin \? \{ slots: new Map\(\[\[TEXTURE_TYPE_OBJECT_SKIN, instance\.objectSkin\]\]\) \} : \{\}\),/);
-  const gateway = await readFile(new URL("../src/gateway/Gateway.ts", import.meta.url), "utf8");
-  assert.match(gateway, /if \(await serveAmmoModelsRoute\(request, response, url, indexes\.catalogs \?\?= new Map\(\), options\)\) return;/);
+  // 13.09 (09.12, lane units): by function/member, initializer, call arguments and hook block.
+  const enter = await readSource("browser/app/EnterWorld.ts");
+  const enterWorld = functionSource(enter, "enterWorld");
+  assert.equal(initializerOf(enterWorld, "ammoModels"), "new AmmoModelClient(gatewayInput.value)");
+  assert.match(callArguments(enterWorld, "new SpellVisualCoordinator")[0], /[{,]\s*ammoModels,/, "the coordinator's own ammo client");
+  const loaded = memberSource(enterWorld.slice(enterWorld.indexOf("ammoModels.onLoaded = ") - 1), "onLoaded");
+  assert.match(loaded, /^[^;]*?spellVisualCoordinator\.onAmmoModelsLoaded\(\);/, "the coordinator hears first");
+  assert.match(await rendererMember("#updateVisuals"),
+    /\.\.\.\(instance\.objectSkin \? \{ slots: new Map\(\[\[TEXTURE_TYPE_OBJECT_SKIN, instance\.objectSkin\]\]\) \} : \{\}\)/);
+  const gateway = functionSource(await readSource("gateway/Gateway.ts"), "createGatewayAssetHandler");
+  assert.deepEqual(callArguments(gateway, "serveAmmoModelsRoute"),
+    ["request", "response", "url", "indexes.catalogs ??= new Map()", "options"]);
+  assertGuard(gateway, "return;\n    // 05.10-A7a-B", ["await serveAmmoModelsRoute(request, response, url, indexes.catalogs ??= new Map(), options)"]);
 });

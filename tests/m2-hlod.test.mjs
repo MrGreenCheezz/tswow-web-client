@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFile } from "node:fs/promises";
+import { rendererMember, rendererSource } from "./source-pins.mjs";
 
 // R4.0b is intentionally offline-only. The pure async API under test is:
 //
@@ -459,20 +460,20 @@ test("source/resource access is not part of pure simplification", async () => {
 
 test("R4.0b stays offline while terrain streaming keeps its visible and dependency rings", async () => {
   const generator = await readFile(new URL("../tools/generate-visual-model.mjs", import.meta.url), "utf8");
-  const terrain = await readFile(new URL("../src/browser/Terrain.ts", import.meta.url), "utf8");
-  const renderer = await readFile(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
   assert.match(generator, /00\.skin/, "existing generator keeps the high/full profile");
   assert.doesNotMatch(generator, /01\.skin|02\.skin|simplifyStaticM2|m2-lod/i,
     "R4.0b must not wire generated HLOD into the model generator yet");
-  assert.match(terrain, /ENVIRONMENT_RANGE\s*=\s*400/);
+  // 13.09 (09.12): the range by its exported value, the renderer's use of the plan by member.
+  const { ENVIRONMENT_RANGE } = await import("../dist/code/browser/Terrain.js");
+  assert.equal(ENVIRONMENT_RANGE, 400);
   const { TerrainStreamingWindow } = await import("../dist/code/browser/TerrainStreaming.js");
   const plan = new TerrainStreamingWindow().update(0, 0, 0, false);
   assert.equal(plan.visible.length, 9, "foreground terrain remains 3x3");
   assert.equal(plan.dependencies.length, 25, "CPU sampling retains a 5x5 dependency ring");
-  assert.match(renderer, /terrainClient\?\.setActiveTiles\(map, plan\.dependencies\);/,
+  const update = await rendererMember("#updateTerrain");
+  assert.ok(update.includes("terrainClient?.setActiveTiles(map, plan.dependencies)"),
     "renderer pins the planned CPU dependencies");
-  assert.match(renderer, /const grids = plan\.visible;/,
-    "renderer draws only the visible ring");
-  assert.doesNotMatch(renderer, /simplifyStaticM2|M2Hlod|m2-lod/i,
+  assert.ok(update.includes("const grids = plan.visible;"), "renderer draws only the visible ring");
+  assert.doesNotMatch(await rendererSource(), /simplifyStaticM2|M2Hlod|m2-lod/i,
     "R4.0b must not wire runtime low-skin/HLOD selection");
 });

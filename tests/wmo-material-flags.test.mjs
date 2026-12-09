@@ -5,8 +5,9 @@
 
 import assert from "node:assert/strict";
 import test from "node:test";
-import { readFile } from "node:fs/promises";
 import * as THREE from "three";
+import { callArguments, rendererMember, withInertFields } from "./source-pins.mjs";
+import { wmoRunMaterialHarness } from "./fixtures/wmo-run-material-harness.mjs";
 
 import {
   WMO_UNLIT_MOCV_ATTRIBUTE, WMO_UNLIT_MOCV_GLSL, applyWmoRunClamp, applyWmoUnlitMocv, wmoGroupNeedsUnlitMocv,
@@ -145,16 +146,41 @@ test("the unlit MOCV hook over three's basic template: declared before use, afte
 });
 
 test("the renderer draws an unlit exterior run basic, in the sky's fog, its F_UNFOGGED run without fog", async () => {
-  const source = await readFile(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-  const body = source.slice(source.indexOf("  #wmoRunMaterial("), source.indexOf("  #wmoEnvTexture("));
-  assert.match(body, /const state = wmoRunDrawState\(model, group, run\);/);
-  assert.match(body, /const value = interior \|\| state\.unlit\r?\n\s+\? new THREE\.MeshBasicMaterial\(\{/);
-  assert.match(body, /vertexColors: interior,/);
-  assert.match(body, /if \(state\.unfogged\) value\.fog = false;/);
-  assert.match(body, /if \(mocv && value instanceof THREE\.MeshBasicMaterial\) applyWmoUnlitMocv\(value\);/);
-  assert.match(body, /if \(interior\) applyWmoInteriorFog\(value, this\.#wmoInteriorFog\);/);
-  // 22.10 (7.37): the transition blend joins the same tail (`WmoTransitionLight.ts`).
-  assert.match(body, /\[wmoRunDrawStateKey\(state\), blendsSun \? WMO_TRANSITION_PROGRAM_KEY : ""\]\.filter\(Boolean\)\.join\("\|"\), \/\/ 13\.10 7\.11/);
-  assert.match(body, /if \(texture && !clamped\) \{/);
-  assert.match(body, /const view = privateTextureView\(base\);\r?\n\s+applyWmoRunClamp\(view, state\);/);
+  // 13.09 (09.12, lane look): `#wmoRunMaterial` on its own text. The run's draw state, its room and its transition are
+  // the test's inputs; the hooks it installs are recorded by name; the material is three's own.
+  assert.deepEqual(callArguments(await rendererMember("#wmoRunMaterial"), "const state = wmoRunDrawState"), ["model", "group", "run"]);
+  const { build, calls } = await wmoRunMaterialHarness(withInertFields);
+  // An unlit exterior run is drawn basic, with MOCV, in the sky's fog.
+  let { value, hooks } = build({ unlit: true }, false, false, true);
+  assert.ok(value instanceof THREE.MeshBasicMaterial);
+  assert.equal(value.vertexColors, false);
+  assert.equal(value.fog, true);
+  assert.deepEqual(hooks(), ["canonical", "mocv"], "no room fog outside a room");
+  // Its F_UNFOGGED twin without fog.
+  ({ value } = build({ unlit: true, unfogged: true }));
+  assert.equal(value.fog, false);
+  // A room's run: basic, its vertex colours, the room's fog.
+  ({ value, hooks } = build({}, true));
+  assert.ok(value instanceof THREE.MeshBasicMaterial);
+  assert.equal(value.vertexColors, true);
+  assert.deepEqual(hooks(), ["canonical", "room fog", "lamps"]);
+  // A lit exterior run: standard, under the world light.
+  ({ value, hooks } = build({}));
+  assert.ok(value instanceof THREE.MeshStandardMaterial);
+  assert.deepEqual(hooks(), ["canonical", "world light", "wet"]);
+  // 22.10 (7.37): the transition blend joins the same tail (`WmoTransitionLight.ts`), and its own program key.
+  let spec;
+  ({ spec, hooks } = build({}, false, true));
+  assert.equal(spec.key[7], "state|transition");
+  assert.deepEqual(hooks(), ["canonical", "transition", "world light", "wet"]);
+  assert.equal(build({}).spec.key[7], "state");
+  // A clamped run samples a private view of the shared base, clamped; the base is configured only unclamped.
+  ({ spec, hooks } = build({ clampS: true }));
+  assert.deepEqual(hooks(), ["world light", "wet"], "the clamped run leaves the shared base alone");
+  const base = new THREE.Texture();
+  calls.length = 0;
+  const view = spec.createPrivateView(base);
+  assert.deepEqual(view, { viewOf: base });
+  assert.deepEqual(calls.map(([name, first]) => [name, first]), [["canonical", base], ["clamp", view]]);
+  assert.equal(build({}).spec.createPrivateView, undefined, "an unclamped run shares the base");
 });

@@ -34,7 +34,7 @@ import {
   ANIMATION_DATA_AVAILABLE, ANIMATION_FALLBACK, ANIMATION_IDS, BASE_ANIMATIONS, EMOTE_ANIMATIONS,
 } from "../dist/code/generated/animations.js";
 import { MOVEMENT_FLAGS } from "../dist/code/world/MovementProtocol.js";
-import { assertGuard, productFactors } from "./source-pins.mjs";
+import { assertGuard, assignedExpression, callArguments, productFactors, rendererMember } from "./source-pins.mjs";
 
 let archives;
 let catalog;
@@ -1002,14 +1002,16 @@ test("stride tempo divides yards by mixer seconds, never milliseconds", () => {
   assert.equal(measuredTravelSpeed(STRIDE_SNAP_YARDS, 1), STRIDE_SNAP_YARDS);
 });
 
-test("the renderer measures stride tempo and replays looping gaits at it", async () => {  const { readFile } = await import("node:fs/promises");
-  const renderer = await readFile(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-  assert.match(renderer, /unit\.strideSpeed = this\.#strideSpeed\(unit, unit\.node\.position, elapsed\)/,
+test("the renderer measures stride tempo and replays looping gaits at it", async () => {
+  // 13.09 (09.12, lane units): by member (`rendererMember`) instead of the whole file's text.
+  assert.equal(assignedExpression(await rendererMember("#animateUnit"), "unit.strideSpeed"),
+    "this.#strideSpeed(unit, unit.node.position, elapsed)",
     "every posed frame measures the drawn node's travel before anything poses");
-  assert.match(renderer, /this\.#applyUnitGait\(unit, gait, chosen\.loop\)/,
+  assert.deepEqual(callArguments(await rendererMember("#poseBase"), "this.#applyUnitGait"), ["unit", "gait", "chosen.loop"],
     "both base-pose paths replay the committed gait at the measured tempo");
-  assert.match(renderer, /isLocomotionGait\(animation\)/,
+  assert.match(await rendererMember("#applyUnitGait"), /isLocomotionGait\(animation\)/,
     "one-shots keep authored timing: only travelling gaits are retimed");
+  const renderer = await rendererMember("#drawUnit");
   assertGuard(renderer, "unit.admittedAt = now", ["unit.admittedAt === undefined"],
     "the spawn fade starts at first visibility, not at record creation");
   // 05.10 suite-fix: since 05.10-A7a-H (6.11а) the appearance opacity is first multiplied by the

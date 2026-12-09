@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import test from "node:test";
+import {
+  assertOrder, callArguments, functionSource, methodHarnessWith, rendererMember, rendererSource,
+} from "./source-pins.mjs";
 import ts from "typescript";
 import * as THREE from "three";
 import { WebGLPrograms } from "three/src/renderers/webgl/WebGLPrograms.js";
@@ -24,19 +26,9 @@ import { applyWorldLight, createWorldLightUniforms } from "../dist/code/browser/
 // drawn, 24–149 ms each). The renderer half runs the real methods out of WorldRenderer3D.ts against a
 // real ProgramWarmup whose renderer compiles instantly and links when the test says so.
 
-const source = readFileSync(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-const parsed = ts.createSourceFile("WorldRenderer3D.ts", source, ts.ScriptTarget.ES2022, true);
-const rendererClass = parsed.statements.find(n => ts.isClassDeclaration(n) && n.name?.text === "WorldRenderer3D");
-const member = name => {
-  const found = rendererClass.members.find(m => m.name?.getText(parsed) === name);
-  assert.ok(found, name);
-  return found.getText(parsed).replaceAll("#", "");
-};
-const moduleFunction = name => {
-  const found = parsed.statements.find(n => ts.isFunctionDeclaration(n) && n.name?.text === name);
-  assert.ok(found, name);
-  return found.getText(parsed);
-};
+// 13.09 (09.12): the members compile through `methodHarness`; the module function `hangsUnder` they call is cut by
+// `functionSource` and handed in as a dependency.
+const source = await rendererSource();
 const constant = name => {
   const match = source.match(new RegExp(`\\nconst ${name} = (\\d+);`));
   assert.ok(match, name);
@@ -47,23 +39,24 @@ const UNIT_WARM_HOLD_SELF_FRAMES = constant("UNIT_WARM_HOLD_SELF_FRAMES");
 const UNIT_FADE_RETURN_HOLD_FRAMES = constant("UNIT_FADE_RETURN_HOLD_FRAMES");
 const APPEARANCE_PENDING_WAIT_MS = constant("APPEARANCE_PENDING_WAIT_MS");
 
-const Harness = (() => {
+const hangsUnder = Function(`${ts.transpileModule(functionSource(source, "hangsUnder"), {
+  compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.None },
+}).outputText}; return hangsUnder;`)();
+
+const Harness = await (() => {
   const names = ["#holdUnitUntilWarm", "#releaseWarmUnits", "#markUnitShown", "#trackUnitMeshes",
     "#unitProgramsReady", "#unitMeshProgramsReady", "#unitProgramLinked", "#capsuleProgramsReady",
     "#capsulePrograms", "#fadeTwin", "#unitFadeReturnWaits", "#unitOpacityMeshes", "#applyUnitOpacity",
     "#releaseUnitOpacity", "#unitOpacityStale", "#appearanceWaits"];
-  const code = ts.transpileModule(`${moduleFunction("hangsUnder")}\nclass Harness { ${names.map(member).join("\n")} }`, {
-    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.None },
-  }).outputText;
   const deps = {
-    THREE, unitSpawnFactor, programWarmupKind, unitWarmBody, createFadeProgramTwin, createUnitCapsuleMaterial,
+    hangsUnder, THREE, unitSpawnFactor, programWarmupKind, unitWarmBody, createFadeProgramTwin, createUnitCapsuleMaterial,
     borrowFadedMaterials, returnBorrowedMaterials, updateBorrowedMaterials,
     glowBodyMeshes, glowAnchorsOf, // 05.10: ревью E2 — `#unitOpacityMeshes` reaches the glow bodies
     fadedDepthWrite, // 22.10 (7.42)
     bowDrawMeshes, // 5.05 (15.11, bow9): `#unitOpacityMeshes` reaches the bow's rig and the arrow in the hand
     UNIT_WARM_HOLD_FRAMES, UNIT_WARM_HOLD_SELF_FRAMES, UNIT_FADE_RETURN_HOLD_FRAMES, APPEARANCE_PENDING_WAIT_MS,
   };
-  return Function(...Object.keys(deps), `${code}; return Harness;`)(...Object.values(deps));
+  return methodHarnessWith(ts, source, "WorldRenderer3D", names, deps);
 })();
 
 /**
@@ -397,7 +390,7 @@ test("a finished fade keeps its copies at full opacity until the shared programs
   assert.equal(next.skinned.mesh.material, nextShared, "linked shared programs end the fade on its last frame");
 });
 
-test("a player's look with pending item rows waits for them, and for no longer than the cap", () => {
+test("a player's look with pending item rows waits for them, and for no longer than the cap", async () => {
   const { h } = rig();
   const unit = riggedUnit();
   const pending = { appearancePending: true };
@@ -412,11 +405,12 @@ test("a player's look with pending item rows waits for them, and for no longer t
   assert.equal(h.appearanceWaits(unit, pending, 100 + APPEARANCE_PENDING_WAIT_MS), false);
   assert.equal(h.appearanceWaits(unit, {}, 0), false, "creatures carry no pending flag");
 
-  const draw = source.slice(source.indexOf("  #drawUnit("), source.indexOf("\n  /**\n   * A name for exactly what will be built"));
-  const wait = draw.indexOf("const appearanceWaits = this.#appearanceWaits(unit, metadata, now);");
-  const build = draw.search(
-    /standIn = appearanceWaits \? "appearance"\s*: this\.#attachSkinnedModel\(unit, metadata, key, decodedModel, client\);/);
-  assert.ok(wait >= 0 && build > wait, "the body is not built while the look waits; the capsule or old look stays");
+  // 13.09 (09.12): by member, arguments and order.
+  const draw = await rendererMember("#drawUnit");
+  assert.deepEqual(callArguments(draw, "this.#appearanceWaits"), ["unit", "metadata", "now"]);
+  assertOrder(draw, ["const appearanceWaits = this.#appearanceWaits(", 'standIn = appearanceWaits ? "appearance"',
+    "this.#attachSkinnedModel(unit, metadata, key, decodedModel, client)"],
+  "the body is not built while the look waits; the capsule or old look stays");
 });
 
 test("a faded cut-out keeps a positive threshold at every factor, so a fade never changes program", () => {
@@ -660,31 +654,31 @@ test("a variant queued or compiled is tracked, so a waiting unit does not regist
   assert.equal(frame(h, unit, 100), true);
 });
 
-test("the renderer holds and releases units in the order the harness above assumes", () => {
-  const draw = source.slice(source.indexOf("  #drawUnit("), source.indexOf("\n  /**\n   * A name for exactly what will be built"));
-  const order = [
-    "if (presented && unit.admittedAt === undefined) {\n      unit.admittedAt = now;",
-    "if (unit.shadowCaster === undefined) this.#trackUnitMeshes(unit, self);",
-    "const held = this.#holdUnitUntilWarm(unit, self, presented, displayOpacity, now);", // 05.10-A7a-H 6.11а: aura opacity × CreatureModelAlpha
-    "unit.node.visible = presented && !held;",
-    "const opacity = displayOpacity * unitSpawnFactor(unit, unit.admittedAt, now);", // 05.10-A7a-H 6.11а; 15.11
-    "this.#applyUnitOpacity(unit, opacity, this.#unitFadeReturnWaits(unit, opacity));",
-    "this.#applyUnitShadow(unit, shadowCaster);",
-  ].map(line => draw.indexOf(line));
-  assert.ok(order.every((at, index) => at >= 0 && (index === 0 || at > order[index - 1])), JSON.stringify(order));
-  assert.ok(draw.indexOf("this.#updateMount(unit, mountDisplayModel(object, this.#lookups.creatureDisplays), client);") /* 22.10 ARC-2 S2b */ < order[1],
-    "every mesh the frame hangs — body, equipment, mount — is tracked on the frame it is hung");
-  const frameSource = source.slice(source.indexOf("  draw(\n"), source.indexOf("\n  #resetFrameCounters(): void {"));
-  const tick = frameSource.indexOf("this.#programWarmup.tick(this.#camera);");
-  const release = frameSource.indexOf("this.#releaseWarmUnits();");
-  const submit = frameSource.indexOf("this.#renderer.render(this.#scene, this.#camera);");
-  assert.ok(frameSource.indexOf("this.#updateUnits(") < tick && tick < release && release < submit,
-    "held units are released after the warm pass settles and before the frame is submitted");
-  assert.match(source, /this\.#instanceWarmHolds\.clear\(\);\s*this\.#unitWarmHolds\.clear\(\);\s*this\.#unitPartWarmHolds\.clear\(\);/,
-    "a world clear drops every unit hold");
+test("the renderer holds and releases units in the order the harness above assumes", async () => {
+  // 13.09 (09.12): `assertOrder` inside `#drawUnit`, `#drawFrame` and `clearWorldResources` (call text, not lines).
+  const draw = await rendererMember("#drawUnit");
+  assertOrder(draw, [
+    // 22.10 ARC-2 S2b. 13.09 (09.12): the old window check passed vacuously (its call text had changed: indexOf -1).
+    "this.#updateMount(unit, mountDisplayModelOf(",
+    "if (unit.shadowCaster === undefined) this.#trackUnitMeshes(unit, self)",
+  ], "every mesh the frame hangs — body, equipment, mount — is tracked on the frame it is hung");
+  assertOrder(draw, [
+    "if (presented && unit.admittedAt === undefined)", "unit.admittedAt = now",
+    "if (unit.shadowCaster === undefined) this.#trackUnitMeshes(unit, self)",
+    "const held = this.#holdUnitUntilWarm(unit, self, presented, displayOpacity, now)", // 05.10-A7a-H 6.11а
+    "unit.node.visible = presented && !held",
+    "const opacity = displayOpacity * unitSpawnFactor(unit, unit.admittedAt, now)", // 05.10-A7a-H 6.11а; 15.11
+    "this.#applyUnitOpacity(unit, opacity, this.#unitFadeReturnWaits(unit, opacity))",
+    "this.#applyUnitShadow(unit, shadowCaster)",
+  ], "a unit is admitted, tracked, held, then faded");
+  assertOrder(await rendererMember("#drawFrame"), ["this.#updateUnits(", "this.#programWarmup.tick(this.#camera)",
+    "this.#releaseWarmUnits()", "this.#renderer.render(this.#scene, this.#camera)"],
+  "held units are released after the warm pass settles and before the frame is submitted");
+  assertOrder(await rendererMember("clearWorldResources"), ["this.#instanceWarmHolds.clear()", "this.#unitWarmHolds.clear()",
+    "this.#unitPartWarmHolds.clear()"], "a world clear drops every unit hold");
   for (const call of ["registerObject(instance.root, \"unit\")", "registerObject(mesh, \"unit\")", "registerObject(node, \"unit\")"]) {
     assert.ok(source.includes(call), `unit builds are kept on the unit budget: ${call}`);
   }
-  const opacity = member("#applyUnitOpacity");
+  const opacity = await rendererMember("#applyUnitOpacity");
   assert.doesNotMatch(opacity, /registerObject/, "a borrow queues nothing: the stand-ins were queued when the meshes were hung");
 });

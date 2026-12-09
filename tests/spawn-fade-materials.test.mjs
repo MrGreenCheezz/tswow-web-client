@@ -1,8 +1,7 @@
 import assert from 'node:assert/strict';
-import {readFile} from 'node:fs/promises';
 import test from 'node:test';
-import ts from 'typescript';
 import * as THREE from 'three';
+import { rendererHarness, withInertFields } from './source-pins.mjs';
 import * as rendererExports from '../dist/code/browser/WorldRenderer3D.js';
 import {applyBlendMode, cloneMaterialFaded} from '../dist/code/browser/ModelBuild.js';
 import {gameObjectModelAlphaOf, gameObjectSpawnAlpha} from '../dist/code/browser/GameObjectSpawnFade.js'; // 15.11 (6.11, fade9)
@@ -11,29 +10,17 @@ import {attachGlowAnchors, glowAnchorsOf, glowPlacement} from '../dist/code/brow
 import {fadedDepthWrite} from '../dist/code/browser/FadeDepth.js'; // 22.10 (7.42)
 import {bowDrawMeshes} from '../dist/code/browser/BowDrawVisuals.js'; // 5.05 (15.11, bow9)
 
-const source = await readFile(new URL('../src/browser/WorldRenderer3D.ts', import.meta.url), 'utf8');
-const parsed = ts.createSourceFile('WorldRenderer3D.ts', source, ts.ScriptTarget.ES2022, true);
-const rendererClass = parsed.statements.find(n => ts.isClassDeclaration(n) && n.name?.text === 'WorldRenderer3D');
-const methods = ['#applyUnitOpacity', '#releaseUnitOpacity', '#unitOpacityStale', '#unitOpacityMeshes',
-  '#gameObjectFadeMeshes', '#applyGameObjectOpacity'].map(name => {
-    const method = rendererClass.members.find(n => n.name?.getText(parsed) === name);
-    assert.ok(method, name);
-    return method.getText(parsed).replaceAll('#', '');
-  });
-const harnessCode = ts.transpileModule('class Harness { ' + methods.join('\n') + ' }', {
-  compilerOptions: {target:ts.ScriptTarget.ES2022, module:ts.ModuleKind.None},
-}).outputText;
-const Harness = Function('THREE', 'borrowFadedMaterials', 'returnBorrowedMaterials',
-  'updateBorrowedMaterials', 'gameObjectSpawnAlpha', 'gameObjectModelAlphaOf',
-  'glowBodyMeshes', 'glowAnchorsOf', // 05.10: ревью E2
-  'fadedDepthWrite', // 22.10 (7.42)
-  'bowDrawMeshes', // 5.05 (15.11, bow9)
-  harnessCode + '; return Harness;')(
-    THREE, rendererExports.borrowFadedMaterials, rendererExports.returnBorrowedMaterials,
-    rendererExports.updateBorrowedMaterials, gameObjectSpawnAlpha, gameObjectModelAlphaOf, glowBodyMeshes, glowAnchorsOf, fadedDepthWrite,
-    bowDrawMeshes);
+// 13.09 (09.12, lane look): compiled from the members' own text by the shared harness (tests/source-pins.mjs).
+const Harness = await rendererHarness(['#applyUnitOpacity', '#releaseUnitOpacity', '#unitOpacityStale',
+  '#unitOpacityMeshes', '#gameObjectFadeMeshes', '#applyGameObjectOpacity'], {
+  borrowFadedMaterials: rendererExports.borrowFadedMaterials, returnBorrowedMaterials: rendererExports.returnBorrowedMaterials,
+  updateBorrowedMaterials: rendererExports.updateBorrowedMaterials, gameObjectSpawnAlpha, gameObjectModelAlphaOf,
+  glowBodyMeshes, glowAnchorsOf, // 05.10: ревью E2
+  fadedDepthWrite, // 22.10 (7.42)
+  bowDrawMeshes, // 5.05 (15.11, bow9)
+});
 function harness() {
-  const h = new Harness();
+  const h = withInertFields(new Harness());
   h.programWarmup = {registerObject() {}};
   h.cinematic = {active: false}; // 22.10 (7.42)
   return h;

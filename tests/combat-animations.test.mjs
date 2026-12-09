@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
+import {
+  assertGuard, assertOrder, assertSomeGuard, callArguments, functionSource, memberSource, readSource, rendererMember,
+  rendererSource,
+} from "./source-pins.mjs";
 
 // 6.06 (line A7a, slice D, 05.10): what a melee swing looks like on both ends — the off-hand swing
 // (HITINFO_OFFHAND → attackOff), the victim's reaction by VictimState/HitInfo, the swing by the weapon's subclass
@@ -239,56 +243,61 @@ test("a reaction never interrupts the unit's own swing or cast (UNIT_ACTION_PRIO
   assert.equal(queue.top().layer, "melee", "the unit's own swing takes over a parry at once");
 });
 
-test("hook lines: onSwing, the renderer's reaction entry and the variant roll", () => {
-  const enter = readFileSync(new URL("../src/browser/app/EnterWorld.ts", import.meta.url), "utf8");
-  const onSwing = enter.slice(enter.indexOf("world.onSwing = "), enter.indexOf("world.onEmote = "));
+// 13.09 (09.12, lane units): the hooks are pinned by the member or hook that holds them, the call's arguments, the
+// guard's terms and the order of calls — not by whole lines; the renderer through `rendererMember`.
+test("hook lines: onSwing, the renderer's reaction entry and the variant roll", async () => {
+  const enter = await readSource("browser/app/EnterWorld.ts");
+  const onSwing = memberSource(enter, "onSwing");
   // 05.10-A7a-D2: no reaction on arrival — the swing goes through game/SwingReactionHost.ts, which
   // queues it on the attacker and reacts the victim at the swing's $CPP / $CAH moments
   // (tests/swing-reaction-cues.test.mjs).
   assert.doesNotMatch(onSwing, /playUnitReaction\(/);
-  assert.match(onSwing, /swingReactions\.swing\(swing, swingAction\(swing\.hitInfo\)\)/);
-  assert.match(enter, /world\.onMeleeAttack = \(attacker, victim\) => swingReactions\.meleeAttack\(attacker, victim\)/);
-  // 22.10 ARC-2 S4a: the entry also leaves the context the loop syncs and ticks it through.
-  assert.match(enter, /entryLifecycle\.track\(\(\) => \{\r?\n\s+swingReactions\.dispose\(\);[^\n]*\n\s+if \(game\.swingReactions === swingReactions\) game\.swingReactions = undefined;/);
-  assert.match(enter, /game\.swingReactions = swingReactions;/);
-  const host = readFileSync(new URL("../src/browser/game/SwingReactionHost.ts", import.meta.url), "utf8");
+  assert.deepEqual(callArguments(onSwing, "swingReactions.swing"), ["swing", "swingAction(swing.hitInfo)"]);
+  assert.match(enter, /world\.onMeleeAttack = \(attacker, victim\) => swingReactions\.meleeAttack\(/);
+  assert.deepEqual(callArguments(enter, "swingReactions.meleeAttack"), ["attacker", "victim"]);
+  // 22.10 ARC-2 S4a: the entry also leaves the context the loop syncs and ticks it through — and clears the
+  // context's slot only while it is still its own.
+  assert.ok(enter.includes("game.swingReactions = swingReactions;"));
+  assertOrder(enter, ["entryLifecycle.track(", "swingReactions.dispose();", "game.swingReactions = undefined"], "the entry's teardown");
+  assertGuard(enter, "game.swingReactions = undefined", ["game.swingReactions === swingReactions"], "the entry's teardown");
+  const host = await readSource("browser/game/SwingReactionHost.ts");
   // 22.10 ARC-2 S4a: the swing is queued under an id this side allocates; nothing is handed to the renderer to call.
-  assert.match(host, /this\.#renderer\(\)\?\.playUnitAction\(swing\.attacker, action, 0, id\)/);
+  assert.deepEqual(callArguments(host, "this.#renderer()?.playUnitAction"), ["swing.attacker", "action", "0", "id"]);
   assert.doesNotMatch(host, /afterUnits\s*=|kitWoundCombat\s*=/);
-  const client = readFileSync(new URL("../src/world/WorldClient.ts", import.meta.url), "utf8");
-  assert.match(client, /parseAttackStart\(packet\.payload\);\n\s+this\.onMeleeAttack\?\.\(attack\.attacker, attack\.victim\);/);
-  assert.match(client, /parseAttackStop\(packet\.payload\);\n\s+this\.onMeleeAttack\?\.\(attack\.attacker, undefined\);/);
-  const renderer = readFileSync(process.env.UNIT_ACTION_RENDERER_SOURCE ?? new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-  const body = (name) => {
-    const start = renderer.indexOf(`  ${name}(`);
-    assert.ok(start > 0, name);
-    return renderer.slice(start, renderer.indexOf("\n  }\n", start));
-  };
-  assert.match(body("playUnitAction"), /roll: Math\.random\(\)/);
-  assert.match(body("playUnitReaction"), /layer: "reaction"/);
+  const combat = memberSource(await readSource("world/WorldClient.ts"), "#handleCombat");
+  assertOrder(combat, ["parseAttackStart(packet.payload)", "this.onMeleeAttack?.(attack.attacker, attack.victim)",
+    "parseAttackStop(packet.payload)", "this.onMeleeAttack?.(attack.attacker, undefined)"], "attack start/stop");
+  const play = await rendererMember("playUnitAction");
+  assert.match(play, /roll: Math\.random\(\)/);
+  assert.match(await rendererMember("playUnitReaction"), /layer: "reaction"/);
   // 5.05 (15.11, combat7): the parry by the shown sheath (ShownParry.ts) before the ladders.
-  assert.match(body("#entryAnimation"), /combatAnimations\(shownParryPayload\(pending, this\.#shownSheathOf\(unit\)\), attachedOf\(metadata\)\)/);
+  const entry = await rendererMember("#entryAnimation");
+  assert.deepEqual(callArguments(entry, "combatAnimations"),
+    ["shownParryPayload(pending, this.#shownSheathOf(unit))", "attachedOf(metadata)"]);
   // 05.10-A7a-D2: a weapon without a parry (0x73b050) drops the entry instead of waiting for a clip.
-  assert.match(body("#entryAnimation"), /combat !== undefined && combat\.length === 0\) return "drop"/);
+  assertSomeGuard(entry, ["combat !== undefined", "combat.length === 0"], "an empty ladder drops the entry");
   // 22.10 ARC-2 S4a: the entry is watched under main's id, which comes back instead of the entry.
-  assert.match(body("playUnitAction"), /const entry = this\.#submitUnitAction\(/);
-  assert.match(body("playUnitAction"), /this\.#swingWatch\.watch\(id, guid, entry\);[^\n]*\n\s+return id;/);
-  assert.match(body("#meleeSwingProgress"), /shown\.entry === entry/);
-  assert.match(body("#updateUnits"), /this\.#swingWatch\.publish\(this\.#results, now, this\.#swingProgressOf\);/);
+  assertOrder(play, ["const entry = this.#submitUnitAction(", "this.#swingWatch.watch(", "return id;"], "playUnitAction");
+  assert.deepEqual(callArguments(play, "this.#swingWatch.watch"), ["id", "guid", "entry"]);
+  assert.match(await rendererMember("#meleeSwingProgress"), /shown\.entry === entry/);
+  const update = await rendererMember("#updateUnits");
+  assert.deepEqual(callArguments(update, "this.#swingWatch.publish"), ["this.#results", "now", "this.#swingProgressOf"]);
   // 22.10 ARC-2 S4a: `draw` calls nothing of the main thread's: no `afterUnits` hook, no `kitWoundCombat` question.
-  assert.doesNotMatch(renderer, /afterUnits|kitWoundCombat/);
-  assert.match(renderer, /\n {2}playUnitAction\(guid: bigint, action: UnitAction, hold = 0, id\?: number\): number \| undefined \{/);
-  assert.match(body("#setUnitAnimation"), /kitWoundAnimation\(animation\.animation, this\.#meleeTargets\.has\(animation\.guid\)\)/);
-  assert.match(body("setMeleeTargets"), /this\.#meleeTargets = units;/);
-  assert.match(body("releaseUnitAction"), /this\.#swingWatch\.release\(id\);/);
-  const loop = readFileSync(new URL("../src/browser/game/Loop.ts", import.meta.url), "utf8");
+  assert.doesNotMatch(await rendererSource(), /afterUnits|kitWoundCombat/);
+  const setAnimation = await rendererMember("#setUnitAnimation");
+  assert.match(setAnimation, /kitWoundAnimation\(animation\.animation, this\.#meleeTargets\.has\(animation\.guid\)\)/);
+  assert.match(await rendererMember("setMeleeTargets"), /this\.#meleeTargets = units;/);
+  assert.match(await rendererMember("releaseUnitAction"), /this\.#swingWatch\.release\(id\)/);
+  const frame = functionSource(await readSource("browser/game/Loop.ts"), "frame");
   // 22.10 ARC-2 S5: the call may go through the loopback bridge first; either way after the sync.
-  assert.match(loop, /game\.swingReactions\?\.syncMeleeTargets\(\);\s+try \{\s+try \{\s+(?:\/\/[^\n]*\s+)*if \(renderBridge\) \{\s+renderBridge\.draw\([\s\S]{0,400}?\} else renderer\.draw\(/,
-    "the +0xa20 set is pushed before the frame a kit wound may come due in");
-  assert.match(loop, /\} finally \{\s+(?:\/\/[^\n]*\s+)+game\.swingReactions\?\.afterDraw\(\);/,
-    "the cues tick once draw returned, first thing");
+  const [, , drawn, closed, ticked] = assertOrder(frame, ["game.swingReactions?.syncMeleeTargets()", "renderBridge.draw(",
+    "renderer.draw(", "} finally {", "game.swingReactions?.afterDraw()"],
+  "the +0xa20 set is pushed before the frame a kit wound may come due in, the cues tick once draw returned");
+  assert.ok(drawn < closed);
+  assert.equal(frame.slice(closed + "} finally {".length, ticked).replace(/\/\/[^\n]*/g, "").trim(), "",
+    "the cues tick first thing once draw returned");
   // 05.10-A7a-D-review: a queue for a guid never drawn leaves with the range — one reaction per hit
   // on every victim must not pile up queues for units beyond the draw distance.
-  assert.match(body("#updateUnits"),
-    /for \(const guid of this\.#actions\.keys\(\)\) if \(!inRange\.has\(guid\)\) this\.#actions\.delete\(guid\);/);
+  assert.match(update, /for \(const guid of this\.#actions\.keys\(\)\)/);
+  assertSomeGuard(update, ["!inRange.has(guid)"], "an action queue outside the range leaves");
 });

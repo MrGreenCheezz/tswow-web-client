@@ -7,7 +7,7 @@
 
 import assert from "node:assert/strict";
 import test from "node:test";
-import { readFile } from "node:fs/promises";
+import { assertGuard, assertOrder, callArguments, rendererMember } from "./source-pins.mjs";
 import * as THREE from "three";
 
 import {
@@ -128,12 +128,20 @@ test("in a sunless room lamps weigh no daylight and are not clipped by the room'
 });
 
 test("the renderer binds rooms and doodads to the world light and follows the lighting level", async () => {
-  const source = await readFile(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-  assert.match(source, /if \(interior && run\.blendMode <= 1\) applyIndoorLampsToRoom\(value, this\.#worldLight\);/);
+  // 13.09 (09.12, lane look): by member, guard, order and argument (the count of doodad sites is gone: each named
+  // site is asked for its world-light argument instead).
+  const run = await rendererMember("#wmoRunMaterial");
+  assertGuard(run, "applyIndoorLampsToRoom(value, this.#worldLight)", ["interior", "run.blendMode <= 1"],
+    "a room's own opaque and alpha-tested runs take the lamps");
   // Before the relief, which wraps whatever hooks it finds.
-  assert.ok(source.indexOf("applyIndoorLampsToRoom(value, this.#worldLight)") < source.indexOf("trackWmoReliefMaterial(value, url, relief)"));
-  assert.match(source, /setIndoorLampsEnabled\(this\.#worldLight, indoorLampsWanted\(next\)\);/);
-  assert.equal(source.split("createModelPlacementLocalLightMaterials(built.materials, ").length - 1, 2);
-  assert.equal((source.match(/createModelPlacementLocalLightMaterials\(built\.materials, [^)]*this\.#worldLight\)/g) ?? []).length, 2);
-  assert.match(source, /createInstancedModelPlacementLocalLightMaterials\(built\.materials, this\.#worldLight\)/);
+  assertOrder(run, ["applyIndoorLampsToRoom(value, this.#worldLight)", "trackWmoReliefMaterial(value, url, relief)"],
+    "the lamps are hooked before the relief wraps the hooks");
+  assert.deepEqual(callArguments(await rendererMember("setLightingQuality"), "setIndoorLampsEnabled"),
+    ["this.#worldLight", "indoorLampsWanted(next)"]);
+  for (const member of ["#doodadRig", "#wvmNode"]) {
+    assert.equal(callArguments(await rendererMember(member), "createModelPlacementLocalLightMaterials").at(-1), "this.#worldLight",
+      `${member}: a room-lit doodad takes the world light's lamps`);
+  }
+  assert.deepEqual(callArguments(await rendererMember("#updateInstances"), "createInstancedModelPlacementLocalLightMaterials"),
+    ["built.materials", "this.#worldLight"]);
 });

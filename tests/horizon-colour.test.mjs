@@ -25,6 +25,7 @@ import { dbcDirectory } from "../tools/paths.mjs";
 import {
   assertDeclaredBeforeUse, declarations, preprocess, resolveIncludes, typeCheck,
 } from "./glsl-static-check.mjs";
+import { methodHarness, rendererMember, rendererSource, withInertFields } from "./source-pins.mjs";
 
 const ORIGIN = "http://127.0.0.1:5173";
 
@@ -360,19 +361,53 @@ test("HorizonClient.colour: after the .wdl only, 404 is final, the previous map'
   }
 });
 
+/**
+ * 13.09 (09.12): `#updateHorizon` run as it is on the faithful path (no detailed window), over a material selector,
+ * a colour client and a geometry builder that record what they are handed.
+ */
+async function horizonPass(source) {
+  const { terrainGridIndex } = await import("../dist/code/browser/Terrain.js");
+  const built = [];
+  const tileLookups = [];
+  const Pass = await methodHarness(source ?? await rendererSource(), "WorldRenderer3D", ["#updateHorizon"], {
+    THREE, terrainGridIndex, lightingClassicLook: () => true, distanceHorizonRange: () => 0,
+    horizonTiles: () => [{ gridX: 30, gridY: 30 }],
+    buildHorizonGeometry: (tiles, lookup) => { built.push(lookup); return new THREE.BufferGeometry(); },
+    horizonTileAt: (world, x, y) => { tileLookups.push([world, x, y]); return undefined; },
+  });
+  const pass = withInertFields(new Pass());
+  const selects = [];
+  const materials = { quality0: new THREE.MeshBasicMaterial(), quality2: new THREE.MeshLambertMaterial() };
+  const world = { tiles: new Map() };
+  const colours = [];
+  const client = { revision: 1, get: () => world, colour: (map) => { colours.push(map); return undefined; } };
+  Object.assign(pass, {
+    scene: new THREE.Scene(), horizon: undefined, windowWorld: undefined, detailWindow: { drawnRect: undefined },
+    lightingProfile: { quality: 0 },
+    horizonMaterials: { select: (quality, colour, detail) => { selects.push([quality, detail]); colour(); return materials[`quality${quality}`]; } },
+    updateHorizonDetail: (map, cell) => `detail ${map}/${cell}`,
+  });
+  const player = { x: 0, y: 0, z: 0 };
+  return { pass, selects, built, tileLookups, colours, materials, world, run: () => pass.updateHorizon(player, 7, client) };
+}
+
 test("the renderer picks the horizon material per frame from the preset and builds with the map's neighbours", async () => {
-  const source = await readFile(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-  const body = source.slice(source.indexOf("  #updateHorizon(player: WorldPosition"));
-  const method = body.slice(0, body.indexOf("\n  }\n"));
+  const { pass, selects, built, tileLookups, colours, materials, world, run } = await horizonPass();
+  run();
+  assert.equal(built.length, 1);
+  assert.equal(pass.horizon.mesh.material, materials.quality0);
   // 22.10 (7.44): with the enhanced path's minimap detail as the third argument (HorizonDetail.ts).
-  assert.match(method, /this\.#horizonMaterials\.select\(this\.#lightingProfile\.quality, \(\) => horizonClient\?\.colour\(map\),\s*this\.#updateHorizonDetail\(map, cell, horizonClient\)\)/);
-  // P1-13b: the unchanged-ring test compares the centre tile and revision as numbers.
-  // 22.10 (7.39): the unchanged branch now also updates the outer band (HorizonBand.ts) before returning.
-  // 15.11 (7.08 slice B): and on the detailed window's tile rectangle the WDL leaves out.
-  const unchanged = method.indexOf("if (this.#horizon?.tile === tile && this.#horizon.revision === revision && this.#horizon.inner === wdlInner");
-  assert.ok(unchanged > 0, "the numeric unchanged-ring early return");
-  assert.ok(method.indexOf("#horizonMaterials.select(") < unchanged,
-    "chosen before the unchanged-ring early return, so a preset change or a late picture applies at once");
-  assert.match(method, /buildHorizonGeometry\(tiles, \(x, y\) => horizonTileAt\(world, x, y\)\), horizonMaterial\)/);
-  assert.match(source, /this\.#horizonMaterials\?\.dispose\(\);/);
+  assert.deepEqual(selects[0], [0, `detail 7/${pass.horizon.tile - 7 * 4096}`], "the preset and the detail of this map and cell");
+  assert.deepEqual(colours, [7], "the picture asked for is this map's");
+  // Chosen before the unchanged-ring early return, so a preset change or a late picture applies at once.
+  pass.lightingProfile = { quality: 2 };
+  run();
+  assert.equal(built.length, 1, "the numeric unchanged-ring early return: no rebuild");
+  assert.equal(selects.length, 2, "the material is chosen on that frame too");
+  assert.equal(pass.horizon.mesh.material, materials.quality2, "and applied at once");
+  // Built with the map's neighbours: the geometry's lookup reads this map's tiles.
+  built[0](3, 4);
+  assert.deepEqual(tileLookups, [[world, 3, 4]]);
+  // The selector is released with the renderer.
+  assert.ok((await rendererMember("dispose")).includes("this.#horizonMaterials?.dispose()"));
 });

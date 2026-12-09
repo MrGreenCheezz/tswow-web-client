@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import { methodHarnessWith, rendererSource } from './source-pins.mjs';
 import ts from 'typescript';
 import * as THREE from 'three';
 import * as animation from '../dist/code/browser/AnimatedModel.js';
@@ -14,15 +14,8 @@ import { effectFixture, compareArrays } from './fixtures/billboard-effects.mjs';
 
 // Execute the actual private reader without constructing WebGL. This is the production seam
 // that must refresh the requested path when #animateUnit defers its full matrix propagation.
-const source = readFileSync(new URL('../src/browser/WorldRenderer3D.ts', import.meta.url), 'utf8');
-const parsed = ts.createSourceFile('renderer.ts', source, ts.ScriptTarget.ES2022, true);
-const renderer = parsed.statements.find(node => ts.isClassDeclaration(node) && node.name?.text === 'WorldRenderer3D');
-const reader = renderer?.members.find(member => member.name?.getText(parsed) === '#attachmentBone');
-assert.ok(reader, 'production attachment reader exists');
-const readerJs = ts.transpileModule(`class Harness { ${reader.getText(parsed).replaceAll('#', '')} }`, {
-  compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.None },
-}).outputText;
-const ReaderHarness = Function('boneOf', `${readerJs}; return Harness;`)(boneOf);
+// 13.09 (09.12, lane units): the shared harness over the renderer family (`methodHarnessWith`), not a hand-rolled one.
+const ReaderHarness = methodHarnessWith(ts, await rendererSource(), 'WorldRenderer3D', ['#attachmentBone'], { boneOf });
 
 function templateOf(flags) {
   const parents = Int16Array.from([-1, 0, 1, 2, 2, 1, 5, 6]);

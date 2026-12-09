@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { assertOrder, methodHarness, rendererMember, rendererSource, withInertFields } from "./source-pins.mjs";
 import test from "node:test";
 import * as THREE from "three";
 import {
@@ -198,39 +198,77 @@ test("clear resets the exact ledger idempotently", () => {
 });
 
 test("production eviction is post-admission and pins exact renderer borrower identities", async () => {
-  const source = await readFile(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-  const updates = source.indexOf("this.#updateVisuals(now, elapsed, environmentClient);");
-  const eviction = source.indexOf("this.#evictBuiltModelCaches();");
-  const submission = source.indexOf("this.#renderer.render(this.#skyScene, this.#camera);");
-  assert.ok(updates >= 0 && updates < eviction && eviction < submission);
-  for (const pin of [
-    "this.#skyboxBuilt", "rendered.built", "entry.built", "unit.built", "unit.mount.built",
-    'node.userData["builtModel"]', "this.#portraits.liveBuilds()",
-  ]) assert.ok(source.includes(pin), `missing exact borrower pin: ${pin}`);
-  assert.ok(source.includes("this.#skinnedTemplates.delete(entry.key)"));
-  const evictionBody = source.slice(source.indexOf("  #evictBuiltModelCaches(): void {"), source.indexOf("\n  #drawUnit("));
-  const retainedPortraitPin = evictionBody.indexOf("this.#portraits.retainedBuilds()");
-  const retainedPortraitAtlasPin = evictionBody.indexOf("this.#portraits.retainedBuildKeys()");
-  const prospectivePortraitGate = evictionBody.indexOf("if (!this.#formalBenchmarkIsolation)");
-  assert.ok(retainedPortraitPin >= 0
-    && retainedPortraitAtlasPin > retainedPortraitPin
-    && prospectivePortraitGate > retainedPortraitAtlasPin,
-  "physically retained portrait roots keep both their build and external atlas alive during isolation");
-  const unitEviction = evictionBody.indexOf("this.#builtUnits.evictUnpinned(unitPins)");
-  const retainedBuildAtlases = evictionBody.indexOf("this.#builtUnits.retainedExternalKeys()");
-  const inactiveAtlasPrune = evictionBody.indexOf("atlases?.pruneInactiveWork(activeAtlases)");
-  const atlasPrune = evictionBody.indexOf("atlases?.commitPins(liveAtlases, activeAtlases)");
-  assert.ok(unitEviction >= 0 && retainedBuildAtlases > unitEviction
-    && inactiveAtlasPrune > retainedBuildAtlases && atlasPrune > inactiveAtlasPrune,
+  // 13.09 (09.12): `#evictBuiltModelCaches` run as written over recording caches, both outside and inside formal
+  // benchmark isolation; the frame order and the two places that feed the atlas sets by member and call.
+  assertOrder(await rendererMember("#drawFrame"), ["this.#updateVisuals(", "this.#evictBuiltModelCaches()",
+    "this.#renderer.render(this.#skyScene, this.#camera)"], "eviction is post-admission");
+  const source = await rendererSource();
+  assert.ok(source.includes("this.#atlasFrameDemands.add(key)"),
+    "a current no-paint unit pins its prospective raw atlas key before unit.applied exists");
+  assert.ok(source.includes("this.#atlasFrameActive.add(rendered.applied)"),
+    "readiness follows appearances admitted through the current draw pass, not every dormant unit");
+
+  const disposed = [];
+  const Harness = await methodHarness(source, "WorldRenderer3D", ["#evictBuiltModelCaches"], {
+    disposeEvictedBuiltModels: (evicted) => disposed.push(...evicted.map((entry) => entry.key)),
+  });
+  const run = (isolated) => {
+    const log = [];
+    const cache = (name, evicted, external = []) => ({
+      needsEviction: true, pins: undefined,
+      evictUnpinned(pins) { this.pins = pins; log.push(`${name}.evict`); return evicted; },
+      values: () => [], retainedExternalKeys: () => { log.push(`${name}.external`); return external; },
+    });
+    const h = withInertFields(new Harness());
+    const built = (name) => ({ name });
+    const [sky, scenery, object, sail, instance, cover, unitBuild, mountBuild, weapon, retained, live] =
+      ["sky", "scenery", "object", "sail", "instance", "cover", "unit", "mount", "weapon", "retained", "live"].map(built);
+    let committed;
+    Object.assign(h, {
+      builtModels: cache("models", []), builtUnits: cache("units", [{ key: "old" }], ["kept-atlas"]),
+      skyboxBuilt: sky, skyStarsBuilt: undefined, gameObjectPreviewNode: undefined,
+      environment: new Map([[1, { built: scenery }]]),
+      gameObjects: new Map([[2n, { built: object, doodads: { entries: [{ built: sail }] } }]]),
+      instances: new Map([["i", { built: instance }]]), groundCoverMeshes: new Map([["c", { built: cover }]]),
+      atlasFrameDemands: new Set(["demand"]), atlasFrameActive: new Set(["active"]), formalBenchmarkIsolation: isolated,
+      portraits: {
+        retainedBuilds: () => [retained], retainedBuildKeys: () => ["portrait"],
+        liveBuilds: () => [live], liveBuildKeys: () => ["live-portrait"],
+      },
+      units: new Map([[3n, { built: unitBuild, applied: "applied", mount: { built: mountBuild }, bowDraw: undefined,
+        attached: new Map([["hand", { userData: { builtModel: weapon } }]]) }]]),
+      skinnedTemplates: new Map([["old", {}], ["new", {}]]),
+      atlases: {
+        pruneInactiveWork: (active) => log.push(`prune:${[...active].sort()}`),
+        commitPins: (liveKeys, active) => { committed = { live: [...liveKeys].sort(), active: [...active].sort() }; log.push("commit"); },
+      },
+    });
+    h.evictBuiltModelCaches();
+    return { h, log, committed, built: { sky, scenery, object, sail, instance, cover, unitBuild, mountBuild, weapon, retained, live } };
+  };
+
+  const open = run(false);
+  const modelPins = open.h.builtModels.pins;
+  for (const name of ["sky", "scenery", "object", "sail", "instance", "cover"]) {
+    assert.ok(modelPins.has(open.built[name]), `missing exact borrower pin: ${name}`);
+  }
+  const unitPins = open.h.builtUnits.pins;
+  for (const name of ["unitBuild", "mountBuild", "weapon", "retained", "live"]) {
+    assert.ok(unitPins.has(open.built[name]), `missing exact borrower pin: ${name}`);
+  }
+  assert.deepEqual(disposed, ["old"]);
+  assert.deepEqual([...open.h.skinnedTemplates.keys()], ["new"], "an evicted build's skinned template goes with it");
+  assert.deepEqual(open.log.slice(-4), ["units.evict", "units.external", "prune:active,demand,live-portrait,portrait", "commit"],
     "every retained unit build keeps its external atlas dependency through pruning");
-  assert.ok(source.includes("this.#atlasFrameDemands.add(key)")
-    && evictionBody.includes("for (const key of this.#atlasFrameDemands)"),
-  "a current no-paint unit pins its prospective raw atlas key before unit.applied exists");
-  assert.ok(source.includes("this.#atlasFrameActive.add(rendered.applied)")
-    && evictionBody.includes("for (const key of this.#atlasFrameActive) activeAtlases.add(key)"),
-  "readiness follows appearances admitted through the current draw pass, not every dormant unit");
-  assert.match(evictionBody,
-    /retainedBuildKeys\(\)[\s\S]*if \(!this\.#formalBenchmarkIsolation\) activeAtlases\.add\(key\)/,
+  assert.deepEqual(open.committed.live, ["applied", "demand", "kept-atlas", "live-portrait", "portrait"]);
+  assert.deepEqual(open.committed.active, ["active", "demand", "live-portrait", "portrait"]);
+
+  const isolated = run(true);
+  assert.ok(isolated.h.builtUnits.pins.has(isolated.built.retained),
+    "physically retained portrait roots keep their build alive during isolation");
+  assert.ok(!isolated.h.builtUnits.pins.has(isolated.built.live), "prospective portraits do not pin during isolation");
+  assert.ok(isolated.committed.live.includes("portrait"), "and their external atlas");
+  assert.deepEqual(isolated.committed.active, ["active", "demand"],
     "physical portrait roots always pin residency but do not enter formal-isolated readiness");
 });
 

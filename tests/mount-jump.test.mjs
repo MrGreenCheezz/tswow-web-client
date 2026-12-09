@@ -2,8 +2,11 @@
 // body had come round, a horse standing in its landing while it ran on, a landing clip playing on under the next jump.
 // Wow.exe's bones on a running jump on RidingHorse (F:\WowOracle\runs\m1, f633–f668): JumpStart, Jump, and at the ground Run.
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import {
+  assertOrder, assignedExpression, callArguments, initializerOf, methodHarnessWith, rendererMember, rendererSource,
+  withInertFields,
+} from "./source-pins.mjs";
 import ts from "typescript";
 import * as THREE from "three";
 import {
@@ -19,21 +22,13 @@ import { ANIMATION_IDS } from "../dist/code/generated/animations.js";
 import { MOVEMENT_FLAGS as F } from "../dist/code/world/MovementProtocol.js";
 
 const { Stand, Walk, Run, JumpStart, Jump, JumpEnd, Fall, JumpLandRun, MountSpecial, ShuffleLeft, ShuffleRight } = ANIMATION_IDS;
-const source = readFileSync(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
+// 13.09 (09.12, lane units): the renderer family's text, and the shared harness (`methodHarnessWith`): a module name
+// the test does not give is inert, and so is an unset field (`withInertFields`), so a new collaborator of these
+// methods needs no hand stub here.
+const source = await rendererSource();
 
 function methods(names, dependencies) {
-  const parsed = ts.createSourceFile("renderer.ts", source, ts.ScriptTarget.ES2022, true);
-  const renderer = parsed.statements.find((node) => ts.isClassDeclaration(node) && node.name?.text === "WorldRenderer3D");
-  const members = names.map((name) => {
-    const member = renderer.members.find((candidate) => candidate.name?.getText(parsed) === name);
-    assert.ok(member, name);
-    return member.getText(parsed).replaceAll("#", "");
-  });
-  const body = ts.transpileModule(`class Harness { ${members.join("\n")} }`, {
-    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.None },
-  }).outputText;
-  const deps = { THREE, ...dependencies };
-  return Function(...Object.keys(deps), `${body}; return Harness;`)(...Object.values(deps));
+  return methodHarnessWith(ts, source, "WorldRenderer3D", names, { THREE, ...dependencies });
 }
 
 const clip = (name, seconds, movingSpeed) => {
@@ -52,8 +47,7 @@ function horse({ landRun = false } = {}) {
     PLAYBACK_BACKWARD, PLAYBACK_FORWARD, TURN_ON_THE_SPOT: [ShuffleLeft, ShuffleRight],
     animationBlend: () => 0.15, clipBlendTime: () => undefined,
   });
-  const h = new Harness();
-  h.noteStart = () => {}; // 5.05 (11.11): #playAnimation counts the active player's starts (WorldRenderer3D `#noteStart`)
+  const h = withInertFields(new Harness());
   h.requestAnimations = () => false;
   h.mountSpecials = new Map();
   const root = new THREE.Group();
@@ -148,13 +142,16 @@ test("a landing on the spot is JumpEnd, and it gives way to moving off and to th
   assert.equal(short.frame(0), JumpEnd);
 });
 
-test("a stride one-shot takes the declared speed: the frame of a landing measures the fall as well", () => {
-  assert.match(source, /unit\.travelSpeed = unitTravelSpeed\(pose, object\.speeds, object\.runSpeed\);/);
-  assert.match(source, /this\.#strideOneShot\(unit, unit\.travelSpeed, now\);/);
-  assert.match(source, /this\.#poseMount\(unit, object\.guid, pose, now, client, unit\.travelSpeed\);/);
+test("a stride one-shot takes the declared speed: the frame of a landing measures the fall as well", async () => {
+  // 13.09 (09.12, lane units): by member, assigned value and call arguments.
+  const animate = await rendererMember("#animateUnit");
+  assert.equal(assignedExpression(animate, "unit.travelSpeed"), "unitTravelSpeed(pose, object.speeds, object.runSpeed)");
+  assertOrder(animate, ["unit.travelSpeed = ", "this.#poseMount("], "the declared speed is known before the mount poses");
+  assert.deepEqual(callArguments(animate, "this.#poseMount"), ["unit", "object.guid", "pose", "now", "client", "unit.travelSpeed"]);
+  assert.deepEqual(callArguments(await rendererMember("#poseUnit"), "this.#strideOneShot"), ["unit", "unit.travelSpeed", "now"]);
 });
 
-test("an edge is a change of the ground under a unit, or of a walk-off into a fall", () => {
+test("an edge is a change of the ground under a unit, or of a walk-off into a fall", async () => {
   const pose = (movementFlags, fallJumped) => ({ movementFlags, fallJumped, dead: false, standState: 0 });
   assert.equal(airborneChanged(undefined, pose(air)), false, "no earlier frame, no edge");
   assert.equal(airborneChanged(pose(0), pose(forward)), false);
@@ -172,14 +169,15 @@ test("an edge is a change of the ground under a unit, or of a walk-off into a fa
   // The renderer lets an edge through a unit's transition: 13.09 (pins9) by behaviour, `poseTransitionGivesWay`
   // (PoseTransitionCut.ts, tests/fall-and-transitions), which the renderer asks with the unit's last pose.
   assert.equal(poseTransitionGivesWay(true, pose(forward), pose(air | forward, true)), true, "left the ground still running");
-  assert.match(source, /poseTransitionGivesWay\(unit\.transitionMoving, unit\.pose, pose\)/);
+  assert.equal(initializerOf(await rendererMember("#animateUnit"), "transitionCut"),
+    "poseTransitionGivesWay(unit.transitionMoving, unit.pose, pose)");
 });
 
 test("feet stop shuffling when the body has come home, on the path where no turn is stepped", () => {
   const Harness = methods(["#strafeYawIdle"], {
     strafeYawTarget, strafeYawBonesFor: () => ({ pelvis: 0, torso: [] }),
   });
-  const h = new Harness();
+  const h = withInertFields(new Harness());
   const still = { movementFlags: 0, dead: false, standState: 0 };
   // The step that brings the body home says it moved: that is what starts a Shuffle, and it is true.
   const state = { yaw: 0.001, velocity: 0, hold: 1, turning: 0 };

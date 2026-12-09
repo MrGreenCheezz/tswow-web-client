@@ -1,5 +1,4 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
 import test from "node:test";
 import * as THREE from "three";
 
@@ -422,12 +421,18 @@ test("P1-12c: a new player position re-walks from open air even with the same ca
 });
 
 test("P1-12c: the renderer asks the rest-radius table and the memo", async () => {
-  const source = await readFile(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-  const openAir = source.slice(source.indexOf("  #wmoRoomsFromOpenAir("), source.indexOf("  #considerWmoFog("));
-  assert.match(openAir, /placed\.openAirRanges \?\?= new WmoRangeTable\(model, placed\.boxes, WMO_OPEN_AIR_ROOM_RANGE, WMO_SKYLINE_SHELL_RANGE, placed\.house === true\)/); // 22.10 (7.39) skyline, 7.44 house
-  assert.match(openAir, /wmoOpenAirNoteCandidates\(state, ranges\.select\(player\.x, player\.y\), player\.x, player\.y, player\.z\);/);
+  // 13.09 (09.12, lane look): by member and argument.
+  const { callArguments, rendererMember } = await import("./source-pins.mjs");
+  const openAir = await rendererMember("#wmoRoomsFromOpenAir");
+  assert.deepEqual(callArguments(openAir, "placed.openAirRanges ??= new WmoRangeTable"),
+    ["model", "placed.boxes", "WMO_OPEN_AIR_ROOM_RANGE", "WMO_SKYLINE_SHELL_RANGE", "placed.house === true"]); // 22.10 (7.39) skyline, 7.44 house
+  assert.deepEqual(callArguments(openAir, "wmoOpenAirNoteCandidates"),
+    ["state", "ranges.select(player.x, player.y)", "player.x", "player.y", "player.z"]);
   assert.doesNotMatch(openAir, /wmoGroupsInRange\(/, "no per-move candidate array");
-  const update = source.slice(source.indexOf("  #updateWmoGroups("), source.indexOf("  #wmoRoomsFromOpenAir("));
-  assert.match(update, /let portalSelection = wmoPortalMemoAnswer\(memo, placed\.model, distanceGroups, this\.#wmoCameraModel,/);
-  assert.match(update, /wmoPortalMemoNote\(memo, placed\.model, distanceGroups, this\.#wmoCameraModel,/);
+  const update = await rendererMember("#updateWmoGroups");
+  const asked = callArguments(update, "let portalSelection = wmoPortalMemoAnswer");
+  const noted = callArguments(update, "wmoPortalMemoNote");
+  assert.deepEqual(asked.slice(0, 4), ["memo", "placed.model", "distanceGroups", "this.#wmoCameraModel"]);
+  assert.deepEqual(noted.slice(0, asked.length), asked, "the memo is noted under the inputs it is asked with");
+  assert.equal(noted.at(-1), "portalSelection", "and keeps the walk's answer");
 });

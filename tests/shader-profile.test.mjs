@@ -12,6 +12,7 @@ import {
   settingDefinition,
 } from "../dist/code/browser/ui/SettingsModel.js";
 import { LiveFormalRenderBenchmarkHost } from "../dist/code/browser/LiveFormalRenderBenchmarkHost.js";
+import { assertGuard, readSource, rendererHarness, rendererMember, withInertFields } from "./source-pins.mjs";
 
 const PROFILE_IDS = [
   "experimentalAerialHeightFog",
@@ -185,32 +186,58 @@ test("R5 settings enable bounded terrain/water upgrades by default while keeping
 test("renderer profile is frozen default-OFF state with terrain/water delegation", async () => {
   assert.deepEqual(DEFAULT_EXPERIMENTAL_SHADER_PROFILE, profile());
   assert.equal(Object.isFrozen(DEFAULT_EXPERIMENTAL_SHADER_PROFILE), true);
-  const source = await readFile("src/browser/WorldRenderer3D.ts", "utf8");
-  assert.match(source, /setExperimentalShaderProfile\(/);
-  assert.match(source, /#experimentalShaderProfile = DEFAULT_EXPERIMENTAL_SHADER_PROFILE/);
-  const setter = source.match(/setExperimentalShaderProfile\([\s\S]*?\n  \}\n\n  \/\*\*/)?.[0] ?? "";
-  assert.doesNotMatch(setter, /onBeforeCompile|ShaderChunk|customProgramCacheKey/);
-  assert.match(setter, /applyLiquidShaderProfile|setLiquidWaterShaderProfile/);
-  assert.match(setter, /setTerrainSplatMicroNormals/);
-  assert.match(source, /this\.#waterShaderUniforms\.time\.value = now \/ 1000;/);
-  assert.match(source, /VEGETATION_WIND_TIME\.value = now \/ 1000;/);
+  // 13.09 (09.12, lane look): the setter runs on its own text; the reset and the clocks by member.
+  assert.ok((await rendererMember("clearWorldResources")).includes("this.#experimentalShaderProfile = DEFAULT_EXPERIMENTAL_SHADER_PROFILE"),
+    "a new world starts on the default profile");
+  const setter = await rendererMember("setExperimentalShaderProfile");
+  assert.doesNotMatch(setter, /onBeforeCompile|ShaderChunk|customProgramCacheKey/, "a profile switch builds no program");
+  const calls = [];
+  const note = (name) => (...args) => calls.push([name, ...args]);
+  const Harness = await rendererHarness(["setExperimentalShaderProfile"], {
+    setTerrainSplatMicroNormals: note("terrain"), applyLiquidShaderProfile: note("liquid"),
+    applyFallbackLiquidShaderProfile: note("fallback"), setBuiltModelFantasyGlow: note("glow"),
+    setModelEffectsFantasyGlow: note("effects"),
+  });
+  const h = withInertFields(new Harness());
+  const splatted = { splatted: true, material: "splat" };
+  const water = { uniforms: true };
+  Object.assign(h, {
+    experimentalShaderProfile: DEFAULT_EXPERIMENTAL_SHADER_PROFILE,
+    terrains: new Map([[1, splatted], [2, { splatted: false, material: "plain" }]]),
+    liquidMaterials: new Map([["water", "lake"]]), fallbackLiquidMaterials: new Map([["water", "fallback-lake"]]),
+    waterProfile: () => "profile", waterShaderUniforms: water, visuals: [], effects: new Map(),
+    syncAerialFog: note("fog"), rebuildVegetationWindModels: note("wind"),
+  });
+  h.setExperimentalShaderProfile({ terrainMicroNormals: true });
+  assert.ok(Object.isFrozen(h.experimentalShaderProfile));
+  assert.deepEqual(calls, [["terrain", "splat", true], ["liquid", "lake", "water", "profile", water],
+    ["fallback", "fallback-lake", "water", "profile", water]], "the splatted terrain and every liquid take the profile");
+  calls.length = 0;
+  h.setExperimentalShaderProfile({ terrainMicroNormals: true });
+  assert.deepEqual(calls, [], "the same profile again does nothing");
+  h.setExperimentalShaderProfile({ terrainMicroNormals: true, vegetationWind: true, aerialHeightFog: true });
+  assert.deepEqual(calls.map(([name]) => name).filter((name) => name === "fog" || name === "wind"), ["fog", "wind"]);
+  const frame = await rendererMember("#drawFrame");
+  assert.ok(frame.includes("this.#waterShaderUniforms.time.value = now / 1000"), "the water's clock");
+  assert.ok(frame.includes("VEGETATION_WIND_TIME.value = now / 1000"), "the wind's clock");
 });
 
 test("vegetation setting reaches the WVM cache variant and invalidates it on toggle", async () => {
-  const rendererSource = await readFile("src/browser/WorldRenderer3D.ts", "utf8");
   const settingsSource = await readFile("src/browser/ui/Settings.ts", "utf8");
-  const enterWorldSource = await readFile("src/browser/app/EnterWorld.ts", "utf8");
+  const enterWorldSource = await readSource("browser/app/EnterWorld.ts");
   assert.match(settingsSource, /vegetationWind: settingBoolean\(values, "experimentalVegetationWind"\)/);
   const attached = enterWorldSource.indexOf("settingsStore.attach(world)");
   const initialApply = enterWorldSource.indexOf("applySettings()", attached);
   assert.ok(attached >= 0 && initialApply > attached, "initial settings apply follows world attach");
-  assert.match(rendererSource,
-    /#vegetationBuildKey\(path: string\): string \{\s*return this\.\#experimentalShaderProfile\.vegetationWind\s*\? `vegetation-wind\|\$\{path\}` : path;/,
-  );
-  assert.match(rendererSource,
-    /if \(current\.vegetationWind !== next\.vegetationWind\) this\.\#rebuildVegetationWindModels\(\);/,
-  );
-  assert.match(rendererSource, /this\.\#experimentalShaderProfile\.vegetationWind/);
+  // 13.09 (09.12, lane look): the build key runs on its own text; the toggle's rebuild is in the setter's harness above.
+  const Harness = await rendererHarness(["#vegetationBuildKey"]);
+  const h = withInertFields(new Harness());
+  h.experimentalShaderProfile = { vegetationWind: false };
+  assert.equal(h.vegetationBuildKey("tree.m2"), "tree.m2", "off: the faithful entry");
+  h.experimentalShaderProfile = { vegetationWind: true };
+  assert.equal(h.vegetationBuildKey("tree.m2"), "vegetation-wind|tree.m2", "on: a variant of its own");
+  assertGuard(await rendererMember("setExperimentalShaderProfile"), "this.#rebuildVegetationWindModels()",
+    ["current.vegetationWind !== next.vegetationWind"]);
 });
 
 test("formal host applies and observes every shader-profile leaf, then rolls them back", async () => {

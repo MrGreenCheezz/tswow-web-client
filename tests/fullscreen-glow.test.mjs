@@ -13,13 +13,31 @@ import test from "node:test";
 import * as THREE from "three";
 
 import {
-  GLOW_BRIGHT_HEADROOM, GLOW_BRIGHT_KNEE, GLOW_BRIGHT_KNEE_DISPLAY, GLOW_MAX_STRENGTH,
+  GLOW_BLUR_SPREAD, GLOW_BRIGHT_HEADROOM, GLOW_BRIGHT_KNEE, GLOW_BRIGHT_KNEE_DISPLAY, GLOW_MAX_STRENGTH,
   buildFullscreenGlowPasses, glowAddStrength, glowChainSize,
 } from "../dist/code/browser/WorldRenderer3D.js";
+import { cinematicShaftStrength } from "../dist/code/browser/CinematicShaftStrength.js";
 import { TONE_SHOULDER_GLSL, toneShoulder } from "../dist/code/browser/LightingQuality.js";
 import { resolveLighting } from "../dist/code/browser/LightClient.js";
+import { assertOrder, readSource, rendererHarness, rendererMember, withInertFields } from "./source-pins.mjs";
 
-const rendererSource = await readFile(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
+/**
+ * 13.09 (09.12, lane look; moved here by lane helpers, its only user): a stand-in for `THREE.WebGLRenderer` that records
+ * each `render` as `[the quad's material, target]`: the order of a pass chain is then the list of what was drawn into
+ * what. `quad` is the full-screen mesh whose material the chain re-dresses between draws.
+ */
+function recordingRenderer(quad, extra = {}) {
+  const draws = [];
+  const binds = [];
+  let target = null;
+  return Object.assign({
+    draws,
+    binds,
+    setRenderTarget(next) { target = next; binds.push(next); },
+    getRenderTarget() { return target; },
+    render() { draws.push([quad.material, target]); },
+  }, extra);
+}
 
 /** three's own encode, transcribed in `tests/tone-mapping.test.mjs` from the same chunk. */
 const linearToSrgb = (c) => (c < 0.0031308 ? c * 12.92 : 1.055 * c ** 0.41666 - 0.055);
@@ -189,158 +207,248 @@ test("P4b: three 0.185.1 still treats a flagged render target as the canvas — 
   probe.dispose();
 });
 
-test("P4b: the scene target is display-referred and every buffer is eight-bit", () => {
-  const create = rendererSource.slice(
-    rendererSource.indexOf("#createFullscreenGlowTargets(size: GlowChainSize, godRays: boolean): GlowChainTargets | undefined {"),
-    rendererSource.indexOf("#disposeFullscreenGlowTargets(): void {"));
-  assert.ok(create.length > 0, "the allocator must exist");
+// 13.09 (09.12, lane look): the allocator, the entry, the composite, the sync and the setters below run their own
+// text (`rendererHarness`, tests/source-pins.mjs) on a recording renderer; only the visit and the two releases are
+// still pinned as calls inside their members.
+const createTargets = async (capabilities = { maxSamples: 8 }, dependencies = {}) => {
+  const Harness = await rendererHarness(["#createFullscreenGlowTargets"], dependencies);
+  const h = withInertFields(new Harness());
+  h.renderer = { capabilities };
+  h.webGlContextGeneration = 7;
+  return (godRays) => h.createFullscreenGlowTargets(glowChainSize(1280, 720), godRays);
+};
 
-  assert.match(create, /colorSpace: THREE\.SRGBColorSpace,/,
-    "the flagged target's texture colour space is what three encodes the world into");
-  assert.match(create, /internalFormat: "RGBA8",/,
-    "so the hardware stores the bytes the shader wrote instead of encoding them again");
-  assert.match(create, /\(scene as unknown as \{ isXRRenderTarget: boolean \}\)\.isXRRenderTarget = true;/,
-    "the one line a three upgrade has to be re-read against");
-  assert.match(create, /throw new Error\("three no longer accepts isXRRenderTarget on a WebGLRenderTarget"\);/,
-    "a three that refuses the flag gets no chain rather than a wrong one");
-  const allocatorDoc = rendererSource.slice(
-    rendererSource.indexOf("   * The three buffers, at the sample count this context can actually give them."),
-    rendererSource.indexOf("  #createFullscreenGlowTargets(size: GlowChainSize, godRays: boolean)"));
-  assert.ok(allocatorDoc.includes("0.185.1"),
-    "the doc names the three version the flag was verified against, so an upgrade knows what to re-check");
-  assert.ok(allocatorDoc.includes("isXRRenderTarget") && allocatorDoc.includes("tone-parity"),
-    "and names both the flag and the measurement that has to be re-run");
+test("P4b: the scene target is display-referred and every buffer is eight-bit", async () => {
+  const create = await createTargets();
+  const glow = create(false);
+  const shafts = create(true);
+  for (const targets of [glow, shafts]) {
+    // The flagged target's texture colour space is what three encodes the world into, and RGBA8 makes the hardware
+    // store the bytes the shader wrote instead of encoding them again.
+    assert.equal(targets.scene.texture.colorSpace, THREE.SRGBColorSpace);
+    assert.equal(targets.scene.texture.internalFormat, "RGBA8");
+    assert.equal(targets.scene.isXRRenderTarget, true, "the flag three's programs read the canvas path from");
+    // Eight bits everywhere: display-referred eight bits is the canvas's own precision.
+    for (const target of [targets.scene, targets.blurA, targets.blurB]) {
+      assert.equal(target.texture.type, THREE.UnsignedByteType, "no half-float intermediate is left");
+    }
+    // The halves hold raw display-space excess written by shaders with no colorspace chunk: neither sRGB nor RGBA8.
+    for (const target of [targets.blurA, targets.blurB]) {
+      assert.notEqual(target.texture.colorSpace, THREE.SRGBColorSpace);
+      assert.equal(target.texture.internalFormat, null);
+      assert.equal(target.depthBuffer, false);
+    }
+    assert.deepEqual([targets.width, targets.height, targets.blurA.width, targets.blurA.height], [1280, 720, 640, 360]);
+    assert.equal(targets.contextGeneration, 7, "the targets remember the context they were made for");
+    // Multisampling stays P4's: four, clamped to what the driver gives.
+    assert.equal(targets.samples, 4);
+    assert.equal(targets.scene.samples, 4);
+  }
+  // Depth resolution is absent for glow alone and paid only by the depth-aware shafts.
+  assert.equal(glow.scene.depthTexture, null);
+  assert.equal(glow.scene.resolveDepthBuffer, false);
+  assert.ok(shafts.scene.depthTexture instanceof THREE.DepthTexture);
+  assert.equal(shafts.scene.depthTexture.type, THREE.UnsignedIntType);
+  assert.deepEqual([shafts.scene.depthTexture.image.width, shafts.scene.depthTexture.image.height], [1280, 720]);
+  assert.equal(shafts.scene.resolveDepthBuffer, true);
+  assert.equal((await createTargets({ maxSamples: 2 }))(false).samples, 2, "a driver with two samples gets two");
+  assert.equal((await createTargets({ get maxSamples() { throw new Error("lost"); } }))(false).samples, 0,
+    "a context that cannot answer gets the single-sample chain");
 
-  // Eight bits everywhere, and no extension test left: display-referred eight bits is the canvas's
-  // own precision, so the half-float preference P4 measured into existence has nothing to buy.
-  assert.equal((create.match(/type: THREE\.UnsignedByteType,/g) ?? []).length, 2,
-    "the scene target and the shared half-resolution constructor");
-  assert.equal(create.includes("HalfFloatType"), false, "the linear intermediate is gone");
-  assert.equal(create.includes("EXT_color_buffer_float"), false,
-    "and with it the extension test that only existed to choose between the two");
-  assert.equal(rendererSource.includes("readonly halfFloat: boolean;"), false,
-    "nothing downstream still asks which precision the chain got");
-
-  // The halves are deliberately left alone: they hold raw display-space excess written by shaders
-  // that include no colorspace chunk, so making them sRGB would encode and decode around it.
-  const half = create.slice(create.indexOf("const half = (name: string)"));
-  assert.equal(half.includes("SRGBColorSpace"), false);
-  assert.equal(half.includes("internalFormat"), false);
-
-  // Multisampling stays P4's. Depth resolution remains absent for glow alone and is paid only by
-  // the explicitly enabled depth-aware shafts.
-  assert.match(create, /samples = Math\.max\(0, Math\.min\(4, this\.#renderer\.capabilities\.maxSamples\)\);/);
-  assert.match(create, /new THREE\.DepthTexture\(size\.width, size\.height, THREE\.UnsignedIntType\)/);
-  assert.match(create, /depthTexture,/);
-  assert.match(create, /resolveDepthBuffer: godRays,/);
+  // A three that refuses the flag gets no chain rather than a wrong one, and nothing it made is left behind.
+  const disposed = [];
+  class RefusingTarget extends THREE.WebGLRenderTarget {
+    get isXRRenderTarget() { return false; }
+    set isXRRenderTarget(_value) {}
+    dispose() { disposed.push(this); super.dispose(); }
+  }
+  const refusing = await createTargets({ maxSamples: 8 }, { THREE: { ...THREE, WebGLRenderTarget: RefusingTarget } });
+  assert.equal(refusing(true), undefined);
+  assert.equal(disposed.length, 1, "the scene target made before the check is released");
 });
 
-test("the post-process leaves decide the path, and OFF/OFF releases the buffers", () => {
+const glowPassesHarness = async () => {
+  const Harness = await rendererHarness(["#beginFullscreenGlow", "#composeFullscreenGlow", "setFullscreenGlow"], {
+    GLOW_BLUR_SPREAD, GOD_RAY_FULL_STRENGTH: 1, cinematicShaftStrength,
+  });
+  const h = withInertFields(new Harness());
+  const passes = buildFullscreenGlowPasses();
+  const half = (name) => ({ name, texture: { name: `${name}-texture` } });
+  const targets = {
+    scene: { name: "scene", texture: { name: "scene-texture" }, depthTexture: null },
+    blurA: half("blurA"), blurB: half("blurB"), width: 1280, height: 720, halfWidth: 640, halfHeight: 360, godRays: false,
+  };
+  Object.assign(h, {
+    glowPasses: passes, glowTargets: targets, renderer: recordingRenderer(passes.quad),
+    fullscreenGlowEnabled: true, glowStrength: 0.3, cinematic: { active: false }, lightPools: { count: 0 },
+    lateGlows: false, underwater: false, godRaysActive: () => false, prepareGodRays: () => 0,
+  });
+  return { h, passes, targets };
+};
+
+test("the post-process leaves decide the path, and OFF/OFF releases the buffers", async () => {
   // Binary on purpose. A zone that authors no glow still pays the chain while the leaf is on:
   // dropping to the direct path whenever the strength rounds to zero would swap the whole colour
   // pipeline as the player walks into Ironforge.
-  const beginAt = rendererSource.indexOf("#beginFullscreenGlow(): GlowChainTargets | undefined {");
-  assert.ok(beginAt > 0, "the chain's entry point must exist");
-  const begin = rendererSource.slice(beginAt, rendererSource.indexOf("#composeFullscreenGlow(", beginAt));
-  assert.match(begin, /if \(!this\.#fullscreenGlowEnabled && !this\.#godRaysActive\(\) && !this\.#cinematic\.active\) return undefined;/,
-    "every post leaf is read before any target is bound, so all OFF is the direct path");
-  assert.equal(begin.includes("#glowStrength"), false,
-    "the authored strength must not decide which pipeline the frame takes");
-  const guard = begin.indexOf("if (!this.#fullscreenGlowEnabled && !this.#godRaysActive() && !this.#cinematic.active) return undefined;");
-  const bind = begin.indexOf("this.#renderer.setRenderTarget(targets.scene);");
-  assert.ok(guard >= 0 && bind > guard,
-    "no render target is bound at all on the direct path");
-
-  const setter = rendererSource.slice(
-    rendererSource.indexOf("  setFullscreenGlow(enabled: boolean): void {"),
-    rendererSource.indexOf("/** Restore the same neutral sky/light state"));
-  assert.match(setter, /if \(!next && !this\.#godRaysActive\(\) && !this\.#cinematic\.active\) this\.#disposeFullscreenGlowTargets\(\);/,
-    "turning glow off gives the video memory back unless the shafts still own the shared capture");
-
-  // Glow retains its three submissions in the one order that works. The optional radial pass then
-  // reuses blurB after the vertical result is safe in blurA, before the one final composite. All are
-  // in a helper written below
-  // `#resetFrameCounters` so the submission test still reads `draw()` as two renders.
-  const composeAt = rendererSource.indexOf("#composeFullscreenGlow(targets: GlowChainTargets | undefined): void {");
-  assert.ok(composeAt > 0, "the chain's composite must exist");
-  const compose = rendererSource.slice(composeAt, rendererSource.indexOf("#endFullscreenGlow(", composeAt));
-  assert.match(compose, /^\s*if \(!targets\) return;/m, "a direct frame never reaches a pass");
-  const order = [
-    "quad.material = this.#glowPasses.extract;",
-    "this.#renderer.setRenderTarget(targets.blurA);",
-    "quad.material = this.#glowPasses.blur;",
-    "uniforms.direction.value.set(GLOW_BLUR_SPREAD / targets.halfWidth, 0);",
-    "this.#renderer.setRenderTarget(targets.blurB);",
-    "uniforms.direction.value.set(0, GLOW_BLUR_SPREAD / targets.halfHeight);",
-    // Under the cinematic chain the classic radial pass is skipped (CinematicPost draws the shafts).
-    "const rayStrength = this.#cinematic.active ? 0 : this.#prepareGodRays(targets);",
-    "quad.material = this.#glowPasses.godRays;",
-    "this.#renderer.setRenderTarget(targets.blurB);",
-    "uniforms.strength.value = this.#fullscreenGlowEnabled ? this.#glowStrength : 0;",
-    "quad.material = this.#glowPasses.composite;",
-    "this.#renderer.setRenderTarget(null);",
-  ];
-  let at = -1;
-  for (const step of order) {
-    const next = compose.indexOf(step, at + 1);
-    assert.ok(next > at, `the chain must run ${step} in order`);
-    at = next;
+  const { h, passes, targets } = await glowPassesHarness();
+  h.fullscreenGlowEnabled = false;
+  assert.equal(h.beginFullscreenGlow(), undefined, "every post leaf off is the direct path");
+  assert.deepEqual(h.renderer.binds, [], "no render target is bound at all on the direct path");
+  for (const [leaf, set] of [["glow", () => { h.fullscreenGlowEnabled = true; }],
+    ["shafts", () => { h.godRaysActive = () => true; }], ["cinematic", () => { h.cinematic = { active: true }; }]]) {
+    h.fullscreenGlowEnabled = false;
+    h.godRaysActive = () => false;
+    h.cinematic = { active: false };
+    h.glowStrength = 0;
+    set();
+    h.renderer.binds.length = 0;
+    assert.equal(h.beginFullscreenGlow(), targets, `${leaf} alone takes the chain, even where the zone authors no glow`);
+    assert.deepEqual(h.renderer.binds, [targets.scene], `${leaf}: the frame is pointed at the capture`);
   }
-  assert.equal((compose.match(/this\.#renderer\.render\(scene, camera\);/g) ?? []).length, 5,
-    "bright pass, two blurs, optional radial scattering and one composite");
+  h.glowTargets = undefined;
+  h.renderer.binds.length = 0;
+  assert.equal(h.beginFullscreenGlow(), undefined, "a frame with no buffers is drawn the direct way");
+  assert.deepEqual(h.renderer.binds, []);
+
+  // Turning glow off gives the video memory back unless the shafts still own the shared capture.
+  const calls = [];
+  h.disposeFullscreenGlowTargets = () => calls.push("dispose");
+  h.syncFullscreenGlowTargets = () => calls.push("sync");
+  h.cinematic = { active: false };
+  h.godRaysActive = () => false;
+  h.fullscreenGlowEnabled = true;
+  h.setFullscreenGlow(false);
+  h.setFullscreenGlow(false);
+  h.setFullscreenGlow(true);
+  h.godRaysActive = () => true;
+  h.setFullscreenGlow(false);
+  assert.deepEqual(calls, ["dispose", "sync", "sync"], "off releases, a repeat does nothing, shafts keep the capture");
+
+  // Glow keeps its three submissions in the one order that works; the optional radial pass then reuses blurB after
+  // the vertical result is safe in blurA, before the one final composite. A direct frame never reaches a pass.
+  const chain = await glowPassesHarness();
+  chain.h.composeFullscreenGlow(undefined);
+  assert.deepEqual(chain.h.renderer.draws, []);
+  chain.h.godRaysActive = () => true;
+  chain.h.prepareGodRays = () => 0.4;
+  const directions = [];
+  const direction = chain.passes.uniforms.direction.value;
+  const set = direction.set.bind(direction);
+  direction.set = (x, y) => { directions.push([x, y]); return set(x, y); };
+  chain.h.composeFullscreenGlow(chain.targets);
+  const t = chain.targets;
+  assert.deepEqual(chain.h.renderer.draws, [
+    [chain.passes.extract, t.blurA],
+    [chain.passes.blur, t.blurB],
+    [chain.passes.blur, t.blurA],
+    [chain.passes.godRays, t.blurB],
+    [chain.passes.composite, null],
+  ], "bright pass, two blurs, the radial pass and one composite onto the canvas");
+  assert.deepEqual(directions, [[GLOW_BLUR_SPREAD / 640, 0], [0, GLOW_BLUR_SPREAD / 360]], "horizontal, then vertical");
+  const u = chain.passes.uniforms;
+  assert.equal(u.strength.value, 0.3, "the authored strength only sets the add");
+  assert.equal(u.glow.value, t.blurA.texture);
+  assert.equal(u.rays.value, t.blurB.texture);
+  assert.equal(u.rayStrength.value, 0.4);
+  assert.equal(u.source.value, t.scene.texture);
+
+  // Glow off with shafts on: no bright pass, the composite adds no glow.
+  const rays = await glowPassesHarness();
+  rays.h.fullscreenGlowEnabled = false;
+  rays.h.prepareGodRays = () => 0.4;
+  rays.h.composeFullscreenGlow(rays.targets);
+  assert.deepEqual(rays.h.renderer.draws.map(([material]) => material),
+    [rays.passes.godRays, rays.passes.composite]);
+  assert.equal(rays.passes.uniforms.strength.value, 0);
 });
 
-test("every buffer the chain owns is visited, resized and released", () => {
-  const visit = rendererSource.slice(
-    rendererSource.indexOf("visitRetainedResources(visitor: RetainedResourceVisitor): void {"),
-    rendererSource.indexOf("What the last frame cost, in the words the status line uses"));
-  assert.match(visit, /this\.#glowPasses\.scene\.traverse\(visit\);/,
-    "the fourth live scene is traversed beside the other three");
-  assert.match(visit, /for \(const target of \[glow\.scene, glow\.blurA, glow\.blurB\]\) \{\s*visitor\.referenceGpuRenderTarget\(this, target\);/,
+test("under the cinematic chain the classic radial pass is skipped and CinematicPost composes the frame", async () => {
+  // 13.09 (09.12): was three text pins in cinematic-post.test.mjs (the `rayStrength` ternary, `shafts:
+  // cinematicShafts,`, the depth handed over under `if (this.#cinematic.active)`).
+  const { h, passes, targets } = await glowPassesHarness();
+  const frames = [];
+  let asked = 0;
+  h.cinematic = { active: true, render: (_renderer, frame) => frames.push(frame) };
+  h.godRaysActive = () => true;
+  h.prepareGodRays = () => { asked++; return 0.4; };
+  h.lightSample = {};
+  h.lightingProfile = { godRayStrength: 0.6 };
+  h.godRayStrengthScale = 1;
+  h.atmosphere = undefined;
+  targets.godRays = true;
+  targets.scene.depthTexture = new THREE.DepthTexture(4, 4);
+  const real = h;
+  real.composeFullscreenGlow(targets);
+  assert.equal(asked, 0, "the classic radial pass is not prepared");
+  assert.deepEqual(real.renderer.draws.map(([material]) => material), [passes.extract, passes.blur, passes.blur],
+    "only the glow's own passes; no radial pass and no classic composite");
+  assert.equal(frames.length, 1);
+  assert.equal(frames[0].rayStrength, 0);
+  assert.equal(frames[0].shafts, cinematicShaftStrength(0.6, 1, 1, 1), "the march gets the quality's shaft share");
+  assert.equal(frames[0].depth, targets.scene.depthTexture, "and the resolved depth");
+  assert.equal(frames[0].glowStrength, 0.3);
+  real.underwater = true;
+  real.composeFullscreenGlow(targets);
+  assert.equal(frames[1].depth, null, "no depth and no shafts under water");
+  assert.equal(frames[1].shafts, 0);
+});
+
+test("every buffer the chain owns is visited, resized and released", async () => {
+  const visit = await rendererMember("visitRetainedResources");
+  assert.ok(visit.includes("this.#glowPasses.scene.traverse(visit)"), "the fourth live scene is traversed beside the other three");
+  assertOrder(visit, ["[glow.scene, glow.blurA, glow.blurB]", "visitor.referenceGpuRenderTarget(this, target)"],
     "all three render targets are registered, by the shadow map's precedent");
 
-  // The drawing buffer is not the only thing that invalidates them: a lost and restored context
-  // leaves every dimension exactly where it was and every GL object behind them gone.
-  const sync = rendererSource.slice(
-    rendererSource.indexOf("#syncFullscreenGlowTargets(): void {"),
-    rendererSource.indexOf("#createFullscreenGlowTargets("));
-  assert.match(sync, /current\.contextGeneration === this\.#webGlContextGeneration/);
-  assert.match(sync, /glowChainSize\(this\.#canvas\.width, this\.#canvas\.height\)/,
-    "the chain is sized in drawing-buffer pixels, which is what the canvas holds");
+  // The drawing buffer is not the only thing that invalidates them: a lost and restored context leaves every
+  // dimension exactly where it was and every GL object behind them gone. The chain is sized in drawing-buffer pixels.
+  const Harness = await rendererHarness(["#syncFullscreenGlowTargets", "setRenderScale", "#resize"], { glowChainSize });
+  const h = withInertFields(new Harness());
+  const made = [];
+  let released = 0;
+  Object.assign(h, {
+    fullscreenGlowEnabled: true, godRaysActive: () => false, cinematic: { active: false, needsDepth: false },
+    canvas: { width: 1000, height: 500 }, webGlContextGeneration: 1, glowTargets: undefined,
+    createFullscreenGlowTargets: (size, godRays) => { const t = { ...size, godRays, contextGeneration: h.webGlContextGeneration }; made.push(t); return t; },
+    disposeFullscreenGlowTargets: () => { released++; h.glowTargets = undefined; },
+  });
+  h.syncFullscreenGlowTargets();
+  h.syncFullscreenGlowTargets();
+  assert.equal(made.length, 1, "an unchanged frame keeps its buffers");
+  assert.deepEqual([made[0].width, made[0].height], [1000, 500]);
+  h.webGlContextGeneration = 2;
+  h.syncFullscreenGlowTargets();
+  assert.equal(made.length, 2, "a restored context rebuilds at the same size");
+  h.canvas = { width: 800, height: 500 };
+  h.syncFullscreenGlowTargets();
+  assert.equal(made.length, 3);
+  h.fullscreenGlowEnabled = false;
+  const before = released;
+  h.syncFullscreenGlowTargets();
+  assert.equal(released, before + 1, "no leaf on: released");
+  assert.equal(h.glowTargets, undefined);
 
-  const resize = rendererSource.slice(
-    rendererSource.indexOf("  #resize(): void {"),
-    rendererSource.indexOf("Steps every emitter near the player"));
-  const branch = resize.indexOf("this.#camera.updateProjectionMatrix();");
-  assert.ok(resize.indexOf("this.#syncFullscreenGlowTargets();", branch) > branch,
-    "the sync is outside the resize branch, or a restored context would never rebuild");
-  // Measured, not guessed: `setRenderScale` returns early when the ratio it is handed is the one it
-  // already holds — which is what an ordinary settings apply does — so a sync inside that branch
-  // left a renderer that had just been switched back on with no buffers at all.
-  const renderScale = rendererSource.slice(
-    rendererSource.indexOf("  setRenderScale(scale: number): void {"),
-    rendererSource.indexOf("  #resize(): void {"));
-  const ratioBranch = renderScale.indexOf("this.#renderer.setSize(");
-  assert.ok(renderScale.indexOf("this.#syncFullscreenGlowTargets();", ratioBranch) > ratioBranch,
-    "render scale changes the drawing buffer outside a frame");
-  assert.equal(renderScale.includes("if (Math.abs(this.#renderer.getPixelRatio() - wanted) < 1e-4) return;"), false,
-    "an unchanged ratio must still reach the sync");
+  // The sync runs outside the resize branch (or a restored context would never rebuild), and `setRenderScale` reaches
+  // it when the ratio it is handed is the one it already holds — the ordinary settings apply.
+  let synced = 0;
+  const sizes = [];
+  h.syncFullscreenGlowTargets = () => synced++;
+  h.renderer = { getPixelRatio: () => 1, setPixelRatio() {}, setSize: (...args) => sizes.push(args) };
+  h.host = { devicePixelRatio: () => 1, canvasCssSize: () => ({ width: 1000, height: 500 }) };
+  h.canvasCssSize = () => ({ width: 1000, height: 500 });
+  h.camera = { updateProjectionMatrix() {} };
+  h.canvas = { width: 1000, height: 500 };
+  h.resize();
+  h.setRenderScale(1);
+  assert.deepEqual(sizes, [], "nothing changed size");
+  assert.equal(synced, 2, "both still reach the sync");
 
-  for (const [name, source] of [
-    ["clearWorldResources", rendererSource.slice(
-      rendererSource.indexOf("this.#underwaterSurface = undefined;"),
-      rendererSource.indexOf("  dispose(): void {"))],
-    ["dispose", rendererSource.slice(
-      rendererSource.indexOf("  dispose(): void {"),
-      rendererSource.indexOf("The rings, laid on whatever the two marked units"))],
-  ]) {
-    assert.match(source, /this\.#disposeFullscreenGlowTargets\(\);/,
-      `${name} releases the chain's buffers`);
+  for (const name of ["clearWorldResources", "dispose"]) {
+    assert.ok((await rendererMember(name)).includes("this.#disposeFullscreenGlowTargets()"), `${name} releases the chain's buffers`);
   }
-  assert.match(
-    rendererSource.slice(rendererSource.indexOf("  dispose(): void {")),
-    /this\.#glowPasses\.extract, this\.#glowPasses\.blur, this\.#glowPasses\.composite,/,
-    "the original three pass materials are still disposed by name; the radial material is asserted separately");
+  const dispose = await rendererMember("dispose");
+  for (const pass of ["extract", "blur", "composite"]) {
+    assert.ok(dispose.includes(`this.#glowPasses.${pass},`), `dispose releases the ${pass} pass material by name`);
+  }
 });
 
 test("LightParams.Glow reaches the browser through the gateway extractor", async (t) => {
@@ -448,7 +556,7 @@ test("the glow blends across a volume edge instead of stepping at it", () => {
 });
 
 test("the reversibility checklist is wired end to end", async () => {
-  const read = async (path) => readFile(new URL(`../src/browser/${path}`, import.meta.url), "utf8");
+  const read = (path) => readSource(`browser/${path}`);
   const [model, settings, host, console_, main] = await Promise.all([
     read("ui/SettingsModel.ts"), read("ui/Settings.ts"),
     read("LiveFormalRenderBenchmarkHost.ts"), read("FormalRenderBenchmarkConsole.ts"), read("main.ts"),
@@ -458,8 +566,13 @@ test("the reversibility checklist is wired end to end", async () => {
     "the leaf exists and is ON by default — the owner asked for the WoW look");
   assert.match(settings, /setFullscreenGlow\?\.\(settingBoolean\(values, "fullscreenGlow"\)\)/,
     "the account's value is pushed into the renderer like every other graphics leaf");
-  assert.match(rendererSource, /fullscreenGlow: this\.#fullscreenGlowEnabled,/,
-    "the renderer reads its own applied value back");
+  const Readback = await rendererHarness(["benchmarkGraphicsConfiguration"]);
+  const readback = withInertFields(new Readback());
+  readback.lightingProfile = { quality: 1 };
+  for (const applied of [true, false]) {
+    readback.fullscreenGlowEnabled = applied;
+    assert.equal(readback.benchmarkGraphicsConfiguration.fullscreenGlow, applied, "the renderer reads its own applied value back");
+  }
 
   assert.match(host, /"setUnderwaterOverlay", "setFullscreenGlow",/,
     "the setter is an intercepted mutator, so an external call is drift and not a surprise");

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import test from "node:test";
+import { assertOrder, rendererMember, rendererSource } from "./source-pins.mjs";
 import * as THREE from "three";
 
 import { buildModel, geosetList } from "../dist/code/browser/ModelBuild.js";
@@ -97,10 +97,12 @@ test("known buffer bytes count a shared attribute once", () => {
   assert.equal(apart.stats.knownBufferBytes - shared.stats.knownBufferBytes, vertexBytes);
 });
 
-test("only the unit cache builds through the store", () => {
-  const source = readFileSync(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-  assert.match(source, /\.\.\.\(cache === this\.#builtUnits \? \{ sharedBuffers: this\.#modelBuffers \} : \{\}\),/);
-  assert.match(source, /this\.#builtUnits\.clear\(\);\s+this\.#modelBuffers = new SharedModelBuffers\(\);/,
-    "a new store with every cache drop: the old attributes' GL buffers went with the builds");
-  assert.equal(source.match(/sharedBuffers:/g)?.length, 1);
+test("only the unit cache builds through the store", async () => {
+  // 13.09 (09.12): by member and order; the one `sharedBuffers:` across the renderer family.
+  assert.ok((await rendererMember("#wvmBuild")).includes(
+    "...(cache === this.#builtUnits ? { sharedBuffers: this.#modelBuffers } : {})"));
+  assertOrder(await rendererMember("clearWorldResources"), ["this.#builtUnits.clear()",
+    "this.#modelBuffers = new SharedModelBuffers()"],
+  "a new store with every cache drop: the old attributes' GL buffers went with the builds");
+  assert.equal((await rendererSource()).match(/sharedBuffers:/g)?.length, 1);
 });

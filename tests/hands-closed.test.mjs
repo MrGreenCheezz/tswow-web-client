@@ -3,8 +3,8 @@
 // 8–12 / 13–17, HandsClosed)` (0x00832ab0); taking it off (0x004e79a0) or moving it to a sheath point
 // (0x007310a0 → 0x004e7750) hands the fingers back to the model's own sequence. See src/browser/HandsClosed.ts.
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import test from "node:test";
+import { assertOrder, assignedExpression, callArgumentsAt, initializerOf, rendererMember } from "./source-pins.mjs";
 import * as THREE from "three";
 import {
   applyGlobalSequenceBones, buildSkinnedTemplateFrom, fastPoseProgramFor, instantiateSkinned, skinDemandFor,
@@ -231,18 +231,22 @@ test("Three's path, the flat pose and the pose worker close the hand alike, and 
   engine.dispose?.();
 });
 
-test("the renderer poses each unit with the closed-hand source and tags hung items by point", () => {
-  const source = readFileSync(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-  const step = source.slice(source.indexOf("  #animateUnit("), source.indexOf("  #flatPose("));
-  assert.match(step, /const channels = this\.#closedHandChannels\(unit, template, skinned, client, metadata\);/);
-  assert.match(step, /this\.#flatPose\(unit, unit\.wvm, true, channels\)/);
-  assert.match(step, /flat\.globalSequences\(channels, unit\.wvm\.globalSequences, now\)/);
-  assert.match(step, /writeGlobalSequenceLocals\(channels, unit\.wvm\.globalSequences, now, flat\)/);
-  assert.match(step, /applyGlobalSequenceBones\(skinned, channels, unit\.wvm\.globalSequences, now\)/);
+// 13.09 (09.12, lane units): by member, local initializer, call arguments and order.
+test("the renderer poses each unit with the closed-hand source and tags hung items by point", async () => {
+  const step = await rendererMember("#animateUnit");
+  assert.equal(initializerOf(step, "channels"), "this.#closedHandChannels(unit, template, skinned, client, metadata)");
+  assert.deepEqual(callArgumentsAt(step, "this.#flatPose(unit,", "this.#flatPose"), ["unit", "unit.wvm", "true", "channels"]);
+  // The unit's own calls (the mount makes its own with its own channels).
+  assert.deepEqual(callArgumentsAt(step, "flat.globalSequences(channels,", "flat.globalSequences"),
+    ["channels", "unit.wvm.globalSequences", "now"]);
+  assert.deepEqual(callArgumentsAt(step, "writeGlobalSequenceLocals(channels,", "writeGlobalSequenceLocals"),
+    ["channels", "unit.wvm.globalSequences", "now", "flat"]);
+  assert.deepEqual(callArgumentsAt(step, "applyGlobalSequenceBones(skinned, channels,", "applyGlobalSequenceBones"),
+    ["skinned", "channels", "unit.wvm.globalSequences", "now"]);
   // The channels are chosen before the step that applies them, after the cadence decided there is one.
-  assert.ok(step.indexOf("#closedHandChannels(") > step.indexOf("stepUnitAnimationClock("));
-  assert.ok(step.indexOf("#closedHandChannels(") < step.indexOf("skinned.mixer.update(poseElapsed)"));
-  assert.match(source, /mesh\.userData\["point"\] = item\.point;/);
+  assertOrder(step, ["stepUnitAnimationClock(", "this.#closedHandChannels(", "skinned.mixer.update(poseElapsed)"],
+    "the channels are chosen between the cadence and the step");
+  assert.equal(assignedExpression(await rendererMember("#updateAttachments"), "mesh.userData[\"point\"]"), "item.point");
 });
 
 test("visual-v24: the key bone table travels in WVE1 from the client's own rigs", withClient, async () => {

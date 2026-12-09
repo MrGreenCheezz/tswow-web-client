@@ -14,8 +14,9 @@ import {
   MOON_AZIMUTH, MOON_POLAR, MOON_SCALE, STAR_ALPHA, SUN_AZIMUTH, SUN_POLAR, SUN_SCALE,
   SkyCelestials, celestialDirection, cloudCoverThreshold, cloudLightIsSun, computeCelestialFrame,
   createCelestialFrame, createSkyCelestialInput, moon2Fraction, skyBasicMaterials, skyDayFraction,
-  skyKeyCurve, skyboxClipTimeMs, skyboxCoversSky, starAlpha, starsDrawn,
+  skyKeyCurve, skyPostDrawsSun, skyboxClipTimeMs, skyboxCoversSky, starAlpha, starsDrawn,
 } from "../dist/code/browser/SkyCelestials.js";
+import { functionSource, rendererHarness, rendererMember, rendererSource, withInertFields } from "./source-pins.mjs";
 import { skyboxAnimationTimeMs } from "../dist/code/browser/LightClient.js";
 import { godRaySunDirection, godRayVisibility } from "../dist/code/browser/WorldRenderer3D.js";
 
@@ -273,25 +274,59 @@ test("7.21 night rays never come from the moon: the shafts follow the sun and ne
   const sun = godRaySunDirection(0);
   assert.ok(sun.y < 0, "midnight: the visible sun is under the horizon");
   assert.equal(godRayVisibility(0, 0, sun.y, 1, 1, 0), 0);
-  const source = await readFile(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-  const body = source.slice(source.indexOf("export function godRayVisibility"), source.indexOf("function triangleCount"));
+  // 13.09 (09.12, lane look): the function's own text, found by its declaration.
+  const body = functionSource(await rendererSource(), "godRayVisibility");
   assert.ok(body.length > 100);
   assert.doesNotMatch(body, /moon|celestial/i);
 });
 
+/**
+ * 13.09 (09.12, lane look): `#updateSkyCelestials` on its own text, with the real `skyboxCoversSky` and
+ * `skyPostDrawsSun`; the input it hands the celestials is what a test reads. No client: the stars' build is not reached.
+ */
+async function celestialsHarness() {
+  const Harness = await rendererHarness(["#updateSkyCelestials"], { skyboxCoversSky, skyPostDrawsSun });
+  const h = withInertFields(new Harness());
+  const handed = [];
+  Object.assign(h, {
+    lightSample: { skyChannels: true, skyboxFlags: 0, sunColour: 1, sunHalo: 2, cloudA: 3, cloudB: 4, cloudDensity: 5 },
+    sky: { visible: true }, indoors: false, underwater: false, skyboxGroup: { children: [] }, skyCelestialInput: {},
+    skyCelestials: { update: (input) => handed.push({ ...input }) }, weatherFade: { storm: 0 },
+    cinematic: { active: false, profile: { bloom: false }, strength: 1 }, godRaysActive: () => false,
+    godRayStrengthScale: 1, cinematicSun: { x: 0, y: 1, z: 0 }, camera: { getWorldDirection: () => undefined },
+    skyViewDirection: { x: 0, y: 0, z: -1 },
+  });
+  return { h, handed };
+}
+
 test("7.04 renderer hooks: gated on skyChannels, marked, no allocation in the frame hook", async () => {
-  const source = await readFile(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-  const start = source.indexOf("  #updateSkyCelestials(client");
-  assert.ok(start > 0);
-  const hook = source.slice(start, source.indexOf("\n  }\n", start));
-  assert.match(hook, /sample\.skyChannels/);
-  assert.match(hook, /skyboxCoversSky\(/);
-  assert.match(hook, /!this\.#indoors/);
-  assert.match(hook, /!this\.#underwater/);
+  const { h, handed } = await celestialsHarness();
+  const enabled = () => {
+    h.updateSkyCelestials(undefined);
+    return handed.at(-1).enabled;
+  };
+  assert.equal(enabled(), true, "a v5 sample under an open sky");
+  h.lightSample.skyChannels = false;
+  assert.equal(enabled(), false, "an old gateway's body has no sky channels");
+  h.lightSample.skyChannels = true;
+  h.indoors = true;
+  assert.equal(enabled(), false, "indoors");
+  h.indoors = false;
+  h.underwater = true;
+  assert.equal(enabled(), false, "under water");
+  h.underwater = false;
+  h.skyboxGroup.children = [{}];
+  assert.equal(enabled(), false, "a LightSkybox without Flags & 2 covers the sky");
+  h.lightSample.skyboxFlags = 2;
+  assert.equal(enabled(), true, "an overlay skybox keeps it");
+  h.sky.visible = false;
+  assert.equal(enabled(), false, "no sky dome");
+  h.lightSample = undefined;
+  assert.equal(enabled(), false, "no sample yet");
   // Per-frame part (before the stars build) creates no objects or arrays.
+  const hook = await rendererMember("#updateSkyCelestials");
   const perFrame = hook.slice(0, hook.indexOf("if (!this.#skyCelestials.wantsStars) return;"));
   assert.doesNotMatch(perFrame.replace(/skyTextureSource\([^)]*\)/, ""), /new |\[\]|\{\s*\w+:/);
-  assert.ok((source.match(/05\.10-A7b-6/g) ?? []).length >= 8, "every shared edit is marked");
 });
 
 // --- static GLSL checks -------------------------------------------------------------------------
@@ -395,7 +430,6 @@ test("7.04 GLSL check catches the faults that cost a white frame (self-test)", (
 // composite, `sunDisc.x` ∝ strength); the classic radial shafts draw their source blob at
 // `godRaySunDirection` whenever their scale is above zero and the cinematic chain is off.
 test("05.10 review: the sun quad hides only when another pass really draws a sun", async () => {
-  const { skyPostDrawsSun } = await import("../dist/code/browser/SkyCelestials.js");
   assert.equal(typeof skyPostDrawsSun, "function");
   // Classic look (no cinematic, no shafts): the client sun.
   assert.equal(skyPostDrawsSun(false, false, 1, false, 1), false);
@@ -411,32 +445,70 @@ test("05.10 review: the sun quad hides only when another pass really draws a sun
   // Classic shafts: their source blob sits at the renderer's sun — unless the shaft slider is at 0.
   assert.equal(skyPostDrawsSun(false, false, 1, true, 1), true);
   assert.equal(skyPostDrawsSun(false, false, 1, true, 0), false);
-  const source = await readFile(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-  const start = source.indexOf("  #updateSkyCelestials(client");
-  const hook = source.slice(start, source.indexOf("\n  }\n", start));
-  assert.match(hook, /input\.postSun = skyPostDrawsSun\(/);
-  assert.match(hook, /input\.sunAt = this\.#cinematic\.active;/);
+  // 13.09 (09.12, lane look): the hook and the dome run on their own text.
+  const { h, handed } = await celestialsHarness();
+  h.updateSkyCelestials(undefined);
+  assert.equal(handed.at(-1).postSun, false, "the classic look with no shafts: the sky draws the sun");
+  assert.equal(handed.at(-1).sunAt, false);
+  h.cinematic = { active: true, profile: { bloom: true }, strength: 1 };
+  h.cinematicSun = { x: 0.1, y: 0.2, z: 0.3 };
+  h.updateSkyCelestials(undefined);
+  assert.equal(handed.at(-1).postSun, false, "22.10 (7.30): the chain draws no disc; the quad moves to its sun");
+  assert.deepEqual([handed.at(-1).sunAt, handed.at(-1).sunAtX, handed.at(-1).sunAtY, handed.at(-1).sunAtZ], [true, 0.1, 0.2, 0.3],
+    "at the sun the chain lights");
+  h.cinematic = { active: false, profile: { bloom: false }, strength: 1 };
+  h.godRaysActive = () => true;
+  h.updateSkyCelestials(undefined);
+  assert.equal(handed.at(-1).postSun, true, "the classic shafts' blob is the sun");
+  h.godRayStrengthScale = 0;
+  h.updateSkyCelestials(undefined);
+  assert.equal(handed.at(-1).postSun, false, "unless their slider is at 0");
   // 22.10 (7.30): and under the chain the dome is the client's (SkyDome.ts), as on the faithful look.
-  const dome = source.slice(source.indexOf("  #updateClassicDome(sample"), source.indexOf("  #updateSkyCelestials(client"));
-  assert.match(dome, /lightingClassicLook\(this\.#lightingProfile\.quality\) \|\| this\.#cinematic\.active/);
+  const { lightingClassicLook, LIGHTING_QUALITY_COMPARISON } = await import("../dist/code/browser/LightingQuality.js");
+  const Dome = await rendererHarness(["#updateClassicDome"], { lightingClassicLook });
+  const dome = withInertFields(new Dome());
+  const colours = { skyTop: 0, skyUpper: 0, skyMiddle: 0, skyBand1: 0, skyBand2: 0, skySmog: 0, fog: 0 };
+  Object.assign(dome, { sky: { material: {} }, classicDome: {}, classicDomeBands: {} });
+  const classic = (quality, active, ...given) => {
+    const sample = given.length > 0 ? given[0] : { colours };
+    Object.assign(dome, { lightingProfile: { quality }, cinematic: { active } });
+    dome.updateClassicDome(sample);
+    assert.equal(dome.sky.material.visible, !dome.classicDome.visible);
+    return dome.classicDome.visible;
+  };
+  assert.equal(classic(LIGHTING_QUALITY_COMPARISON, false), true, "the faithful look: the client's dome");
+  assert.equal(classic(1, true), true, "under the cinematic chain: the client's dome too");
+  assert.equal(classic(1, false), false, "the enhanced look without the chain: the band shader");
+  assert.equal(classic(LIGHTING_QUALITY_COMPARISON, true, undefined), false, "no sample yet");
 });
 
 // 05.10: ревью A7b-6. An old gateway (v4 body, skyChannels = false) must keep today's skybox clip
 // time: the only new assignment in `#updateSkyboxAnimation` sits behind the skyChannels gate, after
 // the original `skyboxAnimationTimeMs` line, and before the mixer reads the value.
 test("05.10 review: v4 keeps the skybox clip timing line untouched", async () => {
-  const source = await readFile(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-  const start = source.indexOf("  #updateSkyboxAnimation(): void {");
-  assert.ok(start > 0);
-  const body = source.slice(start, source.indexOf("\n  }\n", start));
-  const original = body.indexOf("this.#skyboxAnimationMs = skyboxAnimationTimeMs(this.#lightTime, durationMs);");
-  const gate = body.indexOf("if (skyFlags?.skyChannels && (skyFlags.skyboxFlags & 1) === 0) {");
-  const mixer = body.indexOf("instance.mixer.setTime(this.#skyboxAnimationMs / 1000);");
-  assert.ok(original > 0 && gate > original && mixer > gate, "original line, then the gated override, then the mixer");
-  const assignments = body.match(/this\.#skyboxAnimationMs\s*=/g) ?? [];
-  assert.equal(assignments.length, 2, "one original assignment and one gated override");
-  const override = body.slice(gate, mixer);
-  assert.match(override, /this\.#skyboxAnimationMs = skyboxClipTimeMs\(/);
+  // 13.09 (09.12, lane look): `#updateSkyboxAnimation` on its own text, with the real clocks; the mixer's time is read.
+  let wall = 987_654;
+  const Harness = await rendererHarness(["#updateSkyboxAnimation"], {
+    skyboxAnimationTimeMs, skyboxClipTimeMs, ANIMATION_IDS: { Stand: 0 }, performance: { now: () => wall },
+  });
+  const h = withInertFields(new Harness());
+  let mixerSeconds;
+  const clip = { duration: 89.5 };
+  Object.assign(h, {
+    skyboxSkinned: { mixer: { setTime: (seconds) => { mixerSeconds = seconds; } }, root: { updateWorldMatrix() {} } },
+    skyboxTemplate: { clips: new Map([[0, clip]]) }, skyboxAction: {}, skyboxModel: undefined, lightTime: 719,
+  });
+  for (const sample of [undefined, { skyChannels: false, skyboxFlags: 0 }, { skyChannels: true, skyboxFlags: 1 }]) {
+    h.lightSample = sample;
+    h.updateSkyboxAnimation();
+    assert.equal(mixerSeconds, skyboxAnimationTimeMs(719, 89_500) / 1000, `the game-day clip time: ${JSON.stringify(sample)}`);
+  }
+  h.lightSample = { skyChannels: true, skyboxFlags: 0 };
+  h.updateSkyboxAnimation();
+  assert.equal(mixerSeconds, skyboxClipTimeMs(719, 89_500, wall, 0, true) / 1000, "Flags & 1 clear: the wall clock");
+  wall += 1000;
+  h.updateSkyboxAnimation();
+  assert.equal(mixerSeconds, skyboxClipTimeMs(719, 89_500, wall, 0, true) / 1000);
   // And the function itself: skyChannels false is the old line for any flags and any wall clock.
   for (const flags of [0, 1, 2, 3, Number.NaN]) {
     for (const time of [0, 1, 719, 1440, 2879, 5000, -3]) {

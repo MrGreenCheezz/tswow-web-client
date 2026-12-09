@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import test from "node:test";
+import {
+  assertSomeGuard, functionSource, initializerOf, productFactors, readSource, rendererMember,
+} from "./source-pins.mjs";
 import * as THREE from "three";
 
 import {
@@ -114,18 +116,21 @@ test("off screen means every written quad is off screen, over 3000 random system
   assert.ok(culled > 300 && kept > 300, `both answers occur (${culled} culled, ${kept} kept)`);
 });
 
-test("an empty system is never culled; twinkle widens the bound; the renderer passes its frustum", () => {
+test("an empty system is never culled; twinkle widens the bound; the renderer passes its frustum", async () => {
   const made = system(5);
   made.particles.length = 0;
   const far = new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().makeOrthographic(-1, 1, 1, -1, 0.1, 1));
   assert.equal(particlesOutside(made, far, new THREE.Matrix4()), false);
-  const source = readFileSync(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-  assert.match(source, /firstBurstAnimationMs: 0 \} : \{\}\),\s+frustum: this\.#effectFrustum,/);
-  const render = readFileSync(new URL("../src/browser/ParticleRender.ts", import.meta.url), "utf8");
+  // 13.09 (09.12, lane units): by member/function, guard, product factors and assigned value. The empty system's
+  // `return false` is the behaviour just above.
+  assert.match(await rendererMember("#updateEffects"), /[{,]\s*frustum: this\.#effectFrustum,/);
+  const render = await readSource("browser/ParticleRender.ts");
+  const outside = functionSource(render, "particlesOutside");
+  assertSomeGuard(outside, ["particles.length === 0"], "an empty system is never culled");
   // 25.10 (6.27): twinkle is on by default and widens the bound instead of turning the test off.
-  assert.match(render, /if \(particles\.length === 0\) return false;/);
-  assert.match(render, /const sizeBound = Math\.SQRT2 \* scaleMaximum\(emitter\) \* frameScale \* twinkle;/);
-  assert.match(render, /drawn\.mesh\.visible = quads > 0;/);
+  assert.deepEqual(productFactors(initializerOf(outside, "sizeBound")).sort(),
+    ["Math.SQRT2", "frameScale", "scaleMaximum(emitter)", "twinkle"]);
+  assert.match(functionSource(render, "updateModelEffects"), /\bdrawn\.mesh\.visible = quads > 0;/, "a culled system draws nothing");
 });
 
 test("a quad whose centre is just past the edge but whose half-size reaches in is kept", () => {

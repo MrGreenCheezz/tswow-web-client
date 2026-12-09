@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { readFileSync } from "node:fs";
+import { assertOrder, callArguments, rendererMember } from "./source-pins.mjs";
 import { ANIMATION_IDS } from "../dist/code/generated/animations.js";
 import { MOVEMENT_FLAGS } from "../dist/code/world/MovementProtocol.js";
 import {
@@ -107,12 +107,10 @@ test("an exact claim: JumpLandRun is asked for although its fallback Run is buil
   assert.equal(sidecarClaims({ ...template, clips: new Map([[landRun, {}]]) }, [landRun]), false, "built");
 });
 
-test("the renderer extends at the top of #entryAnimation and asks for the exits in #poseBase", () => {
-  const source = readFileSync(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-  const entryAnimation = source.slice(source.indexOf("  #entryAnimation("), source.indexOf("  #startUnitAction("));
-  assert.match(entryAnimation, /extendSidecarWait\(entry, now,/);
-  assert.ok(entryAnimation.indexOf("extendSidecarWait") < entryAnimation.indexOf("pendingActionExpired"),
-    "before the deadlines are read");
-  const poseBase = source.slice(source.indexOf("  #poseBase("), source.indexOf("  #playAnimation("));
-  assert.match(poseBase, /poseExitClips\(pose\)/);
+test("the renderer extends at the top of #entryAnimation and asks for the exits in #poseBase", async () => {
+  // 13.09 (09.12): by member, call arguments and order instead of windows between neighbouring members.
+  const entryAnimation = await rendererMember("#entryAnimation");
+  assert.deepEqual(callArguments(entryAnimation, "extendSidecarWait").slice(0, 2), ["entry", "now"]);
+  assertOrder(entryAnimation, ["extendSidecarWait(", "pendingActionExpired"], "before the deadlines are read");
+  assert.ok((await rendererMember("#poseBase")).includes("poseExitClips(pose)"));
 });

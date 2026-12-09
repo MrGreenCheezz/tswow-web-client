@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import * as THREE from "three";
-import ts from "typescript";
 
+import { assertGuard, callArguments, readSource, rendererMember } from "./source-pins.mjs";
 import {
   parseWmoDoodads, parseWmoDoodadSets, validParsedWmoDoodadSets,
 } from "../tools/wmo-visual.mjs";
@@ -90,7 +90,7 @@ test("only an indoor MOCV group's MODR doodads expose authored MODD illumination
   assert.equal(validParsedWmoDoodadSets([[{ ...sets[0][0], localLight: [256, 0, 0, 255] }]]), false);
 });
 
-test("MODD final BGRA room light survives the visual-tile wire contract as RGBA bytes", () => {
+test("MODD final BGRA room light survives the visual-tile wire contract as RGBA bytes", async () => {
   const indoor = doodadGroup({ flags: 0x2000 | 0x04 | 0x800, references: [0] });
   const [doodad] = parseWmoDoodads(oneDoodadRoot([91, 168, 255, 255]), 0, [indoor]);
   assert.deepEqual(doodad.localLight, [255, 168, 91, 255],
@@ -102,41 +102,23 @@ test("MODD final BGRA room light survives the visual-tile wire contract as RGBA 
   assert.doesNotMatch(generator, /tint:\s*doodad\.tint/,
     "outdoor MODD must not become an albedo tint multiplied by world light");
 
-  const protocol = readFileSync("src/gateway/VMapProtocol.ts", "utf8");
+  const protocol = await readSource("gateway/VMapProtocol.ts");
   assert.match(protocol, /localLight\?:\s*(?:readonly\s*)?\[[^\]]*alpha:\s*number\]/,
     "the fourth MODD byte must remain the stored alpha component at the wire boundary");
 
-  const decoder = readFileSync("src/browser/EnvironmentTileDecode.ts", "utf8");
+  const decoder = await readSource("browser/EnvironmentTileDecode.ts");
   assert.match(decoder, /object\.localLight[\s\S]{0,320}Number\.isInteger[\s\S]{0,160}item\s*>=\s*0[\s\S]{0,120}item\s*<=\s*255/,
     "untrusted visual-tile JSON must accept only four finite colour bytes");
 });
 
+// 13.09 (09.12, lane look): the module itself (dist), not a transpiled copy with hand stubs: its real
+// `cloneMaterialForPortrait`, `copyVegetationWind` and `WORLD_LIGHT_TARGET` take part.
+const placementTint = await import("../dist/code/browser/ModelPlacementTint.js");
+const { WORLD_LIGHT_TARGET } = await import("../dist/code/browser/WorldLighting.js");
+
 test("local WMO doodad materials use the traced fixed light and never reapply outdoor world light", () => {
-  const source = readFileSync("src/browser/ModelPlacementTint.ts", "utf8")
-    .replace(/^import[^\n]*\n/gm, "")
-    .replaceAll("export ", "");
-  const javascript = ts.transpileModule(source, {
-    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.None },
-  }).outputText;
-  const worldTarget = [
-    "#include <lights_fragment_begin>",
-    "#include <lights_fragment_maps>",
-    "#include <lights_fragment_end>",
-  ].join("\n\t");
-  const cloneMaterialForPortrait = (material) => {
-    const clone = material.clone();
-    clone.onBeforeCompile = material.onBeforeCompile;
-    clone.customProgramCacheKey = () => material.customProgramCacheKey();
-    return clone;
-  };
-  // 7.25: no wind on this material; vegetation-wind.test.mjs covers the copy's wind.
-  const copyVegetationWind = () => {};
-  const api = new Function("THREE", "WORLD_LIGHT_TARGET", "cloneMaterialForPortrait", "copyVegetationWind", `${javascript}; return {
-    MODEL_PLACEMENT_LOCAL_LIGHT_ATTRIBUTE,
-    MODEL_PLACEMENT_LOCAL_LIGHT_DIRECTION,
-    createInstancedModelPlacementLocalLightMaterials,
-    createModelPlacementLocalLightMaterials,
-  };`)(THREE, worldTarget, cloneMaterialForPortrait, copyVegetationWind);
+  const worldTarget = WORLD_LIGHT_TARGET;
+  const api = placementTint;
 
   const material = new THREE.MeshStandardMaterial({ color: 0xffffff });
   const [local] = api.createModelPlacementLocalLightMaterials([material], [255, 168, 91, 7]);
@@ -176,20 +158,7 @@ test("local WMO doodad materials use the traced fixed light and never reapply ou
 });
 
 test("M2 placement tint owns one material state per placement and never treats MODD colour alpha as mesh opacity", () => {
-  const source = readFileSync("src/browser/ModelPlacementTint.ts", "utf8")
-    .replace(/^import[^\n]*\n/gm, "")
-    .replaceAll("export ", "");
-  const javascript = ts.transpileModule(source, {
-    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.None },
-  }).outputText;
-  // 7.26: no wind here; vegetation-wind.test.mjs covers the copy's shadow wind.
-  const shareVegetationWind = () => {};
-  const api = new Function("THREE", "shareVegetationWind", `${javascript}; return {
-    createModelPlacementTintMaterials,
-    disposeModelPlacementTintMaterials,
-    modelPlacementTintColour,
-    syncModelPlacementTintMaterials,
-  };`)(THREE, shareVegetationWind);
+  const api = placementTint;
 
   const material = new THREE.MeshStandardMaterial({ color: 0x8899aa });
   const warmMaterials = api.createModelPlacementTintMaterials([material], [255, 168, 91, 7]);
@@ -241,18 +210,25 @@ test("M2 placement tint owns one material state per placement and never treats M
   assert.equal(disposed, 1, "placement-owned GPU material state must be released with the placement");
 });
 
-test("the world renderer separates local-light and outdoor M2 instances", () => {
-  const renderer = readFileSync("src/browser/WorldRenderer3D.ts", "utf8");
-  // 25.10 (6.27 indoors): + the world light's uniforms, for the lamps over the room light (IndoorLamps.ts).
-  assert.match(renderer, /createModelPlacementLocalLightMaterials\(built\.materials,\s*object\.localLight,\s*this\.#worldLight\)/,
-    "animated M2 doodads need placement-owned room-light uniforms");
-  assert.match(renderer, /createModelPlacementLocalLightMaterials\(built\.materials,\s*localLight,\s*this\.#worldLight\)/,
-    "ordinary M2 doodads need placement-owned room-light uniforms");
-  assert.match(renderer, /rendered\.source\.localLight\s*\?\s*["']local["']\s*:\s*["']world["']/,
+test("the world renderer separates local-light and outdoor M2 instances", async () => {
+  // 13.09 (09.12): the bucket key is a function of its own (InstanceBucketKey.ts); the wiring by member and argument.
+  const { instanceBucketKey } = await import("../dist/code/browser/InstanceBucketKey.js");
+  const room = [255, 168, 91, 255];
+  assert.notEqual(instanceBucketKey("World/Chair.m2", room), instanceBucketKey("World/Chair.m2", undefined),
     "one material bucket must never mix local and outdoor lighting modes");
-  assert.match(renderer, /createInstancedModelPlacementLocalLightMaterials\(built\.materials,\s*this\.#worldLight\)/);
+  assert.equal(instanceBucketKey("World/Chair.m2", room), instanceBucketKey("World/Chair.m2", [1, 2, 3, 4]),
+    "every room-lit placement of a model shares one bucket (the colour travels per instance)");
+  assert.notEqual(instanceBucketKey("World/Chair.m2", undefined), instanceBucketKey("World/Table.m2", undefined));
+  // 25.10 (6.27 indoors): + the world light's uniforms, for the lamps over the room light (IndoorLamps.ts).
+  assert.deepEqual(callArguments(await rendererMember("#doodadRig"), "createModelPlacementLocalLightMaterials"),
+    ["built.materials", "object.localLight", "this.#worldLight"], "animated M2 doodads need placement-owned room-light uniforms");
+  assert.deepEqual(callArguments(await rendererMember("#wvmNode"), "createModelPlacementLocalLightMaterials"),
+    ["built.materials", "localLight", "this.#worldLight"], "ordinary M2 doodads need placement-owned room-light uniforms");
+  const update = await rendererMember("#updateInstances");
+  assert.deepEqual(callArguments(update, "instanceBucketKey"), ["rendered.instanceKey", "rendered.source.localLight"]);
+  assert.deepEqual(callArguments(update, "createInstancedModelPlacementLocalLightMaterials"), ["built.materials", "this.#worldLight"]);
   // 06.10-doodad-light: as bytes — normalized setXYZ stored 256 - v (tests/doodad-instanced-local-light).
-  assert.match(renderer, /writeInstancedLocalLight\(entry\.localLight\.attribute,\s*index,\s*localLight\)/,
+  assert.deepEqual(callArguments(update, "writeInstancedLocalLight"), ["entry.localLight.attribute", "index", "localLight"],
     "instancing must retain each placement's own authored RGB");
-  assert.match(renderer, /localLight\.attribute\.needsUpdate\s*=\s*true/);
+  assertGuard(update, "entry.localLight.attribute.needsUpdate = true", ["entry.localLight"], "the colours are uploaded");
 });

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
 import test from "node:test";
+import { callArguments, methodHarness, rendererMember, rendererSource, withInertFields } from "./source-pins.mjs";
 import { buildSkinnedTemplateFrom } from "../dist/code/browser/AnimatedModel.js";
 import { ATLAS_FAILURE_LIMIT, CharacterAtlasClient, IMAGE_RETRY_BACKOFF_MS, configureCharacterAtlasTexture, layerPaths, CHARACTER_ATLAS_PAINTS_PER_FRAME, CHARACTER_ATLAS_PARTIAL_PAINT_MS, CHARACTER_ATLAS_KNOWN_LOGICAL_TEXTURE_BYTE_LIMIT, decodedCharacterAtlasImagePixels } from "../dist/code/browser/CharacterAtlas.js";
 import { CreatureModelClient } from "../dist/code/browser/CreatureModelClient.js";
@@ -405,14 +405,23 @@ test("Т6 the renderer is what drives that repaint, once a frame", async () => {
   // A unit whose body painted at all has `applied` set and is never handed to the atlas again, so
   // the call above has exactly one caller in the client and no other path to it. Read out of the
   // source because the alternative is standing up WebGL for one line.
-  const source = await readFile(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-  assert.match(source, /this\.#atlases\?\.refresh\(\);/,
+  // 13.09 (09.12, lane units): by member and call arguments; the opt-in and its default are run (methodHarness).
+  assert.match(await rendererMember("#updateUnits"), /this\.#atlases\?\.refresh\(\)/,
     "the per-frame unit pass has to call CharacterAtlasClient.refresh, or a body short a layer stays short");
-  assert.match(source, /#characterAtlasAnisotropyEnabled = false;/,
-    "maximum filtering remains opt-in by default");
-  assert.match(source, /setCharacterAtlasAnisotropy\(enabled: boolean\)/,
-    "the renderer exposes a rollbackable opt-in");
-  assert.match(source, /configureCharacterAtlasTexture\(body, this\.#characterAtlasAnisotropyEnabled/,
+  const Harness = await methodHarness(await rendererSource(), "WorldRenderer3D",
+    ["#characterAtlasAnisotropyEnabled", "setCharacterAtlasAnisotropy"]);
+  const told = [];
+  const renderer = withInertFields(Object.assign(new Harness(), {
+    atlases: { setAnisotropy: (value) => told.push(value) }, anisotropy: () => 16,
+  }));
+  renderer.setCharacterAtlasAnisotropy(false);
+  assert.deepEqual(told, [], "maximum filtering remains opt-in by default");
+  renderer.setCharacterAtlasAnisotropy(true);
+  renderer.setCharacterAtlasAnisotropy(true);
+  renderer.setCharacterAtlasAnisotropy(false);
+  assert.deepEqual(told, [16, 1], "the renderer exposes a rollbackable opt-in, told once per change");
+  assert.deepEqual(callArguments(await rendererMember("#attachSkinnedModel"), "configureCharacterAtlasTexture"),
+    ["body", "this.#characterAtlasAnisotropyEnabled ? this.#anisotropy() : 1"],
     "the body atlas receives the renderer policy at model handoff");
 });
 

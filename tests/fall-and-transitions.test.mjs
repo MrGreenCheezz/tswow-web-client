@@ -8,7 +8,6 @@
 // * A movement change re-picks the base (0x0073ee14 → 0x0073ac30): a landing one-shot gives way when the unit stops.
 // * A transition whose clip is still in the sidecar waits for it (PendingTransition.ts).
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import test from "node:test";
 import { FALLING_FAR_DROP, FALLING_FAR_MS, fallsFar } from "../dist/code/browser/game/Physics.js";
 import {
@@ -16,7 +15,10 @@ import {
 } from "../dist/code/browser/AnimatedModel.js";
 import { TRANSITION_SIDECAR_WAIT, settleTransition } from "../dist/code/browser/PendingTransition.js";
 import { poseTransitionGivesWay } from "../dist/code/browser/PoseTransitionCut.js";
-import { assertOrder, memberSource, readSource } from "./source-pins.mjs";
+import {
+  assertGuard, assertOrder, assignedExpression, callArguments, functionSource, ifConditions, initializerOf,
+  readSource, rendererMember,
+} from "./source-pins.mjs";
 import { animationPlaysOnUpperBody, unitActionDisplay } from "../dist/code/browser/UnitActionArbiter.js";
 import { WorldState } from "../dist/code/world/WorldState.js";
 import { MOVEMENT_FLAGS as F } from "../dist/code/world/MovementProtocol.js";
@@ -39,17 +41,21 @@ test("0x007617f0: FALLING_FAR — a walk-off after 500 ms, a jump once 1/9 yard 
   assert.equal(fallsFar({ jump: { velocity: 7.9 }, fallTime: 0, fallStartZ: Number.NaN }, -50), false, "no start yet");
 });
 
-test("the physics raises and clears the flag, and the own packets carry it", () => {
-  const physics = readFileSync(new URL("../src/browser/game/Physics.ts", import.meta.url), "utf8");
-  const airborne = physics.slice(physics.indexOf("function stepAirborne("), physics.indexOf("function land("));
-  assert.ok(airborne.indexOf("if (!motion.fallingFar) motion.fallingFar = fallsFar(motion, position.z);")
-    > airborne.indexOf("motion.fallTime += elapsed * 1000;"), "after the step moved the mover");
-  assert.match(airborne, /if \(Number\.isNaN\(motion\.fallStartZ\)\) motion\.fallStartZ = zBefore;/);
-  const land = physics.slice(physics.indexOf("function land("), physics.indexOf("function stepSwimming("));
-  assert.match(land, /motion\.fallingFar = false;/);
-  const movement = readFileSync(new URL("../src/browser/input/Movement.ts", import.meta.url), "utf8");
-  assert.match(movement, /if \(motion\.mode === "air" && !flying && motion\.fallingFar\) flags \|= MOVEMENT_FLAGS\.fallingFar;/);
-  assert.match(movement, /if \(self\) self\.fallJumped = event === "jump";/);
+test("the physics raises and clears the flag, and the own packets carry it", async () => {
+  // 13.09 (09.12, lane units): by function, order, guard and assigned value instead of whole lines.
+  const physics = await readSource("browser/game/Physics.ts");
+  const airborne = functionSource(physics, "stepAirborne");
+  assertOrder(airborne, ["motion.fallTime += elapsed * 1000", "motion.fallingFar = fallsFar("], "after the step moved the mover");
+  assertGuard(airborne, "motion.fallingFar = fallsFar(", ["!motion.fallingFar"], "raised once per fall");
+  assert.deepEqual(callArguments(airborne, "fallsFar"), ["motion", "position.z"]);
+  assertGuard(airborne, "motion.fallStartZ = zBefore", ["Number.isNaN(motion.fallStartZ)"], "the fall's start is kept");
+  assert.equal(assignedExpression(functionSource(physics, "land"), "motion.fallingFar"), "false");
+  const movement = await readSource("browser/input/Movement.ts");
+  assertGuard(functionSource(movement, "movementFlags"), "flags |= MOVEMENT_FLAGS.fallingFar",
+    ["motion.mode === \"air\"", "!flying", "motion.fallingFar"], "the own packets carry it");
+  const report = functionSource(movement, "reportPhysicsEvent");
+  assertGuard(report, "self.fallJumped = ", ["self"], "the own fall remembers its jump");
+  assert.equal(assignedExpression(report, "self.fallJumped"), "event === \"jump\"");
 });
 
 test("WorldState keeps whether a remote fall began with a jump, from the packet's jump block", () => {
@@ -196,16 +202,17 @@ test("a running transition gives way when the unit starts or stops moving, or le
 });
 
 test("the renderer: a movement change ends a transition; an edge waits for its clip", async () => {
-  const source = await readSource("browser/WorldRenderer3D.ts");
   // What stays pinned is the wiring inside the two members (no output shows it without a whole renderer).
-  const animate = memberSource(source, "#animateUnit");
-  assert.match(animate, /const transitionCut = poseTransitionGivesWay\(unit\.transitionMoving, unit\.pose, pose\);/);
-  assert.match(animate, /if \(deathTransition \|\| unit\.overlayPreservesLocomotion === true \|\| transitionCut\b/);
-  assert.match(animate, /if \(object\.fallJumped !== undefined\) pose\.fallJumped = object\.fallJumped;/);
-  assert.match(animate, /pose\.airborneBase = isJumpAnimation\(unit\.animationId\) \? unit\.animationId : null;/);
-  const poseUnit = memberSource(source, "#poseUnit");
+  // 13.09 (09.12, lane units): by `rendererMember`, local initializer, guard terms and assigned values.
+  const animate = await rendererMember("#animateUnit");
+  assert.equal(initializerOf(animate, "transitionCut"), "poseTransitionGivesWay(unit.transitionMoving, unit.pose, pose)");
+  assert.ok(ifConditions(animate).some((terms) => terms.some((term) => /^deathTransition \|\| unit\.overlayPreservesLocomotion === true \|\| transitionCut\b/.test(term))),
+    "a death, a locomotion-preserving overlay or a movement change ends the transition");
+  assertGuard(animate, "pose.fallJumped = object.fallJumped", ["object.fallJumped !== undefined"], "a remote fall's jump");
+  assert.equal(assignedExpression(animate, "pose.airborneBase"), "isJumpAnimation(unit.animationId) ? unit.animationId : null");
+  const poseUnit = await rendererMember("#poseUnit");
   // 15.11 (6.43): `before` is unit.pose, with the stand state carried over when the pose gave way without the field moving.
-  assert.match(poseUnit, /settleTransition\(poseTransition\(before, pose\), unit\.pendingTransition/);
-  assert.match(poseUnit, /unit\.transitionMoving = moving;/);
+  assert.deepEqual(callArguments(poseUnit, "settleTransition").slice(0, 2), ["poseTransition(before, pose)", "unit.pendingTransition"]);
+  assert.match(poseUnit, /unit\.transitionMoving = moving\b/);
   assertOrder(poseUnit, ["unit.transitionMoving = undefined;", "#showUnitAction("], "a transition's state is cleared before the action shows");
 });

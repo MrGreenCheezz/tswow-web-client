@@ -4,8 +4,9 @@
 // the sun body rising ~06:10 and setting ~20:30 on that same bearing. Enhanced/cinematic keep
 // `sunDirection` / `godRaySunDirection` (pinned by sun.test.mjs and god-rays.test.mjs).
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
 import test from "node:test";
+import * as THREE from "three";
+import { godRaySunDirection } from "../dist/code/browser/WorldRenderer3D.js";
 
 import {
   KEY_LIGHT_AZIMUTH, KEY_LIGHT_POLAR, classicKeyLightDirection, classicSunDirection,
@@ -74,22 +75,30 @@ test("the visible sun is the sky's own body: same bearing, up ~06:10, down ~20:3
 });
 
 test("renderer hooks: quality 0 takes the client's key light and sun, the others keep theirs", async () => {
-  const source = await readFile(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-  const update = source.slice(source.indexOf("  updateLighting(sample"), source.indexOf("  #syncCinematicLight("));
-  assert.match(update, /05\.10-sun/);
+  // 13.09 (09.12, lane look): `#visibleSun` on its own text; `updateLighting` by order and argument.
+  const { assertOrder, callArguments, rendererHarness, rendererMember, withInertFields } = await import("./source-pins.mjs");
   // 05.10-7.20: the quality-0 branches ask `lightingClassicLook`, true for 0 and the comparison
   // level 3, false for the enhanced presets 1 and 2.
   const { lightingClassicLook } = await import("../dist/code/browser/LightingQuality.js");
   assert.deepEqual([0, 1, 2].map(lightingClassicLook), [true, false, false]);
-  assert.match(update, /lightingClassicLook\(this\.#lightingProfile\.quality\)[^\n]*\n\s*\? classicKeyLightDirection\(time, this\.#classicKeyLight\)\s*\n\s*: sunDirection\(time\)/);
+  const update = await rendererMember("updateLighting");
+  assertOrder(update, ["const direction = lightingClassicLook(this.#lightingProfile.quality)",
+    "classicKeyLightDirection(", "sunDirection(time)"], "the classic look takes the client's key light, the others the arc");
+  assert.deepEqual(callArguments(update, "classicKeyLightDirection"), ["time", "this.#classicKeyLight"]);
   // The shadow light is placed from the same direction (the cascades read #sunOffset).
-  assert.match(update, /#sunOffset\.set\(direction\.x, direction\.y, direction\.z\)/);
-  const cinematic = source.slice(source.indexOf("  #syncCinematicLight("), source.indexOf("  setCinematicProfile("));
-  assert.match(cinematic, /#visibleSun\(this\.#cinematicSun\)/);
-  const rays = source.slice(source.indexOf("  #prepareGodRays("), source.indexOf("  #prepareGodRays(") + 600);
-  assert.match(rays, /#visibleSun\(this\.#godRaySun\)/);
-  const visible = source.slice(source.indexOf("  #visibleSun("), source.indexOf("  #visibleSun(") + 500);
-  assert.match(visible, /lightingClassicLook\(this\.#lightingProfile\.quality\)[^\n]*\n\s*\? classicSunDirection\(this\.#lightTime, target\)\s*\n?\s*: godRaySunDirection\(this\.#lightTime, target\)/);
+  assert.deepEqual(callArguments(update, "this.#sunOffset.set"), ["direction.x", "direction.y", "direction.z"]);
+  assert.deepEqual(callArguments(await rendererMember("#syncCinematicLight"), "this.#visibleSun"), ["this.#cinematicSun"]);
+  assert.deepEqual(callArguments(await rendererMember("#prepareGodRays"), "this.#visibleSun"), ["this.#godRaySun"]);
+  const Harness = await rendererHarness(["#visibleSun"], { lightingClassicLook, classicSunDirection, godRaySunDirection });
+  const h = withInertFields(new Harness());
+  h.lightTime = hour(9);
+  for (const quality of [0, 1, 2, 3]) {
+    h.lightingProfile = { quality };
+    const target = new THREE.Vector3();
+    assert.equal(h.visibleSun(target), target, "written in place");
+    const expected = (lightingClassicLook(quality) ? classicSunDirection : godRaySunDirection)(hour(9), new THREE.Vector3());
+    assert.deepEqual(target.toArray(), expected.toArray(), `quality ${quality}`);
+  }
   // Indoors still wins afterwards: the room's light direction is applied after the key light.
-  assert.ok(update.indexOf("setWorldLightIndoor") > update.indexOf("classicKeyLightDirection"));
+  assertOrder(update, ["classicKeyLightDirection(", "setWorldLightIndoor"]);
 });

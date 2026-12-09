@@ -196,11 +196,16 @@ test("6.27b a spell model plays Stand, then Hold for an aura or Decay for a one-
   assert.ok(pick.animation === SPELL_ANIM_STAND && Math.abs(pick.time - 0.7) < 1e-9);
   assert.equal(spellOneShotModelMs(shield), 1800);
   // The renderer drives it for models that declare Hold or Decay, and samples their batches on that sequence.
-  const { readFileSync } = await import("node:fs");
-  const source = readFileSync(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-  assert.match(source, /if \(!this\.#sequenceSpellModel\(visual, now, client\) && !this\.#sequenceMissileModel\(visual, now, client\)\) \{\s+visual\.skinned\.mixer\.update\(elapsed\);/);
+  // 13.09 (09.12, lane units): by member, guard and call arguments.
+  const { assertGuard, callArgumentsAt, rendererMember } = await import("./source-pins.mjs");
+  assertGuard(await rendererMember("#updateVisuals"), "visual.skinned.mixer.update(elapsed)",
+    ["!this.#sequenceSpellModel(visual, now, client)", "!this.#sequenceMissileModel(visual, now, client)"], "a sequenced model");
   // 26.10 (6.27): + on the sequence's own time (its tracks hold their last key, Particles.ts `sampleTrack`).
-  assert.match(source, /updateBatchColours\(visual\.built\.animatedBatches, visual\.sequenceMs \?\? 0, now, visual\.sequenceSlot, true\)/);
+  const effects = await rendererMember("#updateEffects");
+  const sequenced = "updateBatchColours(visual.built.animatedBatches, visual.sequenceMs";
+  assertGuard(effects, sequenced, ["visual.sequenceSlot !== undefined"], "a sequenced model's batches");
+  assert.deepEqual(callArgumentsAt(effects, sequenced, "updateBatchColours"),
+    ["visual.built.animatedBatches", "visual.sequenceMs ?? 0", "now", "visual.sequenceSlot", "true"]);
 });
 
 test("6.27b a spline emitter spawns along its Bézier by arc length, first at the end, straight up, rate × end (0x00981d40)", async () => {
@@ -263,11 +268,48 @@ test("6.27b a sphere of no radius throws along its drawn azimuth, not straight u
 });
 
 test("6.27b an aura's held model plays its Decay when the aura ends (OnSpellEffectClear 0x00743250)", async () => {
-  const { readFileSync } = await import("node:fs");
-  const source = readFileSync(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-  const cancel = source.slice(source.indexOf("  cancelSpellVisual(id: number): void {"), source.indexOf("  retimeSpellVisual(id: number"));
-  assert.match(cancel, /visual\.decayStartedAt = now;\n\s+visual\.instance\.endsAt = now \+ Math\.min\(MODEL_VFX_MAX_MS, decay\.duration \* 1000\);\n\s+continue;/);
-  assert.match(source, /if \(visual\.decayStartedAt !== undefined && durations\.decay !== undefined\) \{[\s\S]{0,200}pick\.animation = SPELL_ANIM_DECAY;/);
+  // 13.09 (09.12, lane units): `cancelSpellVisual` is run (methodHarness), the Decay override pinned by guard and order.
+  const { assertOrder, assertSomeGuard, methodHarness, rendererMember, rendererSource, withInertFields } = await import("./source-pins.mjs");
+  const { SPELL_ANIM_DECAY } = await import("../dist/code/browser/SpellModelSequence.js");
+  const Harness = await methodHarness(await rendererSource(), "WorldRenderer3D", ["cancelSpellVisual"],
+    { SPELL_ANIM_DECAY, MODEL_VFX_MAX_MS: 5_000, visualHasStarted: (instance, now) => instance.startedAt <= now });
+  const visual = (playback, decaySeconds, extra = {}) => ({
+    handle: 7, key: `v:${playback}`, skinned: {}, instance: { modelPlayback: playback, startedAt: 0, endsAt: 1, ...extra },
+    template: { clips: new Map(decaySeconds === undefined ? [] : [[SPELL_ANIM_DECAY, { duration: decaySeconds }]]) },
+  });
+  const cancel = (visuals) => {
+    const renderer = withInertFields(Object.assign(new Harness(), {
+      spellVisualIds: { delete: (id) => (id === 3 ? 7 : undefined) }, visuals, pendingVisualAnimations: [], actions: new Map(),
+    }));
+    const before = performance.now();
+    renderer.cancelSpellVisual(3);
+    return before;
+  };
+  const held = visual("hold", 1.25);
+  const visuals = [held];
+  const before = cancel(visuals);
+  assert.deepEqual(visuals, [held], "a held aura model with a Decay stays to play it out");
+  assert.ok(held.decayStartedAt >= before);
+  assert.equal(held.instance.endsAt, held.decayStartedAt + 1250, "it ends when its Decay does");
+  const long = visual("hold", 9);
+  cancel([long]);
+  assert.equal(long.instance.endsAt, long.decayStartedAt + 5_000, "never past the model cap");
+  for (const [label, gone] of [["a one-shot", visual("once", 1.25)], ["a held model without Decay", visual("hold", undefined)],
+    ["a missile in flight", visual("hold", 1.25, { flight: {} })], ["one not yet started", visual("hold", 1.25, { startedAt: Infinity })]]) {
+    const list = [gone];
+    cancel(list);
+    assert.deepEqual(list, [], `${label} goes at once`);
+    assert.equal(gone.decayStartedAt, undefined);
+  }
+  const decaying = visual("hold", 1.25);
+  decaying.decayStartedAt = 5;
+  const again = [decaying];
+  cancel(again);
+  assert.deepEqual(again, [], "a second clear while it decays removes it");
+  const sequence = await rendererMember("#sequenceSpellModel");
+  assertSomeGuard(sequence, ["visual.decayStartedAt !== undefined", "durations.decay !== undefined"], "the aura has gone");
+  assertOrder(sequence, ["const pick = spellModelSequence(", "visual.decayStartedAt !== undefined", "pick.animation = SPELL_ANIM_DECAY",
+    "template.clips.get(pick.animation)"], "Decay once from that moment, over the sequence's own pick");
 });
 
 test("6.27b a spell with a SpellMissile row is never thinned by distance (0x00745230 → 0x006f75f0)", async () => {

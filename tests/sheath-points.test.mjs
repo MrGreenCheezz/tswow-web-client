@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync } from "node:fs";
+import { callArguments, functionSource, memberSource, readSource, rendererMember } from "./source-pins.mjs";
 import {
   SHEATH_MELEE, SHEATH_RANGED, SHEATH_UNARMED, attachmentPoint,
 } from "../dist/code/browser/Attachment.js";
@@ -99,16 +100,22 @@ test("where the SheatheType comes from: the item, else the unit's worn table", (
   assert.equal(wornSheathes([{ slot: 15, inventoryType: 17, displayId: 1 }]), undefined, "nothing known, no table");
 });
 
-test("the renderer hangs through worldAttachmentPoint and the corpse/item plumbing carries the type", () => {
-  const renderer = readFileSync(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
+test("the renderer hangs through worldAttachmentPoint and the corpse/item plumbing carries the type", async () => {
+  // 13.09 (09.12, lane units): by member and call arguments; the gateway's row by behaviour.
   // 12.10 6.08: the sheath state is the unit's, or the own draw/sheathe ceremony's while it runs.
-  assert.match(renderer,
-    /worldAttachmentPoint\(item, (?:sheath|ceremony \? ceremonySheath\(ceremony, item\.slot, now\) : sheath),\s*sheatheOf\(item, metadata\)\)/);
+  const hung = callArguments(await rendererMember("#updateAttachments"), "worldAttachmentPoint");
+  assert.equal(hung[0], "item");
+  assert.match(hung[1], /^(?:sheath|ceremony \? ceremonySheath\(ceremony, item\.slot, now\) : sheath)$/);
+  assert.equal(hung[2], "sheatheOf(item, metadata)");
   const frames = readFileSync(new URL("../src/browser/ui/UnitModels.ts", import.meta.url), "utf8");
   assert.match(frames, /wornSheathes\(equipment\)/);
-  const metadata = readFileSync(new URL("../src/browser/ItemMetadata.ts", import.meta.url), "utf8");
-  assert.match(metadata, /sheath: template\.sheath/);
-  assert.match(metadata, /left\.sheath === right\.sheath/);
-  const npc = readFileSync(new URL("../src/gateway/NpcWeapons.ts", import.meta.url), "utf8");
-  assert.match(npc, /SheatheType/);
+  const metadata = await readSource("browser/ItemMetadata.ts");
+  assert.match(memberSource(metadata, "#absorb"), /\bsheath: template\.sheath\b/);
+  assert.match(functionSource(metadata, "sameItemMetadata"), /\bleft\.sheath === right\.sheath\b/);
+  // The creature's weapon row carries Item.SheatheType (Wow.exe 0x00725010 reads it at +0x1c).
+  const { npcWeaponsFor } = await import("../dist/code/gateway/NpcWeapons.js");
+  const row = { InventoryType: 13, ClassID: 2, SubclassID: 7, DisplayInfoID: 0, SheatheType: 3 };
+  const items = { rowOf: (entry) => entry, int: (_row, name) => row[name] };
+  const [weapon] = npcWeaponsFor(items, { weaponModels: () => [{ model: "m", texture: "t" }] }, [5]);
+  assert.equal(weapon.sheathe, 3);
 });

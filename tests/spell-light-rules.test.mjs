@@ -2,8 +2,8 @@
 // the enhanced profile — by the spell's DispelType, or by the effect model's own name where the spell says nothing
 // (the wolves' cosmetic «Поражение болезнью», 71764: physical, DispelType 0, `BestowDisease_Impact_Chest.m2`).
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
 import test from "node:test";
+import { allCallArguments, rendererMember } from "./source-pins.mjs";
 
 import {
   planSpellAuraState, planSpellAuraDone, spellGivesNoLight, spellModelGivesNoLight,
@@ -74,9 +74,9 @@ test("wiring: the client accepts a positive DispelType and refuses a malformed o
   } finally {
     globalThis.fetch = original;
   }
-  const renderer = await readFile(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
   // Protects the two call sites (a unit's held spell light, the visuals' own lights): no behaviour check reaches them
-  // without a whole renderer.
-  assert.match(renderer, /spellLightKind\(entry\.spell\.instance\)/);
-  assert.match(renderer, /spellLightKind\(visual\.instance\)/);
+  // without a whole renderer. 13.09 (09.12, lane units): by member, not the whole file.
+  const lightKinds = allCallArguments(await rendererMember("#updateEffects"), "spellLightKind").map(([argument]) => argument);
+  assert.ok(lightKinds.includes("entry.spell.instance"), `a held spell's light (${lightKinds})`);
+  assert.ok(lightKinds.includes("visual.instance"), `a visual's own light (${lightKinds})`);
 });

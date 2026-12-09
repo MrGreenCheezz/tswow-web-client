@@ -26,6 +26,7 @@ import { renderSwitches, resetRenderSwitches, setRenderSwitches } from "../dist/
 import {
   assertDeclaredBeforeUse, declarations, preprocess, resolveIncludes, typeCheck, typeOf,
 } from "./glsl-static-check.mjs";
+import { callArguments, rendererMember, rendererSource } from "./source-pins.mjs";
 
 // ---------------------------------------------------------------- generator
 
@@ -429,10 +430,11 @@ test("7.16 Г program: per-vertex pow(N·H, 20), mask blended like the colour, a
 });
 
 test("the renderer sets the specular strength with the baked shadow's, once per lighting change", async () => {
-  const source = await readFile(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-  const body = source.slice(source.indexOf("  setLightingQuality(quality: number): void {"));
-  assert.match(body.slice(0, body.indexOf("\n  }\n")), /setTerrainSpecularStrength\(terrainSpecularStrength\(next\.quality\)\)/);
-  assert.equal(source.split("setTerrainSpecularStrength(").length - 1, 1, "and nowhere per frame");
+  // 13.09 (09.12): by member and argument; the value per quality is `terrainSpecularStrength`'s test above.
+  const member = await rendererMember("setLightingQuality");
+  assert.deepEqual(callArguments(member, "setTerrainSpecularStrength"), ["terrainSpecularStrength(next.quality)"]);
+  // `callArguments` over every file of the renderer asserts the one call: nowhere per frame.
+  callArguments(await rendererSource(), "setTerrainSpecularStrength");
 });
 
 // ---------------------------------------------------------------- 05.10 review (7.16 Б/Г)

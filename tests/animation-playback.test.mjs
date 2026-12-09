@@ -2,8 +2,8 @@
 // it leaves adds its Flags (0x10 backwards, 0x20 hold) to a mode that 0x00826b00 applies (modes 1/3 negate the speed
 // and start at the end, 2/3 then stop it). See src/browser/AnimationPlayback.ts.
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import test from "node:test";
+import { assertOrder, assertSomeGuard, callArguments, initializerOf, rendererMember } from "./source-pins.mjs";
 import * as THREE from "three";
 import {
   PLAYBACK_BACKWARD, PLAYBACK_FORWARD, PLAYBACK_HOLD_FIRST, PLAYBACK_HOLD_LAST, applyPlayback, fallbackPlayback,
@@ -103,20 +103,18 @@ test("0x00826b00 on a mixer action: backwards from the end, or held on the first
   }
 });
 
-test("the renderer plays the base, the transitions and the packet poses in their mode", () => {
-  const source = readFileSync(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-  const play = source.slice(source.indexOf("  #playAnimation("), source.indexOf("  #clearOverlay("));
-  assert.match(play, /mode: PlaybackMode = PLAYBACK_FORWARD,/);
-  assert.equal((play.match(/applyPlayback\(/g) ?? []).length, 4, "every start and restart of either slot");
-  assert.match(play, /unit\.animationMode = mode;/);
-  assert.match(play, /unit\.overlayAnimationMode = mode;/);
-  assert.match(play, /if \(held \|\| \(playsAs\(unit\.action, wantedLoop\) && unit\.action\.isRunning\(\)\)\) return;/);
-  const base = source.slice(source.indexOf("  #poseBase("), source.indexOf("  #playAnimation("));
-  assert.match(base, /const mode = gait === chosen\.animation \? chosen\.mode \?\? PLAYBACK_FORWARD : PLAYBACK_FORWARD;/);
-  const poseUnit = source.slice(source.indexOf("  #poseUnit("), source.indexOf("  #showUnitAction("));
-  assert.match(poseUnit, /fallbackPlayback\(transition!, overlay\)/);
-  const start = source.slice(source.indexOf("  #startUnitAction("), source.indexOf("  #shownAs("));
-  assert.match(start, /wantedPlayback\(pending\.wanted, animation\)/);
-  const gait = source.slice(source.indexOf("  #applyUnitGait("), source.indexOf("  #poseUnit("));
-  assert.match(gait, /unit\.animationMode === PLAYBACK_BACKWARD \? -1 : 1/);
+// 13.09 (09.12, lane units): by member, order, guard and call arguments; the count of `applyPlayback(` (4) is now the
+// order of the starts it stood for — overlay slot (restart, new action), then the base slot (restart, new action).
+test("the renderer plays the base, the transitions and the packet poses in their mode", async () => {
+  const play = await rendererMember("#playAnimation");
+  assert.match(play, /mode: PlaybackMode = PLAYBACK_FORWARD\b/);
+  assertOrder(play, ["applyPlayback(current, mode, loop)", "applyPlayback(next, mode, loop)", "unit.overlayAnimationMode = mode",
+    "applyPlayback(unit.action, mode, loop)", "applyPlayback(next, mode, loop)", "unit.animationMode = mode"],
+  "every start and restart of either slot");
+  assertSomeGuard(play, ["held || (playsAs(unit.action, wantedLoop) && unit.action.isRunning())"], "a held frame stays");
+  assert.equal(initializerOf(await rendererMember("#poseBase"), "mode"),
+    "gait === chosen.animation ? chosen.mode ?? PLAYBACK_FORWARD : PLAYBACK_FORWARD");
+  assert.deepEqual(callArguments(await rendererMember("#poseUnit"), "fallbackPlayback"), ["transition!", "overlay"]);
+  assert.deepEqual(callArguments(await rendererMember("#startUnitAction"), "wantedPlayback"), ["pending.wanted", "animation"]);
+  assert.match(await rendererMember("#applyUnitGait"), /unit\.animationMode === PLAYBACK_BACKWARD \? -1 : 1/);
 });

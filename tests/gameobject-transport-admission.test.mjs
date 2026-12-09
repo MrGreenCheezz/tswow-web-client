@@ -1,7 +1,7 @@
 // 7.05 variant A (owner decision 05.10): moving transports outside the game-object limits.
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
 import test from "node:test";
+import { assignedExpression, callArguments, rendererMember } from "./source-pins.mjs";
 import * as THREE from "three";
 
 import {
@@ -126,16 +126,14 @@ test("a ship built far out keeps its rooms once it has sailed to the player", ()
 });
 
 test("the renderer wires the transport range, quota and WMO viewer into #updateGameObjects", async () => {
-  const source = await readFile(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-  const start = source.indexOf("  #updateGameObjects(");
-  const end = source.indexOf("  #stampGameObjectAdmission(", start);
-  assert.ok(start > 0 && end > start);
-  const body = source.slice(start, end);
-  assert.match(body, /gameObjectWithinAdmissionRange\(distance, transport, GAMEOBJECT_RANGE\)/);
-  assert.match(body, /selectGameObjectAdmissionWithTransports\(candidates, GAMEOBJECT_BUDGET\)/);
-  assert.match(body, /transport = gameObjectWireIsMovingTransport\(object\)/);
-  assert.match(body, /transportWmoViewer\(rendered\.wmo\.modelToWorld, rendered\.node, player,/);
-  assert.doesNotMatch(body, /distance > GAMEOBJECT_RANGE\)/);
+  // 13.09 (09.12): by member and argument position (was regexes over a slice up to the next member). The pass itself
+  // runs end to end in tests/gameobject-visibility-admission.test.mjs.
+  const body = await rendererMember("#updateGameObjects");
+  assert.deepEqual(callArguments(body, "gameObjectWithinAdmissionRange"), ["distance", "transport", "GAMEOBJECT_RANGE"],
+    "the range is decided by the transport rule, not a plain `distance > GAMEOBJECT_RANGE`");
+  assert.deepEqual(callArguments(body, "selectGameObjectAdmissionWithTransports"), ["candidates", "GAMEOBJECT_BUDGET"]);
+  assert.equal(assignedExpression(body, "const transport"), "gameObjectWireIsMovingTransport(object)");
+  assert.deepEqual(callArguments(body, "transportWmoViewer").slice(0, 3), ["rendered.wmo.modelToWorld", "rendered.node", "player"]);
 });
 
 // 05.10: ревью 7.05 — a zeppelin's hull (transport_zeppelin.wmo, exterior group 77.8 × 37.9 × 55.8
@@ -158,13 +156,13 @@ test("a moving transport's hull holds the transport range whatever its size or b
   assert.deepEqual(wmoGroupsInRange(model, boxes, player, undefined, GAMEOBJECT_TRANSPORT_SHELL_RANGE), [1]);
   assert.deepEqual(wmoGroupsInRange(model, boxes, { x: 0, y: 800, z: 0 }, undefined, GAMEOBJECT_TRANSPORT_SHELL_RANGE), []);
 
-  const source = await readFile(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-  const start = source.indexOf("  #updateGameObjects(");
-  const body = source.slice(start, source.indexOf("  #stampGameObjectAdmission(", start));
-  assert.match(body, /#updateWmoGroups\(rendered\.wmo, viewer, rendered\.node, client, false,\s*\n?\s*transportShell \? GAMEOBJECT_TRANSPORT_SHELL_RANGE : undefined\)/);
-  const groups = source.slice(source.indexOf("  #updateWmoGroups("), source.indexOf("  #wmoRoomsFromOpenAir("));
+  const body = await rendererMember("#updateGameObjects");
+  const rooms = callArguments(body, "this.#updateWmoGroups");
+  assert.equal(rooms[1], "viewer");
+  assert.equal(rooms[5], "transportShell ? GAMEOBJECT_TRANSPORT_SHELL_RANGE : undefined");
+  assert.equal(assignedExpression(body, "const transportShell"), "gameObjectWireIsMovingTransport(object)");
   // P1-12a: the placement's range table answers with the hull leash (tests/wmo-range-table.test.mjs).
-  assert.match(groups, /placed\.ranges\.select\(player\.x, player\.y, shellRange\)/);
+  assert.deepEqual(callArguments(await rendererMember("#updateWmoGroups"), "placed.ranges.select"), ["player.x", "player.y", "shellRange"]);
   const { WmoRangeTable } = await import("../dist/code/browser/WmoGroupRange.js");
   const table = new WmoRangeTable(model, boxes, 60, wmoShellRange);
   assert.deepEqual(table.select(player.x, player.y), []);

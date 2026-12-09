@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
+import * as THREE from "three";
 
+import { readSource, rendererHarness, rendererMember, withInertFields } from "./source-pins.mjs";
 import {
   UNDERWATER_CANAL_TINT, UNDERWATER_CROSSING_BAND, UNDERWATER_LAKE_TINT,
   UNDERWATER_MAX_FOG, UNDERWATER_MENISCUS_YARDS, UNDERWATER_RIPPLE_YARDS,
@@ -179,32 +181,47 @@ test("P3-7 a WMO liquid hit carries its surface in world coordinates and still a
 // --- where the pass sits, and what turns it off ---------------------------------------------------
 
 test("P3-8 the overlay is its own scene, drawn only when all three answers say so", async () => {
-  const source = await readFile(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-  const start = source.indexOf("  #drawUnderwaterOverlay(now: number): void {");
-  const end = source.indexOf("\n  setLightingQuality(quality: number): void {", start);
-  assert.ok(start >= 0 && end > start, "the overlay pass boundary must exist");
-  const pass = source.slice(start, end);
-  // It has to live outside `draw()`'s own source span, which the submission test slices between
-  // `draw(` and `#resetFrameCounters` and reads as the frame itself.
-  const drawEnd = source.indexOf("\n  #resetFrameCounters(): void {");
-  assert.ok(drawEnd >= 0 && start > drawEnd, "the helper sits below the slice draw() is pinned by");
+  // 13.09 (09.12, lane look): `#drawUnderwaterOverlay` runs on its own text with the real frame answer. (A pin that
+  // the member sits below `#resetFrameCounters` — member order — is gone: see the lane report.)
+  const Harness = await rendererHarness(["#drawUnderwaterOverlay"], {
+    underwaterOverlayFrame, underwaterCrossingBand, liquidClassOf: () => "water",
+    UNDERWATER_MENISCUS_YARDS, UNDERWATER_RIPPLE_YARDS,
+  });
+  const h = withInertFields(new Harness());
+  const renders = [];
+  const camera = new THREE.PerspectiveCamera(60, 16 / 9, 0.5, 1000);
+  const uniforms = {
+    invViewProj: { value: new THREE.Matrix4() }, tint: { value: new THREE.Vector4() },
+    waterZ: { value: 0 }, params: { value: new THREE.Vector4() },
+  };
+  Object.assign(h, {
+    underwaterOverlayEnabled: true, underwaterSurface: { height: 10, flags: 0, entry: 0 }, camera,
+    underwaterUniforms: uniforms, wmoRoomFogApplied: false, lightSample: undefined,
+    overlayScene: "overlay-scene", overlayCamera: "overlay-camera", renderer: { render: (...args) => renders.push(args) },
+  });
+  camera.position.y = 4;
+  h.underwaterOverlayEnabled = false;
+  h.drawUnderwaterOverlay(2500);
+  h.underwaterOverlayEnabled = true;
+  h.underwaterSurface = undefined;
+  h.drawUnderwaterOverlay(2500);
+  h.underwaterSurface = { height: 10, flags: 0, entry: 0 };
+  camera.position.y = 40;
+  h.drawUnderwaterOverlay(2500);
+  assert.deepEqual(renders, [], "the switch, then the surface, then the geometry decide before a single GL call is made");
+  assert.equal(uniforms.waterZ.value, 0, "and before a uniform is written");
+  camera.position.y = 4;
+  h.drawUnderwaterOverlay(2500);
+  assert.deepEqual(renders, [["overlay-scene", "overlay-camera"]], "the eye is the camera's own, in scene units");
+  assert.equal(uniforms.waterZ.value, 10);
+  // Deterministic replay: the seam ripples on the frame's own clock, never on wall time.
+  assert.equal(uniforms.params.value.y, 2.5);
+  const expected = underwaterOverlayFrame(h.underwaterSurface, 4, underwaterCrossingBand(camera.near, camera.fov), "water");
+  assert.equal(uniforms.tint.value.w, expected.fogStrength);
 
-  const switchGuard = pass.indexOf("if (!this.#underwaterOverlayEnabled) return;");
-  const surfaceGuard = pass.indexOf("if (!surface) return;");
-  const frameGuard = pass.indexOf("if (!frame) return;");
-  const submit = pass.indexOf("this.#renderer.render(this.#overlayScene, this.#overlayCamera);");
-  assert.ok(switchGuard >= 0 && surfaceGuard > switchGuard && frameGuard > surfaceGuard && submit > frameGuard,
-    "the switch, then the surface, then the geometry decide before a single GL call is made");
-  // Deterministic replay: the seam ripples on the frame's own clock, never on wall time. Read
-  // without the comments, one of which names the clock this must not use.
-  const code = pass.split("\n").filter((line) => !line.trim().startsWith("//")).join("\n");
-  assert.match(code, /now \/ 1000/);
-  assert.equal(code.includes("performance.now"), false);
-  assert.match(pass, /this\.#camera\.position\.y/, "the eye is the camera's own, in scene units");
-
-  assert.match(source, /this\.#overlayScene\.traverse\(visit\);/,
+  assert.ok((await rendererMember("visitRetainedResources")).includes("this.#overlayScene.traverse(visit)"),
     "the third live scene is visited by the retained-resource walk like the other two");
-  assert.match(source, /this\.#underwaterSurface = undefined;/,
+  assert.ok((await rendererMember("clearWorldResources")).includes("this.#underwaterSurface = undefined"),
     "a world teardown drops the observed surface");
 });
 
@@ -247,12 +264,17 @@ test("P3-9 the switch is a leaf setting, a renderer mutator and a readback field
   assert.match(settings, /setUnderwaterOverlay\?\.\(settingBoolean\(values, "underwaterOverlay"\)\)/,
     "applySettings pushes it like every other renderer-owned option");
 
-  const renderer = await readFile(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-  assert.match(renderer, /underwaterOverlay: this\.#underwaterOverlayEnabled,/,
-    "the applied value is readable back for the formal benchmark");
+  const Readback = await rendererHarness(["benchmarkGraphicsConfiguration"]);
+  const readback = withInertFields(new Readback());
+  readback.lightingProfile = { quality: 0 };
+  for (const applied of [true, false]) {
+    readback.underwaterOverlayEnabled = applied;
+    assert.equal(readback.benchmarkGraphicsConfiguration.underwaterOverlay, applied,
+      "the applied value is readable back for the formal benchmark");
+  }
 
   // Scout rule: a renderer mutator that the formal host does not know about fails a formal run.
-  const host = await readFile(new URL("../src/browser/LiveFormalRenderBenchmarkHost.ts", import.meta.url), "utf8");
+  const host = await readSource("browser/LiveFormalRenderBenchmarkHost.ts");
   const allowlist = host.slice(host.indexOf("const RENDERER_MUTATORS = ["), host.indexOf("] as const;\n\ntype RendererMutatorName"));
   assert.match(allowlist, /"setUnderwaterSurface"/, "the per-frame surface push is intercepted");
   assert.match(allowlist, /"setUnderwaterOverlay"/, "so is the switch");
@@ -264,7 +286,7 @@ test("P3-9 the switch is a leaf setting, a renderer mutator and a readback field
 });
 
 test("P3-10 the loop pushes one surface per frame, from the query the light slot already made", async () => {
-  const loop = await readFile(new URL("../src/browser/game/Loop.ts", import.meta.url), "utf8");
+  const loop = await readSource("browser/game/Loop.ts");
   const frameStart = loop.indexOf("function frame(now: number): void {");
   const frame = loop.slice(frameStart, loop.indexOf("\n}\n\n/**\n * One frame", frameStart));
   const lighting = frame.indexOf("game.renderer?.updateLighting(lightSample, half, underwater);");

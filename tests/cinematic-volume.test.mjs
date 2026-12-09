@@ -231,7 +231,10 @@ test("22.10 (7.30): the sun's effects fade where the client draws no sun", async
   assert.ok(!names.includes("cinematic-volume"), "no march without a sun");
   assert.equal(u.volumeLight.value.x, 0);
   post.dispose();
-  const { readFile } = await import("node:fs/promises");
-  const source = await readFile(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-  assert.match(source, /light\.sunHidden = !clientDrawsSun\(this\.#sky\.visible,\s*skyboxCoversSky\(this\.#skyboxGroup\.children\.length > 0, sample\.skyboxFlags\)\);/);
+  // 13.09 (09.12, lane look): the renderer's side by member and argument (the rule is clientDrawsSun, above).
+  const { callArguments, rendererMember } = await import("./source-pins.mjs");
+  const sync = await rendererMember("#syncCinematicLight");
+  assert.ok(sync.includes("light.sunHidden = !clientDrawsSun("), "the frame's light says when the client draws no sun");
+  assert.deepEqual(callArguments(sync, "clientDrawsSun"),
+    ["this.#sky.visible", "skyboxCoversSky(this.#skyboxGroup.children.length > 0, sample.skyboxFlags)"]);
 });

@@ -23,6 +23,7 @@ import { gatewayGenerationPush } from "../dist/code/browser/GatewayGeneration.js
 import { BenchCrowd, BenchUnitModels, benchScenario } from "../dist/code/browser/bench/BenchScene.js";
 import { flipRows } from "../dist/code/browser/PixelPng.js";
 import { BENCHMARK_SCRIPT_FILES, RENDER_WORKER_SCRIPT_FILES, buildRenderWorkerBench } from "../bench/build.mjs";
+import { readSource } from "./source-pins.mjs";
 
 const SRC = fileURLToPath(new URL("../src/", import.meta.url));
 const ROOT = fileURLToPath(new URL("../", import.meta.url));
@@ -246,7 +247,7 @@ test("the render worker entry imports no page-only module and reads no page glob
   const code = (text) => text.split("\n").filter((line) => !/^\s*(\/\/|\*|\/\*\*)/.test(line)).join("\n");
   for (const file of ["bench/BenchRender.worker.ts", "bench/BenchRenderSide.ts", "bench/BenchScene.ts", "WorkerRenderHost.ts",
     "RenderWorkerBridge.ts", "RenderWorkerProtocol.ts", "PixelPng.ts"]) {
-    const source = code(await readFile(path.join(SRC, "browser", ...file.split("/")), "utf8"));
+    const source = code(await readSource(`browser/${file}`)); // 13.09 (09.12): through the shared reader
     for (const pattern of [/\bwindow\./, /\bdocument\./, /(?<![.\w])location\./, /\.clientWidth\b/, /new ResizeObserver\b/]) {
       assert.doesNotMatch(source, pattern, file);
     }

@@ -1,17 +1,24 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
 import test from "node:test";
 import * as THREE from "three";
+import ts from "typescript";
 
 import { selectUnitAdmission } from "../dist/code/browser/RenderAdmission.js";
 import {
   compositeUnitVisibilityRadius,
   conservativeUnitVisibilityRadius,
   UNIT_GEAR_SILHOUETTE_ALLOWANCE,
+  unitObjectScale,
   unitSphereVisibleInFrustum,
   unitWireHasCompositeSilhouette,
 } from "../dist/code/browser/WorldRenderer3D.js";
+import { hypot2 } from "../dist/code/browser/GroundCover.js";
+import { fieldFloat } from "../dist/code/world/WorldState.js";
 import { UPDATE_FIELDS } from "../dist/code/generated/updateFields.js";
+import {
+  assertOrder, assignedExpressions, methodHarness, rendererMember, rendererSource, topLevelDeclarations,
+  withInertFields,
+} from "./source-pins.mjs";
 
 function cameraFrustum() {
   const camera = new THREE.PerspectiveCamera(60, 1, 0.1, 500);
@@ -139,70 +146,132 @@ test("05.10 review: a creature's virtual item words fail open like a player's we
   }
 });
 
+/**
+ * 13.09 (09.12): `#updateUnits` run as it is over a small world, its collaborators inert except the ones admission
+ * reads. The camera sits at the origin looking down scene −z, i.e. along world +y.
+ */
+async function unitPass(source, { isolation = false } = {}) {
+  const Pass = await methodHarness(source ?? await rendererSource(), "WorldRenderer3D", ["#updateUnits"], {
+    hypot2, selectUnitAdmission, unitSphereVisibleInFrustum, UNIT_DRAW_DISTANCE: 220, UNIT_BUDGET: 64, UNIT_FRUSTUM_MARGIN: 1,
+  });
+  const pass = withInertFields(new Pass());
+  const camera = new THREE.PerspectiveCamera(60, 1, 0.1, 500);
+  camera.lookAt(0, 0, -1);
+  camera.updateProjectionMatrix();
+  camera.updateMatrixWorld(true);
+  const node = () => ({ visible: true });
+  const retained = (guid) => ({ guid, node: node(), material: { dispose() {} } });
+  const units = new Map([[1n, retained(1n)], [2n, { ...retained(2n), node: { visible: false } }], [3n, retained(3n)]]);
+  const drawn = [];
+  const measured = [];
+  Object.assign(pass, {
+    camera, frustum: new THREE.Frustum(), frustumMatrix: new THREE.Matrix4(),
+    selection: { target: undefined, focus: undefined },
+    formalBenchmarkIsolation: isolation,
+    portraits: { targetGuids: () => [4n] },
+    units,
+    actions: new Map([[3n, "swing"]]),
+    unitVisibilityRadius: (object, unit) => { measured.push([object.guid, unit]); return 1; },
+    unitShadowSeen: () => false,
+    drawUnit: (object) => {
+      drawn.push(object.guid);
+      const drawnUnit = units.get(object.guid);
+      if (drawnUnit) drawnUnit.node.visible = true; // what the real draw does to a retained node
+    },
+  });
+  const unit = (guid, x, y) => [guid, { guid, typeId: 3, position: { x, y, z: 0 }, fields: new Map() }];
+  const state = { selfGuid: undefined, objects: new Map([
+    unit(1n, 0, -10), // behind the camera, in range
+    unit(2n, 0, 10), // in front, retained but hidden last frame
+    unit(3n, 500, 0), // out of range
+    unit(4n, 0, -300), // a portrait's unit: behind and out of range
+  ]) };
+  // Admission must not reach for a model: the client is only for the units it draws.
+  const client = new Proxy({}, { get(_target, key) { throw new Error(`admission read client.${String(key)}`); } });
+  pass.updateUnits(state, { x: 0, y: 0, z: 0 }, 0, 0, client);
+  return { pass, units, drawn, measured };
+}
+
 test("renderer admission is lookup-free, current-only, and keeps culled residents dormant", async () => {
-  const source = await readFile(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-  const updateStart = source.indexOf("  #updateUnits(");
-  const updateEnd = source.indexOf("\n  /**", updateStart + 10);
-  const update = source.slice(updateStart, updateEnd);
-  const admissionAt = update.indexOf("const admission = selectUnitAdmission");
-  const frustumAt = update.indexOf("this.#frustumMatrix.multiplyMatrices");
-  assert.ok(updateStart >= 0 && updateEnd > updateStart && frustumAt >= 0 && admissionAt > frustumAt,
+  // The frustum is composed before admission (the harness's frustum is fresh, so the order is pinned here).
+  assertOrder(await rendererMember("#updateUnits"), ["this.#frustum.setFromProjectionMatrix(", "selectUnitAdmission("],
     "the camera frustum is composed before unit budget admission");
+  const { pass, units, drawn, measured } = await unitPass();
+  assert.deepEqual(drawn, [4n, 2n], "the pinned portrait unit first, then the visible one; the culled one is not drawn");
+  assert.deepEqual(measured.map(([guid]) => guid), [1n, 2n], "only unpinned in-range candidates are measured");
+  assert.equal(measured[0][1], units.get(1n), "admission reads only retained renderer measurements after wire fields");
+  assert.equal(units.has(1n), true, "every distance-resident candidate remains resident even when visibility rejects it");
+  assert.equal(units.get(1n).node.visible, false, "culled and budget-dormant retained nodes are hidden every frame");
+  assert.equal(units.get(2n).node.visible, true, "camera re-entry draws an admitted retained unit in the same frame, and it stays shown");
+  assert.equal(units.has(3n), false, "out of range: taken apart");
+  assert.equal(pass.actions.has(3n), false, "with its queued actions");
+  const isolated = await unitPass(undefined, { isolation: true });
+  assert.deepEqual(isolated.drawn, [2n], "portrait protection remains outside formal benchmark isolation");
 
-  // 05.10 suite-fix: since 05.10-A7a-G2 (6.05) the loop takes each `candidate` and views a corpse
-  // (typeId 7) as its body (`corpseUnitView`) before the same `object` checks.
-  const passAt = update.indexOf("for (const candidate of state.objects.values())");
-  assert.ok(passAt >= 0 && passAt < admissionAt, "the candidate pass precedes admission");
-  const candidatePass = update.slice(passAt, admissionAt);
-  for (const forbidden of ["creatureModel?.(", "mountModel?.(", "mountDisplayModel(", "client?.model", "#drawUnit(", "image("]) {
-    assert.equal(candidatePass.includes(forbidden), false, `admission must not call ${forbidden}`);
-  }
-  assert.match(candidatePass, /this\.#units\.get\(object\.guid\)/,
-    "admission reads only retained renderer measurements after wire fields");
-  assert.match(update, /const inRange = new Set\(candidates\.map\(\(\{ value \}\) => value\.guid\)\)/,
-    "every distance-resident candidate remains resident even when visibility rejects it");
-  assert.match(update, /if \(inRange\.has\(guid\) && !drawn\.has\(guid\)\) unit\.node\.visible = false/,
-    "culled and budget-dormant retained nodes are hidden every frame");
-  assert.match(update, /for \(const \[rank, \{ value: object, distance \}\] of admission\.admitted\.entries\(\)\)/,
-    "camera re-entry draws and updates an admitted retained unit in the same frame");
+  // The settled appearance stamps authored attachments before later admission frames.
+  assert.ok(assignedExpressions(await rendererMember("#drawUnit"), "unit.admissionHasAuthoredAttachments")
+    .includes("(metadata?.appearance?.attached.length ?? 0) > 0"));
+});
 
-  const radiusStart = source.indexOf("  #unitVisibilityRadius(");
-  const radiusEnd = source.indexOf("\n  /**", radiusStart + 10);
-  const radius = source.slice(radiusStart, radiusEnd);
-  assert.match(radius, /!unit\.wvm \|\| !unit\.built/);
-  assert.match(radius, /unitWireHasCompositeSilhouette\(object\)/,
-    "live mount/equipment wire state is checked before retained model measurements");
-  assert.match(radius, /unit\.body/);
-  assert.match(radius, /unit\.decodedModel \|\| unit\.legacyGeometry\n/,
-    "stand-ins and legacy bodies fail open");
-  assert.doesNotMatch(radius, /\|\| unit\.mount \|\|/,
-    "a built mount is measured, not a reason to fail open");
-  assert.match(radius, /if \(mountDisplayId !== 0 \|\| unit\.mount\) \{\s*\/\/[^\n]*\n\s*if \(!unit\.mount\) return undefined;/,
-    "a mount on the wire fails open only until its model is built");
-  assert.match(radius, /mount = \{ radius, seat: unit\.mount\.seat \}/,
-    "the built mount's own sphere and saddle height widen the rider's sphere");
-  assert.match(radius, /unit\.admissionHasAuthoredAttachments === undefined/,
-    "an unsettled appearance fails open");
-  assert.match(radius, /const gear = unitWireHasCompositeSilhouette\(object\) \|\| unit\.attached\.size > 0\s*\|\| unit\.admissionHasAuthoredAttachments;/,
-    "wire gear, attached models and authored attachments widen the sphere by the gear allowance");
-  assert.match(radius, /return compositeUnitVisibilityRadius\(body, unit\.scale, gear, mount\);/);
-  assert.match(radius, /unit\.wvm\.particleEmitters\.length > 0 \|\| unit\.wvm\.ribbonEmitters\.length > 0/,
+/** `#unitVisibilityRadius` with the renderer's own measuring functions. */
+async function visibilityRadius(source) {
+  const Radius = await methodHarness(source ?? await rendererSource(), "WorldRenderer3D", ["#unitVisibilityRadius"], {
+    UPDATE_FIELDS, fieldFloat, unitObjectScale, conservativeUnitVisibilityRadius, compositeUnitVisibilityRadius, unitWireHasCompositeSilhouette,
+  });
+  const radius = withInertFields(new Radius());
+  const object = () => ({ typeId: 3, fields: new Map([[UPDATE_FIELDS.UNIT_FIELD_DISPLAYID.offset, 100]]) });
+  const sphere = (r) => ({ geometry: { boundingSphere: { center: { x: 0, y: 0, z: 0 }, radius: r } } });
+  const wvm = () => ({ bounds: { min: [-1, -1, -1], max: [1, 1, 1], radius: 1 }, particleEmitters: [], ribbonEmitters: [] });
+  const unit = (extra = {}) => ({
+    wvm: wvm(), built: sphere(1), scale: 1, height: 1, attached: new Map(),
+    admissionHasAuthoredAttachments: false, admissionDisplayId: 100, admissionObjectScale: 1, ...extra,
+  });
+  return { measure: (o, u) => radius.unitVisibilityRadius(o, u), object, unit, sphere, wvm };
+}
+
+test("a retained unit's sphere: measured when settled, unknown (fail open) otherwise", async () => {
+  const { measure, object, unit, sphere, wvm } = await visibilityRadius();
+  const bare = measure(object(), unit());
+  assert.ok(Number.isFinite(bare) && bare > 0, "a settled bare body is measured");
+  assert.equal(measure(object(), undefined), undefined, "no retained unit");
+  assert.equal(measure(object(), unit({ body: {} })), undefined, "a composite body");
+  assert.equal(measure(object(), unit({ wvm: undefined })), undefined);
+  assert.equal(measure(object(), unit({ built: undefined })), undefined);
+  assert.equal(measure(object(), unit({ decodedModel: {} })), undefined, "stand-ins and legacy bodies fail open");
+  assert.equal(measure(object(), unit({ legacyGeometry: {} })), undefined);
+  assert.equal(measure(object(), unit({ admissionHasAuthoredAttachments: undefined })), undefined, "an unsettled appearance fails open");
+  assert.equal(measure(object(), unit({ wvm: { ...wvm(), particleEmitters: [{}] } })), undefined,
     "separately rendered WVM emitters cannot be enclosed by the body bounds");
-  assert.match(radius, /unit\.admissionDisplayId !== displayId \|\| unit\.admissionObjectScale !== objectScale/,
-    "a changed display or live object scale cannot use stale retained bounds");
-  assert.match(source, /unit\.admissionHasAuthoredAttachments = \(metadata\?\.appearance\?\.attached\.length \?\? 0\) > 0/,
-    "the settled appearance stamps authored attachments before later admission frames");
-  assert.match(source, /if \(!this\.#formalBenchmarkIsolation\) \{\s*for \(const guid of this\.#portraits\.targetGuids\(\)\) pinned\.add\(guid\)/,
-    "portrait protection remains outside formal benchmark isolation");
+  assert.equal(measure(object(), unit({ wvm: { ...wvm(), ribbonEmitters: [{}] } })), undefined);
+  assert.equal(measure(object(), unit({ admissionDisplayId: 101 })), undefined, "a changed display cannot use stale retained bounds");
+  assert.equal(measure(object(), unit({ admissionObjectScale: 2 })), undefined, "nor a changed live object scale");
+
+  // Wire gear, attached models and authored attachments widen the sphere by the gear allowance.
+  const gear = bare + UNIT_GEAR_SILHOUETTE_ALLOWANCE;
+  assert.equal(measure(object(), unit({ attached: new Map([[1, {}]]) })), gear);
+  assert.equal(measure(object(), unit({ admissionHasAuthoredAttachments: true })), gear);
+  const armed = object();
+  armed.fields.set(UPDATE_FIELDS.UNIT_VIRTUAL_ITEM_SLOT_ID.offset, 1899);
+  assert.equal(measure(armed, unit()), gear, "live wire gear");
+
+  // A mount on the wire fails open only until its model is built; a built one is measured, not a reason to fail open.
+  const mounted = object();
+  mounted.fields.set(UPDATE_FIELDS.UNIT_FIELD_MOUNTDISPLAYID.offset, 2404);
+  assert.equal(measure(mounted, unit()), undefined, "on the wire, not standing under the rider yet");
+  const mount = { built: sphere(4), wvm: { bounds: { min: [-4, -4, -4], max: [4, 4, 4], radius: 4 } }, scale: 1, seat: 2 };
+  const ridden = measure(object(), unit({ mount }));
+  const mountRadius = conservativeUnitVisibilityRadius(mount.wvm.bounds, mount.built.geometry.boundingSphere, 1, 2);
+  assert.equal(ridden, compositeUnitVisibilityRadius(bare, 1, false, { radius: mountRadius, seat: 2 }),
+    "the built mount's own sphere and saddle height widen the rider's sphere");
+  assert.ok(ridden > bare);
 });
 
 test("unit visibility hot helpers contain no transient array or callback iteration", async () => {
-  const source = await readFile(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-  const radiusStart = source.indexOf("export function conservativeUnitVisibilityRadius(");
-  const sphereStart = source.indexOf("export function unitSphereVisibleInFrustum(");
-  const radius = source.slice(radiusStart, sphereStart);
-  const sphereEnd = source.indexOf("\n}\n", sphereStart) + 3;
-  const sphere = source.slice(sphereStart, sphereEnd);
+  // 13.09 (09.12): the helpers' own text, wherever in the renderer family they are declared (was a slice between two markers).
+  const helpers = topLevelDeclarations(ts, await rendererSource(),
+    ["conservativeUnitVisibilityRadius", "compositeUnitVisibilityRadius", "unitSphereVisibleInFrustum"]);
+  const radius = `${helpers.conservativeUnitVisibilityRadius}\n${helpers.compositeUnitVisibilityRadius}`;
+  const sphere = helpers.unitSphereVisibleInFrustum.toString();
   for (const [name, body] of [["radius", radius], ["sphere", sphere]]) {
     assert.doesNotMatch(body, /\bnew\s+/u, `${name} helper must not allocate objects`);
     assert.doesNotMatch(body, /\bconst\s+\w+\s*=\s*\[/u, `${name} helper must not allocate arrays`);

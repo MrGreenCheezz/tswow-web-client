@@ -1,16 +1,14 @@
 // 6.31 (26.10, owner: «анимации способностей иногда повторяются дважды, мигают, снаряды пропадают раньше
 // времени»): the spell visual mechanisms the audit of 26.10 traced to those symptoms, each pinned here.
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
 import test from "node:test";
+import { assertOrder, ifConditions, rendererMember, rendererSource } from "./source-pins.mjs";
 import * as THREE from "three";
 import {
   MISSILE_OVERRUN_MS, flyMissileInstance, missileSample, missileStillFlying,
 } from "../dist/code/browser/MissileFlight.js";
 import { selectVisualEffectGroups } from "../dist/code/browser/WorldRenderer3D.js";
 import { SPELL_LIGHT_GATHER, SPELL_LIGHT_SLOT_HOLD, SpellLights } from "../dist/code/browser/SpellLights.js";
-
-const renderer = () => readFile(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
 
 function points(map) {
   return {
@@ -50,18 +48,20 @@ test("a missile later than planned is still flying past its planned life, and th
   assert.equal(missileStillFlying(stuck, 1000 + MISSILE_OVERRUN_MS + 1), false);
   assert.equal(missileStillFlying({}, 0), false, "a visual that never flew is not a missile");
 
-  const source = await renderer();
-  assert.match(source, /if \(visual\.instance\.endsAt > now\s+\/\/[^\n]*\n\s+\|\| missileStillFlying\(visual\.instance, now\)/,
-    "the sweep asks before it removes");
+  // 13.09 (09.12, lane units): inside `#updateVisuals`, the sweep's keep-condition by its `||` terms.
+  const sweep = (await rendererMember("#updateVisuals")).replace(/\/\/[^\n]*/g, "");
+  assert.ok(ifConditions(sweep).some((terms) => {
+    const either = terms.length === 1 ? terms[0].split(" || ") : [];
+    return either.includes("visual.instance.endsAt > now") && either.includes("missileStillFlying(visual.instance, now)");
+  }), "the sweep asks before it removes");
 });
 
 test("a released phase keeps its origin while dropped for a frame; an arrived missile does not reject its phase", async () => {
-  const source = await renderer();
-  const start = source.indexOf("// Install the shared local origin only after the effect budget admits the complete phase.");
-  const block = source.slice(start, source.indexOf("// Spell batch alpha/weight tracks", start));
-  assert.match(block, /if \(!admitted\) continue;/);
-  assert.ok(!block.includes("visual.phaseOriginAt = undefined"), "the origin is never cleared once set");
-  assert.match(source,
+  // 13.09 (09.12, lane units): inside `#updateEffects`, by guard terms and order instead of a comment-bounded window.
+  const effects = await rendererMember("#updateEffects");
+  assertOrder(effects, ["if (!admitted) continue;", "visual.phaseOriginAt = phaseOrigin"], "an unadmitted phase keeps its origin");
+  assert.ok(!(await rendererSource()).includes("visual.phaseOriginAt = undefined"), "the origin is never cleared once set");
+  assert.match(effects,
     /rootVisible: visual\.node\.visible \|\| \(visual\.instance\.flight !== undefined && visual\.instance\.endsAt <= now\),/);
 });
 

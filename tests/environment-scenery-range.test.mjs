@@ -25,6 +25,7 @@ import {
 import { createCamera } from "../dist/code/browser/SimpleScene.js";
 import { ENVIRONMENT_RESIDENT_HYSTERESIS, ENVIRONMENT_STREAM_RANGE, terrainGrid } from "../dist/code/browser/Terrain.js";
 import { SETTING_DEFINITIONS } from "../dist/code/browser/ui/SettingsModel.js";
+import { callArguments, methodHarness, rendererMember, rendererSource, withInertFields } from "./source-pins.mjs";
 
 function m2(id, x, y, radius, options = {}) {
   return {
@@ -210,10 +211,17 @@ test("«Дальность прорисовки объектов» is the stock 
     ["Графика", 100, ENVIRONMENT_DETAIL_MIN * 100, ENVIRONMENT_DETAIL_MAX * 100, 25]);
   const settings = await readFile(new URL("../src/browser/ui/Settings.ts", import.meta.url), "utf8");
   assert.match(settings, /setEnvironmentDetail\?\.\(settingNumber\(values, "objectDistance"\) \/ 100\)/);
-  const world = await readFile(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
+  // 13.09 (09.12): the renderer side by member and argument position, and its setter run as it is.
   // 22.10 (7.39): and the path's shell leash after it (SceneryReach.ts environmentShellRange).
-  assert.match(world, /environmentRankInRange\(pool, player, this\.#environmentDetail, this\.environmentShellRange, this\.#faithfulLevel, true\)/, // fade9
-    "the candidate pass reads the applied detail");
-  assert.match(world, /setEnvironmentDetail\(detail: number\): void \{[\s\S]{0,200}this\.#environmentCandidatesAt = undefined;/,
-    "a changed detail reselects on the next frame");
+  const ranked = callArguments(await rendererMember("#updateEnvironment"), "environmentRankInRange");
+  assert.equal(ranked[2], "this.#environmentDetail", "the candidate pass reads the applied detail");
+  assert.equal(ranked[3], "this.environmentShellRange");
+  const Setter = await methodHarness(await rendererSource(), "WorldRenderer3D", ["setEnvironmentDetail"], { environmentDetailScale });
+  const setter = withInertFields(new Setter());
+  Object.assign(setter, { environmentDetail: 1, environmentCandidatesAt: { x: 0, y: 0 } });
+  setter.setEnvironmentDetail(1);
+  assert.ok(setter.environmentCandidatesAt, "the same detail keeps the selection");
+  setter.setEnvironmentDetail(1.5);
+  assert.equal(setter.environmentDetail, environmentDetailScale(1.5));
+  assert.equal(setter.environmentCandidatesAt, undefined, "a changed detail reselects on the next frame");
 });

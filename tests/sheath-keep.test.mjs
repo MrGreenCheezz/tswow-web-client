@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { readFileSync } from "node:fs";
 import ts from "typescript";
+import { methodHarnessWith, rendererSource } from "./source-pins.mjs";
 import { OPCODES } from "../dist/code/generated/opcodes.js";
 import { UPDATE_FIELDS } from "../dist/code/generated/updateFields.js";
 import { ANIMATION_WEAPON_FLAGS } from "../dist/code/generated/animations.js";
@@ -136,20 +136,12 @@ test("5.05 (11.11): which starts carry the bit: a kit's from its plan, none othe
 
 // ---- the renderer: the entry carries the bit, the count publishes the last start's ----
 
-const RENDERER = readFileSync(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
+// 13.09 (09.12, lane units): the shared harness over the renderer family (`methodHarnessWith`): a module name the
+// test does not give is inert, so the members survive a move between the family's files.
+const RENDERER = await rendererSource();
 
 function rendererMethods(names, dependencies = {}) {
-  const parsed = ts.createSourceFile("WorldRenderer3D.ts", RENDERER, ts.ScriptTarget.Latest, true);
-  const renderer = parsed.statements.find((node) => ts.isClassDeclaration(node) && node.name?.text === "WorldRenderer3D");
-  const members = names.map((name) => {
-    const member = renderer.members.find((candidate) => candidate.name?.getText(parsed) === name);
-    assert.ok(member, name);
-    return member.getText(parsed).replaceAll("#", "");
-  });
-  const body = ts.transpileModule(`class Harness { ${members.join("\n")} }`, {
-    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.None },
-  }).outputText;
-  return Function(...Object.keys(dependencies), `${body}; return Harness;`)(...Object.values(dependencies));
+  return methodHarnessWith(ts, RENDERER, "WorldRenderer3D", names, dependencies);
 }
 
 test("5.05 (11.11): #setUnitAnimation hands the plan's `keep` to the queued entry", () => {

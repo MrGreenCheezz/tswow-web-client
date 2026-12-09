@@ -161,8 +161,9 @@ test("refusals: origin 403, version 400 (readable), no file and no generator 404
   } finally {
     await rm(root, { recursive: true, force: true });
   }
-  const source = await readFile(new URL("../src/gateway/Gateway.ts", import.meta.url), "utf8");
-  assert.match(source, /\|\| pathname === "\/visual\/lit-models"/, "the client-media latch covers it like its siblings");
+  const { readSource } = await import("./source-pins.mjs");
+  assert.ok((await readSource("gateway/Gateway.ts")).includes(`|| pathname === "/visual/lit-models"`),
+    "the client-media latch covers it like its siblings");
 });
 
 // ---- the browser ----
@@ -280,7 +281,18 @@ test("a failed request does not hold the curtain and is retried on the 2 / 8 / 3
 });
 
 test("the renderer's wiring: the index rides the catalog's pump, one client per gateway", async () => {
-  const renderer = await readFile(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-  assert.match(renderer, /this\.#lightCatalog\.pump\(client, client \? this\.#lampTableSource\(client\.baseUrl\) : undefined,.*\n\s+client \? this\.#litModelSource\(client\.baseUrl\) : undefined\);/);
-  assert.match(renderer, /if \(index\?\.baseUrl !== baseUrl\) this\.#litModels = index = new LitModelIndexClient\(baseUrl\);/);
+  // 13.09 (09.12, lane look): the pump by argument; `#litModelSource` on its own text.
+  const { callArguments, rendererHarness, rendererMember, withInertFields } = await import("./source-pins.mjs");
+  assert.equal(callArguments(await rendererMember("#updateFixtureLights"), "this.#lightCatalog.pump")[2],
+    "client ? this.#litModelSource(client.baseUrl) : undefined");
+  const Harness = await rendererHarness(["#litModelSource"], { LitModelIndexClient });
+  const h = withInertFields(new Harness());
+  h.litModels = undefined;
+  const first = h.litModelSource("http://a");
+  assert.ok(first instanceof LitModelIndexClient);
+  assert.equal(first.baseUrl, "http://a");
+  assert.equal(h.litModelSource("http://a"), first, "one client per gateway");
+  const second = h.litModelSource("http://b");
+  assert.notEqual(second, first, "another gateway, another client");
+  assert.equal(h.litModels, second);
 });

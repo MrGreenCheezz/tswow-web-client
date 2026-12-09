@@ -4,8 +4,7 @@
 
 import assert from "node:assert/strict";
 import test from "node:test";
-import { readFileSync } from "node:fs";
-import ts from "typescript";
+import { rendererHarness, withInertFields } from "./source-pins.mjs";
 import { ANIMATION_DATA_AVAILABLE, ANIMATION_IDS } from "../dist/code/generated/animations.js";
 import {
   WOW_SPLIT_BEHAVIORS, animationBehavior, animationSplitsOverBase, kitWoundAnimation, kitWoundBehavior,
@@ -119,24 +118,11 @@ test("the melee target the flinch reads is public on the cues", () => {
   assert.equal(cues.hasMeleeTarget(5n, host), false);
 });
 
-// The renderer's #setUnitAnimation, extracted from source as unit-action-arbiter.test.mjs does.
-const RENDERER_SOURCE = process.env.UNIT_ACTION_RENDERER_SOURCE
-  ?? new URL("../src/browser/WorldRenderer3D.ts", import.meta.url);
-function setUnitAnimationHarness(dependencies) {
-  const source = readFileSync(RENDERER_SOURCE, "utf8");
-  const parsed = ts.createSourceFile("WorldRenderer3D.ts", source, ts.ScriptTarget.Latest, true);
-  const renderer = parsed.statements.find((node) => ts.isClassDeclaration(node) && node.name?.text === "WorldRenderer3D");
-  const member = renderer.members.find((candidate) => candidate.name?.getText(parsed) === "#setUnitAnimation");
-  assert.ok(member);
-  const body = ts.transpileModule(`class Harness { ${member.getText(parsed).replaceAll("#", "")} }`, {
-    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.None },
-  }).outputText;
-  return Function(...Object.keys(dependencies), `${body}; return Harness;`)(...Object.values(dependencies));
-}
-
-test("renderer: a kit wound resolves by the unit's melee target when it is queued", () => {
-  const Harness = setUnitAnimationHarness({ ACTION_CLIP_WAIT: 900, ACTION_SIDECAR_WAIT: 3_000, kitWoundAnimation });
-  const h = new Harness();
+// The renderer's #setUnitAnimation, run on its own text (13.09, 09.12: the shared harness of tests/source-pins.mjs,
+// wherever in the renderer family the member is declared; a name the test does not give is inert).
+test("renderer: a kit wound resolves by the unit's melee target when it is queued", async () => {
+  const Harness = await rendererHarness(["#setUnitAnimation"], { ACTION_CLIP_WAIT: 900, ACTION_SIDECAR_WAIT: 3_000, kitWoundAnimation });
+  const h = withInertFields(new Harness());
   const submitted = [];
   h.submitUnitAction = (guid, request) => submitted.push(request);
   const wound = { guid: 7n, animation: 9, at: 0, hold: 0, mode: "once", layer: "reaction", kitWound: true };

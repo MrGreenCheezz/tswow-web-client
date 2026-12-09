@@ -1,8 +1,10 @@
 // 22.10 (7.41): a model behind the camera whose shadow falls into the view must keep casting
 // (owner's report 22.10: a tree's shadow on the player vanished when they turned away from it).
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import test from "node:test";
+import {
+  assertOrder, callArguments, methodHarness, rendererMember, rendererSource, squeezed, withInertFields,
+} from "./source-pins.mjs";
 import * as THREE from "three";
 
 import {
@@ -103,14 +105,53 @@ test("a building's shadow-only rooms are the ones with a stand-in", () => {
   assert.deepEqual(outdoorCasterGroups(groups, [0, 1, 2, 3], [9]), [0, 2]);
 });
 
-test("the renderer builds shadow-only admissions hidden, keeps a building's rooms and gates them to cast", () => {
-  const source = readFileSync(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-  const gate = /readonly #environmentShadowGate: CasterGate = \(ref\) => \{([\s\S]*?)\n  \};/.exec(source)?.[1] ?? "";
-  assert.match(gate, /shadowUntil >= this\.#submissionSerial \? 2 : 1/, "a building admitted for its shadow answers gate 2");
-  assert.match(source, /this\.#admissionRejected,\n/, "admission collects its rejected candidates");
-  assert.match(source, /this\.#admitShadowCasters\(\);/);
-  assert.match(source, /admitted: !shadowOnly/, "a shadow-only build is not drawn");
-  assert.match(source, /if \(rendered\.wmo && !keepRooms\) this\.#clearWmoGroups/, "its rooms stay hung");
-  assert.match(source, /this\.#shadowCasters\.set\(proxy, casts, owner\.node, this\.#environmentShadowGate, owner\)/,
-    "a room's stand-in is owned by its placement");
+test("the renderer builds shadow-only admissions hidden, keeps a building's rooms and gates them to cast", async () => {
+  // 13.09 (09.12): the gate, the room hold and the stand-in's owner run as they are (methodHarness); the admission's
+  // wiring is pinned by member, argument position and order (was regexes over the whole file).
+  const source = await rendererSource();
+  const Gate = await methodHarness(source, "WorldRenderer3D", ["#environmentShadowGate"]);
+  const gate = withInertFields(new Gate());
+  Object.assign(gate, { sceneryShadowsApplied: true, submissionSerial: 10 });
+  const placement = (extra) => ({ admitted: false, actual: true, interior: false, wmo: undefined, shadowUntil: 0, ...extra });
+  assert.equal(gate.environmentShadowGate(placement({})), 2, "retained scenery out of view casts hidden");
+  assert.equal(gate.environmentShadowGate(placement({ wmo: {}, shadowUntil: 10 })), 2, "a building admitted for its shadow answers gate 2");
+  assert.equal(gate.environmentShadowGate(placement({ wmo: {}, shadowUntil: 9 })), 1, "once its shadow admission lapses, the plain rule");
+  assert.equal(gate.environmentShadowGate(placement({ admitted: true })), 1, "an admitted placement keeps the plain visibility rule");
+  assert.equal(gate.environmentShadowGate(placement({ interior: true })), 1, "furniture never casts hidden");
+  assert.equal(gate.environmentShadowGate(placement({ actual: false })), 1);
+  gate.sceneryShadowsApplied = false;
+  assert.equal(gate.environmentShadowGate(placement({})), 1, "the scenery leaf off: the plain rule");
+
+  const update = await rendererMember("#updateEnvironment");
+  assert.equal(callArguments(update, "admitEnvironmentInto")[5], "this.#admissionRejected", "admission collects its rejected candidates");
+  assertOrder(update, ["admitEnvironmentInto(", "this.#admitShadowCasters()"], "and hands them on in the same pass");
+  assert.ok(squeezed(update).includes("admitted:!shadowOnly"), "a shadow-only build is not drawn");
+
+  // Its rooms stay hung: hidden with `keepRooms`, a building keeps them.
+  const Admitted = await methodHarness(source, "WorldRenderer3D", ["#setEnvironmentAdmitted"]);
+  const admitted = withInertFields(new Admitted());
+  const cleared = [];
+  Object.assign(admitted, { plainShown: new Set(), clearWmoGroups: (wmo) => cleared.push(wmo) });
+  const building = () => ({ admitted: true, wmo: { rooms: 1 }, node: { visible: true } });
+  admitted.setEnvironmentAdmitted(building(), false, true);
+  assert.deepEqual(cleared, [], "its rooms stay hung");
+  const plain = building();
+  admitted.setEnvironmentAdmitted(plain, false);
+  assert.deepEqual(cleared, [plain.wmo], "an ordinary hidden building lets them go");
+
+  // A room's stand-in is owned by its placement.
+  const Room = await methodHarness(source, "WorldRenderer3D", ["#syncWmoRoomShadow"], { THREE });
+  const room = withInertFields(new Room());
+  const sets = [];
+  const mesh = { material: new THREE.MeshBasicMaterial(), parent: { id: 1 }, castShadow: false, receiveShadow: false };
+  const proxy = { castShadow: false, visible: false };
+  const placed = { visualId: 4, model: { groups: [{ indoor: false }] } };
+  const owner = { wmo: placed, node: { owner: true } };
+  Object.assign(room, {
+    wmoShadowProxies: new Map([[mesh, proxy]]), environment: new Map([[4, owner]]),
+    environmentShadowGate: gate.environmentShadowGate,
+    shadowCasters: { set: (...args) => sets.push(args) }, noteSceneryFar() {},
+  });
+  room.syncWmoRoomShadow(placed, 0, { mesh }, true, true);
+  assert.deepEqual(sets.at(-1), [proxy, true, owner.node, gate.environmentShadowGate, owner], "a room's stand-in is owned by its placement");
 });

@@ -1,32 +1,27 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { readFileSync } from "node:fs";
-import ts from "typescript";
 import * as THREE from "three";
+import { methodHarness, rendererSource, withInertFields } from "./source-pins.mjs";
 import { GROUND_COVER_BUDGET, GROUND_COVER_MARGIN, createGroundCoverCellCache, groundCoverDistanceScale,
   groundCoverRecipeSource, scatterGroundCover } from "../dist/code/browser/GroundCover.js";
 import { createGroundCoverFadeUniforms, installGroundCoverFade, GROUND_COVER_FADE_MARKER } from "../dist/code/browser/GroundCoverFade.js";
 import { installVegetationWind, vegetationWindProfile } from "../dist/code/browser/VegetationWind.js";
 import { shouldReselect } from "../dist/code/browser/RenderStats.js";
 // Extract the production synchronous update rather than duplicate its reselection/fade logic.
-function groundCoverRendererHarness() {
-  const source = readFileSync(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-  const parsed = ts.createSourceFile("renderer.ts", source, ts.ScriptTarget.ES2022, true);
-  const renderer = parsed.statements.find(node => ts.isClassDeclaration(node) && node.name?.text === "WorldRenderer3D");
-  const member = renderer.members.find(node => node.name?.getText(parsed) === "#updateGroundCover");
-  assert.ok(member, "production ground-cover update exists");
-  const method = member.getText(parsed).replaceAll("#", "");
-  const js = ts.transpileModule(`class Harness { ${method} }`, {
-    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.None },
-  }).outputText;
+// 13.09 (09.12): through `methodHarness` + `withInertFields` (was a hand-made TypeScript extraction of the renderer
+// file alone); the fields the rule reads before writing them are set to `undefined` explicitly.
+async function groundCoverRendererHarness() {
   // The field is reused across rebuilds, so a rebuild is counted by the scatter call, not by a
   // new field identity.
   const counted = (...args) => { scatterCalls++; return scatterGroundCover(...args); };
-  const Harness = Function("shouldReselect", "scatterGroundCover", "groundCoverRecipeSource",
-    "GROUND_COVER_MARGIN", "GROUND_COVER_BUDGET", "createGroundCoverCellCache", js + "; return Harness;")(
-    shouldReselect, counted, groundCoverRecipeSource, GROUND_COVER_MARGIN, GROUND_COVER_BUDGET,
-    createGroundCoverCellCache);
-  return new Harness();
+  const Harness = await methodHarness(await rendererSource(), "WorldRenderer3D", ["#updateGroundCover"], {
+    shouldReselect, scatterGroundCover: counted, groundCoverRecipeSource, GROUND_COVER_MARGIN, GROUND_COVER_BUDGET,
+    createGroundCoverCellCache,
+  });
+  const harness = withInertFields(new Harness());
+  Object.assign(harness, { groundCoverField: undefined, groundCoverAt: undefined, groundCoverCellsKey: undefined,
+    groundCoverCells: undefined, groundCoverDeferredSerial: undefined, budgetProbe: undefined });
+  return harness;
 }
 let scatterCalls = 0;
 
@@ -60,8 +55,8 @@ test("deferred distance fade retains the margin at stable authored scale across 
     "the shader uses the existing distance curve, with the same authored size");
 });
 
-test("production movement updates fade uniforms without scatter uploads before the rebuild step", () => {
-  const h = groundCoverRendererHarness();
+test("production movement updates fade uniforms without scatter uploads before the rebuild step", async () => {
+  const h = await groundCoverRendererHarness();
   Object.assign(h, {
     groundCover: { table: () => table, get: () => recipe, generation: 0 },
     groundCoverFade: createGroundCoverFadeUniforms(), groundCoverRadius: 40,

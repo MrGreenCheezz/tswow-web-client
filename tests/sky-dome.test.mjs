@@ -3,7 +3,6 @@
 // What this does NOT prove: the dome against the original's frame at sunrise/sunset (14.25).
 
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
 import test from "node:test";
 import * as THREE from "three";
 
@@ -104,13 +103,46 @@ test("the dome material: vertex colours decoded once, no depth, drawn first", ()
 });
 
 test("the renderer shows it on the classic look and under the cinematic chain, the band shader's surface stepping aside", async () => {
-  const source = await readFile(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-  const body = source.slice(source.indexOf("  #updateClassicDome(sample"), source.indexOf("  #updateSkyCelestials(client"));
+  // 13.09 (09.12, lane look): `#updateClassicDome` on its own text, with the real colour packing, highlight and day
+  // fraction; the dome's colour write is counted and the highlight it is given is read.
+  const { lightingClassicLook } = await import("../dist/code/browser/LightingQuality.js");
+  const { skyDayFraction } = await import("../dist/code/browser/SkyCelestials.js");
+  const { assertOrder, rendererHarness, rendererMember, withInertFields } = await import("./source-pins.mjs");
+  const highlights = [];
+  let writes = 0;
+  const Harness = await rendererHarness(["#updateClassicDome"], {
+    lightingClassicLook, skyDayFraction, highlightStrength, packDisplayColour,
+    classicDomeColours: (bands, h, out) => { highlights.push(h); return out; },
+    writeClassicDomeColours: () => { writes++; },
+  });
+  const h = withInertFields(new Harness());
+  const white = { r: 1, g: 1, b: 1 };
+  const sample = { highlightSky: 0.8, colours: { skyTop: { r: 0, g: 0, b: 1 }, skyUpper: white, skyMiddle: white,
+    skyLower: white, skyHorizon: white, fog: white } };
+  Object.assign(h, { sky: { material: {} }, classicDome: { geometry: {} }, classicDomeBands: {}, classicDomeKey: [],
+    classicDomeColours: [], lightTime: 700, lightingProfile: { quality: 0 }, cinematic: { active: false } });
+  h.updateClassicDome(sample);
+  assert.equal(h.classicDome.visible, true, "the classic look shows the client's dome");
+  assert.equal(h.sky.material.visible, false, "and the band shader's surface steps aside");
+  assert.deepEqual(highlights, [highlightStrength(skyDayFraction(700), 0.8)]);
+  assert.equal(h.classicDomeBands.top, packDisplayColour(sample.colours.skyTop));
+  h.updateClassicDome(sample);
+  assert.equal(writes, 1, "the same bands and highlight write nothing");
+  h.lightTime = 1000;
+  h.updateClassicDome(sample);
+  assert.equal(writes, 2);
   // 22.10 (7.30): and under the cinematic chain, which leaves the sky as the faithful frame has it.
-  assert.match(body, /const classic = sample !== undefined\s+&& \(lightingClassicLook\(this\.#lightingProfile\.quality\) \|\| this\.#cinematic\.active\);/);
-  assert.match(body, /\(this\.#sky\.material as THREE\.Material\)\.visible = !classic;/);
-  assert.match(body, /this\.#classicDome\.visible = classic;/);
-  assert.match(body, /highlightStrength\(skyDayFraction\(this\.#lightTime\), sample\.highlightSky\)/);
-  assert.match(source, /this\.#sky\.add\(this\.#classicDome\);/);
-  assert.match(source, /#updateSkyCelestials\(client: EnvironmentClient \| undefined\): void \{\r?\n\s+const sample = this\.#lightSample;\r?\n\s+this\.#updateClassicDome\(sample\);/);
+  h.lightingProfile = { quality: 1 };
+  h.cinematic = { active: true };
+  h.updateClassicDome(sample);
+  assert.equal(h.classicDome.visible, true);
+  h.cinematic = { active: false };
+  h.updateClassicDome(sample);
+  assert.deepEqual([h.classicDome.visible, h.sky.material.visible], [false, true], "the enhanced look keeps the band shader");
+  h.lightingProfile = { quality: 0 };
+  h.updateClassicDome(undefined);
+  assert.equal(h.classicDome.visible, false, "no sample: no dome");
+  assert.ok((await rendererMember("constructor")).includes("this.#sky.add(this.#classicDome)"));
+  assertOrder(await rendererMember("#updateSkyCelestials"), ["const sample = this.#lightSample", "this.#updateClassicDome(sample)",
+    "this.#skyCelestials.update("], "the dome follows the frame's sample, first");
 });

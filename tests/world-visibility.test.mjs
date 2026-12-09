@@ -18,7 +18,18 @@ import { animatesAsDoodad } from "../dist/code/browser/AnimatedModel.js";
 import { GameObjectMetadataClient } from "../dist/code/browser/GameObjectMetadata.js";
 import { modelOwnTexturePaths } from "../dist/code/browser/Wvm.js";
 import * as THREE from "three";
-import { readFile } from "node:fs/promises";
+import { M2_TO_SCENE, clipMovingSpeed, gaitTimeScale, ACTION_SIDECAR_WAIT } from "../dist/code/browser/AnimatedModel.js";
+import { PLAYBACK_BACKWARD, PLAYBACK_FORWARD, PLAYBACK_HOLD_LAST, playbackHolds } from "../dist/code/browser/AnimationPlayback.js";
+import { spellKitPhaseAdmitted } from "../dist/code/browser/SpellKitAdmission.js";
+import { UnitActionQueue } from "../dist/code/browser/UnitActionArbiter.js";
+import { kitWoundAnimation } from "../dist/code/browser/game/AnimationSplit.js";
+import {
+  assertGuard, assertOrder, assignedExpression, assignedExpressions, callArguments, conditionTerms, methodHarness,
+  readSource, rendererMember, rendererSource, squeezed, withInertFields,
+} from "./source-pins.mjs";
+
+// 13.09 (09.12, lane admission): the renderer is read by member (`rendererMember`) or as the family's whole text
+// (`rendererSource`), never as one file; rules are asked of their functions or of the member's own code in a harness.
 
 test("spell asset enumeration includes mesh, particle and ribbon maps exactly once", () => {
   const model = {
@@ -61,74 +72,106 @@ test("spell missiles turn their M2 +X axis toward the full 3D flight tangent", a
   const expected = new THREE.Vector3(30, 10, -8).normalize();
   assert.ok(forward.distanceTo(expected) < 1e-6,
     `expected scene direction ${expected.toArray()}, got ${forward.toArray()}`);
-  const source = await readFile(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-  assert.match(source, /M2_FROM_SCENE = M2_TO_SCENE\.clone\(\)\.invert\(\)/,
+  // 13.09 (09.12): the inner frame by behaviour, from `#orientVisualFrame`'s own code; the constant it is given is
+  // pinned to the renderer's definition by its expression alone.
+  assert.ok(squeezed(await rendererSource()).includes("M2_FROM_SCENE=M2_TO_SCENE.clone().invert()"),
     "attached skinned effects cancel the model-to-scene turn already present in a unit bone matrix");
-  assert.match(source, /visual\.frame\.quaternion\.copy\(visual\.skinned \? M2_FROM_SCENE : IDENTITY_QUATERNION\)/,
-    "plain and skinned target attachments use different inner model frames");
+  const Harness = await methodHarness(await rendererSource(), "WorldRenderer3D", ["#orientVisualFrame"], {
+    M2_FROM_SCENE: M2_TO_SCENE.clone().invert(), IDENTITY_QUATERNION: new THREE.Quaternion(),
+  });
+  const h = withInertFields(new Harness());
+  const faced = [];
+  h.faceModelSpace = (visual) => faced.push(visual);
+  const frame = (skinned) => {
+    const visual = { skinned, frame: new THREE.Object3D() };
+    visual.frame.quaternion.set(0.5, 0.5, 0.5, 0.5);
+    return visual;
+  };
+  const onRigSkinned = frame({});
+  h.orientVisualFrame(onRigSkinned, true);
+  const cancelled = onRigSkinned.frame.quaternion.clone().multiply(M2_TO_SCENE);
+  assert.ok(Math.abs(Math.abs(cancelled.w) - 1) < 1e-9, "a skinned effect on a unit's rig cancels the turn its root carries");
+  const onRigPlain = frame(undefined);
+  h.orientVisualFrame(onRigPlain, true);
+  assert.ok(onRigPlain.frame.quaternion.equals(new THREE.Quaternion()), "plain and skinned target attachments use different inner model frames");
+  const freeSkinned = frame({});
+  h.orientVisualFrame(freeSkinned);
+  assert.ok(freeSkinned.frame.quaternion.equals(new THREE.Quaternion()), "a free-standing skinned root owns the turn itself");
+  const freePlain = frame(undefined);
+  h.orientVisualFrame(freePlain);
+  assert.deepEqual(faced, [freePlain], "a free-standing plain mesh is turned into model space on its frame");
 });
 
 test("V4 future visual animations are not early and are consumed once by the renderer queue", async () => {
   const animation = { guid: 1n, animation: 7, at: 200, hold: 500 };
   assert.equal(visualAnimationIsDue(animation, 199), false);
   assert.equal(visualAnimationIsDue(animation, 200), true);
-  const source = await readFile(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-  assert.match(source, /#pendingVisualAnimations\.splice\(index, 1\)/,
-    "a due animation is removed before it is scheduled, preventing replay");
-  assert.match(source, /#setUnitAnimation\(pending\.animation, "visual",[\s\S]*pending\.handle\)/,
-    "future impact animations are dispatched only when due");
+  // 13.09 (09.12): the pending queue's pass in `#updateVisuals`, by order: asked whether due, removed, then dispatched.
+  assertOrder(await rendererMember("#updateVisuals"), [
+    "visualAnimationIsDue(pending.animation, now)",
+    "this.#pendingVisualAnimations.splice(index, 1)",
+    "this.#setUnitAnimation(pending.animation, \"visual\", pending.handle)",
+  ], "a due animation is removed before it is scheduled, preventing replay; future impact animations are dispatched only when due");
 });
 
 test("mount-special packets are routed to the mount node and not the rider", async () => {
-  const renderer = await readFile(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-  const enterWorld = await readFile(new URL("../src/browser/app/EnterWorld.ts", import.meta.url), "utf8");
-  assert.match(enterWorld, /(?:world\.events\.on|onWorldEvent)\("MOUNT_SPECIAL"[\s\S]*playMountSpecial\(guid\)/,
+  const enterWorld = await readSource("browser/app/EnterWorld.ts");
+  assertOrder(enterWorld, [/(?:world\.events\.on|onWorldEvent)\("MOUNT_SPECIAL"/, "playMountSpecial(guid)"],
     "the server edge must reach the renderer");
-  assert.match(renderer, /isUnitFlying\(object\.movementFlags, object\.motion\?\.flying === true\)/,
+  const animate = await rendererMember("#animateUnit");
+  assert.deepEqual(callArguments(animate, "isUnitFlying"), ["object.movementFlags", "object.motion?.flying === true"],
     "the rider's authoritative movement flag resolves flying mounts even without a spline");
-  assert.match(renderer, /#poseMount\(unit, object\.guid,[\s\S]*mountSpecialAnimation\(pose\.flight === true\)/,
+  assert.deepEqual(callArguments(animate, "this.#poseMount").slice(0, 2), ["unit", "object.guid"],
     "the rider guid is used to resolve the mount's ground/flying sequence");
-  assert.match(renderer, /this\.#playAnimation\(mount, animation, false, now\)/,
+  const poseMount = await rendererMember("#poseMount");
+  assert.deepEqual(callArguments(poseMount, "mountSpecialAnimation"), ["pose.flight === true"]);
+  assert.ok(squeezed(poseMount).includes("this.#playAnimation(mount,animation,false,now)"),
     "the one-shot is played on the mount PosedModel, not the rider");
 });
 
 test("A2 the mount is posed from the rider's travel alone, with its own jumps and its own gait", async () => {
-  const renderer = await readFile(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-  const body = /\n  #poseMount\(unit: RenderedUnit[\s\S]*?\n  \}\n/.exec(renderer)?.[0];
-  assert.ok(body, "#poseMount must still be findable as one method body");
-
+  // 13.09 (09.12): the jump chain, the remembered pose on every exit and the gait scaled after the play call are
+  // behaviour in tests/mount-jump (a horse driven through `#poseMount`'s own code: JumpStart → Jump → Run with no
+  // second takeoff, JumpLandRun at 2× for 14 yd/s, JumpEnd only where the rig has it). What stays here is the
+  // sanitising call and `#applyMountGait`'s own rule, run from its code.
+  const body = await rendererMember("#poseMount");
   // (1) Sanitising happens inside the method, because only here are the mount's own clips known —
   // which is what lets an airborne pose fail open on a rig with no jump clips.
-  assert.match(body, /const pose = mountPose\(rider, mount\.template\.clips\)/,
+  assert.deepEqual(callArguments(body, "mountPose"), ["rider", "mount.template.clips"],
     "the rider's stand state and death must not reach the horse");
-  assert.doesNotMatch(renderer, /#poseMount\(unit, object\.guid, \{ \.\.\.pose, mounted: false \}/,
-    "the call site no longer hand-rolls half a sanitised pose");
 
-  // (2) The mount's own transition, held by the same one-shot guard the special uses, and its
-  // remembered pose advanced on every path — including the held one, or a takeoff fires twice.
-  assert.match(body, /mountPoseTransition\(mount\.pose, pose\)/,
-    "the horse gets JumpStart/JumpEnd of its own");
-  assert.match(body, /poseTransitionClip\(mount\.template\.clips, transition\)/,
-    "and it is resolved against what the rig actually carries, so a rig without one keeps its gait");
-  assert.equal((body.match(/mount\.pose = pose/g) ?? []).length, 4,
-    "every exit from the method leaves the remembered pose current");
+  // (3) The gait. 12.10 6.03/6.07: a held or backwards gait keeps its hold or its direction.
+  const Harness = await methodHarness(await rendererSource(), "WorldRenderer3D", ["#applyMountGait"], {
+    gaitTimeScale, clipMovingSpeed, playbackHolds, PLAYBACK_BACKWARD,
+  });
+  const h = withInertFields(new Harness());
+  const run = new THREE.AnimationClip("run", 0.8, []);
+  run.userData.movingSpeed = 7;
+  const mount = (animationMode, rate = 1) => {
+    const writes = [];
+    return {
+      writes, animationMode, template: { clips: new Map([[5, run]]) },
+      action: { getEffectiveTimeScale: () => rate, setEffectiveTimeScale: (scale) => writes.push(scale) },
+    };
+  };
+  const looped = mount(PLAYBACK_FORWARD);
+  h.applyMountGait(looped, 5, true, 14);
+  assert.deepEqual(looped.writes, [2], "the authored stride speed comes off the clip the artifact carried it on");
+  const current = mount(PLAYBACK_FORWARD, 2);
+  h.applyMountGait(current, 5, true, 14);
+  assert.deepEqual(current.writes, [], "the current rate is read back off the action, and an unchanged one is not written");
+  const oneShot = mount(PLAYBACK_FORWARD);
+  h.applyMountGait(oneShot, 5, false, 14);
+  assert.deepEqual(oneShot.writes, [], "a one-shot — the special, a takeoff, a landing — keeps its authored timing");
+  const held = mount(PLAYBACK_HOLD_LAST, 0);
+  h.applyMountGait(held, 5, true, 14);
+  assert.deepEqual(held.writes, [], "a gait held on one frame keeps its zero rate");
+  const backwards = mount(PLAYBACK_BACKWARD);
+  h.applyMountGait(backwards, 5, true, 14);
+  assert.deepEqual(backwards.writes, [-2], "a backwards fallback stays backwards");
 
-  // (3) The gait, scaled after the play call because #playAnimation resets the rate to 1.
-  // 12.10 6.03/6.07: the play call also carries the gait's playback mode in its trailing arguments.
-  assert.match(body, /this\.#playAnimation\(mount, gait, chosen\.loop, now(?:, [^;\n]*)?\);\s*\n(\s*\/\/[^\n]*\n)*\s*this\.#applyMountGait\(/,
-    "the stride is scaled only after the action has been started");
-  const gait = /\n  #applyMountGait\(mount: RenderedMount[\s\S]*?\n  \}\n/.exec(renderer)?.[0];
-  assert.ok(gait, "#applyMountGait must be findable");
-  // 12.10 6.03/6.07: a gait held on one frame keeps its zero rate as well.
-  assert.match(gait, /if \(!action \|\| !loop(?: \|\| playbackHolds\(mount\.animationMode\))?\) return;/,
-    "a one-shot — the special, a takeoff, a landing — keeps its authored timing");
-  assert.match(gait, /gaitTimeScale\(speed, clipMovingSpeed\(mount\.template\?\.clips\.get\(animation\)\)\)/,
-    "the authored stride speed comes off the clip the artifact carried it on");
-  assert.match(gait, /action\.getEffectiveTimeScale\(\)/,
-    "the current rate is read back rather than cached, because #playAnimation resets it");
-
-  // And the rider is untouched by any of it: nothing in the file scales a unit's own action.
-  assert.doesNotMatch(renderer, /unit\.action\.setEffectiveTimeScale\(gaitTimeScale/,
+  // And the rider is untouched by any of it: nothing in the renderer scales a unit's own action by the mount's rule.
+  assert.equal(squeezed(await rendererSource()).includes("unit.action.setEffectiveTimeScale(gaitTimeScale"), false,
     "riders keep authored timing");
 });
 
@@ -292,35 +335,61 @@ test("V5 failed phases purge every owned member before late model fetch", async 
   assert.deepEqual(entries.filter((entry) => failed.has(entry.phaseKey)).map((entry) => entry.key),
     ["cast", "missile"], "all members of the failed phase are removed together");
 
-  const source = await readFile(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-  // Anchored inside `#updateVisuals`: the guard is about the order of two statements in that one
-  // method, and S1's prewarm pump added an earlier `client?.model` call elsewhere in the file that
-  // is deliberately not this one. Searching the whole file would have read that as a regression.
-  const pass = source.indexOf("#updateVisuals(now: number");
-  const sweep = source.indexOf("this.#purgeFailedSpellEffectPhases();", pass);
-  const modelFetch = source.indexOf("const model = client?.model", pass);
-  assert.ok(pass >= 0 && sweep >= 0 && modelFetch > sweep,
+  // Inside `#updateVisuals`: the guard is about the order of two statements in that one method; S1's prewarm pump
+  // has another `client?.model` call elsewhere in the renderer that is deliberately not this one.
+  assertOrder(await rendererMember("#updateVisuals"), ["this.#purgeFailedSpellEffectPhases();", "client?.model("],
     "failed-phase purge runs before the model loader can consume a late response");
 });
 
 test("V5 emitter budget hides the whole spell kit, including non-emitter mesh members", async () => {
-  const source = await readFile(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-  assert.match(source, /const selectedSpellGroups = new Set\(selectedVisuals\.map/,
-    "budget admission is recorded per spell phase rather than per emitter node");
-  assert.match(source, /const phaseEmitterGroups = new Set<string>\(\);/,
+  // 13.09 (09.12): the kit rule by behaviour (SpellKitAdmission.ts, moved out of `#updateEffects` unchanged).
+  const lookups = [];
+  const sets = (selected, rejected) => [
+    { has(key) { lookups.push("selected"); return selected && key === "k"; } },
+    { has(key) { lookups.push("rejected"); return rejected && key === "k"; } },
+  ];
+  const kit = (hasEmitters, selected, rejected) => spellKitPhaseAdmitted("k", hasEmitters, ...sets(selected, rejected));
+  assert.equal(kit(true, true, false), true, "a selected emitter phase is admitted");
+  assert.equal(kit(true, false, false), false, "a rejected emitter group also hides its hammer/mesh sibling");
+  assert.equal(kit(false, false, false), true, "a mesh-only phase needs no emitter slot");
+  assert.equal(kit(true, true, true), false, "root/range rejection hides a selected phase");
+  assert.equal(kit(false, false, true), false, "and a mesh-only one");
+  // The renderer's own lookups, per effect per frame: rejection first, the budget only for an unrejected emitter phase.
+  lookups.length = 0;
+  kit(true, true, true);
+  kit(false, true, false);
+  kit(true, true, false);
+  assert.deepEqual(lookups, ["rejected", "rejected", "rejected", "selected"],
+    "the budget set is not consulted for a rejected or mesh-only phase");
+  const body = await rendererMember("#updateEffects");
+  // The visual pass keeps its own two terms (their lookups run before the content test, as they always did); they
+  // answer what the phase pass answers, for every input.
+  const groupSelected = assignedExpression(body, "const groupSelected");
+  const groupAdmitted = assignedExpression(body, "const groupAdmitted");
+  const visualTerms = Function("hasEmitterMember", "selectedSpellGroups", "phaseAdmissionRejected", "groupKey",
+    `return (${groupSelected}) && (${groupAdmitted});`);
+  for (const hasEmitters of [false, true]) for (const selected of [false, true]) for (const rejected of [false, true]) {
+    assert.equal(visualTerms(hasEmitters, ...sets(selected, rejected), "k"), kit(hasEmitters, selected, rejected),
+      `the visual and phase passes agree (${hasEmitters}, ${selected}, ${rejected})`);
+  }
+  // Every WVM member, the out-of-range ones too, says whether its phase has emitters before the range cut.
+  assertOrder(body, ["phaseEmitterGroups.add(", "if (distance > EFFECT_RANGE_SQUARED) continue;"],
     "all WVM members, including out-of-range emitters, associate mesh siblings with the same phase");
-  assert.match(source, /const groupSelected = !hasEmitterMember \|\| selectedSpellGroups\.has/,
-    "a rejected emitter group also hides its hammer/mesh sibling");
-  assert.match(source, /visual\.frame\.visible = visualEffectContentVisible\(visual\.node\.visible, phaseStatus\)\s*&& groupSelected && groupAdmitted/,
+  assert.ok(assignedExpression(body, "const selectedSpellGroups").startsWith("new Set(selectedVisuals.map("),
+    "budget admission is recorded per spell phase rather than per emitter node");
+  const shown = conditionTerms(assignedExpressions(body, "visual.frame.visible").find((each) => each.startsWith("visualEffectContentVisible(")) ?? "");
+  assert.equal(shown[0], "visualEffectContentVisible(visual.node.visible, phaseStatus)");
+  assert.deepEqual(shown.slice(1), ["groupSelected", "groupAdmitted"],
     "mesh visibility is released only after budget and root/range admission");
-  const budget = source.indexOf("const budgeted = selectVisualEffectGroups(");
-  const origin = source.indexOf("Install the shared local origin only after the effect budget");
-  assert.ok(budget >= 0 && origin > budget,
-    "a ready-but-unselected kit cannot age before budget admission");
+  assert.equal(assignedExpression(body, "const admitted"),
+    "spellKitPhaseAdmitted(groupKey, phaseHasEmitters, selectedSpellGroups, phaseAdmissionRejected)",
+    "the phase origin is released by the same admission");
   // 6.31 (26.10): a kit not yet released starts at its first admission (its origin is set there, never before);
   // one already released keeps its origin through a frame it is dropped — clearing it replayed the effect.
-  assert.match(source, /if \(!admitted\) continue;\s*if \(visual\.phaseOriginAt !== undefined\) continue;/,
-    "a released phase keeps its origin; an unreleased one is released on its first admission");
+  assertOrder(body, [
+    "selectVisualEffectGroups(", "if (!admitted) continue;", "if (visual.phaseOriginAt !== undefined) continue;",
+    "visual.phaseOriginAt = phaseOrigin",
+  ], "a ready-but-unselected kit cannot age before budget admission; a released phase keeps its origin");
 });
 
 test("V6 mixed-distance and missing-root members reject one spell phase atomically", () => {
@@ -413,104 +482,127 @@ test("V4 cold-loaded one-shot VFX rebase their local clock and retain a full win
 });
 
 test("V4 visual effects gate emitters and follow moving roots, while explicit positions stay static", async () => {
-  const source = await readFile(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-  assert.match(source, /if \(!visual\.node\.visible\) continue;/,
+  assertOrder(await rendererMember("#updateEffects"), ["if (!visual.node.visible) continue;", "visuals.push({"],
     "future or unavailable root-bound visuals cannot advance particles at the origin");
-  assert.match(source, /instance\.anchor !== undefined && instance\.attachment < 0/,
+  const place = await rendererMember("#updateVisuals");
+  assertOrder(place, ["instance.anchor !== undefined && instance.attachment < 0", "root.matrixWorld.decompose("],
     "world-bound state effects use a distinct root-following branch");
-  assert.match(source, /root\.matrixWorld\.decompose\(visual\.node\.position, visual\.node\.quaternion/,
+  assert.deepEqual(callArguments(place, "root.matrixWorld.decompose").slice(0, 2), ["visual.node.position", "visual.node.quaternion"],
     "root-bound effects read the unit's current world transform each frame");
-  assert.match(source, /const at = instance\.position;/,
+  assertOrder(place, ["const at = instance.position;", "visual.node.position.set(at.x, at.z, -at.y)"],
     "area effects with an explicit point retain their static placement fallback");
 });
 
 test("V4 spell unit clips run once for their full duration and lead into held primaries", async () => {
-  const source = await readFile(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-  assert.match(source, /next\.setLoop\(!loop && \(drawn\?\.replays \?\? 1\) > 1 \? THREE\.LoopRepeat : wantedLoop, loop \? Infinity : drawn\?\.replays \?\? Infinity\);/);
+  // 13.09 (09.12): `#playAnimation`, `#startUnitAction` and `#releaseUnitAction` run from their own code in
+  // tests/unit-action-arbiter («executor: …»: replays and hand-back after them, a held base not restarted frame after
+  // frame, a pose moved between the layers at its phase, a release cross-faded). What stays here is pinned by member.
+  const play = squeezed(await rendererMember("#playAnimation"));
   // 03.11 (6.33): a one-shot holds the unit for all of its length, and the next clip comes in over its held last frame.
-  assert.doesNotMatch(source, /clip\.duration \* 1000 - /, "no tail hands back early");
-  assert.match(source, /unit\.overlayUntil = loop \? 0 : now \+ clip\.duration \* 1000;/);
-  assert.match(source, /blendInto\(next, previous, animationBlend\(clipBlendTime\(played\)\), unit\.skinned!\.mixer\.time\)/,
+  assert.equal(squeezed(await rendererSource()).includes("clip.duration*1000-"), false, "no tail hands back early");
+  assert.ok(play.includes("unit.overlayUntil=loop?0:now+clip.duration*1000"), "a restarted one-shot holds for its whole clip");
+  assert.ok(play.includes("animationBlend(clipBlendTime(played))"),
     "transitions take the incoming clip's authored M2Sequence.blendTime");
   // The unit-action arbiter (UnitActionArbiter.ts) replaced the single action slot: a lead-in is
   // armed when its entry first starts, and the entry is held when its follow-up is.
-  assert.match(source, /if \(entry\.started\) return;\s*\n\s*entry\.started = true;/,
+  assertOrder(await rendererMember("#startUnitAction"), ["if (entry.started) return;", "entry.started = true;"],
     "lead-in timing is armed once and cannot move every frame");
-  assert.match(source, /const primary = animation\.followUp \?\? animation;/,
+  assert.equal(assignedExpression(await rendererMember("#setUnitAnimation"), "const primary"), "animation.followUp ?? animation",
     "a precast lead-in retains ownership of the held primary");
   // 12.10 6.03/6.07: a clip held on a frame (speed 0, so never «running») is not restarted either.
-  assert.match(source, /if \((?:held \|\| )?\(?playsAs\(unit\.action, wantedLoop\) && unit\.action\.isRunning\(\)\)?\) return;/,
+  assert.ok(play.includes("playsAs(unit.action,wantedLoop)&&unit.action.isRunning()"),
     "same-id lead-ins avoid restarting a running action");
-  assert.match(source, /unit\.action\.setLoop\(wantedLoop, Infinity\)/,
+  assert.ok(play.includes("unit.action.setLoop(wantedLoop,Infinity)"),
     "same-id lead-ins still switch LoopOnce to LoopRepeat for the primary");
 });
 
 test("V4 spell M2 effects use a local clock and a skinned emitter rig", async () => {
-  const source = await readFile(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-  assert.match(source, /buildSkinnedTemplateFrom\(built\.geometry, rig, built\.height\)/,
+  // 13.09 (09.12): by member and call argument. The load grace from the scheduled start and the retimed authored end
+  // are behaviour in the ARC-2 S4a harness below (`playSpellVisual`, `retimeSpellVisual` from their own code).
+  const load = await rendererMember("#updateVisuals");
+  const skeleton = callArguments(load, "buildSkinnedTemplateFrom");
+  assert.deepEqual([skeleton[0], skeleton[2]], ["built.geometry", "built.height"],
     "a spell skeleton is built through the normal skinned path");
-  assert.match(source, /instantiateSkinned\(visual\.template, built\.materials\)/,
+  assert.deepEqual(callArguments(load, "instantiateSkinned"), ["visual.template", "built.materials"],
     "spell M2s get a mixer and bone matrices even when they have no mesh vertices");
-  assert.match(source, /new THREE\.AnimationClip\("spell-default", 1, \[\]\)/,
+  assertGuard(load, "template.clips.set(0, new THREE.AnimationClip(\"spell-default\", 1, []))", ["template.clips.size === 0"],
     "a bone-only spell still gets a deterministic default clip");
-  assert.match(source, /now - \(entry\.spell\.playbackStartedAt \?\? entry\.spell\.instance\.startedAt\)/,
-    "late model responses do not seed particle tracks from wall-clock time");
-  assert.match(source, /MODEL_VFX_MAX_MS/,
-    "model-derived lifetime is bounded");
-  assert.match(source, /visual\.loadDeadline = undefined;/,
+  assert.ok(squeezed(load).includes("Math.min(MODEL_VFX_MAX_MS,"), "model-derived lifetime is bounded");
+  assertOrder(load, ["if (model?.wvm)", "visual.loadDeadline = undefined;"],
     "a successful non-rig WVM does not retain the request grace as its lifetime");
-  assert.match(source, /const modelLoop = instance\.modelPlayback === "hold"/,
+  assert.equal(assignedExpression(load, "const modelLoop"), "instance.modelPlayback === \"hold\"",
     "packet-held and aura-owned model clips have explicit looping semantics");
-  assert.match(source, /applyBillboardBones\(visual\.skinned, visual\.template, this\.#camera, false\)/,
-    "spell skinned rigs update billboard bones after their mixer step and defer full propagation to readers/render");
-  assert.match(source, /Math\.max\(now, instance\.startedAt\) \+ MODEL_VFX_LOAD_GRACE_MS/,
-    "future visuals receive loading grace from their scheduled start");
-  assert.match(source, /visual\.authoredEndsAt = visual\.instance\.endsAt/,
-    "retiming a finite fit-to-model visual survives a later model resolve");
-  assert.match(source, /visualPlaybackOrigin\(instance, now\)/,
+  assert.deepEqual(callArguments(load, "visualPlaybackOrigin"), ["instance", "now"],
     "cold-loaded one-shot clips use an explicit playback origin");
-  assert.match(source, /visualPlaybackWindow\(instance, modelMs, visual\.authoredEndsAt\)/,
+  assert.ok(squeezed(load).includes("visualPlaybackWindow(instance,modelMs,visual.authoredEndsAt)"),
     "model lifetime is measured from the actual playback origin");
-  assert.match(source, /const built = buildModel\(model\.wvm,/,
+  assert.equal(callArguments(load, "buildModel")[0], "model.wvm",
     "spell mesh materials are per visual rather than shared with the scenery cache");
+  assert.deepEqual(callArguments(await rendererMember("#applySpellBillboards"), "applyBillboardBones"),
+    ["visual.skinned", "visual.template", "this.#camera", "false"],
+    "spell skinned rigs update billboard bones after their mixer step and defer full propagation to readers/render");
+  const effects = await rendererMember("#updateEffects");
+  assert.ok(squeezed(effects).includes("now-(entry.spell.playbackStartedAt??entry.spell.instance.startedAt)"),
+    "late model responses do not seed particle tracks from wall-clock time");
   // 26.10 (6.27, c1dc301): with a once-played model's flag after it, so its short tracks hold their last key.
-  assert.match(source, /updateBatchColours\(visual\.built\.animatedBatches, Math\.max\(0, now - origin\), now(, [^)]*)?\)/,
+  assert.ok(squeezed(effects).includes("updateBatchColours(visual.built.animatedBatches,Math.max(0,now-origin),now"),
     "spell mesh alpha/weight tracks use the local phase age");
 });
 
 test("V4 visual cleanup and cancellation are ownership-scoped", async () => {
-  const source = await readFile(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-  // 22.10 ARC-2 S4a: main names a visual by its own numeric id; the renderer maps it to the handle it keys by.
-  assert.match(source, /playSpellVisual\(mainPlan: SpellVisualPlan, id\?: number\): void/);
-  assert.match(source, /cancelSpellVisual\(id: number\): void \{\s+const handle = this\.#spellVisualIds\.delete\(id\);/);
-  assert.match(source, /retimeSpellVisual\(id: number, mainEndsAt: number\): void \{/);
-  assert.match(source, /const endsAt = toRenderTime\(mainEndsAt\);/);
-  assert.match(source, /pending\.animation\.hold = Math\.max\(0, endsAt - pending\.animation\.at\)/,
-    "retiming a cast also updates pending scheduled animation duration");
-  // Poses now live in per-unit `UnitActionQueue`s whose entries carry their owning handle.
-  assert.match(source, /if \(entry\.owner === handle && entry\.held\) entry\.until = endsAt;/,
-    "retiming a cast updates the absolute held-action deadline");
-  assert.match(source, /const until = held \? \(primary\.hold > 0 \? at \+ primary\.hold : 0\) : now \+ ACTION_SIDECAR_WAIT;/,
-    "a late frame cannot shift a visual hold window forward");
-  assert.match(source, /if \(visual\.handle !== handle\) continue;/,
-    "cancelling one cast cannot remove another cast's nodes");
-  assert.match(source, /queue\.removeWhere\(\(entry\) => entry\.owner === handle\)/,
-    "cancelling one cast cannot remove another cast's pending action");
-  assert.match(source, /clearSpellVisuals\(\): void/);
-  assert.match(source, /queue\.removeWhere\(\(entry\) => entry\.payload\.source === "visual"\)/,
-    "clearSpellVisuals leaves ordinary locomotion/actions alone");
-  assert.match(source, /cancelUnitAction\(guid: bigint\): void/);
-  assert.match(source, /queue\.removeWhere\(\(entry\) => entry\.layer === "cast" && entry\.held\)/,
+  // 13.09 (09.12): by behaviour, from the members' own code (the ARC-2 S4a harness below runs the real
+  // `#setUnitAnimation` and `#submitUnitAction` into real `UnitActionQueue`s). The id map, `toRenderTime`, the pending
+  // hold and the held entry's `until` on retime are asserted in the ARC-2 S4a test.
+  const { h } = await spellVisualIdHarness();
+  const now = performance.now();
+  // A held pose ends at its authored moment; a one-shot may still start for the sidecar window. (The unit's own
+  // one-shot goes in first: a weaker one-shot is refused under a held cast, which is the arbiter's rule, not this one.)
+  h.setUnitAnimation({ guid: 7n, animation: 15, at: now - 10, hold: 0, mode: "once" }, "external");
+  h.setUnitAnimation({ guid: 7n, animation: 11, at: now - 10, hold: 2_000, mode: "hold" }, "visual");
+  h.setUnitAnimation({ guid: 8n, animation: 12, at: now - 10, hold: 0, mode: "once" }, "visual");
+  const heldEntry = h.actions.get(7n).entries.find((entry) => entry.held);
+  assert.equal(heldEntry.until, now - 10 + 2_000, "a late frame cannot shift a visual hold window forward");
+  assert.equal(heldEntry.layer, "cast");
+  const oneShot = h.actions.get(8n).entries[0];
+  assert.ok(oneShot.until >= now + ACTION_SIDECAR_WAIT && oneShot.until < now + ACTION_SIDECAR_WAIT + 1_000,
+    "a one-shot may still start for the sidecar window");
+  assert.equal(oneShot.layer, "reaction");
+  // A lead-in's entry is held when its follow-up is: the precast retains ownership of the held primary.
+  h.setUnitAnimation({ guid: 9n, animation: 13, at: now - 10, hold: 0, mode: "once",
+    followUp: { animation: 14, hold: 3_000, mode: "hold" } }, "visual");
+  assert.equal(h.actions.get(9n).entries[0].held, true);
+  assert.equal(h.actions.get(9n).entries[0].until, now - 10 + 3_000);
+  // The held-action cancel seam stops only a held cast; a one-shot of the same unit stays.
+  h.cancelUnitAction(7n);
+  assert.deepEqual(h.actions.get(7n).entries.map((entry) => entry.layer), ["reaction"],
     "ordinary one-shots are not interrupted by the held-action cancel seam");
-  assert.match(source, /if \(terminalPose && unit\.overlayPreservesLocomotion === true\) this\.#clearOverlay\(unit\);/,
+  // Clearing the spell visuals takes their poses and leaves the unit's own.
+  h.setUnitAnimation({ guid: 7n, animation: 16, at: now - 10, hold: 2_000, mode: "hold" }, "visual");
+  h.clearSpellVisuals();
+  assert.deepEqual(h.actions.get(7n).entries.map((entry) => entry.payload.source), ["external"],
+    "clearSpellVisuals leaves ordinary locomotion/actions alone");
+  assert.equal(h.actions.has(9n), false, "an idle queue is forgotten");
+
+  // The pose pass, pinned by guard: a terminal pose clears a locomotion-preserving upper action at once.
+  assertGuard(await rendererMember("#animateUnit"), "this.#clearOverlay(unit)", ["terminalPose", "unit.overlayPreservesLocomotion === true"],
     "terminal/death poses clear a locomotion-preserving upper action immediately");
-  // A cancelled pose is released by identity and faded, not stopped: the shot-specific stop paths
-  // (and their weapon re-resolution) went with the single slot.
-  assert.match(source, /if \(unit\.overlayAction === shown\.action\) this\.#clearOverlay\(unit\);/,
-    "a released upper-body pose fades out over the gait");
-  assert.match(source, /if \(unit\.action === shown\.action\) unit\.overlayUntil = 0;/,
-    "a released whole-body pose stays as the cross-fade source for the base pose");
-  assert.match(source, /if \(unit\.overlayAction\) unit\.overlayAction\.time = phase;/,
+  // A cancelled pose is released by identity and faded, not stopped (`#releaseUnitAction` from its own code).
+  const Release = await methodHarness(await rendererSource(), "WorldRenderer3D", ["#releaseUnitAction"]);
+  const release = withInertFields(new Release());
+  const cleared = [];
+  release.clearOverlay = (unit) => cleared.push(unit);
+  const upper = { action: "base", overlayAction: "pose", overlayUntil: 99 };
+  release.releaseUnitAction(upper, { shown: { slot: "upper", action: "pose" } });
+  assert.deepEqual(cleared, [upper], "a released upper-body pose fades out over the gait");
+  release.releaseUnitAction(upper, { shown: { slot: "upper", action: "other" } });
+  assert.deepEqual(cleared, [upper], "a pose already replaced on the upper layer is not cleared");
+  const whole = { action: "pose", overlayUntil: 99 };
+  release.releaseUnitAction(whole, { shown: { slot: "full", action: "pose" } });
+  assert.equal(whole.overlayUntil, 0, "a released whole-body pose stays as the cross-fade source for the base pose");
+  assert.equal(whole.action, "pose");
+  // Moved between the layers at its own phase: behaviour in tests/unit-action-arbiter («a moving cast plays on the
+  // upper body at its own phase»); here the write after the play call, by order.
+  assertOrder(await rendererMember("#startUnitAction"), ["const phase = shown.action.time;", "unit.overlayAction.time = phase;"],
     "movement moves a running pose to the filtered upper layer at its own phase");
 });
 
@@ -582,7 +674,7 @@ test("Ж0 a building with no model yet is drawn as nothing — not as a box, not
   // in `src/browser` used to return exactly one `BoxGeometry`, at the declaration that fed the
   // branch above; with the branch gone the geometry is dead, so the honest guard is that neither
   // comes back — the shape being guarded against is one line, restored by hand, in one file.
-  const source = await readFile(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
+  const source = await rendererSource();
   assert.equal(source.includes("BoxGeometry"), false,
     "the only cube this renderer could draw is back");
 });
@@ -682,7 +774,7 @@ test("Ж4.2 frustum culling is asked only of things that have geometry", async (
 
   // So the renderer may only ever test a mesh, and the only meshes it has for a game object or a
   // doodad are the ones inside a rig.
-  const source = await readFile(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
+  const source = await rendererSource();
   const calls = [...source.matchAll(/#frustum\.intersectsObject\(([^)]*)\)/g)].map((match) => match[1]);
   assert.ok(calls.length > 0, "the culling has to still be there for this to guard anything");
   for (const argument of calls) {
@@ -696,53 +788,30 @@ test("Ж4.2 frustum culling is asked only of things that have geometry", async (
  * on stand-in collaborators: play, retime, cancel and clear by main's numeric id, through the id map.
  */
 async function spellVisualIdHarness() {
-  const ts = (await import("typescript")).default;
   const { SpellVisualIds } = await import("../dist/code/browser/SpellVisualIds.js");
   const clock = await import("../dist/code/browser/RenderClock.js");
-  const source = await readFile(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-  const parsed = ts.createSourceFile("WorldRenderer3D.ts", source, ts.ScriptTarget.Latest, true);
-  const renderer = parsed.statements.find((node) => ts.isClassDeclaration(node) && node.name?.text === "WorldRenderer3D");
-  const names = ["playSpellVisual", "clearSpellVisuals", "cancelSpellVisual", "retimeSpellVisual", "#collectVisualHandles"];
-  const members = names.map((name) => {
-    const member = renderer.members.find((candidate) => candidate.name?.getText(parsed) === name);
-    assert.ok(member, name);
-    return member.getText(parsed).replaceAll("this.#", "this.").replace(/^#/, "");
-  });
-  const body = ts.transpileModule(`class Harness { ${members.join("\n")} }`, {
-    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.None },
-  }).outputText;
-  const dependencies = {
+  // 13.09 (09.12): `methodHarness` + `withInertFields`, so a new collaborator of these members (a bank, a publisher)
+  // needs no hand stub; a due pose goes through the renderer's own `#setUnitAnimation` and `#submitUnitAction` into
+  // real `UnitActionQueue`s.
+  const names = [
+    "playSpellVisual", "clearSpellVisuals", "cancelSpellVisual", "retimeSpellVisual", "#collectVisualHandles",
+    "#setUnitAnimation", "#submitUnitAction", "cancelUnitAction",
+  ];
+  const Harness = await methodHarness(await rendererSource(), "WorldRenderer3D", names, {
     THREE, MODEL_VFX_LOAD_GRACE_MS: 3_000, visualHasStarted, visualAnimationIsDue,
     planToRenderTime: clock.planToRenderTime, toRenderTime: clock.toRenderTime,
     SPELL_ANIM_DECAY: 159, MODEL_VFX_MAX_MS: 5_000, // 25.10 (6.27): an aura model's Decay on cancel
-  };
-  const Harness = Function(...Object.keys(dependencies), `${body}; return Harness;`)(...Object.values(dependencies));
-  const h = new Harness();
+    ACTION_SIDECAR_WAIT, ACTION_CLIP_WAIT: 900, kitWoundAnimation, UnitActionQueue,
+  });
+  const h = withInertFields(new Harness());
   h.visualSequence = 0;
   h.visuals = [];
   h.pendingVisualAnimations = [];
   h.spellVisualIds = new SpellVisualIds();
   h.liveVisualHandles = () => h.collectVisualHandles();
   h.chainBeams = undefined;
-  h.cameraShakes = { add() {}, clear() {} };
-  h.unitTints = { add() {}, cancel() {}, retime() {}, clear() {} }; // 25.10 (6.27)
-  h.visualGroup = { add() {}, remove() {} };
-  h.dropEffects = () => {};
-  h.disposeRenderedVisual = () => {};
+  h.meleeTargets = new Set();
   h.actions = new Map();
-  // A due pose goes into the unit's queue owned by the handle, as #setUnitAnimation does.
-  h.setUnitAnimation = (animation, _source, handle) => {
-    let queue = h.actions.get(animation.guid);
-    if (!queue) {
-      queue = {
-        entries: [],
-        removeWhere(test) { queue.entries = queue.entries.filter((entry) => !test(entry)); },
-        get idle() { return queue.entries.length === 0; },
-      };
-      h.actions.set(animation.guid, queue);
-    }
-    queue.entries.push({ owner: handle, held: animation.mode === "hold", until: animation.at + animation.hold, payload: { source: "visual" } });
-  };
   return { h, clock };
 }
 
@@ -782,6 +851,7 @@ test("22.10 ARC-2 S4a: spell visual ids round-trip play, retime, cancel and clea
   assert.deepEqual(h.visuals, [second]);
   assert.equal(h.pendingVisualAnimations.length, 1);
   assert.equal(h.actions.has(1n), false);
+  assert.equal(h.actions.get(2n).entries.length, 1, "cancelling one cast cannot remove another cast's pending action");
   h.cancelSpellVisual(101); // twice: nothing left to find
   h.retimeSpellVisual(101, now + 20_000);
   assert.equal(second.instance.endsAt, now + 5_000);
@@ -813,4 +883,14 @@ test("22.10 ARC-2 S4a: spell visual ids round-trip play, retime, cancel and clea
   const same = plan(5n);
   assert.equal(clock.planToRenderTime(same), same, "the page converts nothing");
   assert.equal(same.instances[0].startedAt, now);
+  // 13.09 (09.12): a finite fit-to-model visual's load grace runs from its scheduled start (past or future), and
+  // a retime moves its authored end, so a later model resolve keeps the retimed window.
+  const fitted = (startedAt) => ({ path: "spells/b.m2", scale: 1, attachment: -1, startedAt, endsAt: startedAt + 5_000, fitToModel: true });
+  h.playSpellVisual({ instances: [fitted(now + 2_000), fitted(now - 2_000)], animations: [], sounds: [] }, 106);
+  const [future, past] = h.visuals.slice(-2);
+  assert.ok(future.loadDeadline === now + 2_000 + 3_000, "future visuals receive loading grace from their scheduled start");
+  assert.ok(past.loadDeadline >= now + 3_000 && past.loadDeadline < now + 4_000, "a started one from now");
+  assert.equal(future.effectsLoadDeadline, future.loadDeadline);
+  h.retimeSpellVisual(106, now + 20_000);
+  assert.equal(future.authoredEndsAt, now + 20_000, "retiming a finite fit-to-model visual survives a later model resolve");
 });

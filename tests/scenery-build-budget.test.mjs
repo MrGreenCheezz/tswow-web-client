@@ -1,30 +1,29 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import test from "node:test";
 import ts from "typescript";
 import * as THREE from "three";
+import { warmPruneDue } from "../dist/code/browser/EnvironmentCadence.js";
 import { FrameBuildBudget } from "../dist/code/browser/FrameBuildBudget.js";
 import { hypot2 } from "../dist/code/browser/GroundCover.js";
 import { selectGameObjectAdmission } from "../dist/code/browser/RenderAdmission.js";
 import { sameWmoSelection } from "../dist/code/browser/WmoGroupRange.js";
 import { UPDATE_FIELDS } from "../dist/code/generated/updateFields.js";
 import * as transportAdmission from "../dist/code/browser/GameObjectTransportAdmission.js"; // 06.10-7.24: 05.10-7.05's helpers
+import { methodHarnessWith, rendererSource, withInertFields } from "./source-pins.mjs";
 
-const source = readFileSync(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
+// 13.09 (09.12, lane admission): `methodHarness` + `withInertFields` over the renderer family. A collaborator the
+// test does not set is inert, so a new one added to a pass does not break these harnesses; stubs below are kept only
+// where their answer is part of what is measured (a budget, a builder, a value that must be undefined).
+const source = await rendererSource();
 function methods(names, dependencies = {}) {
-  const parsed = ts.createSourceFile("renderer.ts", source, ts.ScriptTarget.ES2022, true);
-  const renderer = parsed.statements.find(n => ts.isClassDeclaration(n) && n.name?.text === "WorldRenderer3D");
-  const members = names.map(name => {
-    const member = renderer.members.find(m => m.name?.getText(parsed) === name);
-    assert.ok(member, name);
-    return member.getText(parsed).replaceAll("#", "");
-  });
-  const body = ts.transpileModule(`class Harness { ${members.join("\n")} }`, {
-    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.None },
-  }).outputText;
   // `hypot2` is the renderer's exact, allocation-free `Math.hypot`; every harnessed method may call it.
-  const deps = { THREE, hypot2, ...dependencies };
-  return Function(...Object.keys(deps), body + "; return Harness;")(...Object.values(deps));
+  const Harness = methodHarnessWith(ts, source, "WorldRenderer3D", names, { THREE, hypot2, ...dependencies });
+  return class extends Harness {
+    constructor() {
+      super();
+      return withInertFields(this);
+    }
+  };
 }
 
 /** `BuiltModelCache`'s surface the room pass reads: `peek` without touching, `epoch` on set/delete. */
@@ -48,12 +47,9 @@ function rooms(cost = 3) {
   Object.assign(harness, {
     submissionSerial: 1, wmoGroupBuildSerial: -1, wmoGroupBuilds: 0, wmoGroupsPending: 0,
     wmoGroupBuildBudget: new FrameBuildBudget(6, 2, () => clock),
-    wmoGeometryBuild: { retain() {} },
-    programWarmup: { unregisterObject() {} },
     // The warm hold (tests/program-warmup-shadow-depth.test.mjs) only hides a room until its
     // programs link; construction and attachment, which this suite measures, are unaffected.
     holdWmoGroupUntilWarm() {},
-    releaseWmoRoomShadow() {}, // P2-02b: the room's far-cascade bookkeeping, not measured here
     wmoGeometries: new EpochCache(),
     wmoGroupCacheKey: (model, index) => `${model.id}:${index}`,
     wmoGroupMesh(model, index) {
@@ -209,19 +205,18 @@ function gameObjects(cost = 3) {
     selection: {}, camera: new THREE.PerspectiveCamera(), frustum: new THREE.Frustum(),
     frustumMatrix: new THREE.Matrix4(), gameObjects: new Map(), gameObjectGroup: new THREE.Group(),
     gameObjectAnimations: new Map(), gameObjectBuildBudget: new FrameBuildBudget(2, 2, () => clock),
-    refreshGameObjectAdmissionTrust() {}, gameObjectVisibilityRadius() {},
+    gameObjectVisibilityRadius() {},
     buildGameObject(_placement, _object, model, modelName) {
       clock += cost;
       return { actual: !!model, node: new THREE.Group(), model: modelName };
     },
-    disposeGameObject(rendered) { rendered.node.removeFromParent(); }, dropEffects() {},
+    disposeGameObject(rendered) { rendered.node.removeFromParent(); },
     // 6.03 (11.11): no clip pins these objects past their removal (Despawn), and none lingers.
-    lingerUntil: () => undefined, stepLingeringGameObjects() {}, lingeringGameObjects: new Map(),
+    lingerUntil: () => undefined, lingeringGameObjects: new Map(),
     placeGameObject(_rendered, object, position) { positions.set(object.guid, position.x); },
-    stampGameObjectAdmission() {}, gameObjectFadeMeshes: () => [],
+    gameObjectFadeMeshes: () => [],
     // 22.10 ARC-2 S2a: whether a game object is shown arrives in the pushed render inputs.
     inputs: { hiddenGameObjects: new Set() },
-    applyGameObjectOpacity() {}, poseGameObject() {},
   });
   const state = { objects: new Map(Array.from({ length: 8 }, (_, i) => {
     const object = { guid: BigInt(i + 1), typeId: 5, fields: new Map(),
@@ -264,7 +259,7 @@ test("deferred replacements keep moving and retain their original nodes until bu
 
 test("environment construction observes elapsed time and resumes without disposing retained nodes", () => {
   const Harness = methods(["#updateEnvironment"], {
-    shouldReselect: () => false, CAMERA_FAST_TURN_RATE: 3, WARM_PRUNE_INTERVAL_FRAMES: 60,
+    shouldReselect: () => false, CAMERA_FAST_TURN_RATE: 3, warmPruneDue,
     ENVIRONMENT_BUILD_BUDGET: 16, MODEL_RANGE: 100,
     legacyDecodedModelReplaced: () => false,
     environmentVegetation: () => false,
@@ -286,12 +281,8 @@ test("environment construction observes elapsed time and resumes without disposi
     frustum: new THREE.Frustum(), frustumMatrix: new THREE.Matrix4(),
     environmentBuildBudget: new FrameBuildBudget(16, 2, () => clock),
     doodadRig() {}, environmentNode() { clock += 3; return new THREE.Group(); },
-    environmentVisibilitySphere() {}, assignEnvironmentInstance() {}, sceneryShadowsForPlacement() {},
-    prefetchEnvironmentModels() {}, updateVegetationGrowth() {}, poseDoodads() {}, updateInstances() {},
-    updateDoodadFades() {}, // 15.11 (fade9)
-    setEnvironmentAdmitted() {},
-    environmentStandIns: { begin() {} }, environmentStandInMarkers: { beginFrame() {}, endFrame() {} },
-    noteEnvironmentStandIn() {},
+    environmentVisibilitySphere() {},
+    outsideHiddenFor: 0, admittedOutsideHiddenFor: 0, faithfulLevel: false,
     // 22.10 (7.46): a placement entering the record re-collects the far lamp glows.
     farLightGlows: { invalidate() { invalidations++; } },
     disposeEnvironment() { assert.fail("unchanged residents must not be rebuilt"); },

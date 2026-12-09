@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
 import test from "node:test";
+import {
+  assertGuard, assertOrder, callArguments, functionSource, methodHarness, readSource, rendererMember, rendererSource,
+  withInertFields,
+} from "./source-pins.mjs";
 import { UPDATE_FIELDS } from "../dist/code/generated/updateFields.js";
 import {
   attachedGlowTint,
@@ -83,16 +86,27 @@ test("the dataset resolves the famous enchants to their models", async () => {
 });
 
 test("the renderer hangs the tint on cloned materials and lets go of them", async () => {
-  const renderer = await readFile(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-  assert.match(renderer, /setRenderInputs\(/,
-    "the loop pushes the tables like the selection — never threaded through draw() (22.10 ARC-2 S2a)");
-  assert.match(renderer, /glow: EnchantGlow \| undefined/, "the tint rides the wanted entry");
-  assert.match(renderer, /glowClones/, "clones are tracked for release");
-  assert.match(renderer, /clone\.emissive\.setHex\(item\.glow!\.color\)/, "emissive, never the shared base colour");
-  assert.match(renderer, /#disposeAttachedGlow\(node\)/, "a rebuild lets go of the old clones");
-  const loop = await readFile(new URL("../src/browser/game/Loop.ts", import.meta.url), "utf8");
+  // 13.09 (09.12, lane units): by member and call arguments; the release is run (`#disposeAttachedGlow` harness).
+  await rendererMember("setRenderInputs"); // the loop pushes the tables like the selection — never threaded through draw() (22.10 ARC-2 S2a)
+  const attachments = await rendererMember("#updateAttachments");
+  assert.deepEqual(callArguments(attachments, "clone.emissive.setHex"), ["item.glow!.color"], "emissive, never the shared base colour");
+  assertGuard(attachments, "mesh.userData[\"glowClones\"] = glowClones", ["glowClones !== undefined"], "clones are tracked for release");
+  assertOrder(attachments, ["this.#disposeAttachedGlow(node)", "node.removeFromParent()"], "a rebuild lets go of the old clones");
+  assertOrder(await rendererMember("#detachAll"), ["this.#disposeAttachedGlow(node)", "node.removeFromParent()"], "so does a detach");
+  const Harness = await methodHarness(await rendererSource(), "WorldRenderer3D", ["#disposeAttachedGlow"]);
+  const renderer = withInertFields(new Harness());
+  const disposed = [];
+  const clones = [{ dispose() { disposed.push(1); } }, { dispose() { disposed.push(2); } }];
+  const node = { userData: { glowClones: clones } };
+  renderer.disposeAttachedGlow(node);
+  assert.deepEqual(disposed, [1, 2], "each clone this mesh owns is disposed");
+  assert.equal(node.userData.glowClones, undefined, "and forgotten, so a second release disposes nothing");
+  renderer.disposeAttachedGlow(node);
+  assert.deepEqual(disposed, [1, 2]);
   // 05.10-A7a-E (6.14): `attachedGlow` carries the ItemVisuals slots beside the tint; 22.10 ARC-2 S2a: the
   // renderer resolves it per worn weapon over the tables the loop pushes.
-  assert.match(renderer, /attachedGlow\(object, item\.slot, enchantGlowSource\(glowTables\)/, "the frame resolves per worn weapon");
-  assert.match(loop, /enchantments: enchantClient/, "the loop hands over the client's tables");
+  assert.deepEqual(callArguments(attachments, "attachedGlow").slice(0, 3), ["object", "item.slot", "enchantGlowSource(glowTables)"],
+    "the frame resolves per worn weapon");
+  assert.match(functionSource(await readSource("browser/game/Loop.ts"), "frame"), /enchantments: enchantClient\b/,
+    "the loop hands over the client's tables");
 });

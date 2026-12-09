@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
+import {
+  assertGuard, assertOrder, assertSomeGuard, callArguments, functionSource, readSource, rendererMember,
+} from "./source-pins.mjs";
 import { WorldClient } from "../dist/code/world/WorldClient.js";
 import { PacketReader } from "../dist/code/protocol/PacketReader.js";
 import { PacketWriter } from "../dist/code/protocol/PacketWriter.js";
@@ -15,9 +18,10 @@ import {
 } from "../dist/code/browser/game/GameObjectPreview.js";
 
 test("the browser ground contract mirrors the gateway targeting contract", async () => {
-  const gateway = await readFile(new URL("../src/gateway/SpellMetadata.ts", import.meta.url), "utf8");
-  assert.match(gateway, /Ground:\s*3/, "SPELL_REQUIRED_TARGET_MODE.Ground pins the browser constant");
-  assert.match(gateway, /Ground:\s*4/, "SPELL_REQUIRED_TARGET_MASK.Ground pins the ground flow");
+  // 13.09 (09.12): the gateway's own tables, not their text.
+  const { SPELL_REQUIRED_TARGET_MASK, SPELL_REQUIRED_TARGET_MODE } = await import("../dist/code/gateway/SpellMetadata.js");
+  assert.equal(SPELL_REQUIRED_TARGET_MODE.Ground, GROUND_TARGET_MODE, "SPELL_REQUIRED_TARGET_MODE.Ground pins the browser constant");
+  assert.equal(SPELL_REQUIRED_TARGET_MASK.Ground, 4, "SPELL_REQUIRED_TARGET_MASK.Ground pins the ground flow");
   assert.equal(GROUND_TARGET_MODE, 3);
   assert.equal(isGroundTargetSpell({ requiredTargetMode: 3 }), true);
   assert.equal(isGroundTargetSpell({ requiredTargetMode: 1 }), false);
@@ -168,22 +172,20 @@ test("only a template-owned model from a placement effect becomes a ghost", () =
 });
 
 test("the reticle wiring pushes rings and the placing ghost from the frame loop", async () => {
-  const renderer = await readFile(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-  assert.match(renderer, /setGroundTargetPreview\(preview/);
-  assert.match(renderer, /setGameObjectPreview\(preview/);
-  assert.match(renderer, /#updateGameObjectPreview\(environmentClient\)/,
+  // 13.09 (09.12, lane units): by member and order instead of a text search of the whole file.
+  assert.match(await rendererMember("setGroundTargetPreview"), /this\.#groundTarget = preview/);
+  assert.match(await rendererMember("setGameObjectPreview"), /this\.#gameObjectPreview = preview/);
+  assertOrder(await rendererMember("#drawFrame"),
+    ["this.#updateEnvironment(", "this.#updateUnits(", "this.#updateGameObjectPreview(environmentClient)"],
     "the ghost is placed after the model passes that stock its caches");
-  const host = await readFile(new URL("../src/browser/LiveFormalRenderBenchmarkHost.ts", import.meta.url), "utf8");
-  assert.match(host, /"setGroundTargetPreview", "setGameObjectPreview"/,
-    "a formal run intercepts both new renderer mutators");
-  const loop = await readFile(new URL("../src/browser/game/Loop.ts", import.meta.url), "utf8");
-  assert.match(loop, /updateGroundTargetPreview\(\)/,
+  const host = await readSource("browser/LiveFormalRenderBenchmarkHost.ts");
+  assert.match(host, /"setGroundTargetPreview"/, "a formal run intercepts both new renderer mutators");
+  assert.match(host, /"setGameObjectPreview"/, "a formal run intercepts both new renderer mutators");
+  assertOrder(functionSource(await readSource("browser/game/Loop.ts"), "frame"), ["advanceCameraView(", "updateGroundTargetPreview()"],
     "the loop resolves the reticle after the camera has advanced for the frame");
-  const controls = await readFile(new URL("../src/browser/input/Controls.ts", import.meta.url), "utf8");
-  assert.match(controls, /recordGroundTargetPointer\(/,
+  assert.match(functionSource(await readSource("browser/input/Controls.ts"), "wireMouse"), /recordGroundTargetPointer\(/,
     "the pointer path feeds the preview its position");
-  const preview = await readFile(new URL("../src/browser/game/GroundTargetPreview.ts", import.meta.url), "utf8");
-  assert.match(preview, /spellEffectRadius\(metadata\)/,
+  assert.deepEqual(callArguments(await readSource("browser/game/GroundTargetPreview.ts"), "spellEffectRadius"), ["metadata"],
     "the radius ring takes the DBC radius, not one invented in the renderer");
 });
 
@@ -251,29 +253,35 @@ test("casts while riding send world destinations in world coordinates", async ()
 });
 
 test("ground spells arm the reticle, clicks resolve it, Esc and right-click release it", async () => {
-  const controls = await readFile(new URL("../src/browser/input/Controls.ts", import.meta.url), "utf8");
-  assert.match(controls, /pendingGroundTarget\(\)/,
+  // 13.09 (09.12, lane units): Controls by function, guard and call arguments; the `ui/` files below (the old HTML
+  // interface, plan 4.17) are left as they were.
+  const controls = await readSource("browser/input/Controls.ts");
+  const click = functionSource(controls, "worldClick");
+  assertOrder(click, ["const pendingSpell = pendingGroundTarget()", "cancelGroundTarget()", "confirmGroundTargetAt("],
     "the pointer path must yield to an armed reticle");
-  assert.match(controls, /pendingGroundTargetItem\(\)/,
+  assertSomeGuard(click, ["pendingSpell !== undefined"], "the pointer path must yield to an armed reticle");
+  assertGuard(click, "cancelGroundTarget();", ["right"], "a right click cancels targeting instead of interacting");
+  assertGuard(click, "confirmGroundTargetAt(", ["left"], "a clean left click resolves the landing point");
+  assert.deepEqual(callArguments(click, "confirmGroundTargetAt"), ["point", "world", "pendingSpell"],
+    "a clean left click resolves the landing point");
+  const confirm = functionSource(controls, "confirmGroundTargetAt");
+  assert.match(confirm, /const item = pendingGroundTargetItem\(\)/,
     "the click resolves into an item use when the reticle belongs to one");
-  assert.match(controls, /world\.useItemAt\(item\.bag, item\.slot, item\.guid, point\)/,
+  assertGuard(confirm, "world.useItemAt(", ["item"], "an item reticle sends the landing point instead of a bare use");
+  assert.deepEqual(callArguments(confirm, "world.useItemAt"), ["item.bag", "item.slot", "item.guid", "point"],
     "an item reticle sends the landing point instead of a bare use");
-  assert.match(controls, /Не удалось выбрать точку/,
+  assertGuard(confirm, "notice(\"Не удалось выбрать точку", ["!point"],
     "a click that resolves nowhere says so instead of dying silently");
   // 5.09: the click is Controls.worldClick(point, left, right), which the Lua mouse commands' release runs too; was
   // `confirmGroundTargetAt(event, …)` and `releasedRight && clicked(2)) {` inline in releaseButtons.
   // 13.10: by the commands' click, Wow.exe 0x005f9600 (was `releasedLeft && clicked(1), releasedRight && clicked(2)`).
-  assert.match(controls, /worldClick\(event, click === MOUSE_CLICK_SELECT, click === MOUSE_CLICK_INTERACT\);/,
+  assert.deepEqual(callArguments(functionSource(controls, "releaseButtons"), "worldClick"),
+    ["event", "click === MOUSE_CLICK_SELECT", "click === MOUSE_CLICK_INTERACT"],
     "the page's release clicks only what Wow.exe calls a click");
-  assert.match(controls, /confirmGroundTargetAt\(point, world, pendingSpell\)/,
-    "a clean left click resolves the landing point");
-  assert.match(controls, /if \(right\) \{\s*\n?\s*cancelGroundTarget\(\)/,
-    "a right click cancels targeting instead of interacting");
   const book = await readFile(new URL("../src/browser/ui/SpellCast.ts", import.meta.url), "utf8");
   assert.match(book, /isGroundTargetSpell\(metadata\)/,
     "the book arms the reticle only through the targeting contract, never an id list");
-  const ground = await readFile(new URL("../src/browser/game/GroundTarget.ts", import.meta.url), "utf8");
-  assert.match(ground, /export function requestSpellCast/,
+  assert.equal(typeof (await import("../dist/code/browser/game/GroundTarget.js")).requestSpellCast, "function",
     "direct casts share one routing helper");
   for (const path of [
     "../src/browser/ui/CharacterSheet.ts",

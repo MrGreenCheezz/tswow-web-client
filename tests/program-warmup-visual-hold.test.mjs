@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { assertOrder, methodHarness, rendererMember, rendererSource, withInertFields } from "./source-pins.mjs";
 import test from "node:test";
 import * as THREE from "three";
 import { ProgramWarmup, WarmHold } from "../dist/code/browser/ProgramWarmup.js";
@@ -95,20 +95,34 @@ test("a new visual waits for the warm pass to compile, link and query its progra
 });
 
 test("the world renderer holds every model visual it places and releases them with the other holds", async () => {
-  const source = await readFile(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-  const node = source.slice(source.indexOf("  #wvmNode("), source.indexOf("  #visualProgramsWarm("));
-  const register = node.indexOf("this.#programWarmup.registerObject(node);");
-  const held = node.indexOf("this.#visualWarmHold.hold(mesh);");
-  assert.ok(register >= 0 && held > register, "held after its materials are registered with the warm pass");
-  const warm = source.slice(source.indexOf("  #visualProgramsWarm("), source.indexOf("  #visualProgramsWarm(") + 500);
-  assert.match(warm, /this\.#programWarmup\.isWarm\(material, mesh\.geometry, kind\)/);
-  const draw = source.slice(source.indexOf("  draw(\n"), source.indexOf("\n  #resetFrameCounters(): void {"));
-  const tick = draw.indexOf("this.#programWarmup.tick(this.#camera);");
-  const released = draw.indexOf("this.#visualWarmHold.release();");
-  const submit = draw.indexOf("this.#renderer.render(this.#scene, this.#camera);");
-  assert.ok(tick >= 0 && released > tick && submit > released, "released after the warm pass, before the submission");
-  assert.match(source, /new WarmHold\(VISUAL_WARM_HOLD_FRAMES, /);
-  assert.match(source, /this\.#unitPartWarmHolds\.clear\(\);\s*this\.#visualWarmHold\.clear\(\);/, "a world reset drops the holds");
+  // 13.09 (09.12): by member and order; whether a visual is warm is behaviour (the members run as written below).
+  assertOrder(await rendererMember("#wvmNode"), ["this.#programWarmup.registerObject(node)", "this.#visualWarmHold.hold(mesh)"],
+    "held after its materials are registered with the warm pass");
+  assertOrder(await rendererMember("#drawFrame"), ["this.#programWarmup.tick(this.#camera)", "this.#visualWarmHold.release()",
+    "this.#renderer.render(this.#scene, this.#camera)"], "released after the warm pass, before the submission");
+  assert.ok((await rendererSource()).includes("#visualWarmHold = new WarmHold(VISUAL_WARM_HOLD_FRAMES, "));
+  assertOrder(await rendererMember("clearWorldResources"), ["this.#unitPartWarmHolds.clear()", "this.#visualWarmHold.clear()"],
+    "a world reset drops the holds");
+});
+
+test("13.09: a visual or an emitter set is warm only when every material of every mesh is, for its own variant", async () => {
+  const Harness = await methodHarness(await rendererSource(), "WorldRenderer3D", ["#visualProgramsWarm", "#effectProgramsWarm"],
+    { THREE, programWarmupKind: (mesh) => mesh.userData.kind });
+  const h = withInertFields(new Harness());
+  const cold = new Set();
+  const asked = [];
+  h.programWarmup = { isWarm: (material, geometry, kind) => { asked.push(kind); return !cold.has(material); } };
+  const mesh = (kind, ...materials) => Object.assign(new THREE.Mesh(new THREE.BufferGeometry(), materials.length > 1 ? materials : materials[0]), { userData: { kind } });
+  const a = new THREE.MeshBasicMaterial();
+  const b = new THREE.MeshBasicMaterial();
+  assert.equal(h.visualProgramsWarm(mesh(undefined, a)), true, "a mesh no warm pass draws is never held");
+  cold.add(b);
+  assert.equal(h.visualProgramsWarm(mesh("skinned", a, b)), false, "one cold material holds the mesh");
+  assert.ok(asked.every((kind) => kind === "skinned"), "the variant asked about is the mesh's own");
+  const group = new THREE.Group().add(mesh("plain", a), new THREE.Object3D(), mesh("plain", b));
+  assert.equal(h.effectProgramsWarm(group), false, "every emitter mesh of the group must be warm");
+  cold.clear();
+  assert.equal(h.effectProgramsWarm(group), true);
 });
 
 test("a forgotten hold is dropped without touching its object", () => {
@@ -124,20 +138,15 @@ test("a forgotten hold is dropped without touching its object", () => {
 });
 
 test("a new emitter set is held until its programs are warm, released in the warm phase, forgotten when dropped", async () => {
-  const source = await readFile(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-  const effectsStart = source.indexOf("  #updateEffects(");
-  const effectsEnd = source.indexOf("\n  #markExpiredSpellEffectPhases", effectsStart + 10);
-  const effects = source.slice(effectsStart, effectsEnd);
-  assert.match(effects, /this\.#programWarmup\.registerObject\(built\.group\);\s*\/\/[^\n]*\n\s*this\.#effectWarmHold\.hold\(built\.group\);/,
-    "a freshly built set is registered with the warm pass and held on the same frame");
-  assert.match(source, /this\.#visualWarmHold\.release\(\);\s*this\.#effectWarmHold\.release\(\);/,
-    "the warm phase releases held sets next to the visual holds");
-  const dropStart = source.indexOf("  #dropEffects(key: string): void {");
-  const drop = source.slice(dropStart, source.indexOf("\n  }\n", dropStart));
-  assert.match(drop, /this\.#effectWarmHold\.forget\(held\.effects\.group\);/, "a dropped set leaves the hold");
-  assert.match(source, /this\.#visualWarmHold\.clear\(\);\s*this\.#effectWarmHold\.clear\(\);/, "a world reset drops every hold");
-  const warmStart = source.indexOf("  #effectProgramsWarm(");
-  const warm = source.slice(warmStart, source.indexOf("\n  }\n", warmStart));
-  assert.match(warm, /child instanceof THREE\.Mesh && !this\.#visualProgramsWarm\(child\)/,
-    "every emitter mesh of the group must be warm");
+  // 13.09 (09.12): by member and order; "every emitter mesh must be warm" is the behaviour test above.
+  assertOrder(await rendererMember("#updateEffects"), ["this.#programWarmup.registerObject(built.group)",
+    "this.#effectWarmHold.hold(built.group)", "newEffects = true"],
+  "a freshly built set is registered with the warm pass and held on the same frame");
+  assertOrder(await rendererMember("#drawFrame"), ["this.#programWarmup.tick(this.#camera)", "this.#visualWarmHold.release()",
+    "this.#effectWarmHold.release()", "this.#renderer.render(this.#scene"],
+  "the warm phase releases held sets next to the visual holds");
+  assert.ok((await rendererMember("#dropEffects")).includes("this.#effectWarmHold.forget(held.effects.group)"),
+    "a dropped set leaves the hold");
+  assertOrder(await rendererMember("clearWorldResources"), ["this.#visualWarmHold.clear()", "this.#effectWarmHold.clear()"],
+    "a world reset drops every hold");
 });

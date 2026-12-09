@@ -1,6 +1,5 @@
 // 05.10-7.20: the «сравнение» lighting level — the classic, authored frame plus quality 1's shadow pass.
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
 import test from "node:test";
 import * as THREE from "three";
 
@@ -12,6 +11,7 @@ import { horizonColourWanted } from "../dist/code/browser/Horizon.js";
 import { HorizonMaterialSelector } from "../dist/code/browser/HorizonMaterial.js";
 import { createWorldLightUniforms } from "../dist/code/browser/WorldLighting.js";
 import { defaultSettings, parseSettings, settingDefinition } from "../dist/code/browser/ui/SettingsModel.js";
+import { assertOrder, callArguments, rendererMember, rendererSource } from "./source-pins.mjs";
 
 const SHADOW_FIELDS = [
   "shadowMapSize", "shadowCasters", "shadowExtent", "shadowIntensity", "shadowRadius", "shadowCascades",
@@ -80,21 +80,19 @@ test("7.20 the horizon selector draws the lit horizon on the comparison level", 
 });
 
 test("7.20 the renderer's classic branches read the classic look, not quality 0", async () => {
-  const world = await readFile(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
+  const world = await rendererSource();
   // The rule: a classic-path branch asks the classic look, so level 3 takes it with level 0. A branch written as
   // `quality === 0` is the regression this guards (a count of `lightingClassicLook(` calls stood here until 13.09 and
   // had to be bumped by every lane that added a branch; the classic features themselves are checked above by value).
   assert.doesNotMatch(world, /#lightingProfile\.quality [!=]== 0\b/, "no renderer branch singles out quality 0 any more");
-  assert.match(world, /frame\.enhanced = !lightingClassicLook\(/,
+  assert.ok((await rendererMember("#updateAtmosphere")).includes("frame.enhanced = !lightingClassicLook("),
     "7.40: «Атмосфера зон» runs on the enhanced levels only, released on the faithful ones (0 and 3)");
-  // Inside one method an order behaviour cannot show without a renderer: the classic look is asked before the
-  // cinematic leaf is set, so the comparison level never takes the cinematic grade.
-  const start = world.indexOf("  #applyCinematicProfile(): void {");
-  assert.ok(start > 0);
-  const asked = world.indexOf("lightingClassicLook(", start);
-  const set = world.indexOf("this.#cinematic.setProfile(", start);
-  assert.ok(asked > start && set > asked, "the comparison level never takes the cinematic grade");
-  assert.equal(world.slice(asked, set).includes("\n  #"), false, "both in #applyCinematicProfile");
+  // 13.09 (09.12): the cinematic gate is `cinematicProfileFor` (CinematicProfileGate.ts; tests/cinematic-post shows
+  // it drops every leaf on levels 0 and 3). Here only that the profile it answers is the one set.
+  const apply = await rendererMember("#applyCinematicProfile");
+  assertOrder(apply, ["cinematicProfileFor(this.#lightingProfile.quality,", "this.#cinematic.setProfile("],
+    "the comparison level never takes the cinematic grade");
+  assert.deepEqual(callArguments(apply, "this.#cinematic.setProfile"), ["profile"]);
 });
 
 test("7.20 lighting quality setting offers the comparison level; the default is the highest quality", () => {

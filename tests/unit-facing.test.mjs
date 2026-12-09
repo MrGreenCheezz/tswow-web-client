@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import test from "node:test";
+import { allCallArguments, assertOrder, callArguments, initializerOf, rendererMember } from "./source-pins.mjs";
 import { UPDATE_FIELDS } from "../dist/code/generated/updateFields.js";
 import { MOVEMENT_FLAGS } from "../dist/code/world/MovementProtocol.js";
 import {
@@ -133,22 +133,25 @@ test("11.10 a pet's drawn facing springs at 20 rad/s, 30 in combat", () => {
   assert.ok(Math.abs(angle - 1) < 1e-3, `a second in: ${angle}`);
 });
 
-test("11.10 the renderer draws a unit it does not move at that facing, and the character at its own", () => {
-  const source = readFileSync(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-  const start = source.indexOf("    unit.node.position.set(position.x, position.z, -position.y);");
-  const end = source.indexOf("const content = unitContentVisible(", start);
-  assert.ok(start > 0 && end > start, "the unit's placement in #drawUnit");
-  const yaw = source.slice(start, end);
-  assert.match(yaw, /unit\.node\.rotation\.y = mover \|\| world === undefined \? position\.orientation/);
+// 13.09 (09.12, lane units): by member, local initializer, call arguments and order instead of a character window.
+test("11.10 the renderer draws a unit it does not move at that facing, and the character at its own", async () => {
+  const draw = await rendererMember("#drawUnit");
+  assert.match(draw, /unit\.node\.rotation\.y = mover \|\| world === undefined \? position\.orientation\b/);
+  assert.equal(initializerOf(draw, "mover"), "self || (world !== undefined && world.predictedGuid === object.guid)");
   // 5.32: the active player reaches it (an interaction window turns an NPC), and a seat is turned in the seat.
   // 22.10 ARC-2 S2a: with the frame's pushed facing inputs.
   // 11.11 (5.32): + the vehicle's own aim (VehicleFacesPassenger.ts).
-  assert.match(yaw, /unitAutoFacing\(object, world\.objects, undefined, world\.selfGuid, this\.#inputs\.facing,\s*this\.#vehicleAims\.of\(object\.guid\)\) \?\? position\.orientation,[^\n]*\n\s*unitFacingTurn\(object, this\.#inputs\.facing\), elapsed/);
-  assert.match(yaw, /unitSeatFacing\(object, world\.objects, seat\.flags, this\.#drawnVehicleFacing, world\.selfGuid, undefined,\s*this\.#inputs\.facing, this\.#vehicleAims\.of\(object\.guid\)\) \?\? own/);
-  assert.match(yaw, /unit\.seatFacing = local;\s*unit\.node\.rotation\.y = position\.orientation \+ local - own;/);
-  assert.match(yaw, /const mover = self \|\| \(world !== undefined && world\.predictedGuid === object\.guid\)/);
-  assert.match(source, /this\.#unitShadowCasters\.decide\(object\.guid, rank, distance, this\.#lightingProfile\),[^\n]*\n\s*state\);/,
-    "the frame's world state reaches #drawUnit");
+  const steps = allCallArguments(draw, ".step");
+  const auto = "unitAutoFacing(object, world.objects, undefined, world.selfGuid, this.#inputs.facing, this.#vehicleAims.of(object.guid)) ?? position.orientation";
+  const seated = "unitSeatFacing(object, world.objects, seat.flags, this.#drawnVehicleFacing, world.selfGuid, undefined, this.#inputs.facing, this.#vehicleAims.of(object.guid)) ?? own";
+  for (const wanted of [auto, seated]) {
+    assert.ok(steps.some((args) => args[0] === wanted && args[1] === "unitFacingTurn(object, this.#inputs.facing)" && args[2] === "elapsed"),
+      `the drawn facing steps towards ${wanted.slice(0, 15)}… (steps: ${JSON.stringify(steps)})`);
+  }
+  assertOrder(draw, ["unit.seatFacing = local", "unit.node.rotation.y = position.orientation + local - own"], "the seat's facing");
+  const drawCall = callArguments(await rendererMember("#updateUnits"), "this.#drawUnit");
+  assert.equal(drawCall[6], "this.#unitShadowCasters.decide(object.guid, rank, distance, this.#lightingProfile)");
+  assert.equal(drawCall[7], "state", "the frame's world state reaches #drawUnit");
 });
 
 // ---- 5.32: the rest of 0x00735f60 ----------------------------------------------------------------

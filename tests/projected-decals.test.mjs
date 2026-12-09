@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync } from "node:fs";
 import * as THREE from "three";
+import { callArguments, functionSource, initializerOf, readSource, rendererMember } from "./source-pins.mjs";
 import {
   BATCH_FLAG_PROJECTED, DECAL_BOX_GROWTH, decalHeightFade, meshFacets, planarMapping, sectionVertices, terrainFacets,
 } from "../dist/code/browser/ProjectedDecals.js";
@@ -111,15 +112,21 @@ test("a placed mesh gives the triangles touching the box, whole, in world axes",
   assert.equal(none.length, 0, "over its height");
 });
 
-test("the batch leaves the mesh only for a world scene, and the artifact and the names carry it", () => {
-  const build = readFileSync(new URL("../src/browser/ModelBuild.ts", import.meta.url), "utf8");
-  assert.match(build, /options\.projectedAsDecals === true \? ordered\.filter\(\(\{ batch \}\) => batch\.projected === true\)/);
+test("the batch leaves the mesh only for a world scene, and the artifact and the names carry it", async () => {
+  // 13.09 (09.12, lane units): by function/member and local initializer; the count of `track(` calls became the rigs
+  // that make them, by member.
+  const build = functionSource(await readSource("browser/ModelBuild.ts"), "buildModel");
+  assert.equal(initializerOf(build, "projectedOrdered"),
+    "options.projectedAsDecals === true ? ordered.filter(({ batch }) => batch.projected === true) : []");
   // Its bones must be posed though no group of the geometry draws them: Flamestrike's ring stood at the world's origin.
   assert.match(build, /geometry\.userData\["projectedSections"\]/);
-  assert.match(readFileSync(new URL("../src/browser/AnimatedModel.ts", import.meta.url), "utf8"), /\[\.\.\.geometry\.groups, \.\.\.projected\]/);
+  assert.match(initializerOf(functionSource(await readSource("browser/AnimatedModel.ts"), "computeSkinDemand"), "ranges"),
+    /\[\.\.\.geometry\.groups, \.\.\.projected\]/);
   const encoder = readFileSync(new URL("../tools/wvm.mjs", import.meta.url), "utf8");
   assert.match(encoder, /block\.writeUInt16LE\(\(batch\.flags \?\? 0\) & 0xff, offset \+ 2\)/);
-  const renderer = readFileSync(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-  assert.ok((renderer.match(/#projectedDecals\.track\(/g) ?? []).length >= 6, "every kind of rig told");
-  assert.match(renderer, /this\.#updateProjectedDecals\(map, terrainClient, now\)/);
+  // Every kind of rig is told: spell models, a vehicle's aim arc, placed doodads, game objects, mounts, units.
+  for (const rig of ["#updateVisuals", "#drawFrame", "#doodadRig", "#buildGameObject", "#attachMount", "#useSkinned"]) {
+    assert.match(await rendererMember(rig), /#projectedDecals\.track\(/, `${rig} tells the decals its rig`);
+  }
+  assert.deepEqual(callArguments(await rendererMember("#drawFrame"), "this.#updateProjectedDecals"), ["map", "terrainClient", "now"]);
 });

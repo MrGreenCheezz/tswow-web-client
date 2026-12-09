@@ -3,6 +3,9 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import {
+  assertOrder, functionSource, initializerOf, memberSource, readSource, rendererMember,
+} from "./source-pins.mjs";
+import {
   QUEST_MARK_ATTACHMENT, QUEST_MARK_SEQUENCE, questMarkModel, questMarksByUnit, sameQuestMarks,
 } from "../dist/code/browser/ui/QuestMarks.js";
 
@@ -66,14 +69,16 @@ test("the marks are compared, so an unchanged frame hands nothing over", () => {
   assert.equal(sameQuestMarks(one, new Map()), false);
 });
 
-test("the mark hangs on PlayerName and plays its own sequence: 0 would leave it half a yard low", () => {
+test("the mark hangs on PlayerName and plays its own sequence: 0 would leave it half a yard low", async () => {
   assert.equal(QUEST_MARK_ATTACHMENT, 18);
   assert.equal(QUEST_MARK_SEQUENCE, 190);
-  const coordinator = readFileSync(new URL("../src/browser/SpellVisualLifecycle.ts", import.meta.url), "utf8");
-  assert.match(coordinator, /attachment: QUEST_MARK_ATTACHMENT, scale: 1, occurrence: "questmark", modelSequence: QUEST_MARK_SEQUENCE/);
-  const renderer = readFileSync(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-  assert.match(renderer, /this\.#holdModelSequence\(visual, client\);[\s\S]{0,200}?this\.#sequenceSpellModel\(visual, now, client\)/);
-  assert.match(renderer, /modelSequence: effect\.modelSequence/);
-  const loop = readFileSync(new URL("../src/browser/game/Loop.ts", import.meta.url), "utf8");
-  assert.match(loop, /syncQuestMarks\(\);/);
+  // 13.09 (09.12, lane units): by member, local initializer, order and call — no whole lines or character windows.
+  const flush = memberSource(await readSource("browser/SpellVisualLifecycle.ts"), "#flushStateVisuals");
+  assert.match(initializerOf(flush, "mark"),
+    /attachment: QUEST_MARK_ATTACHMENT, scale: 1, occurrence: "questmark", modelSequence: QUEST_MARK_SEQUENCE\b/);
+  const visuals = await rendererMember("#updateVisuals");
+  assertOrder(visuals, ["this.#holdModelSequence(visual, client)", "this.#sequenceSpellModel(visual, now, client)"],
+    "the held sequence is set before the spell model's sequence runs");
+  assert.match(await rendererMember("setStateVisuals"), /modelSequence: effect\.modelSequence\b/);
+  assert.match(functionSource(await readSource("browser/game/Loop.ts"), "frame"), /\bsyncQuestMarks\(\)/);
 });

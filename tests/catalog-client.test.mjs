@@ -229,3 +229,22 @@ test("stop() ends the schedule and drops an answer that arrives afterwards; retr
   assert.equal(late.value, undefined, "the answer belongs to a disposed client");
   assert.deepEqual(loaded, []);
 });
+
+// 09.12: with the real clock a scheduled retry must not hold a Node process. Before, a test file that created a
+// catalog and met no gateway ended 142 s after its last test (2 + 5 + 15 + 60 + 60 s of retries).
+test("a retry waiting on the real clock does not keep the process alive", async () => {
+  const holding = () => process.getActiveResourcesInfo().filter((name) => name === "Timeout").length;
+  const before = holding();
+  const catalog = new RetryingCatalogClient(ORIGIN, PATH, validate, {
+    fetch: async () => { throw new Error("no gateway"); },
+  });
+  await catalog.load();
+  await settle();
+  try {
+    assert.equal(catalog.state, "loading", "the second attempt is scheduled");
+    assert.equal(catalog.attempts, 1);
+    assert.equal(holding(), before, "its timer is not one that holds the event loop");
+  } finally {
+    catalog.stop();
+  }
+});

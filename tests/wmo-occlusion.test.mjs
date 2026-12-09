@@ -264,20 +264,25 @@ test("WMO occlusion is an on-by-default account setting with an off switch", () 
 });
 
 test("renderer integration is static-WMO-only and exposes portal savings", async () => {
-  const [world, settings] = await Promise.all([
-    readFile(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8"),
-    readFile(new URL("../src/browser/ui/Settings.ts", import.meta.url), "utf8"),
-  ]);
+  const settings = await readFile(new URL("../src/browser/ui/Settings.ts", import.meta.url), "utf8");
   assert.match(settings, /setWmoOcclusion\(settingBoolean\(values, "wmoOcclusion"\)\)/);
+  // 13.09 (09.12, lane look): by member, argument and guard.
+  const { assertGuard, callArguments, guardedBlock, rendererMember } = await import("./source-pins.mjs");
   // 05.10-7.05-review: the game-object call measures from the transport viewer and passes false
   // (then its transport shell leash), as in wmo-open-air.test.mjs.
-  const calls = [...world.matchAll(/this\.#updateWmoGroups\(rendered\.wmo, (?:player|viewer), rendered\.node, client, (true|false)\b/g)];
-  assert.deepEqual(calls.map((match) => match[1]), ["true", "false"],
-    "only the static environment call opts in; moving game objects keep distance selection");
+  assert.equal(callArguments(await rendererMember("#updateEnvironment"), "this.#updateWmoGroups")[4], "true",
+    "only the static environment call opts in");
+  assert.equal(callArguments(await rendererMember("#updateGameObjects"), "this.#updateWmoGroups")[4], "false",
+    "moving game objects keep distance selection");
   // 22.10 (7.41): `viewed` is a static placement the view admitted; a shadow-only building walks no portals.
-  assert.match(world, /viewed && \(this\.#indoors \|\| entered\) && this\.#wmoOcclusion/,
+  const update = await rendererMember("#updateWmoGroups");
+  assertGuard(update, "this.#wmoViewerModel.set(player.x, player.z, -player.y)",
+    ["viewed", "(this.#indoors || entered)", "this.#wmoOcclusion"],
     "the collision-backed indoor state, or standing in a building of rooms alone (whose rooms have "
     + "no shell to fall back on), gates portal selection before any static WMO can be hidden");
-  assert.match(world, /WMO portals .*скрыто/);
-  assert.match(world, /#wmoPortalCulled \+= portalSelection\.culled/);
+  const used = guardedBlock(update, "selected = portalSelection.groups");
+  assert.deepEqual(used.terms, ["portalSelection.used"]);
+  assert.ok(used.body.includes("this.#wmoPortalCulled += portalSelection.culled"), "the savings are counted");
+  const status = await rendererMember("status");
+  assert.ok(status.includes("telemetry.wmoPortalCulled") && status.includes("WMO portals"), "and shown");
 });

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import test from "node:test";
+import { assertGuard, assertSomeGuard, ifConditions, rendererMember } from "./source-pins.mjs";
 import * as THREE from "three";
 import { noGlowTint } from "../dist/code/browser/WeaponGlow.js";
 import { glowRigOnly, mountGlowBodies, poseGlowBodies } from "../dist/code/browser/WeaponGlowBody.js";
@@ -25,12 +25,13 @@ test("6.14 a gateway that sends the slots has no tint fallback; one that sends n
   assert.equal(noGlowTint({}), false, "an old gateway: the tint is the only signal");
 });
 
-test("6.14 the renderer tints a blade only when the gateway sent no slots", () => {
-  const source = readFileSync(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-  assert.match(source, /if \(item\.glow && !noGlowTint\(item\.glow\) && item\.glow\.intensity > 0\) \{/);
-  assert.doesNotMatch(source, /item\.glow && glowPlacements\.length === 0 && item\.glow\.intensity > 0/,
+test("6.14 the renderer tints a blade only when the gateway sent no slots", async () => {
+  // 13.09 (09.12, lane units): by member and guard terms.
+  const hang = await rendererMember("#updateAttachments");
+  assertSomeGuard(hang, ["item.glow", "!noGlowTint(item.glow)", "item.glow.intensity > 0"], "a tint only without slots");
+  assert.ok(!ifConditions(hang).some((terms) => terms.includes("glowPlacements.length === 0") && terms.includes("item.glow")),
     "a weapon without the attachments no longer gets a tint");
-  assert.match(source, /if \(!glowHasMesh\(wvm\)\) return glowRigOnly\(wvm\);/, "emitter-only glows get their rig");
+  assertGuard(await rendererMember("#glowBody"), "return glowRigOnly(wvm)", ["!glowHasMesh(wvm)"], "emitter-only glows get their rig");
 });
 
 test("6.14 an emitter-only glow gets a rig and nothing to draw, and its bones play", () => {

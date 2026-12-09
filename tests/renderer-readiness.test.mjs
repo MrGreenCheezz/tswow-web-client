@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import test from "node:test";
+import { callArguments, methodHarness, rendererMember, rendererSource, withInertFields } from "./source-pins.mjs";
 import * as THREE from "three";
 
 import { ModelTextureLoader } from "../dist/code/browser/TextureLoad.js";
@@ -64,26 +64,34 @@ test("model texture loader settles synchronous throws without hiding an exact fa
   }
 });
 
-test("renderer has one generic texture entry point and a frozen readiness wiring", () => {
-  const source = readFileSync("src/browser/WorldRenderer3D.ts", "utf8");
-  assert.equal(
-    (source.match(/#host\.loadTexture\(/g) ?? []).length,
-    1,
-    "only #loadWorldTexture may call the generic texture loader directly (21.10 ARC-2 S1: the host's)",
-  );
+test("renderer has one generic texture entry point and a frozen readiness wiring", async () => {
+  // 13.09 (09.12): the readiness record is behaviour (the getter run as written on known counts); the one entry point
+  // is a call pinned by member, `callArguments` over the whole renderer asserting it is made once.
+  const source = await rendererSource();
+  callArguments(source, "this.#host.loadTexture");
+  assert.ok((await rendererMember("#loadWorldTexture")).includes("this.#host.loadTexture("),
+    "only #loadWorldTexture may call the generic texture loader directly (21.10 ARC-2 S1: the host's)");
   assert.doesNotMatch(source, /new THREE\.TextureLoader\b/);
-  assert.match(source, /#loadWorldTexture\(\s*url: string/);
-  assert.match(source, /get benchmarkReadiness\(\): Readonly<BenchmarkRendererReadinessInput>/);
-  assert.match(source, /modelTexturesPending:\s*this\.#textures\.stats\.pending\s*\+\s*this\.#spellTextures\.stats\.pending/);
-  assert.match(source,
-    /const worldMaterialTextures = this\.#worldMaterials\.textureReadiness/);
-  assert.match(source,
-    /worldTexturesPending:\s*this\.#worldTexturesPending\s*\+\s*worldMaterialTextures\.pending/);
-  assert.match(source,
-    /worldTexturesErrors:\s*this\.#worldTextureErrors\.size\s*\+\s*worldMaterialTextures\.error/);
-  assert.match(source,
-    /worldTexturesGeneration:\s*this\.#worldTextureGeneration\s*\+\s*this\.#worldMaterialGenerationOffset\s*\+\s*worldMaterialTextures\.generation\s*\+\s*this\.#worldMaterials\.revision/);
-  assert.match(source, /persistentStateVisuals/);
-  assert.match(source, /transientVisuals:\s*this\.#visuals\.length\s*-\s*persistentStateVisuals/);
-  assert.match(source, /return Object\.freeze\(\{\s*renderFrameActive:/s);
+
+  const Harness = await methodHarness(source, "WorldRenderer3D", ["benchmarkReadiness"]);
+  const h = withInertFields(new Harness());
+  Object.assign(h, {
+    renderFrameDepth: 1, atlases: undefined,
+    textures: { stats: { pending: 1, error: 2, generation: 3 } },
+    spellTextures: { stats: { pending: 10, error: 20, generation: 30 } },
+    worldMaterials: { textureReadiness: { pending: 5, error: 6, generation: 7 }, revision: 8 },
+    worldTexturesPending: 4, worldTextureErrors: new Set(["a"]), worldTextureGeneration: 100,
+    worldMaterialGenerationOffset: 1_000, visuals: [{ key: "state:7:1" }, { key: "cast:1" }, { key: "cast:2" }],
+  });
+  const readiness = h.benchmarkReadiness;
+  assert.equal(Object.isFrozen(readiness), true);
+  assert.equal(readiness.renderFrameActive, true);
+  assert.equal(readiness.modelTexturesPending, 11, "model textures and spell textures");
+  assert.equal(readiness.worldTexturesPending, 9, "world textures and the world materials' own");
+  assert.equal(readiness.worldTexturesErrors, 7);
+  assert.equal(readiness.worldTexturesGeneration, 1_115, "own generation + offset + materials' textures + materials' revision");
+  assert.equal(readiness.persistentStateVisuals, 1);
+  assert.equal(readiness.transientVisuals, 2);
+  assert.deepEqual([readiness.characterAtlasPending, readiness.characterAtlasErrors, readiness.characterAtlasGeneration],
+    [0, 0, 0], "no atlas yet is an idle owner");
 });

@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync } from "node:fs";
 import test from "node:test";
+import {
+  assertGuard, assertOrder, assignedExpression, callArguments, initializerOf, rendererMember,
+} from "./source-pins.mjs";
 import * as THREE from "three";
 
 // 11.02-H: where a vehicle passenger is drawn and which pose it holds (browser/VehiclePassengerPose.ts),
@@ -539,7 +542,7 @@ test("11.02-H review: a passenger the frame did not draw is not placed, and gets
   assert.equal(poser.seatLift(node), 0);
 });
 
-test("11.02-H review: a HIDE_PASSENGER node is reported hidden, so the warm-hold release cannot show it again", () => {
+test("11.02-H review: a HIDE_PASSENGER node is reported hidden, so the warm-hold release cannot show it again", async () => {
   const engineObject = object(ENGINE, { typeId: 3, vehicleId: ENGINE_VEHICLE });
   const hidden = object(SELF, { carrier: ENGINE, seat: 1 });
   const friend = object(FRIEND, { carrier: ENGINE, seat: 2 });
@@ -556,10 +559,9 @@ test("11.02-H review: a HIDE_PASSENGER node is reported hidden, so the warm-hold
   placeDrawn(poser, objects, [ENGINE, SELF, FRIEND], units);
   assert.equal(poser.hides(units.get(SELF).node), false, "out of the seat: nothing hidden");
   // The release writes `hold.visible` after `place`; the renderer keeps the seat's word there.
-  const renderer = readFileSync(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-  const release = renderer.indexOf("#releaseWarmUnits(): void {");
-  const write = renderer.indexOf("unit.node.visible = hold.visible && !this.#vehiclePassengers.hides(unit.node); // 11.02-H-review", release);
-  assert.ok(release > 0 && write > release && write - release < 1500, "the release asks the poser");
+  // 13.09 (09.12, lane units): by member and assigned value, not a 1500-character window.
+  assert.equal(assignedExpression(await rendererMember("#releaseWarmUnits"), "unit.node.visible"),
+    "hold.visible && !this.#vehiclePassengers.hides(unit.node)", "the release asks the poser");
 });
 
 test("11.02-H review: a mounted vehicle's seats are on its mount only (Wow.exe vtable +0xd4 = 0x006e6f80)", () => {
@@ -646,20 +648,22 @@ test("11.02-H: the only one-shot in or out of a seat is the seat's start, on tak
   assert.equal(poseTransition(falling, standing), ANIMATION_IDS.JumpEnd);
 });
 
-test("11.02-H: the renderer's hooks are in place and marked", () => {
-  const renderer = readFileSync(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-  const begin = renderer.indexOf("this.#vehiclePassengers.begin(state.objects, this.#vehicles()); // 11.02-H"); // 22.10 ARC-2 S2a
-  const draw = renderer.indexOf("this.#drawUnit(object, state.selfGuid === object.guid");
+test("11.02-H: the renderer's hooks are in place and marked", async () => {
+  // 13.09 (09.12, lane units): by member, call arguments, order and guard. The "marked" checks (an `11.02-H` comment
+  // within 200 characters of `place`, six `11.02-H` comments in AnimatedModel.ts) pinned comments, not behaviour,
+  // and are removed; the hooks themselves are pinned here and by the behaviour tests above.
+  const update = await rendererMember("#updateUnits"); // 22.10 ARC-2 S2a
+  assert.deepEqual(callArguments(update, "this.#vehiclePassengers.begin"), ["state.objects", "this.#vehicles()"]);
   // Review 11.02-H: the admitted entries go in, so a frame with nobody on a transport looks nothing up.
-  const place = renderer.indexOf("this.#vehiclePassengers.place(admission.admitted, drawn, this.#units); // 11.02-H-review");
-  assert.ok(begin > 0 && draw > begin && place > draw, "begin before the draws, place after every unit is drawn");
-  assert.ok(renderer.lastIndexOf("11.02-H", place) > place - 200, "marked");
-  const pose = renderer.indexOf(": this.#vehiclePassengers.seatPose(object);"); // 26.10: behind the seat transition
-  assert.ok(pose > 0 && renderer.indexOf("if (vehicleSeat !== undefined) pose.vehicleSeat = vehicleSeat;", pose) > pose);
-  const body = renderer.indexOf("#bodyHeight(unit: RenderedUnit | undefined, vehicleSeatLift: number, point: number, share: number,"); // 22.10 ARC-2 S3a
-  assert.ok(renderer.indexOf("body, share, fallback) + seat + vehicleSeatLift; // 11.02-H", body) > body, "the camera's pivot and eye");
-  const animated = readFileSync(new URL("../src/browser/AnimatedModel.ts", import.meta.url), "utf8");
-  assert.equal(animated.match(/11\.02-H/g)?.length, 6, "the AnimatedModel hooks");
+  assert.deepEqual(callArguments(update, "this.#vehiclePassengers.place"), ["admission.admitted", "drawn", "this.#units"]);
+  assertOrder(update, ["this.#vehiclePassengers.begin(", "this.#drawUnit(object, ", "this.#vehiclePassengers.place("],
+    "begin before the draws, place after every unit is drawn");
+  const animate = await rendererMember("#animateUnit");
+  // 26.10: behind the seat transition.
+  assert.match(initializerOf(animate, "vehicleSeat"), /: this\.#vehiclePassengers\.seatPose\(object\)$/);
+  assertGuard(animate, "pose.vehicleSeat = vehicleSeat", ["vehicleSeat !== undefined"]);
+  // 22.10 ARC-2 S3a: the camera's pivot and eye.
+  assert.match(await rendererMember("#bodyHeight"), /\bbody, share, fallback\) \+ seat \+ vehicleSeatLift;/, "the camera's pivot and eye");
 });
 
 // ---- the real dataset ----------------------------------------------------------------------------

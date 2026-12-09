@@ -81,10 +81,15 @@ test("6.27 the client accepts a kit's tint and flash and refuses a malformed one
 });
 
 test("6.27 the renderer tints a living, unfaded unit's model from the registry, and gives the copies back", async () => {
-  const { readFileSync } = await import("node:fs");
-  const source = readFileSync(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-  assert.match(source, /this\.#applyUnitTint\(unit, dead \|\| opacity < 1 \|\| unit\.opacityBorrows !== undefined \? WHITE : this\.#unitTints\.colourOf\(object\.guid, now\)\);\n\s+\}\n\s+this\.#applyUnitOpacity\(unit, opacity/);
-  assert.match(source, /this\.#releaseUnitTint\(unit\);[^\n]*\n\s+this\.#releaseUnitOpacity\(unit\);/);
-  assert.match(source, /if \(plan\.tints && plan\.tints\.length > 0\) this\.#unitTints\.add\(handle, plan\.tints\);/);
-  assert.match(source, /this\.#unitTints\.cancel\(handle\);/);
+  // 13.09 (09.12, lane units): by member, call arguments, order and guard terms.
+  const { assertGuard, assertOrder, callArguments, rendererMember } = await import("./source-pins.mjs");
+  const draw = await rendererMember("#drawUnit");
+  assert.deepEqual(callArguments(draw, "this.#applyUnitTint"),
+    ["unit", "dead || opacity < 1 || unit.opacityBorrows !== undefined ? WHITE : this.#unitTints.colourOf(object.guid, now)"]);
+  assertOrder(draw, ["this.#applyUnitTint(", "this.#applyUnitOpacity(unit, opacity"], "the tint, then the opacity copies");
+  assertOrder(await rendererMember("#clearUnitNode"), ["this.#releaseUnitTint(unit)", "this.#releaseUnitOpacity(unit)"],
+    "a cleared node gives both copies back");
+  assertGuard(await rendererMember("playSpellVisual"), "this.#unitTints.add(handle, plan.tints)",
+    ["plan.tints", "plan.tints.length > 0"]);
+  assert.match(await rendererMember("cancelSpellVisual"), /this\.#unitTints\.cancel\(handle\)/);
 });

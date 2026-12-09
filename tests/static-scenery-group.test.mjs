@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import test from "node:test";
+import { assertOrder, assignedExpression, blockAfter, rendererMember, rendererSource } from "./source-pins.mjs";
 import * as THREE from "three";
 
 import { StaticSceneryGroup } from "../dist/code/browser/StaticSceneryGroup.js";
@@ -99,11 +99,13 @@ test("a pending update is honoured; three's own walk is unchanged for anything e
   assert.equal(calls.length, 1, "a node that asks for an update is walked");
 });
 
-test("the renderer uses it for the scenery group and freezes a static building's rooms as they are hung", () => {
-  const source = readFileSync(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-  assert.match(source, /readonly #environmentGroup = new StaticSceneryGroup\(\);/);
-  assert.match(source, /if \(staticEnvironment\) \{\s+rendered\.mesh\.updateMatrixWorld\(true\);\s+rendered\.mesh\.matrixAutoUpdate = false;\s+rendered\.mesh\.matrixWorldAutoUpdate = false;/);
-  const attach = source.indexOf("rendered.mesh.matrixWorldAutoUpdate = false;");
-  assert.ok(attach > 0 && attach < source.indexOf("this.#syncWmoRoomShadow(placed, index, rendered, true"),
-    "frozen before its shadow stand-in reads its world matrix");
+test("the renderer uses it for the scenery group and freezes a static building's rooms as they are hung", async () => {
+  // 13.09 (09.12): by field initialiser, block and order inside `#updateWmoGroups` (was whole lines of the file).
+  assert.equal(assignedExpression(await rendererSource(), "readonly #environmentGroup"), "new StaticSceneryGroup()");
+  const rooms = await rendererMember("#updateWmoGroups");
+  const frozen = blockAfter(rooms, "if (staticEnvironment)");
+  assertOrder(frozen, ["rendered.mesh.updateMatrixWorld(true)", "rendered.mesh.matrixAutoUpdate = false",
+    "rendered.mesh.matrixWorldAutoUpdate = false"], "a placed building's room is composed once, then frozen");
+  assertOrder(rooms, ["node.add(rendered.mesh)", "rendered.mesh.matrixWorldAutoUpdate = false",
+    "this.#syncWmoRoomShadow(placed, index, rendered, true"], "frozen as it is hung, before its shadow stand-in reads its world matrix");
 });

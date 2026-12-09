@@ -1,24 +1,19 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
 import test from "node:test";
+import { methodHarnessWith, rendererSource } from "./source-pins.mjs";
 import ts from "typescript";
 import * as THREE from "three";
 import { WmoGeometryBuild } from "../dist/code/browser/WmoGeometryBuild.js";
 import { FrameBuildBudget } from "../dist/code/browser/FrameBuildBudget.js";
 import { sameWmoSelection } from "../dist/code/browser/WmoGroupRange.js";
 
-const source = await readFile(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-const parsed = ts.createSourceFile("WorldRenderer3D.ts", source, ts.ScriptTarget.ES2022, true);
-const renderer = parsed.statements.find(n => ts.isClassDeclaration(n) && n.name?.text === "WorldRenderer3D");
-const methods = ["#updateWmoGroups", "#wmoGroupMesh", "#clearWmoGroups", "#evictWmoResources"].map(name =>
-  renderer.members.find(n => n.name?.getText(parsed) === name).getText(parsed).replaceAll("#", ""));
-const js = ts.transpileModule(`class Harness { ${methods.join("\n")} }`, {
-  compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.None },
-}).outputText;
+// 13.09 (09.12): compiled by `methodHarnessWith` from the renderer family. The instance stays plain (no
+// `withInertFields`): the room pass reads optional switches (`#sceneryShadowsApplied`, view layers) that must stay
+// undefined here, and an inert field would be truthy.
 // P1-12: the distance selection comes from `placed.ranges` (see `placement` below).
-const Harness = Function("THREE", "sameWmoSelection", "WMO_GROUP_BUILD_BUDGET", `${js}; return Harness;`)(
-  THREE, sameWmoSelection, 6,
-);
+const Harness = methodHarnessWith(ts, await rendererSource(), "WorldRenderer3D",
+  ["#updateWmoGroups", "#wmoGroupMesh", "#clearWmoGroups", "#evictWmoResources"],
+  { THREE, sameWmoSelection, WMO_GROUP_BUILD_BUDGET: 6 });
 
 /** `BuiltModelCache`'s surface the room pass reads: `peek` without touching, `epoch` on set/delete. */
 class EpochCache extends Map {

@@ -300,10 +300,17 @@ test("route: /liquid/family/<slug> publishes on a miss, refuses foreign origins,
 });
 
 test("renderer hook: terrain and WMO liquids are grouped and drawn by surface", async () => {
-  const source = await readFile(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
-  assert.match(source, /liquidSurfaceOf\(liquidClass, liquid\.entry, this\.#liquidTextures\?\.surfaces\)/);
-  assert.match(source, /liquidSurfaceOf\(liquidClass, liquid\.type, this\.#liquidTextures\?\.surfaces\)/);
-  assert.match(source, /#liquidMaterials = new Map<LiquidSurface, LiquidMaterial>/);
+  // 13.09 (09.12, lane look): by member and argument; the cache by what `#liquidMaterial` keys it on.
+  const { callArguments, rendererMember } = await import("./source-pins.mjs");
+  assert.deepEqual(callArguments(await rendererMember("#waterGeometrySteps"), "liquidSurfaceOf"),
+    ["liquidClass", "liquid.entry", "this.#liquidTextures?.surfaces"], "a terrain liquid's surface: its entry's strip");
+  const wmo = await rendererMember("#buildWmoLiquid");
+  assert.deepEqual(callArguments(wmo, "liquidSurfaceOf"), ["liquidClass", "liquid.type", "this.#liquidTextures?.surfaces"]);
+  assert.deepEqual(callArguments(wmo, "this.#liquidMaterial"),
+    ["liquidSurfaceOf(liquidClass, liquid.type, this.#liquidTextures?.surfaces)"], "drawn by that surface's material");
+  const material = await rendererMember("#liquidMaterial");
+  assert.deepEqual(callArguments(material, "this.#liquidMaterials.get"), ["liquidSurface"]);
+  assert.deepEqual(callArguments(material, "this.#liquidMaterials.set"), ["liquidSurface", "material"]);
 });
 }
 
