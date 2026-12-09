@@ -4688,6 +4688,16 @@ export class FrameXmlDomRenderer {
    * Stage children are laid out in UI units under a visual scale transform, so client/scroll
    * pixels read here are already the Lua units the range is reported in. Hosts without layout
    * (the DOM stub) report non-finite metrics and keep the previous Lua state untouched.
+   *
+   * 3.70 (09.12), read in Wow.exe 12340: the range script runs only when a measured range has moved from the
+   * one the frame holds, and a new frame holds zero. The frame's update (0x0096b5a0) measures once it has been
+   * asked to — by a size change of the frame (0x0096b210), SetScrollChild (0x0096b3a0) or UpdateScrollChildRect
+   * (0x009727b0) — the measurement (0x0096b4c0) compares both ranges with the held ones, and it holds the only
+   * two calls of the script's runner (0x0096afd0); the constructor (0x0096b2d0) zeroes both. So a first range
+   * of zero is told to nobody, here as there, and a stock scroll bar that never overflowed keeps its knob with
+   * both arrows disabled: stock Lua hides the knob only in the range handler, and the slider itself never hides
+   * it — for an empty range it puts the knob at the start (0x0096c210). Not a gap to close. (This renderer
+   * measures on every layout pass, not only when asked: a difference this note does not settle.)
    */
   private applyScrollFrame(rendered: RenderedFrame): void {
     const { frame, element, scrollViewport } = rendered;

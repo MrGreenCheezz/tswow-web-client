@@ -1,13 +1,11 @@
 // 12.19 (09.12): inside a span opened by beginFrameXmlProbeBatching (the world mount's gates) a window owner's silent
 // probe runs its chunk as one mutation batch. Run bare, every change the chunk made was announced on its own and the
-// renderer reconciled the page after each one. Outside a span, and for a probe that asks for it, nothing changed.
+// renderer reconciled the page after each one. Outside a span nothing changed.
 import assert from "node:assert/strict";
 import test, { after } from "node:test";
 
 const { GlueLuaVm } = await import("../dist/code/browser/glue/GlueLua.js");
-const {
-  FRAMEXML_PROBE_PUBLISHES_SCROLL_RANGE, beginFrameXmlProbeBatching, frameXmlSilentProbe,
-} = await import("../dist/code/browser/framexml/FrameXmlGameMenuOwner.js");
+const { beginFrameXmlProbeBatching, frameXmlSilentProbe } = await import("../dist/code/browser/framexml/FrameXmlGameMenuOwner.js");
 
 /** A bridge stand-in that only knows how deep in a batch the caller is. */
 function countingBridge() {
@@ -61,23 +59,6 @@ test("outside a span the chunk runs bare, as before the mount's gates were batch
     vm.registerGlobal("ProbeDepth", () => { seen.push(bridge.depth); });
     assert.deepEqual(frameXmlSilentProbe({ vm, bridge }, "@t/probe", "ProbeDepth() return 1", 1), [1]);
     assert.deepEqual(seen, [0]);
-    assert.equal(bridge.batches, 0);
-  } finally {
-    vm.close();
-  }
-});
-
-test("a probe that publishes a scroll range is rendered change by change inside a span too", () => {
-  const vm = new GlueLuaVm();
-  try {
-    const bridge = countingBridge();
-    const seen = [];
-    vm.registerGlobal("ProbeDepth", () => { seen.push(bridge.depth); });
-    assert.equal(FRAMEXML_PROBE_PUBLISHES_SCROLL_RANGE.renderEachChange, true);
-    const values = inSpan(() => frameXmlSilentProbe({ vm, bridge }, "@t/probe", "ProbeDepth() return 2", 1,
-      FRAMEXML_PROBE_PUBLISHES_SCROLL_RANGE));
-    assert.deepEqual(values, [2]);
-    assert.deepEqual(seen, [0], "not inside a batch");
     assert.equal(bridge.batches, 0);
   } finally {
     vm.close();
@@ -194,11 +175,8 @@ test("on the stock interface a probe's changes reach the renderer as one announc
     try {
       const batched = count(() => inSpan(() => frameXmlSilentProbe(boot, "@t/probe-batched", chunk, 2)));
       const bare = count(() => frameXmlSilentProbe(boot, "@t/probe-bare", chunk, 2));
-      const rendered = count(() => inSpan(() => frameXmlSilentProbe(boot, "@t/probe-rendered", chunk, 2,
-        FRAMEXML_PROBE_PUBLISHES_SCROLL_RANGE)));
       assert.equal(batched, 1, `one announcement for the whole chunk, not ${batched}`);
       assert.ok(bare > 3, `outside a span the same chunk announces every change (${bare})`);
-      assert.equal(rendered, bare, "a probe that asks to be rendered announces as outside a span");
       assert.equal(boot.errors.length, 0);
     } finally {
       release();

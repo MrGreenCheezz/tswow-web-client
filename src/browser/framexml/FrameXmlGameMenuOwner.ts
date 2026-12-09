@@ -308,23 +308,6 @@ function renderedFrameElement(element: HTMLElement | undefined, frame: FrameXmlF
     && dataAttribute(element, "data-framexml-type") === frame.type;
 }
 
-export interface FrameXmlSilentProbeOptions {
-  /** Reconcile the page after every change the chunk makes, inside a batching span too. */
-  readonly renderEachChange?: boolean;
-}
-
-/**
- * 12.19 (09.12): for a gate whose probe page overflows a stock scroll frame. Rendered while it is shown, the page
- * publishes that frame's range (`OnScrollRangeChanged`), and what the range handler leaves — the bar's limits, the
- * thumb hidden once the range is back at zero — is the state the window is first really opened in. A scroll frame
- * whose first measured range is zero is told nothing (FrameXmlDomRenderer.applyScrollFrame), so without that pass
- * its thumb stays as declared, shown. Measured on the stand over the 58 stock scroll frames: batched, five end the
- * mount in another state (the friends window's ignore and who lists, the gossip text, the dungeon finder's list,
- * the mail's body), all of them in these four gates. Retire it with plan 3.70: whether Wow.exe tells a scroll
- * frame its first range when it is zero is not measured.
- */
-export const FRAMEXML_PROBE_PUBLISHES_SCROLL_RANGE: FrameXmlSilentProbeOptions = Object.freeze({ renderEachChange: true });
-
 let probeBatchingSpans = 0;
 
 /**
@@ -352,13 +335,18 @@ export function beginFrameXmlProbeBatching(): () => void {
  * reconciled once, when the chunk ends, before the caller looks at it, and errors a handler raises in that pass
  * still fail the probe. Outside such a span, and for a boot handed over without a batching bridge (a narrowed
  * stand-in), the chunk runs bare, as before: the gates of load-on-demand windows were not measured.
+ *
+ * 3.70 (09.12): a batched probe no longer shows the renderer its window, so a probe page that overflows a stock
+ * scroll frame does not tell that frame a range before the player has opened the window. Five frames used to end
+ * the mount told one (the friends window's ignore and who lists, the gossip text, the dungeon finder's list, the
+ * mail's body); now all 58 are as Wow.exe has them before a first open — told nothing, the bar's knob where the
+ * XML put it (the rule is at FrameXmlDomRenderer.applyScrollFrame).
  */
 export function frameXmlSilentProbe(
   boot: Pick<FrameXmlBoot, "vm"> & { readonly bridge?: object },
   chunk: string,
   code: string,
   results: number,
-  options?: FrameXmlSilentProbeOptions,
 ): readonly unknown[] | undefined {
   const probe = boot.vm.compileFunction(`
 local playSound = PlaySound
@@ -374,8 +362,7 @@ return select(2, table.unpack(results, 1, ${results + 1}))
     const run = (): readonly unknown[] => boot.vm.call(probe, [], results);
     // 12.19: one pass for the whole chunk. Callers narrow the boot they hand over, so the bridge is asked, not assumed.
     const bridge = boot.bridge as Partial<Pick<FrameXmlBoot["bridge"], "runInMutationBatch">> | undefined;
-    const batching = probeBatchingSpans > 0 && options?.renderEachChange !== true;
-    const values = batching && bridge && typeof bridge.runInMutationBatch === "function"
+    const values = probeBatchingSpans > 0 && bridge && typeof bridge.runInMutationBatch === "function"
       ? bridge.runInMutationBatch(run)
       : run();
     return boot.vm.errors.length === errors ? values : undefined;
