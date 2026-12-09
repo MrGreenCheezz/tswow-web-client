@@ -25,6 +25,7 @@ import {
   LOADING_BAR_BORDER, LOADING_BAR_FILL, LOADING_BAR_GLOW, LOADING_STAGE_PROGRESS, LoadingScreenArtTable,
   gatewayHttpOrigin, loadingProgressStep, loadingScreenPicture, loadingTextureUrl, type LoadingStage,
 } from "./LoadingScreenArt.js";
+import { curtainVerdict, curtainVerdictStatus, type EntryInterface } from "./LoadingInterfaceRule.js"; // owner, 09.12
 
 /** Long enough for a slow first tile, short enough not to look broken. */
 const MAX_WAIT_MS = 20_000;
@@ -81,6 +82,12 @@ const ENTRY_SOAK_FRAMES = 3;
  * in Stormwind waited out the old 1.5 s for groups they could not touch.
  */
 let groundHold = false;
+/**
+ * Owner, 09.12: the entry's stock interface, which the curtain also waits for (LoadingInterfaceRule.ts), and when this
+ * curtain's own conditions first held (-1: not yet). The first lives across a worldport's curtain; the second is per show.
+ */
+let entryInterface: EntryInterface = "none";
+let presentConditionsAt = -1;
 
 /** A picture from the archives; it is shown only once its pixels are here (`data-ready`). */
 function picture(className: string): HTMLImageElement {
@@ -191,6 +198,7 @@ export function showLoadingScreen(characterName: string, hint = "", destination?
   groundHold = false; // 5.36
   soakFrames = 0;
   soakArmed = false;
+  presentConditionsAt = -1; // owner, 09.12
   lastStatus = "";
   worldReady = false;
   game.worldLoading = true;
@@ -250,6 +258,30 @@ export function resetLoadingScreen(): void {
   game.worldLoading = false;
   soakFrames = 0;
   soakArmed = false;
+  entryInterface = "none"; // owner, 09.12: no entry's wait outlives its world
+  presentConditionsAt = -1;
+}
+
+/**
+ * Owner, 09.12: the entry's curtain waits for the stock interface too (LoadingInterfaceRule.ts). Said by `enterWorld`
+ * right after it raises the curtain, before the mount exists, so no frame can release it in between.
+ */
+export function awaitEntryInterface(): void {
+  entryInterface = "loading";
+}
+
+/**
+ * Owner, 09.12: the entry's interface mounted or failed (then the world is covered by its notice, and the curtain must
+ * not sit over it). Counts only while it is awaited: the first answer stands, and one after a reset or the limit changes
+ * nothing.
+ */
+export function entryInterfaceSettled(state: "up" | "failed"): void {
+  if (entryInterface === "loading") entryInterface = state;
+}
+
+/** Owner, 09.12: what the curtain knows of the entry's interface (tests, diagnostics). */
+export function entryInterfaceState(): EntryInterface {
+  return entryInterface;
 }
 
 /** Whether local movement and gravity may run for the current destination. */
@@ -306,7 +338,7 @@ export function updateLoadingScreen(now: number): void {
       reachStage("soak");
       worldReady = true;
       // A worker that has not drawn its soak by the ceiling is waited for no longer: the page's frames count then.
-      releaseWhenSoaked(now - shownAt > MAX_WAIT_MS ? undefined : workerFrames);
+      releaseWhenSoaked(now, now - shownAt > MAX_WAIT_MS ? undefined : workerFrames);
       return;
     }
   }
@@ -315,9 +347,10 @@ export function updateLoadingScreen(now: number): void {
     // A missing extractor asset must not make a character permanently unplayable. Physics remains
     // conservative for unresolved terrain (it treats it as "wait"), and the status line explains
     // why this was a degraded release when the diagnostics pane is opened.
-    loadingStatus("Мир загружается дольше обычного — продолжаем в безопасном режиме…");
+    // Owner, 09.12: once the soak is done the line belongs to the wait for the interface, not written twice a frame.
+    if (presentConditionsAt < 0) loadingStatus("Мир загружается дольше обычного — продолжаем в безопасном режиме…");
     worldReady = true;
-    releaseWhenSoaked();
+    releaseWhenSoaked(now);
   }
 }
 
@@ -337,7 +370,7 @@ function pageLightsReady(map: number, x: number, y: number): boolean {
  * Physics is already running on the first soaked frame (`worldReady` is set before this runs),
  * so the soak costs nothing but a few hidden frames and hides the first-panorama upload spike.
  */
-function releaseWhenSoaked(workerFrames?: number): void {
+function releaseWhenSoaked(now: number, workerFrames?: number): void {
   // 5.36: an unseen hold has nothing behind a curtain to soak — the world has been on screen all along.
   if (groundHold) {
     hideLoadingScreen();
@@ -351,10 +384,21 @@ function releaseWhenSoaked(workerFrames?: number): void {
     setProgress(Math.max(progress, LOADING_STAGE_PROGRESS.soak));
   }
   // 22.10 (12.14): the worker's frames drawn with its terrain, the first one and then the soak's three.
-  if (workerFrames !== undefined ? workerFrames <= ENTRY_SOAK_FRAMES : soakFrames > 0) {
+  const soaking = workerFrames !== undefined ? workerFrames <= ENTRY_SOAK_FRAMES : soakFrames > 0;
+  // Owner, 09.12: past the soak the entry's curtain also waits for the stock interface, within a limit counted from
+  // the first frame the soak was done (LoadingInterfaceRule.ts).
+  if (!soaking && presentConditionsAt < 0) presentConditionsAt = now;
+  const verdict = curtainVerdict(!soaking, entryInterface, soaking ? 0 : now - presentConditionsAt);
+  if (verdict === "ground") {
     if (workerFrames === undefined) soakFrames--;
     loadingStatus("Подготовка первого кадра…");
     return;
   }
+  if (verdict === "interface") {
+    loadingStatus(curtainVerdictStatus(verdict) ?? "");
+    return;
+  }
+  // The limit let the curtain go with the mount still running: later curtains of this session do not wait for it again.
+  if (entryInterface === "loading") entryInterface = "none";
   hideLoadingScreen();
 }

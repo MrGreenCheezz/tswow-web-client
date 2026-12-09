@@ -76,7 +76,9 @@ import { resetTotems } from "../ui/Totems.js";
 import { resetAutoQuality } from "../AutoQuality.js";
 import { maybeShowWelcomeHints } from "../ui/WelcomeHints.js";
 import { watchHtmlFallbacks } from "../ui/HtmlFallbackWatch.js"; // 4.17 stage 1, temporary
-import { hideLoadingScreen, holdForGround, resetLoadingScreen, showLoadingScreen } from "../ui/LoadingScreen.js"; // 5.36: holdForGround
+import {
+  awaitEntryInterface, entryInterfaceSettled, hideLoadingScreen, holdForGround, resetLoadingScreen, showLoadingScreen,
+} from "../ui/LoadingScreen.js"; // 5.36: holdForGround; owner, 09.12: the entry's curtain waits for the interface
 import { SPELL_INFO_TABLE_WAIT_MS, spellInfoTableClient } from "../SpellInfoTableClient.js"; // 3.43 (15.11, names10)
 import { resetDeathScreenEffect } from "../ui/DeathScreenEffect.js";
 import { watchMinimapRotation } from "../ui/Minimap.js";
@@ -280,6 +282,8 @@ export async function enterWorld(character: CharacterSummary): Promise<void> {
   // there is nothing behind it yet.
   showLoadingScreen(character.name, "Настройки и макросы этого персонажа загружаются с сервера.",
     { mapId: character.map, gateway: gatewayInput.value });
+  // Owner, 09.12: and it stays up until the stock interface started below is up, or failed, or a limit passed.
+  awaitEntryInterface();
   // 3.43 (15.11, names10): every spell's compact row, asked now so it is here before the interface's first Lua line.
   void spellInfoTableClient(gatewayInput.value)?.start();
   resetGuildWindow();
@@ -1531,6 +1535,7 @@ export async function enterWorld(character: CharacterSummary): Promise<void> {
     }, (message) => {
       // Nothing else can play the game, so the world is covered rather than left without an interface.
       if (!entryLifecycle.isCurrent(generation) || game.world !== world) return;
+      entryInterfaceSettled("failed"); // owner, 09.12: the curtain does not sit over the notice below
       console.error("[FrameXML] интерфейс не загрузился:", message);
       showGlueLoadFailure({
         container: element("world-viewport"), heading: "Интерфейс не загрузился", detail: message,
@@ -1539,7 +1544,11 @@ export async function enterWorld(character: CharacterSummary): Promise<void> {
     });
     entryLifecycle.track(() => stockInterface.dispose());
     entryLifecycle.track(watchHtmlFallbacks()); // 4.17 stage 1, temporary
-    void stockInterface.start();
+    // Owner, 09.12: `start` settles after a mount, a failure (said above) or a dispose; only this session's counts, and
+    // `entryInterfaceSettled` keeps a failure over a later "up".
+    void stockInterface.start().then(() => {
+      if (entryLifecycle.isCurrent(generation) && game.world === world) entryInterfaceSettled("up");
+    });
   } catch (error) {
     if (game.assetWarmup === assetWarmup) {
       assetWarmup?.dispose();
