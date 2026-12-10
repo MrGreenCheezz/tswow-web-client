@@ -12,13 +12,13 @@ const withDataset = { skip: dbcDirectory ? false : "no 3.3.5a DBC dataset on thi
 const {
   FRAMEXML_CHAT_OUTBOUND_TYPES, FRAMEXML_SEAM_BINDINGS, FRAMEXML_SEAM_EVENTS,
   frameXmlChatEventArgs, frameXmlEscapeLocalChatText, frameXmlLfgMode,
-} = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
+} = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
 const { FRAMEXML_NEUTRAL_API, FRAMEXML_NEUTRAL_PRELUDE } =
-  await import("../dist/code/browser/framexml/FrameXmlNeutralApi.js");
-const { frameXmlStubPlan } = await import("../dist/code/browser/framexml/FrameXmlStubPlan.js");
-const { FRAMEXML_MAP_REANNOUNCE_TICKS, FrameXmlMap } = await import("../dist/code/browser/framexml/FrameXmlMap.js");
-const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
-const { CannedWorldSeam } = await import("../dist/code/browser/framexml/CannedWorldSeam.js");
+  await import("../dist/code/browser/framexml/runtime/FrameXmlNeutralApi.js");
+const { frameXmlStubPlan } = await import("../dist/code/browser/framexml/runtime/FrameXmlStubPlan.js");
+const { FRAMEXML_MAP_REANNOUNCE_TICKS, FrameXmlMap } = await import("../dist/code/browser/framexml/map/FrameXmlMap.js");
+const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
+const { CannedWorldSeam } = await import("../dist/code/browser/framexml/runtime/CannedWorldSeam.js");
 const { GlueLuaVm } = await import("../dist/code/browser/glue/GlueLua.js");
 const { parseFrameXmlText } = await import("../dist/code/browser/ui/framexml_compat/FrameXmlText.js");
 const { forgetCreationNames, learnCreationNames } = await import("../dist/code/browser/ui/UnitSnapshot.js");

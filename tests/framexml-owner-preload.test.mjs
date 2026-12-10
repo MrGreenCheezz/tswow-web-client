@@ -24,14 +24,14 @@ const { clientArchives } = await import("../tools/mpq.mjs");
 const chain = clientDirectory ? await clientArchives(clientDirectory) : undefined;
 after(() => chain?.close());
 
-const { FrameXmlBoot } = await import("../dist/code/browser/framexml/FrameXmlBoot.js");
-const { CannedWorldSeam } = await import("../dist/code/browser/framexml/CannedWorldSeam.js");
-const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/FrameXmlCorpus.js");
-const { frameXmlPreloadOwnerAddon } = await import("../dist/code/browser/framexml/FrameXmlOwnerPreload.js");
-const { FRAMEXML_PRELOADED_OWNER_ADDONS } = await import("../dist/code/browser/framexml/FrameXmlLodPreload.js");
-const { createLazyFrameXmlAuctionOwner } = await import("../dist/code/browser/framexml/FrameXmlAuctionOwner.js");
-const { createLazyFrameXmlGuildBankOwner } = await import("../dist/code/browser/framexml/FrameXmlGuildBankOwner.js");
-const { createLazyFrameXmlTradeSkillOwner, FRAMEXML_TRADESKILL_ADDON } = await import("../dist/code/browser/framexml/FrameXmlTradeSkillOwner.js");
+const { FrameXmlBoot } = await import("../dist/code/browser/framexml/runtime/FrameXmlBoot.js");
+const { CannedWorldSeam } = await import("../dist/code/browser/framexml/runtime/CannedWorldSeam.js");
+const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/runtime/FrameXmlCorpus.js");
+const { frameXmlPreloadOwnerAddon } = await import("../dist/code/browser/framexml/runtime/FrameXmlOwnerPreload.js");
+const { FRAMEXML_PRELOADED_OWNER_ADDONS } = await import("../dist/code/browser/framexml/runtime/FrameXmlLodPreload.js");
+const { createLazyFrameXmlAuctionOwner } = await import("../dist/code/browser/framexml/auction/FrameXmlAuctionOwner.js");
+const { createLazyFrameXmlGuildBankOwner } = await import("../dist/code/browser/framexml/items/FrameXmlGuildBankOwner.js");
+const { createLazyFrameXmlTradeSkillOwner, FRAMEXML_TRADESKILL_ADDON } = await import("../dist/code/browser/framexml/spells/FrameXmlTradeSkillOwner.js");
 const decoder = new TextDecoder("utf-8");
 
 /** A renderer stand-in whose element tree mirrors the frame tree, as FrameXmlDomRenderer's does. */

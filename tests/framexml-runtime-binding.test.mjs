@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-const { FrameXmlBoot } = await import("../dist/code/browser/framexml/FrameXmlBoot.js");
+const { FrameXmlBoot } = await import("../dist/code/browser/framexml/runtime/FrameXmlBoot.js");
 const { GlueLuaVm } = await import("../dist/code/browser/glue/GlueLua.js");
 const { GlueWidgetBinder } = await import("../dist/code/browser/glue/GlueWidgets.js");
 const { createFixtureProvider } = await import("../dist/code/browser/glue/GlueLoader.js");

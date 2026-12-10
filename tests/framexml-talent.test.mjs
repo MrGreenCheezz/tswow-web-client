@@ -6,8 +6,8 @@ import test from "node:test";
 
 // ── framexml-live-talent-seam.test.mjs
 {
-const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
-const { FRAMEXML_SEAM_EVENTS } = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
+const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
+const { FRAMEXML_SEAM_EVENTS } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
 
 class FakeEvents {
   #listeners = new Map();
@@ -119,7 +119,7 @@ const {
   frameXmlTalentOpen,
   publishFrameXmlTalent,
   toggleFrameXmlTalent,
-} = await import("../dist/code/browser/framexml/FrameXmlTalentController.js");
+} = await import("../dist/code/browser/framexml/talents/FrameXmlTalentController.js");
 
 function owner() {
   let open = false;
@@ -171,11 +171,11 @@ test("stale talent cleanup cannot hide or clear a newer owner", () => {
 // table 0xad05e8; SMSG_TALENTS_INFO handler 0x5c9e50).
 
 const { FrameXmlTalentGroupModel, FRAMEXML_TALENT_GROUP_BINDINGS } =
-  await import("../dist/code/browser/framexml/FrameXmlTalentGroup.js");
+  await import("../dist/code/browser/framexml/talents/FrameXmlTalentGroup.js");
 const { TALENT_SPEC_ACTIVATION_SPELLS } = await import("../dist/code/world/TalentSpecSpells.js");
-const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
-const { CannedWorldSeam } = await import("../dist/code/browser/framexml/CannedWorldSeam.js");
-const { FRAMEXML_SEAM_BINDINGS, FRAMEXML_SEAM_EVENTS } = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
+const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
+const { CannedWorldSeam } = await import("../dist/code/browser/framexml/runtime/CannedWorldSeam.js");
+const { FRAMEXML_SEAM_BINDINGS, FRAMEXML_SEAM_EVENTS } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
 
 function modelFixture(state) {
   const casts = [];
@@ -314,9 +314,9 @@ test("the canned seam records the cast of its two-group player", () => {
 const {
   FrameXmlTalentPreviewModel, FRAMEXML_TALENT_PREVIEW_BINDINGS,
   PREVIEW_TALENT_POINTS_CHANGED, PREVIEW_PET_TALENT_POINTS_CHANGED,
-} = await import("../dist/code/browser/framexml/FrameXmlTalentPreview.js");
+} = await import("../dist/code/browser/framexml/talents/FrameXmlTalentPreview.js");
 const { buildLearnPreviewTalents } = await import("../dist/code/world/CharacterProgressProtocol.js");
-const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
+const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
 
 const cell = (index, id, tier, column, maxRank, rank = 0, prerequisites = []) => ({
   index, id, name: `t${id}`, iconTexture: undefined, iconId: undefined, tier, column, rank, maxRank,
@@ -544,7 +544,7 @@ test("CMSG_LEARN_PREVIEW_TALENTS: u32 count, then u32 id and zero-based u32 rank
 // The live wiring: LiveWorldSeam's preview learns the character's pairs through
 // CMSG_LEARN_PREVIEW_TALENTS and the pet's with its guid through the _PET opcode.
 test("the live seam sends the character's preview and the pet's preview with the pet's guid", async () => {
-  const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
+  const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
   const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
   const selfGuid = 0x10n;
   const fields = new Map([[UPDATE_FIELDS.UNIT_FIELD_BYTES_0.offset, (1 << 0) | (8 << 8)]]);
@@ -593,7 +593,7 @@ test("the live seam sends the character's preview and the pet's preview with the
 {
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
 const { createFrameXmlTalentResolvers, resolveFrameXmlTalentSnapshot, resolveFrameXmlPetTalentSnapshot } = await import(
-  "../dist/code/browser/framexml/FrameXmlTalentResolver.js",
+  "../dist/code/browser/framexml/talents/FrameXmlTalentResolver.js",
 );
 
 function player(classId = 8) {
@@ -837,10 +837,10 @@ test("pet snapshot cache follows pet packet, family mask and identity changes", 
 // ── framexml-talent-seam.test.mjs
 {
 const { CannedWorldSeam, CANNED_TALENT_SNAPSHOT } = await import(
-  "../dist/code/browser/framexml/CannedWorldSeam.js",
+  "../dist/code/browser/framexml/runtime/CannedWorldSeam.js",
 );
 const { FRAMEXML_SEAM_BINDINGS } = await import(
-  "../dist/code/browser/framexml/FrameXmlWorldSeam.js",
+  "../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js",
 );
 
 function twoGroupSnapshot() {

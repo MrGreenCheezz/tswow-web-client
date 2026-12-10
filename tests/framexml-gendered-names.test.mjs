@@ -14,12 +14,12 @@ import { installFakeUiDocument } from "./fixtures/fake-ui-document.mjs";
 
 installFakeUiDocument();
 
-const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
-const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
+const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
+const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
 const { learnCreationNames, forgetCreationNames, femaleOf } = await import("../dist/code/browser/ui/UnitSnapshot.js");
 const tooltip = await import("../dist/code/browser/ui/UnitTooltip.js");
-const { FrameXmlArenaRosterModel, FRAMEXML_ARENA_ROSTER_BINDINGS } = await import("../dist/code/browser/framexml/FrameXmlArenaRoster.js");
+const { FrameXmlArenaRosterModel, FRAMEXML_ARENA_ROSTER_BINDINGS } = await import("../dist/code/browser/framexml/pvp/FrameXmlArenaRoster.js");
 
 after(() => forgetCreationNames());
 

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { createFixtureProvider } from "../dist/code/browser/glue/GlueLoader.js";
-import { FrameXmlBoot } from "../dist/code/browser/framexml/FrameXmlBoot.js";
+import { FrameXmlBoot } from "../dist/code/browser/framexml/runtime/FrameXmlBoot.js";
 
 test("SetHighlightTexture defaults to ADD for paths and handles and honours an explicit blend mode", async () => {
   const boot = new FrameXmlBoot({ exercise: false, provider: createFixtureProvider({

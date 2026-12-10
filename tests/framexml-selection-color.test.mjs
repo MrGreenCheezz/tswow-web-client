@@ -9,9 +9,9 @@ const { EventBus } = await import("../dist/code/world/EventBus.js");
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
 const { WorldState } = await import("../dist/code/world/WorldState.js");
 const { WorldStore } = await import("../dist/code/world/WorldStore.js");
-const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
-const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
-const { frameXmlSelectionColorOfRank } = await import("../dist/code/browser/framexml/FrameXmlSelectionColor.js");
+const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
+const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
+const { frameXmlSelectionColorOfRank } = await import("../dist/code/browser/framexml/units/FrameXmlSelectionColor.js");
 
 function object(guid, typeId) {
   return {

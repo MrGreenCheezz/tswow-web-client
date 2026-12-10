@@ -14,7 +14,7 @@
  */
 
 import { game } from "../game/Context.js";
-import { frameXmlFriendsPublished, openFrameXmlFriends } from "../framexml/FrameXmlFriendsController.js";
+import { frameXmlFriendsPublished, openFrameXmlFriends } from "../framexml/social/FrameXmlFriendsController.js";
 import { systemLine } from "./Chat.js";
 import {
   guildInviteText, guildInviteWindow, guildMessage, guildMotd, guildRoster, guildTitle, guildWindow,
@@ -26,7 +26,7 @@ import {
 import { Tabs, confirmPanel, showMenu, type MenuItem } from "./Widgets.js";
 import { className } from "./UnitSnapshot.js";
 import { formatMoney } from "./Format.js";
-import { frameXmlPopupsPublished } from "../framexml/FrameXmlPopupsController.js";
+import { frameXmlPopupsPublished } from "../framexml/popups/FrameXmlPopupsController.js";
 
 const TABS = [
   { id: "roster", title: "Состав" },

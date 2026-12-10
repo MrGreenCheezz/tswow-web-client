@@ -710,8 +710,8 @@
 | Файл | Функции и места | Срезы |
 | --- | --- | --- |
 | `src/browser/game/Loop.ts` | `animate` (≈747–827): после гейта формального замера — пропуск кадра (e); после `fullFrameClock.begin()` — `frameStart`/`beginFrame` (a, b), `drainPackets` (d); после `frame(now)` — `runFrameSteps` (c); `finally` — `endFrame`, `frame` (≈278): строка `collision.refresh(..., budget)` (b), при `before` — вызов шага после `store.flush()` (c); `startRenderLoop` (≈830) — `markFrameLoopRunning` (c). Не менять порядок меток, закреплённых 13 тестами | a, b, c, d, e |
-| `src/browser/framexml/FrameXmlWorldMount.ts` ⚑ | два `step` (≈3779, ≈4088), взведения (≈3811, ≈4401), `cleanupPublishedMount` (≈2777), тип `FrameXmlMountResources.frame` | c |
-| `src/browser/framexml/FrameXmlWorldPerf.ts` | `stepBegin`/`stepEnd`, `snapshot` (поле `driver`), передача в датчик | a, c |
+| `src/browser/framexml/runtime/FrameXmlWorldMount.ts` ⚑ | два `step` (≈3779, ≈4088), взведения (≈3811, ≈4401), `cleanupPublishedMount` (≈2777), тип `FrameXmlMountResources.frame` | c |
+| `src/browser/framexml/runtime/FrameXmlWorldPerf.ts` | `stepBegin`/`stepEnd`, `snapshot` (поле `driver`), передача в датчик | a, c |
 | `src/browser/render/ProgramWarmup.ts` | `tick` (≈446, параметр `budgetMs`, датчик), `WarmHold.release` (≈901, b3), константы ≈90/≈103 | a, b |
 | `src/browser/render/WorldRenderer3D.ts` ⚑ | поля бюджета ≈3519–3525; `draw` (`markBudgetsEnd` после ≈7165, `setFrameBudget`); `#updateEnvironment`, `#wmoGroupMesh`, `#updateGameObjects`, `#attachSkinnedModel`, `#updateMount`, `#updateAttachments`, `#prefetchSidecarAnimations`, `#requestAnimations`, `#updateEffects`, `#updateTerrain`/`#advanceTerrainRepair`/`#prepareTerrain`, `#updateGroundCover`. Извлекаемые тестами методы — без новых свободных идентификаторов | a, b |
 | `src/browser/game/CollisionSource.ts` | `refresh` (≈474), `#buildPending` (≈859), `BUILD_BUDGET_MS`/`buildBudgetMs` → грант | a, b |

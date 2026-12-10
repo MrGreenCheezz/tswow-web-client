@@ -145,7 +145,7 @@ async function main() {
   const sha256 = assertExpectedWowHash(bytes);
   const nativeNames = merchantRegistrations(bytes);
   // The source hook resolves this dist URL to the current TypeScript source.
-  const { FRAMEXML_SEAM_NAMES } = await import('../dist/code/browser/framexml/FrameXmlWorldSeam.js');
+  const { FRAMEXML_SEAM_NAMES } = await import('../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js');
   const { registered, missing } = compareMerchantSeam(nativeNames, FRAMEXML_SEAM_NAMES);
   process.stdout.write(JSON.stringify({
     sha256,

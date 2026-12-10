@@ -1,10 +1,10 @@
 // A5 probe: stock Bindings.xml commands that FrameXmlBinding.ts does not map to a WebClient action,
 // grouped by header, with the runOnUp/hidden/debug/platform flags and the Lua body's first line.
-// Reads only: impl/stock/Bindings.xml and src/browser/framexml/FrameXmlBinding.ts.
+// Reads only: impl/stock/Bindings.xml and src/browser/framexml/input/FrameXmlBinding.ts.
 import { readFileSync } from "node:fs";
 
 const xml = readFileSync("C:/Users/ADMINI~1/AppData/Local/Temp/claude/F--tswowRoot-WebClient/8691de39-2c7d-46b9-bb55-f8d1b969e99a/scratchpad/impl/stock/Bindings.xml", "utf8");
-const source = readFileSync("F:/tswowRoot/WebClient/src/browser/framexml/FrameXmlBinding.ts", "utf8");
+const source = readFileSync("F:/tswowRoot/WebClient/src/browser/framexml/input/FrameXmlBinding.ts", "utf8");
 
 const rows = [];
 let header = "";

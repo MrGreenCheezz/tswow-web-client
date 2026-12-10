@@ -9,9 +9,9 @@ import test from "node:test";
 // action button's checked state (IsCurrentAction) and SpellBookFrame's selection never followed a cast.
 const { EventBus } = await import("../dist/code/world/EventBus.js");
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
-const { frameXmlObserveOwnCastChanges, frameXmlOwnCaster } = await import("../dist/code/browser/framexml/FrameXmlOwnCastChanges.js");
-const { frameXmlObservePendingSpells } = await import("../dist/code/browser/framexml/FrameXmlBoundTradeable.js");
-const { FrameXmlGlyphModel, frameXmlGlyphCatalog } = await import("../dist/code/browser/framexml/FrameXmlGlyph.js");
+const { frameXmlObserveOwnCastChanges, frameXmlOwnCaster } = await import("../dist/code/browser/framexml/combat/FrameXmlOwnCastChanges.js");
+const { frameXmlObservePendingSpells } = await import("../dist/code/browser/framexml/items/FrameXmlBoundTradeable.js");
+const { FrameXmlGlyphModel, frameXmlGlyphCatalog } = await import("../dist/code/browser/framexml/talents/FrameXmlGlyph.js");
 const { game } = await import("../dist/code/browser/game/Context.js");
 const { beginGroundTarget, cancelGroundTarget, observeGroundTarget } = await import("../dist/code/browser/game/GroundTarget.js");
 

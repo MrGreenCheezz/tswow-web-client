@@ -88,8 +88,8 @@ globalThis.MutationObserver = class { observe() {} disconnect() {} };
 
 const { game } = await import("../dist/code/browser/game/Context.js");
 const { usePanelHost } = await import("../dist/code/browser/ui/Widgets.js");
-const gameMenu = await import("../dist/code/browser/framexml/FrameXmlGameMenuController.js");
-const popups = await import("../dist/code/browser/framexml/FrameXmlPopupsController.js");
+const gameMenu = await import("../dist/code/browser/framexml/menu/FrameXmlGameMenuController.js");
+const popups = await import("../dist/code/browser/framexml/popups/FrameXmlPopupsController.js");
 const dom = await import("../dist/code/browser/ui/Dom.js");
 const controls = await import("../dist/code/browser/input/Controls.js");
 usePanelHost({ viewport: document.body, attach() {} });

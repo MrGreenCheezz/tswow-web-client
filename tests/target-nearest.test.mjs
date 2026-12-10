@@ -9,9 +9,9 @@ import {
   NEAREST_ENEMY_PLAYER, NEAREST_FRIEND, NEAREST_FRIEND_PLAYER, NEAREST_PARTY_MEMBER, NEAREST_RAID_MEMBER,
 } from "../dist/code/browser/game/TargetNearestModes.js";
 import { TargetHistory, targetHistoryKind } from "../dist/code/world/TargetHistory.js";
-import { FRAMEXML_TARGET_NEAREST_BINDINGS } from "../dist/code/browser/framexml/FrameXmlTargetNearest.js";
-import { FRAMEXML_SEAM_BINDINGS } from "../dist/code/browser/framexml/FrameXmlWorldSeam.js";
-import { LiveWorldSeam } from "../dist/code/browser/framexml/LiveWorldSeam.js";
+import { FRAMEXML_TARGET_NEAREST_BINDINGS } from "../dist/code/browser/framexml/input/FrameXmlTargetNearest.js";
+import { FRAMEXML_SEAM_BINDINGS } from "../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js";
+import { LiveWorldSeam } from "../dist/code/browser/framexml/runtime/LiveWorldSeam.js";
 
 /*
  * WORK_PLAN 1.10 (lane L2): TargetNearest* over the Tab list of game/Targeting.ts — one list for every

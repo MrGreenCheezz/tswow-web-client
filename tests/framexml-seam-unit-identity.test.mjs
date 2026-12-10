@@ -1,13 +1,13 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
-const { CannedWorldSeam } = await import("../dist/code/browser/framexml/CannedWorldSeam.js");
+const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
+const { CannedWorldSeam } = await import("../dist/code/browser/framexml/runtime/CannedWorldSeam.js");
 const { FRAMEXML_SEAM_BINDINGS, FRAMEXML_SEAM_EVENTS } =
-  await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
+  await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
 const {
   FRAMEXML_CREATION_NAMES_PATH, ensureFrameXmlCreationNames, loadFrameXmlCharacterStats,
-} = await import("../dist/code/browser/framexml/FrameXmlCharacterStats.js");
+} = await import("../dist/code/browser/framexml/character/FrameXmlCharacterStats.js");
 const { forgetCreationNames, learnCreationNames } = await import("../dist/code/browser/ui/UnitSnapshot.js");
 const {
   HOVER_SETTLE_MS, hoveredUnitGuid, onSettledHoverChanged, setHoveredTarget, settledHoveredUnitGuid,

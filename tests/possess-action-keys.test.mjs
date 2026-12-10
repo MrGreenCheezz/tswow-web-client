@@ -20,8 +20,8 @@ const context = await import("../dist/code/browser/game/Context.js");
 const bonusBar = await import("../dist/code/browser/game/BonusBar.js");
 const possessBar = await import("../dist/code/world/PossessBar.js");
 const petProtocol = await import("../dist/code/world/PetProtocol.js");
-const possessModel = await import("../dist/code/browser/framexml/FrameXmlPossess.js");
-const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
+const possessModel = await import("../dist/code/browser/framexml/hud/FrameXmlPossess.js");
+const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
 const { ACTION_BUTTON_SPELL } = protocol;
 const { ACT_COMMAND, ACT_PASSIVE, ACT_REACTION, COMMAND_ATTACK, COMMAND_FOLLOW, REACT_AGGRESSIVE, REACT_DEFENSIVE, packPetAction } = petProtocol;
@@ -173,7 +173,7 @@ async function nativeBar(fixture, options = {}) {
   const possessUi = options.possessUi ?? await isolatedUi("PossessActionBar", {
     "../../world/PetProtocol.js": petProtocol,
     "../../world/PossessBar.js": possessBar,
-    "../framexml/FrameXmlPossess.js": possessModel,
+    "../framexml/hud/FrameXmlPossess.js": possessModel,
     "../game/Context.js": context,
     "./Format.js": { unknownLabel: (kind, id) => `${kind} ${id}` },
     "./IconImage.js": { spellIconUrl: (iconId) => `icon ${iconId}` },
@@ -347,7 +347,7 @@ test("11.02-IF-review: the stock interface's seam model drives the keys, and a p
 });
 
 test("11.02-IF-review: under the stock main bar and pet bar the native #pet-bar steps aside for a possessed unit's bar too", async () => {
-  const { FRAMEXML_NATIVE_POSSESS_BAR_HIDE_SELECTOR: selector } = await import("../dist/code/browser/framexml/FrameXmlWorldMount.js");
+  const { FRAMEXML_NATIVE_POSSESS_BAR_HIDE_SELECTOR: selector } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldMount.js");
   assert.equal(selector,
     'body.framexml-world-replaces-native.framexml-world-replaces-pet-bar #pet-bar[data-kind="possess"]:not(.is-vehicle)',
     "only while the stock MainMenuBar (BonusActionBarFrame) and PetActionBarFrame own their lanes; a vehicle's row stays native");
@@ -719,7 +719,7 @@ test("11.02-IF-keys-review: a UI reload under possession — the re-attached sea
 });
 
 test("11.02-IF-keys-review: the hidden kind is the one the native #pet-bar publishes for possession only — a hunter's pet, a charmed creature and a vehicle keep theirs", async () => {
-  const { FRAMEXML_NATIVE_POSSESS_BAR_HIDE_SELECTOR: selector } = await import("../dist/code/browser/framexml/FrameXmlWorldMount.js");
+  const { FRAMEXML_NATIVE_POSSESS_BAR_HIDE_SELECTOR: selector } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldMount.js");
   const bar = (guid, words) => ({ guid, closed: false, bar: words.map((packed, slot) => ({ slot, packed, action: packed & 0xffffff, type: packed >>> 24 })) });
   // VehicleSpellInitialize: (spell, slot + 8) words.
   const vehicleWords = [packPetAction(FIREBALL, 8), packPetAction(0, 9), packPetAction(0, 10)];

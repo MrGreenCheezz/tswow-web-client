@@ -4,7 +4,7 @@ import test from "node:test";
 // The skinnable line GameTooltip:SetUnit writes itself (Wow.exe 3.3.5a 12340: 0x00621070 calls
 // 0x00620EE0; read 2026-09-30): condition, word, requirement and colour.
 const { frameXmlSkinnableLine, frameXmlSkinningRequirement, frameXmlUnitSkinnableLine } =
-  await import("../dist/code/browser/framexml/FrameXmlSkinnableTooltip.js");
+  await import("../dist/code/browser/framexml/tooltips/FrameXmlSkinnableTooltip.js");
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
 
 const SKINNABLE = 0x04000000;
@@ -106,7 +106,7 @@ test("a world unit: its flags, level and template, and the player's spell and sk
   assert.equal(pending, undefined);
 });
 
-const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
+const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
 
 test("the live seam's line carries the colour-blind mark only when the binder read colorblindMode on", async () => {
   const target = unitObject();
@@ -126,7 +126,7 @@ test("the live seam's line carries the colour-blind mark only when the binder re
   assert.deepEqual(read(false), ["UNIT_SKINNABLE_LEATHER", "", "ffff00"]);
   assert.deepEqual(read(undefined), ["UNIT_SKINNABLE_LEATHER", "", "ffff00"], "no reading is the client default, off");
   // The GameTooltip adapter hands the binder's reading on to the seam.
-  const { createFrameXmlCharacterTooltipAdapter } = await import("../dist/code/browser/framexml/FrameXmlCharacterTooltip.js");
+  const { createFrameXmlCharacterTooltipAdapter } = await import("../dist/code/browser/framexml/tooltips/FrameXmlCharacterTooltip.js");
   const adapter = createFrameXmlCharacterTooltipAdapter(seam);
   assert.equal(adapter.unitSkinnable("target", true)?.prefix, "[++]");
   assert.equal(adapter.unitSkinnable("target", false)?.prefix, "");

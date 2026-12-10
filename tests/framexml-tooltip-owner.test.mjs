@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-const { FrameXmlBoot } = await import("../dist/code/browser/framexml/FrameXmlBoot.js");
+const { FrameXmlBoot } = await import("../dist/code/browser/framexml/runtime/FrameXmlBoot.js");
 const { createFixtureProvider } = await import("../dist/code/browser/glue/GlueLoader.js");
 
 // The GameTooltip C methods the stock corpus leans on, against a fixture corpus: the owner's

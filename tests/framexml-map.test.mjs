@@ -10,7 +10,7 @@ try {
 const withDataset = { skip: dbcDirectory ? false : "no 3.3.5a DBC dataset on this machine" };
 const { loadAreaData } = await import("../dist/code/gateway/AreaMetadata.js");
 const { openDbcFile } = await import("../dist/code/gateway/Dbc.js");
-const { FrameXmlMap, FRAMEXML_MAP_BINDINGS } = await import("../dist/code/browser/framexml/FrameXmlMap.js");
+const { FrameXmlMap, FRAMEXML_MAP_BINDINGS } = await import("../dist/code/browser/framexml/map/FrameXmlMap.js");
 
 test("stock DungeonMap rows select Dalaran floors and drive the map tile suffix", withDataset, async () => {
   const data = await loadAreaData(dbcDirectory);

@@ -7,15 +7,15 @@ import { STOCK_BINDING_COMMANDS, STOCK_DEFAULT_KEYS } from "../dist/code/generat
  * DEC-B 3.11 (04.10): Bindings.xml's CAMERA section — NEXTVIEW (End) and PREVVIEW (Home) from
  * DefaultBindings.wtf, SETVIEW/SAVEVIEW/RESETVIEW 1–5 and FLIPCAMERAYAW unbound there — as native rows
  * (input/StockActions.ts) and verbs (input/Actions.ts), RunBinding of those commands, and the Lua C
- * functions of Wow.exe's registration table 0xad20d0–0xad20f8 (framexml/FrameXmlCameraViews.ts).
+ * functions of Wow.exe's registration table 0xad20d0–0xad20f8 (framexml/input/FrameXmlCameraViews.ts).
  */
 
 const bindings = await import("../dist/code/browser/input/Bindings.js");
 const protocol = await import("../dist/code/world/ActionBarProtocol.js");
 const stock = await import("../dist/code/browser/input/StockActions.js");
-const { FrameXmlBindingModel, FRAMEXML_STOCK_BINDING_SECTIONS } = await import("../dist/code/browser/framexml/FrameXmlBinding.js");
-const { FRAMEXML_CAMERA_VIEW_BINDINGS } = await import("../dist/code/browser/framexml/FrameXmlCameraViews.js");
-const { FRAMEXML_SEAM_BINDINGS, FRAMEXML_SEAM_NAMES } = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
+const { FrameXmlBindingModel, FRAMEXML_STOCK_BINDING_SECTIONS } = await import("../dist/code/browser/framexml/input/FrameXmlBinding.js");
+const { FRAMEXML_CAMERA_VIEW_BINDINGS } = await import("../dist/code/browser/framexml/input/FrameXmlCameraViews.js");
+const { FRAMEXML_SEAM_BINDINGS, FRAMEXML_SEAM_NAMES } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
 
 const VIEW_ACTIONS = [
   ["NEXTVIEW", "nextView"], ["PREVVIEW", "prevView"],
@@ -146,7 +146,7 @@ test("the Lua functions: a number cut to an integer, 1–5 for the indexed three
 });
 
 test("the live seam's Lua functions move the page's one camera", async () => {
-  const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
+  const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
   const { liveCameraViews } = await import("../dist/code/browser/game/CameraViewsLive.js");
   const { cameraViews } = await import("../dist/code/browser/game/CameraViews.js");
   const seam = new LiveWorldSeam({

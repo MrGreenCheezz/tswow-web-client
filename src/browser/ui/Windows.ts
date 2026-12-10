@@ -48,7 +48,7 @@ import { closeProfessions, professionsOpen } from "./Professions.js";
 import { closeSocketing, socketingOpen } from "./Socketing.js";
 import { selectCharacterTab, type CharacterTab, wireCharacterTabs } from "./CharacterSheet.js";
 import { cancelLogoutCountdown, logoutCountdownOpen, toggleGameMenu } from "./GameMenu.js";
-import { closeFrameXmlPopups, frameXmlPopupsOpen } from "../framexml/FrameXmlPopupsController.js";
+import { closeFrameXmlPopups, frameXmlPopupsOpen } from "../framexml/popups/FrameXmlPopupsController.js";
 import { closeEscapableWindows, escapableWindowOpen } from "./WindowRegistry.js";
 import { escapableWindows, registerEscapable, type EscapableWindow } from "./EscapeWindows.js";
 import { playUiSound } from "../game/GameSounds.js";
@@ -56,51 +56,51 @@ import {
   closeFrameXmlSpellBook,
   frameXmlSpellBookOpen,
   toggleFrameXmlSpellBook,
-} from "../framexml/FrameXmlSpellBookController.js";
+} from "../framexml/spells/FrameXmlSpellBookController.js";
 import {
   closeFrameXmlBags,
   frameXmlBagsOpen,
   toggleFrameXmlBags,
-} from "../framexml/FrameXmlBagController.js";
+} from "../framexml/items/FrameXmlBagController.js";
 import {
   closeFrameXmlCharacter,
   frameXmlCharacterOpen,
   toggleFrameXmlCharacter,
-} from "../framexml/FrameXmlCharacterController.js";
+} from "../framexml/character/FrameXmlCharacterController.js";
 import {
   closeFrameXmlQuest,
   frameXmlQuestOpen,
   toggleFrameXmlQuest,
-} from "../framexml/FrameXmlQuestController.js";
+} from "../framexml/quests/FrameXmlQuestController.js";
 import {
   closeFrameXmlTalent,
   frameXmlTalentOpen,
   toggleFrameXmlTalent,
-} from "../framexml/FrameXmlTalentController.js";
+} from "../framexml/talents/FrameXmlTalentController.js";
 import {
   closeFrameXmlPvp,
   frameXmlPvpOpen,
-} from "../framexml/FrameXmlPvpController.js";
-import { closeFrameXmlScoreboard, frameXmlScoreboardOpen } from "../framexml/FrameXmlScoreboardController.js"; // 3.24
-import { closeFrameXmlBattlemaster, frameXmlBattlemasterOpen } from "../framexml/FrameXmlBattlemasterController.js"; // 3.24
-import { closeFrameXmlHelp, frameXmlHelpOpen } from "../framexml/FrameXmlHelpController.js"; // 3.24
-import { closeFrameXmlLfd, frameXmlLfdOpen, toggleFrameXmlLfd } from "../framexml/FrameXmlLfdController.js";
-import { closeFrameXmlFriends, frameXmlFriendsOpen, toggleFrameXmlFriends } from "../framexml/FrameXmlFriendsController.js";
-import { toggleFrameXmlCalendar } from "../framexml/FrameXmlCalendarController.js";
-import { toggleFrameXmlWorldMap } from "../framexml/FrameXmlWorldMapPublication.js";
-import { closeFrameXmlLoot, frameXmlLootOpen } from "../framexml/FrameXmlLootController.js";
-import { closeFrameXmlMail, frameXmlMailOpen } from "../framexml/FrameXmlMailController.js";
-import { closeFrameXmlTrade, frameXmlTradeOpen } from "../framexml/FrameXmlTradeController.js";
-import { closeFrameXmlAuction, frameXmlAuctionOpen } from "../framexml/FrameXmlAuctionController.js";
+} from "../framexml/pvp/FrameXmlPvpController.js";
+import { closeFrameXmlScoreboard, frameXmlScoreboardOpen } from "../framexml/pvp/FrameXmlScoreboardController.js"; // 3.24
+import { closeFrameXmlBattlemaster, frameXmlBattlemasterOpen } from "../framexml/pvp/FrameXmlBattlemasterController.js"; // 3.24
+import { closeFrameXmlHelp, frameXmlHelpOpen } from "../framexml/menu/FrameXmlHelpController.js"; // 3.24
+import { closeFrameXmlLfd, frameXmlLfdOpen, toggleFrameXmlLfd } from "../framexml/social/FrameXmlLfdController.js";
+import { closeFrameXmlFriends, frameXmlFriendsOpen, toggleFrameXmlFriends } from "../framexml/social/FrameXmlFriendsController.js";
+import { toggleFrameXmlCalendar } from "../framexml/social/FrameXmlCalendarController.js";
+import { toggleFrameXmlWorldMap } from "../framexml/map/FrameXmlWorldMapPublication.js";
+import { closeFrameXmlLoot, frameXmlLootOpen } from "../framexml/items/FrameXmlLootController.js";
+import { closeFrameXmlMail, frameXmlMailOpen } from "../framexml/mail/FrameXmlMailController.js";
+import { closeFrameXmlTrade, frameXmlTradeOpen } from "../framexml/social/FrameXmlTradeController.js";
+import { closeFrameXmlAuction, frameXmlAuctionOpen } from "../framexml/auction/FrameXmlAuctionController.js";
 import {
   closeFrameXmlMerchant,
   frameXmlMerchantOpen,
-} from "../framexml/FrameXmlMerchantController.js";
+} from "../framexml/npc/FrameXmlMerchantController.js";
 import {
   closeFrameXmlTrainer,
   frameXmlTrainerOpen,
-} from "../framexml/FrameXmlTrainerController.js";
-import { closeFrameXmlTradeSkill, frameXmlTradeSkillOpen } from "../framexml/FrameXmlTradeSkillController.js";
+} from "../framexml/npc/FrameXmlTrainerController.js";
+import { closeFrameXmlTradeSkill, frameXmlTradeSkillOpen } from "../framexml/spells/FrameXmlTradeSkillController.js";
 export function toggleGameWindow(window: HTMLElement): void {
   window.hidden = !window.hidden;
   if (window.hidden) window.removeAttribute(CHARACTER_WINDOW_OVER_STOCK); // 3.49

@@ -8,8 +8,8 @@ import test from "node:test";
 // (FrameXmlUnitPower.ts).
 
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
-const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
-const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
+const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
+const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
 
 const POWER = UPDATE_FIELDS.UNIT_FIELD_POWER1.offset;
 const MAXPOWER = UPDATE_FIELDS.UNIT_FIELD_MAXPOWER1.offset;
@@ -123,8 +123,8 @@ test("11.10 stock PlayerFrameAlternateManaBar: hidden for a rogue, the druid's m
   skip: clientDirectory ? false : "no 3.3.5a client on this machine",
 }, async () => {
   const { clientArchives } = await import("../tools/mpq.mjs");
-  const { FrameXmlBoot } = await import("../dist/code/browser/framexml/FrameXmlBoot.js");
-  const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/FrameXmlCorpus.js");
+  const { FrameXmlBoot } = await import("../dist/code/browser/framexml/runtime/FrameXmlBoot.js");
+  const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/runtime/FrameXmlCorpus.js");
   const chain = await clientArchives(clientDirectory);
   const decoder = new TextDecoder("utf-8");
   const provider = { async read(path) { const data = await chain.read(path); return data ? decoder.decode(data) : undefined; } };

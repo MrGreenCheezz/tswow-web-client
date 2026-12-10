@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { FrameXmlBoot } from "../dist/code/browser/framexml/FrameXmlBoot.js";
+import { FrameXmlBoot } from "../dist/code/browser/framexml/runtime/FrameXmlBoot.js";
 import { createFixtureProvider } from "../dist/code/browser/glue/GlueLoader.js";
 
 // 3.51: Wow.exe's XML texture factory (0x00815f40 — layer, button state and status-bar textures)

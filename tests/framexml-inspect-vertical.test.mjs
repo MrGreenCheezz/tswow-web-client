@@ -18,12 +18,12 @@ const { clientArchives } = await import("../tools/mpq.mjs");
 const chain = clientDirectory ? await clientArchives(clientDirectory) : undefined;
 after(() => chain?.close());
 
-const { FrameXmlBoot } = await import("../dist/code/browser/framexml/FrameXmlBoot.js");
-const { CannedWorldSeam, CANNED_TARGET } = await import("../dist/code/browser/framexml/CannedWorldSeam.js");
-const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/FrameXmlCorpus.js");
-const { createLazyFrameXmlInspectOwner, frameXmlInspectGate } = await import("../dist/code/browser/framexml/FrameXmlInspectOwner.js");
-const { routeFrameXmlInspectUnit } = await import("../dist/code/browser/framexml/FrameXmlInspectMount.js");
-const { CANNED_INSPECT_TARGET, FRAMEXML_CANNED_INSPECT_GUID } = await import("../dist/code/browser/framexml/FrameXmlInspectCanned.js");
+const { FrameXmlBoot } = await import("../dist/code/browser/framexml/runtime/FrameXmlBoot.js");
+const { CannedWorldSeam, CANNED_TARGET } = await import("../dist/code/browser/framexml/runtime/CannedWorldSeam.js");
+const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/runtime/FrameXmlCorpus.js");
+const { createLazyFrameXmlInspectOwner, frameXmlInspectGate } = await import("../dist/code/browser/framexml/character/FrameXmlInspectOwner.js");
+const { routeFrameXmlInspectUnit } = await import("../dist/code/browser/framexml/character/FrameXmlInspectMount.js");
+const { CANNED_INSPECT_TARGET, FRAMEXML_CANNED_INSPECT_GUID } = await import("../dist/code/browser/framexml/character/FrameXmlInspectCanned.js");
 const decoder = new TextDecoder("utf-8");
 
 async function load() {

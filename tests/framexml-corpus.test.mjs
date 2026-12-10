@@ -42,9 +42,9 @@ async function corpusProvider() {
 }
 
 const { frameXmlStubPlan, stripLuaText, frameXmlInlineScripts } =
-  await import("../dist/code/browser/framexml/FrameXmlStubPlan.js");
+  await import("../dist/code/browser/framexml/runtime/FrameXmlStubPlan.js");
 const { collectFailures, parseLuaFailure, FrameXmlBoot, FRAMEXML_PROMOTED_METHODS } =
-  await import("../dist/code/browser/framexml/FrameXmlBoot.js");
+  await import("../dist/code/browser/framexml/runtime/FrameXmlBoot.js");
 const {
   singleFileTocProvider,
   subsetWithActiveTsAddonsTocProvider,
@@ -52,13 +52,13 @@ const {
   frameXmlAddonModules,
   frameXmlHandlerScripts,
 } =
-  await import("../dist/code/browser/framexml/FrameXmlCorpus.js");
+  await import("../dist/code/browser/framexml/runtime/FrameXmlCorpus.js");
 const { formatFrameXmlInventory } =
-  await import("../dist/code/browser/framexml/FrameXmlInventory.js");
+  await import("../dist/code/browser/framexml/runtime/FrameXmlInventory.js");
 const { frameXmlFontRecord, FRAMEXML_FONT_METHODS, FRAMEXML_FONT_OBJECT_SETTERS } =
-  await import("../dist/code/browser/framexml/FrameXmlFontObjects.js");
+  await import("../dist/code/browser/framexml/runtime/FrameXmlFontObjects.js");
 const { FRAMEXML_NEUTRAL_API, FRAMEXML_NEUTRAL_CONSTANTS } =
-  await import("../dist/code/browser/framexml/FrameXmlNeutralApi.js");
+  await import("../dist/code/browser/framexml/runtime/FrameXmlNeutralApi.js");
 const { parseFrameXml } =
   await import("../dist/code/browser/ui/framexml_compat/FrameXmlParser.js");
 

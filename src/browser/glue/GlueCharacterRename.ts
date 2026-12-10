@@ -8,7 +8,7 @@
  * A move onto a folder that already exists fails as MoveFile does, and then nothing moves.
  *
  * Here the folder is this browser's storage: the character's AddOns.txt (GlueAddons.ts, `webclient-addons-v1`) and its
- * per-character saved variables (framexml/FrameXmlSavedVariables.ts, `webclient-addon-v2`), keyed by the account in
+ * per-character saved variables (framexml/runtime/FrameXmlSavedVariables.ts, `webclient-addon-v2`), keyed by the account in
  * ASCII upper case, the realm's name and the character's name. There is no realm-less folder in this client.
  */
 

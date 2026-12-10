@@ -23,17 +23,17 @@ const { clientArchives } = await import("../tools/mpq.mjs");
 const chain = withClient.skip ? undefined : await clientArchives(clientDirectory);
 after(() => chain?.close());
 
-const { FrameXmlBoot } = await import("../dist/code/browser/framexml/FrameXmlBoot.js");
-const { CannedWorldSeam } = await import("../dist/code/browser/framexml/CannedWorldSeam.js");
-const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/FrameXmlCorpus.js");
-const { FrameXmlMap } = await import("../dist/code/browser/framexml/FrameXmlMap.js");
+const { FrameXmlBoot } = await import("../dist/code/browser/framexml/runtime/FrameXmlBoot.js");
+const { CannedWorldSeam } = await import("../dist/code/browser/framexml/runtime/CannedWorldSeam.js");
+const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/runtime/FrameXmlCorpus.js");
+const { FrameXmlMap } = await import("../dist/code/browser/framexml/map/FrameXmlMap.js");
 const { loadAreaData } = await import("../dist/code/gateway/AreaMetadata.js");
-const { frameXmlBattlefieldMapSource } = await import("../dist/code/browser/framexml/FrameXmlBattlefieldMapSource.js");
+const { frameXmlBattlefieldMapSource } = await import("../dist/code/browser/framexml/map/FrameXmlBattlefieldMapSource.js");
 const { installFrameXmlBattlefieldMinimapApi, FRAMEXML_PVP_INACTIVE_SPELL } = await import(
-  "../dist/code/browser/framexml/FrameXmlBattlefieldMinimapApi.js",
+  "../dist/code/browser/framexml/map/FrameXmlBattlefieldMinimapApi.js",
 );
 const { createFrameXmlBattlefieldMinimapOwner, installFrameXmlBattlefieldMinimapHooks, FRAMEXML_BATTLEFIELD_MINIMAP_ADDON } =
-  await import("../dist/code/browser/framexml/FrameXmlBattlefieldMinimapLod.js");
+  await import("../dist/code/browser/framexml/map/FrameXmlBattlefieldMinimapLod.js");
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
 
 const decoder = new TextDecoder("utf-8");
@@ -173,7 +173,7 @@ test("Blizzard_BattlefieldMinimap loads through its owner in Warsong Gulch, show
 
     // ---- 05.10 review: the published key, and stock's other branches (outside: zone map "2"; arena: nothing) ----
     const { publishFrameXmlBattlefieldMinimapKey, toggleFrameXmlBattlefieldMinimap } = await import(
-      "../dist/code/browser/framexml/FrameXmlBattlefieldMinimapKey.js",
+      "../dist/code/browser/framexml/map/FrameXmlBattlefieldMinimapKey.js",
     );
     const shown = () => lua(boot, "return BattlefieldMinimap:IsShown() and 1 or 0, GetCVar('showBattlefieldMinimap')", 2);
     const keyCleanup = publishFrameXmlBattlefieldMinimapKey(boot);

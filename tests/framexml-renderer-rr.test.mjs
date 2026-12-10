@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test, { after } from "node:test";
-import { FrameXmlBoot } from "../dist/code/browser/framexml/FrameXmlBoot.js";
+import { FrameXmlBoot } from "../dist/code/browser/framexml/runtime/FrameXmlBoot.js";
 import { createFixtureProvider } from "../dist/code/browser/glue/GlueLoader.js";
 import { FrameXmlDomRenderer } from "../dist/code/browser/ui/framexml_compat/FrameXmlDomRenderer.js";
 
@@ -524,8 +524,8 @@ test("Tab in a world edit box is the box's own (AutoCompleteEditBox_OnTabPressed
 });
 
 test("the stock CHANNEL_INVITE popup, which never calls SetFocus, opens with its edit box focused", withClient, async () => {
-  const { CannedWorldSeam } = await import("../dist/code/browser/framexml/CannedWorldSeam.js");
-  const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/FrameXmlCorpus.js");
+  const { CannedWorldSeam } = await import("../dist/code/browser/framexml/runtime/CannedWorldSeam.js");
+  const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/runtime/FrameXmlCorpus.js");
   const decoder = new TextDecoder("utf-8");
   const loaded = new FrameXmlBoot({
     provider: { async read(path) { const data = await chain.read(path); return data ? decoder.decode(data) : undefined; } },
@@ -590,9 +590,9 @@ test("an inline root <Script> in a load-on-demand add-on runs instead of failing
 });
 
 test("Blizzard_RaidUI loads on demand with no Lua error, and the Raid tab's LoadUI adapter steps aside", withClient, async () => {
-  const { CannedWorldSeam } = await import("../dist/code/browser/framexml/CannedWorldSeam.js");
-  const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/FrameXmlCorpus.js");
-  const { installFrameXmlFriendsAdapters } = await import("../dist/code/browser/framexml/FrameXmlFriendsOwner.js");
+  const { CannedWorldSeam } = await import("../dist/code/browser/framexml/runtime/CannedWorldSeam.js");
+  const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/runtime/FrameXmlCorpus.js");
+  const { installFrameXmlFriendsAdapters } = await import("../dist/code/browser/framexml/social/FrameXmlFriendsOwner.js");
   const decoder = new TextDecoder("utf-8");
   const loaded = new FrameXmlBoot({
     provider: { async read(path) { const data = await chain.read(path); return data ? decoder.decode(data) : undefined; } },

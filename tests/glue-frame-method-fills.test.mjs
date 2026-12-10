@@ -181,7 +181,7 @@ test("batch 2: EditBox multi-line, numeric, password flags and GetNumLetters (0x
 
 test("batch 2: GetShapeshiftForm's walk, the item argument and the range bindings (0x0053d4b0, 0x0051c9c0)", async () => {
   const { frameXmlShapeshiftFormIndex, frameXmlItemArgument, frameXmlItemNamed, FRAMEXML_RANGE_QUERY_BINDINGS } =
-    await import("../dist/code/browser/framexml/FrameXmlRangeQueries.js");
+    await import("../dist/code/browser/framexml/spells/FrameXmlRangeQueries.js");
   assert.equal(frameXmlShapeshiftFormIndex([false, true, false], true, false), 2);
   assert.equal(frameXmlShapeshiftFormIndex([true, true], true, true), 2, "walked from the last entry");
   assert.equal(frameXmlShapeshiftFormIndex([false, false], true, false), 3, "a form off the bar: count + 1");

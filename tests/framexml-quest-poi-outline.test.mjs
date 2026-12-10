@@ -6,10 +6,10 @@ import test from "node:test";
 
 const {
   questPoiOutline, questPoiInside, questPoiDrawnBlob, questPoiMergeBlobs, questPoiHitTest, QUEST_POI_SPLINE_POINTS,
-} = await import("../dist/code/browser/framexml/FrameXmlQuestPoiOutline.js");
-const { FrameXmlQuestPoiModel, frameXmlQuestPoiDrawnShapes } = await import("../dist/code/browser/framexml/FrameXmlQuestPoi.js");
+} = await import("../dist/code/browser/framexml/quests/FrameXmlQuestPoiOutline.js");
+const { FrameXmlQuestPoiModel, frameXmlQuestPoiDrawnShapes } = await import("../dist/code/browser/framexml/quests/FrameXmlQuestPoi.js");
 const { setQuestPoiFrameAdapter } = await import("../dist/code/browser/glue/GlueQuestPoiFrame.js");
-const { FrameXmlBoot } = await import("../dist/code/browser/framexml/FrameXmlBoot.js");
+const { FrameXmlBoot } = await import("../dist/code/browser/framexml/runtime/FrameXmlBoot.js");
 const { createFixtureProvider } = await import("../dist/code/browser/glue/GlueLoader.js");
 
 const SQUARE = [{ x: 0, y: 0 }, { x: 100, y: 0 }, { x: 100, y: 100 }, { x: 0, y: 100 }];

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { FrameXmlBoot } from "../dist/code/browser/framexml/FrameXmlBoot.js";
+import { FrameXmlBoot } from "../dist/code/browser/framexml/runtime/FrameXmlBoot.js";
 import { createFixtureProvider } from "../dist/code/browser/glue/GlueLoader.js";
 
 // 07.10 (P1-15 census): `TemporaryEnchantFrame_Update` (BuffFrame.lua) sets the same id on

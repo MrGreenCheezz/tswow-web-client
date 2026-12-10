@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { macroShown, parseMacroShown } from "../dist/code/browser/macro/MacroShownAction.js";
-import { macroShownCommands } from "../dist/code/browser/framexml/FrameXmlMacroCommands.js";
+import { macroShownCommands } from "../dist/code/browser/framexml/macros/FrameXmlMacroCommands.js";
 
 const COMMANDS = new Map([
   ["/cast", "cast"], ["/use", "cast"], ["/castsequence", "sequence"], ["/castrandom", "random"], ["/equip", "equip"],
@@ -84,9 +84,9 @@ test("the commands come from the client's strings, in their English and local sp
 });
 
 // The seam: a macro button answers for the spell it stands for, as 0x005a8c30 reads a slot.
-const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
-const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
-const { createFrameXmlMemoryMacroStore } = await import("../dist/code/browser/framexml/FrameXmlMacro.js");
+const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
+const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
+const { createFrameXmlMemoryMacroStore } = await import("../dist/code/browser/framexml/macros/FrameXmlMacro.js");
 const MACRO = 0x40;
 const SPELLS = new Map([
   [6603, { id: 6603, name: "Атака", rank: "", spellLevel: 1, effects: [78, 0, 0], autoRepeat: false }],

@@ -8,8 +8,8 @@ import {
   closeFrameXmlGameMenu,
   frameXmlGameMenuOpen,
   toggleFrameXmlGameMenu,
-} from "../framexml/FrameXmlGameMenuController.js";
-import { frameXmlPopupsPublished, registerFrameXmlQuitIntent } from "../framexml/FrameXmlPopupsController.js";
+} from "../framexml/menu/FrameXmlGameMenuController.js";
+import { frameXmlPopupsPublished, registerFrameXmlQuitIntent } from "../framexml/popups/FrameXmlPopupsController.js";
 import { logoutCountdownText, logoutRemaining } from "./LogoutCountdown.js";
 
 let logoutCountdown: Panel | undefined;

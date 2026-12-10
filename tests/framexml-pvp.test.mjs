@@ -6,13 +6,13 @@ import test from "node:test";
 
 // ── framexml-pvp-battleground.test.mjs
 {
-const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
-const { CannedWorldSeam } = await import("../dist/code/browser/framexml/CannedWorldSeam.js");
+const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
+const { CannedWorldSeam } = await import("../dist/code/browser/framexml/runtime/CannedWorldSeam.js");
 const {
   FRAMEXML_CANNED_BATTLEGROUNDS,
-} = await import("../dist/code/browser/framexml/FrameXmlBattlegrounds.js");
+} = await import("../dist/code/browser/framexml/pvp/FrameXmlBattlegrounds.js");
 const { FRAMEXML_SEAM_BINDINGS, FRAMEXML_SEAM_EVENTS } = await import(
-  "../dist/code/browser/framexml/FrameXmlWorldSeam.js",
+  "../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js",
 );
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
 const { STATUS_IN_PROGRESS, STATUS_WAIT_JOIN, STATUS_WAIT_QUEUE } = await import("../dist/code/world/PvpProtocol.js");
@@ -252,7 +252,7 @@ test("live queue clocks count on from each status packet; an arena answers its t
 
 // ── framexml-pvp-controller.test.mjs
 {
-const controller = await import("../dist/code/browser/framexml/FrameXmlPvpController.js");
+const controller = await import("../dist/code/browser/framexml/pvp/FrameXmlPvpController.js");
 const bindings = await import("../dist/code/browser/input/Bindings.js");
 
 function owner() {
@@ -315,10 +315,10 @@ test("stock PvP keeps the H route and closes through its owner", () => {
 // 0x51bd00/0x6de7a0, 0x5168b0, 0x516840; described in FrameXmlPvpFlag.ts).
 
 const { FrameXmlPvpFlagModel, FRAMEXML_PVP_FLAG_BINDINGS, frameXmlSetPvpEnable, frameXmlRoundToInt } =
-  await import("../dist/code/browser/framexml/FrameXmlPvpFlag.js");
-const { CannedWorldSeam } = await import("../dist/code/browser/framexml/CannedWorldSeam.js");
-const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
-const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
+  await import("../dist/code/browser/framexml/pvp/FrameXmlPvpFlag.js");
+const { CannedWorldSeam } = await import("../dist/code/browser/framexml/runtime/CannedWorldSeam.js");
+const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
+const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
 const { PLAYER_FLAGS_IN_PVP, PLAYER_FLAGS_PVP_TIMER, PLAYER_FLAGS_AFK } = await import("../dist/code/world/Fields.js");
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
 

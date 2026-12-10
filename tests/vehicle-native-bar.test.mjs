@@ -13,8 +13,8 @@ import { installFakeUiDocument } from "./fixtures/fake-ui-document.mjs";
 
 const petProtocol = await import("../dist/code/world/PetProtocol.js");
 const gates = await import("../dist/code/browser/ui/VehicleBarGates.js");
-const { FrameXmlVehicleModel } = await import("../dist/code/browser/framexml/FrameXmlVehicle.js");
-const { FrameXmlPossessModel } = await import("../dist/code/browser/framexml/FrameXmlPossess.js");
+const { FrameXmlVehicleModel } = await import("../dist/code/browser/framexml/hud/FrameXmlVehicle.js");
+const { FrameXmlPossessModel } = await import("../dist/code/browser/framexml/hud/FrameXmlPossess.js");
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
 const {
   VEHICLE_CATALOG_VERSION, VEHICLE_COLUMN, VEHICLE_FORMAT, VEHICLE_SEAT_COLUMN, VEHICLE_SEAT_FORMAT, vehicleCatalogFrom,
@@ -148,7 +148,7 @@ test("11.02-F2: the world mount hides the native row by the mark, only with the 
   installFakeUiDocument();
   let selector;
   try {
-    ({ FRAMEXML_NATIVE_VEHICLE_BAR_HIDE_SELECTOR: selector } = await import("../dist/code/browser/framexml/FrameXmlWorldMount.js"));
+    ({ FRAMEXML_NATIVE_VEHICLE_BAR_HIDE_SELECTOR: selector } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldMount.js"));
   } finally {
     globalThis.document = own;
   }

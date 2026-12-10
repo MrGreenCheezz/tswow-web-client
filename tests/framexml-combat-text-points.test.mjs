@@ -9,10 +9,10 @@ import { WorldClient } from "../dist/code/world/WorldClient.js";
 import { factionStandingReport } from "../dist/code/world/FactionStandingReport.js";
 import {
   frameXmlFactionText, frameXmlHonorCreditText, frameXmlQuestRewardTexts,
-} from "../dist/code/browser/framexml/FrameXmlCombatTextPoints.js";
-import { FrameXmlCombatLogLive } from "../dist/code/browser/framexml/FrameXmlCombatLogLive.js";
+} from "../dist/code/browser/framexml/combat/FrameXmlCombatTextPoints.js";
+import { FrameXmlCombatLogLive } from "../dist/code/browser/framexml/combat/FrameXmlCombatLogLive.js";
 import { healEntries } from "../dist/code/world/CombatEventModel.js";
-import { FrameXmlSpellActive } from "../dist/code/browser/framexml/FrameXmlSpellActive.js";
+import { FrameXmlSpellActive } from "../dist/code/browser/framexml/combat/FrameXmlSpellActive.js";
 
 const VISIBLE = 0x1;
 const HIDDEN = 0x4;

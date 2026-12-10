@@ -15,12 +15,12 @@ const { clientArchives } = await import("../tools/mpq.mjs");
 const chain = clientDirectory ? await clientArchives(clientDirectory) : undefined;
 after(() => chain?.close());
 
-const { FrameXmlBoot } = await import("../dist/code/browser/framexml/FrameXmlBoot.js");
-const { CannedWorldSeam } = await import("../dist/code/browser/framexml/CannedWorldSeam.js");
-const { FRAMEXML_VERTICAL_TOC, FRAMEXML_TOC_PATH } = await import("../dist/code/browser/framexml/FrameXmlCorpus.js");
-const { createFrameXmlNpcWindows } = await import("../dist/code/browser/framexml/FrameXmlGossipNpcWindows.js");
-const controller = await import("../dist/code/browser/framexml/FrameXmlStableController.js");
-const canned = await import("../dist/code/browser/framexml/FrameXmlStableCanned.js");
+const { FrameXmlBoot } = await import("../dist/code/browser/framexml/runtime/FrameXmlBoot.js");
+const { CannedWorldSeam } = await import("../dist/code/browser/framexml/runtime/CannedWorldSeam.js");
+const { FRAMEXML_VERTICAL_TOC, FRAMEXML_TOC_PATH } = await import("../dist/code/browser/framexml/runtime/FrameXmlCorpus.js");
+const { createFrameXmlNpcWindows } = await import("../dist/code/browser/framexml/npc/FrameXmlGossipNpcWindows.js");
+const controller = await import("../dist/code/browser/framexml/npc/FrameXmlStableController.js");
+const canned = await import("../dist/code/browser/framexml/npc/FrameXmlStableCanned.js");
 const { parseGlueToc } = await import("../dist/code/browser/glue/GlueLoader.js");
 const decoder = new TextDecoder("utf-8");
 const normalize = (path) => path.replaceAll("\\", "/").toLowerCase();

@@ -11,9 +11,9 @@ try {
   clientDirectory = undefined;
 }
 
-const { FrameXmlBattlefieldListState } = await import("../dist/code/browser/framexml/FrameXmlBattlefieldList.js");
-const { CannedWorldSeam } = await import("../dist/code/browser/framexml/CannedWorldSeam.js");
-const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
+const { FrameXmlBattlefieldListState } = await import("../dist/code/browser/framexml/pvp/FrameXmlBattlefieldList.js");
+const { CannedWorldSeam } = await import("../dist/code/browser/framexml/runtime/CannedWorldSeam.js");
+const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
 
 function api(seam, name, ...args) {
   const binding = FRAMEXML_SEAM_BINDINGS[name];
@@ -108,9 +108,9 @@ test("stock BattlefieldFrame opens on a battlemaster's list, selects a row and j
   skip: clientDirectory ? false : "no 3.3.5a client on this machine",
 }, async () => {
   const { clientArchives } = await import("../tools/mpq.mjs");
-  const { FrameXmlBoot } = await import("../dist/code/browser/framexml/FrameXmlBoot.js");
-  const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/FrameXmlCorpus.js");
-  const { mountFrameXmlBattlemaster } = await import("../dist/code/browser/framexml/FrameXmlBattlemasterOwner.js");
+  const { FrameXmlBoot } = await import("../dist/code/browser/framexml/runtime/FrameXmlBoot.js");
+  const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/runtime/FrameXmlCorpus.js");
+  const { mountFrameXmlBattlemaster } = await import("../dist/code/browser/framexml/pvp/FrameXmlBattlemasterOwner.js");
   const chain = await clientArchives(clientDirectory);
   const decoder = new TextDecoder("utf-8");
   const seam = new CannedWorldSeam();

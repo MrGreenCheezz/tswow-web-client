@@ -3,12 +3,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-const { FRAMEXML_NEUTRAL_PRELUDE } = await import("../dist/code/browser/framexml/FrameXmlNeutralApi.js");
+const { FRAMEXML_NEUTRAL_PRELUDE } = await import("../dist/code/browser/framexml/runtime/FrameXmlNeutralApi.js");
 const { GlueLuaVm } = await import("../dist/code/browser/glue/GlueLua.js");
 const {
   FrameXmlCVarStore, frameXmlCVarStorageKey, installFrameXmlCVarPersistence,
   FRAMEXML_CVAR_MAX_VALUE, FRAMEXML_CVAR_MAX_NAMES,
-} = await import("../dist/code/browser/framexml/FrameXmlCVarPersistence.js");
+} = await import("../dist/code/browser/framexml/runtime/FrameXmlCVarPersistence.js");
 
 function memoryStorage(initial) {
   const map = new Map(initial ? Object.entries(initial) : []);

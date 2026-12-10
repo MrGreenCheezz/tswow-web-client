@@ -11,7 +11,7 @@ try {
 const withClient = { skip: clientDirectory ? false : "no 3.3.5a client on this machine" };
 
 const { clientArchives } = await import("../tools/mpq.mjs");
-const { FrameXmlBoot } = await import("../dist/code/browser/framexml/FrameXmlBoot.js");
+const { FrameXmlBoot } = await import("../dist/code/browser/framexml/runtime/FrameXmlBoot.js");
 const decoder = new TextDecoder("utf-8");
 
 function callLua(boot, name, args = [], results = 1) {

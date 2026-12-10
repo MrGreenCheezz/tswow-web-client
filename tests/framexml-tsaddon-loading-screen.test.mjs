@@ -16,9 +16,9 @@ try {
 }
 const withClient = { skip: clientDirectory ? false : "no 3.3.5a client on this machine" };
 
-const { FrameXmlBoot, FRAMEXML_VERTICAL_EXERCISE_EVENTS } = await import("../dist/code/browser/framexml/FrameXmlBoot.js");
-const { FRAMEXML_VERTICAL_TOC, FRAMEXML_TOC_PATH, frameXmlAddonModules } = await import("../dist/code/browser/framexml/FrameXmlCorpus.js");
-const { CannedWorldSeam } = await import("../dist/code/browser/framexml/CannedWorldSeam.js");
+const { FrameXmlBoot, FRAMEXML_VERTICAL_EXERCISE_EVENTS } = await import("../dist/code/browser/framexml/runtime/FrameXmlBoot.js");
+const { FRAMEXML_VERTICAL_TOC, FRAMEXML_TOC_PATH, frameXmlAddonModules } = await import("../dist/code/browser/framexml/runtime/FrameXmlCorpus.js");
+const { CannedWorldSeam } = await import("../dist/code/browser/framexml/runtime/CannedWorldSeam.js");
 
 let chain;
 after(() => chain?.close());

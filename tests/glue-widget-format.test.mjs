@@ -11,7 +11,7 @@ import test from "node:test";
 // converts a number argument in place, and the output stops at 4095 bytes (later items are never
 // read). `%x` chops (FNSTCW | 0xC00 before FISTP at 0x0081823e), as str_format does.
 // SetEuropeanNumbers (0x00510de0 → 0x00817da0 → 0x0084f010) sets the flag `%F` reads.
-const { FrameXmlBoot } = await import("../dist/code/browser/framexml/FrameXmlBoot.js");
+const { FrameXmlBoot } = await import("../dist/code/browser/framexml/runtime/FrameXmlBoot.js");
 const { createFixtureProvider } = await import("../dist/code/browser/glue/GlueLoader.js");
 
 const FIXTURE = String.raw`

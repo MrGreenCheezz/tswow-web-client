@@ -3,11 +3,11 @@ import test from "node:test";
 
 // The charter windows' models without the MPQ corpus: the tabard designer's ranges, the vendor
 // kind and banner colours, the charter's edges, and the new wire bodies.
-const tabard = await import("../dist/code/browser/framexml/FrameXmlTabard.js");
-const registrar = await import("../dist/code/browser/framexml/FrameXmlRegistrar.js");
-const petition = await import("../dist/code/browser/framexml/FrameXmlPetition.js");
-const canned = await import("../dist/code/browser/framexml/FrameXmlPetitionCanned.js");
-const { liveFrameXmlInteractionNpc } = await import("../dist/code/browser/framexml/FrameXmlGossipLive.js");
+const tabard = await import("../dist/code/browser/framexml/npc/FrameXmlTabard.js");
+const registrar = await import("../dist/code/browser/framexml/npc/FrameXmlRegistrar.js");
+const petition = await import("../dist/code/browser/framexml/npc/FrameXmlPetition.js");
+const canned = await import("../dist/code/browser/framexml/npc/FrameXmlPetitionCanned.js");
+const { liveFrameXmlInteractionNpc } = await import("../dist/code/browser/framexml/npc/FrameXmlGossipLive.js");
 const { buildOfferPetition } = await import("../dist/code/world/PetitionProtocol.js");
 
 function pump() {

@@ -8,9 +8,9 @@ import { installFakeUiDocument } from "./fixtures/fake-ui-document.mjs";
 // drew; any other slot, or no possess spell, answers nil and draws nothing. Over a fixture corpus.
 installFakeUiDocument();
 
-const { FrameXmlBoot } = await import("../dist/code/browser/framexml/FrameXmlBoot.js");
+const { FrameXmlBoot } = await import("../dist/code/browser/framexml/runtime/FrameXmlBoot.js");
 const { createFixtureProvider } = await import("../dist/code/browser/glue/GlueLoader.js");
-const { createFrameXmlCharacterTooltipAdapter } = await import("../dist/code/browser/framexml/FrameXmlCharacterTooltip.js");
+const { createFrameXmlCharacterTooltipAdapter } = await import("../dist/code/browser/framexml/tooltips/FrameXmlCharacterTooltip.js");
 
 const FIXTURE = `
 UIParent = CreateFrame("Frame", "UIParent")

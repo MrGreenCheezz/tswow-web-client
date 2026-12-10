@@ -4,7 +4,7 @@
  * windows (Professions.ts) follow it through HtmlWindowHosts.ts. No page here.
  */
 
-import { openFrameXmlTradeSkill } from "../framexml/FrameXmlTradeSkillController.js";
+import { openFrameXmlTradeSkill } from "../framexml/spells/FrameXmlTradeSkillController.js";
 import { game } from "../game/Context.js";
 import { requestSpellCast } from "../game/GroundTarget.js";
 import { entryOf, playerInventory, stackCount, type ItemSlotState } from "../game/Inventory.js";

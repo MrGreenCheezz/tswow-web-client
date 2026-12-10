@@ -9,7 +9,7 @@ import test from "node:test";
 const { game } = await import("../dist/code/browser/game/Context.js");
 const { clearSpellNames } = await import("../dist/code/browser/ui/SpellNames.js");
 const { createFrameXmlCharacterTooltipAdapter, resetFrameXmlTooltipRedraws } = await import(
-  "../dist/code/browser/framexml/FrameXmlCharacterTooltip.js");
+  "../dist/code/browser/framexml/tooltips/FrameXmlCharacterTooltip.js");
 
 const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
 

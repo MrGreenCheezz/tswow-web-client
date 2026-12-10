@@ -8,7 +8,7 @@ import {
 } from "../game/Inventory.js";
 import { bagSection, itemSlot } from "./ItemSlots.js";
 import { setTip, Panel, confirmPanel } from "./Widgets.js";
-import { frameXmlBankPublished } from "../framexml/FrameXmlBankController.js";
+import { frameXmlBankPublished } from "../framexml/items/FrameXmlBankController.js";
 
 /**
  * The bank.

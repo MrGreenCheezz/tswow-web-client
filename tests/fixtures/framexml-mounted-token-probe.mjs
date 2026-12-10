@@ -1,8 +1,8 @@
 import { clientDirectory } from "../../tools/paths.mjs";
 import { clientArchives } from "../../tools/mpq.mjs";
-import { FrameXmlBoot } from "../../dist/code/browser/framexml/FrameXmlBoot.js";
-import { FRAMEXML_VERTICAL_TOC } from "../../dist/code/browser/framexml/FrameXmlCorpus.js";
-import { CannedWorldSeam, CANNED_ACTION_BAR } from "../../dist/code/browser/framexml/CannedWorldSeam.js";
+import { FrameXmlBoot } from "../../dist/code/browser/framexml/runtime/FrameXmlBoot.js";
+import { FRAMEXML_VERTICAL_TOC } from "../../dist/code/browser/framexml/runtime/FrameXmlCorpus.js";
+import { CannedWorldSeam, CANNED_ACTION_BAR } from "../../dist/code/browser/framexml/runtime/CannedWorldSeam.js";
 import { itemChatLink } from "../../dist/code/browser/ui/ChatLink.js";
 
 const mark = (label, data = {}) => process.stdout.write(`${JSON.stringify({ label, ...data })}\n`);

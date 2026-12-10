@@ -19,11 +19,11 @@ try {
 }
 const withClient = { skip: clientDirectory ? false : "no 3.3.5a client on this machine" };
 
-const { FRAMEXML_SEAM_BINDINGS, frameXmlGeneralWindowInfo } = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
-const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
-const { CannedWorldSeam } = await import("../dist/code/browser/framexml/CannedWorldSeam.js");
-const { FrameXmlBoot } = await import("../dist/code/browser/framexml/FrameXmlBoot.js");
-const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/FrameXmlCorpus.js");
+const { FRAMEXML_SEAM_BINDINGS, frameXmlGeneralWindowInfo } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
+const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
+const { CannedWorldSeam } = await import("../dist/code/browser/framexml/runtime/CannedWorldSeam.js");
+const { FrameXmlBoot } = await import("../dist/code/browser/framexml/runtime/FrameXmlBoot.js");
+const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/runtime/FrameXmlCorpus.js");
 const { CHAT_MSG_CHANNEL } = await import("../dist/code/world/ChatProtocol.js");
 const { CHAT_YOU_JOINED_NOTICE, CHAT_YOU_LEFT_NOTICE } = await import("../dist/code/world/ChannelProtocol.js");
 const { WorldClient } = await import("../dist/code/world/WorldClient.js");

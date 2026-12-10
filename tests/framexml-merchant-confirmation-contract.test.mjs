@@ -2,10 +2,10 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 const { CannedWorldSeam, CANNED_ACTION_BAR } = await import(
-  "../dist/code/browser/framexml/CannedWorldSeam.js"
+  "../dist/code/browser/framexml/runtime/CannedWorldSeam.js"
 );
 const { FRAMEXML_SEAM_BINDINGS } = await import(
-  "../dist/code/browser/framexml/FrameXmlWorldSeam.js"
+  "../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js"
 );
 const { GlueLuaVm } = await import("../dist/code/browser/glue/GlueLua.js");
 const { itemChatLink } = await import("../dist/code/browser/ui/ChatLink.js");

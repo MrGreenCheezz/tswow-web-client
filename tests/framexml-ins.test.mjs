@@ -15,8 +15,8 @@ import ts from "typescript";
 // honor and arena teams (FrameXmlInspectLive.ts); the barber reads the appearance bytes, the stand
 // state and the three gateway tables (FrameXmlBarberLive.ts).
 
-const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
-const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
+const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
+const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
 const { EventBus } = await import("../dist/code/world/EventBus.js");
 const { game } = await import("../dist/code/browser/game/Context.js");
@@ -322,7 +322,7 @@ test("live barber: appearance bytes, the chair seat, the tables and the formula'
 });
 
 test("an open socketing session re-reads its item at most every 0.25 s between actions", async () => {
-  const { FrameXmlSocketModel } = await import("../dist/code/browser/framexml/FrameXmlSocketModel.js");
+  const { FrameXmlSocketModel } = await import("../dist/code/browser/framexml/items/FrameXmlSocketModel.js");
   let reads = 0;
   let now = 10;
   const item = { guid: 10n, entry: 900001, sockets: [2, 0, 0], enchantments: [0, 0, 0, 0, 0, 0, 0], flags: 0 };
@@ -354,7 +354,7 @@ test("an open socketing session re-reads its item at most every 0.25 s between a
 // and the native barber window stays shut while the stock BarberShopFrame owns the chair.
 
 const { frameXmlSocketTarget, publishFrameXmlSocket, openFrameXmlSocket } =
-  await import("../dist/code/browser/framexml/FrameXmlSocketController.js");
+  await import("../dist/code/browser/framexml/items/FrameXmlSocketController.js");
 const { openSocketing, socketingOpen, closeSocketing } = await import("../dist/code/browser/ui/Socketing.js");
 const { game } = await import("../dist/code/browser/game/Context.js");
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
@@ -425,7 +425,7 @@ async function isolatedBarber(game, owns) {
     "../../world/BarberRules.js": await import("../dist/code/world/BarberRules.js"),
     "../game/Context.js": { game },
     "./Widgets.js": { Panel: FakePanel },
-    "../framexml/FrameXmlBarberController.js": { frameXmlBarberOwnsShop: () => owns.value },
+    "../framexml/npc/FrameXmlBarberController.js": { frameXmlBarberOwnsShop: () => owns.value },
   };
   new Function("require", "module", "exports", js)((name) => modules[name] ?? {}, module, module.exports);
   return module.exports;
@@ -458,11 +458,11 @@ test("the native barber window steps aside while the stock BarberShopFrame owns 
 // still occupied (FrameXmlBarberMount.ts); one stack split at a time in a stock socket
 // (FrameXmlSocketModel.ts).
 
-const { withFrameXmlLaneCorpus } = await import("../dist/code/browser/framexml/FrameXmlInspectCorpus.js");
-const { FrameXmlBarberModel } = await import("../dist/code/browser/framexml/FrameXmlBarber.js");
-const { createLazyFrameXmlBarberOwner, FRAMEXML_BARBER_ADDON } = await import("../dist/code/browser/framexml/FrameXmlBarberOwner.js");
-const { mountFrameXmlBarber } = await import("../dist/code/browser/framexml/FrameXmlBarberMount.js");
-const { createCannedFrameXmlSocket } = await import("../dist/code/browser/framexml/FrameXmlSocketCanned.js");
+const { withFrameXmlLaneCorpus } = await import("../dist/code/browser/framexml/character/FrameXmlInspectCorpus.js");
+const { FrameXmlBarberModel } = await import("../dist/code/browser/framexml/npc/FrameXmlBarber.js");
+const { createLazyFrameXmlBarberOwner, FRAMEXML_BARBER_ADDON } = await import("../dist/code/browser/framexml/npc/FrameXmlBarberOwner.js");
+const { mountFrameXmlBarber } = await import("../dist/code/browser/framexml/npc/FrameXmlBarberMount.js");
+const { createCannedFrameXmlSocket } = await import("../dist/code/browser/framexml/items/FrameXmlSocketCanned.js");
 
 const BARBER_XML = "Interface\\AddOns\\Blizzard_BarbershopUI\\Blizzard_BarbershopUI.xml";
 const VIRTUAL_ARROW = '<Button name="$parentNext" virtual="true">';
@@ -599,7 +599,7 @@ test("a second stack waits while the first stack's split is still landing", () =
 });
 
 test("staging, unstaging and closing repaint the bags' lock state; nothing staged repaints nothing", async () => {
-  const { FrameXmlSocketModel } = await import("../dist/code/browser/framexml/FrameXmlSocketModel.js");
+  const { FrameXmlSocketModel } = await import("../dist/code/browser/framexml/items/FrameXmlSocketModel.js");
   let locks = 0;
   let cursor;
   const gems = new Map([[2n, { guid: 2n, entry: 40111, count: 1, bag: 255, slot: 23 }]]);

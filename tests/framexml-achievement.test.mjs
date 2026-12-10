@@ -16,10 +16,10 @@ import { WorldClient } from "../dist/code/world/WorldClient.js";
 // inspect query, and the chat emitter writes an achievement line's `$a` link and `$g` gender — after
 // waiting once for the catalog — before stock ChatFrame formats it.
 
-const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
-const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
-const { FrameXmlAchievementCatalog } = await import("../dist/code/browser/framexml/FrameXmlAchievementCatalog.js");
-const { FRAMEXML_ACHIEVEMENT_CANNED_CATALOG } = await import("../dist/code/browser/framexml/FrameXmlAchievementCannedData.js");
+const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
+const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
+const { FrameXmlAchievementCatalog } = await import("../dist/code/browser/framexml/achievement/FrameXmlAchievementCatalog.js");
+const { FRAMEXML_ACHIEVEMENT_CANNED_CATALOG } = await import("../dist/code/browser/framexml/achievement/FrameXmlAchievementCannedData.js");
 const { CHAT_MSG_ACHIEVEMENT, CHAT_MSG_GUILD_ACHIEVEMENT } = await import("../dist/code/world/ChatProtocol.js");
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
 
@@ -166,13 +166,13 @@ test("a line held for the catalog is dropped if the seam was detached meanwhile"
 const {
   FrameXmlAchievementModel, FRAMEXML_ACHIEVEMENT_BINDINGS, FRAMEXML_ACHIEVEMENT_EVENTS,
   frameXmlAchievementDate, frameXmlAchievementMoney,
-} = await import("../dist/code/browser/framexml/FrameXmlAchievement.js");
+} = await import("../dist/code/browser/framexml/achievement/FrameXmlAchievement.js");
 const {
   FrameXmlAchievementCatalog, FrameXmlAchievementCatalogClient, FRAMEXML_ACHIEVEMENT_CATALOG_VERSION,
-} = await import("../dist/code/browser/framexml/FrameXmlAchievementCatalog.js");
-const { createCannedFrameXmlAchievements, cannedAchievementDate } = await import("../dist/code/browser/framexml/FrameXmlAchievementCanned.js");
-const { FRAMEXML_ACHIEVEMENT_CANNED_CATALOG } = await import("../dist/code/browser/framexml/FrameXmlAchievementCannedData.js");
-const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
+} = await import("../dist/code/browser/framexml/achievement/FrameXmlAchievementCatalog.js");
+const { createCannedFrameXmlAchievements, cannedAchievementDate } = await import("../dist/code/browser/framexml/achievement/FrameXmlAchievementCanned.js");
+const { FRAMEXML_ACHIEVEMENT_CANNED_CATALOG } = await import("../dist/code/browser/framexml/achievement/FrameXmlAchievementCannedData.js");
+const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
 const { CHAT_MSG_ACHIEVEMENT, CHAT_MSG_SAY } = await import("../dist/code/world/ChatProtocol.js");
 
 const call = (name, host, ...args) => FRAMEXML_ACHIEVEMENT_BINDINGS[name](host, args);

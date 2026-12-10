@@ -7,15 +7,15 @@ const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js")
 const { AURA_FLAGS } = await import("../dist/code/world/AuraProtocol.js");
 const { WorldState } = await import("../dist/code/world/WorldState.js");
 const { WorldStore } = await import("../dist/code/world/WorldStore.js");
-const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
+const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
 const { CannedWorldSeam, CANNED_PARTY_AURA_FIXTURES, CANNED_PARTY_MEMBERS } =
-  await import("../dist/code/browser/framexml/CannedWorldSeam.js");
+  await import("../dist/code/browser/framexml/runtime/CannedWorldSeam.js");
 const {
   FRAMEXML_SEAM_BINDINGS,
   FRAMEXML_SEAM_EVENTS,
   FRAMEXML_POWER_EVENTS,
   FRAMEXML_POWER_MAX_EVENTS,
-} = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
+} = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
 const {
   GROUP_UPDATE_STATUS,
   GROUP_UPDATE_CUR_HP,

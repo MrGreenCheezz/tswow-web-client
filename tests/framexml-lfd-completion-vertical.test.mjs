@@ -17,10 +17,10 @@ const { clientArchives } = await import("../tools/mpq.mjs");
 const chain = clientDirectory ? await clientArchives(clientDirectory) : undefined;
 after(() => chain?.close());
 
-const { FrameXmlBoot } = await import("../dist/code/browser/framexml/FrameXmlBoot.js");
-const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/FrameXmlCorpus.js");
-const { CannedWorldSeam } = await import("../dist/code/browser/framexml/CannedWorldSeam.js");
-const { frameXmlLfdCompletionAlert } = await import("../dist/code/browser/framexml/FrameXmlLfdCompletion.js");
+const { FrameXmlBoot } = await import("../dist/code/browser/framexml/runtime/FrameXmlBoot.js");
+const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/runtime/FrameXmlCorpus.js");
+const { CannedWorldSeam } = await import("../dist/code/browser/framexml/runtime/CannedWorldSeam.js");
+const { frameXmlLfdCompletionAlert } = await import("../dist/code/browser/framexml/social/FrameXmlLfdCompletion.js");
 const { parseLfgPlayerReward } = await import("../dist/code/world/LfgProtocol.js");
 const { PacketWriter } = await import("../dist/code/protocol/PacketWriter.js");
 const decoder = new TextDecoder("utf-8");

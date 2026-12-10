@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { FrameXmlBoot } from "../dist/code/browser/framexml/FrameXmlBoot.js";
-import { FRAMEXML_VERTICAL_TOC } from "../dist/code/browser/framexml/FrameXmlCorpus.js";
-import { LiveWorldSeam } from "../dist/code/browser/framexml/LiveWorldSeam.js";
+import { FrameXmlBoot } from "../dist/code/browser/framexml/runtime/FrameXmlBoot.js";
+import { FRAMEXML_VERTICAL_TOC } from "../dist/code/browser/framexml/runtime/FrameXmlCorpus.js";
+import { LiveWorldSeam } from "../dist/code/browser/framexml/runtime/LiveWorldSeam.js";
 import { UPDATE_FIELDS } from "../dist/code/generated/updateFields.js";
 
 let clientDirectory;

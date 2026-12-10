@@ -131,7 +131,7 @@ test("the macro window: a macro's button drags its payload with a letter ghost, 
     "./Widgets.js": { setTip() {}, Panel: FakePanel, Tabs: FakeTabs, confirmPanel() {} },
     "./ActionDrag.js": real,
     "./DragGhost.js": { beginIconDrag: (event, source, spec) => ghosts.push({ source, spec }) },
-    "../framexml/FrameXmlMacroController.js": { toggleFrameXmlMacro: () => false, frameXmlMacroOpen: () => false },
+    "../framexml/macros/FrameXmlMacroController.js": { toggleFrameXmlMacro: () => false, frameXmlMacroOpen: () => false },
   });
   ui.toggleMacroWindow();
   // The slot grid is the div whose children were last replaced by buttons (hook below).

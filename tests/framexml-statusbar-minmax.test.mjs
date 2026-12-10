@@ -3,7 +3,7 @@ import test from "node:test";
 
 // 3.27 (11.11): StatusBar:SetMinMaxValues as Wow.exe 3.3.5a 12340 answers it (0x009713c0 → 0x00961800,
 // GlueStatusBarMethods.ts): the «Usage», range and spread errors, a max below the min lowering the min, floats.
-const { FrameXmlBoot } = await import("../dist/code/browser/framexml/FrameXmlBoot.js");
+const { FrameXmlBoot } = await import("../dist/code/browser/framexml/runtime/FrameXmlBoot.js");
 const { createFixtureProvider } = await import("../dist/code/browser/glue/GlueLoader.js");
 
 async function boot() {

@@ -4,9 +4,9 @@ import { dirname, join } from "node:path";
 import test from "node:test";
 import { interfaceDirectory } from "../tools/paths.mjs";
 import { doublePacket } from "../tools/check-tswow-addons.mjs";
-import { FrameXmlBoot } from "../dist/code/browser/framexml/FrameXmlBoot.js";
-import { FRAMEXML_VERTICAL_TOC } from "../dist/code/browser/framexml/FrameXmlCorpus.js";
-import { CannedWorldSeam } from "../dist/code/browser/framexml/CannedWorldSeam.js";
+import { FrameXmlBoot } from "../dist/code/browser/framexml/runtime/FrameXmlBoot.js";
+import { FRAMEXML_VERTICAL_TOC } from "../dist/code/browser/framexml/runtime/FrameXmlCorpus.js";
+import { CannedWorldSeam } from "../dist/code/browser/framexml/runtime/CannedWorldSeam.js";
 import { CustomPacketRegistry } from "../dist/code/world/CustomPacketRegistry.js";
 
 // 9.03 review, lens A: the owner's real module add-ons, as the dataset ships them (FrameXML.toc with

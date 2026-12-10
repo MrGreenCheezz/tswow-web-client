@@ -7,10 +7,10 @@ import {
   buildSetFactionInactive, buildSetWatchedFaction,
 } from "../dist/code/world/CharacterProgressProtocol.js";
 
-const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
-const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
+const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
+const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
 const { resolveFrameXmlReputationRows } =
-  await import("../dist/code/browser/framexml/FrameXmlReputationResolver.js");
+  await import("../dist/code/browser/framexml/character/FrameXmlReputationResolver.js");
 
 // 5.19: watched/inactive/at-war go to the server. The core answers none of them with flags
 // (ReputationMgr::SendState carries standings only), so the client flips its own copy as it

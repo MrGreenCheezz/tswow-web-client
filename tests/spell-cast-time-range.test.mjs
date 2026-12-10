@@ -92,7 +92,7 @@ test("GetSpellInfo's range: melee 0/0, a ranged row's min 5 + RangeMin, RangedMo
 });
 
 test("GetSpellInfo's castTime is the cast-time function's (FrameXmlSpellInfo.ts)", async () => {
-  const { frameXmlSpellInfo } = await import("../dist/code/browser/framexml/FrameXmlSpellInfo.js");
+  const { frameXmlSpellInfo } = await import("../dist/code/browser/framexml/spells/FrameXmlSpellInfo.js");
   const map = words({ UNIT_MOD_CAST_SPEED: floatBits(0.8) });
   const context = { player: { slot: (index) => map.get(index), basePower: () => 1000 }, caster: { level: () => 80 } };
   const row = { ...FIREBALL, name: "Огненный шар", rank: "Уровень 1", iconPath: "x", powerType: 0, powerCost: 30,

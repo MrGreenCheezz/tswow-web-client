@@ -16,14 +16,14 @@ const withClient = {
 test("original MPQ WorldMapFrame opens, navigates, changes dungeon floors and positions markers", withClient, async () => {
   const { clientArchives } = await import("../tools/mpq.mjs");
   const { loadAreaData } = await import("../dist/code/gateway/AreaMetadata.js");
-  const { FrameXmlBoot } = await import("../dist/code/browser/framexml/FrameXmlBoot.js");
-  const { FrameXmlMap } = await import("../dist/code/browser/framexml/FrameXmlMap.js");
-  const { CannedWorldSeam } = await import("../dist/code/browser/framexml/CannedWorldSeam.js");
-  const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/FrameXmlCorpus.js");
-  const { frameXmlWorldMapGate } = await import("../dist/code/browser/framexml/FrameXmlWorldMapController.js");
+  const { FrameXmlBoot } = await import("../dist/code/browser/framexml/runtime/FrameXmlBoot.js");
+  const { FrameXmlMap } = await import("../dist/code/browser/framexml/map/FrameXmlMap.js");
+  const { CannedWorldSeam } = await import("../dist/code/browser/framexml/runtime/CannedWorldSeam.js");
+  const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/runtime/FrameXmlCorpus.js");
+  const { frameXmlWorldMapGate } = await import("../dist/code/browser/framexml/map/FrameXmlWorldMapController.js");
   const {
     closeFrameXmlWorldMap, frameXmlWorldMapOpen, publishFrameXmlWorldMap, toggleFrameXmlWorldMap,
-  } = await import("../dist/code/browser/framexml/FrameXmlWorldMapPublication.js");
+  } = await import("../dist/code/browser/framexml/map/FrameXmlWorldMapPublication.js");
 
   const archives = await clientArchives(clientDirectory);
   const decoder = new TextDecoder();

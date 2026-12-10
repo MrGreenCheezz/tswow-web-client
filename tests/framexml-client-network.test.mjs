@@ -6,11 +6,11 @@ import test from "node:test";
 import { tswowInstall } from "../tools/paths.mjs";
 import { GlueLuaVm } from "../dist/code/browser/glue/GlueLua.js";
 import { createFixtureProvider } from "../dist/code/browser/glue/GlueLoader.js";
-import { FrameXmlBoot } from "../dist/code/browser/framexml/FrameXmlBoot.js";
+import { FrameXmlBoot } from "../dist/code/browser/framexml/runtime/FrameXmlBoot.js";
 import {
   FRAME_XML_CLIENT_NETWORK_CAPABILITY,
   FrameXmlClientNetworkBridge,
-} from "../dist/code/browser/framexml/FrameXmlClientNetwork.js";
+} from "../dist/code/browser/framexml/runtime/FrameXmlClientNetwork.js";
 
 let clientNetworkLua;
 try {

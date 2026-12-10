@@ -7,7 +7,7 @@ import test from "node:test";
 const pick = await import("../dist/code/browser/game/MainHandEnchant.js");
 const cursor = await import("../dist/code/browser/game/SpellCursor.js");
 const ground = await import("../dist/code/browser/game/GroundTarget.js");
-const bound = await import("../dist/code/browser/framexml/FrameXmlBoundTradeable.js");
+const bound = await import("../dist/code/browser/framexml/items/FrameXmlBoundTradeable.js");
 const { game } = await import("../dist/code/browser/game/Context.js");
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
 const globalStrings = await import("../dist/code/generated/globalStrings.js");

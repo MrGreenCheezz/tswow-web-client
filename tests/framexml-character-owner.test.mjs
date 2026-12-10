@@ -38,9 +38,9 @@ globalThis.location = { protocol: "http:", hostname: "localhost" };
 globalThis.localStorage = { getItem() { return null; }, setItem() {} };
 
 const { FrameXmlBoot, FRAMEXML_VERTICAL_EXERCISE_EVENTS } =
-  await import("../dist/code/browser/framexml/FrameXmlBoot.js");
-const { CannedWorldSeam } = await import("../dist/code/browser/framexml/CannedWorldSeam.js");
-const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/FrameXmlCorpus.js");
+  await import("../dist/code/browser/framexml/runtime/FrameXmlBoot.js");
+const { CannedWorldSeam } = await import("../dist/code/browser/framexml/runtime/CannedWorldSeam.js");
+const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/runtime/FrameXmlCorpus.js");
 const {
   closeFrameXmlCharacter,
   createFrameXmlCharacterOwner,
@@ -49,7 +49,7 @@ const {
   publishFrameXmlCharacter,
   toggleFrameXmlCharacter,
   toggleFrameXmlCharacterTab,
-} = await import("../dist/code/browser/framexml/FrameXmlCharacterController.js");
+} = await import("../dist/code/browser/framexml/character/FrameXmlCharacterController.js");
 const { GlueLuaVm } = await import("../dist/code/browser/glue/GlueLua.js");
 
 const decoder = new TextDecoder("utf-8");
@@ -284,7 +284,7 @@ test("frameXmlPlayerClassToken answers only a real class file token", () => {
 });
 
 test("C and J open the stock CharacterFrame pages when it is published", async () => {
-  const { toggleFrameXmlCharacter, toggleFrameXmlCharacterTab } = await import("../dist/code/browser/framexml/FrameXmlCharacterController.js");
+  const { toggleFrameXmlCharacter, toggleFrameXmlCharacterTab } = await import("../dist/code/browser/framexml/character/FrameXmlCharacterController.js");
   const pages = [];
   const release = publishFrameXmlCharacter({
     isOpen: () => true,

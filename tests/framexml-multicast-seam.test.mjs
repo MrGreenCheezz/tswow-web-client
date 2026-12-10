@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   frameXmlMultiCastActionSlot, frameXmlMultiCastLists, frameXmlTotemItemServes,
-} from "../dist/code/browser/framexml/FrameXmlMultiCast.js";
-import { FrameXmlMultiCastLive } from "../dist/code/browser/framexml/FrameXmlMultiCastLive.js";
+} from "../dist/code/browser/framexml/hud/FrameXmlMultiCast.js";
+import { FrameXmlMultiCastLive } from "../dist/code/browser/framexml/hud/FrameXmlMultiCastLive.js";
 
 // 3.07 against Wow.exe 3.3.5a 12340: the lists (0x00542030 over 0x005a7b50), the action → slot map
 // (0x005a7ae0), SetMultiCastSpell (0x005ab8a0), the auto-fill (0x005ab9d0), the totem item test

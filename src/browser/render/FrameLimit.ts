@@ -1,6 +1,6 @@
 /**
  * 25.10: the frame limit («Ограничение кадров»), shared by the page's loop (game/Loop.ts), the stock
- * interface's step (framexml/FrameXmlWorldMount.ts) and the render worker (RenderWorkerSession.ts).
+ * interface's step (framexml/runtime/FrameXmlWorldMount.ts) and the render worker (RenderWorkerSession.ts).
  *
  * Since ARC-2 the world and the interface run as separate animation-frame loops, and nothing held
  * either below the display's refresh: on a 144 Hz monitor both ran 144 times a second, two threads

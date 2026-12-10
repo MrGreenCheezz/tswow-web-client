@@ -16,19 +16,19 @@ const { clientArchives } = await import("../tools/mpq.mjs");
 const chain = clientDirectory ? await clientArchives(clientDirectory) : undefined;
 after(() => chain?.close());
 
-const { FrameXmlBoot } = await import("../dist/code/browser/framexml/FrameXmlBoot.js");
-const { CannedWorldSeam } = await import("../dist/code/browser/framexml/CannedWorldSeam.js");
-const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/FrameXmlCorpus.js");
+const { FrameXmlBoot } = await import("../dist/code/browser/framexml/runtime/FrameXmlBoot.js");
+const { CannedWorldSeam } = await import("../dist/code/browser/framexml/runtime/CannedWorldSeam.js");
+const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/runtime/FrameXmlCorpus.js");
 const {
   FrameXmlCannedPopupsWorld, createCannedFrameXmlPopups, FRAMEXML_CANNED_SPIRIT_HEALER_GUID,
   FRAMEXML_CANNED_INNKEEPER_GUID, FRAMEXML_CANNED_TRAINER_GUID,
-} = await import("../dist/code/browser/framexml/FrameXmlPopupsCanned.js");
+} = await import("../dist/code/browser/framexml/popups/FrameXmlPopupsCanned.js");
 const {
   createFrameXmlPopupsOwner, frameXmlPopupsGate, installFrameXmlPopupsAdapters,
-} = await import("../dist/code/browser/framexml/FrameXmlPopupsOwner.js");
-const { FRAMEXML_NO_RELEASE_WINDOW_FLAG } = await import("../dist/code/browser/framexml/FrameXmlPopups.js");
-const { frameXmlPopupsLeftToNative } = await import("../dist/code/browser/framexml/FrameXmlPopupsController.js");
-const { markFrameXmlPopupAnswered } = await import("../dist/code/browser/framexml/FrameXmlPopupsAnswered.js");
+} = await import("../dist/code/browser/framexml/popups/FrameXmlPopupsOwner.js");
+const { FRAMEXML_NO_RELEASE_WINDOW_FLAG } = await import("../dist/code/browser/framexml/popups/FrameXmlPopups.js");
+const { frameXmlPopupsLeftToNative } = await import("../dist/code/browser/framexml/popups/FrameXmlPopupsController.js");
+const { markFrameXmlPopupAnswered } = await import("../dist/code/browser/framexml/popups/FrameXmlPopupsAnswered.js");
 const decoder = new TextDecoder("utf-8");
 const normalize = (path) => path.replaceAll("\\", "/").toLowerCase();
 

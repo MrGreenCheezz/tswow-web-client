@@ -34,7 +34,7 @@ import type { CreatureTemplate } from "../../world/QueryCacheProtocol.js";
 import type { GuildQueryInfo } from "../../world/GuildProtocol.js";
 import { creatureTypeName } from "../data/CreatureMetadata.js";
 import type { GatherSpellRow } from "../game/CreatureGather.js";
-import { frameXmlUnitSkinnableLine } from "../framexml/FrameXmlSkinnableTooltip.js";
+import { frameXmlUnitSkinnableLine } from "../framexml/tooltips/FrameXmlSkinnableTooltip.js";
 import { nativeString } from "./Strings.js";
 import type { TooltipContent, TooltipLine } from "./TooltipTypes.js";
 import { className, raceName } from "./UnitSnapshot.js";

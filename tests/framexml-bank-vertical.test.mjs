@@ -16,14 +16,14 @@ const { clientArchives } = await import("../tools/mpq.mjs");
 const chain = clientDirectory ? await clientArchives(clientDirectory) : undefined;
 after(() => chain?.close());
 
-const { FrameXmlBoot } = await import("../dist/code/browser/framexml/FrameXmlBoot.js");
-const { CannedWorldSeam } = await import("../dist/code/browser/framexml/CannedWorldSeam.js");
-const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/FrameXmlCorpus.js");
+const { FrameXmlBoot } = await import("../dist/code/browser/framexml/runtime/FrameXmlBoot.js");
+const { CannedWorldSeam } = await import("../dist/code/browser/framexml/runtime/CannedWorldSeam.js");
+const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/runtime/FrameXmlCorpus.js");
 const { frameXmlBankGate, installFrameXmlBankAnswers, FRAMEXML_BANK_OWNS_CLASS } =
-  await import("../dist/code/browser/framexml/FrameXmlBankOwner.js");
-const { createFrameXmlNpcWindows } = await import("../dist/code/browser/framexml/FrameXmlGossipNpcWindows.js");
-const controller = await import("../dist/code/browser/framexml/FrameXmlBankController.js");
-const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
+  await import("../dist/code/browser/framexml/items/FrameXmlBankOwner.js");
+const { createFrameXmlNpcWindows } = await import("../dist/code/browser/framexml/npc/FrameXmlGossipNpcWindows.js");
+const controller = await import("../dist/code/browser/framexml/items/FrameXmlBankController.js");
+const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
 const decoder = new TextDecoder("utf-8");
 

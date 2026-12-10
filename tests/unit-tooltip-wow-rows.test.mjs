@@ -6,13 +6,13 @@ import test from "node:test";
 // three slots and six templates, the drunk player's lower levels (0x004f7290), the faction line, PVP_ENABLED,
 // RESURRECTABLE, beast lore (0x00620950), the racial leader (0x0071b680), the quest objectives (0x005e2370,
 // 0x005e2630) and the threat line (0x007374c0).
-const { FrameXmlBoot } = await import("../dist/code/browser/framexml/FrameXmlBoot.js");
+const { FrameXmlBoot } = await import("../dist/code/browser/framexml/runtime/FrameXmlBoot.js");
 const { createFixtureProvider } = await import("../dist/code/browser/glue/GlueLoader.js");
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
 const {
   frameXmlUnitLevelSlots, frameXmlDrunkLevelDrop, frameXmlUnitFactionName, frameXmlUnitPvpLine, frameXmlUnitResurrectable,
   frameXmlUnitRacialLeader, frameXmlBeastLoreRows, frameXmlUnitQuestRows, frameXmlSummonedByPlayer, frameXmlUnitTooltipFacts,
-} = await import("../dist/code/browser/framexml/FrameXmlUnitTooltipFacts.js");
+} = await import("../dist/code/browser/framexml/tooltips/FrameXmlUnitTooltipFacts.js");
 const {
   glueUnitLevelText, glueUnitLevelSlotsFromLua, glueUnitRowsBeforeSkin, glueUnitRowsAfterSkin, glueUnitThreatRow,
 } = await import("../dist/code/browser/glue/GlueUnitTooltip.js");

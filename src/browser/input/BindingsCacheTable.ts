@@ -24,7 +24,7 @@
 import { DEFAULT_BINDINGS, INPUT_ACTIONS, type BindingPair } from "./Bindings.js";
 import {
   frameXmlBindingAction, frameXmlBindingCommand, frameXmlChordToKey, frameXmlKeyToChord,
-} from "../framexml/FrameXmlBinding.js";
+} from "../framexml/input/FrameXmlBinding.js";
 import { bindLine, canonicalBindingKey, renderBindingsCacheText, type BindingsCacheLine } from "./BindingsCacheText.js";
 
 export interface BindingTablesView {

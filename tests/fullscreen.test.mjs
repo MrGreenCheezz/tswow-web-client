@@ -4,8 +4,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { callArguments, familySource } from "./source-pins.mjs";
 import { installFullscreen, isFullscreen, isFullscreenChord, setFullscreen } from "../dist/code/browser/app/Fullscreen.js";
-import { createFrameXmlSettingsCVar } from "../dist/code/browser/framexml/FrameXmlSettingsCVar.js";
-import { FRAMEXML_OPTIONS_UNAVAILABLE } from "../dist/code/browser/framexml/FrameXmlOptions.js";
+import { createFrameXmlSettingsCVar } from "../dist/code/browser/framexml/runtime/FrameXmlSettingsCVar.js";
+import { FRAMEXML_OPTIONS_UNAVAILABLE } from "../dist/code/browser/framexml/menu/FrameXmlOptions.js";
 
 function fakePage() {
   const calls = [];

@@ -10,11 +10,11 @@ const { EventBus } = await import("../dist/code/world/EventBus.js");
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
 const { WorldState } = await import("../dist/code/world/WorldState.js");
 const { WorldStore } = await import("../dist/code/world/WorldStore.js");
-const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
+const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
 const {
   FRAMEXML_SEAM_BINDINGS,
   FRAMEXML_SEAM_EVENTS,
-} = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
+} = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
 
 function object(guid, typeId) {
   return {
@@ -278,11 +278,11 @@ test("live relation resolver supplies hostile and friendly colors when the host 
 const {
   CANNED_TARGET,
   CannedWorldSeam,
-} = await import("../dist/code/browser/framexml/CannedWorldSeam.js");
+} = await import("../dist/code/browser/framexml/runtime/CannedWorldSeam.js");
 const {
   FRAMEXML_SEAM_BINDINGS,
   FRAMEXML_SEAM_EVENTS,
-} = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
+} = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
 
 test("canned target is absent, then acquired, updated and lost once", () => {
   const seam = new CannedWorldSeam();

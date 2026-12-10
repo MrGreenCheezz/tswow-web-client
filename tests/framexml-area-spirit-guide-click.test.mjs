@@ -11,7 +11,7 @@ import test from "node:test";
 const {
   FrameXmlAreaSpiritHealerModel, frameXmlAreaSpiritGuideClicked, frameXmlAreaSpiritHealerLiveContext,
   FRAMEXML_WAITING_TO_RESURRECT_SPELL,
-} = await import("../dist/code/browser/framexml/FrameXmlAreaSpiritHealer.js");
+} = await import("../dist/code/browser/framexml/pvp/FrameXmlAreaSpiritHealer.js");
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
 const { REACTION_FRIENDLY } = await import("../dist/code/world/FactionRules.js");
 

@@ -3,9 +3,9 @@ import test from "node:test";
 
 // Plan item 3.12e: the creature's sub-name line GameTooltip:SetUnit writes under the name (Wow.exe
 // 3.3.5a 12340: 0x00621070 → 0x00719950, read 2026-10-02). A fixture corpus, no client needed.
-const { FrameXmlBoot } = await import("../dist/code/browser/framexml/FrameXmlBoot.js");
+const { FrameXmlBoot } = await import("../dist/code/browser/framexml/runtime/FrameXmlBoot.js");
 const { createFixtureProvider } = await import("../dist/code/browser/glue/GlueLoader.js");
-const { frameXmlUnitSubName } = await import("../dist/code/browser/framexml/FrameXmlUnitSubName.js");
+const { frameXmlUnitSubName } = await import("../dist/code/browser/framexml/tooltips/FrameXmlUnitSubName.js");
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
 
 function unit(typeId, entry, petNumber = 0) {

@@ -79,7 +79,7 @@
 | **A10** | Дополнения параллельной сессии | 5 | `UnitActionArbiter.ts`, `tools/asset-worker.mjs`, `gateway/AssetWorker.ts`, `Gateway.ts` (по очереди дорожки G) |
 | **P** | Производительность (этап 12); детальные срезы волн P1–P2 — [line-P](../implementation/line-P.ru.md) | 19 вех, ≈ 40 срезов | по ID каталога оптимизаций; в срезах — списки функций по горячим файлам |
 
-**Горячие файлы** (правят сразу несколько линий): `world/WorldClient.ts` (≈8000 строк: A1, A3, A4, A6, A8, A9), `framexml/LiveWorldSeam.ts` (A1, A2, A3, A5, P), `framexml/FrameXmlWorldSeam.ts` (A1, A2), `framexml/FrameXmlWorldMount.ts` (A1, A2, A8, A9, P), `app/EnterWorld.ts` (A4, A8, A2, A5, P), `world/WorldState.ts` (A4, затем A9), `WorldRenderer3D.ts` (A7a, A7b, A9, A10, P), `gateway/Gateway.ts` (A3, A6, A7b, A10).
+**Горячие файлы** (правят сразу несколько линий): `world/WorldClient.ts` (≈8000 строк: A1, A3, A4, A6, A8, A9), `framexml/runtime/LiveWorldSeam.ts` (A1, A2, A3, A5, P), `framexml/runtime/FrameXmlWorldSeam.ts` (A1, A2), `framexml/runtime/FrameXmlWorldMount.ts` (A1, A2, A8, A9, P), `app/EnterWorld.ts` (A4, A8, A2, A5, P), `world/WorldState.ts` (A4, затем A9), `WorldRenderer3D.ts` (A7a, A7b, A9, A10, P), `gateway/Gateway.ts` (A3, A6, A7b, A10).
 
 **Карта пересечений** (файлы, которые называют своими пункты трёх и более линий; число — сколько спецификаций линии его перечисляют в «Размер и файлы», снято по готовым спецификациям):
 

@@ -40,7 +40,7 @@ const { toggleGameMenu, gameMenuOpen } = await import('../dist/code/browser/ui/G
 const { toggleKeyBindingsWindow, keyBindingsOpen } = await import('../dist/code/browser/ui/KeyBindings.js');
 const { inventoryWindow } = await import('../dist/code/browser/ui/Dom.js');
 const { resetWorldUi } = await import('../dist/code/browser/app/Login.js');
-const { publishFrameXmlGameMenu } = await import('../dist/code/browser/framexml/FrameXmlGameMenuController.js');
+const { publishFrameXmlGameMenu } = await import('../dist/code/browser/framexml/menu/FrameXmlGameMenuController.js');
 usePanelHost({ viewport: document.body, attach() {} });
 
 test('world exit closes optional windows and releases old-world subscriptions and search', () => {

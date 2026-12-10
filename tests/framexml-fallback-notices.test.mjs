@@ -5,7 +5,7 @@ import test from "node:test";
 // for frameXmlWorld().fallbacks, and still warned on the console (FrameXmlFallbackNotices.ts).
 const {
   createFrameXmlFallbackNotices, frameXmlFallbackText,
-} = await import("../dist/code/browser/framexml/FrameXmlFallbackNotices.js");
+} = await import("../dist/code/browser/framexml/runtime/FrameXmlFallbackNotices.js");
 
 test("one notice per kind, every report recorded and warned", () => {
   const notices = [];

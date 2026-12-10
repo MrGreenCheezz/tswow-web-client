@@ -9,7 +9,7 @@
 
 import {
   closeFrameXmlMacro, frameXmlMacroOpen, openFrameXmlMacro, toggleFrameXmlMacro,
-} from "../framexml/FrameXmlMacroController.js";
+} from "../framexml/macros/FrameXmlMacroController.js";
 import { runMacro } from "./MacroRun.js";
 import { notice } from "./Notices.js";
 import {

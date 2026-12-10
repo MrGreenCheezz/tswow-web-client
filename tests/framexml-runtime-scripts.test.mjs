@@ -7,7 +7,7 @@ import { lua } from "../dist/code/browser/lua/LuaVm.js";
 // slot stores the hook as the handler, otherwise it replaces the slot's function with a closure
 // (0x00817050) that runs the old one and then the hook — so a later SetScript, nil included,
 // replaces the hooks too.
-const { FrameXmlBoot } = await import("../dist/code/browser/framexml/FrameXmlBoot.js");
+const { FrameXmlBoot } = await import("../dist/code/browser/framexml/runtime/FrameXmlBoot.js");
 const { createFixtureProvider } = await import("../dist/code/browser/glue/GlueLoader.js");
 
 async function boot() {

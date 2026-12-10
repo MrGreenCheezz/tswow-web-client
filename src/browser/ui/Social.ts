@@ -44,10 +44,10 @@ import {
 } from "./Dom.js";
 import { loadNativeTexture } from "./NativeUiSkin.js";
 import { playUiSound } from "../game/GameSounds.js";
-import { frameXmlLfdPublished, toggleFrameXmlLfd } from "../framexml/FrameXmlLfdController.js";
-import { frameXmlPopupsPublished } from "../framexml/FrameXmlPopupsController.js";
-import { frameXmlTradePublished } from "../framexml/FrameXmlTradeController.js";
-import { frameXmlAuctionOwnsWindow } from "../framexml/FrameXmlAuctionController.js";
+import { frameXmlLfdPublished, toggleFrameXmlLfd } from "../framexml/social/FrameXmlLfdController.js";
+import { frameXmlPopupsPublished } from "../framexml/popups/FrameXmlPopupsController.js";
+import { frameXmlTradePublished } from "../framexml/social/FrameXmlTradeController.js";
+import { frameXmlAuctionOwnsWindow } from "../framexml/auction/FrameXmlAuctionController.js";
 
 /** Group, mail, trade, auction, dungeon finder and duels. The guild has its own module now. */
 

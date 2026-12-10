@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { createFixtureProvider } from "../dist/code/browser/glue/GlueLoader.js";
-import { FrameXmlBoot } from "../dist/code/browser/framexml/FrameXmlBoot.js";
+import { FrameXmlBoot } from "../dist/code/browser/framexml/runtime/FrameXmlBoot.js";
 
 // `IsObjectType(kind)` (glue/GlueWidgets.ts): the widget's own kind or any kind it inherits from —
 // a CheckButton is a Button, a Frame, a Region — compared without regard to case, as the client

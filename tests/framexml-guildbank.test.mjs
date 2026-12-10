@@ -16,8 +16,8 @@ import { WorldClient } from "../dist/code/world/WorldClient.js";
 // item on the shared cursor is deposited into the vault slot clicked, CursorHasItem/GetCursorInfo/
 // ClearCursor see the vault stack, and a right-clicked bag item goes into the shown tab.
 
-const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
-const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
+const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
+const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
 const { EventBus } = await import("../dist/code/world/EventBus.js");
 
@@ -163,10 +163,10 @@ test("a right-clicked bag item goes into the tab stock shows, and is used as usu
 // closes the window on, the per-tab cache that survives WorldClient's one held tab, permissions,
 // money, logs, tab text, buying a tab and the vault item on the cursor.
 
-const { createCannedFrameXmlGuildBank, FRAMEXML_CANNED_GUILD_BANK_MONEY } = await import("../dist/code/browser/framexml/FrameXmlGuildBankCanned.js");
-const { FRAMEXML_GUILDBANK_BINDINGS } = await import("../dist/code/browser/framexml/FrameXmlGuildBank.js");
-const { FRAMEXML_SEAM_BINDINGS, FRAMEXML_SEAM_NAMES } = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
-const { FRAMEXML_FRIENDS_BINDINGS } = await import("../dist/code/browser/framexml/FrameXmlFriends.js");
+const { createCannedFrameXmlGuildBank, FRAMEXML_CANNED_GUILD_BANK_MONEY } = await import("../dist/code/browser/framexml/items/FrameXmlGuildBankCanned.js");
+const { FRAMEXML_GUILDBANK_BINDINGS } = await import("../dist/code/browser/framexml/items/FrameXmlGuildBank.js");
+const { FRAMEXML_SEAM_BINDINGS, FRAMEXML_SEAM_NAMES } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
+const { FRAMEXML_FRIENDS_BINDINGS } = await import("../dist/code/browser/framexml/social/FrameXmlFriends.js");
 const {
   GE_BANK_MONEY_SET, GE_BANK_TAB_UPDATED, GE_BANK_TEXT_CHANGED, GE_BANK_TAB_PURCHASED,
 } = await import("../dist/code/world/GuildBankProtocol.js");

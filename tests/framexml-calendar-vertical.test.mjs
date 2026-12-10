@@ -122,13 +122,13 @@ const withClient = { skip: clientDirectory ? false : "no 3.3.5a client on this m
 const { clientArchives } = await import("../tools/mpq.mjs");
 const chain = clientDirectory ? await clientArchives(clientDirectory) : undefined;
 
-const { FrameXmlBoot } = await import("../dist/code/browser/framexml/FrameXmlBoot.js");
-const { CannedWorldSeam } = await import("../dist/code/browser/framexml/CannedWorldSeam.js");
-const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/FrameXmlCorpus.js");
+const { FrameXmlBoot } = await import("../dist/code/browser/framexml/runtime/FrameXmlBoot.js");
+const { CannedWorldSeam } = await import("../dist/code/browser/framexml/runtime/CannedWorldSeam.js");
+const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/runtime/FrameXmlCorpus.js");
 const { FrameXmlDomRenderer } = await import("../dist/code/browser/ui/framexml_compat/FrameXmlDomRenderer.js");
-const { CannedFrameXmlCalendar } = await import("../dist/code/browser/framexml/FrameXmlCalendarCanned.js");
-const { installFrameXmlCalendarRoutes, mountFrameXmlCalendar } = await import("../dist/code/browser/framexml/FrameXmlCalendarOwner.js");
-const calendarRoute = await import("../dist/code/browser/framexml/FrameXmlCalendarController.js");
+const { CannedFrameXmlCalendar } = await import("../dist/code/browser/framexml/social/FrameXmlCalendarCanned.js");
+const { installFrameXmlCalendarRoutes, mountFrameXmlCalendar } = await import("../dist/code/browser/framexml/social/FrameXmlCalendarOwner.js");
+const calendarRoute = await import("../dist/code/browser/framexml/social/FrameXmlCalendarController.js");
 
 const decoder = new TextDecoder("utf-8");
 const normalize = (path) => path.replaceAll("\\", "/").toLowerCase();

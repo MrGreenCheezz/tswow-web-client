@@ -45,7 +45,7 @@ export const ALL_PORTRAIT_SLOTS = [
 /**
  * One stock FrameXML `SetPortraitTexture` output outside the fixed HUD rows: GossipFramePortrait,
  * MerchantFramePortrait, TradeFrameRecipientPortrait and the like. These come and go with their
- * windows, so they are keyed by texture rather than declared here (framexml/FrameXmlPortraits*.ts).
+ * windows, so they are keyed by texture rather than declared here (framexml/units/FrameXmlPortraits*.ts).
  */
 export type StockPortraitSlot = `stock:${string}`;
 export type PortraitSlot = (typeof ALL_PORTRAIT_SLOTS)[number] | StockPortraitSlot;

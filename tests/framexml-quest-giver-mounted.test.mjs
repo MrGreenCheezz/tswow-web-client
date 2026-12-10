@@ -49,21 +49,21 @@ test("selected MPQ QuestFrame renders all four packet pages and closes without a
   skip: clientDirectory ? false : "selected 3.3.5a client unavailable",
 }, async () => {
   const { clientArchives } = await import("../tools/mpq.mjs");
-  const { FrameXmlBoot } = await import("../dist/code/browser/framexml/FrameXmlBoot.js");
-  const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/FrameXmlCorpus.js");
-  const { CannedWorldSeam } = await import("../dist/code/browser/framexml/CannedWorldSeam.js");
+  const { FrameXmlBoot } = await import("../dist/code/browser/framexml/runtime/FrameXmlBoot.js");
+  const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/runtime/FrameXmlCorpus.js");
+  const { CannedWorldSeam } = await import("../dist/code/browser/framexml/runtime/CannedWorldSeam.js");
   const { FrameXmlDomRenderer } = await import(
     "../dist/code/browser/ui/framexml_compat/FrameXmlDomRenderer.js"
   );
   const { frameXmlQuestGiverRead } = await import(
-    "../dist/code/browser/framexml/FrameXmlQuestGiverAdapter.js"
+    "../dist/code/browser/framexml/quests/FrameXmlQuestGiverAdapter.js"
   );
   const { createFrameXmlQuestGiverMountOwner } = await import(
-    "../dist/code/browser/framexml/FrameXmlQuestGiverMount.js"
+    "../dist/code/browser/framexml/quests/FrameXmlQuestGiverMount.js"
   );
   const { publishFrameXmlQuestGiver, notifyFrameXmlQuestGiver,
     notifyFrameXmlQuestGiverItemUpdate, closeFrameXmlQuestGiver } = await import(
-    "../dist/code/browser/framexml/FrameXmlQuestGiverController.js"
+    "../dist/code/browser/framexml/quests/FrameXmlQuestGiverController.js"
   );
   const chain = await clientArchives(clientDirectory);
   const world = { questList: undefined, questDialog: undefined, questMessage: undefined };

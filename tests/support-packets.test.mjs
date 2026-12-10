@@ -4,9 +4,9 @@ import { PacketWriter } from "../dist/code/protocol/PacketWriter.js";
 import { OPCODES } from "../dist/code/generated/opcodes.js";
 import { WorldClient } from "../dist/code/world/WorldClient.js";
 import { buildComplainMail, buildReportLag } from "../dist/code/world/TicketProtocol.js";
-import { FrameXmlMailModel, FRAMEXML_MAIL_BINDINGS } from "../dist/code/browser/framexml/FrameXmlMail.js";
-import { FrameXmlSupportModel, FRAMEXML_SUPPORT_BINDINGS } from "../dist/code/browser/framexml/FrameXmlSupport.js";
-import { FRAMEXML_MECHANICS_PRELUDE } from "../dist/code/browser/framexml/FrameXmlMechanics.js";
+import { FrameXmlMailModel, FRAMEXML_MAIL_BINDINGS } from "../dist/code/browser/framexml/mail/FrameXmlMail.js";
+import { FrameXmlSupportModel, FRAMEXML_SUPPORT_BINDINGS } from "../dist/code/browser/framexml/runtime/FrameXmlSupport.js";
+import { FRAMEXML_MECHANICS_PRELUDE } from "../dist/code/browser/framexml/runtime/FrameXmlMechanics.js";
 
 /**
  * WORK_PLAN 5.25 (trade refusal, tutorial flags, the uninvite reason) and 8.17 (lag report, a
@@ -207,7 +207,7 @@ test("an offer from an ignored player is answered CMSG_IGNORE_TRADE; an ordinary
 // ---- 5.25: the uninvite reason -----------------------------------------------------------------
 
 test("UninviteUnit sends the member's guid with the reason, cut to 64, as Wow.exe 0x51a7a0 does", async () => {
-  const { installFrameXmlChatApi } = await import("../dist/code/browser/framexml/FrameXmlChatApi.js");
+  const { installFrameXmlChatApi } = await import("../dist/code/browser/framexml/chat/FrameXmlChatApi.js");
   const globals = new Map();
   const removed = [];
   const world = {

@@ -71,7 +71,7 @@ const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js")
 const { TargetHistory } = await import("../dist/code/world/TargetHistory.js");
 const { game } = await import("../dist/code/browser/game/Context.js");
 const { cycleEnemyTarget, targetLastUnit, targetSelectionKind } = await import("../dist/code/browser/game/Targeting.js");
-const { runFrameXmlNativeEscape } = await import("../dist/code/browser/framexml/FrameXmlGameMenuController.js");
+const { runFrameXmlNativeEscape } = await import("../dist/code/browser/framexml/menu/FrameXmlGameMenuController.js");
 const { wireControls } = await import("../dist/code/browser/input/Controls.js");
 
 wireControls();

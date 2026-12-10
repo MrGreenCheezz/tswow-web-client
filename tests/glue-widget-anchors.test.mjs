@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { createFixtureProvider } from "../dist/code/browser/glue/GlueLoader.js";
-import { FrameXmlBoot } from "../dist/code/browser/framexml/FrameXmlBoot.js";
+import { FrameXmlBoot } from "../dist/code/browser/framexml/runtime/FrameXmlBoot.js";
 
 test("Lua SetPoint preserves offsets when an addon omits relativePoint", async () => {
   const boot = new FrameXmlBoot({

@@ -1,13 +1,13 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { createFixtureProvider } from "../dist/code/browser/glue/GlueLoader.js";
-import { FrameXmlBoot } from "../dist/code/browser/framexml/FrameXmlBoot.js";
+import { FrameXmlBoot } from "../dist/code/browser/framexml/runtime/FrameXmlBoot.js";
 import {
   FRAMEXML_DRESSUP_SLOT_BY_INVENTORY_TYPE, FrameXmlDressUpModels, frameXmlDressUpSlot, installFrameXmlDressUp,
-} from "../dist/code/browser/framexml/FrameXmlDressUp.js";
+} from "../dist/code/browser/framexml/character/FrameXmlDressUp.js";
 import {
   FrameXmlDressUpStage, frameXmlDressUpKey, frameXmlDressUpSource,
-} from "../dist/code/browser/framexml/FrameXmlDressUpStage.js";
+} from "../dist/code/browser/framexml/character/FrameXmlDressUpStage.js";
 
 // The dressing room's host half, without the MPQ: the outfit arithmetic, IsDressableItem, the Lua
 // methods on the DressUpModel type over a two-frame fixture, and the stage's source resolution.

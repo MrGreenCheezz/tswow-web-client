@@ -10,7 +10,7 @@ import test from "node:test";
 const cursor = await import("../dist/code/browser/game/SpellCursor.js");
 const { game } = await import("../dist/code/browser/game/Context.js");
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
-const { tradePotentialBindEnchant } = await import("../dist/code/browser/framexml/FrameXmlTrade.js");
+const { tradePotentialBindEnchant } = await import("../dist/code/browser/framexml/social/FrameXmlTrade.js");
 
 const ENTRY = UPDATE_FIELDS.OBJECT_FIELD_ENTRY.offset;
 const FLAGS = UPDATE_FIELDS.ITEM_FIELD_FLAGS.offset;
@@ -113,8 +113,8 @@ test("TRADE_POTENTIAL_BIND_ENCHANT: the own seventh slot holds a bound item that
 });
 
 test("the trade model raises TRADE_POTENTIAL_BIND_ENCHANT before TRADE_PLAYER_ITEM_CHANGED(7), true or false", async () => {
-  const { createCannedFrameXmlTrade } = await import("../dist/code/browser/framexml/FrameXmlTradeCanned.js");
-  const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
+  const { createCannedFrameXmlTrade } = await import("../dist/code/browser/framexml/social/FrameXmlTradeCanned.js");
+  const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
   const asked = [];
   const { model, world } = createCannedFrameXmlTrade({ potentialBindEnchant: (guid) => { asked.push(guid); return true; } });
   const events = [];

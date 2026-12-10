@@ -122,14 +122,14 @@ try {
   clientDirectory = undefined;
 }
 
-const { FrameXmlBoot } = await import("../dist/code/browser/framexml/FrameXmlBoot.js");
-const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/FrameXmlCorpus.js");
-const { CannedWorldSeam } = await import("../dist/code/browser/framexml/CannedWorldSeam.js");
+const { FrameXmlBoot } = await import("../dist/code/browser/framexml/runtime/FrameXmlBoot.js");
+const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/runtime/FrameXmlCorpus.js");
+const { CannedWorldSeam } = await import("../dist/code/browser/framexml/runtime/CannedWorldSeam.js");
 const { FrameXmlDomRenderer } = await import("../dist/code/browser/ui/framexml_compat/FrameXmlDomRenderer.js");
 const { createLazyFrameXmlTradeSkillOwner, frameXmlTradeSkillGate, FRAMEXML_TRADESKILL_ADDON } = await import(
-  "../dist/code/browser/framexml/FrameXmlTradeSkillOwner.js",
+  "../dist/code/browser/framexml/spells/FrameXmlTradeSkillOwner.js",
 );
-const { FRAMEXML_CANNED_BRACERS_GUID } = await import("../dist/code/browser/framexml/FrameXmlTradeSkillCanned.js");
+const { FRAMEXML_CANNED_BRACERS_GUID } = await import("../dist/code/browser/framexml/spells/FrameXmlTradeSkillCanned.js");
 
 const decoder = new TextDecoder("utf-8");
 const normalize = (path) => path.replaceAll("\\", "/").toLowerCase();

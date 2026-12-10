@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { closeFrameXmlQuestGiver, frameXmlQuestGiverOpen, frameXmlQuestGiverPageSupported, notifyFrameXmlQuestGiver, notifyFrameXmlQuestGiverItemUpdate, publishFrameXmlQuestGiver } from "../dist/code/browser/framexml/FrameXmlQuestGiverController.js";
+import { closeFrameXmlQuestGiver, frameXmlQuestGiverOpen, frameXmlQuestGiverPageSupported, notifyFrameXmlQuestGiver, notifyFrameXmlQuestGiverItemUpdate, publishFrameXmlQuestGiver } from "../dist/code/browser/framexml/quests/FrameXmlQuestGiverController.js";
 
 // Merged 2026-10-20 from 4 files; each block below is one former file,
 // kept in its own scope so its helpers and module loads stay as they were.
@@ -11,7 +11,7 @@ const {
   frameXmlQuestGiverRead,
   resolveFrameXmlQuestGiverCommand,
   performFrameXmlQuestGiverCommand,
-} = await import("../dist/code/browser/framexml/FrameXmlQuestGiverAdapter.js");
+} = await import("../dist/code/browser/framexml/quests/FrameXmlQuestGiverAdapter.js");
 
 function worldFixture() {
   const calls = [];
@@ -227,7 +227,7 @@ const { PacketWriter } = await import("../dist/code/protocol/PacketWriter.js");
 const { parseQuestDetails, parseQuestRequestItems, parseQuestOfferReward } =
   await import("../dist/code/world/NpcProtocol.js");
 const { FRAMEXML_QUEST_GIVER_DATA_BINDINGS } =
-  await import("../dist/code/browser/framexml/FrameXmlQuestGiverData.js");
+  await import("../dist/code/browser/framexml/quests/FrameXmlQuestGiverData.js");
 
 function writeRewards(writer, offer, money = 0) {
   writer.u32(0).u32(0).i32(money).u32(27).u32(3).f32(0);
@@ -321,17 +321,17 @@ test("present empty strings and zero values stay distinct from nil", () => {
 // ── framexml-quest-giver-world-seam.test.mjs
 {
 const { FRAMEXML_SEAM_BINDINGS, FRAMEXML_SEAM_NAMES } =
-  await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
-const { CannedWorldSeam } = await import("../dist/code/browser/framexml/CannedWorldSeam.js");
-const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
+  await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
+const { CannedWorldSeam } = await import("../dist/code/browser/framexml/runtime/CannedWorldSeam.js");
+const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
 const { FRAMEXML_QUEST_MENU_DATA_BINDINGS } =
-  await import("../dist/code/browser/framexml/FrameXmlQuestMenuData.js");
+  await import("../dist/code/browser/framexml/quests/FrameXmlQuestMenuData.js");
 const { FRAMEXML_QUEST_GIVER_DATA_BINDINGS } =
-  await import("../dist/code/browser/framexml/FrameXmlQuestGiverData.js");
+  await import("../dist/code/browser/framexml/quests/FrameXmlQuestGiverData.js");
 const { FRAMEXML_QUEST_REWARD_DATA_BINDINGS } =
-  await import("../dist/code/browser/framexml/FrameXmlQuestRewardData.js");
+  await import("../dist/code/browser/framexml/quests/FrameXmlQuestRewardData.js");
 const { FRAMEXML_QUEST_FLAGS_DATA_BINDINGS } =
-  await import("../dist/code/browser/framexml/FrameXmlQuestFlagsData.js");
+  await import("../dist/code/browser/framexml/quests/FrameXmlQuestFlagsData.js");
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
 const { QUEST_STATE_COMPLETE } = await import("../dist/code/world/QuestProtocol.js");
 

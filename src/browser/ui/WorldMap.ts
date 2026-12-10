@@ -2,7 +2,7 @@ import { exploredZones, isAreaExplored } from "../../world/Fields.js";
 import {
   closeFrameXmlWorldMap, frameXmlWorldMapOpen, frameXmlWorldMapPublished,
   openFrameXmlWorldMap, toggleFrameXmlWorldMap,
-} from "../framexml/FrameXmlWorldMapPublication.js";
+} from "../framexml/map/FrameXmlWorldMapPublication.js";
 import type { WorldObjectState } from "../../world/WorldState.js";
 import { game } from "../game/Context.js";
 import type { MapAreaInfo } from "../data/AreaClient.js";

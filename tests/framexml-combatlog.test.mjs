@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { FrameXmlCombatLogBuffer, FRAMEXML_COMBAT_LOG_BINDINGS, frameXmlCombatLogFlagsMatch } from "../dist/code/browser/framexml/FrameXmlCombatLog.js";
-import { FrameXmlCombatLogCastRules, CAST_LOG_REPEAT_MS } from "../dist/code/browser/framexml/FrameXmlCombatLogCasts.js";
-import { combatLogLimitCategoryText, SPELL_FAILED_TOO_MANY_OF_ITEM } from "../dist/code/browser/framexml/FrameXmlCombatLogFailed.js";
-import { FrameXmlCombatLogLive } from "../dist/code/browser/framexml/FrameXmlCombatLogLive.js";
+import { FrameXmlCombatLogBuffer, FRAMEXML_COMBAT_LOG_BINDINGS, frameXmlCombatLogFlagsMatch } from "../dist/code/browser/framexml/combat/FrameXmlCombatLog.js";
+import { FrameXmlCombatLogCastRules, CAST_LOG_REPEAT_MS } from "../dist/code/browser/framexml/combat/FrameXmlCombatLogCasts.js";
+import { combatLogLimitCategoryText, SPELL_FAILED_TOO_MANY_OF_ITEM } from "../dist/code/browser/framexml/combat/FrameXmlCombatLogFailed.js";
+import { FrameXmlCombatLogLive } from "../dist/code/browser/framexml/combat/FrameXmlCombatLogLive.js";
 import { ITEM_LIMIT_CATEGORIES_ROUTE_PATH, ITEM_LIMIT_CATEGORIES_ROUTE_VERSION, itemLimitCategoriesFrom } from "../dist/code/browser/data/ItemLimitCategoryClient.js";
 import { CATALOG_ROUTES } from "../dist/code/gateway/CatalogRoutes.js";
 import { parseFixed } from "../dist/code/gateway/DbcFixed.js";

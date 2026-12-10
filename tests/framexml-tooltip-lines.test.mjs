@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { FrameXmlBoot } from "../dist/code/browser/framexml/FrameXmlBoot.js";
+import { FrameXmlBoot } from "../dist/code/browser/framexml/runtime/FrameXmlBoot.js";
 import { createFixtureProvider } from "../dist/code/browser/glue/GlueLoader.js";
 
 // P1-19 (UI-12): the GameTooltip C-methods keep their line FontStrings instead of building

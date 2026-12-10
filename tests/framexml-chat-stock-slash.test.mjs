@@ -13,10 +13,10 @@ try {
 }
 const withClient = { skip: clientDirectory ? false : "no 3.3.5a client on this machine" };
 
-const { FrameXmlBoot } = await import("../dist/code/browser/framexml/FrameXmlBoot.js");
-const { CannedWorldSeam } = await import("../dist/code/browser/framexml/CannedWorldSeam.js");
-const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/FrameXmlCorpus.js");
-const { installFrameXmlStockChat } = await import("../dist/code/browser/framexml/FrameXmlChatApi.js");
+const { FrameXmlBoot } = await import("../dist/code/browser/framexml/runtime/FrameXmlBoot.js");
+const { CannedWorldSeam } = await import("../dist/code/browser/framexml/runtime/CannedWorldSeam.js");
+const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/runtime/FrameXmlCorpus.js");
+const { installFrameXmlStockChat } = await import("../dist/code/browser/framexml/chat/FrameXmlChatApi.js");
 const { openChatInput, insertChatLink, chatInputReplaced } =
   await import("../dist/code/browser/ui/ChatInputOwner.js");
 const { plainFrameXmlText } = await import("../dist/code/browser/ui/framexml_compat/FrameXmlText.js");
@@ -76,7 +76,7 @@ test("stock ChatEdit_ParseText reaches the world API, the native commands and a 
   const provider = { async read(path) { const data = await chain.read(path); return data ? decoder.decode(data) : undefined; } };
   const sent = [];
   // The canned backpack's first slot holds a Hearthstone with the link a live bag slot answers.
-  const { CANNED_CONTAINERS } = await import("../dist/code/browser/framexml/CannedWorldSeam.js");
+  const { CANNED_CONTAINERS } = await import("../dist/code/browser/framexml/runtime/CannedWorldSeam.js");
   const hearthstone = {
     entry: 6948, name: "Камень возвращения", texture: "Interface\\Icons\\INV_Misc_Rune_01", count: 1, quality: 1,
     link: "|cffffffff|Hitem:6948:0:0:0:0:0:0:0:80|h[Камень возвращения]|h|r",
@@ -85,7 +85,7 @@ test("stock ChatEdit_ParseText reaches the world API, the native commands and a 
     ? { ...container, slots: [hearthstone, ...container.slots.slice(1)] } : container));
   const cannedSeam = new CannedWorldSeam(undefined, (...args) => sent.push(args), containers);
   const runner = await import("../dist/code/browser/macro/MacroRunner.js");
-  const { frameXmlChatTypeCode } = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
+  const { frameXmlChatTypeCode } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
   const boot = new FrameXmlBoot({
     provider, locale: "ruRU", subset: FRAMEXML_VERTICAL_TOC,
     seam: cannedSeam,

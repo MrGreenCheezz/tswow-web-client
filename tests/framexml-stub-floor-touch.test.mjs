@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { FrameXmlBoot } from "../dist/code/browser/framexml/FrameXmlBoot.js";
+import { FrameXmlBoot } from "../dist/code/browser/framexml/runtime/FrameXmlBoot.js";
 import { createFixtureProvider } from "../dist/code/browser/glue/GlueLoader.js";
 
 // P1-14f: census "touch" binds an answered C-API name to its answer after the first read (no Lua

@@ -273,8 +273,8 @@ test("a talent group swap moves the new group's bars once they arrive, not the e
 });
 
 test("the stock interface sees the moved buttons on the same slots the native rows show", async () => {
-  const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
-  const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
+  const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
+  const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
   const h = harness({ buttons: OLD_BOTTOM_LEFT, server: 0, settings: 0x01 });
   h.sync.configAnswered();
   const world = Object.assign(h.world, {

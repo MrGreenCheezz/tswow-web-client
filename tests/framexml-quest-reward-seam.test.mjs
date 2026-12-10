@@ -5,10 +5,10 @@ const {
   CannedWorldSeam,
   CANNED_REWARD_QUEST,
   CANNED_REQUIRED_MONEY_QUEST,
-} = await import("../dist/code/browser/framexml/CannedWorldSeam.js");
+} = await import("../dist/code/browser/framexml/runtime/CannedWorldSeam.js");
 const { FRAMEXML_SEAM_BINDINGS } =
-  await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
-const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
+  await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
+const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
 
 let clientDirectory;
@@ -187,8 +187,8 @@ test("MPQ QuestInfo renders cached fixed/choice items, spell and money rewards",
   const { clientArchives } = await import("../tools/mpq.mjs");
   const chain = await clientArchives(clientDirectory);
   const decoder = new TextDecoder("utf-8");
-  const { FrameXmlBoot } = await import("../dist/code/browser/framexml/FrameXmlBoot.js");
-  const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/FrameXmlCorpus.js");
+  const { FrameXmlBoot } = await import("../dist/code/browser/framexml/runtime/FrameXmlBoot.js");
+  const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/runtime/FrameXmlCorpus.js");
   const seam = new CannedWorldSeam([], undefined, undefined, undefined, [
     CANNED_REWARD_QUEST,
     CANNED_REQUIRED_MONEY_QUEST,

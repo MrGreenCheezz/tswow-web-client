@@ -11,10 +11,10 @@ import test from "node:test";
 // icon list client (FrameXmlMacroIcons.ts) and the gateway route that feeds it (gateway/MacroIcons.ts).
 const {
   FrameXmlMacroModel, FRAMEXML_MACRO_BINDINGS, createFrameXmlMemoryMacroStore,
-} = await import("../dist/code/browser/framexml/FrameXmlMacro.js");
+} = await import("../dist/code/browser/framexml/macros/FrameXmlMacro.js");
 const { parseMacros, serialiseMacros, nativeMacroEdit, MACRO_DEFAULT_ICON } = await import("../dist/code/browser/ui/MacroModel.js");
-const { FrameXmlMacroIconClient } = await import("../dist/code/browser/framexml/FrameXmlMacroIcons.js");
-const { createCannedFrameXmlMacros } = await import("../dist/code/browser/framexml/FrameXmlMacroCanned.js");
+const { FrameXmlMacroIconClient } = await import("../dist/code/browser/framexml/macros/FrameXmlMacroIcons.js");
+const { createCannedFrameXmlMacros } = await import("../dist/code/browser/framexml/macros/FrameXmlMacroCanned.js");
 
 const ICONS = ["Interface\\Icons\\INV_Misc_QuestionMark", "Interface\\Icons\\Ability_Defend", "Interface\\Icons\\Spell_Fire_FlameBolt"];
 
@@ -304,9 +304,9 @@ test("the canned fixture: three macros over a gap and six icons, placements reco
 // LiveWorldSeam's construction block for the MAC lane: the macro model over the host's store, the
 // action bar's macro buttons (name and icon), the macro cursor on the bar (UseAction/PlaceAction →
 // CMSG_SET_ACTION_BUTTON), and the binding model's RunBinding verb.
-const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
-const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
-const { createFrameXmlMemoryMacroStore } = await import("../dist/code/browser/framexml/FrameXmlMacro.js");
+const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
+const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
+const { createFrameXmlMemoryMacroStore } = await import("../dist/code/browser/framexml/macros/FrameXmlMacro.js");
 const { ACTION_BUTTON_MACRO, ACTION_BUTTON_SPELL } = await import("../dist/code/world/ActionBarProtocol.js");
 const bindings = await import("../dist/code/browser/input/Bindings.js");
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
@@ -508,7 +508,7 @@ test("UseAction hands the host the mouse button, which a macro on the button rea
 });
 
 test("the live seam's macro context answers from the world the stock UI reads", async () => {
-  const { frameXmlSecureCmdOptionParse } = await import("../dist/code/browser/framexml/FrameXmlChatApi.js");
+  const { frameXmlSecureCmdOptionParse } = await import("../dist/code/browser/framexml/chat/FrameXmlChatApi.js");
   const { REACTION_HOSTILE } = await import("../dist/code/world/FactionRules.js");
   const player = { guid: 1n, typeId: 4, movementFlags: 0, fields: new Map() };
   const wolf = { guid: 2n, typeId: 3, movementFlags: 0, fields: new Map([[UPDATE_FIELDS.UNIT_FIELD_HEALTH.offset, 50]]) };
@@ -568,7 +568,7 @@ test("the live seam's macro context answers from the world the stock UI reads", 
 });
 
 test("the live seam's [stance] is 0 without a form byte, whatever the stance bar shows as active", async () => {
-  const { frameXmlSecureCmdOptionParse } = await import("../dist/code/browser/framexml/FrameXmlChatApi.js");
+  const { frameXmlSecureCmdOptionParse } = await import("../dist/code/browser/framexml/chat/FrameXmlChatApi.js");
   const player = { guid: 1n, typeId: 4, movementFlags: 0, fields: new Map() };
   const rows = new Map([
     // Devotion Aura: on the stance bar (DisplayInStanceBar) but no shapeshift, like a DK presence.

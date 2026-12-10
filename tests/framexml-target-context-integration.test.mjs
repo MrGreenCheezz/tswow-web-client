@@ -12,7 +12,7 @@ try {
 }
 const withClient = { skip: clientDirectory ? false : "no 3.3.5a client on this machine" };
 
-const { FrameXmlBoot } = await import("../dist/code/browser/framexml/FrameXmlBoot.js");
+const { FrameXmlBoot } = await import("../dist/code/browser/framexml/runtime/FrameXmlBoot.js");
 const {
   CannedWorldSeam,
   CANNED_AURA_FIXTURES,
@@ -21,11 +21,11 @@ const {
   CANNED_CHANNEL,
   CANNED_PLAYER,
   CANNED_TARGET,
-} = await import("../dist/code/browser/framexml/CannedWorldSeam.js");
+} = await import("../dist/code/browser/framexml/runtime/CannedWorldSeam.js");
 const { FRAMEXML_SEAM_EVENTS } =
-  await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
+  await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
 const { FRAMEXML_VERTICAL_TOC } =
-  await import("../dist/code/browser/framexml/FrameXmlCorpus.js");
+  await import("../dist/code/browser/framexml/runtime/FrameXmlCorpus.js");
 
 const decoder = new TextDecoder("utf-8");
 

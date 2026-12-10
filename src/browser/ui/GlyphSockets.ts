@@ -13,8 +13,8 @@
  * item happened to have «символ» in its name, with socket 0.
  */
 
-import { frameXmlGlyphCatalog, type FrameXmlGlyphCatalog } from "../framexml/FrameXmlGlyph.js";
-import { FRAMEXML_GLYPH_CATALOG_PATH, FRAMEXML_GLYPH_CATALOG_VERSION } from "../framexml/FrameXmlGlyphLive.js";
+import { frameXmlGlyphCatalog, type FrameXmlGlyphCatalog } from "../framexml/talents/FrameXmlGlyph.js";
+import { FRAMEXML_GLYPH_CATALOG_PATH, FRAMEXML_GLYPH_CATALOG_VERSION } from "../framexml/talents/FrameXmlGlyphLive.js";
 
 export interface GlyphBagItem {
   readonly guid: bigint;

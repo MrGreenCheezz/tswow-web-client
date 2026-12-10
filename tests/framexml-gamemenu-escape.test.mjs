@@ -102,17 +102,17 @@ globalThis.MutationObserver = class { observe() {} disconnect() {} };
 
 const { game } = await import("../dist/code/browser/game/Context.js");
 const { usePanelHost } = await import("../dist/code/browser/ui/Widgets.js");
-const controller = await import("../dist/code/browser/framexml/FrameXmlGameMenuController.js");
-const lfdController = await import("../dist/code/browser/framexml/FrameXmlLfdController.js");
+const controller = await import("../dist/code/browser/framexml/menu/FrameXmlGameMenuController.js");
+const lfdController = await import("../dist/code/browser/framexml/social/FrameXmlLfdController.js");
 const menu = await import("../dist/code/browser/ui/GameMenu.js");
 const controls = await import("../dist/code/browser/input/Controls.js");
 const { pendingGroundTarget } = await import("../dist/code/browser/game/GroundTarget.js");
-const { FrameXmlBoot } = await import("../dist/code/browser/framexml/FrameXmlBoot.js");
-const { CannedWorldSeam } = await import("../dist/code/browser/framexml/CannedWorldSeam.js");
-const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/FrameXmlCorpus.js");
+const { FrameXmlBoot } = await import("../dist/code/browser/framexml/runtime/FrameXmlBoot.js");
+const { CannedWorldSeam } = await import("../dist/code/browser/framexml/runtime/CannedWorldSeam.js");
+const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/runtime/FrameXmlCorpus.js");
 const {
   createFrameXmlGameMenuOwner, frameXmlGameMenuGate, installFrameXmlGameMenuButtons,
-} = await import("../dist/code/browser/framexml/FrameXmlGameMenuOwner.js");
+} = await import("../dist/code/browser/framexml/menu/FrameXmlGameMenuOwner.js");
 usePanelHost({ viewport: document.body, attach() {} });
 controls.wireControls();
 

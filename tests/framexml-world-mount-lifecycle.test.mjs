@@ -392,7 +392,7 @@ globalThis.location = globalThis.window.location;
 const {
   FrameXmlBoot,
   installFrameXmlMicroButtonExerciseCompat,
-} = await import("../dist/code/browser/framexml/FrameXmlBoot.js");
+} = await import("../dist/code/browser/framexml/runtime/FrameXmlBoot.js");
 const { FrameXmlDomRenderer } = await import("../dist/code/browser/ui/framexml_compat/FrameXmlDomRenderer.js");
 const { clearWorldContext } = await import("../dist/code/browser/game/Context.js");
 const {
@@ -403,11 +403,11 @@ const {
   mountFrameXmlVertical,
   selectFrameXmlWorldRoots,
   unmountFrameXmlVertical,
-} = await import("../dist/code/browser/framexml/FrameXmlWorldMount.js");
+} = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldMount.js");
 const {
   frameXmlBagsOpen,
   toggleFrameXmlBackpack,
-} = await import("../dist/code/browser/framexml/FrameXmlBagController.js");
+} = await import("../dist/code/browser/framexml/items/FrameXmlBagController.js");
 const { game } = await import("../dist/code/browser/game/Context.js");
 const { updateMinimap } = await import("../dist/code/browser/ui/Minimap.js");
 const { inventoryWindow } = await import("../dist/code/browser/ui/Dom.js");
@@ -2040,7 +2040,7 @@ async function withEscapeKey(run) {
 }
 
 test("full HUD without the stock game menu: one Escape answers the published stock popups alone, as stock ToggleGameMenu", async () => {
-  const controller = await import("../dist/code/browser/framexml/FrameXmlPopupsController.js");
+  const controller = await import("../dist/code/browser/framexml/popups/FrameXmlPopupsController.js");
   await withEscapeKey(async ({ escape, world, calls, moduleWindow, enterWorld }) => {
     // The server's confirmations are stock's (the popups owner published), the game menu native.
     const popups = { open: true, closes: 0, isOpen() { return this.open; }, close() { this.closes += 1; this.open = false; } };
@@ -2160,7 +2160,7 @@ test("ReloadUI remounts the HUD after the Lua caller unwinds; DisableAllAddOns i
     frameXmlClientAddonEnabled,
     frameXmlSessionDisabledClientAddons,
     installFrameXmlReloadUi,
-  } = await import("../dist/code/browser/framexml/FrameXmlWorldMount.js");
+  } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldMount.js");
   const chat = await import("../dist/code/browser/ui/Chat.js");
   const reloading = seam("reload");
   const { result, boot } = await mountCapturingBoot({ viewport, seam: reloading });

@@ -34,8 +34,8 @@
 import type { AccountStoreWorld } from "../data/AccountStore.js";
 import {
   cvarTextOfSettings, frameXmlSettingsCVarRow, settingValueOfCVarText, type FrameXmlSettingsCVarDefinition,
-} from "../framexml/FrameXmlSettingsCVar.js";
-import { WOW_CVAR_REGISTRY, wowCVar, wowCVarSlot } from "../framexml/WowCVarRegistry.js";
+} from "../framexml/runtime/FrameXmlSettingsCVar.js";
+import { WOW_CVAR_REGISTRY, wowCVar, wowCVarSlot } from "../framexml/runtime/WowCVarRegistry.js";
 import { ACCOUNT_DATA_WRITE_LIMIT, utf8Length } from "../input/BindingsAccount.js";
 import { slot6IsOurs, slot6Settings, slot6WithSettings } from "../input/InputAccount.js";
 import { cvarLineValue, parseCVarCacheText, renderCVarCacheText, withCVarValues, type CVarCacheLine } from "./CVarCacheText.js";

@@ -38,15 +38,15 @@ globalThis.window ??= {
 globalThis.location ??= globalThis.window.location;
 globalThis.localStorage ??= { getItem() { return null; }, setItem() {} };
 
-const { FrameXmlBoot } = await import("../dist/code/browser/framexml/FrameXmlBoot.js");
-const { CannedWorldSeam } = await import("../dist/code/browser/framexml/CannedWorldSeam.js");
-const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/FrameXmlCorpus.js");
+const { FrameXmlBoot } = await import("../dist/code/browser/framexml/runtime/FrameXmlBoot.js");
+const { CannedWorldSeam } = await import("../dist/code/browser/framexml/runtime/CannedWorldSeam.js");
+const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/runtime/FrameXmlCorpus.js");
 const {
   createLazyFrameXmlAchievementOwner, installFrameXmlAchievementHostGlobals, installFrameXmlAchievementLinkTooltip,
   frameXmlAchievementGate, FRAMEXML_ACHIEVEMENT_ADDON,
-} = await import("../dist/code/browser/framexml/FrameXmlAchievementOwner.js");
-const { FrameXmlAchievementCatalog } = await import("../dist/code/browser/framexml/FrameXmlAchievementCatalog.js");
-const { FRAMEXML_ACHIEVEMENT_CANNED_CATALOG } = await import("../dist/code/browser/framexml/FrameXmlAchievementCannedData.js");
+} = await import("../dist/code/browser/framexml/achievement/FrameXmlAchievementOwner.js");
+const { FrameXmlAchievementCatalog } = await import("../dist/code/browser/framexml/achievement/FrameXmlAchievementCatalog.js");
+const { FRAMEXML_ACHIEVEMENT_CANNED_CATALOG } = await import("../dist/code/browser/framexml/achievement/FrameXmlAchievementCannedData.js");
 const decoder = new TextDecoder("utf-8");
 const normalize = (path) => path.replaceAll("\\", "/").toLowerCase();
 const ADDON_PREFIX = "interface/addons/blizzard_achievementui/";

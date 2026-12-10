@@ -2,11 +2,11 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 const { CannedWorldSeam, CANNED_MINIMAP_ZONE } =
-  await import("../dist/code/browser/framexml/CannedWorldSeam.js");
+  await import("../dist/code/browser/framexml/runtime/CannedWorldSeam.js");
 const { LiveWorldSeam } =
-  await import("../dist/code/browser/framexml/LiveWorldSeam.js");
+  await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
 const { FRAMEXML_SEAM_BINDINGS, FRAMEXML_SEAM_EVENTS } =
-  await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
+  await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
 
 class FakeEvents {
   #listeners = new Map();
@@ -346,7 +346,7 @@ test("a near teleport within the zone raises no zone edge: the position moves, t
 
 test("7.57: MINIMAP_PING reaches FrameXML as Wow.exe 0x0057eb80 raises it — unit token and the host's offset", async () => {
   const { minimapPingFraction, minimapPingUnitToken } =
-    await import("../dist/code/browser/framexml/FrameXmlMinimapPing.js");
+    await import("../dist/code/browser/framexml/map/FrameXmlMinimapPing.js");
   const { seam, context, world, events, fired, pump, selfGuid } = liveFixture();
   const asked = [];
   context.minimapPingArgs = (x, y) => {

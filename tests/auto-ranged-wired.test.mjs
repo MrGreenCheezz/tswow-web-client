@@ -6,8 +6,8 @@ import { OPCODES } from "../dist/code/generated/opcodes.js";
 import { UPDATE_FIELDS } from "../dist/code/generated/updateFields.js";
 import { WorldClient } from "../dist/code/world/WorldClient.js";
 import { SETTING_DEFINITIONS, defaultSettings, settingBoolean } from "../dist/code/browser/ui/SettingsModel.js";
-import { createFrameXmlSettingsCVar } from "../dist/code/browser/framexml/FrameXmlSettingsCVar.js";
-import { FRAMEXML_OPTIONS_UNAVAILABLE } from "../dist/code/browser/framexml/FrameXmlOptions.js";
+import { createFrameXmlSettingsCVar } from "../dist/code/browser/framexml/runtime/FrameXmlSettingsCVar.js";
+import { FRAMEXML_OPTIONS_UNAVAILABLE } from "../dist/code/browser/framexml/menu/FrameXmlOptions.js";
 
 /*
  * L18 5.05 (04.10): the autoRangedCombat controller (world/AutoRangedCombat.ts) wired to its CVar.

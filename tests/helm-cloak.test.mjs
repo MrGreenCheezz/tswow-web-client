@@ -67,10 +67,10 @@ globalThis.HTMLElement = class {};
 
 const {
   FRAMEXML_HELM_CLOAK_BINDINGS, frameXmlShowArgument, liveFrameXmlHelmCloak,
-} = await import("../dist/code/browser/framexml/FrameXmlHelmCloak.js");
-const { FRAMEXML_SEAM_BINDINGS, FRAMEXML_SEAM_EVENTS } = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
-const { FRAMEXML_OPTIONS_UNAVAILABLE } = await import("../dist/code/browser/framexml/FrameXmlOptions.js");
-const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
+} = await import("../dist/code/browser/framexml/character/FrameXmlHelmCloak.js");
+const { FRAMEXML_SEAM_BINDINGS, FRAMEXML_SEAM_EVENTS } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
+const { FRAMEXML_OPTIONS_UNAVAILABLE } = await import("../dist/code/browser/framexml/menu/FrameXmlOptions.js");
+const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
 const { unitModelFor, visibleEquipmentFor } = await import("../dist/code/browser/ui/UnitModels.js");
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
 

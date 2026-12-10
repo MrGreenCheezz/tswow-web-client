@@ -19,7 +19,7 @@ const { STOCK_BINDING_COMMANDS, STOCK_DEFAULT_KEYS } = await import("../dist/cod
 const verbs = await import("../dist/code/browser/input/VehicleVerbs.js");
 const vehicleCameraModule = await import("../dist/code/browser/game/VehicleCamera.js");
 const aim = await import("../dist/code/browser/game/VehicleAim.js");
-const binding = await import("../dist/code/browser/framexml/FrameXmlBinding.js");
+const binding = await import("../dist/code/browser/framexml/input/FrameXmlBinding.js");
 const { startVehicleData, vehicleCatalog } = await import("../dist/code/browser/data/VehicleClient.js");
 const {
   VEHICLE_CATALOG_VERSION, VEHICLE_COLUMN, VEHICLE_FORMAT, VEHICLE_SEAT_COLUMN, VEHICLE_SEAT_FORMAT, vehicleCatalogFrom,
@@ -89,7 +89,7 @@ async function harness({ seat, catalog } = {}) {
   const isolatedVerbs = await isolatedModule("browser/input/VehicleVerbs", {
     "../../world/UnitSeat.js": await import("../dist/code/world/UnitSeat.js"),
     "../../world/VehicleSeatModel.js": await import("../dist/code/world/VehicleSeatModel.js"),
-    "../framexml/FrameXmlVehicle.js": { frameXmlVehicleLive: () => undefined },
+    "../framexml/hud/FrameXmlVehicle.js": { frameXmlVehicleLive: () => undefined },
     "../game/VehicleAim.js": { vehicleAimInput: () => input },
     "../data/VehicleClient.js": { vehicleCatalog: () => catalog },
   });

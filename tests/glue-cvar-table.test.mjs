@@ -5,7 +5,7 @@ import { createFixtureProvider } from "../dist/code/browser/glue/GlueLoader.js";
 
 /**
  * 5.37 (15.11, lane misc8): the login screens answer from the same CVar table as the world (GlueCVarTable.ts over
- * framexml/WowCVarRegistry.ts): registered defaults for GetCVar and GetCVarDefault, any case of a name, and GetGamma /
+ * framexml/runtime/WowCVarRegistry.ts): registered defaults for GetCVar and GetCVarDefault, any case of a name, and GetGamma /
  * GetTerrainMip as Wow.exe's 0x0054ea60 / 0x0054eb10 (1 − gamma, 1 − shadowLevel's integer).
  */
 

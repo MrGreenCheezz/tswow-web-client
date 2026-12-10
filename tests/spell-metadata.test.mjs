@@ -291,7 +291,7 @@ test("route-sized chunks are asked one after another and each chunk is shared on
 
 // ── spell-metadata-usable.test.mjs
 {
-// 19.10: the `/dbc/spells?v=20` rows (19.10) add what IsUsableAction's per-slot check reads (src/browser/framexml/FrameXmlActionUsable.ts,
+// 19.10: the `/dbc/spells?v=20` rows (19.10) add what IsUsableAction's per-slot check reads (src/browser/framexml/hud/FrameXmlActionUsable.ts,
 // Wow.exe 0x0080b5d0 / 0x0072bac0): ShapeshiftMask/ShapeshiftExclude (Spell 12-15), the aura states (20-23) and aura
 // spells (24-27), AuraInterruptFlags (32), Mechanic (3), EffectMechanic (83-85), EffectSpellClassMaskA/B/C (122-130),
 // and a MOD_SHAPESHIFT effect's SpellShapeshiftForm.dbc Flags (column 19). Values are this dataset's own rows.

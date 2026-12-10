@@ -14,7 +14,7 @@ import { isolatedModule } from "./fixtures/isolated-ui.mjs";
 const protocol = await import("../dist/code/world/ActionBarProtocol.js");
 const bindings = await import("../dist/code/browser/input/Bindings.js");
 const hud = await import("../dist/code/browser/ui/NativeHudReplacement.js");
-const { FrameXmlBindingModel } = await import("../dist/code/browser/framexml/FrameXmlBinding.js");
+const { FrameXmlBindingModel } = await import("../dist/code/browser/framexml/input/FrameXmlBinding.js");
 
 // The one signal the world mount publishes when stock MainMenuBar and MultiBars own the bars.
 const bodyClasses = new Set();

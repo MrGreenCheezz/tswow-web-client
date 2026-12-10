@@ -12,7 +12,7 @@ const {
   SPELLBOOK_GENERAL_TAB, SPELLBOOK_OTHER_CLASS_TAB, spellbookClassLines, spellbookOtherClassSpell,
   spellbookOtherClassTabName, spellbookTabFor,
 } = await import("../dist/code/browser/ui/SpellbookTabs.js");
-const { createFrameXmlSpellBookTabResolvers } = await import("../dist/code/browser/framexml/FrameXmlSpellBookTabs.js");
+const { createFrameXmlSpellBookTabResolvers } = await import("../dist/code/browser/framexml/spells/FrameXmlSpellBookTabs.js");
 const { game } = await import("../dist/code/browser/game/Context.js");
 const { learnCreationNames, forgetCreationNames } = await import("../dist/code/browser/ui/UnitSnapshot.js");
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");

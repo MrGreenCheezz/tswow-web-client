@@ -88,7 +88,7 @@ globalThis.MutationObserver = class { observe() {} disconnect() {} };
 
 const { game } = await import("../dist/code/browser/game/Context.js");
 const { usePanelHost } = await import("../dist/code/browser/ui/Widgets.js");
-const controller = await import("../dist/code/browser/framexml/FrameXmlFriendsController.js");
+const controller = await import("../dist/code/browser/framexml/social/FrameXmlFriendsController.js");
 const social = await import("../dist/code/browser/ui/SocialPanel.js");
 const guild = await import("../dist/code/browser/ui/Guild.js");
 const dom = await import("../dist/code/browser/ui/Dom.js");

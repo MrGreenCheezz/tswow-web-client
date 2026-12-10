@@ -9,9 +9,9 @@ const { CREATURE_TYPES_VERSION, loadCreatureTypes } = await import("../dist/code
 const { serveCatalogRoute, CATALOG_ROUTES } = await import("../dist/code/gateway/CatalogRoutes.js");
 const { CREATURE_TYPES_ROUTE_PATH, CREATURE_TYPES_ROUTE_VERSION, creatureTypeTableFrom } =
   await import("../dist/code/browser/data/CreatureTypeClient.js");
-const { FRAMEXML_CREATURE_TYPE_BINDINGS, frameXmlUnitCreatureFamily } = await import("../dist/code/browser/framexml/FrameXmlCreatureType.js");
-const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
-const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
+const { FRAMEXML_CREATURE_TYPE_BINDINGS, frameXmlUnitCreatureFamily } = await import("../dist/code/browser/framexml/units/FrameXmlCreatureType.js");
+const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
+const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
 
 let dbcDirectory;

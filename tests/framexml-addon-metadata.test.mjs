@@ -7,7 +7,7 @@ import test from "node:test";
 // the value or nil — never an error for an unknown name. A TSWoW module is glued into FrameXML.toc
 // (`## tsaddon-begin:` blocks), is not in that list, and so answers nil in the client too.
 import { createFixtureProvider } from "../dist/code/browser/glue/GlueLoader.js";
-import { FrameXmlBoot } from "../dist/code/browser/framexml/FrameXmlBoot.js";
+import { FrameXmlBoot } from "../dist/code/browser/framexml/runtime/FrameXmlBoot.js";
 
 function lua(boot, code, results = 1) {
   const fn = boot.vm.compileFunction(code, "addon-metadata-test", []);
@@ -87,7 +87,7 @@ test("3.46: GetNumAddOns and GetAddOnInfo answer the installed add-ons, never a 
 // 07.11 (3.18): what 0x005f86a0/0x005f85d0 keep as metadata (.runtime/re-2026-11-07/318): keys beginning with Title,
 // Notes, Author, Version or X-, any case; a -xxXX suffix of the client's locale makes the line the key's, another
 // locale's is dropped; the last line of a key wins; the list is numbered by title (0x005f79a0, qsort with 0x005f7910).
-const { frameXmlAddonMetadata, compareFrameXmlAddonTitles } = await import("../dist/code/browser/framexml/FrameXmlAddonMetadata.js");
+const { frameXmlAddonMetadata, compareFrameXmlAddonTitles } = await import("../dist/code/browser/framexml/addons/FrameXmlAddonMetadata.js");
 
 test("the metadata table: the five prefixes, the locale suffix, the last line, the folder's title", () => {
   const table = frameXmlAddonMetadata([

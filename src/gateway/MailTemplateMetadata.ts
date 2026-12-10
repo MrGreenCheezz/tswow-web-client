@@ -1,5 +1,5 @@
 // The mail templates (plan item 5.28): MailTemplate.dbc, served once per page as `/dbc/mail-templates?v=1`
-// (CatalogRoutes.ts), for the stock MailFrame's GetInboxText (browser/framexml/FrameXmlMailText.ts).
+// (CatalogRoutes.ts), for the stock MailFrame's GetInboxText (browser/framexml/mail/FrameXmlMailText.ts).
 //
 // A letter the server builds from a template (a quest's RewardMailTemplateId, an achievement's reward, a holiday)
 // arrives in SMSG_MAIL_LIST_RESULT with an empty body and its MailTemplate id. Wow.exe 3.3.5a 12340 GetInboxText

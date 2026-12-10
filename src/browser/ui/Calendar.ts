@@ -24,7 +24,7 @@ import { setTip, Panel, confirmPanel } from "./Widgets.js";
 import { calendarDateInput, calendarEventFields, calendarInputDate } from "./CalendarEditor.js";
 import {
   closeFrameXmlCalendar, frameXmlCalendarOpen, frameXmlCalendarOwnsErrors, openFrameXmlCalendar, toggleFrameXmlCalendar,
-} from "../framexml/FrameXmlCalendarController.js";
+} from "../framexml/social/FrameXmlCalendarController.js";
 
 const WEEKDAYS = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"];
 

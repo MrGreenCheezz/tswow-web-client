@@ -6,7 +6,7 @@ import type { WorldClient } from "../../world/WorldClient.js";
 import { itemTooltipFor } from "./ItemTooltip.js";
 import { attachTooltip, Panel, refreshTooltip } from "./Widgets.js";
 import { setIconSource } from "./IconImage.js";
-import { openFrameXmlSocket } from "../framexml/FrameXmlSocketController.js";
+import { openFrameXmlSocket } from "../framexml/items/FrameXmlSocketController.js";
 
 interface SocketingSession {
   world: WorldClient;

@@ -23,7 +23,7 @@
 
 import type { FrameXmlFrame } from "../ui/framexml_compat/FrameXmlTypes.js";
 import type { WidgetMethod } from "./GlueWidgets.js";
-import { questPoiHitTest, QUEST_POI_MAX_OBJECTIVES } from "../framexml/FrameXmlQuestPoiOutline.js"; // 3.13e (L6)
+import { questPoiHitTest, QUEST_POI_MAX_OBJECTIVES } from "../framexml/quests/FrameXmlQuestPoiOutline.js"; // 3.13e (L6)
 
 export interface QuestPoiFramePoint {
   readonly u: number;

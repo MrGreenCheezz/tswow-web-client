@@ -162,7 +162,7 @@ test("L2-review: ASSISTTARGET with a corpse selected is ERR_GENERIC_NO_TARGET (0
 // model chain, default "0" (Wow.exe 0x009e14a0) — no swing — and "1" — the swing (0x006e4950).
 test("DEC-A 3.11: ASSISTTARGET follows the assistAttack setting the stock checkbox writes", async () => {
   const { defaultSettings, settingBoolean } = await import("../dist/code/browser/ui/SettingsModel.js");
-  const { createFrameXmlSettingsCVar } = await import("../dist/code/browser/framexml/FrameXmlSettingsCVar.js");
+  const { createFrameXmlSettingsCVar } = await import("../dist/code/browser/framexml/runtime/FrameXmlSettingsCVar.js");
   let values = defaultSettings();
   const cvars = createFrameXmlSettingsCVar({
     getSettings: () => values,
@@ -232,7 +232,7 @@ test("3.11: INTERACTMOUSEOVER interacts with the unit under the pointer as a rig
 test("3.11: TOGGLEMINIMAP runs the stock ToggleMinimap()", async () => {
   const calls = [];
   const modules = {
-    "../framexml/FrameXmlBattlefieldMinimapKey.js": {
+    "../framexml/map/FrameXmlBattlefieldMinimapKey.js": {
       toggleFrameXmlBattlefieldMinimap: () => false,
       toggleFrameXmlMinimap: () => { calls.push("stock"); return true; },
     },

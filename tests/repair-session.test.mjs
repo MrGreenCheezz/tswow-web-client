@@ -3,7 +3,7 @@ import test from "node:test";
 
 // Plan item 2.02, the behaviour half: browser/game/Repair.ts over a real WorldClient (what is walked, the
 // reputation discount, the purse check, the cursor mode and its end), the stock C API in
-// framexml/FrameXmlRepair.ts (1-or-nil shapes, UI_ERROR_MESSAGE, UPDATE_INVENTORY_DURABILITY), and
+// framexml/npc/FrameXmlRepair.ts (1-or-nil shapes, UI_ERROR_MESSAGE, UPDATE_INVENTORY_DURABILITY), and
 // the repair cursor's click through LiveWorldSeam's PickupContainerItem/PickupInventoryItem. The
 // rules are read off Wow.exe.clean: 0x005849f0, 0x00585990, 0x00585c90, 0x00584a60, 0x00584390,
 // 0x005843b0, 0x005cc200, 0x005d7ff0, 0x005e85d0, 0x00584600.
@@ -18,9 +18,9 @@ const { DURABILITY_COSTS_LAYOUT, DURABILITY_QUALITY_LAYOUT, durabilityCatalog } 
 const { DurabilityTables } = await import("../dist/code/world/DurabilityCost.js");
 const { buildRepairItem } = await import("../dist/code/world/RepairProtocol.js");
 const { RepairSession, reputationToRank, baseReputation, repair: pageRepair } = await import("../dist/code/browser/game/Repair.js");
-const { createFrameXmlRepair, FRAMEXML_REPAIR_DURABILITY_EVENT } = await import("../dist/code/browser/framexml/FrameXmlRepair.js");
-const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
-const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
+const { createFrameXmlRepair, FRAMEXML_REPAIR_DURABILITY_EVENT } = await import("../dist/code/browser/framexml/npc/FrameXmlRepair.js");
+const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
+const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
 const { game } = await import("../dist/code/browser/game/Context.js");
 
 const offset = (name) => UPDATE_FIELDS[name].offset;
@@ -469,7 +469,7 @@ test("2.02 review: the tooltip's repair price — SetInventoryItem's third value
     assert.equal(seam.containerItemRepairCost(1, 1), 322, "the robe in the first bag");
     assert.equal(seam.inventoryItemRepairCost("target", 1), 0, "not the player's: nothing");
     assert.equal(seam.inventoryItemRepairCost("player", 2), 0, "an empty slot");
-    const { createFrameXmlCharacterTooltipAdapter } = await import("../dist/code/browser/framexml/FrameXmlCharacterTooltip.js");
+    const { createFrameXmlCharacterTooltipAdapter } = await import("../dist/code/browser/framexml/tooltips/FrameXmlCharacterTooltip.js");
     const adapter = createFrameXmlCharacterTooltipAdapter(seam);
     assert.equal(adapter.inventoryItemRepairCost("player", 1), 1632, "the GameTooltip adapter hands the seam's price on");
     assert.equal(adapter.containerItemRepairCost(1, 1), 322);

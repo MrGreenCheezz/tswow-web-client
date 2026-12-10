@@ -7,7 +7,7 @@ import test from "node:test";
 const {
   FRAMEXML_INVENTORY_ALERTS_EVENT, FRAMEXML_INVENTORY_ALERT_COUNT, createFrameXmlInventoryAlerts,
   frameXmlAmmoAlertStatus, frameXmlItemAlertStatus,
-} = await import("../dist/code/browser/framexml/FrameXmlInventoryAlerts.js");
+} = await import("../dist/code/browser/framexml/items/FrameXmlInventoryAlerts.js");
 
 test("an item's status: broken at 0, low at an absolute 5 or less, and the two flags", () => {
   assert.equal(frameXmlItemAlertStatus(0, 40, 40), 0);

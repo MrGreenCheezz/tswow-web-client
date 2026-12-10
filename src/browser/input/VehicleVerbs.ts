@@ -2,7 +2,7 @@ import { unitSeat } from "../../world/UnitSeat.js";
 import type { VehicleCatalog } from "../../world/VehicleDbc.js";
 import { canExitVehicle, canSwitchVehicleSeats } from "../../world/VehicleSeatModel.js";
 import type { WorldObjectState } from "../../world/WorldState.js";
-import { frameXmlVehicleLive } from "../framexml/FrameXmlVehicle.js";
+import { frameXmlVehicleLive } from "../framexml/hud/FrameXmlVehicle.js";
 import { vehicleAimInput, type VehicleAimInput } from "../game/VehicleAim.js";
 import { vehicleCatalog } from "../data/VehicleClient.js";
 

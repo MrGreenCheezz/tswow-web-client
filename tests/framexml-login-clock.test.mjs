@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-const { waitForFrameXmlLoginClock } = await import("../dist/code/browser/framexml/FrameXmlLoginClock.js");
+const { waitForFrameXmlLoginClock } = await import("../dist/code/browser/framexml/runtime/FrameXmlLoginClock.js");
 
 function manualClock() {
   let elapsed = 0;

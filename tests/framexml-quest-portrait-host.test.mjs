@@ -13,9 +13,9 @@ test("selected QuestFrame.lua calls the host portrait bridge only for an existin
   skip: clientDir ? false : "selected 3.3.5a client unavailable",
 }, async () => {
   const { clientArchives } = await import("../tools/mpq.mjs");
-  const { FrameXmlBoot } = await import("../dist/code/browser/framexml/FrameXmlBoot.js");
-  const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/FrameXmlCorpus.js");
-  const { CannedWorldSeam } = await import("../dist/code/browser/framexml/CannedWorldSeam.js");
+  const { FrameXmlBoot } = await import("../dist/code/browser/framexml/runtime/FrameXmlBoot.js");
+  const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/runtime/FrameXmlCorpus.js");
+  const { CannedWorldSeam } = await import("../dist/code/browser/framexml/runtime/CannedWorldSeam.js");
   const archives = await clientArchives(clientDir);
   const decoder = new TextDecoder();
   class QuestSeam extends CannedWorldSeam {

@@ -95,9 +95,9 @@ const { worldCanvas } = await import("../dist/code/browser/ui/Dom.js");
 const controls = await import("../dist/code/browser/input/Controls.js");
 const movement = await import("../dist/code/browser/input/Movement.js");
 const bindings = await import("../dist/code/browser/input/Bindings.js");
-const { FrameXmlBindingModel, FRAMEXML_BINDING_BINDINGS } = await import("../dist/code/browser/framexml/FrameXmlBinding.js");
-const { FRAMEXML_MOVEMENT_NAMES } = await import("../dist/code/browser/framexml/FrameXmlMovementApi.js");
-const { FRAMEXML_SEAM_BINDINGS, FRAMEXML_SEAM_NAMES } = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
+const { FrameXmlBindingModel, FRAMEXML_BINDING_BINDINGS } = await import("../dist/code/browser/framexml/input/FrameXmlBinding.js");
+const { FRAMEXML_MOVEMENT_NAMES } = await import("../dist/code/browser/framexml/input/FrameXmlMovementApi.js");
+const { FRAMEXML_SEAM_BINDINGS, FRAMEXML_SEAM_NAMES } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
 const { OPCODES } = await import("../dist/code/generated/opcodes.js");
 const { cameraViews } = await import("../dist/code/browser/game/CameraViews.js"); // 3.11
 /** 3.11: the one world the views' frame sees, so it is one camera throughout. */

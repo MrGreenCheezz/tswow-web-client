@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 const { FRAMEXML_INVENTORY_SLOTS } =
-  await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
+  await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
 const { frameXmlTexturePath } =
   await import("../dist/code/browser/ui/framexml_compat/FrameXmlTextures.js");
 const { clientDirectory } = await import("../tools/paths.mjs");

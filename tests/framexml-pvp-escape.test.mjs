@@ -65,7 +65,7 @@ globalThis.MutationObserver = class {
   disconnect() {}
 };
 
-const controller = await import("../dist/code/browser/framexml/FrameXmlPvpController.js");
+const controller = await import("../dist/code/browser/framexml/pvp/FrameXmlPvpController.js");
 const { game } = await import("../dist/code/browser/game/Context.js");
 const windows = await import("../dist/code/browser/ui/Windows.js");
 

@@ -17,12 +17,12 @@ const { clientArchives } = await import("../tools/mpq.mjs");
 const chain = clientDirectory ? await clientArchives(clientDirectory) : undefined;
 after(() => chain?.close());
 
-const { FrameXmlBoot } = await import("../dist/code/browser/framexml/FrameXmlBoot.js");
-const { CannedWorldSeam } = await import("../dist/code/browser/framexml/CannedWorldSeam.js");
-const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/FrameXmlCorpus.js");
-const { createLazyFrameXmlBarberOwner, frameXmlBarberGate } = await import("../dist/code/browser/framexml/FrameXmlBarberOwner.js");
-const { FRAMEXML_CANNED_BARBER_COST } = await import("../dist/code/browser/framexml/FrameXmlBarberCanned.js");
-const { FRAMEXML_BARBER_OPTIONS_VERSION } = await import("../dist/code/browser/framexml/FrameXmlBarberLive.js");
+const { FrameXmlBoot } = await import("../dist/code/browser/framexml/runtime/FrameXmlBoot.js");
+const { CannedWorldSeam } = await import("../dist/code/browser/framexml/runtime/CannedWorldSeam.js");
+const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/runtime/FrameXmlCorpus.js");
+const { createLazyFrameXmlBarberOwner, frameXmlBarberGate } = await import("../dist/code/browser/framexml/npc/FrameXmlBarberOwner.js");
+const { FRAMEXML_CANNED_BARBER_COST } = await import("../dist/code/browser/framexml/npc/FrameXmlBarberCanned.js");
+const { FRAMEXML_BARBER_OPTIONS_VERSION } = await import("../dist/code/browser/framexml/npc/FrameXmlBarberLive.js");
 const decoder = new TextDecoder("utf-8");
 
 async function load() {

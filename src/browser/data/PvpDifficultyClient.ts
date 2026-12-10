@@ -2,7 +2,7 @@ import { RetryingCatalogClient, type CatalogState, type RetryingCatalogOptions }
 
 /**
  * 3.24 (11.11): the battleground level brackets (`/dbc/pvp-difficulty`, gateway/PvpDifficultyMetadata.ts) behind
- * `canEnter` of GetBattlegroundInfo and GetBattlefieldInfo (framexml/FrameXmlBattlegroundRules.ts, Wow.exe 0x0054ba00).
+ * `canEnter` of GetBattlegroundInfo and GetBattlefieldInfo (framexml/pvp/FrameXmlBattlegroundRules.ts, Wow.exe 0x0054ba00).
  *
  * A gateway process older than the route answers 404 until the owner restarts it; the catalog client retries on its
  * own schedule (CatalogClient.ts).

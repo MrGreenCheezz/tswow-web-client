@@ -38,7 +38,7 @@ export const settingsStore = new SettingsAccountStore({
       notice("Настройки не сохранены на сервере: данных слишком много. В этом браузере они остались.", "info"));
   },
 });
-// The stock interface's own slot CVars go through the same store (framexml/FrameXmlCVarPersistence.ts).
+// The stock interface's own slot CVars go through the same store (framexml/runtime/FrameXmlCVarPersistence.ts).
 setStockCVarSlots(settingsStore);
 // widgets9 5.37: Lua UploadSettings/DownloadSettings send the config slots' pending writes, not slot 6's.
 registerAccountDataFlush(() => settingsStore.flush(6));

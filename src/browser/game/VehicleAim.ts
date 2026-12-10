@@ -1,6 +1,6 @@
 /**
  * 11.02-E: the aim of the unit the keys move, between the stock UI's VehicleAim* functions
- * (framexml/FrameXmlVehicleAim.ts), the missile solver (game/MissileShot.ts) and the movement code that
+ * (framexml/hud/FrameXmlVehicleAim.ts), the missile solver (game/MissileShot.ts) and the movement code that
  * owns the pitch (input/Movement.ts registers itself here, so neither of the first two imports it).
  *
  * Wow.exe 3.3.5a 12340 (Ghidra, read-only; .runtime/re-2026-10-03/l1102e and l1102gf3): the aim angle

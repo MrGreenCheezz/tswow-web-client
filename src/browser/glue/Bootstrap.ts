@@ -13,7 +13,7 @@ import { browserGlueVideo } from "./GlueVideo.js";
 import { GlueAddonList, type GlueAddonIdentity } from "./GlueAddons.js";
 import { createGlueCVarStore } from "./GlueCVarStore.js";
 import { createGlueSavedPasswordStore } from "./GlueSavedPassword.js"; // 12.10
-import { fetchFrameXmlClientAddonList } from "../framexml/FrameXmlClientAddons.js";
+import { fetchFrameXmlClientAddonList } from "../framexml/addons/FrameXmlClientAddons.js";
 import { createHttpFileProvider } from "./GlueLoader.js"; // 3.46 (11.11)
 import { GlueBrowserAudio } from "./GlueAudio.js";
 import { GlueModelStage } from "./GlueModelStage.js";

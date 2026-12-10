@@ -19,10 +19,10 @@ const { clientArchives } = await import("../tools/mpq.mjs");
 const chain = clientDirectory ? await clientArchives(clientDirectory) : undefined;
 after(() => chain?.close());
 
-const { FrameXmlBoot } = await import("../dist/code/browser/framexml/FrameXmlBoot.js");
-const { CannedWorldSeam, CANNED_TALENT_SNAPSHOT } = await import("../dist/code/browser/framexml/CannedWorldSeam.js");
-const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/FrameXmlCorpus.js");
-const { installFrameXmlInspectPreload } = await import("../dist/code/browser/framexml/FrameXmlInspectOwner.js");
+const { FrameXmlBoot } = await import("../dist/code/browser/framexml/runtime/FrameXmlBoot.js");
+const { CannedWorldSeam, CANNED_TALENT_SNAPSHOT } = await import("../dist/code/browser/framexml/runtime/CannedWorldSeam.js");
+const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/runtime/FrameXmlCorpus.js");
+const { installFrameXmlInspectPreload } = await import("../dist/code/browser/framexml/character/FrameXmlInspectOwner.js");
 const decoder = new TextDecoder("utf-8");
 
 /** The canned mage with a second, empty talent group; `active` is the 1-based active group. */

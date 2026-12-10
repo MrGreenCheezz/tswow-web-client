@@ -89,8 +89,8 @@ globalThis.MutationObserver = class { observe() {} disconnect() {} };
 
 const { game } = await import("../dist/code/browser/game/Context.js");
 const { usePanelHost } = await import("../dist/code/browser/ui/Widgets.js");
-const controller = await import("../dist/code/browser/framexml/FrameXmlGameMenuController.js");
-const lfdController = await import("../dist/code/browser/framexml/FrameXmlLfdController.js");
+const controller = await import("../dist/code/browser/framexml/menu/FrameXmlGameMenuController.js");
+const lfdController = await import("../dist/code/browser/framexml/social/FrameXmlLfdController.js");
 const menu = await import("../dist/code/browser/ui/GameMenu.js");
 const dom = await import("../dist/code/browser/ui/Dom.js");
 const controls = await import("../dist/code/browser/input/Controls.js");
@@ -308,7 +308,7 @@ test("Quit logs out and, once the server completes it, leaves to the login scree
 
 test("the mount binds Quit/CancelLogout once and keeps Logout on the chat API", async () => {
   // 13.09 (w2-mount): the chat API's Logout is asked, not read; the mount's bindings are named through its family.
-  const { installFrameXmlChatApi } = await import("../dist/code/browser/framexml/FrameXmlChatApi.js");
+  const { installFrameXmlChatApi } = await import("../dist/code/browser/framexml/chat/FrameXmlChatApi.js");
   const globals = new Map();
   let logouts = 0;
   const installed = installFrameXmlChatApi({

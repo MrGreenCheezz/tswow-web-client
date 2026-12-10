@@ -9,7 +9,7 @@ import test from "node:test";
 const {
   FRAMEXML_FACTION_FLAGS,
   resolveFrameXmlReputationRows,
-} = await import("../dist/code/browser/framexml/FrameXmlReputationResolver.js");
+} = await import("../dist/code/browser/framexml/character/FrameXmlReputationResolver.js");
 
 test("live reputation resolver exposes only named visible server factions and maps flags", () => {
   const f = FRAMEXML_FACTION_FLAGS;
@@ -86,13 +86,13 @@ const {
   FRAMEXML_SEAM_BINDINGS,
   FRAMEXML_SEAM_EVENTS,
   FRAMEXML_SEAM_NAMES,
-} = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
+} = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
 const {
   CannedWorldSeam,
   CANNED_REPUTATION,
-} = await import("../dist/code/browser/framexml/CannedWorldSeam.js");
+} = await import("../dist/code/browser/framexml/runtime/CannedWorldSeam.js");
 const { LiveWorldSeam } =
-  await import("../dist/code/browser/framexml/LiveWorldSeam.js");
+  await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
 
 const call = (name, seam, ...args) => FRAMEXML_SEAM_BINDINGS[name](seam, args);
 

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-// 11.02-IF: possession in the stock UI (world/PossessBar.ts, framexml/FrameXmlPossess.ts) — Wow.exe
+// 11.02-IF: possession in the stock UI (world/PossessBar.ts, framexml/hud/FrameXmlPossess.ts) — Wow.exe
 // 3.3.5a: the possess spell among the character's own auras (0x005d62a0), the main-bar bit (0x005d4ad0),
 // GetBonusBarOffset 5 (0x005a83c0), GetActionBarPage 1 (0x005a7fd0), PetHasActionBar nil (0x005d3720),
 // slots 121-130 mirroring the pet bar (0x005ab800/0x005d3240), IsPossessBarVisible (0x005a8820),
@@ -9,9 +9,9 @@ import test from "node:test";
 // name (0x00804220), PLAYER_FARSIGHT_FOCUS_CHANGED (0x006e4fd0, event 0xA1), PLAYER_CONTROL_LOST/GAINED
 // only for the character's own guid (0x0071c930 -> 0x00520fe0).
 
-const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
-const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
-const { FRAMEXML_POSSESS_CANCEL_TEXTURE } = await import("../dist/code/browser/framexml/FrameXmlPossess.js");
+const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
+const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
+const { FRAMEXML_POSSESS_CANCEL_TEXTURE } = await import("../dist/code/browser/framexml/hud/FrameXmlPossess.js");
 const {
   possessSpellOf, possessMirrorIndex, possessBarOnMainBar, possessBarUnitUsable, isHunterPet, drivesCharm,
   POSSESS_BONUS_BAR_OFFSET, CREATURE_TYPE_FLAG_NO_PET_BAR,
@@ -853,7 +853,7 @@ test("P1-16 review: the possess page hears ACTIONBAR_UPDATE_COOLDOWN/_USABLE for
 });
 
 test("04.11: a vehicle bar's spells are asked for, and the buttons look again when a row lands (empty icons on the catapult)", async () => {
-  const { FrameXmlPossessModel } = await import("../dist/code/browser/framexml/FrameXmlPossess.js");
+  const { FrameXmlPossessModel } = await import("../dist/code/browser/framexml/hud/FrameXmlPossess.js");
   const VEHICLE = 0xf150_0000_0000_0001n;
   const SPELL = 44854;
   const rows = new Map();

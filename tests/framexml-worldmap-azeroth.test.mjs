@@ -19,8 +19,8 @@ try {
 const withDataset = { skip: dbcDirectory ? false : "no 3.3.5a DBC dataset on this machine" };
 const withClient = { skip: clientDirectory && dbcDirectory ? false : "no 3.3.5a client and DBC dataset on this machine" };
 
-const { FrameXmlMap } = await import("../dist/code/browser/framexml/FrameXmlMap.js");
-const { worldMapPoint, worldMapContinentRect, worldMapTransform } = await import("../dist/code/browser/framexml/FrameXmlWorldProjection.js");
+const { FrameXmlMap } = await import("../dist/code/browser/framexml/map/FrameXmlMap.js");
+const { worldMapPoint, worldMapContinentRect, worldMapTransform } = await import("../dist/code/browser/framexml/map/FrameXmlWorldProjection.js");
 const { WorldMapHierarchy } = await import("../dist/code/browser/ui/WorldMapHierarchy.js");
 const data = dbcDirectory ? await (await import("../dist/code/gateway/AreaMetadata.js")).loadAreaData(dbcDirectory) : undefined;
 const poi = (id) => data.areaPois.find((row) => row.id === id);
@@ -148,9 +148,9 @@ const chain = clientDirectory ? await (await import("../tools/mpq.mjs")).clientA
 after(() => chain?.close());
 
 test("stock WorldMapFrame on the Azeroth map: WorldMapPlayer at Goldshire and the capitals' POI icons", withClient, async () => {
-  const { FrameXmlBoot } = await import("../dist/code/browser/framexml/FrameXmlBoot.js");
-  const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
-  const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/FrameXmlCorpus.js");
+  const { FrameXmlBoot } = await import("../dist/code/browser/framexml/runtime/FrameXmlBoot.js");
+  const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
+  const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/runtime/FrameXmlCorpus.js");
   const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
   const { WorldClient } = await import("../dist/code/world/WorldClient.js");
   const { WorldState } = await import("../dist/code/world/WorldState.js");

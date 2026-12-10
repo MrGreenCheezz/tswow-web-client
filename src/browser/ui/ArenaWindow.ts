@@ -15,7 +15,7 @@
 import { game } from "../game/Context.js";
 import { arenaTeamRows, bracketName, memberLine, sortRoster, statsLine } from "./ArenaModel.js";
 import { Panel, confirmPanel, showMenu, type MenuItem } from "./Widgets.js";
-import { frameXmlPopupsPublished } from "../framexml/FrameXmlPopupsController.js";
+import { frameXmlPopupsPublished } from "../framexml/popups/FrameXmlPopupsController.js";
 
 interface Parts {
   panel: Panel;

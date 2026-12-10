@@ -6,9 +6,9 @@ import test from "node:test";
 // WorldStore: one poll with every stats family moved runs that function once, UNIT_RESISTANCES's
 // SetResistances included, while every other listener still receives every event. Everything
 // compared is a primitive read back from Lua.
-const { FrameXmlBoot } = await import("../dist/code/browser/framexml/FrameXmlBoot.js");
-const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
-const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/FrameXmlCorpus.js");
+const { FrameXmlBoot } = await import("../dist/code/browser/framexml/runtime/FrameXmlBoot.js");
+const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
+const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/runtime/FrameXmlCorpus.js");
 const { FrameXmlUiBridge, withEventOwnersExcluded } =
   await import("../dist/code/browser/ui/framexml_compat/FrameXmlRuntime.js");
 const { GlueLuaVm } = await import("../dist/code/browser/glue/GlueLua.js");

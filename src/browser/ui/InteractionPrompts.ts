@@ -8,13 +8,13 @@ import { canAfford, playerAlive } from "../../world/ConfirmationProtocol.js";
 import { dungeonEncounterClient, encounterKilled } from "../data/DungeonEncounterClient.js";
 import { formatMoney } from "./Format.js";
 import { Panel } from "./Widgets.js";
-import { frameXmlLfdPublished } from "../framexml/FrameXmlLfdController.js";
-import { frameXmlQueueEyePublished } from "../framexml/FrameXmlQueueEyeController.js"; // 3.24
-import { frameXmlSharedQuestAskedByStock } from "../framexml/FrameXmlServerPrompts.js";
+import { frameXmlLfdPublished } from "../framexml/social/FrameXmlLfdController.js";
+import { frameXmlQueueEyePublished } from "../framexml/pvp/FrameXmlQueueEyeController.js"; // 3.24
+import { frameXmlSharedQuestAskedByStock } from "../framexml/popups/FrameXmlServerPrompts.js";
 import { liveAreaIdAt } from "../terrain/AreaLocatorLive.js"; // 05.10-A7b-4
 import {
   frameXmlPopupsLeftToNative, frameXmlPopupsOwnBattlefieldEntry, frameXmlPopupsPublished,
-} from "../framexml/FrameXmlPopupsController.js";
+} from "../framexml/popups/FrameXmlPopupsController.js";
 
 let panel: Panel | undefined;
 let pending = new WeakSet<object>();

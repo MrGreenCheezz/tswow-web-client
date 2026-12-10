@@ -3,10 +3,10 @@ import assert from "node:assert/strict";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { clientDirectory } from "./paths.mjs";
-import { FrameXmlBoot } from "../dist/code/browser/framexml/FrameXmlBoot.js";
-import { frameXmlAddonModules, FRAMEXML_TOC_PATH, FRAMEXML_VERTICAL_TOC } from "../dist/code/browser/framexml/FrameXmlCorpus.js";
-import { CannedWorldSeam } from "../dist/code/browser/framexml/CannedWorldSeam.js";
-import { discoverFrameXmlAddonEntrypoints } from "../dist/code/browser/framexml/FrameXmlAddonEntrypoints.js";
+import { FrameXmlBoot } from "../dist/code/browser/framexml/runtime/FrameXmlBoot.js";
+import { frameXmlAddonModules, FRAMEXML_TOC_PATH, FRAMEXML_VERTICAL_TOC } from "../dist/code/browser/framexml/runtime/FrameXmlCorpus.js";
+import { CannedWorldSeam } from "../dist/code/browser/framexml/runtime/CannedWorldSeam.js";
+import { discoverFrameXmlAddonEntrypoints } from "../dist/code/browser/framexml/addons/FrameXmlAddonEntrypoints.js";
 
 /** An in-memory server boundary: no login, live purchase or game-state mutation. */
 export class TswowAddonTestTransport {

@@ -5,11 +5,11 @@ import test from "node:test";
 // WorldClient packet path: which TRADE_* events fire for which edge, what the slot getters answer, and
 // which wire request each stock command becomes.
 
-const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
-const { FrameXmlTradeModel } = await import("../dist/code/browser/framexml/FrameXmlTrade.js");
+const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
+const { FrameXmlTradeModel } = await import("../dist/code/browser/framexml/social/FrameXmlTrade.js");
 const {
   createCannedFrameXmlTrade, frameXmlCannedTradeItem, FRAMEXML_CANNED_TRADE_PARTNER,
-} = await import("../dist/code/browser/framexml/FrameXmlTradeCanned.js");
+} = await import("../dist/code/browser/framexml/social/FrameXmlTradeCanned.js");
 const {
   TRADE_STATUS_BACK_TO_TRADE, TRADE_STATUS_OPEN_WINDOW, TRADE_STATUS_TRADE_ACCEPT, TRADE_STATUS_TRADE_CANCELED,
   TRADE_STATUS_TRADE_COMPLETE,

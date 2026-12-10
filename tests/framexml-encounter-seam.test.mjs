@@ -6,9 +6,9 @@ import test from "node:test";
 
 const {
   FrameXmlEncounters, frameXmlBossTokenIndex, FRAMEXML_ENCOUNTER_SLOTS, INSTANCE_ENCOUNTER_ENGAGE_UNIT,
-} = await import("../dist/code/browser/framexml/FrameXmlEncounters.js");
-const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
-const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
+} = await import("../dist/code/browser/framexml/units/FrameXmlEncounters.js");
+const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
+const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
 
 class FakeEvents {

@@ -17,10 +17,10 @@ const { clientArchives } = await import("../tools/mpq.mjs");
 const chain = clientDirectory ? await clientArchives(clientDirectory) : undefined;
 after(() => chain?.close());
 
-const { FrameXmlBoot } = await import("../dist/code/browser/framexml/FrameXmlBoot.js");
-const { CannedWorldSeam } = await import("../dist/code/browser/framexml/CannedWorldSeam.js");
-const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/FrameXmlCorpus.js");
-const { CANNED_PLAYER_THREAT } = await import("../dist/code/browser/framexml/FrameXmlThreatCanned.js");
+const { FrameXmlBoot } = await import("../dist/code/browser/framexml/runtime/FrameXmlBoot.js");
+const { CannedWorldSeam } = await import("../dist/code/browser/framexml/runtime/CannedWorldSeam.js");
+const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/runtime/FrameXmlCorpus.js");
+const { CANNED_PLAYER_THREAT } = await import("../dist/code/browser/framexml/combat/FrameXmlThreatCanned.js");
 const decoder = new TextDecoder("utf-8");
 
 /** Names the seam answers directly: `__fxNeutralImpl[name]` is the host binding itself. */

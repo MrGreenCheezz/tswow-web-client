@@ -15,8 +15,8 @@ try {
 }
 const withDataset = { skip: dbcDirectory ? false : "no 3.3.5a DBC dataset on this machine" };
 const { loadAreaData } = await import("../dist/code/gateway/AreaMetadata.js");
-const { FrameXmlMap, FRAMEXML_MAP_BINDINGS } = await import("../dist/code/browser/framexml/FrameXmlMap.js");
-const { frameXmlBattlefieldMapSource } = await import("../dist/code/browser/framexml/FrameXmlBattlefieldMapSource.js");
+const { FrameXmlMap, FRAMEXML_MAP_BINDINGS } = await import("../dist/code/browser/framexml/map/FrameXmlMap.js");
+const { frameXmlBattlefieldMapSource } = await import("../dist/code/browser/framexml/map/FrameXmlBattlefieldMapSource.js");
 
 const data = dbcDirectory ? await loadAreaData(dbcDirectory) : undefined;
 const WSG = 489;

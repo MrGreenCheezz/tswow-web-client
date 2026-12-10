@@ -5,7 +5,7 @@ import * as THREE from "three";
 
 // Stock SetPortraitTexture beyond the HUD/quest slots: the renderer's stock target set
 // (PortraitRenderer.ts), the host that claims a Texture and lays a canvas over it
-// (framexml/FrameXmlPortraits.ts) and the unit-token resolution behind it.
+// (framexml/units/FrameXmlPortraits.ts) and the unit-token resolution behind it.
 const {
   portraitCircleMask, portraitOpaqueGround, portraitTextureOutput,
 } = await import("../dist/code/browser/portrait/PortraitRenderer.js");
@@ -15,7 +15,7 @@ const { portraitView } = await import("./fixtures/portrait-view.mjs");
 const {
   createFrameXmlStockPortraits, frameXmlPortraitUnitGuid, frameXmlInteractionNpcGuid,
   FRAMEXML_DEDICATED_PORTRAIT_TEXTURES,
-} = await import("../dist/code/browser/framexml/FrameXmlPortraits.js");
+} = await import("../dist/code/browser/framexml/units/FrameXmlPortraits.js");
 const { game } = await import("../dist/code/browser/game/Context.js");
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
 

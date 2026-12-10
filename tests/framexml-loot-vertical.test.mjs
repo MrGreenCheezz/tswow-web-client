@@ -16,13 +16,13 @@ const { clientArchives } = await import("../tools/mpq.mjs");
 const chain = clientDirectory ? await clientArchives(clientDirectory) : undefined;
 after(() => chain?.close());
 
-const { FrameXmlBoot } = await import("../dist/code/browser/framexml/FrameXmlBoot.js");
-const { CannedWorldSeam } = await import("../dist/code/browser/framexml/CannedWorldSeam.js");
-const { FRAMEXML_VERTICAL_TOC, FRAMEXML_TOC_PATH } = await import("../dist/code/browser/framexml/FrameXmlCorpus.js");
+const { FrameXmlBoot } = await import("../dist/code/browser/framexml/runtime/FrameXmlBoot.js");
+const { CannedWorldSeam } = await import("../dist/code/browser/framexml/runtime/CannedWorldSeam.js");
+const { FRAMEXML_VERTICAL_TOC, FRAMEXML_TOC_PATH } = await import("../dist/code/browser/framexml/runtime/FrameXmlCorpus.js");
 const {
   createFrameXmlLootOwner, frameXmlLootGate, installFrameXmlLootAdapters, publishFrameXmlLootMount,
-} = await import("../dist/code/browser/framexml/FrameXmlLootOwner.js");
-const { frameXmlLootPublished, closeFrameXmlLoot } = await import("../dist/code/browser/framexml/FrameXmlLootController.js");
+} = await import("../dist/code/browser/framexml/items/FrameXmlLootOwner.js");
+const { frameXmlLootPublished, closeFrameXmlLoot } = await import("../dist/code/browser/framexml/items/FrameXmlLootController.js");
 const { parseGlueToc } = await import("../dist/code/browser/glue/GlueLoader.js");
 const { game } = await import("../dist/code/browser/game/Context.js");
 const decoder = new TextDecoder("utf-8");

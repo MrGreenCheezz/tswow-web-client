@@ -9,13 +9,13 @@ try {
   clientDirectory = undefined;
 }
 
-const { FrameXmlBoot } = await import("../dist/code/browser/framexml/FrameXmlBoot.js");
-const { CannedWorldSeam } = await import("../dist/code/browser/framexml/CannedWorldSeam.js");
+const { FrameXmlBoot } = await import("../dist/code/browser/framexml/runtime/FrameXmlBoot.js");
+const { CannedWorldSeam } = await import("../dist/code/browser/framexml/runtime/CannedWorldSeam.js");
 const { FRAMEXML_VERTICAL_TOC, FRAMEXML_TOC_PATH } = await import(
-  "../dist/code/browser/framexml/FrameXmlCorpus.js",
+  "../dist/code/browser/framexml/runtime/FrameXmlCorpus.js",
 );
 const { FRAMEXML_SEAM_EVENTS } = await import(
-  "../dist/code/browser/framexml/FrameXmlWorldSeam.js",
+  "../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js",
 );
 const { parseGlueToc } = await import("../dist/code/browser/glue/GlueLoader.js");
 

@@ -85,7 +85,7 @@ globalThis.localStorage = { getItem() { return null; }, setItem() {} };
 globalThis.MutationObserver = class { observe() {} disconnect() {} };
 
 const { game } = await import("../dist/code/browser/game/Context.js");
-const controller = await import("../dist/code/browser/framexml/FrameXmlLootController.js");
+const controller = await import("../dist/code/browser/framexml/items/FrameXmlLootController.js");
 const { showLoot } = await import("../dist/code/browser/ui/Npc.js");
 const { showLootRolls, lootRollsOpen } = await import("../dist/code/browser/ui/LootRolls.js");
 const { lootWindow } = await import("../dist/code/browser/ui/Dom.js");

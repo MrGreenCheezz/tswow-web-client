@@ -15,10 +15,10 @@ import { dbcDirectory } from "../tools/paths.mjs";
 // so a node sits where the client's square TAXIMAP picture has it. In-process: the running gateway
 // keeps its old dist until the owner restarts it.
 
-const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
-const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
+const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
+const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
 const { FRAMEXML_CANNED_TAXI_CATALOG, FRAMEXML_CANNED_TAXI_MENU } =
-  await import("../dist/code/browser/framexml/FrameXmlTaxiCanned.js");
+  await import("../dist/code/browser/framexml/npc/FrameXmlTaxiCanned.js");
 
 let areas;
 let taxi;
@@ -130,12 +130,12 @@ test("a Silvermoon or Exodar flight master opens the EK or Kalimdor picture, its
 // from the bottom), the planned hops, and TAXIMAP_OPENED/CLOSED. MPQ-free; TaxiFrame.lua runs in
 // framexml-taxi-vertical.test.mjs.
 const { FRAMEXML_TAXI_BINDINGS, FrameXmlTaxiModel, frameXmlTaxiMapBounds, frameXmlTaxiNodes } =
-  await import("../dist/code/browser/framexml/FrameXmlTaxi.js");
+  await import("../dist/code/browser/framexml/npc/FrameXmlTaxi.js");
 const {
   FRAMEXML_CANNED_TAXI_CATALOG, FRAMEXML_CANNED_TAXI_CONTINENT, FRAMEXML_CANNED_TAXI_MENU, FRAMEXML_CANNED_TAXI_MASTER,
   FRAMEXML_CANNED_TAXI_WORLD_MAP_AREA, createCannedFrameXmlTaxi,
-} = await import("../dist/code/browser/framexml/FrameXmlTaxiCanned.js");
-const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
+} = await import("../dist/code/browser/framexml/npc/FrameXmlTaxiCanned.js");
+const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
 
 function fixture(context = {}) {
   const { model, world } = createCannedFrameXmlTaxi(context);

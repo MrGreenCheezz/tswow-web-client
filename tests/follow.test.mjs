@@ -220,8 +220,8 @@ test("a dead or vanished target, a stun, another mover end it, and the run stops
 });
 
 test("the stock seam hears AUTOFOLLOW_BEGIN with the name and AUTOFOLLOW_END (ZoneText.lua's AutoFollowStatus)", async () => {
-  const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
-  const { FRAMEXML_SEAM_EVENTS } = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
+  const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
+  const { FRAMEXML_SEAM_EVENTS } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
   assert.equal(FRAMEXML_SEAM_EVENTS.autofollowBegin, "AUTOFOLLOW_BEGIN");
   assert.equal(FRAMEXML_SEAM_EVENTS.autofollowEnd, "AUTOFOLLOW_END");
   const context = setup(10);

@@ -6,15 +6,15 @@ const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js")
 const { AURA_FLAGS } = await import("../dist/code/world/AuraProtocol.js");
 const { WorldState } = await import("../dist/code/world/WorldState.js");
 const { WorldStore } = await import("../dist/code/world/WorldStore.js");
-const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
+const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
 const { CannedWorldSeam, CANNED_PET, CANNED_PET_AURA_FIXTURES } =
-  await import("../dist/code/browser/framexml/CannedWorldSeam.js");
+  await import("../dist/code/browser/framexml/runtime/CannedWorldSeam.js");
 const {
   FRAMEXML_POWER_EVENTS,
   FRAMEXML_POWER_MAX_EVENTS,
   FRAMEXML_SEAM_BINDINGS,
   FRAMEXML_SEAM_EVENTS,
-} = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
+} = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
 
 function object(guid, typeId) {
   return {
@@ -252,7 +252,7 @@ test("L15 5.05: HasPetUI reads the pet number and the creator's class", async ()
   assert.deepEqual(call("HasPetUI"), [true, true], "no UNIT_CAN_BE_ABANDONED, still the hunter's pet");
   set(pet, "UNIT_FIELD_PETNUMBER", 0);
   assert.deepEqual(call("HasPetUI"), [false, false], "a charmed creature has no pet number");
-  const { frameXmlIsHunterPet } = await import("../dist/code/browser/framexml/FrameXmlHasPetUI.js");
+  const { frameXmlIsHunterPet } = await import("../dist/code/browser/framexml/units/FrameXmlHasPetUI.js");
   assert.equal(frameXmlIsHunterPet(pet, (guid) => state.objects.get(guid)), false, "0x0071b630 wants the pet number too");
   set(pet, "UNIT_FIELD_PETNUMBER", 7);
   pet.typeId = 4;

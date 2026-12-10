@@ -8,7 +8,7 @@ import {
 } from "../dist/code/browser/ui/Calendar.js";
 import {
   frameXmlCalendarOpen, frameXmlCalendarOwnsErrors, publishFrameXmlCalendar,
-} from "../dist/code/browser/framexml/FrameXmlCalendarController.js";
+} from "../dist/code/browser/framexml/social/FrameXmlCalendarController.js";
 
 // The native module's entry points (GameTimeFrame via the mount, `/calendar`, the game menu, the HUD
 // button) ask the published stock owner first and keep the native Panel for when there is none.

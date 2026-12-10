@@ -139,7 +139,7 @@ test("22.10 ARC-2 S3a: the renderer fills the record wherever a value it publish
 test("22.10 ARC-2 S3a: the main thread's call sites read the record, not renderer getters", () => {
   const getter = /renderer\??\.(unitHeight|unitPivotHeight|unitEyeHeight|gameObjectPickCorners)\(|renderer\??\.(cameraAspect|weatherStorm|atmosphereProfile|atmosphere|fps|indoors|status)\b/;
   for (const path of ["game/Loop.ts", "ui/SimpleScene.ts", "ui/HeadOverlay.ts", "game/Targeting.ts", "game/WeatherAmbience.ts",
-    "ui/DebugTab.ts", "framexml/FrameXmlWorldMount.ts", "ui/WindowBindings.ts"]) {
+    "ui/DebugTab.ts", "framexml/runtime/FrameXmlWorldMount.ts", "ui/WindowBindings.ts"]) {
     assert.doesNotMatch(source(path), getter, path);
   }
   const loop = source("game/Loop.ts");
@@ -156,7 +156,7 @@ test("22.10 ARC-2 S3a: the main thread's call sites read the record, not rendere
   assert.match(source("ui/HeadOverlay.ts"), /resultUnitHeight\(game\.renderer\?\.results, guid\) \?\? 2/);
   assert.match(source("game/Targeting.ts"), /resultUnitHeight\(game\.renderer\?\.results, guid\) \?\? 2/);
   assert.match(source("game/WeatherAmbience.ts"), /enabled \? results\?\.atmosphereAudio : undefined/);
-  const mount = source("framexml/FrameXmlWorldMount.ts");
+  const mount = source("framexml/runtime/FrameXmlWorldMount.ts");
   assert.match(mount, /framerate: \(\) => game\.renderer\?\.results\.fps \?\? 0,/);
   assert.match(mount, /playerIndoors: \(\) => liveWmoInterior\(\) \?\? game\.renderer\?\.results\.indoors === true,/);
 });

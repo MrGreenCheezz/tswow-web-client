@@ -14,15 +14,15 @@ import test from "node:test";
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
 const {
   frameXmlUnitSummonTitle, frameXmlSummonSpellWait, frameXmlUnitPendingAnswers,
-} = await import("../dist/code/browser/framexml/FrameXmlUnitTooltipExtras.js");
+} = await import("../dist/code/browser/framexml/tooltips/FrameXmlUnitTooltipExtras.js");
 const { unitRankTowardsPlayer, unitReputationFaction, rankOfReaction } = await import("../dist/code/browser/game/UnitStandingRank.js");
-const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
-const { frameXmlTooltipExtrasAdapter, frameXmlItemSpellAuras } = await import("../dist/code/browser/framexml/FrameXmlTooltipExtrasAdapter.js");
-const { FrameXmlTalentPreviewModel } = await import("../dist/code/browser/framexml/FrameXmlTalentPreview.js");
+const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
+const { frameXmlTooltipExtrasAdapter, frameXmlItemSpellAuras } = await import("../dist/code/browser/framexml/tooltips/FrameXmlTooltipExtrasAdapter.js");
+const { FrameXmlTalentPreviewModel } = await import("../dist/code/browser/framexml/talents/FrameXmlTalentPreview.js");
 const {
   gameTooltipItemStats, gameTooltipStatTableKnown, gameTooltipFeralAttackPower,
 } = await import("../dist/code/browser/glue/GlueTooltipStatDelta.js");
-const { frameXmlQuestText } = await import("../dist/code/browser/framexml/FrameXmlQuestText.js");
+const { frameXmlQuestText } = await import("../dist/code/browser/framexml/quests/FrameXmlQuestText.js");
 
 const F = (name) => UPDATE_FIELDS[name].offset;
 function object(guid, typeId, fields) {

@@ -2,7 +2,7 @@ import type { InputAction } from "./Bindings.js";
 
 /**
  * L8 5.09: the stock movement C API and RunBinding's held commands, between the Lua side
- * (framexml/FrameXmlMovementApi.ts, framexml/FrameXmlBinding.ts) and the keyboard's own held machinery
+ * (framexml/input/FrameXmlMovementApi.ts, framexml/input/FrameXmlBinding.ts) and the keyboard's own held machinery
  * (input/Controls.ts registers itself here), so the FrameXML layer does not import the DOM-bound input code.
  *
  * Wow.exe 3.3.5a 12340 (Ghidra, read-only; .runtime/re-2026-10-04/l8-movement/g1.c; registration table

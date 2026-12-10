@@ -2,11 +2,11 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
-const { frameXmlPetExperience } = await import("../dist/code/browser/framexml/FrameXmlPetExperience.js");
-const { frameXmlPetSpellBonusDamage } = await import("../dist/code/browser/framexml/FrameXmlPetSpellPower.js");
-const { FrameXmlBoot } = await import("../dist/code/browser/framexml/FrameXmlBoot.js");
-const { CannedWorldSeam } = await import("../dist/code/browser/framexml/CannedWorldSeam.js");
-const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
+const { frameXmlPetExperience } = await import("../dist/code/browser/framexml/units/FrameXmlPetExperience.js");
+const { frameXmlPetSpellBonusDamage } = await import("../dist/code/browser/framexml/units/FrameXmlPetSpellPower.js");
+const { FrameXmlBoot } = await import("../dist/code/browser/framexml/runtime/FrameXmlBoot.js");
+const { CannedWorldSeam } = await import("../dist/code/browser/framexml/runtime/CannedWorldSeam.js");
+const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
 const { clientArchives } = await import("../tools/mpq.mjs");
 
 let clientDirectory;

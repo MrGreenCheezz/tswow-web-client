@@ -11,7 +11,7 @@ import test from "node:test";
 // from defaultValue. The stock OptionsSliderTemplate (OptionsPanelTemplates.xml:76) has neither, so
 // BlizzardOptionsPanel_OnEvent's SetMinMaxValues(90, 270) (OptionsPanelTemplates.lua:349) raised the
 // fresh 0 to 90 and its OnValueChanged wrote SetCVar — since 5.14 the camera and mouse settings.
-const { FrameXmlBoot } = await import("../dist/code/browser/framexml/FrameXmlBoot.js");
+const { FrameXmlBoot } = await import("../dist/code/browser/framexml/runtime/FrameXmlBoot.js");
 const { createFixtureProvider } = await import("../dist/code/browser/glue/GlueLoader.js");
 
 async function boot() {

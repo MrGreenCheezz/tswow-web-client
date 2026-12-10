@@ -4,7 +4,7 @@ import test from "node:test";
 // The pure wording of UNIT_COMBAT (FrameXmlCombatFeedback.ts): one row per action and descriptor
 // CombatFeedback.lua can print, each built from the packet facts the world hands through.
 const { combatFeedbackOf, frameXmlUnitCombatArgs, FRAMEXML_COMBAT_FEEDBACK_UNITS, SCHOOL_MASK_PHYSICAL } =
-  await import("../dist/code/browser/framexml/FrameXmlCombatFeedback.js");
+  await import("../dist/code/browser/framexml/combat/FrameXmlCombatFeedback.js");
 const {
   HITINFO_AFFECTS_VICTIM, HITINFO_CRITICAL, HITINFO_CRUSHING, HITINFO_GLANCING, HITINFO_MISS, HITINFO_BLOCK,
   HITINFO_FULL_ABSORB, HITINFO_FULL_RESIST,

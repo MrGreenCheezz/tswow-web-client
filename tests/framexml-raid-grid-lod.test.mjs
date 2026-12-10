@@ -125,16 +125,16 @@ try {
 }
 const skip = clientDirectory ? false : "no 3.3.5a client on this machine";
 
-const { FrameXmlBoot } = await import("../dist/code/browser/framexml/FrameXmlBoot.js");
-const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/FrameXmlCorpus.js");
-const { CannedWorldSeam } = await import("../dist/code/browser/framexml/CannedWorldSeam.js");
+const { FrameXmlBoot } = await import("../dist/code/browser/framexml/runtime/FrameXmlBoot.js");
+const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/runtime/FrameXmlCorpus.js");
+const { CannedWorldSeam } = await import("../dist/code/browser/framexml/runtime/CannedWorldSeam.js");
 const { FrameXmlDomRenderer } = await import("../dist/code/browser/ui/framexml_compat/FrameXmlDomRenderer.js");
-const { installFrameXmlFriendsRoutes } = await import("../dist/code/browser/framexml/FrameXmlFriendsOwner.js");
+const { installFrameXmlFriendsRoutes } = await import("../dist/code/browser/framexml/social/FrameXmlFriendsOwner.js");
 const { FRAMEXML_RAID_ADDON, frameXmlRaidGridGate, mountFrameXmlRaidGrid } = await import(
-  "../dist/code/browser/framexml/FrameXmlRaidLod.js",
+  "../dist/code/browser/framexml/social/FrameXmlRaidLod.js",
 );
 const { FRAMEXML_CANNED_RAID_SIZE, frameXmlCannedRaid } = await import(
-  "../dist/code/browser/framexml/FrameXmlRaidLodCanned.js",
+  "../dist/code/browser/framexml/social/FrameXmlRaidLodCanned.js",
 );
 
 const decoder = new TextDecoder("utf-8");

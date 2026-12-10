@@ -2,51 +2,51 @@ import "../glue/glue.css";
 import { gatewayOrigin as defaultGatewayOrigin, clientLocale } from "../data/Environment.js";
 import { createHttpFileProvider } from "../glue/GlueLoader.js";
 import { GLUE_LOGICAL_HEIGHT, glueViewportMetrics } from "../glue/GlueRuntime.js";
-import { scaleFrameXmlStage } from "./FrameXmlStageScale.js";
+import { scaleFrameXmlStage } from "./runtime/FrameXmlStageScale.js";
 import { FrameXmlDomRenderer } from "../ui/framexml_compat/FrameXmlDomRenderer.js";
 import { FrameXmlFontLoader } from "../ui/framexml_compat/FrameXmlFonts.js";
 import { FrameXmlTextureCache } from "../ui/framexml_compat/FrameXmlTextures.js";
 import { frontDoorGatewayOrigin } from "../glue/FrontDoor.js";
-import { FrameXmlBoot, FRAMEXML_VERTICAL_EXERCISE_EVENTS } from "./FrameXmlBoot.js";
-import { FRAMEXML_VERTICAL_TOC } from "./FrameXmlCorpus.js";
-import { CannedWorldSeam } from "./CannedWorldSeam.js";
-import { formatFrameXmlInventory } from "./FrameXmlInventory.js";
-import { installFrameXmlGameMenuButtons } from "./FrameXmlGameMenuOwner.js";
-import { FRAMEXML_CANNED_LFD_PLAYER_GUID } from "./FrameXmlLfdCanned.js";
-import { installFrameXmlLfdToggle } from "./FrameXmlLfdOwner.js";
-import { createFrameXmlFriendsOwner, installFrameXmlFriendsRoutes } from "./FrameXmlFriendsOwner.js";
-import { installFrameXmlLootAdapters } from "./FrameXmlLootOwner.js";
-import { installFrameXmlPopupsAdapters } from "./FrameXmlPopupsOwner.js";
-import { FRAMEXML_CANNED_POPUP_SCENES } from "./FrameXmlPopupsCanned.js";
-import { frameXmlCannedTradeItem } from "./FrameXmlTradeCanned.js";
-import { createLazyFrameXmlTradeSkillOwner } from "./FrameXmlTradeSkillOwner.js";
-import { FRAMEXML_CANNED_BLACKSMITHING, FRAMEXML_CANNED_ENCHANTING } from "./FrameXmlTradeSkillCanned.js";
+import { FrameXmlBoot, FRAMEXML_VERTICAL_EXERCISE_EVENTS } from "./runtime/FrameXmlBoot.js";
+import { FRAMEXML_VERTICAL_TOC } from "./runtime/FrameXmlCorpus.js";
+import { CannedWorldSeam } from "./runtime/CannedWorldSeam.js";
+import { formatFrameXmlInventory } from "./runtime/FrameXmlInventory.js";
+import { installFrameXmlGameMenuButtons } from "./menu/FrameXmlGameMenuOwner.js";
+import { FRAMEXML_CANNED_LFD_PLAYER_GUID } from "./social/FrameXmlLfdCanned.js";
+import { installFrameXmlLfdToggle } from "./social/FrameXmlLfdOwner.js";
+import { createFrameXmlFriendsOwner, installFrameXmlFriendsRoutes } from "./social/FrameXmlFriendsOwner.js";
+import { installFrameXmlLootAdapters } from "./items/FrameXmlLootOwner.js";
+import { installFrameXmlPopupsAdapters } from "./popups/FrameXmlPopupsOwner.js";
+import { FRAMEXML_CANNED_POPUP_SCENES } from "./popups/FrameXmlPopupsCanned.js";
+import { frameXmlCannedTradeItem } from "./social/FrameXmlTradeCanned.js";
+import { createLazyFrameXmlTradeSkillOwner } from "./spells/FrameXmlTradeSkillOwner.js";
+import { FRAMEXML_CANNED_BLACKSMITHING, FRAMEXML_CANNED_ENCHANTING } from "./spells/FrameXmlTradeSkillCanned.js";
 import { TRADE_STATUS_TRADE_ACCEPT } from "../../world/TradeProtocol.js";
-import { createFrameXmlNpcWindows } from "./FrameXmlGossipNpcWindows.js";
-import { FRAMEXML_CANNED_ARENA_LIST, FRAMEXML_CANNED_GUILD_LIST } from "./FrameXmlPetitionCanned.js";
-import { createLazyFrameXmlAuctionOwner } from "./FrameXmlAuctionOwner.js";
-import { createLazyFrameXmlSocketOwner } from "./FrameXmlSocketOwner.js";
-import { createLazyFrameXmlInspectOwner } from "./FrameXmlInspectOwner.js";
-import { routeFrameXmlInspectUnit } from "./FrameXmlInspectMount.js";
-import { CANNED_INSPECT_TARGET } from "./FrameXmlInspectCanned.js";
-import { createLazyFrameXmlBarberOwner } from "./FrameXmlBarberOwner.js";
-import { createLazyFrameXmlAchievementOwner, installFrameXmlAchievementHostGlobals } from "./FrameXmlAchievementOwner.js";
-import { createLazyFrameXmlGuildBankOwner } from "./FrameXmlGuildBankOwner.js";
-import { mountFrameXmlMacroBindingWindows } from "./FrameXmlMacroBindingMount.js";
-import { openFrameXmlMacro } from "./FrameXmlMacroController.js";
-import { openFrameXmlKeyBindings } from "./FrameXmlBindingController.js";
-import { installFrameXmlCalendarRoutes, mountFrameXmlCalendar } from "./FrameXmlCalendarOwner.js";
-import { openFrameXmlCalendar, toggleFrameXmlCalendar } from "./FrameXmlCalendarController.js";
-import { isolateFrameXmlPreviewBindings } from "./FrameXmlBinding.js";
-import { frameXmlOptionsPreview, openFrameXmlOptionsPreview } from "./FrameXmlOptionsPreview.js";
-import { mountFrameXmlRaidGrid } from "./FrameXmlRaidLod.js";
-import { mountFrameXmlBattlemaster } from "./FrameXmlBattlemasterOwner.js"; // 3.24
-import { mountFrameXmlQueueEye } from "./FrameXmlQueueEyeOwner.js"; // 3.24
-import { createFrameXmlHelpOwner, frameXmlHelpGate } from "./FrameXmlHelpOwner.js"; // 3.24
-import { publishFrameXmlHelp } from "./FrameXmlHelpController.js"; // 3.24
-import { publishFrameXmlBattlemaster } from "./FrameXmlBattlemasterController.js"; // 3.24
-import { FRAMEXML_CANNED_BATTLEMASTER_LIST } from "./FrameXmlBattlegrounds.js"; // 3.24
-import { frameXmlCannedRaid } from "./FrameXmlRaidLodCanned.js";
+import { createFrameXmlNpcWindows } from "./npc/FrameXmlGossipNpcWindows.js";
+import { FRAMEXML_CANNED_ARENA_LIST, FRAMEXML_CANNED_GUILD_LIST } from "./npc/FrameXmlPetitionCanned.js";
+import { createLazyFrameXmlAuctionOwner } from "./auction/FrameXmlAuctionOwner.js";
+import { createLazyFrameXmlSocketOwner } from "./items/FrameXmlSocketOwner.js";
+import { createLazyFrameXmlInspectOwner } from "./character/FrameXmlInspectOwner.js";
+import { routeFrameXmlInspectUnit } from "./character/FrameXmlInspectMount.js";
+import { CANNED_INSPECT_TARGET } from "./character/FrameXmlInspectCanned.js";
+import { createLazyFrameXmlBarberOwner } from "./npc/FrameXmlBarberOwner.js";
+import { createLazyFrameXmlAchievementOwner, installFrameXmlAchievementHostGlobals } from "./achievement/FrameXmlAchievementOwner.js";
+import { createLazyFrameXmlGuildBankOwner } from "./items/FrameXmlGuildBankOwner.js";
+import { mountFrameXmlMacroBindingWindows } from "./macros/FrameXmlMacroBindingMount.js";
+import { openFrameXmlMacro } from "./macros/FrameXmlMacroController.js";
+import { openFrameXmlKeyBindings } from "./input/FrameXmlBindingController.js";
+import { installFrameXmlCalendarRoutes, mountFrameXmlCalendar } from "./social/FrameXmlCalendarOwner.js";
+import { openFrameXmlCalendar, toggleFrameXmlCalendar } from "./social/FrameXmlCalendarController.js";
+import { isolateFrameXmlPreviewBindings } from "./input/FrameXmlBinding.js";
+import { frameXmlOptionsPreview, openFrameXmlOptionsPreview } from "./menu/FrameXmlOptionsPreview.js";
+import { mountFrameXmlRaidGrid } from "./social/FrameXmlRaidLod.js";
+import { mountFrameXmlBattlemaster } from "./pvp/FrameXmlBattlemasterOwner.js"; // 3.24
+import { mountFrameXmlQueueEye } from "./pvp/FrameXmlQueueEyeOwner.js"; // 3.24
+import { createFrameXmlHelpOwner, frameXmlHelpGate } from "./menu/FrameXmlHelpOwner.js"; // 3.24
+import { publishFrameXmlHelp } from "./menu/FrameXmlHelpController.js"; // 3.24
+import { publishFrameXmlBattlemaster } from "./pvp/FrameXmlBattlemasterController.js"; // 3.24
+import { FRAMEXML_CANNED_BATTLEMASTER_LIST } from "./pvp/FrameXmlBattlegrounds.js"; // 3.24
+import { frameXmlCannedRaid } from "./social/FrameXmlRaidLodCanned.js";
 
 /**
  * `framexml.html` — the dev entry for the in-world interface.

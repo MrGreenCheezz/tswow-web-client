@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { FrameXmlBoot } from "../dist/code/browser/framexml/FrameXmlBoot.js";
+import { FrameXmlBoot } from "../dist/code/browser/framexml/runtime/FrameXmlBoot.js";
 import { createFixtureProvider } from "../dist/code/browser/glue/GlueLoader.js";
 
 async function fixture(xml) {
@@ -113,8 +113,8 @@ test("the actual MPQ TutorialFrame exports and runs its named pulser", {
   skip: clientDirectory ? false : "no 3.3.5a client on this machine",
 }, async () => {
   const { openClientArchives } = await import("../tools/mpq.mjs");
-  const { CannedWorldSeam } = await import("../dist/code/browser/framexml/CannedWorldSeam.js");
-  const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/FrameXmlCorpus.js");
+  const { CannedWorldSeam } = await import("../dist/code/browser/framexml/runtime/CannedWorldSeam.js");
+  const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/runtime/FrameXmlCorpus.js");
   const chain = await openClientArchives(clientDirectory);
   const decoder = new TextDecoder();
   const boot = new FrameXmlBoot({ exercise: false, seam: new CannedWorldSeam(),

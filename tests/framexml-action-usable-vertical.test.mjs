@@ -5,9 +5,9 @@ import test from "node:test";
 // whose spell costs more mana than the player has is tinted blue by ActionButton_UpdateUsable (IsUsableAction's
 // notEnoughMana), and once the mana is there the seam's ACTIONBAR_UPDATE_USABLE turns it white again — no other
 // event in between. A stealth-only spell outside stealth is grey (0.4). Colours are read back from Lua.
-const { FrameXmlBoot } = await import("../dist/code/browser/framexml/FrameXmlBoot.js");
-const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
-const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/FrameXmlCorpus.js");
+const { FrameXmlBoot } = await import("../dist/code/browser/framexml/runtime/FrameXmlBoot.js");
+const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
+const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/runtime/FrameXmlCorpus.js");
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
 const { WorldClient } = await import("../dist/code/world/WorldClient.js");
 const { WorldStore } = await import("../dist/code/world/WorldStore.js");

@@ -10,8 +10,8 @@ import test from "node:test";
 // Wow.exe 0x006147c0 builds them, over the gateway's v=15 `dispelType`/`debuffType` and the v=14
 // attribute words. isStealable is 0x0053d680 with the steal mask of 0x00542263.
 
-const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
-const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
+const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
+const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
 const { AURA_FLAGS } = await import("../dist/code/world/AuraProtocol.js");
 const { debuffTypeBorder } = await import("../dist/code/browser/ui/DebuffType.js");
 
@@ -235,12 +235,12 @@ test("hidden aura subtrees do not dispatch OnUpdate or produce renderer work", (
 // ── framexml-aura-seam.test.mjs
 {
 const { CannedWorldSeam, CANNED_AURA_FIXTURES, CANNED_TARGET_AURA_FIXTURES, CANNED_TARGET } =
-  await import("../dist/code/browser/framexml/CannedWorldSeam.js");
+  await import("../dist/code/browser/framexml/runtime/CannedWorldSeam.js");
 const {
   FRAMEXML_SEAM_BINDINGS,
   FRAMEXML_SEAM_EVENTS,
   FRAMEXML_SEAM_NAMES,
-} = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
+} = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
 
 function harness() {
   let now = 100;

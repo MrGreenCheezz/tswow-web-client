@@ -21,9 +21,9 @@ const available = clientDirectory !== undefined
   && ADDONS.every((name) => existsSync(join(clientDirectory, "Interface", "AddOns", name)));
 const withMsbt = { skip: available ? false : "the client's MikScrollingBattleText/MSBTOptions are not installed", concurrency: false };
 
-const { FrameXmlBoot } = await import("../dist/code/browser/framexml/FrameXmlBoot.js");
-const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/FrameXmlCorpus.js");
-const { CannedWorldSeam } = await import("../dist/code/browser/framexml/CannedWorldSeam.js");
+const { FrameXmlBoot } = await import("../dist/code/browser/framexml/runtime/FrameXmlBoot.js");
+const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/runtime/FrameXmlCorpus.js");
+const { CannedWorldSeam } = await import("../dist/code/browser/framexml/runtime/CannedWorldSeam.js");
 const chain = available ? await (await import("../tools/mpq.mjs")).clientArchives(clientDirectory) : undefined;
 after(() => chain?.close());
 const decoder = new TextDecoder("utf-8");

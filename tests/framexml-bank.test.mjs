@@ -11,8 +11,8 @@ import test from "node:test";
 // PLAYERBANKSLOTS_CHANGED from the seam's own inventory edge while a banker's permission stands (and
 // no bank work at all without one), a late item query repainting the open bank, and
 // UnitName/UnitExists("npc") for the conversation, flight master and banker.
-const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
-const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
+const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
+const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
 
 const call = (name, seam, ...args) => FRAMEXML_SEAM_BINDINGS[name](seam, args);
@@ -180,8 +180,8 @@ const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js")
 const {
   FRAMEXML_BANK_BINDINGS, FrameXmlBankModel, frameXmlBankButtonInventoryId, frameXmlBankContainer,
   frameXmlBankInventorySlot, frameXmlIsBankContainer,
-} = await import("../dist/code/browser/framexml/FrameXmlBank.js");
-const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
+} = await import("../dist/code/browser/framexml/items/FrameXmlBank.js");
+const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
 const { bankSlotResultText } = await import("../dist/code/world/BankProtocol.js");
 
 const ENTRY = UPDATE_FIELDS.OBJECT_FIELD_ENTRY.offset;

@@ -10,7 +10,7 @@
  * same instance, so the two interfaces answer the same.
  */
 import { game } from "../game/Context.js";
-import { FrameXmlPetActionBarLive } from "../framexml/FrameXmlPetActionBarLive.js";
+import { FrameXmlPetActionBarLive } from "../framexml/hud/FrameXmlPetActionBarLive.js";
 import { ACT_DISABLED, ACT_ENABLED, type PetSpellEntry } from "../../world/PetProtocol.js";
 import { nativeString } from "./Strings.js";
 import { cooldownLabel } from "./Widgets.js"; // L7 4.03

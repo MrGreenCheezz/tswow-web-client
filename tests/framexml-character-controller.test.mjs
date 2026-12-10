@@ -49,7 +49,7 @@ const {
   frameXmlCharacterOpen,
   publishFrameXmlCharacter,
   toggleFrameXmlCharacter,
-} = await import("../dist/code/browser/framexml/FrameXmlCharacterController.js");
+} = await import("../dist/code/browser/framexml/character/FrameXmlCharacterController.js");
 
 function frame(name, type, parent, scripts = [], calls = [{ method: "SetRotation", args: [] }]) {
   const value = {

@@ -117,7 +117,7 @@ function staleCreationFetch(asked, restarted = true) {
 }
 
 test("1.15/1.14b review: a cached pre-restart ?v=4 answer without class flags is asked once more past the cache", async () => {
-  const { ensureFrameXmlCreationNames } = await import("../dist/code/browser/framexml/FrameXmlCharacterStats.js");
+  const { ensureFrameXmlCreationNames } = await import("../dist/code/browser/framexml/character/FrameXmlCharacterStats.js");
   const { classFlags, classSpellFamily } = await import("../dist/code/browser/ui/UnitSnapshot.js");
   const asked = [];
   assert.equal(await ensureFrameXmlCreationNames("http://127.0.0.1:8090", staleCreationFetch(asked)), true);

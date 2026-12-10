@@ -3,9 +3,9 @@ import test from "node:test";
 
 // The totem bar, the hit indicator and the temporary weapon enchants over a fake world
 // (FrameXmlHudMechanicsLive.ts through LiveWorldSeam), and the two packets WorldClient sends.
-const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
-const { FrameXmlHudMechanicsLive } = await import("../dist/code/browser/framexml/FrameXmlHudMechanicsLive.js");
-const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
+const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
+const { FrameXmlHudMechanicsLive } = await import("../dist/code/browser/framexml/hud/FrameXmlHudMechanicsLive.js");
+const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
 const { OPCODES } = await import("../dist/code/generated/opcodes.js");
 const { PacketWriter } = await import("../dist/code/protocol/PacketWriter.js");

@@ -18,16 +18,16 @@ import { showTarget } from "../ui/Frames.js";
 import { unitDisplayName } from "../ui/UnitNames.js";
 import { interactWithGuid, interactWithTarget } from "../ui/Npc.js";
 import { toggleGameWindow } from "../ui/Windows.js";
-import { toggleFrameXmlWorldMap } from "../framexml/FrameXmlWorldMapPublication.js";
+import { toggleFrameXmlWorldMap } from "../framexml/map/FrameXmlWorldMapPublication.js";
 import { toggleSetting } from "../ui/Settings.js";
-import { toggleFrameXmlPvp } from "../framexml/FrameXmlPvpController.js";
-import { toggleFrameXmlLfd } from "../framexml/FrameXmlLfdController.js";
+import { toggleFrameXmlPvp } from "../framexml/pvp/FrameXmlPvpController.js";
+import { toggleFrameXmlLfd } from "../framexml/social/FrameXmlLfdController.js";
 import {
   toggleFrameXmlBags,
   toggleFrameXmlKeyring,
-} from "../framexml/FrameXmlBagController.js";
-import { toggleFrameXmlQuest } from "../framexml/FrameXmlQuestController.js";
-import { toggleFrameXmlTalent } from "../framexml/FrameXmlTalentController.js";
+} from "../framexml/items/FrameXmlBagController.js";
+import { toggleFrameXmlQuest } from "../framexml/quests/FrameXmlQuestController.js";
+import { toggleFrameXmlTalent } from "../framexml/talents/FrameXmlTalentController.js";
 import { ACTION_BAR_PAGES, ACTION_BAR_SLOTS, type InputAction, EXTRA_ACTION_BAR_SLOTS } from "./Bindings.js";
 import { isGrounded, toggleAutoRun, toggleWalkRun } from "./Movement.js";
 import { followTarget } from "./FollowCommand.js";
@@ -36,14 +36,14 @@ import { notice } from "../ui/Notices.js";
 import { UNIT_STAND_STATE_SIT, UNIT_STAND_STATE_STAND } from "../../world/CharacterProgressProtocol.js";
 import { UPDATE_FIELDS } from "../../generated/updateFields.js";
 import { playerInventory } from "../game/Inventory.js";
-import { toggleFrameXmlBackpack, toggleFrameXmlBag } from "../framexml/FrameXmlBagController.js";
-import { toggleFrameXmlCharacter, toggleFrameXmlCharacterTab } from "../framexml/FrameXmlCharacterController.js";
-import { toggleFrameXmlSpellBook } from "../framexml/FrameXmlSpellBookController.js";
-import { toggleFrameXmlFriends } from "../framexml/FrameXmlFriendsController.js";
-import { frameXmlClassHasRelicSlot } from "../framexml/FrameXmlRelicSlot.js";
-import { frameXmlShapeshiftForms } from "../framexml/FrameXmlShapeshiftForms.js";
-import { toggleFrameXmlScoreboard } from "../framexml/FrameXmlScoreboardController.js"; // 3.24
-import { toggleFrameXmlBattlefieldMinimap, toggleFrameXmlMinimap } from "../framexml/FrameXmlBattlefieldMinimapKey.js"; // 05.10-L17t; 3.11
+import { toggleFrameXmlBackpack, toggleFrameXmlBag } from "../framexml/items/FrameXmlBagController.js";
+import { toggleFrameXmlCharacter, toggleFrameXmlCharacterTab } from "../framexml/character/FrameXmlCharacterController.js";
+import { toggleFrameXmlSpellBook } from "../framexml/spells/FrameXmlSpellBookController.js";
+import { toggleFrameXmlFriends } from "../framexml/social/FrameXmlFriendsController.js";
+import { frameXmlClassHasRelicSlot } from "../framexml/items/FrameXmlRelicSlot.js";
+import { frameXmlShapeshiftForms } from "../framexml/hud/FrameXmlShapeshiftForms.js";
+import { toggleFrameXmlScoreboard } from "../framexml/pvp/FrameXmlScoreboardController.js"; // 3.24
+import { toggleFrameXmlBattlefieldMinimap, toggleFrameXmlMinimap } from "../framexml/map/FrameXmlBattlefieldMinimapKey.js"; // 05.10-L17t; 3.11
 import { minimapSettings, setMinimapRotation, zoomMinimap } from "../ui/Minimap.js";
 import { pressPetButton } from "../ui/PetCommands.js";
 import { castSpell } from "../ui/SpellCast.js";

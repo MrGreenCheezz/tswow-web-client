@@ -6,9 +6,9 @@ import test from "node:test";
 
 // ── framexml-live-merchant-seam.test.mjs
 {
-const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
+const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
 const { FRAMEXML_SEAM_BINDINGS, FRAMEXML_SEAM_EVENTS } =
-  await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
+  await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
 const { itemChatLink } = await import("../dist/code/browser/ui/ChatLink.js");
 
@@ -325,7 +325,7 @@ const {
   frameXmlMerchantOpen,
   notifyFrameXmlMerchant,
   publishFrameXmlMerchant,
-} = await import("../dist/code/browser/framexml/FrameXmlMerchantController.js");
+} = await import("../dist/code/browser/framexml/npc/FrameXmlMerchantController.js");
 
 test("Merchant owner is identity-safe and forwards forced metadata refreshes", () => {
   const calls = [];
@@ -367,9 +367,9 @@ const { WorldClient } = await import("../dist/code/world/WorldClient.js");
 const { WorldState } = await import("../dist/code/world/WorldState.js");
 const { WorldStore } = await import("../dist/code/world/WorldStore.js");
 const { buildBuyItemInSlot } = await import("../dist/code/world/VendorSlotProtocol.js");
-const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
-const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
-const merchant = await import("../dist/code/browser/framexml/FrameXmlMerchantCursor.js");
+const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
+const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
+const merchant = await import("../dist/code/browser/framexml/npc/FrameXmlMerchantCursor.js");
 
 const offset = (name) => UPDATE_FIELDS[name].offset;
 const PLAYER = 0x10n;
@@ -550,7 +550,7 @@ test("the pieces: the container guid, no merchant, no row", () => {
 // ── framexml-merchant-metadata.test.mjs
 {
 const { createFrameXmlMerchantMetadataCoordinator } = await import(
-  "../dist/code/browser/framexml/FrameXmlMerchantMetadata.js",
+  "../dist/code/browser/framexml/npc/FrameXmlMerchantMetadata.js",
 );
 
 function vendor() {
@@ -683,9 +683,9 @@ test("merchant observes metadata completed by another pending loader on the next
 // ── framexml-merchant-seam.test.mjs
 {
 const { CannedWorldSeam, CANNED_MERCHANT } =
-  await import("../dist/code/browser/framexml/CannedWorldSeam.js");
+  await import("../dist/code/browser/framexml/runtime/CannedWorldSeam.js");
 const { FRAMEXML_SEAM_BINDINGS, FRAMEXML_SEAM_EVENTS } =
-  await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
+  await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
 
 function api(seam, name, ...args) {
   const binding = FRAMEXML_SEAM_BINDINGS[name];

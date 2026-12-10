@@ -14,7 +14,7 @@ import test from "node:test";
 // CONFIRM_LOOT_DISTRIBUTION popup kept (LootFrame.lua GroupLootDropDown_GiveLoot, StaticPopup.lua) still names the
 // player whose name it showed. Read 2026-10-04 (byte listing of 0x6fa770, 0x588920, 0x589600; call sites).
 
-const { FrameXmlLootModel } = await import("../dist/code/browser/framexml/FrameXmlLoot.js");
+const { FrameXmlLootModel } = await import("../dist/code/browser/framexml/items/FrameXmlLoot.js");
 
 const SELF = 1n;
 const CORPSE = 0xf130000c3500002an;
@@ -104,14 +104,14 @@ test("the slots are placed by the roster of the frame the list came in, not of t
 });
 
 test("a guid off the raid roster takes no place, even ahead of everyone (0x6fa690 drops it)", async () => {
-  const { frameXmlMasterLootTable } = await import("../dist/code/browser/framexml/FrameXmlMasterLoot.js");
+  const { frameXmlMasterLootTable } = await import("../dist/code/browser/framexml/items/FrameXmlMasterLoot.js");
   const table = frameXmlMasterLootTable([77n, 2n], { selfGuid: SELF, ownSubGroup: 1, members: [{ guid: 2n, subGroup: 0 }] });
   assert.deepEqual(table.slice(0, 2), [2n, undefined]);
   assert.equal(table.filter((guid) => guid !== undefined).length, 1);
 });
 
 test("the unit tooltip's loot lines: a master looter whose name is not known yet writes no line", async () => {
-  const { frameXmlLootOwnerLines } = await import("../dist/code/browser/framexml/FrameXmlLootOwnerTooltip.js");
+  const { frameXmlLootOwnerLines } = await import("../dist/code/browser/framexml/tooltips/FrameXmlLootOwnerTooltip.js");
   assert.deepEqual(frameXmlLootOwnerLines({ masterLooterGuid: 8n, allowedLooterGuid: 0n }, () => undefined), []);
 });
 
@@ -134,8 +134,8 @@ test("in a party the index is the packet place whatever the group list does", ()
 // subgroup inside one, a guid off the roster dropped), slot i - 1 (0x6fa770), the name from the name cache
 // (0x67d770) and UPDATE_MASTER_LOOT_LIST when an asked name comes (0x588150); read 2026-10-04.
 
-const { frameXmlMasterLootTable, FRAMEXML_MASTER_LOOT_SLOTS } = await import("../dist/code/browser/framexml/FrameXmlMasterLoot.js");
-const { FrameXmlLootModel } = await import("../dist/code/browser/framexml/FrameXmlLoot.js");
+const { frameXmlMasterLootTable, FRAMEXML_MASTER_LOOT_SLOTS } = await import("../dist/code/browser/framexml/items/FrameXmlMasterLoot.js");
+const { FrameXmlLootModel } = await import("../dist/code/browser/framexml/items/FrameXmlLoot.js");
 
 const SELF = 1n;
 
@@ -192,7 +192,7 @@ test("the name comes from the name cache: nil and asked while unknown, UPDATE_MA
 
 // SMSG_LOOT_LIST's consumer (5.28): the unit tooltip's MASTER_LOOTER and LOOT lines (Wow.exe 0x622220, the owners
 // kept on the unit by 0x71ca50; a list for a unit not in view is dropped).
-const { frameXmlLootOwnerLines, frameXmlLootOwnerText } = await import("../dist/code/browser/framexml/FrameXmlLootOwnerTooltip.js");
+const { frameXmlLootOwnerLines, frameXmlLootOwnerText } = await import("../dist/code/browser/framexml/tooltips/FrameXmlLootOwnerTooltip.js");
 const { PacketWriter } = await import("../dist/code/protocol/PacketWriter.js");
 const { OPCODES } = await import("../dist/code/generated/opcodes.js");
 const { WorldClient } = await import("../dist/code/world/WorldClient.js");
@@ -250,7 +250,7 @@ test("WorldClient keeps a loot list on its corpse, drops one for a unit not in v
 });
 
 test("LiveWorldSeam.unitLootOwners: the unit's lines, an unknown name asked for", async () => {
-  const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
+  const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
   const corpse = 0x77n;
   const asked = [];
   const world = {

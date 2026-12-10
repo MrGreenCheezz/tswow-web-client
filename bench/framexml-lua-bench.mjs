@@ -78,9 +78,9 @@ if (variantDir) {
 }
 
 const at = (rel) => new URL(rel, root).href;
-const { FrameXmlBoot } = await import(at("dist/code/browser/framexml/FrameXmlBoot.js"));
-const { CannedWorldSeam } = await import(at("dist/code/browser/framexml/CannedWorldSeam.js"));
-const { FRAMEXML_VERTICAL_TOC } = await import(at("dist/code/browser/framexml/FrameXmlCorpus.js"));
+const { FrameXmlBoot } = await import(at("dist/code/browser/framexml/runtime/FrameXmlBoot.js"));
+const { CannedWorldSeam } = await import(at("dist/code/browser/framexml/runtime/CannedWorldSeam.js"));
+const { FRAMEXML_VERTICAL_TOC } = await import(at("dist/code/browser/framexml/runtime/FrameXmlCorpus.js"));
 const { GlueWidgetBinder } = await import(at("dist/code/browser/glue/GlueWidgets.js"));
 const { GlueLuaVm } = await import(at("dist/code/browser/glue/GlueLua.js"));
 const { clientArchives } = await import(at("tools/mpq.mjs"));

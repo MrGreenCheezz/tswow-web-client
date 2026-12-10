@@ -173,13 +173,13 @@ globalThis.window = {
 };
 globalThis.location = globalThis.window.location;
 
-const { FrameXmlBoot } = await import("../dist/code/browser/framexml/FrameXmlBoot.js");
+const { FrameXmlBoot } = await import("../dist/code/browser/framexml/runtime/FrameXmlBoot.js");
 const { FrameXmlDomRenderer } = await import("../dist/code/browser/ui/framexml_compat/FrameXmlDomRenderer.js");
 const { game } = await import("../dist/code/browser/game/Context.js");
 const { updateMinimap } = await import("../dist/code/browser/ui/Minimap.js");
 const { showAuras, updateAuraDurations } = await import("../dist/code/browser/ui/Auras.js");
 const { mountFrameXmlVertical, unmountFrameXmlVertical } =
-  await import("../dist/code/browser/framexml/FrameXmlWorldMount.js");
+  await import("../dist/code/browser/framexml/runtime/FrameXmlWorldMount.js");
 
 const playerAura = {
   slot: 0,

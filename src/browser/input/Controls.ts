@@ -33,12 +33,12 @@ import { vehicleCatalog } from "../data/VehicleClient.js";
 import { cancelLogoutCountdown, gameMenuOpen, logoutCountdownOpen, toggleGameMenu } from "../ui/GameMenu.js";
 import {
   escapeFrameXmlGameMenu, registerFrameXmlNativeEscape, type FrameXmlNativeEscape,
-} from "../framexml/FrameXmlGameMenuController.js";
+} from "../framexml/menu/FrameXmlGameMenuController.js";
 import {
   closeFrameXmlPopups, frameXmlPopupsDropCursorItem, frameXmlPopupsOpen,
-} from "../framexml/FrameXmlPopupsController.js";
-import { stopFrameXmlTradeSkillTargeting } from "../framexml/FrameXmlTradeSkillController.js";
-import { frameXmlKeyBindingsOpen, toggleFrameXmlKeyBindings } from "../framexml/FrameXmlBindingController.js";
+} from "../framexml/popups/FrameXmlPopupsController.js";
+import { stopFrameXmlTradeSkillTargeting } from "../framexml/spells/FrameXmlTradeSkillController.js";
+import { frameXmlKeyBindingsOpen, toggleFrameXmlKeyBindings } from "../framexml/input/FrameXmlBindingController.js";
 import { notice } from "../ui/Notices.js";
 import {
   cancelGroundTarget, groundPointInRange, groundTargetRange, pendingGroundTarget,

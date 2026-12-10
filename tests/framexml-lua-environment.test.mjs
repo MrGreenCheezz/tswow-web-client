@@ -5,7 +5,7 @@ import test from "node:test";
 // the stock secure layer runs on — RestrictedFrames.lua's frame handles are `newproxy(prototype)`
 // userdata checked with `type(handle) == "userdata"`, and RestrictedExecution.lua builds every
 // secure snippet with `setfenv(def, {})` / `setfenv(def, env)` (:96, :103).
-const { FrameXmlBoot } = await import("../dist/code/browser/framexml/FrameXmlBoot.js");
+const { FrameXmlBoot } = await import("../dist/code/browser/framexml/runtime/FrameXmlBoot.js");
 const { createFixtureProvider } = await import("../dist/code/browser/glue/GlueLoader.js");
 
 async function boot(source) {

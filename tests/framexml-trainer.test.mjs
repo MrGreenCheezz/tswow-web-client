@@ -7,9 +7,9 @@ import test from "node:test";
 
 // ── framexml-live-trainer-buy.test.mjs
 {
-const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
+const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
 const { FRAMEXML_SEAM_BINDINGS } = await import(
-  "../dist/code/browser/framexml/FrameXmlWorldSeam.js",
+  "../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js",
 );
 const { WorldClient } = await import("../dist/code/world/WorldClient.js");
 const { OPCODES } = await import("../dist/code/generated/opcodes.js");
@@ -105,13 +105,13 @@ test("12.10: a trainer service's description is written through the description 
 // 0x5961f0; read 2026-10-02), over a live WorldClient; and the learn-effect table behind them (3.23F).
 
 const { frameXmlTrainerDisplay, frameXmlTrainerDefaultSelection, FrameXmlTrainerList } =
-  await import("../dist/code/browser/framexml/FrameXmlTrainerGroups.js");
+  await import("../dist/code/browser/framexml/npc/FrameXmlTrainerGroups.js");
 const {
   frameXmlTrainerServiceGroup, frameXmlTrainerSkillLine, frameXmlTradeskillServiceGroup, TRADESKILL_SERVICE_GROUP_NAMES,
-} = await import("../dist/code/browser/framexml/FrameXmlTrainerRequirements.js");
+} = await import("../dist/code/browser/framexml/npc/FrameXmlTrainerRequirements.js");
 const { globalString, GLOBAL_STRING_DATA_AVAILABLE } = await import("../dist/code/generated/globalStrings.js");
-const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
-const { FRAMEXML_SEAM_BINDINGS, FRAMEXML_SEAM_EVENTS } = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
+const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
+const { FRAMEXML_SEAM_BINDINGS, FRAMEXML_SEAM_EVENTS } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
 const { WorldClient } = await import("../dist/code/world/WorldClient.js");
 const { OPCODES } = await import("../dist/code/generated/opcodes.js");
 const { PacketReader } = await import("../dist/code/protocol/PacketReader.js");
@@ -505,12 +505,12 @@ test("the route's version, path and validator agree with the gateway", { skip: !
 // after the visible ones, reached by every index function (DAT_00c0e4a0), sorted by the CRT qsort 0x0040be50
 // (VS2005) — and the collapse and line filter surviving everything but a new list (0x00596450 vs 0x00596b00).
 
-const { frameXmlMsvcQsort } = await import("../dist/code/browser/framexml/FrameXmlMsvcQsort.js");
+const { frameXmlMsvcQsort } = await import("../dist/code/browser/framexml/runtime/FrameXmlMsvcQsort.js");
 const { frameXmlTrainerSort, frameXmlTrainerSortedSelection } =
-  await import("../dist/code/browser/framexml/FrameXmlTrainerSort.js");
-const { FrameXmlTrainerList } = await import("../dist/code/browser/framexml/FrameXmlTrainerGroups.js");
-const { FrameXmlTrainerListChanges } = await import("../dist/code/browser/framexml/FrameXmlTrainerListChange.js");
-const { frameXmlTrainerBuyAll } = await import("../dist/code/browser/framexml/FrameXmlTrainerSkillLines.js");
+  await import("../dist/code/browser/framexml/npc/FrameXmlTrainerSort.js");
+const { FrameXmlTrainerList } = await import("../dist/code/browser/framexml/npc/FrameXmlTrainerGroups.js");
+const { FrameXmlTrainerListChanges } = await import("../dist/code/browser/framexml/npc/FrameXmlTrainerListChange.js");
+const { frameXmlTrainerBuyAll } = await import("../dist/code/browser/framexml/npc/FrameXmlTrainerSkillLines.js");
 
 const byKey = (a, b) => a.key - b.key;
 const items = (keys) => [...keys].map((key, index) => ({ key: Number(key), name: String.fromCharCode(97 + index) }));
@@ -632,13 +632,13 @@ test("WorldClient's callbacks: a purchase's answer changes no list, its refresh 
 // ── framexml-trainer-seam.test.mjs
 {
 const { CannedWorldSeam, CANNED_TRAINER } = await import(
-  "../dist/code/browser/framexml/CannedWorldSeam.js",
+  "../dist/code/browser/framexml/runtime/CannedWorldSeam.js",
 );
 const { LiveWorldSeam } = await import(
-  "../dist/code/browser/framexml/LiveWorldSeam.js",
+  "../dist/code/browser/framexml/runtime/LiveWorldSeam.js",
 );
 const { FRAMEXML_SEAM_BINDINGS, FRAMEXML_SEAM_EVENTS } = await import(
-  "../dist/code/browser/framexml/FrameXmlWorldSeam.js",
+  "../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js",
 );
 
 function api(seam, name, ...args) {
@@ -713,13 +713,13 @@ test("3.24: trainer type 2 is the stock profession trainer — its rows, IsTrade
 });
 
 test("3.24: stock ClassTrainerFrame answers every type SMSG_TRAINER_LIST carries — the profession trainer too", async () => {
-  const { frameXmlStockTrainerType } = await import("../dist/code/browser/framexml/FrameXmlTrainerController.js");
+  const { frameXmlStockTrainerType } = await import("../dist/code/browser/framexml/npc/FrameXmlTrainerController.js");
   assert.deepEqual([0, 1, 2, 3].map(frameXmlStockTrainerType), [true, true, true, true]);
   assert.deepEqual([undefined, -1, 4, 7].map(frameXmlStockTrainerType), [false, false, false, false]);
 });
 
 test("trainer ownership controller is identity-safe and closes the published owner", async () => {
-  const ownerModule = await import("../dist/code/browser/framexml/FrameXmlTrainerController.js");
+  const ownerModule = await import("../dist/code/browser/framexml/npc/FrameXmlTrainerController.js");
   let disposed = 0;
   const owner = {
     isOpen: () => false, show() {}, hide() {}, close: () => true, refresh() {},
@@ -743,7 +743,7 @@ test("trainer ownership controller is identity-safe and closes the published own
 });
 
 test("trainer controller demotes identity-safely when a published owner throws", async () => {
-  const ownerModule = await import("../dist/code/browser/framexml/FrameXmlTrainerController.js");
+  const ownerModule = await import("../dist/code/browser/framexml/npc/FrameXmlTrainerController.js");
   let demoted = 0;
   const owner = {
     isOpen: () => true, show() {}, hide() {}, close: () => { throw new Error("close failed"); },
@@ -786,7 +786,7 @@ test("lazy trainer owner keeps native panel pending, then hands off only after t
   globalThis.location = globalThis.window.location;
   globalThis.localStorage = { getItem: () => null, setItem() {}, removeItem() {} };
   const { createLazyFrameXmlTrainerOwner } = await import(
-    "../dist/code/browser/framexml/FrameXmlWorldMount.js",
+    "../dist/code/browser/framexml/runtime/FrameXmlWorldMount.js",
   );
   const seam = new CannedWorldSeam();
   seam.attach(pump());
@@ -869,7 +869,7 @@ async function trainerOwnerFixture({
   hideCloses = false,
 } = {}) {
   const { createLazyFrameXmlTrainerOwner } = await import(
-    "../dist/code/browser/framexml/FrameXmlWorldMount.js",
+    "../dist/code/browser/framexml/runtime/FrameXmlWorldMount.js",
   );
   const { trainerWindow } = await import("../dist/code/browser/ui/Dom.js");
   trainerWindow.hidden = false;
@@ -1189,11 +1189,11 @@ test("live trainer keeps raw ability prerequisites neutral and closes a professi
 // has them — GetTrainerSkillLines 0x594650, GetTrainerSkillLineFilter 0x593eb0, SetTrainerSkillLineFilter
 // 0x596010 → 0x595010 → 0x594ba0, BuyTrainerService 0x595e60 → 0x594e50 / 0x594da0 (ClassTrainerFrame.cpp).
 
-const { FrameXmlTrainerList } = await import("../dist/code/browser/framexml/FrameXmlTrainerGroups.js");
+const { FrameXmlTrainerList } = await import("../dist/code/browser/framexml/npc/FrameXmlTrainerGroups.js");
 const { FrameXmlTrainerLineFilter, TRAINER_LINE_FILTER_ALL } =
-  await import("../dist/code/browser/framexml/FrameXmlTrainerSkillLines.js");
-const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
-const { FRAMEXML_SEAM_BINDINGS, FRAMEXML_SEAM_EVENTS } = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
+  await import("../dist/code/browser/framexml/npc/FrameXmlTrainerSkillLines.js");
+const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
+const { FRAMEXML_SEAM_BINDINGS, FRAMEXML_SEAM_EVENTS } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
 const { WorldClient } = await import("../dist/code/world/WorldClient.js");
 const { OPCODES } = await import("../dist/code/generated/opcodes.js");
 const { PacketReader } = await import("../dist/code/protocol/PacketReader.js");
@@ -1379,7 +1379,7 @@ test("BuyTrainerService(0) buys every visible available row in turn; nil is a us
 });
 
 test("the canned trainer with skill lines answers through the same list: headers, collapse, filter, buy all", async () => {
-  const { CannedWorldSeam, CANNED_GROUPED_TRAINER, CANNED_TRAINER } = await import("../dist/code/browser/framexml/CannedWorldSeam.js");
+  const { CannedWorldSeam, CANNED_GROUPED_TRAINER, CANNED_TRAINER } = await import("../dist/code/browser/framexml/runtime/CannedWorldSeam.js");
   const grouped = new CannedWorldSeam(undefined, undefined, undefined, undefined, undefined, undefined,
     undefined, undefined, undefined, undefined, undefined, CANNED_GROUPED_TRAINER);
   const fired = [];

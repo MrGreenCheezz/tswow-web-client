@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { installFakeUiDocument } from "./fixtures/fake-ui-document.mjs";
 
-const { FRAMEXML_NEUTRAL_PRELUDE } = await import("../dist/code/browser/framexml/FrameXmlNeutralApi.js");
+const { FRAMEXML_NEUTRAL_PRELUDE } = await import("../dist/code/browser/framexml/runtime/FrameXmlNeutralApi.js");
 const { GlueLuaVm } = await import("../dist/code/browser/glue/GlueLua.js");
 
 let clientDirectory;
@@ -42,10 +42,10 @@ test("MPQ WatchFrame lists a watched quest off the displayed map once VARIABLES_
     const restore = installFakeUiDocument();
     try {
       const { clientArchives } = await import("../tools/mpq.mjs");
-      const { FrameXmlBoot } = await import("../dist/code/browser/framexml/FrameXmlBoot.js");
+      const { FrameXmlBoot } = await import("../dist/code/browser/framexml/runtime/FrameXmlBoot.js");
       const { CannedWorldSeam, CANNED_QUESTS, CANNED_ACTION_BAR, CANNED_CONTAINERS, CANNED_EQUIPMENT } =
-        await import("../dist/code/browser/framexml/CannedWorldSeam.js");
-      const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/FrameXmlCorpus.js");
+        await import("../dist/code/browser/framexml/runtime/CannedWorldSeam.js");
+      const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/runtime/FrameXmlCorpus.js");
       const chain = await clientArchives(clientDirectory);
       const decoder = new TextDecoder("utf-8");
       // The canned quest, watched, but with no POI on the displayed map (CURRENT_MAP_QUESTS stays empty).

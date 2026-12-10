@@ -298,7 +298,7 @@ test("ground spells arm the reticle, clicks resolve it, Esc and right-click rele
     "../src/browser/ui/ActionSlots.ts",
     "../src/browser/ui/CombatCommands.ts",
     "../src/browser/ui/ItemSlots.ts",
-    "../src/browser/framexml/LiveWorldSeam.ts",
+    "../src/browser/framexml/runtime/LiveWorldSeam.ts",
     "../src/browser/ui/WindowActions.ts",
   ]) {
     const source = await readFile(new URL(path, import.meta.url), "utf8");

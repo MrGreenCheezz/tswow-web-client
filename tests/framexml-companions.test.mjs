@@ -4,11 +4,11 @@ import test from "node:test";
 // The stock pet page's companion C API over a fake world through LiveWorldSeam
 // (FrameXmlCompanions.ts): the classifier, the name order, the summon state, the events, the
 // cursor, the cooldown and the pet page's five calls. No client data.
-const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
-const { FRAMEXML_SEAM_BINDINGS, FRAMEXML_SEAM_NAMES } = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
+const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
+const { FRAMEXML_SEAM_BINDINGS, FRAMEXML_SEAM_NAMES } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
 const {
   FrameXmlCompanionModel, frameXmlCompanionKind, frameXmlCompanionCreature, frameXmlUnitMounted,
-} = await import("../dist/code/browser/framexml/FrameXmlCompanions.js");
+} = await import("../dist/code/browser/framexml/character/FrameXmlCompanions.js");
 const { ACTION_BUTTON_SPELL } = await import("../dist/code/world/ActionBarProtocol.js");
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
 

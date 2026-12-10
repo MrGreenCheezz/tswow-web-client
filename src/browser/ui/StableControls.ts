@@ -1,7 +1,7 @@
 import { MAX_PET_STABLES, STABLED_PET_ACTIVE, STABLED_PET_STABLED, type StableList } from "../../world/StableProtocol.js";
 import type { WorldClient } from "../../world/WorldClient.js";
 import { game } from "../game/Context.js";
-import { frameXmlStablePublished } from "../framexml/FrameXmlStableController.js";
+import { frameXmlStablePublished } from "../framexml/npc/FrameXmlStableController.js";
 import { formatMoney } from "./Format.js";
 import { confirmPanel, textLine } from "./Widgets.js";
 

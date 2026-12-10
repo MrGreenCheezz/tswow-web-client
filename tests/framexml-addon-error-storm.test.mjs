@@ -21,9 +21,9 @@ const available = clientDirectory !== undefined
   && ADDONS.every((name) => existsSync(join(clientDirectory, "Interface", "AddOns", name)));
 const withAddons = { skip: available ? false : "the client's AnyIDTooltip/MikScrollingBattleText are not installed" };
 
-const { FrameXmlBoot } = await import("../dist/code/browser/framexml/FrameXmlBoot.js");
-const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/FrameXmlCorpus.js");
-const { CannedWorldSeam } = await import("../dist/code/browser/framexml/CannedWorldSeam.js");
+const { FrameXmlBoot } = await import("../dist/code/browser/framexml/runtime/FrameXmlBoot.js");
+const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/runtime/FrameXmlCorpus.js");
+const { CannedWorldSeam } = await import("../dist/code/browser/framexml/runtime/CannedWorldSeam.js");
 
 test("eager client add-ons run frames and unit tooltips without a per-frame Lua error", withAddons, async () => {
   const { clientArchives } = await import("../tools/mpq.mjs");

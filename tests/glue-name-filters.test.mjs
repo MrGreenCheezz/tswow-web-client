@@ -7,7 +7,7 @@ import {
   GlueNameFilterClient, NAME_FILTERS_ROUTE_PATH, glueNameFilterCatalogFrom, glueNameFilterRegExp, glueNameFiltered,
   glueNameFiltersActive, setGlueWorldNameFilters,
 } from "../dist/code/browser/glue/GlueNameFilters.js";
-import { frameXmlPetNameError, frameXmlPetNameReason } from "../dist/code/browser/framexml/FrameXmlPetDeclension.js";
+import { frameXmlPetNameError, frameXmlPetNameReason } from "../dist/code/browser/framexml/units/FrameXmlPetDeclension.js";
 import { GlueSession } from "../dist/code/browser/glue/GlueSession.js";
 import { realmCategoryTableFrom } from "../dist/code/browser/data/RealmCategoryClient.js";
 import { parseFixed } from "../dist/code/gateway/DbcFixed.js";

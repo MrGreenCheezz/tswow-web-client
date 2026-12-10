@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
+const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
 const { FRAMEXML_SEAM_BINDINGS, FRAMEXML_SEAM_EVENTS } =
-  await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
+  await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
 const { ACTION_BUTTON_ITEM, ACTION_BUTTON_MACRO, ACTION_BUTTON_SPELL } =
   await import("../dist/code/world/ActionBarProtocol.js");
@@ -266,7 +266,7 @@ test("P1-16: a reattached seam describes the running timer again on its first po
 });
 
 test("P1-16: button, cooldown, end gives the same event trace as CannedWorldSeam", async () => {
-  const { CannedWorldSeam } = await import("../dist/code/browser/framexml/CannedWorldSeam.js");
+  const { CannedWorldSeam } = await import("../dist/code/browser/framexml/runtime/CannedWorldSeam.js");
   const canned = new CannedWorldSeam();
   const cannedFired = [];
   let lua = 1_000;
@@ -401,8 +401,8 @@ test("original MPQ page arrows, icon/count widgets and secure click use the live
     return;
   }
   const { clientArchives } = await import("../tools/mpq.mjs");
-  const { FrameXmlBoot } = await import("../dist/code/browser/framexml/FrameXmlBoot.js");
-  const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/FrameXmlCorpus.js");
+  const { FrameXmlBoot } = await import("../dist/code/browser/framexml/runtime/FrameXmlBoot.js");
+  const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/runtime/FrameXmlCorpus.js");
   const chain = await clientArchives(directory);
   const { seam, world, clock, used, cast } = fixture();
   // This MPQ journey represents an entered world after its login clock packet. Keep the unit

@@ -9,11 +9,11 @@ import test from "node:test";
 const { GlueLuaVm } = await import("../dist/code/browser/glue/GlueLua.js");
 const { GlueWidgetBinder } = await import("../dist/code/browser/glue/GlueWidgets.js");
 const { FrameXmlUiBridge } = await import("../dist/code/browser/ui/framexml_compat/FrameXmlRuntime.js");
-const { FrameXmlBoot } = await import("../dist/code/browser/framexml/FrameXmlBoot.js");
+const { FrameXmlBoot } = await import("../dist/code/browser/framexml/runtime/FrameXmlBoot.js");
 const { createFixtureProvider } = await import("../dist/code/browser/glue/GlueLoader.js");
-const { frameXmlSpellWeaponIcon } = await import("../dist/code/browser/framexml/FrameXmlSpellWeaponIcon.js");
+const { frameXmlSpellWeaponIcon } = await import("../dist/code/browser/framexml/spells/FrameXmlSpellWeaponIcon.js");
 const { registerAccountDataFlush } = await import("../dist/code/browser/data/AccountDataFlush.js");
-const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
+const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
 
 function fixture() {
   const vm = new GlueLuaVm();
@@ -180,8 +180,8 @@ test("GetSpellTexture's weapon icons: Attack shows the main hand or Spell-Reset,
 });
 
 test("follow-up: a bar slot with Attack shows the main-hand item's icon and repaints (ACTIONBAR_SLOT_CHANGED) with the weapon", async () => {
-  const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
-  const { FRAMEXML_SEAM_EVENTS } = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
+  const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
+  const { FRAMEXML_SEAM_EVENTS } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
   const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
   const { ACTION_BUTTON_SPELL } = await import("../dist/code/world/ActionBarProtocol.js");
   // Fixture ids (not dataset rows): spell 900001 is an Attack-shaped record, items 900101/900102 two weapons.

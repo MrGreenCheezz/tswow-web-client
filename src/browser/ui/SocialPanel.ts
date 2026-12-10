@@ -14,7 +14,7 @@ import { SOCIAL_FLAG_ALL } from "../../world/ContactProtocol.js";
 import { game } from "../game/Context.js";
 import {
   openFrameXmlFriends, toggleFrameXmlFriends, type FrameXmlFriendsTab,
-} from "../framexml/FrameXmlFriendsController.js";
+} from "../framexml/social/FrameXmlFriendsController.js";
 import { toggleChannelRoster } from "./ChannelRoster.js";
 import { systemLine } from "./Chat.js";
 import { openGuildWindow } from "./Guild.js";

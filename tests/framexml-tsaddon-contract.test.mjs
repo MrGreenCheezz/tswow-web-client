@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import test, { after } from "node:test";
 import { createFixtureProvider } from "../dist/code/browser/glue/GlueLoader.js";
-import { FrameXmlBoot } from "../dist/code/browser/framexml/FrameXmlBoot.js";
-import { discoverFrameXmlAddonEntrypoints } from "../dist/code/browser/framexml/FrameXmlAddonEntrypoints.js";
+import { FrameXmlBoot } from "../dist/code/browser/framexml/runtime/FrameXmlBoot.js";
+import { discoverFrameXmlAddonEntrypoints } from "../dist/code/browser/framexml/addons/FrameXmlAddonEntrypoints.js";
 import { defaultSettings, parseSettings } from "../dist/code/browser/ui/SettingsModel.js";
 
 function bootFor(files, library = [], includeActiveTsAddons = true) {
@@ -156,8 +156,8 @@ test("a module in the generated block raises its own stock dialog and error line
 }, async () => {
   const { clientArchives } = await import("../tools/mpq.mjs");
   const { normalizeGluePath } = await import("../dist/code/browser/glue/GlueLoader.js");
-  const { FRAMEXML_VERTICAL_TOC, FRAMEXML_TOC_PATH } = await import("../dist/code/browser/framexml/FrameXmlCorpus.js");
-  const { CannedWorldSeam } = await import("../dist/code/browser/framexml/CannedWorldSeam.js");
+  const { FRAMEXML_VERTICAL_TOC, FRAMEXML_TOC_PATH } = await import("../dist/code/browser/framexml/runtime/FrameXmlCorpus.js");
+  const { CannedWorldSeam } = await import("../dist/code/browser/framexml/runtime/CannedWorldSeam.js");
   const chain = await clientArchives(clientDirectory);
   openedChains.add(chain);
   const decoder = new TextDecoder("utf-8");

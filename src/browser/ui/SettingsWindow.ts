@@ -14,7 +14,7 @@ import {
 import { setTip, Panel } from "./Widgets.js";
 import {
   closeFrameXmlOptions, frameXmlOptionsOpen, toggleFrameXmlOptions,
-} from "../framexml/FrameXmlOptionsController.js";
+} from "../framexml/menu/FrameXmlOptionsController.js";
 
 let panel: Panel | undefined;
 let settingsList: HTMLElement | undefined;

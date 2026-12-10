@@ -167,24 +167,24 @@ after(async () => {
 
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
 const { resolveFrameXmlTalentSnapshot } = await import(
-  "../dist/code/browser/framexml/FrameXmlTalentResolver.js",
+  "../dist/code/browser/framexml/talents/FrameXmlTalentResolver.js",
 );
-const { FrameXmlBoot } = await import("../dist/code/browser/framexml/FrameXmlBoot.js");
+const { FrameXmlBoot } = await import("../dist/code/browser/framexml/runtime/FrameXmlBoot.js");
 const { FRAMEXML_VERTICAL_TOC } = await import(
-  "../dist/code/browser/framexml/FrameXmlCorpus.js",
+  "../dist/code/browser/framexml/runtime/FrameXmlCorpus.js",
 );
-const { CannedWorldSeam } = await import("../dist/code/browser/framexml/CannedWorldSeam.js");
+const { CannedWorldSeam } = await import("../dist/code/browser/framexml/runtime/CannedWorldSeam.js");
 const { FrameXmlDomRenderer } = await import(
   "../dist/code/browser/ui/framexml_compat/FrameXmlDomRenderer.js"
 );
 const {
   createPatchedFrameXmlTalentOwner,
   selectFrameXmlWorldRoots,
-} = await import("../dist/code/browser/framexml/FrameXmlWorldMount.js");
+} = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldMount.js");
 const {
   publishFrameXmlTalent,
   toggleFrameXmlTalent,
-} = await import("../dist/code/browser/framexml/FrameXmlTalentController.js");
+} = await import("../dist/code/browser/framexml/talents/FrameXmlTalentController.js");
 
 function resolverPlayer(classId = 8) {
   return {

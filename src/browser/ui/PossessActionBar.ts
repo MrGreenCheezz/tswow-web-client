@@ -2,7 +2,7 @@ import {
   ACT_COMMAND, ACT_REACTION, petActionOf, petActionTypeOf, petCommandText, petReactText,
 } from "../../world/PetProtocol.js";
 import { POSSESS_ACTION_PAGE, POSSESS_FIRST_SLOT, POSSESS_PAGE_SLOTS } from "../../world/PossessBar.js";
-import { FrameXmlPossessModel, frameXmlPossessLive, type FrameXmlPossessWorld } from "../framexml/FrameXmlPossess.js";
+import { FrameXmlPossessModel, frameXmlPossessLive, type FrameXmlPossessWorld } from "../framexml/hud/FrameXmlPossess.js";
 import { game } from "../game/Context.js";
 import { vehicleCatalog } from "../data/VehicleClient.js"; // 11.02-F2
 import type { WorldObjectState } from "../../world/WorldState.js"; // 11.02-F2

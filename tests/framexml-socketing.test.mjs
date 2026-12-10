@@ -4,9 +4,9 @@ import { join } from "node:path";
 import test from "node:test";
 import { tswowInstall } from "../tools/paths.mjs";
 import { doublePacket, TswowAddonTestTransport } from "../tools/check-tswow-addons.mjs";
-import { FrameXmlBoot } from "../dist/code/browser/framexml/FrameXmlBoot.js";
-import { CannedWorldSeam } from "../dist/code/browser/framexml/CannedWorldSeam.js";
-import { createFrameXmlTsAddonWindows } from "../dist/code/browser/framexml/FrameXmlTsAddonWindows.js";
+import { FrameXmlBoot } from "../dist/code/browser/framexml/runtime/FrameXmlBoot.js";
+import { CannedWorldSeam } from "../dist/code/browser/framexml/runtime/CannedWorldSeam.js";
+import { createFrameXmlTsAddonWindows } from "../dist/code/browser/framexml/addons/FrameXmlTsAddonWindows.js";
 import { createFixtureProvider } from "../dist/code/browser/glue/GlueLoader.js";
 
 let generated;

@@ -8,10 +8,10 @@ import test from "node:test";
 //   objectives (0x00622960 → 0x00579590);
 // * 2.10: no sell price under the refund line, nor on the draw that asked for the record (0x006277f0);
 // * 5.22: the ITEM_DURATION_* line of a timed item (0x006277f0 → 0x0061a9e0, 0x007070b0).
-const { FrameXmlBoot } = await import("../dist/code/browser/framexml/FrameXmlBoot.js");
+const { FrameXmlBoot } = await import("../dist/code/browser/framexml/runtime/FrameXmlBoot.js");
 const { createFixtureProvider } = await import("../dist/code/browser/glue/GlueLoader.js");
-const { frameXmlTooltipExtrasAdapter } = await import("../dist/code/browser/framexml/FrameXmlTooltipExtrasAdapter.js");
-const { FrameXmlRefundModel } = await import("../dist/code/browser/framexml/FrameXmlRefund.js");
+const { frameXmlTooltipExtrasAdapter } = await import("../dist/code/browser/framexml/tooltips/FrameXmlTooltipExtrasAdapter.js");
+const { FrameXmlRefundModel } = await import("../dist/code/browser/framexml/items/FrameXmlRefund.js");
 const { tooltipContentWithoutPrice } = await import("../dist/code/browser/glue/GlueTooltipPrice.js");
 const { itemDurationParts, itemDurationSeconds } = await import("../dist/code/browser/ui/ItemDurationText.js");
 const { itemTooltipContent } = await import("../dist/code/browser/ui/ItemTooltip.js");

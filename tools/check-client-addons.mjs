@@ -8,9 +8,9 @@
 
 import { clientDirectory } from "./paths.mjs";
 import { clientArchives } from "./mpq.mjs";
-import { FrameXmlBoot } from "../dist/code/browser/framexml/FrameXmlBoot.js";
-import { FRAMEXML_VERTICAL_TOC } from "../dist/code/browser/framexml/FrameXmlCorpus.js";
-import { CannedWorldSeam } from "../dist/code/browser/framexml/CannedWorldSeam.js";
+import { FrameXmlBoot } from "../dist/code/browser/framexml/runtime/FrameXmlBoot.js";
+import { FRAMEXML_VERTICAL_TOC } from "../dist/code/browser/framexml/runtime/FrameXmlCorpus.js";
+import { CannedWorldSeam } from "../dist/code/browser/framexml/runtime/CannedWorldSeam.js";
 import { disabledByProfile, discoverClientAddons } from "../dist/code/gateway/ClientAddons.js";
 
 const root = clientDirectory();

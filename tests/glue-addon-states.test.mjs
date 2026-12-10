@@ -9,7 +9,7 @@ import {
 import { setGlueWorldAddonStates } from "../dist/code/browser/glue/GlueAddons.js";
 import {
   frameXmlCharacterAddonEnabled, frameXmlCharacterAddonVersionCheck, frameXmlCharacterAddons,
-} from "../dist/code/browser/framexml/FrameXmlClientAddons.js";
+} from "../dist/code/browser/framexml/addons/FrameXmlClientAddons.js";
 import { clientAddonDefaultState, listClientAddons } from "../dist/code/gateway/ClientAddons.js";
 
 /**

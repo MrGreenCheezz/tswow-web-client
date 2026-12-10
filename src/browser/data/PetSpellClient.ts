@@ -2,7 +2,7 @@ import { RetryingCatalogClient, type CatalogState, type RetryingCatalogOptions }
 
 /**
  * 4.04 (11.11): a creature family's pet spells (`/dbc/pet-spells`, gateway/PetSpellMetadata.ts) behind beast lore's
- * PET_SPELLS_TEMPLATE line (framexml/FrameXmlUnitTooltipFacts.ts, Wow.exe 0x00620950).
+ * PET_SPELLS_TEMPLATE line (framexml/tooltips/FrameXmlUnitTooltipFacts.ts, Wow.exe 0x00620950).
  *
  * A gateway process older than the route answers 404 until the owner restarts it; the catalog client retries on its
  * own schedule (CatalogClient.ts), and until then the line is not written.

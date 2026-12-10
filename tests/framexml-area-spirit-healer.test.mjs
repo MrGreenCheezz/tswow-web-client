@@ -10,9 +10,9 @@ import test from "node:test";
 const {
   FrameXmlAreaSpiritHealerModel, FRAMEXML_AREA_SPIRIT_HEALER_BINDINGS, frameXmlAreaSpiritHealerLiveContext,
   FRAMEXML_WAITING_TO_RESURRECT_SPELL,
-} = await import("../dist/code/browser/framexml/FrameXmlAreaSpiritHealer.js");
-const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
-const { CannedWorldSeam } = await import("../dist/code/browser/framexml/CannedWorldSeam.js");
+} = await import("../dist/code/browser/framexml/pvp/FrameXmlAreaSpiritHealer.js");
+const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
+const { CannedWorldSeam } = await import("../dist/code/browser/framexml/runtime/CannedWorldSeam.js");
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
 const { REACTION_FRIENDLY, REACTION_HOSTILE } = await import("../dist/code/world/FactionRules.js");
 

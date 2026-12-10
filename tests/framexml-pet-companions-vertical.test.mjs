@@ -25,12 +25,12 @@ const { clientArchives } = await import("../tools/mpq.mjs");
 const chain = clientDirectory ? await clientArchives(clientDirectory) : undefined;
 after(() => chain?.close());
 
-const { FrameXmlBoot } = await import("../dist/code/browser/framexml/FrameXmlBoot.js");
-const { CannedWorldSeam } = await import("../dist/code/browser/framexml/CannedWorldSeam.js");
-const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/FrameXmlCorpus.js");
-const { createFrameXmlSettingsCVar } = await import("../dist/code/browser/framexml/FrameXmlSettingsCVar.js");
+const { FrameXmlBoot } = await import("../dist/code/browser/framexml/runtime/FrameXmlBoot.js");
+const { CannedWorldSeam } = await import("../dist/code/browser/framexml/runtime/CannedWorldSeam.js");
+const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/runtime/FrameXmlCorpus.js");
+const { createFrameXmlSettingsCVar } = await import("../dist/code/browser/framexml/runtime/FrameXmlSettingsCVar.js");
 const { defaultSettings } = await import("../dist/code/browser/ui/SettingsModel.js");
-const { CANNED_COMPANION_CRITTER_GUID } = await import("../dist/code/browser/framexml/FrameXmlCompanionsCanned.js");
+const { CANNED_COMPANION_CRITTER_GUID } = await import("../dist/code/browser/framexml/character/FrameXmlCompanionsCanned.js");
 const decoder = new TextDecoder("utf-8");
 
 /** PetPaperDollFrame.lua:3. */

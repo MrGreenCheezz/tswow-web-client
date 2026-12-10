@@ -9,10 +9,10 @@ import test from "node:test";
 const {
   FRAMEXML_SEAM_BINDINGS,
   FRAMEXML_SEAM_EVENTS,
-} = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
+} = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
 const {
   CannedWorldSeam,
-} = await import("../dist/code/browser/framexml/CannedWorldSeam.js");
+} = await import("../dist/code/browser/framexml/runtime/CannedWorldSeam.js");
 
 const castEventNames = {
   castStart: "UNIT_SPELLCAST_START",
@@ -152,7 +152,7 @@ const CAST_START_SUBSCRIBERS = CAST_SUBSCRIBERS;
 // 2.05 (13.10): and the own cast's ACTIONBAR_UPDATE_STATE + CURRENT_SPELL_CAST_CHANGED (FrameXmlOwnCastChanges.ts).
 const SPELL_START_SUBSCRIBERS = 2;
 
-const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
+const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
 const { WorldClient } = await import("../dist/code/world/WorldClient.js");
 const { OPCODES } = await import("../dist/code/generated/opcodes.js");
 const { PacketWriter } = await import("../dist/code/protocol/index.js");

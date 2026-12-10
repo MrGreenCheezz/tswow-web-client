@@ -11,9 +11,9 @@ import test from "node:test";
 // there).
 const {
   FrameXmlQuestLogModel, FRAMEXML_QUEST_LOG_BINDINGS, QUEST_LOG_MISSING_HEADER, frameXmlQuestLogCompare,
-} = await import("../dist/code/browser/framexml/FrameXmlQuestLog.js");
-const { FRAMEXML_SEAM_BINDINGS, FRAMEXML_SEAM_EVENTS } = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
-const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
+} = await import("../dist/code/browser/framexml/quests/FrameXmlQuestLog.js");
+const { FRAMEXML_SEAM_BINDINGS, FRAMEXML_SEAM_EVENTS } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
+const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
 const { QUEST_LOG_NAMES_VERSION, questLogNameCatalog } = await import("../dist/code/gateway/QuestLogNameMetadata.js");
 const { QUEST_LOG_NAMES_ROUTE_VERSION, questLogNameTableFrom } = await import("../dist/code/browser/data/QuestLogNameClient.js");
@@ -254,7 +254,7 @@ test("review: a header that leaves the log forgets its collapse (0x005e6940 carr
 });
 
 test("review: GetQuestTimers/GetQuestIndexForTimer walk every row, the collapsed tail included (0x005e6240, 0x005e4fb0)", async () => {
-  const { FRAMEXML_MECHANICS_BINDINGS } = await import("../dist/code/browser/framexml/FrameXmlMechanics.js");
+  const { FRAMEXML_MECHANICS_BINDINGS } = await import("../dist/code/browser/framexml/runtime/FrameXmlMechanics.js");
   const { model } = fixture();
   model.setCollapsed(1, true); // [Западный Край +] [Особые] 103 [Элвиннский лес] 104 101 | 105* 102*
   const host = {
@@ -269,7 +269,7 @@ test("follow-up: SMSG_QUERY_QUESTS_COMPLETED_RESPONSE raises QUEST_QUERY_COMPLET
   const { WorldClient } = await import("../dist/code/world/WorldClient.js");
   const { OPCODES } = await import("../dist/code/generated/opcodes.js");
   const { PacketWriter } = await import("../dist/code/protocol/PacketWriter.js");
-  const { createLiveFrameXmlQuestLog } = await import("../dist/code/browser/framexml/FrameXmlQuestLogLive.js");
+  const { createLiveFrameXmlQuestLog } = await import("../dist/code/browser/framexml/quests/FrameXmlQuestLogLive.js");
   const connection = {
     sent: [],
     packets: [
@@ -359,9 +359,9 @@ test("the live seam indexes the displayed log: headers, selection by quest, watc
 // 3.3.5a 12340 ignores (0x5dffa0: a header leaves the selected quest id; only a row past the list clears it;
 // read 2026-10-04) — in the canned and the live seam.
 
-const { CannedWorldSeam, CANNED_QUEST_ZONE_NAMES } = await import("../dist/code/browser/framexml/CannedWorldSeam.js");
-const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
-const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
+const { CannedWorldSeam, CANNED_QUEST_ZONE_NAMES } = await import("../dist/code/browser/framexml/runtime/CannedWorldSeam.js");
+const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
+const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
 
 const call = (seam, name, ...args) => [...FRAMEXML_SEAM_BINDINGS[name](seam, args)];
@@ -451,8 +451,8 @@ test("the live seam: SelectQuestLogEntry on a header keeps the selected quest", 
 //   included, 0 when it is not in the log; SetAbandonQuest (0x5df0d0) copies 0x00c23ad8 to 0x00c23adc and
 //   GetAbandonQuestName (0x5df0e0) names the quest id kept there — the abandon target is a quest, not a row.
 
-const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
-const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
+const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
+const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
 
 const AREAS = new Map([[12, "Элвиннский лес"], [40, "Западный Край"]]);

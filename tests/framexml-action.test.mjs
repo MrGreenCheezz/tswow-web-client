@@ -10,11 +10,11 @@ import test from "node:test";
 // it (FrameXmlActionRange.ts), over the `/dbc/spells?v=14` columns. Synthetic units; real SpellRange
 // rows of this dataset (2 melee 0..5 flag 1, 4 0..30, 114 0..35 flag 2, 159 hostile 40 / friendly 100).
 
-const range = await import("../dist/code/browser/framexml/FrameXmlActionRange.js");
+const range = await import("../dist/code/browser/framexml/hud/FrameXmlActionRange.js");
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
 const { REACTION_FRIENDLY, REACTION_HOSTILE, REACTION_NEUTRAL } = await import("../dist/code/world/FactionRules.js");
-const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
-const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
+const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
+const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
 
 const F = (name) => UPDATE_FIELDS[name].offset;
 const bits = (value) => new DataView(Float32Array.of(value).buffer).getUint32(0, true);
@@ -233,9 +233,9 @@ test("the seam: IsActionInRange by slot, current target or a named unit, 1/0/nil
 // 0x7fe140/0x800a00/0x807560).
 
 const { FrameXmlAutoRepeatEdge, frameXmlIsAttackSpell, SPELL_EFFECT_ATTACK } =
-  await import("../dist/code/browser/framexml/FrameXmlActionRepeat.js");
-const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
-const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
+  await import("../dist/code/browser/framexml/hud/FrameXmlActionRepeat.js");
+const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
+const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
 
 const SPELLS = new Map([
   [6603, { id: 6603, name: "Атака", effects: [78, 0, 0], autoRepeat: false }],
@@ -351,9 +351,9 @@ test("the live seam publishes the edges from its frame tick", () => {
 // ACTIONBAR_UPDATE_USABLE is raised when a pair moves (CGActionBar::UpdateUsable 0x005aa470). The spell rows carry
 // this dataset's own Spell.dbc words (1784 Stealth, 8676 Ambush, 2098 Eviscerate, 7384 Overpower, 2457 Battle Stance).
 
-const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
+const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
 const { FRAMEXML_SEAM_BINDINGS, FRAMEXML_SEAM_EVENTS } =
-  await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
+  await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
 const { ACTION_BUTTON_SPELL } = await import("../dist/code/world/ActionBarProtocol.js");
 

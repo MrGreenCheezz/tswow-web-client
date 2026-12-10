@@ -6,11 +6,11 @@ import test from "node:test";
 // the gateway catalog against this dataset's DBCs (gateway/GlyphCatalog.ts).
 const {
   FrameXmlGlyphModel, FRAMEXML_GLYPH_BINDINGS, FRAMEXML_GLYPH_SOCKETS, frameXmlGlyphCatalog,
-} = await import("../dist/code/browser/framexml/FrameXmlGlyph.js");
+} = await import("../dist/code/browser/framexml/talents/FrameXmlGlyph.js");
 const { createLiveFrameXmlGlyphs, FRAMEXML_GLYPH_CATALOG_VERSION, FRAMEXML_GLYPH_CATALOG_PATH } = await import(
-  "../dist/code/browser/framexml/FrameXmlGlyphLive.js");
+  "../dist/code/browser/framexml/talents/FrameXmlGlyphLive.js");
 const { createCannedFrameXmlGlyphs, CANNED_GLYPH_CATALOG, frameXmlGlyphEnabledMask } = await import(
-  "../dist/code/browser/framexml/FrameXmlGlyphCanned.js");
+  "../dist/code/browser/framexml/talents/FrameXmlGlyphCanned.js");
 const { GLYPH_CATALOG_VERSION, loadGlyphCatalog } = await import("../dist/code/gateway/GlyphCatalog.js");
 const { buildUseItem } = await import("../dist/code/world/ItemProtocol.js");
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");

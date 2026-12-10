@@ -28,8 +28,8 @@ async function verticalProvider() {
 const {
   FrameXmlBoot,
   FRAMEXML_VERTICAL_EXERCISE_EVENTS,
-} = await import("../dist/code/browser/framexml/FrameXmlBoot.js");
-const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/FrameXmlCorpus.js");
+} = await import("../dist/code/browser/framexml/runtime/FrameXmlBoot.js");
+const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/runtime/FrameXmlCorpus.js");
 
 function callLua(boot, name, args, results = 1) {
   const ref = boot.vm.globalFunction(name);

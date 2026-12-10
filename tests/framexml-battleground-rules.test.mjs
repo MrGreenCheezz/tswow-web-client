@@ -12,10 +12,10 @@ const { parseFixed } = await import("../dist/code/gateway/DbcFixed.js");
 const { CATALOG_ROUTES } = await import("../dist/code/gateway/CatalogRoutes.js");
 const { pvpDifficultyTableFrom, PVP_DIFFICULTY_ROUTE_VERSION } = await import("../dist/code/browser/data/PvpDifficultyClient.js");
 const { frameXmlBattlegroundCanEnter, frameXmlBattlegroundHoliday, frameXmlSortBattlegrounds } =
-  await import("../dist/code/browser/framexml/FrameXmlBattlegroundRules.js");
-const { FRAMEXML_CANNED_BATTLEGROUNDS } = await import("../dist/code/browser/framexml/FrameXmlBattlegrounds.js");
-const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
-const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
+  await import("../dist/code/browser/framexml/pvp/FrameXmlBattlegroundRules.js");
+const { FRAMEXML_CANNED_BATTLEGROUNDS } = await import("../dist/code/browser/framexml/pvp/FrameXmlBattlegrounds.js");
+const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
+const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
 
 let dbcDirectory;

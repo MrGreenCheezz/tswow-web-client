@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import test from "node:test";
-import { LiveFrameXmlCalendar } from "../dist/code/browser/framexml/FrameXmlCalendar.js";
-import { FRAMEXML_CALENDAR_UI_BINDINGS as B, FRAMEXML_CALENDAR_UI_EVENTS } from "../dist/code/browser/framexml/FrameXmlCalendarModel.js";
+import { LiveFrameXmlCalendar } from "../dist/code/browser/framexml/social/FrameXmlCalendar.js";
+import { FRAMEXML_CALENDAR_UI_BINDINGS as B, FRAMEXML_CALENDAR_UI_EVENTS } from "../dist/code/browser/framexml/social/FrameXmlCalendarModel.js";
 import { OPCODES } from "../dist/code/generated/opcodes.js";
 import { PacketReader } from "../dist/code/protocol/PacketReader.js";
 import { PacketWriter } from "../dist/code/protocol/PacketWriter.js";
@@ -16,7 +16,7 @@ import { WorldClient } from "../dist/code/world/WorldClient.js";
 {
 // The stock calendar's client tables (src/gateway/CalendarCatalog.ts): read from the dataset's DBCs,
 // served on /dbc/calendar in process, and read back by the browser's FrameXmlCalendarCatalogClient.
-const { FrameXmlCalendarCatalogClient } = await import("../dist/code/browser/framexml/FrameXmlCalendarOwner.js");
+const { FrameXmlCalendarCatalogClient } = await import("../dist/code/browser/framexml/social/FrameXmlCalendarOwner.js");
 
 const dataset = "F:/tswowRoot/tswow-install/modules/default/datasets/dataset/dbc";
 const withDataset = { skip: existsSync(`${dataset}/Holidays.dbc`) ? false : "no dataset DBC on this machine" };
@@ -337,11 +337,11 @@ test("a new event's pre-invite and CMSG_CALENDAR_ADD_EVENT on the wire; a world 
 const { packWowTime } = await import("../dist/code/world/CalendarProtocol.js");
 const {
   frameXmlCalendarHolidayMonth, frameXmlCalendarMergeHolidays, frameXmlCalendarPackedWall, frameXmlCalendarWall,
-} = await import("../dist/code/browser/framexml/FrameXmlCalendarHolidays.js");
+} = await import("../dist/code/browser/framexml/social/FrameXmlCalendarHolidays.js");
 const {
   FrameXmlCalendarModel, FRAMEXML_CALENDAR_UI_BINDINGS: B, FRAMEXML_CALENDAR_UI_EVENTS,
-} = await import("../dist/code/browser/framexml/FrameXmlCalendarModel.js");
-const { FRAMEXML_CALENDAR_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/FrameXmlCalendar.js");
+} = await import("../dist/code/browser/framexml/social/FrameXmlCalendarModel.js");
+const { FRAMEXML_CALENDAR_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/social/FrameXmlCalendar.js");
 
 const SELF = 0x10n;
 const OTHER = 0x20n;

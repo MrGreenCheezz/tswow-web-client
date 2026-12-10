@@ -7,7 +7,7 @@ import test from "node:test";
 // a non-player sender, and for a player's letter the profanity filter 0x00509a50 — CVar profanityFilter, the chat
 // list, each matched byte masked by the next of "!@#$%^&*", a match inside a |c colour left alone (0x004fcf40).
 const { frameXmlMailBody, frameXmlMailProfanityFiltered, resetFrameXmlMailProfanityCycle } =
-  await import("../dist/code/browser/framexml/FrameXmlMailText.js");
+  await import("../dist/code/browser/framexml/mail/FrameXmlMailText.js");
 const { glueNameFilterRegExp } = await import("../dist/code/browser/glue/GlueNameFilters.js");
 const { MAIL_TEMPLATES_VERSION, MAIL_TEMPLATE_LAYOUT, mailTemplateCatalog, loadMailTemplates } =
   await import("../dist/code/gateway/MailTemplateMetadata.js");
@@ -61,7 +61,7 @@ test("a match inside a |c colour is left, and that pattern given up (0x004fcf40)
 });
 
 test("isTakeable as 0x00570bd0 answers it: an auction invoice can be copied, a copied or empty one cannot", async () => {
-  const { frameXmlMailTakeable } = await import("../dist/code/browser/framexml/FrameXmlMailText.js");
+  const { frameXmlMailTakeable } = await import("../dist/code/browser/framexml/mail/FrameXmlMailText.js");
   const base = { senderType: NORMAL, body: "текст", mailTemplateId: 0, flags: 0, stationeryId: 41 };
   assert.equal(frameXmlMailTakeable(base, false), true);
   assert.equal(frameXmlMailTakeable({ ...base, body: "" }, false), false, "no body, no template");
@@ -74,11 +74,11 @@ test("isTakeable as 0x00570bd0 answers it: an auction invoice can be copied, a c
 });
 
 test("the live filter reads profanityFilter by the stock CVar path: the slot's line, else the registered \"1\"", async () => {
-  const { frameXmlLiveMailTextSource } = await import("../dist/code/browser/framexml/FrameXmlMailTextLive.js");
+  const { frameXmlLiveMailTextSource } = await import("../dist/code/browser/framexml/mail/FrameXmlMailTextLive.js");
   const { setStockCVarSlots } = await import("../dist/code/browser/ui/StockCVarSlots.js");
   const { setGlueWorldNameFilters } = await import("../dist/code/browser/glue/GlueNameFilters.js");
   const { noteFrameXmlStockCVarWrite, setFrameXmlStockCVarSaved, clearFrameXmlStockCVarWrites } =
-    await import("../dist/code/browser/framexml/FrameXmlStockCVarValues.js");
+    await import("../dist/code/browser/framexml/runtime/FrameXmlStockCVarValues.js");
   const chat = [glueNameFilterRegExp("bad")];
   setGlueWorldNameFilters({ profane: [], chat, reserved: [] });
   let rows = [];

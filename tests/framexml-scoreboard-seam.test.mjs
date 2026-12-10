@@ -5,10 +5,10 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 const { FrameXmlBattlefieldScoreModel, FRAMEXML_SCOREBOARD_BINDINGS, FRAMEXML_SCORE_REQUEST_INTERVAL_MS } =
-  await import("../dist/code/browser/framexml/FrameXmlScoreboard.js");
-const { CannedWorldSeam } = await import("../dist/code/browser/framexml/CannedWorldSeam.js");
-const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
-const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
+  await import("../dist/code/browser/framexml/pvp/FrameXmlScoreboard.js");
+const { CannedWorldSeam } = await import("../dist/code/browser/framexml/runtime/CannedWorldSeam.js");
+const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
+const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
 const { STATUS_IN_PROGRESS } = await import("../dist/code/world/PvpProtocol.js");
 
 function api(seam, name, ...args) {

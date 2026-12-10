@@ -12,8 +12,8 @@ const { WorldClient } = await import("../dist/code/world/WorldClient.js");
 const { WorldState } = await import("../dist/code/world/WorldState.js");
 const { WorldStore } = await import("../dist/code/world/WorldStore.js");
 const { buildWrapItem } = await import("../dist/code/world/GiftWrapProtocol.js");
-const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
-const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
+const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
+const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
 const wrap = await import("../dist/code/browser/game/GiftWrap.js");
 
 const offset = (name) => UPDATE_FIELDS[name].offset;
@@ -136,7 +136,7 @@ test("the wrap names the paper where it is now, and sends nothing once the paper
 });
 
 test("Escape and a right click on the world let the waiting paper go (0x0051fa50, 0x0051fb00)", async () => {
-  const { installFrameXmlCursorDom } = await import("../dist/code/browser/framexml/FrameXmlCursorDom.js");
+  const { installFrameXmlCursorDom } = await import("../dist/code/browser/framexml/items/FrameXmlCursorDom.js");
   const { world, seam, call, packets } = fixture();
   const listeners = new Map();
   const doc = { addEventListener: (name, handler) => listeners.set(name, handler), removeEventListener() {} };

@@ -62,8 +62,8 @@ const { game } = await import("../dist/code/browser/game/Context.js");
 const { usePanelHost } = await import("../dist/code/browser/ui/Widgets.js");
 usePanelHost({ viewport: document.body, attach() {} });
 const professions = { ...await import("../dist/code/browser/ui/Professions.js"), ...await import("../dist/code/browser/ui/ProfessionCraft.js") };
-const controller = await import("../dist/code/browser/framexml/FrameXmlTradeSkillController.js");
-const { FRAMEXML_LIVE_TRADESKILL_CRAFT } = await import("../dist/code/browser/framexml/FrameXmlTradeSkillLive.js");
+const controller = await import("../dist/code/browser/framexml/spells/FrameXmlTradeSkillController.js");
+const { FRAMEXML_LIVE_TRADESKILL_CRAFT } = await import("../dist/code/browser/framexml/spells/FrameXmlTradeSkillLive.js");
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
 
 const recipe = {
@@ -228,9 +228,9 @@ test("Escape drops a waiting enchant on one press and closes the window on the n
 
 test("the mount shows the client's cast cursor while an enchant waits, and asks for its picture once", async () => {
   const { mountFrameXmlTradeSkill, FRAMEXML_CAST_CURSOR_CLASS, FRAMEXML_CAST_CURSOR_PROPERTY } = await import(
-    "../dist/code/browser/framexml/FrameXmlTradeSkillLive.js");
+    "../dist/code/browser/framexml/spells/FrameXmlTradeSkillLive.js");
   const { createCannedFrameXmlTradeSkill, FRAMEXML_CANNED_ENCHANTING } = await import(
-    "../dist/code/browser/framexml/FrameXmlTradeSkillCanned.js");
+    "../dist/code/browser/framexml/spells/FrameXmlTradeSkillCanned.js");
   const { model } = createCannedFrameXmlTradeSkill();
   model.attach({ fire: () => 1, now: () => 0 });
   const properties = new Map();

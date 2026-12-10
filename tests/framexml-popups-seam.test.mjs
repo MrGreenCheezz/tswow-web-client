@@ -10,12 +10,12 @@ const { WorldClient } = await import("../dist/code/world/WorldClient.js");
 const {
   FrameXmlPopupsModel, FRAMEXML_POPUPS_BINDINGS, FRAMEXML_POPUPS_PRELUDE, FRAMEXML_NO_RELEASE_WINDOW_FLAG,
   FRAMEXML_POPUP_NAME_WAIT_MS,
-} = await import("../dist/code/browser/framexml/FrameXmlPopups.js");
+} = await import("../dist/code/browser/framexml/popups/FrameXmlPopups.js");
 const { FrameXmlCannedPopupsWorld, createCannedFrameXmlPopups } =
-  await import("../dist/code/browser/framexml/FrameXmlPopupsCanned.js");
+  await import("../dist/code/browser/framexml/popups/FrameXmlPopupsCanned.js");
 const { FRAMEXML_SEAM_BINDINGS, FRAMEXML_SEAM_NAMES, FRAMEXML_SEAM_PRELUDE } =
-  await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
-const { markFrameXmlPopupAnswered } = await import("../dist/code/browser/framexml/FrameXmlPopupsAnswered.js");
+  await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
+const { markFrameXmlPopupAnswered } = await import("../dist/code/browser/framexml/popups/FrameXmlPopupsAnswered.js");
 
 function scripted() {
   const clock = { now: 50_000 };
@@ -232,8 +232,8 @@ test("DELETE_ITEM: the native «Разрушить» and a world drop ask stock;
 });
 
 test("the live context reaches GameMenu's Quit intent through the controller and the seam's cursor", async () => {
-  const { frameXmlPopupsLiveContext } = await import("../dist/code/browser/framexml/FrameXmlPopupsLive.js");
-  const { registerFrameXmlQuitIntent } = await import("../dist/code/browser/framexml/FrameXmlPopupsController.js");
+  const { frameXmlPopupsLiveContext } = await import("../dist/code/browser/framexml/popups/FrameXmlPopupsLive.js");
+  const { registerFrameXmlQuitIntent } = await import("../dist/code/browser/framexml/popups/FrameXmlPopupsController.js");
   const cursor = { bag: 255, slot: 23, name: "Льняная ткань", quality: 1 };
   const picked = [];
   let held = true;
@@ -459,7 +459,7 @@ test("the spirit healer's confirmation: CONFIRM_XP_LOSS, the sickness it quotes,
 });
 
 test("over LiveWorldSeam: «Разрушить» puts the bag item on the one stock cursor; DeleteCursorItem destroys it", async () => {
-  const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
+  const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
   const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
   const place = (fields, offset, guid) => {
     fields.set(offset, Number(guid & 0xffffffffn));

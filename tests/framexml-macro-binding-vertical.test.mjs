@@ -134,13 +134,13 @@ const { clientArchives } = await import("../tools/mpq.mjs");
 const chain = clientDirectory ? await clientArchives(clientDirectory) : undefined;
 
 const bindings = await import("../dist/code/browser/input/Bindings.js");
-const { FrameXmlBoot } = await import("../dist/code/browser/framexml/FrameXmlBoot.js");
-const { CannedWorldSeam } = await import("../dist/code/browser/framexml/CannedWorldSeam.js");
-const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/FrameXmlCorpus.js");
+const { FrameXmlBoot } = await import("../dist/code/browser/framexml/runtime/FrameXmlBoot.js");
+const { CannedWorldSeam } = await import("../dist/code/browser/framexml/runtime/CannedWorldSeam.js");
+const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/runtime/FrameXmlCorpus.js");
 const { FrameXmlDomRenderer } = await import("../dist/code/browser/ui/framexml_compat/FrameXmlDomRenderer.js");
-const { mountFrameXmlMacroBindingWindows } = await import("../dist/code/browser/framexml/FrameXmlMacroBindingMount.js");
-const macroRoute = await import("../dist/code/browser/framexml/FrameXmlMacroController.js");
-const bindingRoute = await import("../dist/code/browser/framexml/FrameXmlBindingController.js");
+const { mountFrameXmlMacroBindingWindows } = await import("../dist/code/browser/framexml/macros/FrameXmlMacroBindingMount.js");
+const macroRoute = await import("../dist/code/browser/framexml/macros/FrameXmlMacroController.js");
+const bindingRoute = await import("../dist/code/browser/framexml/input/FrameXmlBindingController.js");
 
 const decoder = new TextDecoder("utf-8");
 const normalize = (path) => path.replaceAll("\\", "/").toLowerCase();
@@ -501,7 +501,7 @@ test("stock entry points reach the owners: ShowMacroFrame, the game menu's two b
   lua("HideUIPanel(MacroFrame)", 0);
   // GameMenuFrame's two buttons keep the menu's host adapters; the mount's actions are the native
   // modules' entry points, which ask the stock routes first — the routes themselves here.
-  const { installFrameXmlGameMenuButtons } = await import("../dist/code/browser/framexml/FrameXmlGameMenuOwner.js");
+  const { installFrameXmlGameMenuButtons } = await import("../dist/code/browser/framexml/menu/FrameXmlGameMenuOwner.js");
   const opened = [];
   assert.equal(installFrameXmlGameMenuButtons(boot, {
     video() {}, sound() {}, interface() {}, diagnostics() {}, resetLayout() {}, toggle() {},
@@ -529,7 +529,7 @@ test("stock entry points reach the owners: ShowMacroFrame, the game menu's two b
 
 test("a macro on a secure action button runs the clause its conditions pick, with the click's own button", withClient, async () => {
   await ready();
-  const { installFrameXmlStockChat } = await import("../dist/code/browser/framexml/FrameXmlChatApi.js");
+  const { installFrameXmlStockChat } = await import("../dist/code/browser/framexml/chat/FrameXmlChatApi.js");
   const { pageModifiers } = await import("../dist/code/browser/input/Modifiers.js");
   const errors = boot.errorCount;
   const casts = [];

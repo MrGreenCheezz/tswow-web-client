@@ -6,7 +6,7 @@ import { packWowTime } from "../dist/code/world/CalendarProtocol.js";
 import {
   FRAMEXML_CALENDAR_BINDINGS, FRAMEXML_CALENDAR_EVENTS,
   LiveFrameXmlCalendar, LocalFrameXmlCalendar,
-} from "../dist/code/browser/framexml/FrameXmlCalendar.js";
+} from "../dist/code/browser/framexml/social/FrameXmlCalendar.js";
 import { GlueLuaVm } from "../dist/code/browser/glue/GlueLua.js";
 
 function loginTime({ year = 24, month = 1, day = 27, weekday = 3,

@@ -14,7 +14,7 @@ import {
   STOCK_ACTIONS, STOCK_DEFAULTS_HELD, clientKeyToChord, stockDefaultBindings, withStockRows,
 } from "../dist/code/browser/input/StockActions.js";
 import { DEFAULT_BINDINGS, INPUT_ACTIONS } from "../dist/code/browser/input/Bindings.js";
-import { frameXmlKeyToChord } from "../dist/code/browser/framexml/FrameXmlBinding.js";
+import { frameXmlKeyToChord } from "../dist/code/browser/framexml/input/FrameXmlBinding.js";
 
 // A sample in the two formats, written for this test (not a copy of the client's files).
 const SAMPLE_XML = `<Bindings>

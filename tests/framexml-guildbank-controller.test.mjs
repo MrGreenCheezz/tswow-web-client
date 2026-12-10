@@ -83,11 +83,11 @@ globalThis.MutationObserver = class { observe() {} disconnect() {} };
 
 const { game } = await import("../dist/code/browser/game/Context.js");
 const { usePanelHost } = await import("../dist/code/browser/ui/Widgets.js");
-const controller = await import("../dist/code/browser/framexml/FrameXmlGuildBankController.js");
+const controller = await import("../dist/code/browser/framexml/items/FrameXmlGuildBankController.js");
 const native = await import("../dist/code/browser/ui/GuildBank.js");
 const windows = await import("../dist/code/browser/ui/Windows.js");
-const { mountFrameXmlGuildBank } = await import("../dist/code/browser/framexml/FrameXmlGuildBankMount.js");
-const { createCannedFrameXmlGuildBank } = await import("../dist/code/browser/framexml/FrameXmlGuildBankCanned.js");
+const { mountFrameXmlGuildBank } = await import("../dist/code/browser/framexml/items/FrameXmlGuildBankMount.js");
+const { createCannedFrameXmlGuildBank } = await import("../dist/code/browser/framexml/items/FrameXmlGuildBankCanned.js");
 const panels = new Map();
 usePanelHost({ viewport: document.body, attach(root) { panels.set(root.id, root); } });
 const nativeShown = () => panels.get("guild-bank-window")?.hidden === false;

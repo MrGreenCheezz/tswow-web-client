@@ -9,7 +9,7 @@ const { GlueWidgetBinder } = await import("../dist/code/browser/glue/GlueWidgets
 const { FrameXmlUiBridge } = await import("../dist/code/browser/ui/framexml_compat/FrameXmlRuntime.js");
 const { frameXmlSizeStep, frameXmlSizingOf } = await import("../dist/code/browser/ui/framexml_compat/FrameXmlSizing.js");
 const { tooltipSpellByIdMethods } = await import("../dist/code/browser/glue/GlueWidgetMethodFills.js");
-const { FrameXmlBoot } = await import("../dist/code/browser/framexml/FrameXmlBoot.js");
+const { FrameXmlBoot } = await import("../dist/code/browser/framexml/runtime/FrameXmlBoot.js");
 const { createFixtureProvider } = await import("../dist/code/browser/glue/GlueLoader.js");
 const { FrameXmlDomRenderer } = await import("../dist/code/browser/ui/framexml_compat/FrameXmlDomRenderer.js");
 

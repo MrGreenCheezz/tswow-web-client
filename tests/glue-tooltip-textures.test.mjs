@@ -5,7 +5,7 @@ import test from "node:test";
 // ClearLines' 0x0061c620; glue/GlueTooltipTextures.ts), and the threat row's icon SetUnit puts on its line, over the
 // offline FrameXML fixture of the tooltip tests: the template's `GameTooltipTexture<i>` (12 × 12), the line indent
 // and the anchors read back from the bridge.
-const { FrameXmlBoot } = await import("../dist/code/browser/framexml/FrameXmlBoot.js");
+const { FrameXmlBoot } = await import("../dist/code/browser/framexml/runtime/FrameXmlBoot.js");
 const { createFixtureProvider } = await import("../dist/code/browser/glue/GlueLoader.js");
 const { glueTooltipTextureGap } = await import("../dist/code/browser/glue/GlueTooltipTextures.js");
 

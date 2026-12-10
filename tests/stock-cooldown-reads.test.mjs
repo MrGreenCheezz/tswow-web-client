@@ -13,9 +13,9 @@ import { cooldownEventPacket, initialSpellsPacket, settle, spellGoPacket, travel
 // SPELL_FAILED_ITEM_NOT_READY (45), whose error-frame words 0x00807f10 picks by the spell row's Category: 4 and 9
 // ERR_POTION_COOLDOWN, 10 and 11 ERR_FOOD_COOLDOWN, else ERR_ITEM_COOLDOWN.
 
-const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
-const { FRAMEXML_SEAM_BINDINGS, FRAMEXML_SEAM_EVENTS } = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
-const { FRAMEXML_COMPANION_BINDINGS } = await import("../dist/code/browser/framexml/FrameXmlCompanions.js");
+const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
+const { FRAMEXML_SEAM_BINDINGS, FRAMEXML_SEAM_EVENTS } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
+const { FRAMEXML_COMPANION_BINDINGS } = await import("../dist/code/browser/framexml/character/FrameXmlCompanions.js");
 const { ACTION_BUTTON_ITEM, ACTION_BUTTON_SPELL } = await import("../dist/code/world/ActionBarProtocol.js");
 const { globalString } = await import("../dist/code/generated/globalStrings.js");
 const { itemUseSpellCategory } = await import("../dist/code/world/SpellCooldownParts.js");

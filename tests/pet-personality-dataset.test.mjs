@@ -8,7 +8,7 @@ import test from "node:test";
 // dataset's row (HappinessThreshold[3] at fields 18-20, HappinessDamage[3] at 21-23) so an edited table is seen.
 
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
-const { frameXmlPetHappiness, frameXmlPetHappinessLevel } = await import("../dist/code/browser/framexml/FrameXmlPetHappiness.js");
+const { frameXmlPetHappiness, frameXmlPetHappinessLevel } = await import("../dist/code/browser/framexml/units/FrameXmlPetHappiness.js");
 
 let dbcPath;
 try {

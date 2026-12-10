@@ -8,8 +8,8 @@ import {
   CL, auraEntry, createCombatLogEntry, damageShieldEntries, drainEntries, energizeEntries, environmentalEntries,
   extraAttacksEntry, extraSpellEntry, healEntries, meleeEntries, spellDamageEntries, spellMissEntries,
 } from "../dist/code/world/CombatEventModel.js";
-import { frameXmlCombatTextForEntry, frameXmlCombatTextPowerToken } from "../dist/code/browser/framexml/FrameXmlCombatTextLog.js";
-import { FrameXmlCombatLogLive } from "../dist/code/browser/framexml/FrameXmlCombatLogLive.js";
+import { frameXmlCombatTextForEntry, frameXmlCombatTextPowerToken } from "../dist/code/browser/framexml/combat/FrameXmlCombatTextLog.js";
+import { FrameXmlCombatLogLive } from "../dist/code/browser/framexml/combat/FrameXmlCombatLogLive.js";
 
 const ME = 0x10n;
 const MOB = 0xf130000000001000n;

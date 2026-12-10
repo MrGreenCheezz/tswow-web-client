@@ -16,7 +16,7 @@ const fields = await import("../dist/code/world/Fields.js");
 const format = await import("../dist/code/browser/ui/Format.js");
 const talentTree = await import("../dist/code/browser/ui/TalentTree.js");
 const sockets = await import("../dist/code/browser/ui/GlyphSockets.js");
-const { frameXmlGlyphCatalog } = await import("../dist/code/browser/framexml/FrameXmlGlyph.js");
+const { frameXmlGlyphCatalog } = await import("../dist/code/browser/framexml/talents/FrameXmlGlyph.js");
 
 const SELF = 0x42n;
 const MAJOR_SLOT = 21;

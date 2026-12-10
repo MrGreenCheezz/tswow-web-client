@@ -18,15 +18,15 @@ import { emoteStandState, findEmote } from "../../world/EmoteRules.js";
 import type { WorldClient } from "../../world/WorldClient.js";
 import { game } from "../game/Context.js";
 import { chatDockHost } from "./HtmlWindowHosts.js";
-import { toggleFrameXmlCalendar } from "../framexml/FrameXmlCalendarController.js";
+import { toggleFrameXmlCalendar } from "../framexml/social/FrameXmlCalendarController.js";
 import {
   openFrameXmlFriends, toggleFrameXmlFriendsChannel,
-} from "../framexml/FrameXmlFriendsController.js";
-import { toggleFrameXmlLfd } from "../framexml/FrameXmlLfdController.js";
-import { toggleFrameXmlMacro } from "../framexml/FrameXmlMacroController.js";
-import { toggleFrameXmlOptions } from "../framexml/FrameXmlOptionsController.js";
-import { toggleFrameXmlScoreboard } from "../framexml/FrameXmlScoreboardController.js"; // 3.24
-import { toggleFrameXmlPvp } from "../framexml/FrameXmlPvpController.js"; // 3.24
+} from "../framexml/social/FrameXmlFriendsController.js";
+import { toggleFrameXmlLfd } from "../framexml/social/FrameXmlLfdController.js";
+import { toggleFrameXmlMacro } from "../framexml/macros/FrameXmlMacroController.js";
+import { toggleFrameXmlOptions } from "../framexml/menu/FrameXmlOptionsController.js";
+import { toggleFrameXmlScoreboard } from "../framexml/pvp/FrameXmlScoreboardController.js"; // 3.24
+import { toggleFrameXmlPvp } from "../framexml/pvp/FrameXmlPvpController.js"; // 3.24
 import { CHAT_MAX_BYTES, chatByteLength, truncateChat } from "./ChatLink.js";
 import { runCastCommand, runUseCommand } from "./CombatCommands.js";
 

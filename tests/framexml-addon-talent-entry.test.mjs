@@ -36,17 +36,17 @@ globalThis.window = {
 globalThis.location = globalThis.window.location;
 globalThis.localStorage = { getItem: () => null, setItem() {}, removeItem() {} };
 
-const { FrameXmlBoot } = await import("../dist/code/browser/framexml/FrameXmlBoot.js");
+const { FrameXmlBoot } = await import("../dist/code/browser/framexml/runtime/FrameXmlBoot.js");
 const { createFixtureProvider } = await import("../dist/code/browser/glue/GlueLoader.js");
 const { FrameXmlDomRenderer } = await import("../dist/code/browser/ui/framexml_compat/FrameXmlDomRenderer.js");
 const { layoutDocument, layoutHost } = await import("./fixtures/framexml-layout-document.mjs");
-const { createPatchedFrameXmlTalentOwner } = await import("../dist/code/browser/framexml/FrameXmlAddonTalentOwner.js");
+const { createPatchedFrameXmlTalentOwner } = await import("../dist/code/browser/framexml/talents/FrameXmlAddonTalentOwner.js");
 const { frameXmlEntryPointReplaced, frameXmlDefinesStockEntryPoints } = await import(
-  "../dist/code/browser/framexml/FrameXmlStockEntryPoints.js");
-const { createFrameXmlTalentOwners } = await import("../dist/code/browser/framexml/FrameXmlWorldMount.js");
+  "../dist/code/browser/framexml/runtime/FrameXmlStockEntryPoints.js");
+const { createFrameXmlTalentOwners } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldMount.js");
 const {
   publishFrameXmlTalent, toggleFrameXmlTalent, closeFrameXmlTalent, frameXmlTalentOpen,
-} = await import("../dist/code/browser/framexml/FrameXmlTalentController.js");
+} = await import("../dist/code/browser/framexml/talents/FrameXmlTalentController.js");
 
 /** The four UIParent.lua functions these paths touch, as stock as a fixture needs them. */
 const STOCK_UIPARENT = `

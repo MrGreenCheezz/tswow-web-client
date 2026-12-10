@@ -13,9 +13,9 @@ try {
 }
 const withClient = { skip: clientDirectory ? false : "no 3.3.5a client on this machine" };
 
-const { FrameXmlBoot } = await import("../dist/code/browser/framexml/FrameXmlBoot.js");
-const { CannedWorldSeam } = await import("../dist/code/browser/framexml/CannedWorldSeam.js");
-const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/FrameXmlCorpus.js");
+const { FrameXmlBoot } = await import("../dist/code/browser/framexml/runtime/FrameXmlBoot.js");
+const { CannedWorldSeam } = await import("../dist/code/browser/framexml/runtime/CannedWorldSeam.js");
+const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/runtime/FrameXmlCorpus.js");
 
 test("MPQ ContainerFrame/StaticPopup: the refund question, its accept, and END_REFUND", withClient, async () => {
   const { clientArchives } = await import("../tools/mpq.mjs");

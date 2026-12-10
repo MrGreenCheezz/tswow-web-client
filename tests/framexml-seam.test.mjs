@@ -42,13 +42,13 @@ const { FrameXmlUiBridge } =
 const { FrameXmlTemplateRegistry, parseFrameXml } =
   await import("../dist/code/browser/ui/framexml_compat/FrameXmlParser.js");
 const { FrameXmlBoot, FRAMEXML_IMPLEMENTED_METHODS, FRAMEXML_PROMOTED_METHODS } =
-  await import("../dist/code/browser/framexml/FrameXmlBoot.js");
+  await import("../dist/code/browser/framexml/runtime/FrameXmlBoot.js");
 const { FRAMEXML_VERTICAL_TOC, subsetTocProvider } =
-  await import("../dist/code/browser/framexml/FrameXmlCorpus.js");
+  await import("../dist/code/browser/framexml/runtime/FrameXmlCorpus.js");
 const { CannedWorldSeam, CANNED_ACTION_BAR, CANNED_PLAYER, CANNED_CLICK_COOLDOWN_SECONDS } =
-  await import("../dist/code/browser/framexml/CannedWorldSeam.js");
+  await import("../dist/code/browser/framexml/runtime/CannedWorldSeam.js");
 const { FRAMEXML_SEAM_BINDINGS, FRAMEXML_SEAM_NAMES, FRAMEXML_SEAM_EVENTS, FRAMEXML_POWER_EVENTS } =
-  await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
+  await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
 
 // Keep the historical F3 action-bar run scoped to the stable prefix.  The current vertical also
 // carries the cast/player/target tail, which belongs to their focused lifecycle tests and makes

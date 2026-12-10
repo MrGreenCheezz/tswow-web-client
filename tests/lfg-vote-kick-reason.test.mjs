@@ -22,7 +22,7 @@ const { WorldClient } = await import("../dist/code/world/WorldClient.js");
 const { PacketWriter } = await import("../dist/code/protocol/PacketWriter.js");
 const { OPCODES } = await import("../dist/code/generated/opcodes.js");
 const { ERR_VOTE_KICK_REASON_NEEDED, buildGroupUninvite } = await import("../dist/code/world/GroupProtocol.js");
-const { createCannedFrameXmlLfd, FRAMEXML_CANNED_LFD_PLAYER_GUID } = await import("../dist/code/browser/framexml/FrameXmlLfdCanned.js");
+const { createCannedFrameXmlLfd, FRAMEXML_CANNED_LFD_PLAYER_GUID } = await import("../dist/code/browser/framexml/social/FrameXmlLfdCanned.js");
 
 const settle = async () => { for (let i = 0; i < 6; i++) await new Promise(setImmediate); };
 
@@ -78,7 +78,7 @@ test("the stock LFD frames hear VOTE_KICK_REASON_NEEDED only while they own the 
 });
 
 test("UninviteUnit in a dungeon-finder group still sends CMSG_GROUP_UNINVITE_GUID: the vote is the core's", async () => {
-  const { installFrameXmlChatApi } = await import("../dist/code/browser/framexml/FrameXmlChatApi.js");
+  const { installFrameXmlChatApi } = await import("../dist/code/browser/framexml/chat/FrameXmlChatApi.js");
   const globals = new Map();
   const removed = [];
   const world = {

@@ -6,8 +6,8 @@ import test from "node:test";
 // FrameXmlAutoComplete.ts; the Ghidra notes in .runtime/re-2026-10-04/l5c/.
 const {
   FrameXmlAutoCompleteModel, frameXmlAutoCompleteFold, FRAMEXML_AUTOCOMPLETE_BINDINGS,
-} = await import("../dist/code/browser/framexml/FrameXmlAutoComplete.js");
-const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
+} = await import("../dist/code/browser/framexml/chat/FrameXmlAutoComplete.js");
+const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
 const { EventBus } = await import("../dist/code/world/EventBus.js");
 
 // AutoComplete.lua:3-10.
@@ -145,7 +145,7 @@ test("the three CVars are on when SStrToInt of the value is not zero, and the li
   for (const off of ["0", "true", " 1", "0.5", "", "x1"]) assert.equal(flagsIgnored(off), true, `${JSON.stringify(off)} is off`);
   for (const on of ["1", "2", "-1", "1.5", "10x"]) assert.equal(flagsIgnored(on), false, `${JSON.stringify(on)} is on`);
 
-  const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
+  const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
   const asked = [];
   const seam = new LiveWorldSeam({
     world: () => world, store: () => undefined, monotonic: () => 5,
@@ -158,7 +158,7 @@ test("the three CVars are on when SStrToInt of the value is not zero, and the li
 
 test("Wow.exe registers the three autocomplete CVars with \"1\"", async () => {
   const { GlueLuaVm } = await import("../dist/code/browser/glue/GlueLua.js");
-  const { FRAMEXML_NEUTRAL_PRELUDE } = await import("../dist/code/browser/framexml/FrameXmlNeutralApi.js");
+  const { FRAMEXML_NEUTRAL_PRELUDE } = await import("../dist/code/browser/framexml/runtime/FrameXmlNeutralApi.js");
   const vm = new GlueLuaVm();
   try {
     vm.setGlobal("__fxNeutralImpl", {});

@@ -10,11 +10,11 @@ import test from "node:test";
 // INTERFACE_VERSION, a dependency that cannot load DEP_<its reason>; such add-ons do not load. The gateway lists the
 // whole Interface/AddOns folder with the profile's states and Config.wtf's checkAddonVersion.
 import { createFixtureProvider } from "../dist/code/browser/glue/GlueLoader.js";
-import { FrameXmlBoot } from "../dist/code/browser/framexml/FrameXmlBoot.js";
+import { FrameXmlBoot } from "../dist/code/browser/framexml/runtime/FrameXmlBoot.js";
 import {
   frameXmlAddonDependencies, frameXmlAddonInterface, frameXmlAddonLoadReason,
-} from "../dist/code/browser/framexml/FrameXmlAddonStates.js";
-import { fetchFrameXmlClientAddonList } from "../dist/code/browser/framexml/FrameXmlClientAddons.js";
+} from "../dist/code/browser/framexml/addons/FrameXmlAddonStates.js";
+import { fetchFrameXmlClientAddonList } from "../dist/code/browser/framexml/addons/FrameXmlClientAddons.js";
 import { clientAddonVersionCheck, listClientAddons } from "../dist/code/gateway/ClientAddons.js";
 
 function source(tocs, { disabled = [], loaded = [], check = true } = {}) {

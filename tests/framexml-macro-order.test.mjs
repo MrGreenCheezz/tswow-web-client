@@ -4,7 +4,7 @@ import test from "node:test";
 // 5.37 (11.11): the macro C API's positions in Wow.exe's order — within each set by name without case
 // (0x00566240 qsorts with 0x00564a80, `_strnicmp`), account 1..N, character from 37.
 
-const { FrameXmlMacroModel, createFrameXmlMemoryMacroStore } = await import("../dist/code/browser/framexml/FrameXmlMacro.js");
+const { FrameXmlMacroModel, createFrameXmlMemoryMacroStore } = await import("../dist/code/browser/framexml/macros/FrameXmlMacro.js");
 
 function model(macros) {
   const store = createFrameXmlMemoryMacroStore(macros);

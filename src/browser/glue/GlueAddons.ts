@@ -1,10 +1,10 @@
 import { GlueLuaRaise, type GlueLuaVm } from "./GlueLua.js";
 import { GlueAddonStateList, type GlueAddonFiles } from "./GlueAddonStates.js";
-import { compareFrameXmlAddonTitles, frameXmlAddonMetadata } from "../framexml/FrameXmlAddonMetadata.js";
+import { compareFrameXmlAddonTitles, frameXmlAddonMetadata } from "../framexml/addons/FrameXmlAddonMetadata.js";
 import {
   FRAMEXML_CURRENT_INTERFACE, frameXmlAddonDependencies, frameXmlAddonInterface,
-} from "../framexml/FrameXmlAddonStates.js";
-import type { FrameXmlInstalledClientAddon } from "../framexml/FrameXmlClientAddons.js";
+} from "../framexml/addons/FrameXmlAddonStates.js";
+import type { FrameXmlInstalledClientAddon } from "../framexml/addons/FrameXmlClientAddons.js";
 import { moveGlueCharacterFolder, type GlueRenameStorage } from "./GlueCharacterRename.js"; // 3.46 (15.11)
 import { glueAddonUrlFromFile, glueTocSecure } from "./GlueAddonUrl.js"; // 3.46 (follow-up, 15.11)
 

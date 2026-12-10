@@ -9,7 +9,7 @@ import {
   FRAMEXML_BATTLEGROUND_TYPE_IDS,
   FRAMEXML_CANNED_BATTLEGROUNDS,
   FrameXmlBattlegroundClient,
-} from "../dist/code/browser/framexml/FrameXmlBattlegrounds.js";
+} from "../dist/code/browser/framexml/pvp/FrameXmlBattlegrounds.js";
 
 test("native and FrameXML battleground consumers share one metadata client contract", async (context) => {
   assert.equal(FrameXmlBattlegroundClient, BattlegroundClient);

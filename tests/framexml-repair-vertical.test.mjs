@@ -6,9 +6,9 @@ import test from "node:test";
 // the item button enters the repair cursor, a bag click repairs rather than lifts, «repair all»
 // sends CMSG_REPAIR_ITEM(merchant, 0, 0), and once nothing is worn UPDATE_INVENTORY_DURABILITY
 // disables the button (its OnEvent). Only primitives read back from Lua are compared.
-const { FrameXmlBoot } = await import("../dist/code/browser/framexml/FrameXmlBoot.js");
-const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
-const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/FrameXmlCorpus.js");
+const { FrameXmlBoot } = await import("../dist/code/browser/framexml/runtime/FrameXmlBoot.js");
+const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
+const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/runtime/FrameXmlCorpus.js");
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
 const { OPCODES } = await import("../dist/code/generated/opcodes.js");
 const { WorldClient } = await import("../dist/code/world/WorldClient.js");

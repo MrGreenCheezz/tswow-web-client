@@ -5,12 +5,12 @@ import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import test from "node:test";
 
-const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
-const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
+const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
+const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
 const {
   frameXmlCritChanceFromAgility, frameXmlHealthRegenFromSpirit, frameXmlManaRegenFromSpirit, FRAMEXML_MANA_REGEN_EPSILON,
-} = await import("../dist/code/browser/framexml/FrameXmlRegenStats.js");
+} = await import("../dist/code/browser/framexml/character/FrameXmlRegenStats.js");
 const { characterRegenTablesFrom, CHARACTER_REGEN_ROUTE_VERSION, CHARACTER_REGEN_ROUTE_PATH } =
   await import("../dist/code/browser/data/CharacterRegenClient.js");
 const { CHARACTER_REGEN_VERSION, loadCharacterRegen } = await import("../dist/code/gateway/CharacterRegenMetadata.js");

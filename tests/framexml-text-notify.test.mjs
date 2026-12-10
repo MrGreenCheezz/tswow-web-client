@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { FrameXmlBoot } from "../dist/code/browser/framexml/FrameXmlBoot.js";
+import { FrameXmlBoot } from "../dist/code/browser/framexml/runtime/FrameXmlBoot.js";
 import { createFixtureProvider } from "../dist/code/browser/glue/GlueLoader.js";
 import { FrameXmlDomRenderer } from "../dist/code/browser/ui/framexml_compat/FrameXmlDomRenderer.js";
 import { layoutDocument, layoutHost, snapshot } from "./fixtures/framexml-layout-document.mjs";
@@ -248,7 +248,7 @@ function instanceFree(line) {
 }
 
 async function verticalBoot(chain, clock, seam) {
-  const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/FrameXmlCorpus.js");
+  const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/runtime/FrameXmlCorpus.js");
   const decoder = new TextDecoder("utf-8");
   const boot = new FrameXmlBoot({
     provider: { async read(path) { const data = await chain.read(path); return data ? decoder.decode(data) : undefined; } },
@@ -296,8 +296,8 @@ test("every FontString an anchor of the MPQ vertical names is flagged anchorTarg
  * five units over 600 frame steps. Answers the DOM snapshots taken every 60 steps.
  */
 async function censusScene(chain, policy) {
-  const { CannedWorldSeam } = await import("../dist/code/browser/framexml/CannedWorldSeam.js");
-  const { FRAMEXML_POWER_EVENTS } = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
+  const { CannedWorldSeam } = await import("../dist/code/browser/framexml/runtime/CannedWorldSeam.js");
+  const { FRAMEXML_POWER_EVENTS } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
   class PulsingSeam extends CannedWorldSeam {
     pulse = 0;
     unitHealth(unit) { const base = super.unitHealth(unit); return base > 0 ? Math.max(1, base - (this.pulse % 97)) : base; }

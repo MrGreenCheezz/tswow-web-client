@@ -188,7 +188,7 @@ function functionDeclaration(name) {
 export const SOURCE_FAMILIES = {
   renderer: RENDERER_FAMILY,
   enterWorld: ["browser/app/EnterWorld.ts"],
-  worldMount: ["browser/framexml/FrameXmlWorldMount.ts"],
+  worldMount: ["browser/framexml/runtime/FrameXmlWorldMount.ts"],
   login: ["browser/app/Login.ts"],
   page: ["browser/main.ts"],
   loop: ["browser/game/Loop.ts"],

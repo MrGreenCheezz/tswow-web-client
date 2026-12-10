@@ -7,11 +7,11 @@ import test from "node:test";
 // ── framexml-faction-by-id-seam.test.mjs
 {
 const { FactionClient } = await import("../dist/code/browser/data/FactionClient.js");
-const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
+const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
 const { CannedWorldSeam, CANNED_REPUTATION } =
-  await import("../dist/code/browser/framexml/CannedWorldSeam.js");
+  await import("../dist/code/browser/framexml/runtime/CannedWorldSeam.js");
 const { FRAMEXML_SEAM_BINDINGS } =
-  await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
+  await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
 
 const lookup = (seam, id) => [...FRAMEXML_SEAM_BINDINGS.GetFactionInfoByID(seam, [id])];
 
@@ -63,7 +63,7 @@ test("GetFactionInfoByID returns the live 13-field row for a mapped DBC ID", () 
 // ── framexml-faction-by-id.test.mjs
 {
 const { frameXmlFactionIndexById, frameXmlFactionInfoById } = await import(
-  "../dist/code/browser/framexml/FrameXmlFactionById.js"
+  "../dist/code/browser/framexml/units/FrameXmlFactionById.js"
 );
 
 const catalog = {

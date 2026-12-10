@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { existsSync, readFileSync } from "node:fs";
-import { FrameXmlBoot } from "../dist/code/browser/framexml/FrameXmlBoot.js";
-import { createFrameXmlTsAddonWindows } from "../dist/code/browser/framexml/FrameXmlTsAddonWindows.js";
+import { FrameXmlBoot } from "../dist/code/browser/framexml/runtime/FrameXmlBoot.js";
+import { createFrameXmlTsAddonWindows } from "../dist/code/browser/framexml/addons/FrameXmlTsAddonWindows.js";
 import { createFixtureProvider } from "../dist/code/browser/glue/GlueLoader.js";
 import { FrameXmlUiBridge } from "../dist/code/browser/ui/framexml_compat/FrameXmlRuntime.js";
 import { FrameXmlDomRenderer } from "../dist/code/browser/ui/framexml_compat/FrameXmlDomRenderer.js";

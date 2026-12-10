@@ -7,7 +7,7 @@ const {
   parseMacroOptions, macroOptions, evaluateMacroOptions, installMacroOptionErrorSink,
 } = await import("../dist/code/browser/macro/MacroOptions.js");
 const { createMacroContext, macroFormMemo, shapeshiftStance } = await import("../dist/code/browser/macro/MacroContext.js");
-const { frameXmlSecureCmdOptionParse } = await import("../dist/code/browser/framexml/FrameXmlChatApi.js");
+const { frameXmlSecureCmdOptionParse } = await import("../dist/code/browser/framexml/chat/FrameXmlChatApi.js");
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
 
 /** A context whose answers come from one plain object; anything left out answers «no». */

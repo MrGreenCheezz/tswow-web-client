@@ -5,8 +5,8 @@ import test from "node:test";
 // mapping of MSG_LIST_STABLED_PETS, the moves' packets (NPCHandler.cpp) and the binding table.
 const {
   FRAMEXML_STABLE_BINDINGS, FRAMEXML_STABLE_UNKNOWN_ICON, frameXmlHunterPet, frameXmlStableSlotPet,
-} = await import("../dist/code/browser/framexml/FrameXmlStable.js");
-const canned = await import("../dist/code/browser/framexml/FrameXmlStableCanned.js");
+} = await import("../dist/code/browser/framexml/npc/FrameXmlStable.js");
+const canned = await import("../dist/code/browser/framexml/npc/FrameXmlStableCanned.js");
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
 
 function published() {

@@ -154,7 +154,7 @@ test("SaveBindings(account) from the character's set writes slot 2 and empties s
 });
 
 test("the stock window's API: GetCurrentBindingSet, the switch's LoadBindings and its Cancel, SaveBindings", async () => {
-  const { FrameXmlBindingModel, FRAMEXML_BINDING_BINDINGS } = await import("../dist/code/browser/framexml/FrameXmlBinding.js");
+  const { FrameXmlBindingModel, FRAMEXML_BINDING_BINDINGS } = await import("../dist/code/browser/framexml/input/FrameXmlBinding.js");
   const run = attached({ 2: lines("BINDINGMODE 0", "bind SPACE NONE", "bind Q JUMP"), 3: lines("BINDINGMODE 0", "bind SPACE NONE", "bind X JUMP") });
   answer(run);
   const model = new FrameXmlBindingModel();
@@ -179,7 +179,7 @@ test("the stock window's API: GetCurrentBindingSet, the switch's LoadBindings an
 });
 
 test("review 5: after the window viewed the account's set, a write of the character's keeps its Wow.exe-only lines", async () => {
-  const { FrameXmlBindingModel, FRAMEXML_BINDING_BINDINGS } = await import("../dist/code/browser/framexml/FrameXmlBinding.js");
+  const { FrameXmlBindingModel, FRAMEXML_BINDING_BINDINGS } = await import("../dist/code/browser/framexml/input/FrameXmlBinding.js");
   const run = attached({
     2: lines("BINDINGMODE 0", "bind SPACE NONE", "bind Q JUMP"),
     3: lines("BINDINGMODE 0", "bind F RAIDTARGET1", "bind SPACE NONE", "bind X JUMP"),

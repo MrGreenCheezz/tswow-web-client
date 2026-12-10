@@ -8,7 +8,7 @@ import { lua } from "../dist/code/browser/lua/LuaVm.js";
 // GetScript (0x0049eb70) answers that closure and an add-on that wraps it — the stock
 // Blizzard_CombatLog.lua:3337 and SecureHandlers.lua:264 do — keeps the hooks running; a hook made
 // while the script runs is in the slot only from the next call on.
-const { FrameXmlBoot } = await import("../dist/code/browser/framexml/FrameXmlBoot.js");
+const { FrameXmlBoot } = await import("../dist/code/browser/framexml/runtime/FrameXmlBoot.js");
 const { createFixtureProvider } = await import("../dist/code/browser/glue/GlueLoader.js");
 
 async function boot() {

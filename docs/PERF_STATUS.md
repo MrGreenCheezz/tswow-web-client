@@ -2179,7 +2179,7 @@ scratchpad сессии) и trace `city-arrival` (`2026-09-27T07-18-14-217Z`):
    Паритет с эталонной моделью (160 сидов × 140 шагов) и старого кода с новым (1000 × 200).
 6. **Сеть и интерфейс в толпе** (`transport/PacketPump.ts`, `WorldClient.ts`, `EnterWorld.ts`,
    `ui/Auras.ts`, `ChatDock.ts`, `Minimap.ts`, `Bags.ts`, `QuestLog.ts`, `Inventory.ts`,
-   `SpellMetadata.ts`, `SimpleScene.ts`, `framexml/LiveWorldSeam.ts`). Цикл пакетов отдаёт поток
+   `SpellMetadata.ts`, `SimpleScene.ts`, `framexml/runtime/LiveWorldSeam.ts`). Цикл пакетов отдаёт поток
    после 4 мс работы (`scheduler.yield`); перерисовки аур, имён и предметов — раз в кадр
    (`queueFrameTask`); чат не перерисовывается, пока им владеет FrameXML; миникарта — только когда
    сдвинулась отметка; инвентарь и подписи FrameXML — по изменению своих полей; `getBoundingClientRect`
@@ -2299,7 +2299,7 @@ scratchpad сессии) и trace `city-arrival` (`2026-09-27T07-18-14-217Z`):
     обе стороны, без размера, сверх предела, при битом заголовке; 4 мутации ловятся.
     Примечание к записи: время пакета в ней — от начала до конца обработчика вместе с `await`, это
     верхняя граница, а не работа главного потока.
-13. **Петля списка полей боя** (`framexml/FrameXmlWorldSeam.ts`). `SMSG_BATTLEFIELD_LIST` (0x23D): 1277
+13. **Петля списка полей боя** (`framexml/runtime/FrameXmlWorldSeam.ts`). `SMSG_BATTLEFIELD_LIST` (0x23D): 1277
     пакетов за минуту, 943 мс работы. Мост отвечал на каждый список событием
     `PVPQUEUE_ANYWHERE_UPDATE_AVAILABLE`, а его обработчик в стандартном `PVPBattlegroundFrame.lua`
     (`PVPBattleground_ResetInfo`) снова зовёт `RequestBattlegroundInstanceInfo` — клиент и ядро

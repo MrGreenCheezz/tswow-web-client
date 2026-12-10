@@ -24,15 +24,15 @@ const lfg = await import("../dist/code/world/LfgProtocol.js");
 const format = await import("../dist/code/browser/ui/Format.js");
 const confirmation = await import("../dist/code/world/ConfirmationProtocol.js");
 const { WorldState } = await import("../dist/code/world/WorldState.js");
-const popups = await import("../dist/code/browser/framexml/FrameXmlPopups.js");
-const controller = await import("../dist/code/browser/framexml/FrameXmlPopupsController.js");
-const talentController = await import("../dist/code/browser/framexml/FrameXmlTalentController.js");
-const { frameXmlPopupsLiveContext } = await import("../dist/code/browser/framexml/FrameXmlPopupsLive.js");
+const popups = await import("../dist/code/browser/framexml/popups/FrameXmlPopups.js");
+const controller = await import("../dist/code/browser/framexml/popups/FrameXmlPopupsController.js");
+const talentController = await import("../dist/code/browser/framexml/talents/FrameXmlTalentController.js");
+const { frameXmlPopupsLiveContext } = await import("../dist/code/browser/framexml/popups/FrameXmlPopupsLive.js");
 const { game } = await import("../dist/code/browser/game/Context.js");
-const canned = await import("../dist/code/browser/framexml/FrameXmlPopupsCanned.js");
+const canned = await import("../dist/code/browser/framexml/popups/FrameXmlPopupsCanned.js");
 const encounters = await import("../dist/code/browser/data/DungeonEncounterClient.js");
-const { FRAMEXML_POPUPS_DIALOGS } = await import("../dist/code/browser/framexml/FrameXmlPopupsOwner.js");
-const { FRAMEXML_SEAM_BINDINGS, FRAMEXML_SEAM_NAMES } = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
+const { FRAMEXML_POPUPS_DIALOGS } = await import("../dist/code/browser/framexml/popups/FrameXmlPopupsOwner.js");
+const { FRAMEXML_SEAM_BINDINGS, FRAMEXML_SEAM_NAMES } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
 
 const SELF = 0x42n;
 const INNKEEPER = 0xf130_0000_1a54_0001n;
@@ -706,12 +706,12 @@ async function nativePrompts(world, extraModules = {}) {
     "../../world/ConfirmationProtocol.js": confirmation,
     "../../world/PvpProtocol.js": pvp,
     "../../world/LfgProtocol.js": lfg,
-    "../framexml/FrameXmlLfdController.js": { frameXmlLfdPublished: () => false },
+    "../framexml/social/FrameXmlLfdController.js": { frameXmlLfdPublished: () => false },
     // 05.10 suite-fix 2: since 05.10-A7b-4 the place comes through the live locator, which (no locator
     // answer here) falls back to this fake's terrain grid, as the real one does.
     "../terrain/AreaLocatorLive.js": { liveAreaIdAt: (mapId, x, y) => game.terrain?.areaAt(mapId, x, y) ?? 0 },
     // The real left-to-native registry, the one the stock model marks.
-    "../framexml/FrameXmlPopupsController.js": {
+    "../framexml/popups/FrameXmlPopupsController.js": {
       frameXmlPopupsPublished: () => state.published, frameXmlPopupsOwnBattlefieldEntry: () => false,
       frameXmlPopupsLeftToNative: controller.frameXmlPopupsLeftToNative,
     },
@@ -1061,8 +1061,8 @@ test("2.09 live context: the boss table through the page's DungeonEncounter clie
 
 const {
   FrameXmlServerPromptsModel, FRAMEXML_SERVER_PROMPTS_BINDINGS, INSTANCE_BOOT_START, INSTANCE_BOOT_STOP, QUEST_ACCEPT_CONFIRM,
-} = await import("../dist/code/browser/framexml/FrameXmlServerPrompts.js");
-const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
+} = await import("../dist/code/browser/framexml/popups/FrameXmlServerPrompts.js");
+const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
 const { EventBus } = await import("../dist/code/world/EventBus.js");
 
 function fixture({ owned = true } = {}) {

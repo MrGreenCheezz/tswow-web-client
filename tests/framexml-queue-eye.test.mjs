@@ -11,10 +11,10 @@ try {
   clientDirectory = undefined;
 }
 
-const { FrameXmlWorldPvpModel } = await import("../dist/code/browser/framexml/FrameXmlWorldPvpQueue.js");
-const { CannedWorldSeam } = await import("../dist/code/browser/framexml/CannedWorldSeam.js");
-const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
-const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
+const { FrameXmlWorldPvpModel } = await import("../dist/code/browser/framexml/pvp/FrameXmlWorldPvpQueue.js");
+const { CannedWorldSeam } = await import("../dist/code/browser/framexml/runtime/CannedWorldSeam.js");
+const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
+const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
 
 function api(seam, name, ...args) {
   const binding = FRAMEXML_SEAM_BINDINGS[name];
@@ -107,9 +107,9 @@ test("the stock eye shows the queues and its dropdown leaves them", {
   skip: clientDirectory ? false : "no 3.3.5a client on this machine",
 }, async () => {
   const { clientArchives } = await import("../tools/mpq.mjs");
-  const { FrameXmlBoot } = await import("../dist/code/browser/framexml/FrameXmlBoot.js");
-  const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/FrameXmlCorpus.js");
-  const { mountFrameXmlQueueEye } = await import("../dist/code/browser/framexml/FrameXmlQueueEyeOwner.js");
+  const { FrameXmlBoot } = await import("../dist/code/browser/framexml/runtime/FrameXmlBoot.js");
+  const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/runtime/FrameXmlCorpus.js");
+  const { mountFrameXmlQueueEye } = await import("../dist/code/browser/framexml/pvp/FrameXmlQueueEyeOwner.js");
   const chain = await clientArchives(clientDirectory);
   const decoder = new TextDecoder("utf-8");
   const seam = new CannedWorldSeam();

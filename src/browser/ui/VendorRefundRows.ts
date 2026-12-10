@@ -1,6 +1,6 @@
 // Plan item 2.10 (04.10, L4): the rows of the native vendor window's purchase refunds (VendorRefund.ts
 // draws them) — one per carried item the merchant can take back. The rules are the stock ones
-// (framexml/FrameXmlRefund.ts, Wow.exe 0x005d8d80/0x005d91b0): a refund record, no permanent
+// (framexml/items/FrameXmlRefund.ts, Wow.exe 0x005d8d80/0x005d91b0): a refund record, no permanent
 // enchantment or gem (0x00708ac0), time left (`stamp − played + 7200`), the worn items, the backpack
 // and the four bags (0x006d1760's sweep). A click asks first, as the stock CONFIRM_REFUND_TOKEN_ITEM
 // does, then sends CMSG_ITEM_REFUND (WorldClient.refundItem); the realm's answer arrives as the
@@ -10,7 +10,7 @@ import { globalString } from "../../generated/globalStrings.js";
 import { itemRefundSecondsLeft, type ItemRefundInfo } from "../../world/ItemRefundProtocol.js";
 import type { WorldObjectState } from "../../world/WorldState.js";
 import { UPDATE_FIELDS } from "../../generated/updateFields.js";
-import { frameXmlRefundBlockedByEnchant } from "../framexml/FrameXmlRefund.js";
+import { frameXmlRefundBlockedByEnchant } from "../framexml/items/FrameXmlRefund.js";
 import { playerInventory } from "../game/Inventory.js";
 import type { WorldClient } from "../../world/WorldClient.js";
 

@@ -13,9 +13,9 @@ import test from "node:test";
 // the cursor's pet-bar swap and grid events (FrameXmlCursor.ts).
 const {
   FRAMEXML_PET_ACTION_BINDINGS, FRAMEXML_PET_ACTION_EVENTS, frameXmlPetActionInfo, frameXmlWithPetBook,
-} = await import("../dist/code/browser/framexml/FrameXmlPetActionBar.js");
-const { FrameXmlPetActionBarLive } = await import("../dist/code/browser/framexml/FrameXmlPetActionBarLive.js");
-const { FrameXmlCursorModel } = await import("../dist/code/browser/framexml/FrameXmlCursor.js");
+} = await import("../dist/code/browser/framexml/hud/FrameXmlPetActionBar.js");
+const { FrameXmlPetActionBarLive } = await import("../dist/code/browser/framexml/hud/FrameXmlPetActionBarLive.js");
+const { FrameXmlCursorModel } = await import("../dist/code/browser/framexml/items/FrameXmlCursor.js");
 const {
   ACT_COMMAND, ACT_DISABLED, ACT_ENABLED, ACT_PASSIVE, ACT_REACTION,
   COMMAND_ABANDON, COMMAND_ATTACK, COMMAND_FOLLOW, COMMAND_STAY,
@@ -593,8 +593,8 @@ test("the cursor takes a pet book spell to the pet bar only", async () => {
 // forms send 0x005d4a00, fewer fire event 0x252), SMSG_PET_NAME_INVALID (case 0x178): the declined block
 // fires the event again with the server's forms.
 const { FrameXmlPetDeclensionModel, FRAMEXML_PET_DECLENSION_BINDINGS, FRAMEXML_PET_FORCE_NAME_DECLENSION,
-  frameXmlPetDeclensionsApply } = await import("../dist/code/browser/framexml/FrameXmlPetDeclension.js");
-const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
+  frameXmlPetDeclensionsApply } = await import("../dist/code/browser/framexml/units/FrameXmlPetDeclension.js");
+const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
 const { globalString } = await import("../dist/code/generated/globalStrings.js");
 
@@ -769,8 +769,8 @@ test("a seam without the model keeps the companion binding's plain send", () => 
 const { PET_FOODS_VERSION, loadPetFoods, petFoodCatalog } = await import("../dist/code/gateway/PetFoodMetadata.js");
 const { serveCatalogRoute, CATALOG_ROUTES } = await import("../dist/code/gateway/CatalogRoutes.js");
 const { PET_FOODS_ROUTE_PATH, PET_FOODS_ROUTE_VERSION, petFoodTableFrom } = await import("../dist/code/browser/data/PetFoodClient.js");
-const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
-const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
+const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
+const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
 const { GlueLuaVm } = await import("../dist/code/browser/glue/GlueLua.js");
 
@@ -920,8 +920,8 @@ test("the stock diet tooltip formats without a format error, with and before the
 // PetStable.lua:101 formats `BuildListString(GetStablePetFoodTypes(i))` for the selected stabled pet with no
 // guard; Wow.exe 0x005a16a0 reads the slot pet's creature cache family (no hunter check) over the same tables.
 test("GetStablePetFoodTypes: the slot pet's family diet, 0 the pet that is out; nothing for an empty slot", async () => {
-  const { FrameXmlStableModel, FRAMEXML_STABLE_BINDINGS } = await import("../dist/code/browser/framexml/FrameXmlStable.js");
-  const { FrameXmlCannedStableWorld } = await import("../dist/code/browser/framexml/FrameXmlStableCanned.js");
+  const { FrameXmlStableModel, FRAMEXML_STABLE_BINDINGS } = await import("../dist/code/browser/framexml/npc/FrameXmlStable.js");
+  const { FrameXmlCannedStableWorld } = await import("../dist/code/browser/framexml/npc/FrameXmlStableCanned.js");
   const world = new FrameXmlCannedStableWorld();
   const holder = { table: petFoodTableFrom(SAMPLE) };
   // The canned list: slot 0 a wolf (69), 1 a tiger (681), 2 a spider (30, family 3: no diet row here).

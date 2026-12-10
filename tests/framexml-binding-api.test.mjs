@@ -11,8 +11,8 @@ developer.useDeveloperMode(false);
 const {
   FrameXmlBindingModel, FRAMEXML_BINDING_BINDINGS, FRAMEXML_STOCK_BINDING_SECTIONS, FRAMEXML_WEBCLIENT_BINDING_ROWS,
   frameXmlKeyName, frameXmlKeyToChord, frameXmlChordToKey, frameXmlBindingCommand, FRAMEXML_BINDING_PRELUDE,
-} = await import("../dist/code/browser/framexml/FrameXmlBinding.js");
-const clickEdges = await import("../dist/code/browser/framexml/FrameXmlBindingClick.js"); // 13.10
+} = await import("../dist/code/browser/framexml/input/FrameXmlBinding.js");
+const clickEdges = await import("../dist/code/browser/framexml/input/FrameXmlBindingClick.js"); // 13.10
 
 function memoryStorage() {
   const values = new Map();

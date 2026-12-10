@@ -4,16 +4,16 @@ import test from "node:test";
 // The player-status C API (FrameXmlPlayerStatus.ts) over the live seam and a fake world: the inn
 // bit, rested experience, AFK/DND, the party leader's slot, dungeon-finder roles, the loot pass
 // switch, raid marks, and the events stock registers for each.
-const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
+const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
 const {
   FRAMEXML_SEAM_BINDINGS, FRAMEXML_SEAM_EVENTS, FRAMEXML_SEAM_NAMES, FRAMEXML_SEAM_PRELUDE,
-} = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
+} = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
 const {
   FRAMEXML_PLAYER_STATUS_BINDINGS, frameXmlGroupRoles, frameXmlPartyLeaderIndex, frameXmlRaidTargetIndex,
   frameXmlRestState, frameXmlXpExhaustion,
-} = await import("../dist/code/browser/framexml/FrameXmlPlayerStatus.js");
+} = await import("../dist/code/browser/framexml/units/FrameXmlPlayerStatus.js");
 const { FRAMEXML_NEUTRAL_CONSTANTS, FRAMEXML_NEUTRAL_PRELUDE } =
-  await import("../dist/code/browser/framexml/FrameXmlNeutralApi.js");
+  await import("../dist/code/browser/framexml/runtime/FrameXmlNeutralApi.js");
 const { GlueLuaVm } = await import("../dist/code/browser/glue/GlueLua.js");
 const {
   PLAYER_FLAGS_AFK, PLAYER_FLAGS_DND, PLAYER_FLAGS_GHOST, PLAYER_FLAGS_RESTING,

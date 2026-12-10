@@ -146,11 +146,11 @@ try {
   clientDirectory = undefined;
 }
 
-const { FrameXmlBoot } = await import("../dist/code/browser/framexml/FrameXmlBoot.js");
-const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/FrameXmlCorpus.js");
-const { CannedWorldSeam } = await import("../dist/code/browser/framexml/CannedWorldSeam.js");
+const { FrameXmlBoot } = await import("../dist/code/browser/framexml/runtime/FrameXmlBoot.js");
+const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/runtime/FrameXmlCorpus.js");
+const { CannedWorldSeam } = await import("../dist/code/browser/framexml/runtime/CannedWorldSeam.js");
 const { FrameXmlDomRenderer } = await import("../dist/code/browser/ui/framexml_compat/FrameXmlDomRenderer.js");
-const { createLazyFrameXmlTrainerOwner } = await import("../dist/code/browser/framexml/FrameXmlWorldMount.js");
+const { createLazyFrameXmlTrainerOwner } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldMount.js");
 
 // Plan item 3.24: the trainer's first open. With Blizzard_TrainerUI not in yet the owner shows the
 // native window while the files load and swaps it for the stock one after the gate; once the idle

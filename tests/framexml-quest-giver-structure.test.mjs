@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 const { frameXmlQuestGiverStructureGate, hideIdleQuestRequiredMoneyFrame } = await import(
-  "../src/browser/framexml/FrameXmlQuestGiverGate.ts"
+  "../src/browser/framexml/quests/FrameXmlQuestGiverGate.ts"
 );
 
 function fixture() {
@@ -203,9 +203,9 @@ test("selected client MPQ mounts the authored QuestFrame structure", {
   skip: clientDirectory ? false : "no 3.3.5a client on this machine",
 }, async () => {
   const { clientArchives } = await import("../tools/mpq.mjs");
-  const { FrameXmlBoot } = await import("../dist/code/browser/framexml/FrameXmlBoot.js");
-  const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/FrameXmlCorpus.js");
-  const { CannedWorldSeam } = await import("../dist/code/browser/framexml/CannedWorldSeam.js");
+  const { FrameXmlBoot } = await import("../dist/code/browser/framexml/runtime/FrameXmlBoot.js");
+  const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/runtime/FrameXmlCorpus.js");
+  const { CannedWorldSeam } = await import("../dist/code/browser/framexml/runtime/CannedWorldSeam.js");
   const chain = await clientArchives(clientDirectory);
   const decoder = new TextDecoder();
   const boot = new FrameXmlBoot({

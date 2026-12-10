@@ -10,8 +10,8 @@ import test from "node:test";
 // send draft and the trade slots, a right-clicked bag item attaches while the send tab or a trade is
 // open, and UnitName("NPC") names the trade partner.
 
-const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
-const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
+const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
+const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
 const { EventBus } = await import("../dist/code/world/EventBus.js");
 
@@ -184,14 +184,14 @@ test("an open trade: the cursor offers into a slot, a right click offers, UnitNa
 // WorldClient packet path: which events the model fires for which world edge, what each binding
 // answers, and which wire request each command becomes.
 
-const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
+const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
 const {
   FrameXmlMailModel, frameXmlAuctionInvoice, frameXmlAuctionSubject,
-} = await import("../dist/code/browser/framexml/FrameXmlMail.js");
+} = await import("../dist/code/browser/framexml/mail/FrameXmlMail.js");
 const {
   createCannedFrameXmlMail, frameXmlCannedMailList, FRAMEXML_CANNED_MAILBOX_GUID,
-} = await import("../dist/code/browser/framexml/FrameXmlMailCanned.js");
-const { createFrameXmlServices } = await import("../dist/code/browser/framexml/FrameXmlServices.js");
+} = await import("../dist/code/browser/framexml/mail/FrameXmlMailCanned.js");
+const { createFrameXmlServices } = await import("../dist/code/browser/framexml/npc/FrameXmlServices.js");
 const {
   MAIL_AUCTION, MAIL_ERR_EQUIP_ERROR, MAIL_MADE_PERMANENT, MAIL_SEND, buildMailCreateTextItem,
 } = await import("../dist/code/world/MailProtocol.js");

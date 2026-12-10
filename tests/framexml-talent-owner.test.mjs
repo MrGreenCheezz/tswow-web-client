@@ -58,13 +58,13 @@ globalThis.location = globalThis.window.location;
 globalThis.localStorage = { getItem: () => null, setItem() {}, removeItem() {} };
 
 const { createLazyFrameXmlTalentOwner, createPatchedFrameXmlTalentOwner } = await import(
-  "../dist/code/browser/framexml/FrameXmlWorldMount.js",
+  "../dist/code/browser/framexml/runtime/FrameXmlWorldMount.js",
 );
 const {
   publishFrameXmlTalent,
   toggleFrameXmlTalent,
   closeFrameXmlTalent,
-} = await import("../dist/code/browser/framexml/FrameXmlTalentController.js");
+} = await import("../dist/code/browser/framexml/talents/FrameXmlTalentController.js");
 
 function deferred() {
   let resolve;

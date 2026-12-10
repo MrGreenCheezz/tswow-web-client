@@ -4,13 +4,13 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
-const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
+const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
+const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
 const { CHARACTER_STAT_MAX_LEVEL, CHARACTER_STAT_MAX_RATING } = await import("../dist/code/world/CharacterStatData.js");
 const {
   frameXmlTrainerSkillReq, frameXmlTrainerNumAbilityReq, frameXmlTrainerAbilityReq, frameXmlTrainerSkillLine,
-} = await import("../dist/code/browser/framexml/FrameXmlTrainerRequirements.js");
+} = await import("../dist/code/browser/framexml/npc/FrameXmlTrainerRequirements.js");
 
 const offset = (name) => UPDATE_FIELDS[name].offset;
 

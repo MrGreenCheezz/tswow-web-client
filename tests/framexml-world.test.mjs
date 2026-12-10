@@ -12,7 +12,7 @@ import test from "node:test";
 
 const {
   FrameXmlWorldEvents, UNIT_FLAG_PET_IN_COMBAT,
-} = await import("../dist/code/browser/framexml/FrameXmlWorldEvents.js");
+} = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldEvents.js");
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
 
 const offset = (name) => UPDATE_FIELDS[name].offset;
@@ -167,9 +167,9 @@ test("detach removes every subscription", () => {
 //   PLAYER_LEAVING_WORLD (0x100) — last.
 // Event ids from the name table at 0x00c24eb0. The exit runs on the player's destruction behind a
 // loading screen (0x006e6020) and in the UI teardown (0x00528f00) before PLAYER_LOGOUT.
-const { frameXmlWorldExitEvents } = await import("../dist/code/browser/framexml/FrameXmlWorldExit.js");
-const { createFrameXmlWorldEntry } = await import("../dist/code/browser/framexml/FrameXmlWorldEntry.js");
-const { FrameXmlLoginState } = await import("../dist/code/browser/framexml/FrameXmlLoginEdge.js");
+const { frameXmlWorldExitEvents } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldExit.js");
+const { createFrameXmlWorldEntry } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldEntry.js");
+const { FrameXmlLoginState } = await import("../dist/code/browser/framexml/runtime/FrameXmlLoginEdge.js");
 const { EventBus } = await import("../dist/code/world/EventBus.js");
 
 const SELF = 0x10n;
@@ -226,7 +226,7 @@ const {
   createFrameXmlWorldMouseover,
   FRAMEXML_WORLD_MOUSEOVER_EXPIRE_DELAY_MS,
   FRAMEXML_WORLD_MOUSEOVER_LEAVE_DELAY_MS,
-} = await import("../dist/code/browser/framexml/FrameXmlWorldMouseover.js");
+} = await import("../dist/code/browser/framexml/tooltips/FrameXmlWorldMouseover.js");
 const { GlueLuaVm } = await import("../dist/code/browser/glue/GlueLua.js");
 
 function recorder(hover) {
@@ -368,7 +368,7 @@ test("the Lua bodies degrade without the mouseover token or a real FadeOut", () 
 // holds a Type-3 row (the %Nk countdowns: Wintergrasp rows 208 and 212 in this dataset), and
 // UPDATE_WORLD_STATES (0x1d0) only comes with the world-state packets (0x526530 cases 0x2c2/0x2c3).
 
-const { FrameXmlWorldStates } = await import("../dist/code/browser/framexml/FrameXmlWorldStates.js");
+const { FrameXmlWorldStates } = await import("../dist/code/browser/framexml/pvp/FrameXmlWorldStates.js");
 
 function row(overrides) {
   return {

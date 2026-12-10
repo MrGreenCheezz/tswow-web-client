@@ -8,7 +8,7 @@ const { WorldClient } = await import("../dist/code/world/WorldClient.js");
 const { OPCODES } = await import("../dist/code/generated/opcodes.js");
 const { PacketWriter } = await import("../dist/code/protocol/PacketWriter.js");
 const { PacketReader } = await import("../dist/code/protocol/PacketReader.js");
-const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
+const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
 
 function connection() {
   let wake;

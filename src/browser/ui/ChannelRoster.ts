@@ -4,7 +4,7 @@ import {
 import { game } from "../game/Context.js";
 import {
   openFrameXmlFriendsChannel, toggleFrameXmlFriendsChannel,
-} from "../framexml/FrameXmlFriendsController.js";
+} from "../framexml/social/FrameXmlFriendsController.js";
 import { activeChannelTab } from "./ChatDock.js";
 import { systemLine } from "./Chat.js";
 import { Panel, confirmPanel } from "./Widgets.js";

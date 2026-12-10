@@ -2,10 +2,10 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 const { CannedWorldSeam, CANNED_HONOR } = await import(
-  "../dist/code/browser/framexml/CannedWorldSeam.js",
+  "../dist/code/browser/framexml/runtime/CannedWorldSeam.js",
 );
 const { FRAMEXML_SEAM_BINDINGS, FRAMEXML_SEAM_EVENTS } = await import(
-  "../dist/code/browser/framexml/FrameXmlWorldSeam.js",
+  "../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js",
 );
 
 function api(seam, name, ...args) {
@@ -124,8 +124,8 @@ test("real PVPFrame owns honor and stock battleground pages", {
   skip: clientDirectory ? false : "no 3.3.5a client on this machine",
 }, async () => {
   const { clientArchives } = await import("../tools/mpq.mjs");
-  const { FrameXmlBoot } = await import("../dist/code/browser/framexml/FrameXmlBoot.js");
-  const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/FrameXmlCorpus.js");
+  const { FrameXmlBoot } = await import("../dist/code/browser/framexml/runtime/FrameXmlBoot.js");
+  const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/runtime/FrameXmlCorpus.js");
   const chain = await clientArchives(clientDirectory);
   const decoder = new TextDecoder("utf-8");
   const requests = new Set();
@@ -194,10 +194,10 @@ test("PVP mount gate publishes the complete battleground page and disables no ta
   skip: clientDirectory ? false : "no 3.3.5a client on this machine",
 }, async () => {
   const { clientArchives } = await import("../tools/mpq.mjs");
-  const { FrameXmlBoot } = await import("../dist/code/browser/framexml/FrameXmlBoot.js");
-  const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/FrameXmlCorpus.js");
-  const { frameXmlPvpGate } = await import("../dist/code/browser/framexml/FrameXmlWorldMount.js");
-  const pvpController = await import("../dist/code/browser/framexml/FrameXmlPvpController.js");
+  const { FrameXmlBoot } = await import("../dist/code/browser/framexml/runtime/FrameXmlBoot.js");
+  const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/runtime/FrameXmlCorpus.js");
+  const { frameXmlPvpGate } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldMount.js");
+  const pvpController = await import("../dist/code/browser/framexml/pvp/FrameXmlPvpController.js");
   const chain = await clientArchives(clientDirectory);
   const decoder = new TextDecoder("utf-8");
   const seam = new CannedWorldSeam();
@@ -250,7 +250,7 @@ test("PVP mount gate publishes the complete battleground page and disables no ta
     // CONFIRM_BATTLEFIELD_ENTRY (BattlefieldFrame.lua:56-59, 289) that the popup owner detects.
     assert.deepEqual([...boot.bridge.getFrame("BattlefieldFrame").registeredEvents], ["UPDATE_BATTLEFIELD_STATUS"],
       "the hidden BattlefieldFrame retains only the queue status");
-    const { frameXmlPopupsBattlefieldEntryReady } = await import("../dist/code/browser/framexml/FrameXmlPopupsOwner.js");
+    const { frameXmlPopupsBattlefieldEntryReady } = await import("../dist/code/browser/framexml/popups/FrameXmlPopupsOwner.js");
     assert.equal(frameXmlPopupsBattlefieldEntryReady(boot.bridge), true, "stock can raise CONFIRM_BATTLEFIELD_ENTRY");
     const errorsBeforeStatus = boot.vm.errors.length + boot.errors.length;
     boot.bridge.dispatchEvent("UPDATE_BATTLEFIELD_STATUS", 1);

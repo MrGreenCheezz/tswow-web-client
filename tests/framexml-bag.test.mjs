@@ -6,7 +6,7 @@ import test from "node:test";
 
 // ── framexml-bag-controller.test.mjs
 {
-const controller = await import("../dist/code/browser/framexml/FrameXmlBagController.js");
+const controller = await import("../dist/code/browser/framexml/items/FrameXmlBagController.js");
 
 function owner() {
   return {
@@ -79,7 +79,7 @@ test("without a gated owner the caller keeps the native fallback", () => {
 // loaded. The options chain loads later, on the first «Интерфейс» (FrameXmlOptionsOwner.ts), and its
 // real InterfaceOptionsFrame takes the global over. Releasing the bag owner must then leave it:
 // a global is released only while it still holds the frame the gate put there.
-const { installOwnedGlobals, releaseOwnedGlobals } = await import("../dist/code/browser/framexml/FrameXmlBagCompat.js");
+const { installOwnedGlobals, releaseOwnedGlobals } = await import("../dist/code/browser/framexml/items/FrameXmlBagCompat.js");
 const { GlueLuaRef } = await import("../dist/code/browser/glue/GlueLua.js");
 
 /** A VM with only globals: every write is logged with what it replaced. */
@@ -247,9 +247,9 @@ test("a VM that refuses a write does not stop the rest", () => {
 const {
   FRAMEXML_SEAM_BINDINGS,
   FRAMEXML_SEAM_EVENTS,
-} = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
-const { CannedWorldSeam } = await import("../dist/code/browser/framexml/CannedWorldSeam.js");
-const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
+} = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
+const { CannedWorldSeam } = await import("../dist/code/browser/framexml/runtime/CannedWorldSeam.js");
+const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
 
 test("the stock container C-API keeps bag ids distinct and exposes item tuple fields", () => {

@@ -6,9 +6,9 @@ import test from "node:test";
 
 // ── framexml-live-skill-seam.test.mjs
 {
-const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
+const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
 const { FRAMEXML_SEAM_BINDINGS, FRAMEXML_SEAM_EVENTS } =
-  await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
+  await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
 const { WorldState } = await import("../dist/code/world/WorldState.js");
 const { WorldStore } = await import("../dist/code/world/WorldStore.js");
@@ -204,7 +204,7 @@ test("WorldStore fieldRange reaches the last PLAYER_SKILL_INFO word and unsubscr
 {
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
 const { resolveFrameXmlSkillRows, createFrameXmlSkillResolvers } = await import(
-  "../dist/code/browser/framexml/FrameXmlSkillResolver.js",
+  "../dist/code/browser/framexml/character/FrameXmlSkillResolver.js",
 );
 
 const base = UPDATE_FIELDS.PLAYER_SKILL_INFO_1_1.offset;
@@ -322,9 +322,9 @@ test("cached snapshots refresh only when the player/world revision changes", () 
 const {
   CannedWorldSeam,
   CANNED_SKILL_ROWS,
-} = await import("../dist/code/browser/framexml/CannedWorldSeam.js");
+} = await import("../dist/code/browser/framexml/runtime/CannedWorldSeam.js");
 const { FRAMEXML_SEAM_BINDINGS, FRAMEXML_SEAM_EVENTS } =
-  await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
+  await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
 
 const call = (name, seam, ...args) => FRAMEXML_SEAM_BINDINGS[name](seam, args);
 

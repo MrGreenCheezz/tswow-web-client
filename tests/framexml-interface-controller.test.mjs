@@ -2,8 +2,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { assertOrder, callArguments, familyFunction, familySource, initializerOf, squeezed } from "./source-pins.mjs";
-import { FrameXmlInterfaceController } from "../dist/code/browser/framexml/FrameXmlInterfaceController.js";
-import { frameXmlViewport } from "../dist/code/browser/framexml/FrameXmlWorldPolicy.js";
+import { FrameXmlInterfaceController } from "../dist/code/browser/framexml/runtime/FrameXmlInterfaceController.js";
+import { frameXmlViewport } from "../dist/code/browser/framexml/runtime/FrameXmlWorldPolicy.js";
 import { defaultSettings } from "../dist/code/browser/ui/SettingsModel.js";
 
 const deferred = () => {

@@ -36,8 +36,8 @@ import {
   NEAREST_ENEMY, NEAREST_ENEMY_PLAYER, NEAREST_FRIEND, NEAREST_FRIEND_PLAYER, NEAREST_PARTY_MEMBER, NEAREST_RAID_MEMBER,
   luaFlagArgument, type NearestMode,
 } from "../game/TargetNearestModes.js";
-import { runFrameXmlNativeEscape } from "../framexml/FrameXmlGameMenuController.js";
-import { FrameXmlTargetingModel } from "../framexml/FrameXmlTargetingApi.js";
+import { runFrameXmlNativeEscape } from "../framexml/menu/FrameXmlGameMenuController.js";
+import { FrameXmlTargetingModel } from "../framexml/input/FrameXmlTargetingApi.js";
 import type { MacroOptionResult } from "../macro/MacroOptions.js";
 import { macroUnitGuid, nativeMacroContext } from "./CombatCommands.js";
 import { evaluateMacroOptions, macroOptions } from "./MacroModel.js";

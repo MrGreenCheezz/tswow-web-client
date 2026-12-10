@@ -5,7 +5,7 @@ import test from "node:test";
 // the field arithmetic the core defines (signed TWO_SHORT halves, float words, one-based indices),
 // and that every reader answers what LiveWorldSeam answers the stock PaperDoll for the same fields.
 const stats = await import("../dist/code/world/CharacterStatFields.js");
-const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
+const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
 const { characterCombatRatingBonus } = await import("../dist/code/world/CharacterStatData.js");
 const { readSkills } = await import("../dist/code/browser/ui/Skills.js");

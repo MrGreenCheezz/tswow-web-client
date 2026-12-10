@@ -12,9 +12,9 @@ import test from "node:test";
 
 const {
   questPoiIconBlob, questPoiSpreadIcons, questPoiPushRound, questPoiShiftComplete, QUEST_POI_SPREAD_ROUNDS,
-} = await import("../dist/code/browser/framexml/FrameXmlQuestPoiLayout.js");
-const { FrameXmlQuestPoiModel, frameXmlQuestPoiLayout } = await import("../dist/code/browser/framexml/FrameXmlQuestPoi.js");
-const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
+} = await import("../dist/code/browser/framexml/quests/FrameXmlQuestPoiLayout.js");
+const { FrameXmlQuestPoiModel, frameXmlQuestPoiLayout } = await import("../dist/code/browser/framexml/quests/FrameXmlQuestPoi.js");
+const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
 
 /** R = 24 × width / 1024: a width of 2048 yards gives R = 48 and a 2.4-yard push per round. */
 const WIDTH_R48 = 2048;
@@ -167,8 +167,8 @@ function questTemplate(questId, title, fields = {}) {
 
 test("the live seam spreads by the displayed WorldMapArea's width; a met quest with nothing to do is spread", withDataset, async () => {
   const { loadAreaData } = await import("../dist/code/gateway/AreaMetadata.js");
-  const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
-  const { FrameXmlMap } = await import("../dist/code/browser/framexml/FrameXmlMap.js");
+  const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
+  const { FrameXmlMap } = await import("../dist/code/browser/framexml/map/FrameXmlMap.js");
   const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
   const data = await loadAreaData(dbcDirectory);
   const elwynn = data.mapAreas.find((area) => area.name === "Elwynn");
@@ -226,8 +226,8 @@ test("the live seam spreads by the displayed WorldMapArea's width; a met quest w
 // - 0x58e310: a blob is taken as the absorbing side only while it is still drawn (the drawn byte at +0x88 is
 //   tested when the outer loop reaches it); a blob merged away earlier never takes another in.
 
-const { questPoiIconBlob, questPoiSpreadIcons } = await import("../dist/code/browser/framexml/FrameXmlQuestPoiLayout.js");
-const { questPoiDrawnBlob, questPoiMergeBlobs } = await import("../dist/code/browser/framexml/FrameXmlQuestPoiOutline.js");
+const { questPoiIconBlob, questPoiSpreadIcons } = await import("../dist/code/browser/framexml/quests/FrameXmlQuestPoiLayout.js");
+const { questPoiDrawnBlob, questPoiMergeBlobs } = await import("../dist/code/browser/framexml/quests/FrameXmlQuestPoiOutline.js");
 
 const seat = (x, y) => ({ x, y, movable: true, met: false });
 

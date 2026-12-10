@@ -1,14 +1,14 @@
 // 13.10 (3.01): a missile's misses are told when it lands (Wow.exe 0x0080e1b0 / 0x00700e20,
 // world/MissileMissLog.ts), and COMBAT_TEXT_UPDATE("SPELL_CAST", name) for the combat-text unit
-// (0x007519e0 / 0x0074d700, browser/framexml/FrameXmlCombatText.ts).
+// (0x007519e0 / 0x0074d700, browser/framexml/combat/FrameXmlCombatText.ts).
 import assert from "node:assert/strict";
 import test from "node:test";
 import { OPCODES } from "../dist/code/generated/opcodes.js";
 import { PacketWriter } from "../dist/code/protocol/PacketWriter.js";
 import { MissileMissSchedule, missileMissTiming } from "../dist/code/world/MissileMissLog.js";
-import { combatTextSpellCast, combatTextUnitGuid } from "../dist/code/browser/framexml/FrameXmlCombatText.js";
-import { FrameXmlCombatLogLive } from "../dist/code/browser/framexml/FrameXmlCombatLogLive.js";
-import { FRAMEXML_COMBAT_LOG_BINDINGS } from "../dist/code/browser/framexml/FrameXmlCombatLog.js";
+import { combatTextSpellCast, combatTextUnitGuid } from "../dist/code/browser/framexml/combat/FrameXmlCombatText.js";
+import { FrameXmlCombatLogLive } from "../dist/code/browser/framexml/combat/FrameXmlCombatLogLive.js";
+import { FRAMEXML_COMBAT_LOG_BINDINGS } from "../dist/code/browser/framexml/combat/FrameXmlCombatLog.js";
 import { settle, spellGoPacket, travelClient } from "./fixtures/world-packets.mjs";
 
 const ME = 0x10n;

@@ -4,9 +4,9 @@ import { join } from "node:path";
 import test from "node:test";
 import { tswowInstall } from "../tools/paths.mjs";
 import { doublePacket, TswowAddonTestTransport } from "../tools/check-tswow-addons.mjs";
-import { FrameXmlBoot } from "../dist/code/browser/framexml/FrameXmlBoot.js";
+import { FrameXmlBoot } from "../dist/code/browser/framexml/runtime/FrameXmlBoot.js";
 import { createFixtureProvider } from "../dist/code/browser/glue/GlueLoader.js";
-import { discoverFrameXmlAddonEntrypoints } from "../dist/code/browser/framexml/FrameXmlAddonEntrypoints.js";
+import { discoverFrameXmlAddonEntrypoints } from "../dist/code/browser/framexml/addons/FrameXmlAddonEntrypoints.js";
 
 let libraries;
 try {

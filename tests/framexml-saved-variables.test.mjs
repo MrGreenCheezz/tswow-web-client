@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { FrameXmlBoot } from "../dist/code/browser/framexml/FrameXmlBoot.js";
+import { FrameXmlBoot } from "../dist/code/browser/framexml/runtime/FrameXmlBoot.js";
 import { createFixtureProvider } from "../dist/code/browser/glue/GlueLoader.js";
-import { SAVED_VARIABLE_LIMITS } from "../dist/code/browser/framexml/FrameXmlSavedVariables.js";
+import { SAVED_VARIABLE_LIMITS } from "../dist/code/browser/framexml/runtime/FrameXmlSavedVariables.js";
 
 function storage() {
   const data = new Map();
@@ -428,7 +428,7 @@ test("limits: 12,000 nodes save, past the node limit is refused once with both n
 // checkpointed rarely; pagehide, a hidden tab and close keep the full flush.
 async function checkpointHost(costs) {
   const { GlueLuaVm } = await import("../dist/code/browser/glue/GlueLua.js");
-  const { FrameXmlSavedVariables } = await import("../dist/code/browser/framexml/FrameXmlSavedVariables.js");
+  const { FrameXmlSavedVariables } = await import("../dist/code/browser/framexml/runtime/FrameXmlSavedVariables.js");
   const clock = { now: 0 };
   const saves = [];
   const data = new Map();
@@ -451,7 +451,7 @@ async function checkpointHost(costs) {
 }
 
 test("checkpoint: a heavy variable is saved every 5 min, light ones every tick; flush always saves all", async () => {
-  const { SAVED_VARIABLE_CHECKPOINT } = await import("../dist/code/browser/framexml/FrameXmlSavedVariables.js");
+  const { SAVED_VARIABLE_CHECKPOINT } = await import("../dist/code/browser/framexml/runtime/FrameXmlSavedVariables.js");
   assert.deepEqual({ ...SAVED_VARIABLE_CHECKPOINT }, { budgetMs: 4, heavyMs: 4, heavyIntervalMs: 300_000 });
   const { vm, saved, clock, saves } = await checkpointHost({ Light: 0.5, Heavy: 16 });
   try {
@@ -491,7 +491,7 @@ test("checkpoint: one tick stops at its budget and the next tick resumes after t
 
 test("checkpoint: a variable over the node limit stops costing a full abort every 30 s", async () => {
   const { GlueLuaVm } = await import("../dist/code/browser/glue/GlueLua.js");
-  const { FrameXmlSavedVariables } = await import("../dist/code/browser/framexml/FrameXmlSavedVariables.js");
+  const { FrameXmlSavedVariables } = await import("../dist/code/browser/framexml/runtime/FrameXmlSavedVariables.js");
   // Real time here: the walk that aborts at the node limit is what is measured, offset by the ticks.
   let offset = 0;
   const saves = [];

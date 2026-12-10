@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 // 5.37 (15.11): the settings over the account's data. The stock CVars Wow.exe keeps in slots 0/1 (flags 0x10/0x20 of
-// its registrations, framexml/WowCVarRegistry.ts) as its own `SET name "value"` lines (reader 0x00766400, writer
+// its registrations, framexml/runtime/WowCVarRegistry.ts) as its own `SET name "value"` lines (reader 0x00766400, writer
 // 0x007670e0 → 0x00767030 → 0x00766640); every other setting in slot 6 beside the window layout; the stock interface's
 // own slot CVars too. Review of 15.11: a slot that answered with no line means the registered default; nothing of one
 // login reaches the next; what the server holds moves on its COMPLETE only; the old JSON is rewritten after slot 6.
@@ -21,7 +21,7 @@ const text = await import("../dist/code/browser/ui/CVarCacheText.js");
 const { SettingsAccountStore, mappedSettingsCVarRows } = await import("../dist/code/browser/ui/SettingsAccountStore.js");
 const { SETTINGS_CVAR_SLOTS } = await import("../dist/code/browser/ui/SettingsCVarSlots.js");
 const { defaultSettings } = await import("../dist/code/browser/ui/SettingsModel.js");
-const registry = await import("../dist/code/browser/framexml/WowCVarRegistry.js");
+const registry = await import("../dist/code/browser/framexml/runtime/WowCVarRegistry.js");
 const layout = await import("../dist/code/browser/input/InputAccount.js");
 
 const runTimers = () => { for (const run of timers.splice(0)) run(); };
@@ -276,7 +276,7 @@ test("review 4: the old slot-1 JSON is rewritten only after slot 6 is confirmed;
 });
 
 test("carry-over: rows the old JSON does not name keep this client's former defaults; slot 1's as explicit lines", async () => {
-  const { cvarTextOfSettings, settingValueOfCVarText } = await import("../dist/code/browser/framexml/FrameXmlSettingsCVar.js");
+  const { cvarTextOfSettings, settingValueOfCVarText } = await import("../dist/code/browser/framexml/runtime/FrameXmlSettingsCVar.js");
   const defaults = defaultSettings();
   // Derived from the table and the settings model: every synced row whose default here is not Wow.exe's.
   const differing = mappedSettingsCVarRows().filter((row) =>

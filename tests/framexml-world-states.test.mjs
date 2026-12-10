@@ -13,7 +13,7 @@ import {
 } from "../dist/code/world/WorldStateUiData.js";
 import {
   FrameXmlWorldStates, FRAMEXML_WORLD_STATE_BINDINGS,
-} from "../dist/code/browser/framexml/FrameXmlWorldStates.js";
+} from "../dist/code/browser/framexml/pvp/FrameXmlWorldStates.js";
 
 let DBC_PATH;
 try {
@@ -194,9 +194,9 @@ test("stock MPQ WorldStateFrame.lua paints and updates a capture bar from DBC st
     return;
   }
   const { openClientArchives } = await import("../tools/mpq.mjs");
-  const { FrameXmlBoot } = await import("../dist/code/browser/framexml/FrameXmlBoot.js");
-  const { CannedWorldSeam } = await import("../dist/code/browser/framexml/CannedWorldSeam.js");
-  const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/FrameXmlCorpus.js");
+  const { FrameXmlBoot } = await import("../dist/code/browser/framexml/runtime/FrameXmlBoot.js");
+  const { CannedWorldSeam } = await import("../dist/code/browser/framexml/runtime/CannedWorldSeam.js");
+  const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/runtime/FrameXmlCorpus.js");
   const catalog = await loadWorldStateUiMetadata(dbcDirectory());
   const capture = catalog.find((row) => row.id === 139);
   const tower = catalog.find((row) => row.id === 140);

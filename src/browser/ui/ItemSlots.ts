@@ -2,8 +2,8 @@ import { UPDATE_FIELDS } from "../../generated/updateFields.js";
 import { firstFreeTradeSlot } from "../../world/TradeProtocol.js";
 import { itemOpensForLoot } from "../../world/ItemProtocol.js";
 import { game } from "../game/Context.js";
-import { clickFrameXmlNativeBankSlot } from "../framexml/FrameXmlItemCursorBridge.js";
-import { frameXmlPopupsDestroyItem } from "../framexml/FrameXmlPopupsController.js";
+import { clickFrameXmlNativeBankSlot } from "../framexml/items/FrameXmlItemCursorBridge.js";
+import { frameXmlPopupsDestroyItem } from "../framexml/popups/FrameXmlPopupsController.js";
 import { requestInventoryItemUse } from "../game/GroundTarget.js";
 import {
   BUYBACK_SLOT_START, EQUIPMENT_SLOT_NAMES, INVENTORY_SLOT_BAG_0, KEYRING_SLOT_START,

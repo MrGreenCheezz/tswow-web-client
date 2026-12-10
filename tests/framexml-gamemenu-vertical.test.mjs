@@ -35,15 +35,15 @@ globalThis.window ??= {
 globalThis.location ??= globalThis.window.location;
 globalThis.localStorage ??= { getItem() { return null; }, setItem() {} };
 
-const { FrameXmlBoot } = await import("../dist/code/browser/framexml/FrameXmlBoot.js");
-const { CannedWorldSeam } = await import("../dist/code/browser/framexml/CannedWorldSeam.js");
-const { FRAMEXML_VERTICAL_TOC, FRAMEXML_TOC_PATH } = await import("../dist/code/browser/framexml/FrameXmlCorpus.js");
+const { FrameXmlBoot } = await import("../dist/code/browser/framexml/runtime/FrameXmlBoot.js");
+const { CannedWorldSeam } = await import("../dist/code/browser/framexml/runtime/CannedWorldSeam.js");
+const { FRAMEXML_VERTICAL_TOC, FRAMEXML_TOC_PATH } = await import("../dist/code/browser/framexml/runtime/FrameXmlCorpus.js");
 const {
   FRAMEXML_GAME_MENU_EXTRAS, createFrameXmlGameMenuOwner, frameXmlGameMenuExtras, frameXmlGameMenuGate, installFrameXmlGameMenuButtons,
-} = await import("../dist/code/browser/framexml/FrameXmlGameMenuOwner.js");
+} = await import("../dist/code/browser/framexml/menu/FrameXmlGameMenuOwner.js");
 const { useDeveloperMode } = await import("../dist/code/browser/app/DeveloperMode.js");
 useDeveloperMode(false);
-const { frameXmlBagGate } = await import("../dist/code/browser/framexml/FrameXmlWorldMount.js");
+const { frameXmlBagGate } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldMount.js");
 const { parseGlueToc } = await import("../dist/code/browser/glue/GlueLoader.js");
 const decoder = new TextDecoder("utf-8");
 const normalize = (path) => path.replaceAll("\\", "/").toLowerCase();

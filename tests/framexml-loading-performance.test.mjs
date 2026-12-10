@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { FrameXmlBoot } from '../dist/code/browser/framexml/FrameXmlBoot.js';
+import { FrameXmlBoot } from '../dist/code/browser/framexml/runtime/FrameXmlBoot.js';
 import { createFixtureProvider } from '../dist/code/browser/glue/GlueLoader.js';
 import { GlueLoadScheduler } from '../dist/code/browser/glue/GlueLoadScheduler.js';
-import { frameXmlStubPlan, frameXmlStubPlanAsync, stripLuaText } from '../dist/code/browser/framexml/FrameXmlStubPlan.js';
+import { frameXmlStubPlan, frameXmlStubPlanAsync, stripLuaText } from '../dist/code/browser/framexml/runtime/FrameXmlStubPlan.js';
 
 const prefix='interface/framexml/';
 

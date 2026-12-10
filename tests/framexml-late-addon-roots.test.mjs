@@ -5,8 +5,8 @@ import { alternativeTerms, assignedExpression, familyFunction, ifCondition, sque
 // 3.18 (owner, 12.10): a third-party LoD add-on now runs when Lua asks for it, after the HUD is up, so the
 // boot tells its listeners of the XML roots each load makes, with the add-on's name, and the world mount
 // draws the parentless ones of add-ons it does not own — as it draws those of add-ons loaded before it.
-const { FrameXmlBoot } = await import("../dist/code/browser/framexml/FrameXmlBoot.js");
-const { frameXmlOwnerAddon } = await import("../dist/code/browser/framexml/FrameXmlAddonRuntime.js");
+const { FrameXmlBoot } = await import("../dist/code/browser/framexml/runtime/FrameXmlBoot.js");
+const { frameXmlOwnerAddon } = await import("../dist/code/browser/framexml/addons/FrameXmlAddonRuntime.js");
 const { createFixtureProvider } = await import("../dist/code/browser/glue/GlueLoader.js");
 
 function lua(boot, code, results = 1) {

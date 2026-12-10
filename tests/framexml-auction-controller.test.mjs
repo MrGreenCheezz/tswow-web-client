@@ -83,12 +83,12 @@ globalThis.MutationObserver = class { observe() {} disconnect() {} };
 
 const { game } = await import("../dist/code/browser/game/Context.js");
 const { usePanelHost } = await import("../dist/code/browser/ui/Widgets.js");
-const controller = await import("../dist/code/browser/framexml/FrameXmlAuctionController.js");
+const controller = await import("../dist/code/browser/framexml/auction/FrameXmlAuctionController.js");
 const social = await import("../dist/code/browser/ui/Social.js");
 const dom = await import("../dist/code/browser/ui/Dom.js");
 const windows = await import("../dist/code/browser/ui/Windows.js");
-const { mountFrameXmlAuction } = await import("../dist/code/browser/framexml/FrameXmlAuctionMount.js");
-const { createCannedFrameXmlAuction } = await import("../dist/code/browser/framexml/FrameXmlAuctionCanned.js");
+const { mountFrameXmlAuction } = await import("../dist/code/browser/framexml/auction/FrameXmlAuctionMount.js");
+const { createCannedFrameXmlAuction } = await import("../dist/code/browser/framexml/auction/FrameXmlAuctionCanned.js");
 usePanelHost({ viewport: document.body, attach() {} });
 
 function stock() {

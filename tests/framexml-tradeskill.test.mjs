@@ -11,9 +11,9 @@ import test from "node:test";
 // reagent counts from the carried slots, headings from item_template replies and the host's
 // ItemSubClass words; bag and paper-doll clicks are an enchant's target while one waits.
 
-const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
-const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
-const { createFrameXmlSubclassNames } = await import("../dist/code/browser/framexml/FrameXmlTradeSkill.js");
+const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
+const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
+const { createFrameXmlSubclassNames } = await import("../dist/code/browser/framexml/spells/FrameXmlTradeSkill.js");
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
 const { EventBus } = await import("../dist/code/world/EventBus.js");
 
@@ -232,13 +232,13 @@ test("the ItemSubClass words are read once, on demand, and a failed read is retr
 
 const { createCannedFrameXmlTradeSkill, FRAMEXML_CANNED_BLACKSMITHING, FRAMEXML_CANNED_ENCHANTING,
   FRAMEXML_CANNED_BRACERS_GUID, FRAMEXML_CANNED_BOOTS_GUID } = await import(
-  "../dist/code/browser/framexml/FrameXmlTradeSkillCanned.js",
+  "../dist/code/browser/framexml/spells/FrameXmlTradeSkillCanned.js",
 );
 const { FRAMEXML_TRADESKILL_BINDINGS, FRAMEXML_TRADESKILL_ENSCRIBE, FRAMEXML_TRADESKILL_PRELUDE } = await import(
-  "../dist/code/browser/framexml/FrameXmlTradeSkill.js",
+  "../dist/code/browser/framexml/spells/FrameXmlTradeSkill.js",
 );
 const { FRAMEXML_SEAM_BINDINGS, FRAMEXML_SEAM_PRELUDE } = await import(
-  "../dist/code/browser/framexml/FrameXmlWorldSeam.js",
+  "../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js",
 );
 const { globalString } = await import("../dist/code/generated/globalStrings.js");
 
@@ -656,7 +656,7 @@ test("an enchant cursor survives a filter that hides its recipe, and an unlearne
 });
 
 test("SpellIsTargeting and SpellStopTargeting answer for the enchant cursor before the native reticle", async () => {
-  const { registerFrameXmlNativeEscape } = await import("../dist/code/browser/framexml/FrameXmlGameMenuController.js");
+  const { registerFrameXmlNativeEscape } = await import("../dist/code/browser/framexml/menu/FrameXmlGameMenuController.js");
   const { call, model } = fixture({ open: FRAMEXML_CANNED_ENCHANTING });
   let reticle = false;
   const steps = [];

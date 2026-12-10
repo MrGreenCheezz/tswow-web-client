@@ -11,7 +11,7 @@ import test from "node:test";
 const Bindings = await import("../dist/code/browser/input/Bindings.js");
 const { DEFAULT_BINDINGS, INPUT_ACTIONS } = Bindings;
 const { STOCK_DEFAULT_KEYS } = await import("../dist/code/generated/stockBindings.js");
-const { FRAMEXML_STOCK_BINDING_SECTIONS, frameXmlBindingCommand } = await import("../dist/code/browser/framexml/FrameXmlBinding.js");
+const { FRAMEXML_STOCK_BINDING_SECTIONS, frameXmlBindingCommand } = await import("../dist/code/browser/framexml/input/FrameXmlBinding.js");
 
 test("the stock row ships on Shift+M, alone on its chord, in the INTERFACE section", () => {
   const row = INPUT_ACTIONS.find((entry) => entry.action === "toggleBattlefieldMinimap");
@@ -71,7 +71,7 @@ globalThis.HTMLElement = class {};
 const { game } = await import("../dist/code/browser/game/Context.js");
 const { runAction } = await import("../dist/code/browser/input/Actions.js");
 const { publishFrameXmlBattlefieldMinimapKey, toggleFrameXmlBattlefieldMinimap } = await import(
-  "../dist/code/browser/framexml/FrameXmlBattlefieldMinimapKey.js",
+  "../dist/code/browser/framexml/map/FrameXmlBattlefieldMinimapKey.js",
 );
 
 function fakeBoot() {
@@ -117,7 +117,7 @@ test("the key runs stock ToggleBattlefieldMinimap in the mounted stock UI, and n
 });
 
 test("3.11: the same mount publishes TOGGLEMINIMAP's body, ToggleMinimap(), and takes it back with its cleanup", async () => {
-  const { toggleFrameXmlMinimap } = await import("../dist/code/browser/framexml/FrameXmlBattlefieldMinimapKey.js");
+  const { toggleFrameXmlMinimap } = await import("../dist/code/browser/framexml/map/FrameXmlBattlefieldMinimapKey.js");
   assert.equal(toggleFrameXmlMinimap(), false, "no stock UI");
   const first = fakeBoot();
   const cleanupFirst = publishFrameXmlBattlefieldMinimapKey(first);

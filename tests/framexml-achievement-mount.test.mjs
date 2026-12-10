@@ -39,14 +39,14 @@ globalThis.window ??= {
 globalThis.location ??= globalThis.window.location;
 globalThis.localStorage ??= { getItem() { return null; }, setItem() {} };
 
-const { FrameXmlBoot } = await import("../dist/code/browser/framexml/FrameXmlBoot.js");
-const { CannedWorldSeam } = await import("../dist/code/browser/framexml/CannedWorldSeam.js");
-const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/FrameXmlCorpus.js");
-const { mountFrameXmlAchievement } = await import("../dist/code/browser/framexml/FrameXmlAchievementMount.js");
+const { FrameXmlBoot } = await import("../dist/code/browser/framexml/runtime/FrameXmlBoot.js");
+const { CannedWorldSeam } = await import("../dist/code/browser/framexml/runtime/CannedWorldSeam.js");
+const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/runtime/FrameXmlCorpus.js");
+const { mountFrameXmlAchievement } = await import("../dist/code/browser/framexml/achievement/FrameXmlAchievementMount.js");
 const {
   toggleFrameXmlAchievement, frameXmlAchievementPublished, frameXmlAchievementOpen, closeFrameXmlAchievement,
-} = await import("../dist/code/browser/framexml/FrameXmlAchievementController.js");
-const { installFrameXmlMicroButtonAdapters } = await import("../dist/code/browser/framexml/FrameXmlWorldMount.js");
+} = await import("../dist/code/browser/framexml/achievement/FrameXmlAchievementController.js");
+const { installFrameXmlMicroButtonAdapters } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldMount.js");
 const { closeGameWindows } = await import("../dist/code/browser/ui/Windows.js");
 const decoder = new TextDecoder("utf-8");
 

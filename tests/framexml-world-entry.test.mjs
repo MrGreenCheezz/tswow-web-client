@@ -5,9 +5,9 @@ import test from "node:test";
 // destruction, 0x006e6020 → 0x00528c30) and one PLAYER_ENTERING_WORLD (its creation on the new map,
 // 0x006e8280 → 0x006e7f50 → 0x00528010); PLAYER_LOGIN is not raised again. FrameXmlWorldEntry.ts takes
 // them from SMSG_NEW_WORLD (WORLD_TRANSFER) and the next creation of the character's own object.
-const { createFrameXmlWorldEntry } = await import("../dist/code/browser/framexml/FrameXmlWorldEntry.js");
+const { createFrameXmlWorldEntry } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldEntry.js");
 const { EventBus } = await import("../dist/code/world/EventBus.js");
-const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
+const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
 const { WorldClient } = await import("../dist/code/world/WorldClient.js");
 const { WorldStore } = await import("../dist/code/world/WorldStore.js");
 const { PacketWriter } = await import("../dist/code/protocol/PacketWriter.js");
@@ -122,9 +122,9 @@ after(() => chain?.close());
 test("the stock vertical takes a loading screen's leave and entry without a Lua error", {
   skip: clientDirectory ? false : "no 3.3.5a client on this machine", concurrency: false,
 }, async () => {
-  const { FrameXmlBoot, FRAMEXML_VERTICAL_EXERCISE_EVENTS } = await import("../dist/code/browser/framexml/FrameXmlBoot.js");
-  const { CannedWorldSeam } = await import("../dist/code/browser/framexml/CannedWorldSeam.js");
-  const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/FrameXmlCorpus.js");
+  const { FrameXmlBoot, FRAMEXML_VERTICAL_EXERCISE_EVENTS } = await import("../dist/code/browser/framexml/runtime/FrameXmlBoot.js");
+  const { CannedWorldSeam } = await import("../dist/code/browser/framexml/runtime/CannedWorldSeam.js");
+  const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/runtime/FrameXmlCorpus.js");
   const decoder = new TextDecoder("utf-8");
   const boot = new FrameXmlBoot({
     provider: { async read(path) { const data = await chain.read(path); return data ? decoder.decode(data) : undefined; } },

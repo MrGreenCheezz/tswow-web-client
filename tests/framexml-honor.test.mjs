@@ -8,7 +8,7 @@ import test from "node:test";
 {
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
 const { resolveFrameXmlHonorSnapshot } = await import(
-  "../dist/code/browser/framexml/FrameXmlHonorResolver.js",
+  "../dist/code/browser/framexml/character/FrameXmlHonorResolver.js",
 );
 
 function player(fields = new Map()) {
@@ -88,9 +88,9 @@ test("normalizes update words as unsigned without changing packed short halves",
 // ── framexml-honor-seam.test.mjs
 {
 const { CannedWorldSeam, CANNED_HONOR } =
-  await import("../dist/code/browser/framexml/CannedWorldSeam.js");
+  await import("../dist/code/browser/framexml/runtime/CannedWorldSeam.js");
 const { FRAMEXML_SEAM_BINDINGS, FRAMEXML_SEAM_EVENTS } =
-  await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
+  await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
 
 function api(seam, name, ...args) {
   const binding = FRAMEXML_SEAM_BINDINGS[name];
@@ -140,9 +140,9 @@ test("Canned Honor seeds one update edge and detaches silently", () => {
 
 // ── framexml-live-honor-seam.test.mjs
 {
-const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
+const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
 const { FRAMEXML_SEAM_BINDINGS, FRAMEXML_SEAM_EVENTS } =
-  await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
+  await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
 
 class FakeEvents {

@@ -16,7 +16,7 @@ import { globalString } from "../dist/code/generated/globalStrings.js";
 import {
   gameTooltipItemStats, gameTooltipStatTableKnown,
 } from "../dist/code/browser/glue/GlueTooltipStatDelta.js";
-import { frameXmlRandomEffects } from "../dist/code/browser/framexml/FrameXmlTooltipExtrasAdapter.js";
+import { frameXmlRandomEffects } from "../dist/code/browser/framexml/tooltips/FrameXmlTooltipExtrasAdapter.js";
 
 /** A 3.3.5 WDBC of `fields` words a row: each row a function (field) → number or string. */
 function wdbc(fields, rows) {
@@ -233,7 +233,7 @@ test("frameXmlRandomEffects: a type-3 spell's auras, whatever its attributes; nu
 test("live: the adapter's link brings the random suffix — title, `$i` lines with the link's factor", async () => {
   const { game } = await import("../dist/code/browser/game/Context.js");
   const { itemEnchantments } = await import("../dist/code/browser/data/ItemEnchantments.js");
-  const { createFrameXmlCharacterTooltipAdapter } = await import("../dist/code/browser/framexml/FrameXmlCharacterTooltip.js");
+  const { createFrameXmlCharacterTooltipAdapter } = await import("../dist/code/browser/framexml/tooltips/FrameXmlCharacterTooltip.js");
   const { resetStockTooltipRedraws } = await import("../dist/code/browser/ui/ItemTooltip.js");
   const origin = "http://random-312.test";
   const client = itemEnchantments(origin);
@@ -298,7 +298,7 @@ test("the enchantment client keeps the random tables and the effects; an older a
 });
 
 test("the tooltip extras adapter: a random link's itemStats carries its effects once the tables are there", async () => {
-  const { frameXmlTooltipExtrasAdapter } = await import("../dist/code/browser/framexml/FrameXmlTooltipExtrasAdapter.js");
+  const { frameXmlTooltipExtrasAdapter } = await import("../dist/code/browser/framexml/tooltips/FrameXmlTooltipExtrasAdapter.js");
   const { itemEnchantments } = await import("../dist/code/browser/data/ItemEnchantments.js");
   const origin = "http://extras-312.test";
   const client = itemEnchantments(origin);

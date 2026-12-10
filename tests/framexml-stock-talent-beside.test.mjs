@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   openFrameXmlStockTalent, publishFrameXmlStockTalentBeside, publishFrameXmlTalent,
-} from "../dist/code/browser/framexml/FrameXmlTalentController.js";
+} from "../dist/code/browser/framexml/talents/FrameXmlTalentController.js";
 
 function owner(name, calls) {
   let open = false;

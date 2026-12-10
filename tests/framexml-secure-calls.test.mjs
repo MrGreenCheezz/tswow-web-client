@@ -7,7 +7,7 @@ import test from "node:test";
 // inside another wrapped function, and while a coroutine that entered one is suspended.
 const { GlueLuaVm } = await import("../dist/code/browser/glue/GlueLua.js");
 const { installFrameXmlSecureWrappers, FRAMEXML_SECURE_ENTRY_POINTS } =
-  await import("../dist/code/browser/framexml/FrameXmlSecureCalls.js");
+  await import("../dist/code/browser/framexml/runtime/FrameXmlSecureCalls.js");
 
 const FIXTURE = `
 function Probe() return issecure() end

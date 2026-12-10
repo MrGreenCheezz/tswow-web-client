@@ -3,8 +3,8 @@ import type { VehicleCatalog } from "../../world/VehicleDbc.js";
 import { canExitVehicle, canSwitchVehicleSeats } from "../../world/VehicleSeatModel.js";
 import { canEjectPassenger } from "../../world/VehicleUi.js";
 import type { WorldObjectState } from "../../world/WorldState.js";
-import { frameXmlPossessLive } from "../framexml/FrameXmlPossess.js";
-import { frameXmlVehicleLive } from "../framexml/FrameXmlVehicle.js";
+import { frameXmlPossessLive } from "../framexml/hud/FrameXmlPossess.js";
+import { frameXmlVehicleLive } from "../framexml/hud/FrameXmlVehicle.js";
 import { vehicleCatalog } from "../data/VehicleClient.js";
 
 /**

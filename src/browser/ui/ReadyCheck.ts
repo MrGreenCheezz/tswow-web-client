@@ -13,8 +13,8 @@ import { game } from "../game/Context.js";
 import { playUiSound } from "../game/GameSounds.js";
 import { MEMBER_FLAG_ASSISTANT } from "../../world/GroupProtocol.js";
 import { Panel } from "./Widgets.js";
-import { frameXmlPopupsPublished } from "../framexml/FrameXmlPopupsController.js";
-import { frameXmlPopupAnswer, markFrameXmlPopupAnswered } from "../framexml/FrameXmlPopupsAnswered.js";
+import { frameXmlPopupsPublished } from "../framexml/popups/FrameXmlPopupsController.js";
+import { frameXmlPopupAnswer, markFrameXmlPopupAnswered } from "../framexml/popups/FrameXmlPopupsAnswered.js";
 
 /** How long the prompt waits before it gives up. The original client uses the same figure. */
 export const READY_CHECK_TIMEOUT_MS = 35_000;

@@ -16,13 +16,13 @@ const { clientArchives } = await import("../tools/mpq.mjs");
 const chain = clientDirectory ? await clientArchives(clientDirectory) : undefined;
 after(() => chain?.close());
 
-const { FrameXmlBoot } = await import("../dist/code/browser/framexml/FrameXmlBoot.js");
-const { CannedWorldSeam } = await import("../dist/code/browser/framexml/CannedWorldSeam.js");
-const { FRAMEXML_VERTICAL_TOC, FRAMEXML_TOC_PATH } = await import("../dist/code/browser/framexml/FrameXmlCorpus.js");
-const { FRAMEXML_CANNED_LFD_PLAYER_GUID } = await import("../dist/code/browser/framexml/FrameXmlLfdCanned.js");
+const { FrameXmlBoot } = await import("../dist/code/browser/framexml/runtime/FrameXmlBoot.js");
+const { CannedWorldSeam } = await import("../dist/code/browser/framexml/runtime/CannedWorldSeam.js");
+const { FRAMEXML_VERTICAL_TOC, FRAMEXML_TOC_PATH } = await import("../dist/code/browser/framexml/runtime/FrameXmlCorpus.js");
+const { FRAMEXML_CANNED_LFD_PLAYER_GUID } = await import("../dist/code/browser/framexml/social/FrameXmlLfdCanned.js");
 const {
   createFrameXmlLfdOwner, frameXmlLfdGate, installFrameXmlLfdToggle,
-} = await import("../dist/code/browser/framexml/FrameXmlLfdOwner.js");
+} = await import("../dist/code/browser/framexml/social/FrameXmlLfdOwner.js");
 const { parseGlueToc } = await import("../dist/code/browser/glue/GlueLoader.js");
 const decoder = new TextDecoder("utf-8");
 const normalize = (path) => path.replaceAll("\\", "/").toLowerCase();
@@ -334,8 +334,8 @@ test("the list keeps stock's own anchors; the queue box stays under the eye; the
 
 test("over a version-1 catalog the loaded stock finder stays quiet: the eye works, no popup, no gate", withClient, async () => {
   // The running gateway serves version 1 until the owner restarts it: the model has no catalog.
-  const { FrameXmlLfdModel } = await import("../dist/code/browser/framexml/FrameXmlLfd.js");
-  const { FrameXmlCannedLfdWorld } = await import("../dist/code/browser/framexml/FrameXmlLfdCanned.js");
+  const { FrameXmlLfdModel } = await import("../dist/code/browser/framexml/social/FrameXmlLfd.js");
+  const { FrameXmlCannedLfdWorld } = await import("../dist/code/browser/framexml/social/FrameXmlLfdCanned.js");
   const world = new FrameXmlCannedLfdWorld();
   const model = new FrameXmlLfdModel({
     world: () => world, catalog: () => undefined, playerLevel: () => 80, playerClassId: () => 1, playerName: () => "x",

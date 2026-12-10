@@ -18,13 +18,13 @@ const { clientArchives } = await import("../tools/mpq.mjs");
 const archiveChain = clientDirectory ? await clientArchives(clientDirectory) : undefined;
 after(() => archiveChain?.close());
 
-const { FrameXmlBoot } = await import("../dist/code/browser/framexml/FrameXmlBoot.js");
-const { CannedWorldSeam } = await import("../dist/code/browser/framexml/CannedWorldSeam.js");
+const { FrameXmlBoot } = await import("../dist/code/browser/framexml/runtime/FrameXmlBoot.js");
+const { CannedWorldSeam } = await import("../dist/code/browser/framexml/runtime/CannedWorldSeam.js");
 const {
   FRAMEXML_TOC_PATH,
   FRAMEXML_VERTICAL_TOC,
-} = await import("../dist/code/browser/framexml/FrameXmlCorpus.js");
-const { frameXmlStubPlan } = await import("../dist/code/browser/framexml/FrameXmlStubPlan.js");
+} = await import("../dist/code/browser/framexml/runtime/FrameXmlCorpus.js");
+const { frameXmlStubPlan } = await import("../dist/code/browser/framexml/runtime/FrameXmlStubPlan.js");
 const { parseGlueToc } = await import("../dist/code/browser/glue/GlueLoader.js");
 
 const BAG_TOC = Object.freeze([

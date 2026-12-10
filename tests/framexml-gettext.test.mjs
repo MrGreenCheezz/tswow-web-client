@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-const { FRAMEXML_NEUTRAL_API, FRAMEXML_NEUTRAL_PRELUDE } = await import("../dist/code/browser/framexml/FrameXmlNeutralApi.js");
+const { FRAMEXML_NEUTRAL_API, FRAMEXML_NEUTRAL_PRELUDE } = await import("../dist/code/browser/framexml/runtime/FrameXmlNeutralApi.js");
 const { GlueLuaVm } = await import("../dist/code/browser/glue/GlueLua.js");
 
 function withVm(locale, body) {

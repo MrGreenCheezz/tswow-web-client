@@ -14,13 +14,13 @@ import test from "node:test";
 // the six numbers and the item count; GetLFGCompletionRewardItem (0x00557f70) the icon and quantity.
 // AlertFrames.lua's DungeonCompletionAlertFrame is the stock owner; the native prompt keeps the
 // reward whenever the stock alert cannot take it. MPQ-free.
-const { FRAMEXML_LFD_BINDINGS, FrameXmlLfdModel } = await import("../dist/code/browser/framexml/FrameXmlLfd.js");
+const { FRAMEXML_LFD_BINDINGS, FrameXmlLfdModel } = await import("../dist/code/browser/framexml/social/FrameXmlLfd.js");
 const {
   FRAMEXML_CANNED_LFD_CATALOG, FrameXmlCannedLfdWorld,
-} = await import("../dist/code/browser/framexml/FrameXmlLfdCanned.js");
+} = await import("../dist/code/browser/framexml/social/FrameXmlLfdCanned.js");
 const { parseLfgPlayerReward } = await import("../dist/code/world/LfgProtocol.js");
 const { PacketWriter } = await import("../dist/code/protocol/PacketWriter.js");
-const { frameXmlLfdCompletionAlert } = await import("../dist/code/browser/framexml/FrameXmlLfdCompletion.js");
+const { frameXmlLfdCompletionAlert } = await import("../dist/code/browser/framexml/social/FrameXmlLfdCompletion.js");
 
 // TrinityCore's SendLfgPlayerReward (LFGHandler.cpp:488-509): random 258|6<<24, run 40|1<<24, done,
 // literal 1, money, experience, two literal zeros, one item 13444 ×2.
@@ -126,10 +126,10 @@ test("the alert loader loads AlertFrames once and answers by DungeonCompletionAl
 // the item cache — empty until the item is there — and asks the cache with a callback (0x00552950)
 // that raises LFG_UPDATE_RANDOM_INFO (event 0x202) when it arrives. The model took both from the
 // cache, so an item the cache had not seen yet came out as an empty slot with no name.
-const { FrameXmlLfdModel, FRAMEXML_LFD_BINDINGS } = await import("../dist/code/browser/framexml/FrameXmlLfd.js");
+const { FrameXmlLfdModel, FRAMEXML_LFD_BINDINGS } = await import("../dist/code/browser/framexml/social/FrameXmlLfd.js");
 const {
   FRAMEXML_CANNED_LFD_CATALOG, FRAMEXML_CANNED_LFD_PLAYER_GUID, FrameXmlCannedLfdWorld,
-} = await import("../dist/code/browser/framexml/FrameXmlLfdCanned.js");
+} = await import("../dist/code/browser/framexml/social/FrameXmlLfdCanned.js");
 
 const RANDOM = 6 << 24;
 
@@ -180,11 +180,11 @@ test("a reward item shows its display picture at once and its name once the cach
 // that consumes all of this runs in framexml-lfd-vertical.test.mjs.
 const {
   FRAMEXML_LFD_BINDINGS, FRAMEXML_LFD_PRELUDE, FrameXmlLfdModel, frameXmlLfdChoiceOrder, frameXmlLfgAvailableRoles,
-} = await import("../dist/code/browser/framexml/FrameXmlLfd.js");
+} = await import("../dist/code/browser/framexml/social/FrameXmlLfd.js");
 const {
   FRAMEXML_CANNED_LFD_CATALOG, FRAMEXML_CANNED_LFD_PLAYER_GUID, createCannedFrameXmlLfd,
-} = await import("../dist/code/browser/framexml/FrameXmlLfdCanned.js");
-const { FRAMEXML_SEAM_BINDINGS, FRAMEXML_SEAM_PRELUDE } = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
+} = await import("../dist/code/browser/framexml/social/FrameXmlLfdCanned.js");
+const { FRAMEXML_SEAM_BINDINGS, FRAMEXML_SEAM_PRELUDE } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
 
 const DUNGEON = 1 << 24;
 const RANDOM = 6 << 24;
@@ -546,7 +546,7 @@ test("3.25 raid browser: SearchLFGJoin/Leave keep the joined entry, send the pac
 });
 
 test("3.25 SetLFGComment: kept for JoinLFG; sent while joined, held back past three within two seconds (Wow.exe 0x5539a0)", async () => {
-  const { FrameXmlCannedLfdWorld } = await import("../dist/code/browser/framexml/FrameXmlLfdCanned.js");
+  const { FrameXmlCannedLfdWorld } = await import("../dist/code/browser/framexml/social/FrameXmlLfdCanned.js");
   const world = new FrameXmlCannedLfdWorld();
   let ms = 50_000;
   const model = new FrameXmlLfdModel({

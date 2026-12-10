@@ -3,8 +3,8 @@ import test, { after } from "node:test";
 
 // Plan item 3.31: the five names the boot census still listed as unanswered are documented no-ops
 // now, and a module that defines one of them still replaces the census stub with its own function.
-const { FRAMEXML_NEUTRAL_API } = await import("../dist/code/browser/framexml/FrameXmlNeutralApi.js");
-const { FRAMEXML_CENSUS_REMAINDER_NEUTRAL } = await import("../dist/code/browser/framexml/FrameXmlCensusRemainder.js");
+const { FRAMEXML_NEUTRAL_API } = await import("../dist/code/browser/framexml/runtime/FrameXmlNeutralApi.js");
+const { FRAMEXML_CENSUS_REMAINDER_NEUTRAL } = await import("../dist/code/browser/framexml/runtime/FrameXmlCensusRemainder.js");
 
 const NAMES = ["LocalizeFrames", "RaidGroupFrame_Update", "CombatText_UpdateDisplayedMessages",
   "ArenaEnemyBackground_SetOpacity", "BNToastFrame_OnUpdate"];
@@ -41,9 +41,9 @@ function lua(boot, code, results = 1) {
 test("over the stock corpus: each name answers nothing, the census reports it answered, and the LoD modules keep their own", withClient, async () => {
   const { clientArchives } = await import("../tools/mpq.mjs");
   chain ??= await clientArchives(clientDirectory);
-  const { FrameXmlBoot } = await import("../dist/code/browser/framexml/FrameXmlBoot.js");
-  const { CannedWorldSeam } = await import("../dist/code/browser/framexml/CannedWorldSeam.js");
-  const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/FrameXmlCorpus.js");
+  const { FrameXmlBoot } = await import("../dist/code/browser/framexml/runtime/FrameXmlBoot.js");
+  const { CannedWorldSeam } = await import("../dist/code/browser/framexml/runtime/CannedWorldSeam.js");
+  const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/runtime/FrameXmlCorpus.js");
   const boot = new FrameXmlBoot({
     provider: { async read(path) { const data = await chain.read(path); return data ? decoder.decode(data) : undefined; } },
     locale: "ruRU", subset: FRAMEXML_VERTICAL_TOC, seam: new CannedWorldSeam(), exercise: false,
@@ -77,9 +77,9 @@ test("over the stock corpus: each name answers nothing, the census reports it an
 test("follow-up: Localization.xml loads at its stock slot; ruRU LocalizeFrames runs clean and SetEuropeanNumbers is answered", withClient, async () => {
   const { clientArchives } = await import("../tools/mpq.mjs");
   chain ??= await clientArchives(clientDirectory);
-  const { FrameXmlBoot } = await import("../dist/code/browser/framexml/FrameXmlBoot.js");
-  const { CannedWorldSeam } = await import("../dist/code/browser/framexml/CannedWorldSeam.js");
-  const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/FrameXmlCorpus.js");
+  const { FrameXmlBoot } = await import("../dist/code/browser/framexml/runtime/FrameXmlBoot.js");
+  const { CannedWorldSeam } = await import("../dist/code/browser/framexml/runtime/CannedWorldSeam.js");
+  const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/runtime/FrameXmlCorpus.js");
   assert.equal(FRAMEXML_VERTICAL_TOC[FRAMEXML_VERTICAL_TOC.indexOf("FontStyles.xml") + 1], "Localization.xml",
     "FrameXML.toc: GlobalStrings, Constants, Fonts, FontStyles, Localization");
   const boot = new FrameXmlBoot({

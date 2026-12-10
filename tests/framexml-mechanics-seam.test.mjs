@@ -6,13 +6,13 @@ import test from "node:test";
 // through the live seam and over the canned seam: which answer each C API gives from which world
 // data, which packets the commands become, and which Lua events the world's edges turn into.
 
-const { FRAMEXML_SEAM_BINDINGS, FRAMEXML_SEAM_NAMES } = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
-const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
-const { CannedWorldSeam } = await import("../dist/code/browser/framexml/CannedWorldSeam.js");
-const { FrameXmlThreatModel, FRAMEXML_THREAT_EVENTS } = await import("../dist/code/browser/framexml/FrameXmlThreat.js");
-const { CANNED_PLAYER_THREAT } = await import("../dist/code/browser/framexml/FrameXmlThreatCanned.js");
-const { FrameXmlChatWindowFlags } = await import("../dist/code/browser/framexml/FrameXmlChatWindowFlags.js");
-const { FRAMEXML_ADDON_CHAT_TYPES } = await import("../dist/code/browser/framexml/FrameXmlMechanics.js");
+const { FRAMEXML_SEAM_BINDINGS, FRAMEXML_SEAM_NAMES } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
+const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
+const { CannedWorldSeam } = await import("../dist/code/browser/framexml/runtime/CannedWorldSeam.js");
+const { FrameXmlThreatModel, FRAMEXML_THREAT_EVENTS } = await import("../dist/code/browser/framexml/combat/FrameXmlThreat.js");
+const { CANNED_PLAYER_THREAT } = await import("../dist/code/browser/framexml/combat/FrameXmlThreatCanned.js");
+const { FrameXmlChatWindowFlags } = await import("../dist/code/browser/framexml/chat/FrameXmlChatWindowFlags.js");
+const { FRAMEXML_ADDON_CHAT_TYPES } = await import("../dist/code/browser/framexml/runtime/FrameXmlMechanics.js");
 const { ThreatTables } = await import("../dist/code/world/ThreatProtocol.js");
 const {
   CHAT_MSG_BATTLEGROUND, CHAT_MSG_GUILD, CHAT_MSG_PARTY, CHAT_MSG_RAID, CHAT_MSG_WHISPER,

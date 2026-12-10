@@ -5,10 +5,10 @@ import test from "node:test";
 // world, then over a real WorldClient fed the core's packets. The stock unit menu greys «Обмен» and
 // «Дуэль» by `not HasFullControl()` (UnitPopup.lua:1048, :1092); PetActionBarFrame.lua:47 and
 // UIParent.lua:800-835 listen to the two events.
-const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
-const { CannedWorldSeam } = await import("../dist/code/browser/framexml/CannedWorldSeam.js");
-const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
-const { FRAMEXML_CONTROL_BINDINGS } = await import("../dist/code/browser/framexml/FrameXmlControl.js");
+const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
+const { CannedWorldSeam } = await import("../dist/code/browser/framexml/runtime/CannedWorldSeam.js");
+const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
+const { FRAMEXML_CONTROL_BINDINGS } = await import("../dist/code/browser/framexml/input/FrameXmlControl.js");
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
 const { OPCODES } = await import("../dist/code/generated/opcodes.js");
 const { PacketWriter } = await import("../dist/code/protocol/PacketWriter.js");

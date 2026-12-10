@@ -4,7 +4,7 @@ import { BARBER_TYPE_FACIAL, BARBER_TYPE_HAIR, BARBER_TYPE_SKIN } from "../../wo
 import type { BarberStyle } from "../../gateway/BarberMetadata.js";
 import { game } from "../game/Context.js";
 import { setTip, Panel } from "./Widgets.js";
-import { frameXmlBarberOwnsShop } from "../framexml/FrameXmlBarberController.js";
+import { frameXmlBarberOwnsShop } from "../framexml/npc/FrameXmlBarberController.js";
 
 /**
  * The barber shop: hair, colour, facial hair and (tauren) skin, paid for at the chair.

@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-const { FRAMEXML_FONT_WAIT_LIMIT_MS, startFrameXmlInterfaceFonts } = await import("../dist/code/browser/framexml/FrameXmlInterfaceFonts.js");
+const { FRAMEXML_FONT_WAIT_LIMIT_MS, startFrameXmlInterfaceFonts } = await import("../dist/code/browser/framexml/runtime/FrameXmlInterfaceFonts.js");
 const { FrameXmlFontLoader } = await import("../dist/code/browser/ui/framexml_compat/FrameXmlFonts.js");
 
 /** A loader stand-in whose loads finish when the test says so. */

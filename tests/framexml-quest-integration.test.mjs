@@ -181,20 +181,20 @@ globalThis.window = {
 globalThis.location = { protocol: "http:", hostname: "localhost" };
 globalThis.localStorage = { getItem() { return null; }, setItem() {} };
 
-const { FrameXmlBoot } = await import("../dist/code/browser/framexml/FrameXmlBoot.js");
+const { FrameXmlBoot } = await import("../dist/code/browser/framexml/runtime/FrameXmlBoot.js");
 const { FrameXmlDomRenderer } =
   await import("../dist/code/browser/ui/framexml_compat/FrameXmlDomRenderer.js");
 const { CannedWorldSeam, CANNED_QUESTS } =
-  await import("../dist/code/browser/framexml/CannedWorldSeam.js");
+  await import("../dist/code/browser/framexml/runtime/CannedWorldSeam.js");
 const { FRAMEXML_VERTICAL_TOC } =
-  await import("../dist/code/browser/framexml/FrameXmlCorpus.js");
+  await import("../dist/code/browser/framexml/runtime/FrameXmlCorpus.js");
 const {
   closeFrameXmlQuest,
   frameXmlQuestGate,
   frameXmlQuestOpen,
   publishFrameXmlQuest,
   toggleFrameXmlQuest,
-} = await import("../dist/code/browser/framexml/FrameXmlQuestController.js");
+} = await import("../dist/code/browser/framexml/quests/FrameXmlQuestController.js");
 
 function normalized(path) {
   return path.replaceAll("\\", "/").toLowerCase();

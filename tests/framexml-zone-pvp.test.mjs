@@ -5,7 +5,7 @@ import test from "node:test";
 // version 8. Every row below is the dataset's own (flags and masks read from
 // F:/tswowRoot/tswow-install/.../dbc/AreaTable.dbc on 2026-09-30). The expected answers follow the
 // client's own GetZonePVPInfo (Wow.exe 3.3.5a 12340, Lua function at 0x0051BA50), checked 2026-09-30.
-const { frameXmlZonePvp, frameXmlZonePair } = await import("../dist/code/browser/framexml/FrameXmlZoneInfo.js");
+const { frameXmlZonePvp, frameXmlZonePair } = await import("../dist/code/browser/framexml/map/FrameXmlZoneInfo.js");
 
 const rows = new Map([
   [12, { id: 12, parentId: 0, flags: 0x40, factionGroupMask: 2 }], // Элвиннский лес
@@ -96,7 +96,7 @@ test("no zone row answers nothing; a gateway older than version 8 answers no sta
   assert.equal(frameXmlZonePvp({ ...rows.get(12) }, { id: 87, parentId: 12 }, pvpRealm("Alliance")), undefined);
 });
 
-const { frameXmlResolveZone } = await import("../dist/code/browser/framexml/FrameXmlZoneInfo.js");
+const { frameXmlResolveZone } = await import("../dist/code/browser/framexml/map/FrameXmlZoneInfo.js");
 
 /** The three AreaClient reads the resolver makes, over named rows. */
 function areaIndex(areaRows, maps) {
@@ -153,7 +153,7 @@ test("the resolved zone degrades: no PvP fields from an old gateway, nothing for
     { minimapZoneText: "Восточные королевства", zoneText: "Восточные королевства" });
 });
 
-const { frameXmlRealmPlayerKilling } = await import("../dist/code/browser/framexml/FrameXmlZoneInfo.js");
+const { frameXmlRealmPlayerKilling } = await import("../dist/code/browser/framexml/map/FrameXmlZoneInfo.js");
 
 // Wow.exe 0x00405540 (read 2026-09-30): on entering the world the client walks Cfg_Configs.dbc,
 // takes the first row whose RealmType (column 2) equals the realm-list entry's type byte, and keeps

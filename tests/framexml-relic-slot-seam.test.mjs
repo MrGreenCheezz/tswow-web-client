@@ -4,10 +4,10 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 const { FRAMEXML_BAG_PORTRAIT_PRELUDE, frameXmlClassHasRelicSlot } =
-  await import("../dist/code/browser/framexml/FrameXmlRelicSlot.js");
-const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
-const { CannedWorldSeam } = await import("../dist/code/browser/framexml/CannedWorldSeam.js");
-const { FRAMEXML_SEAM_BINDINGS, FRAMEXML_SEAM_PRELUDE } = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
+  await import("../dist/code/browser/framexml/items/FrameXmlRelicSlot.js");
+const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
+const { CannedWorldSeam } = await import("../dist/code/browser/framexml/runtime/CannedWorldSeam.js");
+const { FRAMEXML_SEAM_BINDINGS, FRAMEXML_SEAM_PRELUDE } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
 const { GlueLuaVm } = await import("../dist/code/browser/glue/GlueLua.js");
 const { learnCreationNames, forgetCreationNames } = await import("../dist/code/browser/ui/UnitSnapshot.js");
@@ -151,8 +151,8 @@ try {
 const withClient = { skip: clientDirectory ? false : "no 3.3.5a client on this machine" };
 
 async function ammoSlotShown(chain, classToken) {
-  const { FrameXmlBoot } = await import("../dist/code/browser/framexml/FrameXmlBoot.js");
-  const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/FrameXmlCorpus.js");
+  const { FrameXmlBoot } = await import("../dist/code/browser/framexml/runtime/FrameXmlBoot.js");
+  const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/runtime/FrameXmlCorpus.js");
   const decoder = new TextDecoder("utf-8");
   const seam = new CannedWorldSeam();
   seam.setPlayerClass(classToken, classToken);

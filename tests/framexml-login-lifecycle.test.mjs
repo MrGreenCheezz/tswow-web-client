@@ -8,10 +8,10 @@ import test, { after } from "node:test";
 // with the player in the world enters it (0x00528010): PLAYER_LOGIN once per UI, right before the
 // first PLAYER_ENTERING_WORLD. IsLoggedIn (0x0060a450) answers 1 from that moment, nil before.
 // FrameXML.toc itself raises no ADDON_LOADED. Only primitives read back from Lua are compared.
-const { FrameXmlBoot, FRAMEXML_VERTICAL_EXERCISE_EVENTS } = await import("../dist/code/browser/framexml/FrameXmlBoot.js");
+const { FrameXmlBoot, FRAMEXML_VERTICAL_EXERCISE_EVENTS } = await import("../dist/code/browser/framexml/runtime/FrameXmlBoot.js");
 const { createFixtureProvider } = await import("../dist/code/browser/glue/GlueLoader.js");
-const { CannedWorldSeam } = await import("../dist/code/browser/framexml/CannedWorldSeam.js");
-const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/FrameXmlCorpus.js");
+const { CannedWorldSeam } = await import("../dist/code/browser/framexml/runtime/CannedWorldSeam.js");
+const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/runtime/FrameXmlCorpus.js");
 
 const RECORDER = `
   EVENT_LOG = {}

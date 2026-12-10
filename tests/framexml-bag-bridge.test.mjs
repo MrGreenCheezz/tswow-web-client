@@ -14,12 +14,12 @@ const withClient = {
 };
 
 const { clientArchives } = await import("../tools/mpq.mjs");
-const { FrameXmlBoot } = await import("../dist/code/browser/framexml/FrameXmlBoot.js");
+const { FrameXmlBoot } = await import("../dist/code/browser/framexml/runtime/FrameXmlBoot.js");
 const {
   CannedWorldSeam,
   CANNED_CONTAINERS,
-} = await import("../dist/code/browser/framexml/CannedWorldSeam.js");
-const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/FrameXmlCorpus.js");
+} = await import("../dist/code/browser/framexml/runtime/CannedWorldSeam.js");
+const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/runtime/FrameXmlCorpus.js");
 const {
   closeFrameXmlBags,
   frameXmlBagsOpen,
@@ -27,7 +27,7 @@ const {
   toggleFrameXmlBag,
   toggleFrameXmlBackpack,
   toggleFrameXmlKeyring,
-} = await import("../dist/code/browser/framexml/FrameXmlBagController.js");
+} = await import("../dist/code/browser/framexml/items/FrameXmlBagController.js");
 
 function fakeNode(tag) {
   const attributes = new Map();
@@ -85,7 +85,7 @@ globalThis.window = {
 globalThis.location = globalThis.window.location;
 globalThis.localStorage = { getItem() { return null; }, setItem() {} };
 
-const { frameXmlBagGate } = await import("../dist/code/browser/framexml/FrameXmlWorldMount.js");
+const { frameXmlBagGate } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldMount.js");
 
 const decoder = new TextDecoder("utf-8");
 

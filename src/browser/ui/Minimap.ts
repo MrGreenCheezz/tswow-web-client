@@ -40,7 +40,7 @@ import { toggleWorldMap } from "./WorldMap.js";
 import { setTip } from "./Widgets.js";
 import { partyBlipMembers } from "../game/PartyPositions.js";
 import { activeGossipPoi, type GossipPoiMark } from "../game/GossipPoi.js"; // 3.13
-import { minimapPingFraction } from "../framexml/FrameXmlMinimapPing.js"; // 7.57 (11.11)
+import { minimapPingFraction } from "../framexml/map/FrameXmlMinimapPing.js"; // 7.57 (11.11)
 import { SPIRIT_HEALER_POI_ICON } from "../../world/SpiritHealerMark.js"; // 3.13 (11.11)
 import {
   drawGossipPoi, minimapPoiIconCell, MINIMAP_GUIDE_ARROW_TEXTURE, MINIMAP_POI_ICONS_TEXTURE, type GossipPoiPlacement,

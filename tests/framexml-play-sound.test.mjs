@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { FRAMEXML_SEAM_BINDINGS } from "../dist/code/browser/framexml/FrameXmlWorldSeam.js";
-import { CannedWorldSeam } from "../dist/code/browser/framexml/CannedWorldSeam.js";
-import { LiveWorldSeam } from "../dist/code/browser/framexml/LiveWorldSeam.js";
+import { FRAMEXML_SEAM_BINDINGS } from "../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js";
+import { CannedWorldSeam } from "../dist/code/browser/framexml/runtime/CannedWorldSeam.js";
+import { LiveWorldSeam } from "../dist/code/browser/framexml/runtime/LiveWorldSeam.js";
 import { game } from "../dist/code/browser/game/Context.js";
 import {
   forgetGameSounds, playNamedUiSound, retryPendingSounds,

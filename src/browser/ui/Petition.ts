@@ -1,6 +1,6 @@
 import { game } from "../game/Context.js";
 import type { WorldClient } from "../../world/WorldClient.js";
-import { frameXmlCharterPublished } from "../framexml/FrameXmlPetitionController.js";
+import { frameXmlCharterPublished } from "../framexml/npc/FrameXmlPetitionController.js";
 import { formatMoney } from "./Format.js";
 import { notice } from "./Notices.js";
 import { setTip, Panel, confirmPanel } from "./Widgets.js";

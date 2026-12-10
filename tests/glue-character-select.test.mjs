@@ -5,7 +5,7 @@ import { createFixtureProvider } from "../dist/code/browser/glue/GlueLoader.js";
 import { GlueSession } from "../dist/code/browser/glue/GlueSession.js";
 import { sexedName } from "../dist/code/browser/glue/GlueNames.js";
 import { GlueAddonList, glueWorldAddonStates, setGlueWorldAddonStates } from "../dist/code/browser/glue/GlueAddons.js";
-import { installFrameXmlWorldAddonApi, saveFrameXmlWorldAddonStates } from "../dist/code/browser/framexml/FrameXmlWorldAddonApi.js";
+import { installFrameXmlWorldAddonApi, saveFrameXmlWorldAddonStates } from "../dist/code/browser/framexml/addons/FrameXmlWorldAddonApi.js";
 import { declinableName, enterWorldRefusal } from "../dist/code/browser/glue/GlueEnterGate.js";
 import { genderedNames } from "../dist/code/gateway/CharacterCreation.js";
 import { buildDeclinedNames } from "../dist/code/world/CharacterProtocol.js";

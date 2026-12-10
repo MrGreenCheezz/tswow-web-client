@@ -3,9 +3,9 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
-import { loadFrameXmlCharacterStats } from "../dist/code/browser/framexml/FrameXmlCharacterStats.js";
-import { FRAMEXML_SEAM_BINDINGS } from "../dist/code/browser/framexml/FrameXmlWorldSeam.js";
-import { LiveWorldSeam } from "../dist/code/browser/framexml/LiveWorldSeam.js";
+import { loadFrameXmlCharacterStats } from "../dist/code/browser/framexml/character/FrameXmlCharacterStats.js";
+import { FRAMEXML_SEAM_BINDINGS } from "../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js";
+import { LiveWorldSeam } from "../dist/code/browser/framexml/runtime/LiveWorldSeam.js";
 import { loadCharacterStatData } from "../dist/code/gateway/CharacterStatMetadata.js";
 import { startGateway } from "../dist/code/gateway/Gateway.js";
 import { UPDATE_FIELDS } from "../dist/code/generated/updateFields.js";
@@ -20,8 +20,8 @@ import { parseCharacterStatTable, parseCharacterRatingScalar, isCharacterStatCat
 // free primary profession slots (PLAYER_CHARACTER_POINTS1/2) — as Wow.exe 0x610fb0 does: the active
 // player's two descriptor words, 0 and 0 for anyone else.
 
-const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
-const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
+const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
+const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
 
 function fixture() {
@@ -77,11 +77,11 @@ const {
   FRAMEXML_SEAM_BINDINGS,
   FRAMEXML_SEAM_PRELUDE,
   FRAMEXML_SEAM_EVENTS,
-} = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
-const { FRAMEXML_NEUTRAL_PRELUDE } = await import("../dist/code/browser/framexml/FrameXmlNeutralApi.js");
+} = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
+const { FRAMEXML_NEUTRAL_PRELUDE } = await import("../dist/code/browser/framexml/runtime/FrameXmlNeutralApi.js");
 const { GlueLuaVm } = await import("../dist/code/browser/glue/GlueLua.js");
-const { CannedWorldSeam } = await import("../dist/code/browser/framexml/CannedWorldSeam.js");
-const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
+const { CannedWorldSeam } = await import("../dist/code/browser/framexml/runtime/CannedWorldSeam.js");
+const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
 
 const call = (name, seam, ...args) => FRAMEXML_SEAM_BINDINGS[name](seam, args);

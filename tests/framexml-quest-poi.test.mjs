@@ -15,13 +15,13 @@ const withDataset = { skip: dbcDirectory ? false : "no 3.3.5a DBC dataset on thi
 const {
   questPoiCentroid, questPoiBlobCounts, frameXmlQuestPoiMask, frameXmlQuestPoiVisible, frameXmlQuestPoiIconInfo,
   frameXmlQuestPoiShapes, questPoiShapeContains, FrameXmlQuestPoiModel, QUEST_POI_EVENT_BIT,
-} = await import("../dist/code/browser/framexml/FrameXmlQuestPoi.js");
-const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
-const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
-const { FrameXmlMap } = await import("../dist/code/browser/framexml/FrameXmlMap.js");
+} = await import("../dist/code/browser/framexml/quests/FrameXmlQuestPoi.js");
+const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
+const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
+const { FrameXmlMap } = await import("../dist/code/browser/framexml/map/FrameXmlMap.js");
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
 const { setQuestPoiFrameAdapter } = await import("../dist/code/browser/glue/GlueQuestPoiFrame.js");
-const { FrameXmlBoot } = await import("../dist/code/browser/framexml/FrameXmlBoot.js");
+const { FrameXmlBoot } = await import("../dist/code/browser/framexml/runtime/FrameXmlBoot.js");
 const { createFixtureProvider } = await import("../dist/code/browser/glue/GlueLoader.js");
 
 const blob = (fields) => ({ index: 0, objectiveIndex: -1, map: 0, worldMapAreaId: 12, floor: 0, priority: 0, flags: 0, points: [], ...fields });
@@ -289,7 +289,7 @@ test("QuestPOIFrame: four slots, the hit test answers the quest's log row and it
 });
 
 test("the painter: nothing before both textures, then fill and border per blob in the frame's canvas", async () => {
-  const { installFrameXmlQuestPoiFrame } = await import("../dist/code/browser/framexml/FrameXmlQuestBlobPainter.js");
+  const { installFrameXmlQuestPoiFrame } = await import("../dist/code/browser/framexml/quests/FrameXmlQuestBlobPainter.js");
   const calls = [];
   const context2d = new Proxy({}, {
     get: (_target, name) => (name === "createPattern" ? () => undefined

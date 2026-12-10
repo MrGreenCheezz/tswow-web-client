@@ -11,7 +11,7 @@ try {
 const withClient = { skip: clientDirectory ? false : "no 3.3.5a client on this machine" };
 
 import { createFixtureProvider } from "../dist/code/browser/glue/GlueLoader.js";
-import { FrameXmlBoot } from "../dist/code/browser/framexml/FrameXmlBoot.js";
+import { FrameXmlBoot } from "../dist/code/browser/framexml/runtime/FrameXmlBoot.js";
 
 function files(overrides = {}) {
   return {

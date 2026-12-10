@@ -16,10 +16,10 @@ const withClient = { skip: clientDirectory ? false : "no 3.3.5a client on this m
 
 const {
   FRAMEXML_CHAT_COLOR_EVENT, FRAMEXML_CHAT_DEFAULT_COLORS, FrameXmlChatColors,
-} = await import("../dist/code/browser/framexml/FrameXmlChatColors.js");
-const { FRAMEXML_SEAM_BINDINGS, FRAMEXML_SEAM_NAMES } = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
-const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
-const { CannedWorldSeam } = await import("../dist/code/browser/framexml/CannedWorldSeam.js");
+} = await import("../dist/code/browser/framexml/chat/FrameXmlChatColors.js");
+const { FRAMEXML_SEAM_BINDINGS, FRAMEXML_SEAM_NAMES } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
+const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
+const { CannedWorldSeam } = await import("../dist/code/browser/framexml/runtime/CannedWorldSeam.js");
 const { CHAT_MSG_SYSTEM } = await import("../dist/code/world/ChatProtocol.js");
 
 function recordingPump() {
@@ -155,8 +155,8 @@ test("the live /reload builds a new seam: the character's ChangeChatColor comes 
 
 test("MPQ ChatFrame: every ChatTypeInfo row takes the cache colour, lines are drawn in it, and a change recolours", withClient, async () => {
   const { clientArchives } = await import("../tools/mpq.mjs");
-  const { FrameXmlBoot } = await import("../dist/code/browser/framexml/FrameXmlBoot.js");
-  const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/FrameXmlCorpus.js");
+  const { FrameXmlBoot } = await import("../dist/code/browser/framexml/runtime/FrameXmlBoot.js");
+  const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/runtime/FrameXmlCorpus.js");
   const chain = await clientArchives(clientDirectory);
   const decoder = new TextDecoder("utf-8");
   const seam = new CannedWorldSeam();

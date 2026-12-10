@@ -7,7 +7,7 @@ import { familyFunction, familyMember, familySource, squeezed } from "./source-p
 import { figureGeosets } from "../dist/code/browser/models/FigureGeosets.js";
 import { EVERY_GEOSET, geosetList, worldCharacterGeosets } from "../dist/code/browser/models/ModelBuild.js";
 import { characterLook, wornQuery } from "../dist/code/browser/glue/GlueCharacterScene.js";
-import { frameXmlDressUpKey, frameXmlDressUpSource } from "../dist/code/browser/framexml/FrameXmlDressUpStage.js";
+import { frameXmlDressUpKey, frameXmlDressUpSource } from "../dist/code/browser/framexml/character/FrameXmlDressUpStage.js";
 
 /**
  * A patch-W body in miniature: the asked-for boot 501 reaches the ankle only (lower-leg UVs, no foot

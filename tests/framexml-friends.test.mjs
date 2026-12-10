@@ -12,8 +12,8 @@ import { installFakeUiDocument } from "./fixtures/fake-ui-document.mjs";
 // the seam's own `GetNumRaidMembers` and `raid<i>` unit tokens as stock pairs them.
 installFakeUiDocument();
 
-const { FRAMEXML_SEAM_BINDINGS, frameXmlGuid } = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
-const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
+const { FRAMEXML_SEAM_BINDINGS, frameXmlGuid } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
+const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
 
 const call = (seam, name, ...args) => FRAMEXML_SEAM_BINDINGS[name](seam, args);
@@ -152,12 +152,12 @@ const { EventBus } = await import("../dist/code/world/EventBus.js");
 const {
   FRAMEXML_FRIENDS_BINDINGS, FRAMEXML_FRIENDS_PRELUDE, FRAMEXML_WHO_CHAT_ROWS, FrameXmlFriendsModel,
   frameXmlSocialAreaLookup,
-} = await import("../dist/code/browser/framexml/FrameXmlFriends.js");
-const { FRAMEXML_GUILD_CONTROL_RIGHTS } = await import("../dist/code/browser/framexml/FrameXmlGuild.js");
-const { createCannedFrameXmlFriends } = await import("../dist/code/browser/framexml/FrameXmlFriendsCanned.js");
+} = await import("../dist/code/browser/framexml/social/FrameXmlFriends.js");
+const { FRAMEXML_GUILD_CONTROL_RIGHTS } = await import("../dist/code/browser/framexml/social/FrameXmlGuild.js");
+const { createCannedFrameXmlFriends } = await import("../dist/code/browser/framexml/social/FrameXmlFriendsCanned.js");
 const { FRAMEXML_SEAM_BINDINGS, FRAMEXML_SEAM_NAMES, FRAMEXML_SEAM_PRELUDE } =
-  await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
-const { installFrameXmlChatApi } = await import("../dist/code/browser/framexml/FrameXmlChatApi.js");
+  await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
+const { installFrameXmlChatApi } = await import("../dist/code/browser/framexml/chat/FrameXmlChatApi.js");
 
 const FRIEND = 0x01;
 const IGNORED = 0x02;

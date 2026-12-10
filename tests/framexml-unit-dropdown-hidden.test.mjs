@@ -28,11 +28,11 @@ const { clientArchives } = await import("../tools/mpq.mjs");
 const chain = clientDirectory ? await clientArchives(clientDirectory) : undefined;
 after(() => chain?.close());
 
-const { FrameXmlBoot, FRAMEXML_VERTICAL_EXERCISE_EVENTS } = await import("../dist/code/browser/framexml/FrameXmlBoot.js");
-const { CannedWorldSeam } = await import("../dist/code/browser/framexml/CannedWorldSeam.js");
-const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/FrameXmlCorpus.js");
-const { loadFrameXmlCombatLog } = await import("../dist/code/browser/framexml/FrameXmlCombatLogOwner.js");
-const { selectFrameXmlWorldRoots } = await import("../dist/code/browser/framexml/FrameXmlWorldMount.js");
+const { FrameXmlBoot, FRAMEXML_VERTICAL_EXERCISE_EVENTS } = await import("../dist/code/browser/framexml/runtime/FrameXmlBoot.js");
+const { CannedWorldSeam } = await import("../dist/code/browser/framexml/runtime/CannedWorldSeam.js");
+const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/runtime/FrameXmlCorpus.js");
+const { loadFrameXmlCombatLog } = await import("../dist/code/browser/framexml/combat/FrameXmlCombatLogOwner.js");
+const { selectFrameXmlWorldRoots } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldMount.js");
 const { createFixtureProvider } = await import("../dist/code/browser/glue/GlueLoader.js");
 const { FrameXmlDomRenderer } = await import("../dist/code/browser/ui/framexml_compat/FrameXmlDomRenderer.js");
 const decoder = new TextDecoder("utf-8");

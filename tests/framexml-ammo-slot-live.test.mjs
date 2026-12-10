@@ -7,9 +7,9 @@ import test from "node:test";
 // moves its count on the 60 ms poll, and a drop on the slot is CMSG_SET_AMMO again. Everything
 // compared is a primitive read back from Lua: a bridge frame handed to assert inspects the whole
 // widget graph on a mismatch.
-const { FrameXmlBoot } = await import("../dist/code/browser/framexml/FrameXmlBoot.js");
-const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
-const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/FrameXmlCorpus.js");
+const { FrameXmlBoot } = await import("../dist/code/browser/framexml/runtime/FrameXmlBoot.js");
+const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
+const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/runtime/FrameXmlCorpus.js");
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
 const { OPCODES } = await import("../dist/code/generated/opcodes.js");
 const { WorldClient } = await import("../dist/code/world/WorldClient.js");

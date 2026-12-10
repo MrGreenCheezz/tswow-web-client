@@ -3,7 +3,7 @@ import test from "node:test";
 import {
   FrameXmlCastEventsLive, frameXmlCastOutcome, frameXmlInterruptMasks, frameXmlInterruptibility,
   FRAMEXML_NO_INTERRUPT_MASKS,
-} from "../dist/code/browser/framexml/FrameXmlCastEvents.js";
+} from "../dist/code/browser/framexml/combat/FrameXmlCastEvents.js";
 
 // 3.02 over the seam's half (FrameXmlCastEvents.ts), against Wow.exe 3.3.5a 12340:
 // 0x0080ac90 SENT, 0x007fecc0 outcome → event, 0x0053ca70 masks, 0x007262e0/0x0071ab20 notInterruptible,

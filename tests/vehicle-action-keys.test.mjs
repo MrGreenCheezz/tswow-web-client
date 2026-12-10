@@ -23,7 +23,7 @@ const context = await import("../dist/code/browser/game/Context.js");
 const bonusBar = await import("../dist/code/browser/game/BonusBar.js");
 const possessBar = await import("../dist/code/world/PossessBar.js");
 const petProtocol = await import("../dist/code/world/PetProtocol.js");
-const possessModel = await import("../dist/code/browser/framexml/FrameXmlPossess.js");
+const possessModel = await import("../dist/code/browser/framexml/hud/FrameXmlPossess.js");
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
 const {
   VEHICLE_CATALOG_VERSION, VEHICLE_COLUMN, VEHICLE_FORMAT, VEHICLE_SEAT_COLUMN, VEHICLE_SEAT_FORMAT, vehicleCatalogFrom,
@@ -180,7 +180,7 @@ async function nativeBar(given, tables) {
   const possessUi = await isolatedUi("PossessActionBar", {
     "../../world/PetProtocol.js": petProtocol,
     "../../world/PossessBar.js": possessBar,
-    "../framexml/FrameXmlPossess.js": possessModel,
+    "../framexml/hud/FrameXmlPossess.js": possessModel,
     "../game/Context.js": context,
     "../data/VehicleClient.js": { vehicleCatalog: () => tables },
     "./Format.js": { unknownLabel: (kind, id) => `${kind} ${id}` },

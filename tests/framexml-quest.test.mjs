@@ -6,8 +6,8 @@ import test from "node:test";
 
 // ── framexml-live-quest-npc-seam.test.mjs
 {
-const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
-const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
+const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
+const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
 
 function creature(guid, entry, displayId) {
@@ -92,7 +92,7 @@ test("stock questnpc unit follows the active quest giver, not the selected targe
 // ── framexml-quest-actions.test.mjs
 {
 const { resolveFrameXmlQuestAction } =
-  await import("../dist/code/browser/framexml/FrameXmlQuestActions.js");
+  await import("../dist/code/browser/framexml/quests/FrameXmlQuestActions.js");
 
 const guid = 0xf130000000001234n;
 const list = { guid, greeting: "Привет", quests: [] };
@@ -179,7 +179,7 @@ test("decline and hide close an active page once, and conflicting state fails cl
 
 // ── framexml-quest-controller.test.mjs
 {
-const controller = await import("../dist/code/browser/framexml/FrameXmlQuestController.js");
+const controller = await import("../dist/code/browser/framexml/quests/FrameXmlQuestController.js");
 
 function owner(overrides = {}) {
   return {
@@ -246,7 +246,7 @@ const { PacketWriter } = await import("../dist/code/protocol/PacketWriter.js");
 const { parseQuestDetails, parseQuestOfferReward, parseQuestRequestItems } =
   await import("../dist/code/world/NpcProtocol.js");
 const { FRAMEXML_QUEST_FLAGS_DATA_BINDINGS } =
-  await import("../dist/code/browser/framexml/FrameXmlQuestFlagsData.js");
+  await import("../dist/code/browser/framexml/quests/FrameXmlQuestFlagsData.js");
 
 const QUEST_FLAGS_PVP = 0x00002000;
 const QUEST_FLAGS_AUTO_ACCEPT = 0x00080000;
@@ -314,7 +314,7 @@ test("without an active detail page the detail-only stock flags remain Lua nil",
 // ── framexml-quest-lifecycle.test.mjs
 {
 const { captureFrameXmlQuestSnapshot, frameXmlQuestLifecycleEvent } =
-  await import("../dist/code/browser/framexml/FrameXmlQuestLifecycle.js");
+  await import("../dist/code/browser/framexml/quests/FrameXmlQuestLifecycle.js");
 
 test("QuestFrame lifecycle follows each authoritative list/dialog packet and close", () => {
   const world = { questList: undefined, questDialog: undefined, questMessage: undefined };
@@ -391,7 +391,7 @@ const { parseQuestList } = await import("../dist/code/world/NpcProtocol.js");
 const { buildQuestLogView, QUEST_STATE_COMPLETE } = await import("../dist/code/world/QuestProtocol.js");
 const { FRAMEXML_QUEST_MENU_DATA_BINDINGS, frameXmlQuestMenuSelection,
   frameXmlQuestMenuFactsFromQuestLog } =
-  await import("../dist/code/browser/framexml/FrameXmlQuestMenuData.js");
+  await import("../dist/code/browser/framexml/quests/FrameXmlQuestMenuData.js");
 
 function questList(entries, greeting = "Добро пожаловать") {
   const writer = new PacketWriter().u64(0xf130000000001234n).cString(greeting)
@@ -487,7 +487,7 @@ const { PacketWriter } = await import("../dist/code/protocol/PacketWriter.js");
 const { parseQuestDetails, parseQuestRequestItems, parseQuestOfferReward } =
   await import("../dist/code/world/NpcProtocol.js");
 const { FRAMEXML_QUEST_REWARD_DATA_BINDINGS, selectedCoreQuestHonorPoints, cachedQuestRewardSpellInfo } =
-  await import("../dist/code/browser/framexml/FrameXmlQuestRewardData.js");
+  await import("../dist/code/browser/framexml/quests/FrameXmlQuestRewardData.js");
 
 function writeRewards(writer, offer, money) {
   writer.u32(2)
@@ -603,9 +603,9 @@ test("selected-core honor conversion and cached spell tuple reject unresolved da
 // ── framexml-quest-seam.test.mjs
 {
 const { FRAMEXML_SEAM_BINDINGS, FRAMEXML_SEAM_EVENTS } =
-  await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
-const { CannedWorldSeam } = await import("../dist/code/browser/framexml/CannedWorldSeam.js");
-const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
+  await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
+const { CannedWorldSeam } = await import("../dist/code/browser/framexml/runtime/CannedWorldSeam.js");
+const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
 
 const call = (name, seam, ...args) => FRAMEXML_SEAM_BINDINGS[name](seam, args);
@@ -998,10 +998,10 @@ test("stock QuestLog prefetches cold objective metadata when a cached quest ente
 // MSG_QUEST_PUSH_RESULT (FrameXmlQuestShare.ts), as Wow.exe 0x5df520, 0x5e4ed0 and 0x6e2e90 do.
 
 const { FrameXmlQuestShareModel, FRAMEXML_QUEST_SHARE_BINDINGS, FRAMEXML_QUEST_PUSH_MESSAGES, QUEST_FLAG_SHARABLE } =
-  await import("../dist/code/browser/framexml/FrameXmlQuestShare.js");
-const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
-const { CannedWorldSeam } = await import("../dist/code/browser/framexml/CannedWorldSeam.js");
-const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
+  await import("../dist/code/browser/framexml/quests/FrameXmlQuestShare.js");
+const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
+const { CannedWorldSeam } = await import("../dist/code/browser/framexml/runtime/CannedWorldSeam.js");
+const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
 
 const STRINGS = {
@@ -1187,8 +1187,8 @@ test("the canned seam's quest can be shared with its party", () => {
 
 // ── framexml-quest-text.test.mjs
 {
-const { frameXmlQuestText } = await import("../dist/code/browser/framexml/FrameXmlQuestText.js");
-const { frameXmlQuestGiverRead } = await import("../dist/code/browser/framexml/FrameXmlQuestGiverAdapter.js");
+const { frameXmlQuestText } = await import("../dist/code/browser/framexml/quests/FrameXmlQuestText.js");
+const { frameXmlQuestGiverRead } = await import("../dist/code/browser/framexml/quests/FrameXmlQuestGiverAdapter.js");
 
 // 3.53: Wow.exe's quest text parser (QuestTextParser.cpp, 0x00579590 / 0x00578f20 / 0x00576cd0),
 // which every quest window text goes through before Lua sees it.

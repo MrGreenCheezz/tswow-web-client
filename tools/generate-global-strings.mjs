@@ -132,7 +132,7 @@ const EXTRA_STRINGS = [
   ...["CAST", "CASTRANDOM", "CASTSEQUENCE", "USE", "USERANDOM", "EQUIP", "EQUIP_TO_SLOT"]
     .flatMap((command) => [1, 2, 3, 4].map((index) => `SLASH_${command}${index}`)),
   // 3.24 (12.10): a profession trainer's three header rows, as Wow.exe 0x594e80 names a type-2 group
-  // (the row table at 0x00a13e08) — src/browser/framexml/FrameXmlTrainerRequirements.ts.
+  // (the row table at 0x00a13e08) — src/browser/framexml/npc/FrameXmlTrainerRequirements.ts.
   "TRADESKILL_SERVICE_STEP", "TRADESKILL_SERVICE_LEARN", "TRADESKILL_SERVICE_PASSIVE",
   // 3.47 (11.11): the power names ALREADY_AT_FULL_POWER's row takes, as Wow.exe 0x007fe4b0 names the player's
   // power type — src/world/CastFailureErrorRow.ts `powerTokenName`.

@@ -8,7 +8,7 @@ import test from "node:test";
 // ── framexml-vehicle.test.mjs
 {
 // 11.02-F2: vehicles in the stock UI — the C API and the events of world/VehicleUi.ts and
-// browser/framexml/FrameXmlVehicle.ts over the live seam, as Wow.exe 3.3.5a 12340 answers and raises
+// browser/framexml/hud/FrameXmlVehicle.ts over the live seam, as Wow.exe 3.3.5a 12340 answers and raises
 // them (Ghidra, .runtime/re-2026-10-03/l1102f2 and l1102f1): UnitHasVehicleUI 0x00613740 …
 // UnitVehicleSeatInfo 0x006138c0, GetVehicleUIIndicator(Seat) 0x00614e60/0x00614ef0, CanExitVehicle
 // 0x005fb9c0, VehicleExit 0x005fb660, VehiclePrev/NextSeat 0x005fb6d0/0x005fb720, UnitSwitchToVehicleSeat
@@ -20,9 +20,9 @@ import test from "node:test";
 // (0x005d4ad0's VehicleAbilityDisplay branch). Synthetic rows shaped like the dataset's siege engine 117
 // with its turret 116 and a player's mammoth 312, then the real tables when the dataset is here.
 
-const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
-const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
-const { FrameXmlVehicleModel, frameXmlVehicleLive, FRAMEXML_VEHICLE_PRELUDE } = await import("../dist/code/browser/framexml/FrameXmlVehicle.js");
+const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
+const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
+const { FrameXmlVehicleModel, frameXmlVehicleLive, FRAMEXML_VEHICLE_PRELUDE } = await import("../dist/code/browser/framexml/hud/FrameXmlVehicle.js");
 const {
   vehicleBarOnMainBar, vehicleEnterArgs, passengerEnterArgs, vehiclePassengersSignature, switchableVehicleSeat,
   ejectableOccupant, isUsingVehicleControls, isVehicleAimPowerAdjustable, vehicleAimEvents, passengerSeatOf,
@@ -798,7 +798,7 @@ test("11.02-F2-review: a party member who left and came back unseated raises not
 });
 
 test("11.02-F2-review: the chat API's VehicleExit asks the attached model's gate (FrameXmlChatApi.ts, 0x005fb660)", async () => {
-  const { installFrameXmlChatApi } = await import("../dist/code/browser/framexml/FrameXmlChatApi.js");
+  const { installFrameXmlChatApi } = await import("../dist/code/browser/framexml/chat/FrameXmlChatApi.js");
   const locked = vehicleCatalogFrom({
     ...ANSWER,
     seats: ANSWER.seats.map((row) => (row[0] === 1648 ? seatRow({ id: 1648, flags: F.CAN_CONTROL | F.CAN_CAST, uiSkin: 1 }) : row)),
@@ -844,9 +844,9 @@ test("11.02-F2: the model reads nothing it is not given (a bare model)", () => {
 // 0x005f9f10 the global power, clamped to [0, 1]; 0x005fb3a0 raises VEHICLE_ANGLE_UPDATE ("%f%f", 0x005fa910) for a
 // 0x400 row unless FULL_SPEED_PITCHING.
 
-const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
-const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
-const { FRAMEXML_VEHICLE_AIM_NAMES, normalizedVehiclePitch } = await import("../dist/code/browser/framexml/FrameXmlVehicleAim.js");
+const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
+const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
+const { FRAMEXML_VEHICLE_AIM_NAMES, normalizedVehiclePitch } = await import("../dist/code/browser/framexml/hud/FrameXmlVehicleAim.js");
 const { registerVehicleAimInput, setVehicleAimPower, vehicleAimPower } = await import("../dist/code/browser/game/VehicleAim.js");
 const {
   VEHICLE_CATALOG_VERSION, VEHICLE_COLUMN, VEHICLE_FORMAT, VEHICLE_SEAT_COLUMN, VEHICLE_SEAT_FORMAT, vehicleCatalogFrom,

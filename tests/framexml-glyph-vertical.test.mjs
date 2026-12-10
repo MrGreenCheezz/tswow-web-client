@@ -48,15 +48,15 @@ const { clientArchives } = await import("../tools/mpq.mjs");
 const chain = clientDirectory ? await clientArchives(clientDirectory) : undefined;
 after(() => chain?.close());
 
-const { FrameXmlBoot } = await import("../dist/code/browser/framexml/FrameXmlBoot.js");
-const { CannedWorldSeam } = await import("../dist/code/browser/framexml/CannedWorldSeam.js");
-const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/FrameXmlCorpus.js");
+const { FrameXmlBoot } = await import("../dist/code/browser/framexml/runtime/FrameXmlBoot.js");
+const { CannedWorldSeam } = await import("../dist/code/browser/framexml/runtime/CannedWorldSeam.js");
+const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/runtime/FrameXmlCorpus.js");
 const { createLazyFrameXmlTalentOwner, createFrameXmlTalentOwners } = await import(
-  "../dist/code/browser/framexml/FrameXmlWorldMount.js");
-const { createFrameXmlGlyphExtension } = await import("../dist/code/browser/framexml/FrameXmlGlyphOwner.js");
-const { frameXmlEntryPointReplaced } = await import("../dist/code/browser/framexml/FrameXmlStockEntryPoints.js");
+  "../dist/code/browser/framexml/runtime/FrameXmlWorldMount.js");
+const { createFrameXmlGlyphExtension } = await import("../dist/code/browser/framexml/talents/FrameXmlGlyphOwner.js");
+const { frameXmlEntryPointReplaced } = await import("../dist/code/browser/framexml/runtime/FrameXmlStockEntryPoints.js");
 const { publishFrameXmlTalent, frameXmlTalentOpen, toggleFrameXmlTalent } = await import(
-  "../dist/code/browser/framexml/FrameXmlTalentController.js");
+  "../dist/code/browser/framexml/talents/FrameXmlTalentController.js");
 const decoder = new TextDecoder("utf-8");
 
 function renderer() {

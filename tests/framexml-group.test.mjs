@@ -9,9 +9,9 @@ import test from "node:test";
 // The group commands of the unit menus, SecureTemplates and the raid slash commands
 // (FrameXmlGroupCommands.ts) over the live seam and a recording world: who a token or a name is,
 // which packet goes out, and GetPartyAssignment's client-shaped 1/nil.
-const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
-const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
-const { FRAMEXML_GROUP_COMMAND_BINDINGS } = await import("../dist/code/browser/framexml/FrameXmlGroupCommands.js");
+const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
+const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
+const { FRAMEXML_GROUP_COMMAND_BINDINGS } = await import("../dist/code/browser/framexml/social/FrameXmlGroupCommands.js");
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
 
 const SELF = 0x10n;
@@ -155,9 +155,9 @@ test("every group command is the seam's own binding, not shadowed by a later key
 
 // ── framexml-group-loot.test.mjs
 {
-const { frameXmlLootMethod } = await import("../dist/code/browser/framexml/FrameXmlGroupLoot.js");
-const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
-const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
+const { frameXmlLootMethod } = await import("../dist/code/browser/framexml/items/FrameXmlGroupLoot.js");
+const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
+const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
 
 function group(overrides = {}) {
   return {

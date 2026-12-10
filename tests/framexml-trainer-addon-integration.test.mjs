@@ -146,16 +146,16 @@ try {
   clientDirectory = undefined;
 }
 
-const { FrameXmlBoot } = await import("../dist/code/browser/framexml/FrameXmlBoot.js");
-const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/FrameXmlCorpus.js");
-const { CannedWorldSeam } = await import("../dist/code/browser/framexml/CannedWorldSeam.js");
+const { FrameXmlBoot } = await import("../dist/code/browser/framexml/runtime/FrameXmlBoot.js");
+const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/runtime/FrameXmlCorpus.js");
+const { CannedWorldSeam } = await import("../dist/code/browser/framexml/runtime/CannedWorldSeam.js");
 const { FrameXmlDomRenderer } = await import(
   "../dist/code/browser/ui/framexml_compat/FrameXmlDomRenderer.js",
 );
 const { createLazyFrameXmlTrainerOwner } = await import(
-  "../dist/code/browser/framexml/FrameXmlWorldMount.js",
+  "../dist/code/browser/framexml/runtime/FrameXmlWorldMount.js",
 );
-const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
+const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
 const { WorldClient } = await import("../dist/code/world/WorldClient.js");
 const { WorldStore } = await import("../dist/code/world/WorldStore.js");
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test, { mock } from "node:test";
 import { WorldConnection } from "../dist/code/world/WorldConnection.js";
 import { WorldClient } from "../dist/code/world/WorldClient.js";
-import { FRAMEXML_SEAM_BINDINGS } from "../dist/code/browser/framexml/FrameXmlWorldSeam.js";
+import { FRAMEXML_SEAM_BINDINGS } from "../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js";
 
 // 1.30. GetNetStats() is `bandwidthIn, bandwidthOut, latency` (MainMenuBar.lua:498 reads the
 // third; add-ons read the first two, in KB/s). The rates are counted at the socket, headers
@@ -110,7 +110,7 @@ test("GetNetStats answers the seam's rates beside the latency, and zeros for non
 });
 
 test("the live seam hands the world's own socket rates and round trip to GetNetStats", async () => {
-  const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
+  const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
   let clock = 50_000;
   mock.method(performance, "now", () => clock);
   const stream = byteStream();

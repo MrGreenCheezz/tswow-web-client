@@ -11,7 +11,7 @@ import test from "node:test";
 //   stays in the bags, after which HandleItemRefund → Player::RefundItem returns without an answer) —
 //   and the confirm re-checks its row before CMSG_ITEM_REFUND.
 // * What nothing new applies to draws as before (a regression table).
-const { FrameXmlBoot } = await import("../dist/code/browser/framexml/FrameXmlBoot.js");
+const { FrameXmlBoot } = await import("../dist/code/browser/framexml/runtime/FrameXmlBoot.js");
 const { createFixtureProvider } = await import("../dist/code/browser/glue/GlueLoader.js");
 const { gameTooltipLinkRandomProperty, gameTooltipStatTableKnown } = await import("../dist/code/browser/glue/GlueTooltipStatDelta.js");
 const { vendorRefundConfirm, vendorRefundRows } = await import("../dist/code/browser/ui/VendorRefundRows.js");
@@ -140,7 +140,7 @@ test("L4-review 3.12: the rows' edges — mana per 5 by POWER_REGEN0, a DPS chan
 });
 
 test("L4-review 5.28: a corpse's allowed looter whose name is on its way is waited for too", async () => {
-  const { frameXmlUnitPendingAnswers } = await import("../dist/code/browser/framexml/FrameXmlUnitTooltipExtras.js");
+  const { frameXmlUnitPendingAnswers } = await import("../dist/code/browser/framexml/tooltips/FrameXmlUnitTooltipExtras.js");
   const names = new Map();
   const world = { state: { objects: new Map() }, names: { get: (guid) => names.get(guid) }, creatureTemplates: new Map() };
   const corpse = { guid: 0xf130000123000001n, typeId: 3, fields: new Map() };
@@ -232,7 +232,7 @@ test("L4-review 2.10: the confirm re-checks the row it was opened for; only then
 });
 
 test("L4-review 3.12: TOOLTIP_TALENT_LEARN follows 0x006224f0's answer, not the requirement lines it could name", async () => {
-  const { frameXmlTooltipExtrasAdapter } = await import("../dist/code/browser/framexml/FrameXmlTooltipExtrasAdapter.js");
+  const { frameXmlTooltipExtrasAdapter } = await import("../dist/code/browser/framexml/tooltips/FrameXmlTooltipExtrasAdapter.js");
   const cell = (index, id, tier, rank, prerequisites = []) => ({ index, id, tier, rank, prerequisites });
   const talentData = {
     talentsIn: (tab) => tab === 161 ? [{ id: 10, ranks: [100, 101, 102] }, { id: 11, ranks: [200] }] : [],

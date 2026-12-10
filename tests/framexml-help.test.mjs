@@ -12,9 +12,9 @@ try {
   clientDirectory = undefined;
 }
 
-const { FrameXmlHelpModel, FRAMEXML_HELP_BINDINGS } = await import("../dist/code/browser/framexml/FrameXmlHelp.js");
+const { FrameXmlHelpModel, FRAMEXML_HELP_BINDINGS } = await import("../dist/code/browser/framexml/menu/FrameXmlHelp.js");
 const { FrameXmlCannedHelpWorld, FRAMEXML_CANNED_TICKET, FRAMEXML_CANNED_RESPONSE } = await import(
-  "../dist/code/browser/framexml/FrameXmlHelpCanned.js",
+  "../dist/code/browser/framexml/menu/FrameXmlHelpCanned.js",
 );
 
 function scene() {
@@ -111,10 +111,10 @@ test("stock HelpFrame passes its gate, opens the knowledge base and edits the op
   skip: clientDirectory ? false : "no 3.3.5a client on this machine",
 }, async () => {
   const { clientArchives } = await import("../tools/mpq.mjs");
-  const { FrameXmlBoot } = await import("../dist/code/browser/framexml/FrameXmlBoot.js");
-  const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/FrameXmlCorpus.js");
-  const { CannedWorldSeam } = await import("../dist/code/browser/framexml/CannedWorldSeam.js");
-  const { frameXmlHelpGate, createFrameXmlHelpOwner } = await import("../dist/code/browser/framexml/FrameXmlHelpOwner.js");
+  const { FrameXmlBoot } = await import("../dist/code/browser/framexml/runtime/FrameXmlBoot.js");
+  const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/runtime/FrameXmlCorpus.js");
+  const { CannedWorldSeam } = await import("../dist/code/browser/framexml/runtime/CannedWorldSeam.js");
+  const { frameXmlHelpGate, createFrameXmlHelpOwner } = await import("../dist/code/browser/framexml/menu/FrameXmlHelpOwner.js");
   const chain = await clientArchives(clientDirectory);
   const decoder = new TextDecoder("utf-8");
   const seam = new CannedWorldSeam();

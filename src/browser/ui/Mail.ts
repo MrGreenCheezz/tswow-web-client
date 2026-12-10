@@ -9,7 +9,7 @@ import { setIconSource } from "./IconImage.js";
 import { itemTooltipFor } from "./ItemTooltip.js";
 import { nativeUiTextureUrl } from "./NativeUiSkin.js";
 import { setTip, Panel, attachTooltip, confirmPanel } from "./Widgets.js";
-import { frameXmlMailPublished } from "../framexml/FrameXmlMailController.js";
+import { frameXmlMailPublished } from "../framexml/mail/FrameXmlMailController.js";
 import { nativePaperLocked, setNativeMailDraftSource } from "./NativeItemLocks.js"; // 2.05 (13.10)
 
 const PAGE_SIZE = 7;

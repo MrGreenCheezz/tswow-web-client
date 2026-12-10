@@ -94,9 +94,9 @@ globalThis.MutationObserver = class { observe() {} disconnect() {} };
 const { game } = await import("../dist/code/browser/game/Context.js");
 const { usePanelHost } = await import("../dist/code/browser/ui/Widgets.js");
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
-const controller = await import("../dist/code/browser/framexml/FrameXmlPopupsController.js");
-const { refreshFrameXmlPopupsNative } = await import("../dist/code/browser/framexml/FrameXmlPopupsNative.js");
-const { markFrameXmlPopupAnswered } = await import("../dist/code/browser/framexml/FrameXmlPopupsAnswered.js");
+const controller = await import("../dist/code/browser/framexml/popups/FrameXmlPopupsController.js");
+const { refreshFrameXmlPopupsNative } = await import("../dist/code/browser/framexml/popups/FrameXmlPopupsNative.js");
+const { markFrameXmlPopupAnswered } = await import("../dist/code/browser/framexml/popups/FrameXmlPopupsAnswered.js");
 const social = await import("../dist/code/browser/ui/Social.js");
 const guild = await import("../dist/code/browser/ui/Guild.js");
 const npc = await import("../dist/code/browser/ui/Npc.js");
@@ -277,7 +277,7 @@ test("every native prompt steps aside while the stock owner is published, and co
 });
 
 test("a shared quest steps aside only once stock QUEST_ACCEPT_CONFIRM asked it (3.22a)", async () => {
-  const { FrameXmlServerPromptsModel } = await import("../dist/code/browser/framexml/FrameXmlServerPrompts.js");
+  const { FrameXmlServerPromptsModel } = await import("../dist/code/browser/framexml/popups/FrameXmlServerPrompts.js");
   const { EventBus } = await import("../dist/code/world/EventBus.js");
   const world = pendingWorld();
   world.events = new EventBus();
@@ -317,7 +317,7 @@ test("a shared quest steps aside only once stock QUEST_ACCEPT_CONFIRM asked it (
 });
 
 test("3.24: the queue and Wintergrasp rows step aside while the stock queue eye is published", async () => {
-  const eye = await import("../dist/code/browser/framexml/FrameXmlQueueEyeController.js");
+  const eye = await import("../dist/code/browser/framexml/pvp/FrameXmlQueueEyeController.js");
   const world = pendingWorld();
   world.battlefieldQueueInvite = { battleId: 1, warmup: true };
   world.battlefieldQueuedId = 1;

@@ -10,10 +10,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
-const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
+const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
+const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
 const { frameXmlAutoRepeatShown, frameXmlIsAutoRepeatSpell } =
-  await import("../dist/code/browser/framexml/FrameXmlAutoRepeatWanted.js");
+  await import("../dist/code/browser/framexml/hud/FrameXmlAutoRepeatWanted.js");
 
 const SPELLS = new Map([
   [6603, { id: 6603, name: "Атака", effects: [78, 0, 0], autoRepeat: false }],

@@ -1,13 +1,13 @@
 import {
   INPUT_ACTIONS, actionOffered, bindKey, describeChord, chordOf, keysOf, moduleActions, onBindingsChanged, resetBindings,
 } from "../input/Bindings.js";
-import { frameXmlBindingCommand } from "../framexml/FrameXmlBinding.js";
+import { frameXmlBindingCommand } from "../framexml/input/FrameXmlBinding.js";
 import { nativeString } from "./Strings.js";
 import { refreshActionSlots } from "./ActionSlots.js";
 import { Panel } from "./Widgets.js";
 import {
   closeFrameXmlKeyBindings, frameXmlKeyBindingsOpen, toggleFrameXmlKeyBindings,
-} from "../framexml/FrameXmlBindingController.js";
+} from "../framexml/input/FrameXmlBindingController.js";
 
 /**
  * The bindings window: one row per action, two keys each.

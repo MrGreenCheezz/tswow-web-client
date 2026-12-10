@@ -10,7 +10,7 @@ const fields = await import("../dist/code/world/Fields.js");
 const bindings = await import("../dist/code/browser/input/Bindings.js");
 const protocol = await import("../dist/code/world/ActionBarProtocol.js");
 const verbs = await import("../dist/code/browser/input/StockVerbs.js");
-const relic = await import("../dist/code/browser/framexml/FrameXmlRelicSlot.js");
+const relic = await import("../dist/code/browser/framexml/items/FrameXmlRelicSlot.js");
 // L7 4.16b: the page keys walk stock ActionBar_PageUp/PageDown over the pages a shown extra row leaves free.
 const stockLayout = await import("../dist/code/browser/ui/ActionBarStockLayout.js");
 const { UPDATE_FIELDS } = UPDATE;
@@ -65,10 +65,10 @@ async function harness({ classId = 1, sheath = 0, equipment = {}, health = 100, 
     "../../world/Fields.js": fields,
     "../../generated/updateFields.js": UPDATE,
     "./StockVerbs.js": verbs,
-    "../framexml/FrameXmlRelicSlot.js": relic,
+    "../framexml/items/FrameXmlRelicSlot.js": relic,
     "../game/Inventory.js": { playerInventory: () => ({ equipment: Array.from({ length: 19 }, (_, index) => slots[index] ?? { item: undefined }) }) },
     "../ui/CombatCommands.js": { macroUnitGuid: (token) => units[token] },
-    "../framexml/FrameXmlBagController.js": {
+    "../framexml/items/FrameXmlBagController.js": {
       toggleFrameXmlBackpack: () => calls.push(["backpack"]),
       toggleFrameXmlBag: (container) => { calls.push(["bag", container]); return container !== 3; },
     },
@@ -78,7 +78,7 @@ async function harness({ classId = 1, sheath = 0, equipment = {}, health = 100, 
     },
     "../ui/ActionBarStockLayout.js": stockLayout,
     "../ui/PetCommands.js": { pressPetButton: (id) => { calls.push(["pet", id]); return id <= 3; } },
-    "../framexml/FrameXmlShapeshiftForms.js": { frameXmlShapeshiftForms: () => [{ spellId: 2457 }, { spellId: 71 }] },
+    "../framexml/hud/FrameXmlShapeshiftForms.js": { frameXmlShapeshiftForms: () => [{ spellId: 2457 }, { spellId: 71 }] },
     "../ui/SpellCast.js": { castSpell: (id) => calls.push(["cast", id]) },
     "../ui/Settings.js": {
       settingOn: (id) => settings[id] === true,

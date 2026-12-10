@@ -1,11 +1,11 @@
 /**
  * 5.37 (15.11): the login screens' CVar table answers from the same registration table as the world
- * (framexml/WowCVarRegistry.ts). Wow.exe has one CVar table for the glue and the world: every 0x00767fc0 call has run
+ * (framexml/runtime/WowCVarRegistry.ts). Wow.exe has one CVar table for the glue and the world: every 0x00767fc0 call has run
  * before the first glue screen, so a registered CVar has its registered (or computed) default there too, a name is
  * found in any case, and `GetCVarDefault` answers the registered string. The world's neutral map does the same
  * (FrameXmlNeutralApi.ts, FrameXmlCVarPersistence.ts).
  */
-import { wowCVar, wowCVarStartValue } from "../framexml/WowCVarRegistry.js";
+import { wowCVar, wowCVarStartValue } from "../framexml/runtime/WowCVarRegistry.js";
 import { isGlueWindowCVar } from "./GlueWindowMode.js";
 
 /**

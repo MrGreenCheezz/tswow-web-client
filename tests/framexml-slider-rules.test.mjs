@@ -6,7 +6,7 @@ import test from "node:test";
 // loader's default step 0.001 (0x0096c500), the first SetValue signalling (0x0096c090), OnMinMaxChanged
 // (0x0096bbb0), SetValueStep's floor and re-apply (0x0096c1b0), the «Usage» errors (0x00971df0, 0x00971f00,
 // 0x00971fd0), and a bare CreateFrame slider (no loader: step 0, no range).
-const { FrameXmlBoot } = await import("../dist/code/browser/framexml/FrameXmlBoot.js");
+const { FrameXmlBoot } = await import("../dist/code/browser/framexml/runtime/FrameXmlBoot.js");
 const { createFixtureProvider } = await import("../dist/code/browser/glue/GlueLoader.js");
 
 async function boot() {

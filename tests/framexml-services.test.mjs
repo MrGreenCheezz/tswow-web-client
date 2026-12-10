@@ -5,14 +5,14 @@ const {
   createFrameXmlServices,
   FRAMEXML_SERVICE_BINDINGS,
   TABARD_CREATION_COST_COPPER,
-} = await import("../dist/code/browser/framexml/FrameXmlServices.js");
+} = await import("../dist/code/browser/framexml/npc/FrameXmlServices.js");
 const { loadSlotPrices } = await import("../dist/code/gateway/SlotPrices.js");
-const { FrameXmlBoot } = await import("../dist/code/browser/framexml/FrameXmlBoot.js");
-const { CannedWorldSeam } = await import("../dist/code/browser/framexml/CannedWorldSeam.js");
-const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
+const { FrameXmlBoot } = await import("../dist/code/browser/framexml/runtime/FrameXmlBoot.js");
+const { CannedWorldSeam } = await import("../dist/code/browser/framexml/runtime/CannedWorldSeam.js");
+const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
 const { WorldClient } = await import("../dist/code/world/WorldClient.js");
 const { WorldState } = await import("../dist/code/world/WorldState.js");
-const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
+const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
 const { clientArchives } = await import("../tools/mpq.mjs");
 

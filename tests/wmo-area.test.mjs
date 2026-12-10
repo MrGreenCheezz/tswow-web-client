@@ -16,7 +16,7 @@ const {
 // 12.10 (7.27): the readings and the group choice of 05.10 are settled — tests/wmo-minimap-building.test.mjs.
 const { wmoModelToWorld, wmoWorldToModel } = await import("../dist/code/browser/minimap/WmoMinimapDraw.js");
 const { inverseTransformCollisionPoint, transformCollisionMesh } = await import("../dist/code/browser/game/Collision.js");
-const { frameXmlResolveZone } = await import("../dist/code/browser/framexml/FrameXmlZoneInfo.js");
+const { frameXmlResolveZone } = await import("../dist/code/browser/framexml/map/FrameXmlZoneInfo.js");
 
 let dbcDirectory;
 try { dbcDirectory = (await import("../tools/paths.mjs")).dbcDirectory(); } catch { dbcDirectory = undefined; }

@@ -5,13 +5,13 @@ import test from "node:test";
 // before — IsSpellInRange 0x00541c60, SpellHasRange 0x00541af0, IsHelpfulSpell 0x00541800, IsHarmfulSpell 0x005418f0,
 // IsAttackSpell 0x00541420, IsConsumableSpell 0x005419f0, GetSpellCount 0x00540df0, IsAutoRepeatSpell 0x005415d0 — and
 // the item twins ItemHasRange 0x0051c870, IsHelpfulItem 0x005171f0, IsHarmfulItem 0x005172e0
-// (src/browser/framexml/FrameXmlSpellQueries.ts, FrameXmlRangeQueries.ts). The spell rows are this dataset's
+// (src/browser/framexml/spells/FrameXmlSpellQueries.ts, FrameXmlRangeQueries.ts). The spell rows are this dataset's
 // (/dbc/spells?v=23, the columns the questions read); item 118 «Малое лечебное зелье» with its on-use spell 439 as
 // tests/framexml-item.test.mjs has it.
 
-const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
-const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
-const { frameXmlSpellHasRange } = await import("../dist/code/browser/framexml/FrameXmlSpellQueries.js");
+const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
+const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
+const { frameXmlSpellHasRange } = await import("../dist/code/browser/framexml/spells/FrameXmlSpellQueries.js");
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
 const { REACTION_FRIENDLY, REACTION_HOSTILE } = await import("../dist/code/world/FactionRules.js");
 

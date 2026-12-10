@@ -65,7 +65,7 @@ const {
 } = await import("../dist/code/browser/ui/MinimapHover.js");
 const { minimapGuideArrowInside, minimapGuideMarks } = await import("../dist/code/browser/ui/MinimapGuideArrows.js");
 const { minimapObjectList, MINIMAP_FLIGHT_MASTER_CELL, MINIMAP_POI_ARROW_TEXTURE } = await import("../dist/code/browser/ui/MinimapArt.js");
-const { compileFrameXmlMinimapHover } = await import("../dist/code/browser/framexml/FrameXmlMinimapHover.js");
+const { compileFrameXmlMinimapHover } = await import("../dist/code/browser/framexml/map/FrameXmlMinimapHover.js");
 const { GlueLuaVm } = await import("../dist/code/browser/glue/GlueLua.js");
 
 const empty = { guideArrows: [], partyArrows: [], raidArrows: [], poiIcons: [], blips: [] };

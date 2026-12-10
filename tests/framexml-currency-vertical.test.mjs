@@ -36,11 +36,11 @@ globalThis.document ??= {
 };
 globalThis.window ??= { devicePixelRatio: 1, addEventListener() {}, removeEventListener() {} };
 
-const { FrameXmlBoot } = await import("../dist/code/browser/framexml/FrameXmlBoot.js");
-const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/FrameXmlCorpus.js");
-const { CannedWorldSeam } = await import("../dist/code/browser/framexml/CannedWorldSeam.js");
-const { createFrameXmlCharacterOwner } = await import("../dist/code/browser/framexml/FrameXmlCharacterController.js");
-const { FRAMEXML_TOKEN_ADDON, mountFrameXmlToken } = await import("../dist/code/browser/framexml/FrameXmlTokenOwner.js");
+const { FrameXmlBoot } = await import("../dist/code/browser/framexml/runtime/FrameXmlBoot.js");
+const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/runtime/FrameXmlCorpus.js");
+const { CannedWorldSeam } = await import("../dist/code/browser/framexml/runtime/CannedWorldSeam.js");
+const { createFrameXmlCharacterOwner } = await import("../dist/code/browser/framexml/character/FrameXmlCharacterController.js");
+const { FRAMEXML_TOKEN_ADDON, mountFrameXmlToken } = await import("../dist/code/browser/framexml/character/FrameXmlTokenOwner.js");
 
 const decoder = new TextDecoder("utf-8");
 const normalize = (path) => path.replaceAll("\\", "/").toLowerCase();

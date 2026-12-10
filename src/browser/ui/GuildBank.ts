@@ -24,7 +24,7 @@ import { UPDATE_FIELDS } from "../../generated/updateFields.js";
 import { Panel, SlotGrid, Tabs, confirmPanel, showMenu, type MenuItem } from "./Widgets.js";
 import {
   closeFrameXmlGuildBank, frameXmlGuildBankOpen, frameXmlGuildBankOwnsWindow,
-} from "../framexml/FrameXmlGuildBankController.js";
+} from "../framexml/items/FrameXmlGuildBankController.js";
 
 /** Tab six is the money log rather than a real tab; the strip shows it as one. */
 const MONEY_LOG_TAB = 6;

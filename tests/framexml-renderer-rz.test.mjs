@@ -7,7 +7,7 @@ import { assertGuard, assertOrder, assignedExpression, familyFunction, readSourc
 // drawn over the button's own art, a button label justified by its state font, the FrameXML focus
 // ring rule. Fixture corpora; no client needed.
 
-const { FrameXmlBoot } = await import("../dist/code/browser/framexml/FrameXmlBoot.js");
+const { FrameXmlBoot } = await import("../dist/code/browser/framexml/runtime/FrameXmlBoot.js");
 const { createFixtureProvider } = await import("../dist/code/browser/glue/GlueLoader.js");
 const { FrameXmlDomRenderer } = await import("../dist/code/browser/ui/framexml_compat/FrameXmlDomRenderer.js");
 
@@ -631,7 +631,7 @@ const SCALED = `<Ui>
 </Ui>`;
 
 test("a UI-scale change re-places the screen through the stage's box alone: no sync, no structural pass", async () => {
-  const { frameXmlViewport } = await import("../dist/code/browser/framexml/FrameXmlWorldPolicy.js");
+  const { frameXmlViewport } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldPolicy.js");
   const boot = new FrameXmlBoot({
     provider: createFixtureProvider({ "interface/framexml/framexml.toc": "Scaled.xml", "interface/framexml/scaled.xml": SCALED }),
     exercise: false,

@@ -16,11 +16,11 @@ const { PacketReader } = await import("../dist/code/protocol/PacketReader.js");
 const { WorldClient } = await import("../dist/code/world/WorldClient.js");
 const { WorldState } = await import("../dist/code/world/WorldState.js");
 const { WorldStore } = await import("../dist/code/world/WorldStore.js");
-const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
-const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
+const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
+const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
 const { game } = await import("../dist/code/browser/game/Context.js");
 const cursor = await import("../dist/code/browser/game/SpellCursor.js");
-const drop = await import("../dist/code/browser/framexml/FrameXmlDropItemOnUnit.js");
+const drop = await import("../dist/code/browser/framexml/items/FrameXmlDropItemOnUnit.js");
 
 const offset = (name) => UPDATE_FIELDS[name].offset;
 const PLAYER = 0x10n;

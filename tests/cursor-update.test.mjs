@@ -1,6 +1,6 @@
 // 5.17 (11.11): CURSOR_UPDATE on a change of what the pointer shows (input/HardwareCursor.ts; Wow.exe 0x00616800,
 // 0x00616830, 0x00616920 raise event 0x113) and SetCursor's nil for a new path that does not load (0x00616830 via
-// 0x005104A0), framexml/FrameXmlSetCursor.ts.
+// 0x005104A0), framexml/items/FrameXmlSetCursor.ts.
 import assert from "node:assert/strict";
 import test from "node:test";
 
@@ -13,7 +13,7 @@ globalThis.fetch = async () => ({ ok: false, status: 404 });
 
 const cursors = await import("../dist/code/browser/input/Cursors.js");
 const hardware = await import("../dist/code/browser/input/HardwareCursor.js");
-const setCursor = await import("../dist/code/browser/framexml/FrameXmlSetCursor.js");
+const setCursor = await import("../dist/code/browser/framexml/items/FrameXmlSetCursor.js");
 cursors.useCursorPictures((path) => `http://gateway.invalid/texture/${path}`);
 
 const settle = () => new Promise((resolve) => setTimeout(resolve, 0));

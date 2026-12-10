@@ -16,7 +16,7 @@ import { itemTooltipFor } from "./ItemTooltip.js";
 import { activeRolls, masterLootRows, remainingSeconds, rollOptions, type ActiveRoll } from "./LootRollModel.js";
 import { LOOT_SLOT_MASTER } from "../../world/LootProtocol.js";
 import { attachTooltip } from "./Widgets.js";
-import { frameXmlLootPublished } from "../framexml/FrameXmlLootController.js";
+import { frameXmlLootPublished } from "../framexml/items/FrameXmlLootController.js";
 
 let container: HTMLElement | undefined;
 let ticking = false;

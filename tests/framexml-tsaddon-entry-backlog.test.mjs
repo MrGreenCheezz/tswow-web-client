@@ -4,7 +4,7 @@ import { join } from "node:path";
 import test from "node:test";
 import { tswowInstall } from "../tools/paths.mjs";
 import { doublePacket } from "../tools/check-tswow-addons.mjs";
-import { FrameXmlBoot } from "../dist/code/browser/framexml/FrameXmlBoot.js";
+import { FrameXmlBoot } from "../dist/code/browser/framexml/runtime/FrameXmlBoot.js";
 import { createFixtureProvider } from "../dist/code/browser/glue/GlueLoader.js";
 import { CustomPacketRegistry } from "../dist/code/world/CustomPacketRegistry.js";
 

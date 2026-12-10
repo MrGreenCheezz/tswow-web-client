@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { createFixtureProvider } from "../dist/code/browser/glue/GlueLoader.js";
-import { FrameXmlBoot } from "../dist/code/browser/framexml/FrameXmlBoot.js";
+import { FrameXmlBoot } from "../dist/code/browser/framexml/runtime/FrameXmlBoot.js";
 
 // WORK_PLAN 3.60: FCFTab_OnUpdate (FloatingChatFrame.lua:1181) ends a chat frame's drag on the first
 // frame `IsMouseButtonDown(self.dragButton)` is false. Unanswered, it was false always, so the frame

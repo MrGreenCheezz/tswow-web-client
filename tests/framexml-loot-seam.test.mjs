@@ -5,10 +5,10 @@ import test from "node:test";
 // bind confirmation by slot type, auto-loot, the window closing itself, roll ids and their end,
 // master-loot indices — and the seam wiring (bindings, prelude, LiveWorldSeam) around them.
 const { FrameXmlLootModel, FRAMEXML_LOOT_BINDINGS, FRAMEXML_LOOT_PRELUDE, frameXmlLootCoinIcon } =
-  await import("../dist/code/browser/framexml/FrameXmlLoot.js");
-const { FRAMEXML_SEAM_BINDINGS, FRAMEXML_SEAM_PRELUDE } = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
-const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
-const { CannedWorldSeam } = await import("../dist/code/browser/framexml/CannedWorldSeam.js");
+  await import("../dist/code/browser/framexml/items/FrameXmlLoot.js");
+const { FRAMEXML_SEAM_BINDINGS, FRAMEXML_SEAM_PRELUDE } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
+const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
+const { CannedWorldSeam } = await import("../dist/code/browser/framexml/runtime/CannedWorldSeam.js");
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
 
 const SELF = 1n;

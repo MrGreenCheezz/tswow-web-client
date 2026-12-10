@@ -36,15 +36,15 @@ globalThis.window ??= {
 globalThis.location ??= globalThis.window.location;
 globalThis.localStorage ??= { getItem() { return null; }, setItem() {} };
 
-const { FrameXmlBoot } = await import("../dist/code/browser/framexml/FrameXmlBoot.js");
-const { CannedWorldSeam } = await import("../dist/code/browser/framexml/CannedWorldSeam.js");
-const { FRAMEXML_VERTICAL_TOC, FRAMEXML_TOC_PATH } = await import("../dist/code/browser/framexml/FrameXmlCorpus.js");
-const { frameXmlMailCorpusSource } = await import("../dist/code/browser/framexml/FrameXmlMailCorpus.js");
-const { createFrameXmlMailOwner, frameXmlMailGate } = await import("../dist/code/browser/framexml/FrameXmlMailOwner.js");
-const { frameXmlTradeGate } = await import("../dist/code/browser/framexml/FrameXmlTradeOwner.js");
-const { frameXmlBagGate } = await import("../dist/code/browser/framexml/FrameXmlWorldMount.js");
+const { FrameXmlBoot } = await import("../dist/code/browser/framexml/runtime/FrameXmlBoot.js");
+const { CannedWorldSeam } = await import("../dist/code/browser/framexml/runtime/CannedWorldSeam.js");
+const { FRAMEXML_VERTICAL_TOC, FRAMEXML_TOC_PATH } = await import("../dist/code/browser/framexml/runtime/FrameXmlCorpus.js");
+const { frameXmlMailCorpusSource } = await import("../dist/code/browser/framexml/mail/FrameXmlMailCorpus.js");
+const { createFrameXmlMailOwner, frameXmlMailGate } = await import("../dist/code/browser/framexml/mail/FrameXmlMailOwner.js");
+const { frameXmlTradeGate } = await import("../dist/code/browser/framexml/social/FrameXmlTradeOwner.js");
+const { frameXmlBagGate } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldMount.js");
 const { MAIL_SEND } = await import("../dist/code/world/MailProtocol.js");
-const { frameXmlCannedMailList, FRAMEXML_CANNED_MAIL_ITEMS } = await import("../dist/code/browser/framexml/FrameXmlMailCanned.js");
+const { frameXmlCannedMailList, FRAMEXML_CANNED_MAIL_ITEMS } = await import("../dist/code/browser/framexml/mail/FrameXmlMailCanned.js");
 const { parseGlueToc } = await import("../dist/code/browser/glue/GlueLoader.js");
 const decoder = new TextDecoder("utf-8");
 const normalize = (path) => path.replaceAll("\\", "/").toLowerCase();

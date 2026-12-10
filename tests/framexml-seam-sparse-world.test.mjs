@@ -5,13 +5,13 @@ import test from "node:test";
 // no `state.objects`, no `events`, no `petSpells` or `controlledGuid` (tests/framexml-castbar.test.mjs and
 // others build one) — and read it as holding no objects (LiveWorldSeam's `typeof world.state.objects?.get`
 // idiom). The possess (11.02-IF), vehicle (11.02-F2) and vehicle-aim (11.02-E) models attached inside
-// `LiveWorldSeam.attach` and its poll follow the same rule through browser/framexml/FrameXmlWorldObjects.ts:
+// `LiveWorldSeam.attach` and its poll follow the same rule through browser/framexml/runtime/FrameXmlWorldObjects.ts:
 // no possession, no seat, no aimer, and nothing raised.
 
-const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
-const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
-const { FrameXmlPossessModel } = await import("../dist/code/browser/framexml/FrameXmlPossess.js");
-const { NO_WORLD_OBJECTS, frameXmlWorldObjects } = await import("../dist/code/browser/framexml/FrameXmlWorldObjects.js");
+const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
+const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
+const { FrameXmlPossessModel } = await import("../dist/code/browser/framexml/hud/FrameXmlPossess.js");
+const { NO_WORLD_OBJECTS, frameXmlWorldObjects } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldObjects.js");
 const { VEHICLE_CATALOG_VERSION, vehicleCatalogFrom } = await import("../dist/code/world/VehicleDbc.js");
 
 const SELF = 0x10n;

@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { FrameXmlBoot } from "../dist/code/browser/framexml/FrameXmlBoot.js";
+import { FrameXmlBoot } from "../dist/code/browser/framexml/runtime/FrameXmlBoot.js";
 import { createFixtureProvider } from "../dist/code/browser/glue/GlueLoader.js";
 import { FrameXmlDomRenderer } from "../dist/code/browser/ui/framexml_compat/FrameXmlDomRenderer.js";
-import { frameXmlCursorWorldTarget } from "../dist/code/browser/framexml/FrameXmlCursorDom.js";
+import { frameXmlCursorWorldTarget } from "../dist/code/browser/framexml/items/FrameXmlCursorDom.js";
 
 // The renderer's half of the cursor: a registered drag released over a frame runs that frame's
 // OnReceiveDrag (ActionButton's PlaceAction, SpellButton_OnDrag, a bag slot, the stable) and does

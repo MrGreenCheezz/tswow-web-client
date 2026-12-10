@@ -95,7 +95,7 @@ const { usePanelHost } = await import("../dist/code/browser/ui/Widgets.js");
 const controls = await import("../dist/code/browser/input/Controls.js");
 const movement = await import("../dist/code/browser/input/Movement.js");
 const bindings = await import("../dist/code/browser/input/Bindings.js");
-const { FrameXmlBindingModel } = await import("../dist/code/browser/framexml/FrameXmlBinding.js");
+const { FrameXmlBindingModel } = await import("../dist/code/browser/framexml/input/FrameXmlBinding.js");
 const { OPCODES } = await import("../dist/code/generated/opcodes.js");
 usePanelHost({ viewport: document.body, attach() {} });
 controls.wireControls();

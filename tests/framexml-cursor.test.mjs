@@ -9,10 +9,10 @@ import test from "node:test";
 // The one FrameXML cursor (FrameXmlCursor.ts): spells from the book, actions lifted off a bar, bag
 // items and items by id placed on a bar through CMSG_SET_ACTION_BUTTON, the stock swap, the grid
 // events ActionButton.lua counts, and GetActionInfo. Canned and live seams, no client data.
-const { CannedWorldSeam, CANNED_ACTION_BAR } = await import("../dist/code/browser/framexml/CannedWorldSeam.js");
-const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
-const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
-const { createFrameXmlMemoryMacroStore } = await import("../dist/code/browser/framexml/FrameXmlMacro.js");
+const { CannedWorldSeam, CANNED_ACTION_BAR } = await import("../dist/code/browser/framexml/runtime/CannedWorldSeam.js");
+const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
+const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
+const { createFrameXmlMemoryMacroStore } = await import("../dist/code/browser/framexml/macros/FrameXmlMacro.js");
 const { ACTION_BUTTON_ITEM, ACTION_BUTTON_MACRO, ACTION_BUTTON_SPELL } = await import("../dist/code/world/ActionBarProtocol.js");
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
 
@@ -225,11 +225,11 @@ const { PacketReader } = await import("../dist/code/protocol/PacketReader.js");
 const { WorldClient } = await import("../dist/code/world/WorldClient.js");
 const { WorldState } = await import("../dist/code/world/WorldState.js");
 const { WorldStore } = await import("../dist/code/world/WorldStore.js");
-const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
-const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
+const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
+const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
 const { game } = await import("../dist/code/browser/game/Context.js");
 const cursor = await import("../dist/code/browser/game/SpellCursor.js");
-const drop = await import("../dist/code/browser/framexml/FrameXmlDropItemOnUnit.js");
+const drop = await import("../dist/code/browser/framexml/items/FrameXmlDropItemOnUnit.js");
 
 const ECONOMIC = Object.freeze({
   SELL: OPCODES.CMSG_SELL_ITEM, BUY: OPCODES.CMSG_BUY_ITEM, BUY_IN_SLOT: OPCODES.CMSG_BUY_ITEM_IN_SLOT,
@@ -486,9 +486,9 @@ test("a question asked for one pending spell is not answered with another spell 
 // 0x00522950, GetCursorMoney 0x00515a50, CursorHasMoney 0x005151c0, GetCursorInfo 0x00515200 (type 2
 // "money"), PickupTradeMoney 0x00586810 → 0x00704320, AddTradeMoney 0x00586d90 → 0x00704220, ClearCursor
 // 0x0051a3b0 → 0x00519280. Only the trade's own CMSG_SET_TRADE_GOLD ever carries the money anywhere.
-const { FrameXmlCursorModel } = await import("../dist/code/browser/framexml/FrameXmlCursor.js");
-const { FRAMEXML_CURSOR_MONEY_BINDINGS } = await import("../dist/code/browser/framexml/FrameXmlCursorMoney.js");
-const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
+const { FrameXmlCursorModel } = await import("../dist/code/browser/framexml/items/FrameXmlCursor.js");
+const { FRAMEXML_CURSOR_MONEY_BINDINGS } = await import("../dist/code/browser/framexml/items/FrameXmlCursorMoney.js");
+const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
 
 function seam({ coinage = 10_000, tradeOpen = false } = {}) {
   const fired = [];
@@ -600,7 +600,7 @@ test("with no open trade nothing moves and the hand keeps its money", () => {
 // L5c-review (04.10): the hand's coin picture by amount, Wow.exe 0x00616510 → 0x007e7cc0 (signed
 // compares against 10, 100, 1000, 10000, 100000; the icon directory of 0x00634910 row 3).
 test("the hand shows the client's coins for the amount held, and nothing once they are let go", async () => {
-  const { frameXmlCoinCursorTexture } = await import("../dist/code/browser/framexml/FrameXmlCursorMoney.js");
+  const { frameXmlCoinCursorTexture } = await import("../dist/code/browser/framexml/items/FrameXmlCursorMoney.js");
   const COIN = "Interface\\Icons\\INV_Misc_Coin_";
   const coin = (amount) => {
     const texture = frameXmlCoinCursorTexture(amount);

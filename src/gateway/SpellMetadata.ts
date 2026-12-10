@@ -402,7 +402,7 @@ export interface SpellMetadata {
   /**
    * 19.10: what IsUsableAction's per-slot check reads besides the attributes, power and reagents
    * (wowdecomp Spell_C_IsUsableAction 0x0080B5D0, CGUnit_C::CheckShapeshiftRules 0x0072BAC0;
-   * src/browser/framexml/FrameXmlActionUsable.ts), raw: `ShapeshiftMask`/`ShapeshiftExclude` (two words each, bit
+   * src/browser/framexml/hud/FrameXmlActionUsable.ts), raw: `ShapeshiftMask`/`ShapeshiftExclude` (two words each, bit
    * form-1), the four aura states and the four aura spells, `AuraInterruptFlags`, `Mechanic` and `EffectMechanic`
    * (SpellCancelsAura 0x007FDFA0), and per effect the three words of `EffectSpellClassMaskA/B/C` (SpellRec::IsAffectedBy
    * 0x007FDEC0). `shapeshiftFormFlags`: the SpellShapeshiftForm.dbc `Flags` of a MOD_SHAPESHIFT effect's form.
@@ -425,7 +425,7 @@ export interface SpellMetadata {
   shapeshiftFormFlags?: number;
   /**
    * 3.57 (11.11): the `SpellRuneCost.dbc` row the spell's `RuneCostID` names — `[blood, unholy, frost]` — which
-   * Wow.exe's rune check reads (0x005ee5b0, src/browser/framexml/FrameXmlActionUsableGates.ts). Only on a row whose
+   * Wow.exe's rune check reads (0x005ee5b0, src/browser/framexml/hud/FrameXmlActionUsableGates.ts). Only on a row whose
    * RuneCostID names a row; optional, no new key: without it (an older gateway, no table) the rune gate stays open.
    */
   runeCost?: number[];

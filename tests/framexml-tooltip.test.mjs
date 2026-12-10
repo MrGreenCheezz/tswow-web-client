@@ -23,7 +23,7 @@ const { game } = await import("../dist/code/browser/game/Context.js");
 const ItemTooltip = await import("../dist/code/browser/ui/ItemTooltip.js");
 const SpellTooltip = await import("../dist/code/browser/ui/SpellTooltip.js");
 const { clearSpellNames } = await import("../dist/code/browser/ui/SpellNames.js");
-const { createFrameXmlCharacterTooltipAdapter } = await import("../dist/code/browser/framexml/FrameXmlCharacterTooltip.js");
+const { createFrameXmlCharacterTooltipAdapter } = await import("../dist/code/browser/framexml/tooltips/FrameXmlCharacterTooltip.js");
 const { GLOBAL_STRING_DATA_AVAILABLE, GLOBAL_STRINGS } = await import("../dist/code/generated/globalStrings.js");
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
 
@@ -352,7 +352,7 @@ test("the adapter's spells: the stock layout, a rank on the right, and a link th
 // Plan item 3.24 (L5c, 04.10): a stock hover tooltip over the native windows. The overlay is lifted
 // (GameWindows' own raise) while GameTooltip is shown and goes back to its order when it hides —
 // unless a click on a stock control during the hover, or another raise, changed the order meanwhile.
-const { createFrameXmlTooltipLift, watchFrameXmlTooltipLayer } = await import("../dist/code/browser/framexml/FrameXmlTooltipLayer.js");
+const { createFrameXmlTooltipLift, watchFrameXmlTooltipLayer } = await import("../dist/code/browser/framexml/runtime/FrameXmlTooltipLayer.js");
 
 function stage(initial = "") {
   let top = 40;
@@ -469,7 +469,7 @@ test("GameTooltip feeding a native window's own tooltip lifts nothing", () => {
 installFakeUiDocument();
 
 const { game } = await import("../dist/code/browser/game/Context.js");
-const { createFrameXmlCharacterTooltipAdapter } = await import("../dist/code/browser/framexml/FrameXmlCharacterTooltip.js");
+const { createFrameXmlCharacterTooltipAdapter } = await import("../dist/code/browser/framexml/tooltips/FrameXmlCharacterTooltip.js");
 
 const settle = () => new Promise((resolve) => { setTimeout(resolve, 0); });
 

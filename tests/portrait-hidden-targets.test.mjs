@@ -95,7 +95,7 @@ const {
   syncPortraitTargets, portraitTargetCanvases, attachPortraitOutputs, drainPortraitOutputs,
 } = await import("../dist/code/browser/ui/Portraits.js");
 const { game } = await import("../dist/code/browser/game/Context.js");
-const { frameXmlCharacterModelGate } = await import("../dist/code/browser/framexml/FrameXmlCharacterController.js");
+const { frameXmlCharacterModelGate } = await import("../dist/code/browser/framexml/character/FrameXmlCharacterController.js");
 
 function canvas(width = 4, height = 4) {
   const value = { width, height, dataset: {}, image: undefined };

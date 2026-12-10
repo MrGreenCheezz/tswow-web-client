@@ -31,7 +31,7 @@ test("5.33: the hinge over a swimmer at the surface stands 0.2222 over the water
   assert.equal(cameraWaterHinge(-1.7, undefined, 2, 1.6), 1.6, "no water");
   assert.equal(cameraWaterHinge(-1.7, 0, undefined, 1.6), 1.6, "no body height: not judged");
 });
-import { createFrameXmlSettingsCVar } from "../dist/code/browser/framexml/FrameXmlSettingsCVar.js";
+import { createFrameXmlSettingsCVar } from "../dist/code/browser/framexml/runtime/FrameXmlSettingsCVar.js";
 import { defaultSettings } from "../dist/code/browser/ui/SettingsModel.js";
 
 /*

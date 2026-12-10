@@ -8,7 +8,7 @@ test("TOGGLEWORLDSTATESCORES runs stock ToggleWorldStateScoreFrame, and nothing 
   let stockCalls = 0;
   const actions = await isolatedModule("browser/input/Actions", {
     "../game/Context.js": { game: { world: {} } },
-    "../framexml/FrameXmlScoreboardController.js": {
+    "../framexml/pvp/FrameXmlScoreboardController.js": {
       toggleFrameXmlScoreboard: () => { stockCalls += 1; return false; },
     },
     "./Bindings.js": { ACTION_BAR_SLOTS: [], ACTION_BAR_PAGES: [], EXTRA_ACTION_BAR_SLOTS: {} },
@@ -40,7 +40,7 @@ async function battlemaster(arenaPublished) {
     "../game/Context.js": { game: { world, gatewayOrigin: "" } },
     "./Dom.js": dom,
     "../../world/PvpProtocol.js": { BATTLEGROUND_AA: 6 },
-    "../framexml/FrameXmlPvpController.js": { frameXmlPvpArenaPublished: () => arenaPublished },
+    "../framexml/pvp/FrameXmlPvpController.js": { frameXmlPvpArenaPublished: () => arenaPublished },
   });
   // The «waiting» card a battlemaster click put up (Npc.ts showPendingNpcDialog).
   dom.gossipWindow.hidden = false;

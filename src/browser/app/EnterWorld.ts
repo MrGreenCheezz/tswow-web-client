@@ -155,16 +155,16 @@ import { showQuestLog, showQuestTracker } from "../ui/QuestLog.js";
 import { showCharacterCollections, showCharacterSheet } from "../ui/CharacterSheet.js";
 import { clearReputation, showReputation } from "../ui/Reputation.js";
 import { keepCharacterWindowOverStock, showCharacterWindow } from "../ui/Windows.js";
-import { FrameXmlInterfaceController } from "../framexml/FrameXmlInterfaceController.js";
+import { FrameXmlInterfaceController } from "../framexml/runtime/FrameXmlInterfaceController.js";
 import { showGlueLoadFailure } from "../glue/GlueRetry.js";
 import { installNativeWowUiSkin } from "../ui/NativeUiSkin.js";
-import { frameXmlMerchantOpen, notifyFrameXmlMerchant } from "../framexml/FrameXmlMerchantController.js";
-import { frameXmlStockTrainerType, frameXmlTrainerOpen, notifyFrameXmlTrainer } from "../framexml/FrameXmlTrainerController.js";
-import { frameXmlStablePublished } from "../framexml/FrameXmlStableController.js";
+import { frameXmlMerchantOpen, notifyFrameXmlMerchant } from "../framexml/npc/FrameXmlMerchantController.js";
+import { frameXmlStockTrainerType, frameXmlTrainerOpen, notifyFrameXmlTrainer } from "../framexml/npc/FrameXmlTrainerController.js";
+import { frameXmlStablePublished } from "../framexml/npc/FrameXmlStableController.js";
 import {
   notifyFrameXmlQuestGiver, notifyFrameXmlQuestGiverItemUpdate,
-} from "../framexml/FrameXmlQuestGiverController.js";
-import { createFrameXmlMerchantMetadataCoordinator } from "../framexml/FrameXmlMerchantMetadata.js";
+} from "../framexml/quests/FrameXmlQuestGiverController.js";
+import { createFrameXmlMerchantMetadataCoordinator } from "../framexml/npc/FrameXmlMerchantMetadata.js";
 import { WorldEntryLifecycle } from "./WorldEntryLifecycle.js";
 import { destinationStreamed } from "./DestinationStreamed.js"; // 1.17 (09.12)
 import { itemLimitCategoryClient } from "../data/ItemLimitCategoryClient.js"; // 05.10-3.02
@@ -1505,7 +1505,7 @@ export async function enterWorld(character: CharacterSummary): Promise<void> {
     // Owner, 12.10: the TSWoW modules' interface is part of the client's, as interface patches are in
     // Wow.exe — present exactly when a module brings it, with no switch of its own.
     const stockInterface = new FrameXmlInterfaceController(async () => {
-      const module = await import("../framexml/FrameXmlWorldMount.js");
+      const module = await import("../framexml/runtime/FrameXmlWorldMount.js");
       return {
         unmount: module.unmountFrameXmlVertical,
         mount: async () => {

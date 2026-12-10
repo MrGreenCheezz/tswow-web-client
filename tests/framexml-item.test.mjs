@@ -10,14 +10,14 @@ import test from "node:test";
 // packet a right click in the bags, a drop on the paper doll, the bag buttons and the bind prompts
 // send, over a fake WorldClient that records them. The realm decides the outcome; this only checks
 // the client chooses the packet the original client would.
-const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
+const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
 const { FRAMEXML_SEAM_BINDINGS, FRAMEXML_SEAM_PRELUDE } =
-  await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
-const { FRAMEXML_NEUTRAL_PRELUDE } = await import("../dist/code/browser/framexml/FrameXmlNeutralApi.js");
+  await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
+const { FRAMEXML_NEUTRAL_PRELUDE } = await import("../dist/code/browser/framexml/runtime/FrameXmlNeutralApi.js");
 const {
   FRAMEXML_BIND_CONFIRM_EVENTS, FRAMEXML_ITEM_INVENTORY_LOCATION_BAGS, FRAMEXML_ITEM_INVENTORY_LOCATION_PLAYER,
   frameXmlContainerInventoryId, frameXmlEquipmentSlotsForInventoryType,
-} = await import("../dist/code/browser/framexml/FrameXmlItemActions.js");
+} = await import("../dist/code/browser/framexml/items/FrameXmlItemActions.js");
 const { GlueLuaVm } = await import("../dist/code/browser/glue/GlueLua.js");
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
 const { EventBus } = await import("../dist/code/world/EventBus.js");
@@ -728,10 +728,10 @@ test("GetInventoryAlertStatus(12) is the ammo, low at 20 carried, and the seam's
 
 // ── framexml-item-cursor.test.mjs
 {
-const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
-const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
+const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
+const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
 const { clickFrameXmlNativeBankSlot, publishFrameXmlNativeBankCursor } =
-  await import("../dist/code/browser/framexml/FrameXmlItemCursorBridge.js");
+  await import("../dist/code/browser/framexml/items/FrameXmlItemCursorBridge.js");
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
 
 const call = (name, seam, ...args) => FRAMEXML_SEAM_BINDINGS[name](seam, args);

@@ -1,4 +1,4 @@
-// 05.10-5.17: the stock SetCursor/ResetCursor (framexml/FrameXmlSetCursor.ts, Wow.exe 0x005104A0,
+// 05.10-5.17: the stock SetCursor/ResetCursor (framexml/items/FrameXmlSetCursor.ts, Wow.exe 0x005104A0,
 // 0x00510920, 0x00616830) and the lock types' cursors from /dbc/locks?v=1 (gateway/LockMetadata.ts,
 // browser/data/LockClient.ts, tools/dbd/LockType.dbd).
 import assert from "node:assert/strict";
@@ -25,9 +25,9 @@ function fakeDocument() {
 
 const doc = fakeDocument();
 globalThis.document = doc;
-const setCursor = await import("../dist/code/browser/framexml/FrameXmlSetCursor.js");
+const setCursor = await import("../dist/code/browser/framexml/items/FrameXmlSetCursor.js");
 const cursors = await import("../dist/code/browser/input/Cursors.js");
-const seam = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
+const seam = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
 
 test("a table name selects its cursor and answers 1; nil or a table resets and answers nothing", () => {
   assert.deepEqual(setCursor.frameXmlSetCursor("INSPECT_CURSOR"), [1]);
@@ -82,7 +82,7 @@ test("the seam table answers SetCursor/ResetCursor with these, over the bank's i
 // 05.10 review: the choice belonged to the interface that made it — the stock UI going away (logout,
 // /reload: the seam detached or attached to a new pump) leaves no cursor behind for the next one.
 test("detaching or re-attaching the live seam forgets the chosen cursor", async () => {
-  const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
+  const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
   const events = { on: () => () => {}, emit() {} };
   const world = {
     state: { selfGuid: 0x10n, objects: new Map() }, knownSpells: [], auras: new Map(), casts: new Map(),

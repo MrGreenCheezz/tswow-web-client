@@ -5,9 +5,9 @@ import test from "node:test";
 // the unit menu's SET_FOCUS/CLEAR_FOCUS (UnitPopup.lua:1381-1384), FocusFrame's own ClearFocus
 // (TargetFrame.lua:201), SecureTemplates' focus/assist actions (:417-425) and the stock slash
 // commands /focus, /assist, /dismount, /cancelform (ChatFrame.lua:1080-1262, :2114-2118).
-const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
-const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
-const { FRAMEXML_TARGETING_BINDINGS } = await import("../dist/code/browser/framexml/FrameXmlTargetingApi.js");
+const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
+const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
+const { FRAMEXML_TARGETING_BINDINGS } = await import("../dist/code/browser/framexml/input/FrameXmlTargetingApi.js");
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
 
 const SELF = 0x10n;
@@ -178,7 +178,7 @@ test("a seam without the model answers every name with nothing; each name is the
 async function liveAssistFixture() {
   const { WorldClient } = await import("../dist/code/world/WorldClient.js");
   const { OPCODES } = await import("../dist/code/generated/opcodes.js");
-  const { createFrameXmlSettingsCVar } = await import("../dist/code/browser/framexml/FrameXmlSettingsCVar.js");
+  const { createFrameXmlSettingsCVar } = await import("../dist/code/browser/framexml/runtime/FrameXmlSettingsCVar.js");
   const { defaultSettings } = await import("../dist/code/browser/ui/SettingsModel.js");
   const { globalString } = await import("../dist/code/generated/globalStrings.js");
   const sent = [];
@@ -264,7 +264,7 @@ test("DEC-A 3.11: AssistUnit selects the unit's target; the assistAttack CVar (Â
 });
 
 test("DEC-A 3.11: the model swings only at the unit it selected â€” never at the old target when the select did not take", async () => {
-  const { FrameXmlTargetingModel } = await import("../dist/code/browser/framexml/FrameXmlTargetingApi.js");
+  const { FrameXmlTargetingModel } = await import("../dist/code/browser/framexml/input/FrameXmlTargetingApi.js");
   const calls = [];
   const OTHER = 0x99n;
   const healer = unit(HEALER, 4);

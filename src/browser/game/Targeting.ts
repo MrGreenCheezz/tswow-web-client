@@ -21,7 +21,7 @@ import { isPlayerGhost } from "../../world/Fields.js"; // 11.02-tails-review
 import { isTabIgnoredCreatureType } from "../../world/TargetSearch.js"; // L2 1.10
 import { GROUPTYPE_RAID } from "../../world/GroupProtocol.js"; // L2 1.10
 import { setTargetHistoryFocus, setTargetHistoryJudge, type TargetHistoryKind } from "../../world/TargetHistory.js"; // L2 1.10; 1.10 (12.10): focus
-import { actionRangeCanAssist, type ActionRangeHost } from "../framexml/FrameXmlActionRange.js"; // L2 1.10
+import { actionRangeCanAssist, type ActionRangeHost } from "../framexml/hud/FrameXmlActionRange.js"; // L2 1.10
 import { NEAREST_ENEMY, nearestModeAccepts, type NearestMode, type NearestModeHost } from "./TargetNearestModes.js"; // L2 1.10
 import { targetLast, type TargetLastKind } from "./TargetLast.js"; // L2 1.10
 import { // L15 5.05
@@ -29,7 +29,7 @@ import { // L15 5.05
   setReputationBaseSource, // L15 5.05
   reactionOfRank, // 5.05 (12.10): unitReactionToPlayer
 } from "../../world/ReputationReaction.js"; // L15 5.05
-import { actionRangeLimits } from "../framexml/FrameXmlActionRange.js"; // L15 5.05
+import { actionRangeLimits } from "../framexml/hud/FrameXmlActionRange.js"; // L15 5.05
 import { player as playerFields } from "../../world/Fields.js"; // L15-review
 import { contestedGuardHostile } from "../../world/ContestedGuard.js"; // L18 5.05
 import { UPDATE_FIELDS } from "../../generated/updateFields.js"; // 5.05 (11.11)

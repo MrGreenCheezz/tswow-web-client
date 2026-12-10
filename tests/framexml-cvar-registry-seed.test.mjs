@@ -1,5 +1,5 @@
 // 5.37 / 3.27 (15.11, lane cvar7): before the account's config slots answer (and offline), the neutral CVar map answers
-// what Wow.exe answers on a first start with no stored line — every CVar it registers (framexml/WowCVarRegistry.ts) with
+// what Wow.exe answers on a first start with no stored line — every CVar it registers (framexml/runtime/WowCVarRegistry.ts) with
 // its registered default; the seeds of before that disagreed with it (displayWorldPVPObjectives "2",
 // showBattlefieldMinimap "1", lootUnderMouse "0", the camera styles "0") are gone. The registry now has 0x005fd910's
 // run-time camera names and the three registrations of 0x004047e0, and GetCVarDefault of a settings-backed CVar is
@@ -7,10 +7,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-const { FRAMEXML_NEUTRAL_PRELUDE } = await import("../dist/code/browser/framexml/FrameXmlNeutralApi.js");
+const { FRAMEXML_NEUTRAL_PRELUDE } = await import("../dist/code/browser/framexml/runtime/FrameXmlNeutralApi.js");
 const { GlueLuaVm } = await import("../dist/code/browser/glue/GlueLua.js");
-const { WOW_CVAR_REGISTRY, wowCVar, wowCVarSlot, wowCVarStartValue } = await import("../dist/code/browser/framexml/WowCVarRegistry.js");
-const { createFrameXmlSettingsCVar, FRAME_XML_WEBCLIENT_CVARS } = await import("../dist/code/browser/framexml/FrameXmlSettingsCVar.js");
+const { WOW_CVAR_REGISTRY, wowCVar, wowCVarSlot, wowCVarStartValue } = await import("../dist/code/browser/framexml/runtime/WowCVarRegistry.js");
+const { createFrameXmlSettingsCVar, FRAME_XML_WEBCLIENT_CVARS } = await import("../dist/code/browser/framexml/runtime/FrameXmlSettingsCVar.js");
 const { defaultSettings } = await import("../dist/code/browser/ui/SettingsModel.js");
 
 function neutral(locale = "ruRU") {

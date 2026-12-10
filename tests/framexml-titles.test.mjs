@@ -6,17 +6,17 @@ import test from "node:test";
 // and the gateway catalog against this dataset's CharTitles.dbc (gateway/CharTitleMetadata.ts).
 const {
   FrameXmlTitleModel, FRAMEXML_TITLE_BINDINGS, FRAMEXML_KNOWN_TITLE_WORDS, FRAMEXML_NO_TITLE, frameXmlTitleCatalog,
-} = await import("../dist/code/browser/framexml/FrameXmlTitles.js");
-const { createLiveFrameXmlTitles, liveFrameXmlTitleWearer } = await import("../dist/code/browser/framexml/FrameXmlTitlesLive.js");
+} = await import("../dist/code/browser/framexml/character/FrameXmlTitles.js");
+const { createLiveFrameXmlTitles, liveFrameXmlTitleWearer } = await import("../dist/code/browser/framexml/character/FrameXmlTitlesLive.js");
 const {
   createCannedFrameXmlTitles, CANNED_TITLE_ROWS, CANNED_KNOWN_TITLES, CANNED_CHOSEN_TITLE,
-} = await import("../dist/code/browser/framexml/FrameXmlTitlesCanned.js");
+} = await import("../dist/code/browser/framexml/character/FrameXmlTitlesCanned.js");
 const { CHAR_TITLE_ROUTE_VERSION, CHAR_TITLE_ROUTE_PATH, charTitleRows } = await import("../dist/code/browser/data/CharTitleClient.js");
 const { CHAR_TITLES_VERSION, loadCharTitles } = await import("../dist/code/gateway/CharTitleMetadata.js");
 const { buildSetTitle, buildUnlearnSkill } = await import("../dist/code/world/CharacterProgressProtocol.js");
-const { CannedWorldSeam } = await import("../dist/code/browser/framexml/CannedWorldSeam.js");
-const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
-const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
+const { CannedWorldSeam } = await import("../dist/code/browser/framexml/runtime/CannedWorldSeam.js");
+const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
+const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
 
 const ROWS = [

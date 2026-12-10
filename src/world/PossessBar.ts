@@ -6,7 +6,7 @@ import type { WorldObjectState } from "./WorldState.js";
 /**
  * 11.02-IF: the possess bar of Wow.exe 3.3.5a 12340 — what puts a possessed unit's spells on the main
  * action bar and the two possess buttons beside it — as DOM-free rules over the world. The stock UI's
- * model is `browser/framexml/FrameXmlPossess.ts`; a native key path can read the same rules.
+ * model is `browser/framexml/hud/FrameXmlPossess.ts`; a native key path can read the same rules.
  *
  * Two pieces of client state (Ghidra, read only; `.runtime/re-2026-10-03/l1102if/`):
  *

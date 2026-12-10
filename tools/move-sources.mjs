@@ -251,6 +251,10 @@ function rewriteQuotedImports(file, text, written, byName, counts, unsure) {
 /**
  * Step 3: paths written from a folder of src. `browser/X` followed by an extension, where `src/browser/X.ts` moves,
  * whatever stands before it (`src/`, `dist/code/`, `../src/`, a quote); also with every slash and dot escaped.
+ *
+ * A file that moves deeper into its own folder is also named by that folder alone in comments, documents and tests
+ * (`framexml/X.ts` for src/browser/framexml/X.ts): such a short path gets the new folders too, when no other
+ * source ends with it and nothing of a path stands before it.
  */
 function tailRewriter(map) {
   const tails = new Map();
@@ -263,12 +267,33 @@ function tailRewriter(map) {
     .map((folder) => folder.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\//g, "\\\\?/"));
   const pattern = new RegExp(
     `(?<![A-Za-z0-9_.-])((?:${escaped.join("|")})\\\\?/(?:[A-Za-z0-9_]|\\\\?\\.)+?)(?=\\\\?\\.(?:d\\.ts|js\\.map|ts|js)(?![A-Za-z0-9_]))`, "g");
-  return (text, counts) => text.replace(pattern, (whole, tail) => {
-    const next = tails.get(unescapePath(tail));
+  const shorts = new Map();
+  const parents = new Set();
+  const endings = new Map();
+  for (const source of tracked) {
+    if (!source.startsWith("src/") || !source.endsWith(".ts")) continue;
+    const ending = source.split("/").slice(-2).join("/");
+    endings.set(ending, (endings.get(ending) ?? 0) + 1);
+  }
+  for (const [from, to] of map) {
+    const folder = posix.dirname(from);
+    const parent = posix.basename(folder);
+    if (!to.startsWith(`${folder}/`) || endings.get(`${parent}/${posix.basename(from)}`) !== 1) continue;
+    shorts.set(`${parent}/${posix.basename(from, posix.extname(from))}`, `${parent}/${to.slice(folder.length + 1, -posix.extname(to).length)}`);
+    parents.add(parent);
+  }
+  const short = parents.size === 0 ? undefined : new RegExp(
+    `(?<![A-Za-z0-9_./\\\\-])((?:${[...parents].join("|")})\\\\?/(?:[A-Za-z0-9_]|\\\\?\\.)+?)(?=\\\\?\\.(?:d\\.ts|js\\.map|ts|js)(?![A-Za-z0-9_]))`, "g");
+  const replace = (text, counts, found, table) => text.replace(found, (whole, tail) => {
+    const next = table.get(unescapePath(tail));
     if (next === undefined) return whole;
     counts.written += 1;
     return tail.includes("\\") ? escapePath(next) : next;
   });
+  return (text, counts) => {
+    const full = replace(text, counts, pattern, tails);
+    return short === undefined ? full : replace(full, counts, short, shorts);
+  };
 }
 
 /**

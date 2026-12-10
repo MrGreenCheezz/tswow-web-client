@@ -1,12 +1,12 @@
 // 5.37 (15.11): the stock interface's own CVars that Wow.exe keeps in the account's config slots (flags 0x10/0x20 of
-// framexml/WowCVarRegistry.ts) reach the FrameXML VM from the slots (at boot and when the answer comes later), the
+// framexml/runtime/WowCVarRegistry.ts) reach the FrameXML VM from the slots (at boot and when the answer comes later), the
 // stock interface's writes go back to them, and GetCVarDefault answers the registered default.
 import assert from "node:assert/strict";
 import test from "node:test";
 
-const { FRAMEXML_NEUTRAL_PRELUDE } = await import("../dist/code/browser/framexml/FrameXmlNeutralApi.js");
+const { FRAMEXML_NEUTRAL_PRELUDE } = await import("../dist/code/browser/framexml/runtime/FrameXmlNeutralApi.js");
 const { GlueLuaVm } = await import("../dist/code/browser/glue/GlueLua.js");
-const { installFrameXmlCVarPersistence } = await import("../dist/code/browser/framexml/FrameXmlCVarPersistence.js");
+const { installFrameXmlCVarPersistence } = await import("../dist/code/browser/framexml/runtime/FrameXmlCVarPersistence.js");
 const { setStockCVarSlots } = await import("../dist/code/browser/ui/StockCVarSlots.js");
 
 function fakeSlots(rows) {

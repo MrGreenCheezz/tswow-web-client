@@ -36,10 +36,10 @@ globalThis.window ??= {
 globalThis.location ??= globalThis.window.location;
 globalThis.localStorage ??= { getItem() { return null; }, setItem() {} };
 
-const { FrameXmlBoot } = await import("../dist/code/browser/framexml/FrameXmlBoot.js");
-const { CannedWorldSeam } = await import("../dist/code/browser/framexml/CannedWorldSeam.js");
-const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/FrameXmlCorpus.js");
-const { createLazyFrameXmlAuctionOwner, frameXmlAuctionGate, FRAMEXML_AUCTION_ADDON } = await import("../dist/code/browser/framexml/FrameXmlAuctionOwner.js");
+const { FrameXmlBoot } = await import("../dist/code/browser/framexml/runtime/FrameXmlBoot.js");
+const { CannedWorldSeam } = await import("../dist/code/browser/framexml/runtime/CannedWorldSeam.js");
+const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/runtime/FrameXmlCorpus.js");
+const { createLazyFrameXmlAuctionOwner, frameXmlAuctionGate, FRAMEXML_AUCTION_ADDON } = await import("../dist/code/browser/framexml/auction/FrameXmlAuctionOwner.js");
 const { AUCTION_SELL_ITEM, AUCTION_PLACE_BID, AUCTION_CANCEL } = await import("../dist/code/world/AuctionProtocol.js");
 const decoder = new TextDecoder("utf-8");
 const normalize = (path) => path.replaceAll("\\", "/").toLowerCase();

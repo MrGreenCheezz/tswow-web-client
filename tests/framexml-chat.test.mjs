@@ -11,9 +11,9 @@ import test from "node:test";
 // `ChatFrame.lua` calls it and the WorldClient method it reaches is asserted.
 const {
   installFrameXmlChatApi, frameXmlSecureCmdOptionParse, frameXmlWhoRequest, installFrameXmlStockChat,
-} = await import("../dist/code/browser/framexml/FrameXmlChatApi.js");
+} = await import("../dist/code/browser/framexml/chat/FrameXmlChatApi.js");
 const { chatInputReplaced, insertChatLink } = await import("../dist/code/browser/ui/ChatInputOwner.js");
-const { FRAMEXML_SEAM_NAMES } = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
+const { FRAMEXML_SEAM_NAMES } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
 const { SOCIAL_FLAG_FRIEND, SOCIAL_FLAG_IGNORED } = await import("../dist/code/world/ContactProtocol.js");
 
 function fakeWorld() {
@@ -526,9 +526,9 @@ const {
   FRAMEXML_CHAT_OUTBOUND_TYPES,
   FRAMEXML_SEAM_BINDINGS,
   frameXmlChatEventName,
-} = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
-const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
-const { CannedWorldSeam } = await import("../dist/code/browser/framexml/CannedWorldSeam.js");
+} = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
+const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
+const { CannedWorldSeam } = await import("../dist/code/browser/framexml/runtime/CannedWorldSeam.js");
 const {
   CHAT_MSG_CHANNEL,
   CHAT_MSG_GUILD,

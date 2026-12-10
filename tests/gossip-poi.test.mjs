@@ -7,9 +7,9 @@ import test from "node:test";
 
 const { activeGossipPoi, GOSSIP_POI_LIFETIME_MS } = await import("../dist/code/browser/game/GossipPoi.js");
 const { gossipPoiPlacement, minimapPoiIconCell } = await import("../dist/code/browser/ui/MinimapGossipPoi.js");
-const { FrameXmlMap } = await import("../dist/code/browser/framexml/FrameXmlMap.js");
-const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
-const { FRAMEXML_SEAM_EVENTS } = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
+const { FrameXmlMap } = await import("../dist/code/browser/framexml/map/FrameXmlMap.js");
+const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
+const { FRAMEXML_SEAM_EVENTS } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
 
 let dbcDirectory;
 try {

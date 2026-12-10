@@ -25,8 +25,8 @@ const { game } = await import("../dist/code/browser/game/Context.js");
 const ItemTooltip = await import("../dist/code/browser/ui/ItemTooltip.js");
 const SpellTooltip = await import("../dist/code/browser/ui/SpellTooltip.js");
 const { clearSpellNames } = await import("../dist/code/browser/ui/SpellNames.js");
-const { createFrameXmlCharacterTooltipAdapter } = await import("../dist/code/browser/framexml/FrameXmlCharacterTooltip.js");
-const { unmountFrameXmlVertical } = await import("../dist/code/browser/framexml/FrameXmlWorldMount.js");
+const { createFrameXmlCharacterTooltipAdapter } = await import("../dist/code/browser/framexml/tooltips/FrameXmlCharacterTooltip.js");
+const { unmountFrameXmlVertical } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldMount.js");
 const { GLOBAL_STRING_DATA_AVAILABLE } = await import("../dist/code/generated/globalStrings.js");
 
 const withGlobalStrings = { skip: GLOBAL_STRING_DATA_AVAILABLE ? false : "no locally generated GlobalStrings data" };

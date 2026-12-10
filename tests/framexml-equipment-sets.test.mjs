@@ -7,15 +7,15 @@ import test from "node:test";
 const {
   FrameXmlEquipmentSetModel, FRAMEXML_EQUIPMENT_SET_BINDINGS, frameXmlEquipmentSetLocation,
   frameXmlEquipmentSetIcon, FRAMEXML_EQUIPMENT_SET_DEFAULT_ICON, FRAMEXML_EQUIPMENT_SET_MISSING_LOCATION,
-} = await import("../dist/code/browser/framexml/FrameXmlEquipmentSets.js");
+} = await import("../dist/code/browser/framexml/character/FrameXmlEquipmentSets.js");
 const { createLiveFrameXmlEquipmentSets, liveFrameXmlEquipmentSetPlace } = await import(
-  "../dist/code/browser/framexml/FrameXmlEquipmentSetsLive.js");
+  "../dist/code/browser/framexml/character/FrameXmlEquipmentSetsLive.js");
 const { createCannedFrameXmlEquipmentSets, CANNED_CARRIED_PIECE, CANNED_MISSING_PIECE_GUID, CANNED_SET_GUID_BASE } = await import(
-  "../dist/code/browser/framexml/FrameXmlEquipmentSetsCanned.js");
+  "../dist/code/browser/framexml/character/FrameXmlEquipmentSetsCanned.js");
 const { buildEquipmentSetSave, buildEquipmentSetUse, EQUIPMENT_SET_IGNORED } = await import("../dist/code/world/CharacterProgressProtocol.js");
-const { CannedWorldSeam } = await import("../dist/code/browser/framexml/CannedWorldSeam.js");
-const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
-const { FrameXmlCursorModel } = await import("../dist/code/browser/framexml/FrameXmlCursor.js");
+const { CannedWorldSeam } = await import("../dist/code/browser/framexml/runtime/CannedWorldSeam.js");
+const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
+const { FrameXmlCursorModel } = await import("../dist/code/browser/framexml/items/FrameXmlCursor.js");
 const { EventBus } = await import("../dist/code/world/EventBus.js");
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
 const { playerInventory } = await import("../dist/code/browser/game/Inventory.js");

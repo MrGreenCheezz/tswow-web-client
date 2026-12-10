@@ -13,9 +13,9 @@ const statData = await import("../dist/code/world/CharacterStatData.js");
 const model = await import("../dist/code/browser/ui/CharacterSheetModel.js");
 const skills = await import("../dist/code/browser/ui/Skills.js");
 const strings = await import("../dist/code/browser/ui/Strings.js");
-const titlesLive = await import("../dist/code/browser/framexml/FrameXmlTitlesLive.js");
-const currencyLive = await import("../dist/code/browser/framexml/FrameXmlCurrencyLive.js");
-const relic = await import("../dist/code/browser/framexml/FrameXmlRelicSlot.js");
+const titlesLive = await import("../dist/code/browser/framexml/character/FrameXmlTitlesLive.js");
+const currencyLive = await import("../dist/code/browser/framexml/character/FrameXmlCurrencyLive.js");
+const relic = await import("../dist/code/browser/framexml/items/FrameXmlRelicSlot.js");
 
 strings.setStringSource(() => undefined);
 
@@ -73,9 +73,9 @@ const sheet = await isolatedUi("CharacterSheet", {
   "./CharacterSheetModel.js": { ...model, characterStatSections: (...args) => { modelCalls.count++; return model.characterStatSections(...args); } },
   "./Skills.js": skills,
   "./Strings.js": strings,
-  "../framexml/FrameXmlTitlesLive.js": titlesLive,
-  "../framexml/FrameXmlCurrencyLive.js": currencyLive,
-  "../framexml/FrameXmlRelicSlot.js": relic,
+  "../framexml/character/FrameXmlTitlesLive.js": titlesLive,
+  "../framexml/character/FrameXmlCurrencyLive.js": currencyLive,
+  "../framexml/items/FrameXmlRelicSlot.js": relic,
   "./Format.js": { formatMoney: () => "", formatPlayed: () => "", reputationRank: () => "" },
 });
 

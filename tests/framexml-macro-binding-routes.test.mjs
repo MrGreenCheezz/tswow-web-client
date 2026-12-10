@@ -32,9 +32,9 @@ globalThis.location = { origin: "http://localhost:5173", protocol: "http:", host
 globalThis.MutationObserver = class { observe() {} disconnect() {} };
 
 const { usePanelHost } = await import("../dist/code/browser/ui/Widgets.js");
-const { createFrameXmlLodWindowOwner, FrameXmlLodWindowRoute } = await import("../dist/code/browser/framexml/FrameXmlMacroBindingLod.js");
-const macroRoute = await import("../dist/code/browser/framexml/FrameXmlMacroController.js");
-const bindingRoute = await import("../dist/code/browser/framexml/FrameXmlBindingController.js");
+const { createFrameXmlLodWindowOwner, FrameXmlLodWindowRoute } = await import("../dist/code/browser/framexml/macros/FrameXmlMacroBindingLod.js");
+const macroRoute = await import("../dist/code/browser/framexml/macros/FrameXmlMacroController.js");
+const bindingRoute = await import("../dist/code/browser/framexml/input/FrameXmlBindingController.js");
 const keyBindings = await import("../dist/code/browser/ui/KeyBindings.js");
 const macros = await import("../dist/code/browser/ui/Macros.js");
 const macroStore = await import("../dist/code/browser/ui/MacroStore.js");

@@ -69,7 +69,7 @@ const { game } = await import("../dist/code/browser/game/Context.js");
 const cursor = await import("../dist/code/browser/game/SpellCursor.js");
 const { wireControls } = await import("../dist/code/browser/input/Controls.js");
 const { frameXmlNativeTargeting, runFrameXmlNativeEscape } =
-  await import("../dist/code/browser/framexml/FrameXmlGameMenuController.js");
+  await import("../dist/code/browser/framexml/menu/FrameXmlGameMenuController.js");
 
 wireControls();
 const canvas = document.getElementById("world-canvas");

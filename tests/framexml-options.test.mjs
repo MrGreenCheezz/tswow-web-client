@@ -6,14 +6,14 @@ import test from "node:test";
 const {
   createFrameXmlOptionsModel, FRAMEXML_OPTIONS_BINDINGS, FRAMEXML_OPTIONS_UNAVAILABLE, FRAMEXML_OPTIONS_SESSION_ONLY,
   FRAMEXML_OPTIONS_FIXED_ON, frameXmlOptionsWebClientGroups, frameXmlOptionsCategorySource,
-} = await import("../dist/code/browser/framexml/FrameXmlOptions.js");
+} = await import("../dist/code/browser/framexml/menu/FrameXmlOptions.js");
 const {
   createFrameXmlSettingsCVar, FRAME_XML_SETTINGS_CVARS, FRAME_XML_WEBCLIENT_CVARS,
-} = await import("../dist/code/browser/framexml/FrameXmlSettingsCVar.js");
+} = await import("../dist/code/browser/framexml/runtime/FrameXmlSettingsCVar.js");
 const { defaultSettings, SETTING_DEFINITIONS } = await import("../dist/code/browser/ui/SettingsModel.js");
-const controller = await import("../dist/code/browser/framexml/FrameXmlOptionsController.js");
-const { FRAMEXML_SEAM_BINDINGS, FRAMEXML_SEAM_NAMES } = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
-const { FRAMEXML_VERTICAL_TOC, FRAMEXML_OPTIONS_TOC } = await import("../dist/code/browser/framexml/FrameXmlCorpus.js");
+const controller = await import("../dist/code/browser/framexml/menu/FrameXmlOptionsController.js");
+const { FRAMEXML_SEAM_BINDINGS, FRAMEXML_SEAM_NAMES } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
+const { FRAMEXML_VERTICAL_TOC, FRAMEXML_OPTIONS_TOC } = await import("../dist/code/browser/framexml/runtime/FrameXmlCorpus.js");
 
 function settingsModel(overrides = {}) {
   let values = { ...defaultSettings(), ...overrides };

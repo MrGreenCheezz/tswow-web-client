@@ -7,7 +7,7 @@ import test from "node:test";
 // TAMEABLE / TAMEABLE_EXOTIC, names joined by ", ", only for a tameable creature.
 const { petSpellCatalog, loadPetSpells, PET_SPELLS_VERSION } = await import("../dist/code/gateway/PetSpellMetadata.js");
 const { petSpellTableFrom, PET_SPELLS_ROUTE_VERSION } = await import("../dist/code/browser/data/PetSpellClient.js");
-const { frameXmlBeastLoreRows } = await import("../dist/code/browser/framexml/FrameXmlUnitTooltipFacts.js");
+const { frameXmlBeastLoreRows } = await import("../dist/code/browser/framexml/tooltips/FrameXmlUnitTooltipFacts.js");
 const { CATALOG_ROUTES } = await import("../dist/code/gateway/CatalogRoutes.js");
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
 

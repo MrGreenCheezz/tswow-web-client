@@ -98,12 +98,12 @@ try {
 }
 const skip = clientDirectory ? false : "no 3.3.5a client on this machine";
 
-const { FrameXmlBoot } = await import("../dist/code/browser/framexml/FrameXmlBoot.js");
-const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/FrameXmlCorpus.js");
-const { CannedWorldSeam } = await import("../dist/code/browser/framexml/CannedWorldSeam.js");
+const { FrameXmlBoot } = await import("../dist/code/browser/framexml/runtime/FrameXmlBoot.js");
+const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/runtime/FrameXmlCorpus.js");
+const { CannedWorldSeam } = await import("../dist/code/browser/framexml/runtime/CannedWorldSeam.js");
 const { FrameXmlDomRenderer } = await import("../dist/code/browser/ui/framexml_compat/FrameXmlDomRenderer.js");
-const { mountFrameXmlRaidGrid } = await import("../dist/code/browser/framexml/FrameXmlRaidLod.js");
-const { frameXmlCannedRaid } = await import("../dist/code/browser/framexml/FrameXmlRaidLodCanned.js");
+const { mountFrameXmlRaidGrid } = await import("../dist/code/browser/framexml/social/FrameXmlRaidLod.js");
+const { frameXmlCannedRaid } = await import("../dist/code/browser/framexml/social/FrameXmlRaidLodCanned.js");
 
 const decoder = new TextDecoder("utf-8");
 
@@ -177,8 +177,8 @@ test("a group dragged out of the Raid tab becomes a pullout of its members, and 
 });
 
 test("in a raid, raidN is a unit: the member's name and stats, the player's own row, and its UNIT_* edges", async () => {
-  const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
-  const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
+  const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
+  const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
   const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
   const call = (seam, name, ...args) => [...FRAMEXML_SEAM_BINDINGS[name](seam, args)];
   const listeners = new Map();

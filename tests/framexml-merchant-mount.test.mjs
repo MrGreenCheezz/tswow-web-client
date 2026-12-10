@@ -63,7 +63,7 @@ globalThis.location = globalThis.window.location;
 globalThis.localStorage = { getItem() { return null; }, setItem() {} };
 
 const { frameXmlMerchantGate, publishFrameXmlMerchantMount } = await import(
-  "../dist/code/browser/framexml/FrameXmlWorldMount.js",
+  "../dist/code/browser/framexml/runtime/FrameXmlWorldMount.js",
 );
 const { game } = await import("../dist/code/browser/game/Context.js");
 
@@ -207,9 +207,9 @@ test("real MPQ MerchantFrame plus Canned seam passes the owner gate", {
   skip: clientDirectory ? false : "no 3.3.5a client on this machine",
 }, async () => {
   const { clientArchives } = await import("../tools/mpq.mjs");
-  const { FrameXmlBoot } = await import("../dist/code/browser/framexml/FrameXmlBoot.js");
-  const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/FrameXmlCorpus.js");
-  const { CannedWorldSeam } = await import("../dist/code/browser/framexml/CannedWorldSeam.js");
+  const { FrameXmlBoot } = await import("../dist/code/browser/framexml/runtime/FrameXmlBoot.js");
+  const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/runtime/FrameXmlCorpus.js");
+  const { CannedWorldSeam } = await import("../dist/code/browser/framexml/runtime/CannedWorldSeam.js");
   const chain = await clientArchives(clientDirectory);
   const decoder = new TextDecoder("utf-8");
   const seam = new CannedWorldSeam();

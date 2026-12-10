@@ -8,8 +8,8 @@ import test from "node:test";
 // pet, 0 when the class ratio at the level is 0, 0 for any other unit).
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
 const { maxHealthModifierOf, spellCritFromIntellectOf } = await import("../dist/code/world/StatTooltipValues.js");
-const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
-const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
+const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
+const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
 
 const F = (name) => UPDATE_FIELDS[name].offset;
 const floatWord = (value) => { const view = new DataView(new ArrayBuffer(4)); view.setFloat32(0, value, true); return view.getUint32(0, true); };

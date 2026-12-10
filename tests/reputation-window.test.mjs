@@ -6,7 +6,7 @@ import { WorldClient } from "../dist/code/world/WorldClient.js";
 import { buildSetFactionAtWar } from "../dist/code/world/CharacterProgressProtocol.js";
 import {
   resolveFrameXmlReputationRows,
-} from "../dist/code/browser/framexml/FrameXmlReputationResolver.js";
+} from "../dist/code/browser/framexml/character/FrameXmlReputationResolver.js";
 
 // M4: the reputation window — the full met list with search, bars and the one thing the
 // server lets the client change: war and peace.

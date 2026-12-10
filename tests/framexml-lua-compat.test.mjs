@@ -3,7 +3,7 @@ import test from "node:test";
 
 // Wow.exe's embedded compat chunk (0x00a44b1c): degree trigonometry and the other global aliases
 // this VM lacked (FrameXmlLuaCompat.ts).
-const { FrameXmlBoot } = await import("../dist/code/browser/framexml/FrameXmlBoot.js");
+const { FrameXmlBoot } = await import("../dist/code/browser/framexml/runtime/FrameXmlBoot.js");
 const { createFixtureProvider } = await import("../dist/code/browser/glue/GlueLoader.js");
 
 test("the corpus sees Wow.exe's global math, table and string aliases", async () => {

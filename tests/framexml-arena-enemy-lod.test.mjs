@@ -19,11 +19,11 @@ const skip = clientDirectory ? false : "no 3.3.5a client on this machine";
 globalThis.window ??= { devicePixelRatio: 1, innerWidth: 1024, innerHeight: 768, addEventListener() {}, removeEventListener() {} };
 globalThis.localStorage ??= { getItem() { return null; }, setItem() {}, removeItem() {} };
 
-const { FrameXmlBoot } = await import("../dist/code/browser/framexml/FrameXmlBoot.js");
-const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/FrameXmlCorpus.js");
-const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
+const { FrameXmlBoot } = await import("../dist/code/browser/framexml/runtime/FrameXmlBoot.js");
+const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/runtime/FrameXmlCorpus.js");
+const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
 const { FRAMEXML_ARENA_ADDON, frameXmlArenaGate, mountFrameXmlArenaEnemy } = await import(
-  "../dist/code/browser/framexml/FrameXmlArenaLod.js",
+  "../dist/code/browser/framexml/pvp/FrameXmlArenaLod.js",
 );
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
 

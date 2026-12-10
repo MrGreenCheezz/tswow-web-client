@@ -5,8 +5,8 @@ import { WorldState } from "../dist/code/world/WorldState.js";
 import { WorldStore } from "../dist/code/world/WorldStore.js";
 import { EventBus } from "../dist/code/world/EventBus.js";
 
-const { FRAMEXML_SEAM_EVENTS } = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
-const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
+const { FRAMEXML_SEAM_EVENTS } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
+const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
 
 // The stock containers' BAG_UPDATE and the quest log's QUEST_LOG_UPDATE are computed from
 // signatures that walk the whole inventory and every quest's text. `WorldStore.any` fires on every

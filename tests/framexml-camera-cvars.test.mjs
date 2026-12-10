@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { withCameraCVars } from "../dist/code/browser/framexml/FrameXmlCameraCVars.js";
+import { withCameraCVars } from "../dist/code/browser/framexml/input/FrameXmlCameraCVars.js";
 import { CameraViews } from "../dist/code/browser/game/CameraViews.js";
 import { CameraSaved } from "../dist/code/browser/game/CameraSaved.js";
 import { CAMERA_ACCOUNT_CVARS, cameraCVarDefinition } from "../dist/code/browser/game/CameraCVars.js";

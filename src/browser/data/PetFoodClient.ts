@@ -2,7 +2,7 @@ import { RetryingCatalogClient, type CatalogState, type RetryingCatalogOptions }
 
 /**
  * 05.10-petfood: the pet diet tables (`/dbc/pet-foods`, gateway/PetFoodMetadata.ts) behind
- * `GetPetFoodTypes` (framexml/FrameXmlPetFood.ts).
+ * `GetPetFoodTypes` (framexml/units/FrameXmlPetFood.ts).
  *
  * A gateway process older than the route answers 404 until the owner restarts it; the catalog client
  * retries on its own schedule (CatalogClient.ts).

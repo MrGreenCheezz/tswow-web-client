@@ -25,8 +25,8 @@ test("the moved logic imports none of the page's files, and touches no page", as
 test("the staying callers reach the logic, not the windows", async () => {
   const read = (file) => readFile(new URL(`../src/browser/${file}`, import.meta.url), "utf8");
   const [mount, actions, combat, wiring, live, login] = await Promise.all([
-    read("framexml/FrameXmlWorldMount.ts"), read("input/Actions.ts"), read("ui/CombatCommands.ts"),
-    read("ui/ActionBarAccountWiring.ts"), read("framexml/FrameXmlTradeSkillLive.ts"), read("app/Login.ts"),
+    read("framexml/runtime/FrameXmlWorldMount.ts"), read("input/Actions.ts"), read("ui/CombatCommands.ts"),
+    read("ui/ActionBarAccountWiring.ts"), read("framexml/spells/FrameXmlTradeSkillLive.ts"), read("app/Login.ts"),
   ]);
   for (const [name, source] of Object.entries({ mount, actions, combat, wiring, live, login })) {
     assert.doesNotMatch(source, /from "[^"]*ui\/(Spellbook|ActionBar|Professions)\.js"|from "\.\/(Spellbook|ActionBar|Professions)\.js"/, name);
@@ -60,7 +60,7 @@ test("nothing the logic evaluates is a window: a module can be the first import"
 test("the callers that outlive the windows take the split modules", async () => {
   const read = (file) => readFile(new URL(`../src/browser/${file}`, import.meta.url), "utf8");
   const [loop, dressUp, overlay, plates, gm] = await Promise.all([
-    read("game/Loop.ts"), read("framexml/FrameXmlDressUpLive.ts"), read("ui/HeadOverlay.ts"), read("ui/NamePlates.ts"),
+    read("game/Loop.ts"), read("framexml/character/FrameXmlDressUpLive.ts"), read("ui/HeadOverlay.ts"), read("ui/NamePlates.ts"),
     read("ui/GmConsole.ts"),
   ]);
   for (const [name, source] of Object.entries({ loop, dressUp, overlay, plates, gm })) {
@@ -147,7 +147,7 @@ test("the chat commands work with no dock, and reach one while it exists", async
   const chat = await isolatedUi("Chat", {
     "../game/Context.js": { game },
     "./HtmlWindowHosts.js": hosts,
-    "../framexml/FrameXmlFriendsController.js": {
+    "../framexml/social/FrameXmlFriendsController.js": {
       toggleFrameXmlFriendsChannel: (typed, fallback) => { roster.push([typed, fallback]); return true; },
     },
     "../../world/ChatProtocol.js": { useLearnedRaceLanguages() {} },

@@ -8,14 +8,14 @@ import test from "node:test";
 // layer, the StaticPopup text measure, DressUpFrame's wake, the auction «Максимум» revalidation, the
 // options' reason tooltips. Each is checked once as it was, then after an add-on's SetScript.
 // Over a fixture of the frames each installer looks for; frames never go to assert.
-const { FrameXmlBoot } = await import("../dist/code/browser/framexml/FrameXmlBoot.js");
+const { FrameXmlBoot } = await import("../dist/code/browser/framexml/runtime/FrameXmlBoot.js");
 const { createFixtureProvider } = await import("../dist/code/browser/glue/GlueLoader.js");
-const { withFrameXmlHostHooks } = await import("../dist/code/browser/framexml/FrameXmlHostHooks.js");
-const { installFrameXmlPopupsAdapters } = await import("../dist/code/browser/framexml/FrameXmlPopupsOwner.js");
-const { watchFrameXmlDialogLayer } = await import("../dist/code/browser/framexml/FrameXmlDialogLayer.js");
-const { FrameXmlDressUpModels, installFrameXmlDressUp } = await import("../dist/code/browser/framexml/FrameXmlDressUp.js");
-const { installFrameXmlAuctionAdapters } = await import("../dist/code/browser/framexml/FrameXmlAuctionOwner.js");
-const { frameXmlOptionsAdoptSource } = await import("../dist/code/browser/framexml/FrameXmlOptions.js");
+const { withFrameXmlHostHooks } = await import("../dist/code/browser/framexml/runtime/FrameXmlHostHooks.js");
+const { installFrameXmlPopupsAdapters } = await import("../dist/code/browser/framexml/popups/FrameXmlPopupsOwner.js");
+const { watchFrameXmlDialogLayer } = await import("../dist/code/browser/framexml/runtime/FrameXmlDialogLayer.js");
+const { FrameXmlDressUpModels, installFrameXmlDressUp } = await import("../dist/code/browser/framexml/character/FrameXmlDressUp.js");
+const { installFrameXmlAuctionAdapters } = await import("../dist/code/browser/framexml/auction/FrameXmlAuctionOwner.js");
+const { frameXmlOptionsAdoptSource } = await import("../dist/code/browser/framexml/menu/FrameXmlOptions.js");
 
 const FIXTURE = String.raw`
 STATICPOPUP_NUMDIALOGS = 2

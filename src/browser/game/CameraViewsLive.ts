@@ -3,7 +3,7 @@ import { cameraViews, type CameraViewMotion } from "./CameraViews.js";
 
 /**
  * DEC-B 3.11 (04.10): the camera views (CameraViews.ts) on the page's one camera, for the native keys
- * (input/Actions.ts) and the stock UI's Lua (framexml/FrameXmlCameraViews.ts through LiveWorldSeam).
+ * (input/Actions.ts) and the stock UI's Lua (framexml/input/FrameXmlCameraViews.ts through LiveWorldSeam).
  *
  * DOM-free, as LiveWorldSeam's graph has to stay: the settings a switch reads — cameraYawSmoothSpeed,
  * the pitch at a quarter of it (the stock slider's cameraPitchSmoothSpeed = value/4, Wow.exe's 180 and

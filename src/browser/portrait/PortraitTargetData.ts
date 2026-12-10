@@ -1,7 +1,7 @@
 /**
  * 22.10 ARC-2 S3b: the portraits' traffic between the page and the world renderer, as plain data.
  *
- * The page keeps every portrait canvas (ui/Portraits.ts, framexml/FrameXmlPortraits.ts) and names each by a
+ * The page keeps every portrait canvas (ui/Portraits.ts, framexml/units/FrameXmlPortraits.ts) and names each by a
  * number (PortraitCanvasBridge.ts). The renderer gets, per slot, that number and what it used to read off the
  * canvas — the backing-store size, the stock-ground mark, the ready flag — and hands back an ordered list of
  * canvas operations in RenderResults.ts: blank this canvas, put these pixels on it. Structured-clonable: Maps of

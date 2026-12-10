@@ -42,14 +42,14 @@ globalThis.location = globalThis.window.location;
 globalThis.localStorage = { getItem() { return null; }, setItem() {} };
 
 const { FrameXmlBoot, FRAMEXML_VERTICAL_EXERCISE_EVENTS } =
-  await import("../dist/code/browser/framexml/FrameXmlBoot.js");
-const { CannedWorldSeam } = await import("../dist/code/browser/framexml/CannedWorldSeam.js");
-const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/FrameXmlCorpus.js");
+  await import("../dist/code/browser/framexml/runtime/FrameXmlBoot.js");
+const { CannedWorldSeam } = await import("../dist/code/browser/framexml/runtime/CannedWorldSeam.js");
+const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/runtime/FrameXmlCorpus.js");
 const { GlueLuaVm } = await import("../dist/code/browser/glue/GlueLua.js");
 const {
   installFrameXmlMinimapWorldMapButton,
   loadFrameXmlStockClock,
-} = await import("../dist/code/browser/framexml/FrameXmlWorldMount.js");
+} = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldMount.js");
 
 const decoder = new TextDecoder("utf-8");
 

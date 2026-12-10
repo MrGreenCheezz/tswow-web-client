@@ -20,7 +20,7 @@ function memoryStorage(entries = {}) {
 }
 
 const addonsKey = (character, realm = "Мир") => JSON.stringify([GLUE_ADDONS_STORAGE_PREFIX, "ACCOUNT", realm, character]);
-// framexml/FrameXmlSavedVariables.ts's v2 key (tests/framexml-saved-variables.test.mjs pins the same form).
+// framexml/runtime/FrameXmlSavedVariables.ts's v2 key (tests/framexml-saved-variables.test.mjs pins the same form).
 const svKey = (character, name = "MyDB", realm = "Мир") => JSON.stringify(["webclient-addon-v2", "ACCOUNT", realm, character, "myaddon", name]);
 
 test("the old name's folder moves to the new name; the account's and other realms' entries stay", () => {

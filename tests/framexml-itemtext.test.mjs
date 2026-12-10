@@ -11,8 +11,8 @@ import test from "node:test";
 // copy HandleMailCreateTextItem makes, MailHandler.cpp:600) still reads by CMSG_READ_ITEM every time it is used, a
 // plain item is left to the ordinary use, and only the letter copy reads its own text and closes on a second use.
 
-const { FrameXmlItemTextModel } = await import("../dist/code/browser/framexml/FrameXmlItemText.js");
-const { liveFrameXmlNpcUseContainerItem } = await import("../dist/code/browser/framexml/FrameXmlGossipLive.js");
+const { FrameXmlItemTextModel } = await import("../dist/code/browser/framexml/mail/FrameXmlItemText.js");
+const { liveFrameXmlNpcUseContainerItem } = await import("../dist/code/browser/framexml/npc/FrameXmlGossipLive.js");
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
 
 const BOOK = 0x4000000000000078n;
@@ -81,9 +81,9 @@ test("the letter copy: its own text asked, no CMSG_READ_ITEM; a second use close
 // item again closes it. TrinityCore: HandleMailCreateTextItem (MailHandler.cpp:565-620), HandleItemTextQuery
 // (ItemHandler.cpp:1261). Read 2026-10-04.
 
-const { FrameXmlItemTextModel, FRAMEXML_ITEM_TEXT_BINDINGS } = await import("../dist/code/browser/framexml/FrameXmlItemText.js");
+const { FrameXmlItemTextModel, FRAMEXML_ITEM_TEXT_BINDINGS } = await import("../dist/code/browser/framexml/mail/FrameXmlItemText.js");
 const { frameXmlItemIsMailText, frameXmlItemCreator, ITEM_FIELD_FLAG_READABLE } =
-  await import("../dist/code/browser/framexml/FrameXmlItemTextMail.js");
+  await import("../dist/code/browser/framexml/mail/FrameXmlItemTextMail.js");
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
 
 const LETTER = 0x4000000000000077n;
@@ -214,9 +214,9 @@ const { OPCODES } = await import("../dist/code/generated/opcodes.js");
 const { WorldClient } = await import("../dist/code/world/WorldClient.js");
 const {
   FRAMEXML_ITEM_TEXT_BINDINGS, FRAMEXML_PAGE_MATERIALS, frameXmlItemIsReadable,
-} = await import("../dist/code/browser/framexml/FrameXmlItemText.js");
-const { createCannedFrameXmlItemText } = await import("../dist/code/browser/framexml/FrameXmlItemTextCanned.js");
-const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
+} = await import("../dist/code/browser/framexml/mail/FrameXmlItemText.js");
+const { createCannedFrameXmlItemText } = await import("../dist/code/browser/framexml/mail/FrameXmlItemTextCanned.js");
+const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
 
 async function flush() {
   for (let round = 0; round < 3; round += 1) await Promise.resolve();

@@ -5,11 +5,11 @@ import test from "node:test";
 // beyond the name, as Wow.exe 3.3.5a 12340 does (0x00621070, read 2026-10-04): any player's guild from
 // the guild cache (0x0067d930), the colour-blind standing label (0x00621504), UNITNAME_SUMMON_TITLE
 // (0x0061e830) and a corpse's MASTER_LOOTER/LOOT lines (0x0062220c).
-const { FrameXmlBoot } = await import("../dist/code/browser/framexml/FrameXmlBoot.js");
+const { FrameXmlBoot } = await import("../dist/code/browser/framexml/runtime/FrameXmlBoot.js");
 const { createFixtureProvider } = await import("../dist/code/browser/glue/GlueLoader.js");
 const {
   FrameXmlUnitTooltipRefresh, frameXmlUnitGuildName, frameXmlUnitPendingAnswers, frameXmlUnitSummonTitle,
-} = await import("../dist/code/browser/framexml/FrameXmlUnitTooltipExtras.js");
+} = await import("../dist/code/browser/framexml/tooltips/FrameXmlUnitTooltipExtras.js");
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
 const { OPCODES } = await import("../dist/code/generated/opcodes.js");
 const { WorldClient } = await import("../dist/code/world/WorldClient.js");
@@ -294,8 +294,8 @@ test("SetUnit waits for a pending guild and draws the unit again when it comes; 
 });
 
 test("the live seam and the tooltip adapter carry the guild, the summon title and the wait", async () => {
-  const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
-  const { createFrameXmlCharacterTooltipAdapter } = await import("../dist/code/browser/framexml/FrameXmlCharacterTooltip.js");
+  const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
+  const { createFrameXmlCharacterTooltipAdapter } = await import("../dist/code/browser/framexml/tooltips/FrameXmlCharacterTooltip.js");
   const self = object(0x10n, 4, {});
   const stranger = object(0x99n, 4, { PLAYER_GUILDID: 42 });
   const wolf = object(PET, 3, { OBJECT_FIELD_ENTRY: 0x1230, UNIT_FIELD_CREATEDBY: 0x10n });
@@ -391,7 +391,7 @@ test("WorldClient: the tooltip's guild query goes out once; a foreign answer lea
 // line, -1 or no row → the creature-type default. With no source of its own the line reads the page's spell rows
 // (`game.spells` — the map LiveWorldSeam's `spell` reads); a row from an older gateway still gives no line.
 test("L13 summon title: SummonProperties.Title from the v=17 spell row; 0 none, no row the default, an older row none", async () => {
-  const { frameXmlSummonPropertiesTitle } = await import("../dist/code/browser/framexml/FrameXmlUnitTooltipExtras.js");
+  const { frameXmlSummonPropertiesTitle } = await import("../dist/code/browser/framexml/tooltips/FrameXmlUnitTooltipExtras.js");
   const { game } = await import("../dist/code/browser/game/Context.js");
   // The dataset's rows (Spell.dbc + SummonProperties.dbc, read 2026-10-04).
   const totem = { id: 63, control: 1, faction: 0, title: 4, slot: 1, flags: 2 }; // Опаляющий тотем 3599

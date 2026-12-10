@@ -1,8 +1,8 @@
 /**
  * The stock interface's own CVars in the account's config slots (5.37): the names the FrameXML neutral map
  * keeps (trackedQuests, minimapZoom, the lfg ones, …) that Wow.exe registers with flag 0x10 or 0x20
- * (`framexml/WowCVarRegistry.ts`). The settings store (`SettingsAccountStore.ts`) owns the slots and registers
- * itself here; the CVar persistence of the FrameXML VM (`framexml/FrameXmlCVarPersistence.ts`) seeds the
+ * (`framexml/runtime/WowCVarRegistry.ts`). The settings store (`SettingsAccountStore.ts`) owns the slots and registers
+ * itself here; the CVar persistence of the FrameXML VM (`framexml/runtime/FrameXmlCVarPersistence.ts`) seeds the
  * slots' values, reports the stock interface's writes and takes values that arrive after it booted.
  */
 

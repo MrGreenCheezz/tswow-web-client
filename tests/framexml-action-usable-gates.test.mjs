@@ -4,7 +4,7 @@ import test from "node:test";
 // 3.57 (11.11): the four gates of Spell_C_IsUsableAction / Spell_C_HaveSpellPower that were open until now
 // (FrameXmlActionUsableGates.ts): a DK's runes (0x005ee5b0), flying-only spells (0x007261b0), the restricted
 // player's 0x007fcc70 and the charm escape (0x004f5f00 + 0x008046c0). Each case flips one fact.
-const { frameXmlSpellUsable } = await import("../dist/code/browser/framexml/FrameXmlActionUsable.js");
+const { frameXmlSpellUsable } = await import("../dist/code/browser/framexml/hud/FrameXmlActionUsable.js");
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
 const { parseSpellRuneCosts } = await import("../dist/code/gateway/SpellMetadata.js");
 

@@ -4,10 +4,10 @@ import test from "node:test";
 
 const { fetchCatalogJson, CATALOG_FETCH_DEFAULTS } = await import("../dist/code/browser/data/CatalogFetch.js");
 const { BattlegroundClient } = await import("../dist/code/browser/data/BattlegroundMetadata.js");
-const { FRAMEXML_CANNED_BATTLEGROUNDS } = await import("../dist/code/browser/framexml/FrameXmlBattlegrounds.js");
+const { FRAMEXML_CANNED_BATTLEGROUNDS } = await import("../dist/code/browser/framexml/pvp/FrameXmlBattlegrounds.js");
 const { LfgDungeonClient } = await import("../dist/code/browser/data/LfgDungeons.js");
-const { FRAMEXML_QUEST_REWARD_DATA_BINDINGS } = await import("../dist/code/browser/framexml/FrameXmlQuestRewardData.js");
-const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
+const { FRAMEXML_QUEST_REWARD_DATA_BINDINGS } = await import("../dist/code/browser/framexml/quests/FrameXmlQuestRewardData.js");
+const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
 const { GlueLuaVm } = await import("../dist/code/browser/glue/GlueLua.js");
 const { GlueWidgetBinder } = await import("../dist/code/browser/glue/GlueWidgets.js");
 const { FrameXmlUiBridge } = await import("../dist/code/browser/ui/framexml_compat/FrameXmlRuntime.js");

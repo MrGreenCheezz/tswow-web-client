@@ -5,7 +5,7 @@ import test from "node:test";
 // PLAYER_OFFLINE and nothing after it, or the member's zone (0x00621b2f, 0x00621e50) — and the quest completeness
 // test 0x005e0ea0 (listings .runtime/re-2026-11-11/usable/u3.lst, u4.lst): reputation, money, player kills and the
 // complete bit decide whether a quest's source items still get a line.
-const { frameXmlUnitQuestRows, frameXmlFarMemberTooltipFacts } = await import("../dist/code/browser/framexml/FrameXmlUnitTooltipFacts.js");
+const { frameXmlUnitQuestRows, frameXmlFarMemberTooltipFacts } = await import("../dist/code/browser/framexml/tooltips/FrameXmlUnitTooltipFacts.js");
 const { glueUnitRowsBeforeSkin, glueUnitRowsAfterSkin, glueUnitLevelText } = await import("../dist/code/browser/glue/GlueUnitTooltip.js");
 const { formatClientTemplate } = await import("../dist/code/browser/glue/GlueWidgets.js");
 

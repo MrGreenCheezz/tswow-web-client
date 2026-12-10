@@ -4,7 +4,7 @@ import test from "node:test";
 // Plan item 3.12a–d: the GameTooltip setters glue/GlueTooltipExtras.ts adds, over a fixture corpus
 // (no client needed): each draws the client's rows when the data is there and hides the tooltip when
 // it is not; quest:, talent: and glyph: links; the shopping tooltips' SetHyperlinkCompareItem.
-const { FrameXmlBoot } = await import("../dist/code/browser/framexml/FrameXmlBoot.js");
+const { FrameXmlBoot } = await import("../dist/code/browser/framexml/runtime/FrameXmlBoot.js");
 const { createFixtureProvider } = await import("../dist/code/browser/glue/GlueLoader.js");
 
 const FIXTURE = `
@@ -274,7 +274,7 @@ test("SetHyperlinkCompareItem: rings in slot order, weapons by the hand rules, n
 });
 
 test("the live adapter: talent ranks and unmet requirements, quests, reward spells, glyph rows", async () => {
-  const { frameXmlTooltipExtrasAdapter } = await import("../dist/code/browser/framexml/FrameXmlTooltipExtrasAdapter.js");
+  const { frameXmlTooltipExtrasAdapter } = await import("../dist/code/browser/framexml/tooltips/FrameXmlTooltipExtrasAdapter.js");
   const cell = (index, id, tier, rank, prerequisites = []) => ({ index, id, tier, rank, prerequisites });
   const snapshot = {
     activeTalentGroup: 1,

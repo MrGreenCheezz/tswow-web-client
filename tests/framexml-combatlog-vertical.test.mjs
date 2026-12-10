@@ -17,11 +17,11 @@ const { clientArchives } = await import("../tools/mpq.mjs");
 const chain = clientDirectory ? await clientArchives(clientDirectory) : undefined;
 after(() => chain?.close());
 
-const { FrameXmlBoot } = await import("../dist/code/browser/framexml/FrameXmlBoot.js");
-const { CannedWorldSeam } = await import("../dist/code/browser/framexml/CannedWorldSeam.js");
-const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/FrameXmlCorpus.js");
-const { FrameXmlCombatLogBuffer } = await import("../dist/code/browser/framexml/FrameXmlCombatLog.js");
-const { loadFrameXmlCombatLog, frameXmlCombatLogOwned } = await import("../dist/code/browser/framexml/FrameXmlCombatLogOwner.js");
+const { FrameXmlBoot } = await import("../dist/code/browser/framexml/runtime/FrameXmlBoot.js");
+const { CannedWorldSeam } = await import("../dist/code/browser/framexml/runtime/CannedWorldSeam.js");
+const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/runtime/FrameXmlCorpus.js");
+const { FrameXmlCombatLogBuffer } = await import("../dist/code/browser/framexml/combat/FrameXmlCombatLog.js");
+const { loadFrameXmlCombatLog, frameXmlCombatLogOwned } = await import("../dist/code/browser/framexml/combat/FrameXmlCombatLogOwner.js");
 const { CL } = await import("../dist/code/world/CombatEventModel.js");
 const decoder = new TextDecoder("utf-8");
 

@@ -9,9 +9,9 @@ import {
   parseItemRefundInfo, parseItemRefundResult,
 } from "../dist/code/world/ItemRefundProtocol.js";
 
-const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
-const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
-const { frameXmlRefundBlockedByEnchant } = await import("../dist/code/browser/framexml/FrameXmlRefund.js");
+const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
+const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
+const { frameXmlRefundBlockedByEnchant } = await import("../dist/code/browser/framexml/items/FrameXmlRefund.js");
 const cursor = await import("../dist/code/browser/game/SpellCursor.js");
 
 // 2.10: item purchase refunds. Layouts: Player.cpp:26896-26933 (info), :26967-27045 (result),
@@ -271,7 +271,7 @@ test("an enchant on a refundable purchase asks END_REFUND first; EndRefund(1) se
 test("GetContainerItemPurchaseItem walks the cost columns with an item id (0x005d8f70), the count is by count", async () => {
   // Wow.exe keeps ids at record +0xc and counts at +0x20 (0x006d1650); 0x005d8d80 counts the
   // columns with a count, 0x005d8f70 indexes the columns with an item id.
-  const { FrameXmlRefundModel } = await import("../dist/code/browser/framexml/FrameXmlRefund.js");
+  const { FrameXmlRefundModel } = await import("../dist/code/browser/framexml/items/FrameXmlRefund.js");
   const item = { guid: ITEM, typeId: 1, fields: new Map() };
   const info = { money: 0, honor: 0, arena: 0, purchasedAtPlayed: 0,
     items: [{ itemId: TOKEN_ENTRY, count: 15 }, { itemId: PLAIN_ENTRY, count: 0 }, { itemId: 777, count: 3 },
@@ -289,7 +289,7 @@ test("GetContainerItemPurchaseItem walks the cost columns with an item id (0x005
 test("2.10 (11.11): the record is trusted after the realm clears ITEM_FIELD_FLAG_REFUNDABLE (0x005d8d80, 0x006277f0)", async () => {
   // Wow.exe frees the record (+0x3d4) only in the item's destructor 0x0070b120; the stock API and the
   // tooltip never read the item's flag 0x1000.
-  const { FrameXmlRefundModel } = await import("../dist/code/browser/framexml/FrameXmlRefund.js");
+  const { FrameXmlRefundModel } = await import("../dist/code/browser/framexml/items/FrameXmlRefund.js");
   const item = { guid: ITEM, typeId: 1, fields: new Map([[offset("ITEM_FIELD_FLAGS"), 0x1000]]) };
   const info = { money: 500, honor: 0, arena: 0, purchasedAtPlayed: 1000, items: [] };
   const model = new FrameXmlRefundModel({
@@ -304,7 +304,7 @@ test("2.10 (11.11): the record is trusted after the realm clears ITEM_FIELD_FLAG
 });
 
 test("GetSocketItemRefundable is the refund record, not the item flag (0x005c5470 → 0x005c50e0)", async () => {
-  const { createLiveFrameXmlSocket } = await import("../dist/code/browser/framexml/FrameXmlSocketLive.js");
+  const { createLiveFrameXmlSocket } = await import("../dist/code/browser/framexml/items/FrameXmlSocketLive.js");
   const { client } = await loggedIn();
   client.itemTemplates.set(ITEM_ENTRY, { ...template(ITEM_ENTRY, 0x1000), sockets: [{ color: 2 }, { color: 0 }, { color: 0 }] });
   const slot = { index: 0, item: client.state.objects.get(ITEM), guid: ITEM, bag: 255, slot: 23 };
@@ -331,7 +331,7 @@ test("GetSocketItemRefundable is the refund record, not the item flag (0x005c547
 
 test("the stock TradeSkillFrame's enchant asks END_REFUND(1) too; EndRefund(1) casts it (0x005210d0, 0x00523370)", async () => {
   const { createCannedFrameXmlTradeSkill, FRAMEXML_CANNED_ENCHANTING, FRAMEXML_CANNED_BRACERS_GUID } =
-    await import("../dist/code/browser/framexml/FrameXmlTradeSkillCanned.js");
+    await import("../dist/code/browser/framexml/spells/FrameXmlTradeSkillCanned.js");
   const { model, world } = createCannedFrameXmlTradeSkill();
   const events = [];
   model.attach({ fire: (event, ...args) => { events.push([event, ...args]); return 1; }, now: () => 100 });
@@ -352,7 +352,7 @@ test("the stock TradeSkillFrame's enchant asks END_REFUND(1) too; EndRefund(1) c
 
 test("2.05: the stock TradeSkillFrame's enchant asks END_BOUND_TRADEABLE(\"itemenchant\") after END_REFUND; the answer casts", async () => {
   const { createCannedFrameXmlTradeSkill, FRAMEXML_CANNED_ENCHANTING, FRAMEXML_CANNED_BRACERS_GUID } =
-    await import("../dist/code/browser/framexml/FrameXmlTradeSkillCanned.js");
+    await import("../dist/code/browser/framexml/spells/FrameXmlTradeSkillCanned.js");
   const { model, world } = createCannedFrameXmlTradeSkill();
   const events = [];
   model.attach({ fire: (event, ...args) => { events.push([event, ...args]); return 1; }, now: () => 100 });

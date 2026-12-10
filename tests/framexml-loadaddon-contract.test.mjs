@@ -6,8 +6,8 @@ import test from "node:test";
 // yet starts the one idempotent load and answers false, "NOT_READY", the next call after it 1 (as
 // Wow.exe answers); since 3.18 (owner, 12.10) a prefetched one runs inside the call (below);
 // FRAMEXML_LOD_POLICY's disabled names answer "DISABLED" without IO; unknown names stay "MISSING".
-const { FrameXmlBoot } = await import("../dist/code/browser/framexml/FrameXmlBoot.js");
-const { FRAMEXML_LOD_POLICY } = await import("../dist/code/browser/framexml/FrameXmlAddonRuntime.js");
+const { FrameXmlBoot } = await import("../dist/code/browser/framexml/runtime/FrameXmlBoot.js");
+const { FRAMEXML_LOD_POLICY } = await import("../dist/code/browser/framexml/addons/FrameXmlAddonRuntime.js");
 const { createFixtureProvider } = await import("../dist/code/browser/glue/GlueLoader.js");
 
 function countingProvider(files) {

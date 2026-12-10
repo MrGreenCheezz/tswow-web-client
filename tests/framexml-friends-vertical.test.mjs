@@ -16,13 +16,13 @@ const { clientArchives } = await import("../tools/mpq.mjs");
 const chain = clientDirectory ? await clientArchives(clientDirectory) : undefined;
 after(() => chain?.close());
 
-const { FrameXmlBoot } = await import("../dist/code/browser/framexml/FrameXmlBoot.js");
-const { CannedWorldSeam } = await import("../dist/code/browser/framexml/CannedWorldSeam.js");
-const { FRAMEXML_VERTICAL_TOC, FRAMEXML_TOC_PATH } = await import("../dist/code/browser/framexml/FrameXmlCorpus.js");
+const { FrameXmlBoot } = await import("../dist/code/browser/framexml/runtime/FrameXmlBoot.js");
+const { CannedWorldSeam } = await import("../dist/code/browser/framexml/runtime/CannedWorldSeam.js");
+const { FRAMEXML_VERTICAL_TOC, FRAMEXML_TOC_PATH } = await import("../dist/code/browser/framexml/runtime/FrameXmlCorpus.js");
 const {
   createFrameXmlFriendsOwner, frameXmlFriendsGate, installFrameXmlFriendsRoutes,
-} = await import("../dist/code/browser/framexml/FrameXmlFriendsOwner.js");
-const { FRIEND_STATUS_OFFLINE, FRIEND_STATUS_ONLINE } = await import("../dist/code/browser/framexml/FrameXmlFriendsCanned.js");
+} = await import("../dist/code/browser/framexml/social/FrameXmlFriendsOwner.js");
+const { FRIEND_STATUS_OFFLINE, FRIEND_STATUS_ONLINE } = await import("../dist/code/browser/framexml/social/FrameXmlFriendsCanned.js");
 const { parseGlueToc } = await import("../dist/code/browser/glue/GlueLoader.js");
 const decoder = new TextDecoder("utf-8");
 const normalize = (path) => path.replaceAll("\\", "/").toLowerCase();

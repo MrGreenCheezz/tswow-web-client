@@ -193,20 +193,20 @@ globalThis.window = {
 globalThis.location = { protocol: "http:", hostname: "localhost" };
 globalThis.localStorage = { getItem() { return null; }, setItem() {} };
 
-const { FrameXmlBoot } = await import("../dist/code/browser/framexml/FrameXmlBoot.js");
+const { FrameXmlBoot } = await import("../dist/code/browser/framexml/runtime/FrameXmlBoot.js");
 const { FrameXmlDomRenderer } =
   await import("../dist/code/browser/ui/framexml_compat/FrameXmlDomRenderer.js");
 const { CannedWorldSeam, CANNED_PLAYER } =
-  await import("../dist/code/browser/framexml/CannedWorldSeam.js");
+  await import("../dist/code/browser/framexml/runtime/CannedWorldSeam.js");
 const { FRAMEXML_VERTICAL_TOC } =
-  await import("../dist/code/browser/framexml/FrameXmlCorpus.js");
+  await import("../dist/code/browser/framexml/runtime/FrameXmlCorpus.js");
 const {
   closeFrameXmlCharacter,
   frameXmlCharacterModelGate,
   frameXmlCharacterOpen,
   publishFrameXmlCharacter,
   toggleFrameXmlCharacter,
-} = await import("../dist/code/browser/framexml/FrameXmlCharacterController.js");
+} = await import("../dist/code/browser/framexml/character/FrameXmlCharacterController.js");
 
 const EQUIPMENT_IDS = Object.freeze({
   CharacterHeadSlot: 1,

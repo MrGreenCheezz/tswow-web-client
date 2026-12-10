@@ -5,8 +5,8 @@ import test from "node:test";
 // in Wow.exe too; the client reports it with the file and line and runs it unchanged.
 const {
   frameXmlGlobalSelfCalls, frameXmlIsTsAddonChunk, frameXmlGlobalSelfCallHint,
-} = await import("../dist/code/browser/framexml/FrameXmlTsAddonLint.js");
-const { FrameXmlBoot } = await import("../dist/code/browser/framexml/FrameXmlBoot.js");
+} = await import("../dist/code/browser/framexml/addons/FrameXmlTsAddonLint.js");
+const { FrameXmlBoot } = await import("../dist/code/browser/framexml/runtime/FrameXmlBoot.js");
 const { createFixtureProvider } = await import("../dist/code/browser/glue/GlueLoader.js");
 
 test("method calls on _G in code are found with their lines; comments, strings and other forms are not", () => {

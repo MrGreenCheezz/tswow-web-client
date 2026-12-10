@@ -4,8 +4,8 @@ import { CAMERA_DEFAULT_DISTANCE, CAMERA_DEFAULT_EYE_HEIGHT, CAMERA_DEFAULT_PITC
 import { advanceCameraFrame } from "../dist/code/browser/game/CameraRig.js";
 import { CAMERA_WATER_CLEARANCE, cameraWaterArm, cameraWaterFloor, cameraWaterSurface } from "../dist/code/browser/game/CameraWater.js";
 import { LIQUID_RECALL_YARDS } from "../dist/code/browser/game/Physics.js";
-import { createFrameXmlSettingsCVar } from "../dist/code/browser/framexml/FrameXmlSettingsCVar.js";
-import { FRAMEXML_OPTIONS_UNAVAILABLE } from "../dist/code/browser/framexml/FrameXmlOptions.js";
+import { createFrameXmlSettingsCVar } from "../dist/code/browser/framexml/runtime/FrameXmlSettingsCVar.js";
+import { FRAMEXML_OPTIONS_UNAVAILABLE } from "../dist/code/browser/framexml/menu/FrameXmlOptions.js";
 import { defaultSettings } from "../dist/code/browser/ui/SettingsModel.js";
 
 // Lane L8 (WORK_PLAN 5.14 step D, 04.10): the stock cameraWaterCollision. Wow.exe 3.3.5a 12340 registers it at

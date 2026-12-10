@@ -27,9 +27,9 @@ function lua(boot, code, results = 1) {
 test("stock QuestLogFrame: headers drawn, a header click collapses, daily count, GetQuestsCompleted", withClient, async () => {
   const { clientArchives } = await import("../tools/mpq.mjs");
   chain ??= await clientArchives(clientDirectory);
-  const { FrameXmlBoot } = await import("../dist/code/browser/framexml/FrameXmlBoot.js");
-  const { CannedWorldSeam } = await import("../dist/code/browser/framexml/CannedWorldSeam.js");
-  const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/FrameXmlCorpus.js");
+  const { FrameXmlBoot } = await import("../dist/code/browser/framexml/runtime/FrameXmlBoot.js");
+  const { CannedWorldSeam } = await import("../dist/code/browser/framexml/runtime/CannedWorldSeam.js");
+  const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/runtime/FrameXmlCorpus.js");
   // The canned player is level 60; zones 12 and 40 are CANNED_QUEST_ZONE_NAMES.
   const quests = [
     { questId: 101, zone: 12, level: 60, title: "Волки" },

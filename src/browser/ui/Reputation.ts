@@ -7,7 +7,7 @@
  */
 
 import { game } from "../game/Context.js";
-import { frameXmlReputationBase, resolveFrameXmlReputationRows } from "../framexml/FrameXmlReputationResolver.js";
+import { frameXmlReputationBase, resolveFrameXmlReputationRows } from "../framexml/character/FrameXmlReputationResolver.js";
 import { reputationRankName } from "./Format.js";
 import { Bar, Panel, textLine } from "./Widgets.js";
 

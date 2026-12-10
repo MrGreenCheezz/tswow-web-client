@@ -16,14 +16,14 @@ try {
 }
 const withDataset = { skip: dbcDirectory ? false : "no 3.3.5a DBC dataset on this machine" };
 const { loadAreaData } = await import("../dist/code/gateway/AreaMetadata.js");
-const { FrameXmlMap, FRAMEXML_MAP_BINDINGS } = await import("../dist/code/browser/framexml/FrameXmlMap.js");
+const { FrameXmlMap, FRAMEXML_MAP_BINDINGS } = await import("../dist/code/browser/framexml/map/FrameXmlMap.js");
 const { frameXmlBattlefieldMapSource, frameXmlGuidValue, FRAMEXML_BATTLEFIELD_VEHICLE_FLAG } = await import(
-  "../dist/code/browser/framexml/FrameXmlBattlefieldMapSource.js",
+  "../dist/code/browser/framexml/map/FrameXmlBattlefieldMapSource.js",
 );
 const { frameXmlPlayerIsPvpInactive, FRAMEXML_PVP_INACTIVE_SPELL } = await import(
-  "../dist/code/browser/framexml/FrameXmlBattlefieldMinimapApi.js",
+  "../dist/code/browser/framexml/map/FrameXmlBattlefieldMinimapApi.js",
 );
-const { createFrameXmlBattlefieldMinimapOwner } = await import("../dist/code/browser/framexml/FrameXmlBattlefieldMinimapLod.js");
+const { createFrameXmlBattlefieldMinimapOwner } = await import("../dist/code/browser/framexml/map/FrameXmlBattlefieldMinimapLod.js");
 const { worldMapPoint } = await import("../dist/code/browser/minimap/MinimapGeometry.js");
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
 

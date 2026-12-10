@@ -11,7 +11,7 @@ import test from "node:test";
 // leaving the raid; .runtime/re-2026-10-11/glue-1110/a108-1…4.txt). With it non-zero — in a raid group — the dungeon
 // difficulty in force is the player's own and the raid difficulty is the group's; in a party the dungeon one is the
 // group's and the raid one the player's own; alone, both the player's own. Before, the flag was taken as clear.
-const { FrameXmlDifficultyModel, FRAMEXML_DIFFICULTY_BINDINGS } = await import("../dist/code/browser/framexml/FrameXmlDifficulty.js");
+const { FrameXmlDifficultyModel, FRAMEXML_DIFFICULTY_BINDINGS } = await import("../dist/code/browser/framexml/social/FrameXmlDifficulty.js");
 
 const SELF = 0x10n;
 
@@ -48,10 +48,10 @@ test("in a raid (0x00beb608 ≠ 0): the player's own dungeon word, the group's r
 // client's answers (Wow.exe 0x5156a0, 0x515790, 0x515810, 0x526050, 0x5261a0).
 
 const { FrameXmlDifficultyModel, FRAMEXML_DIFFICULTY_BINDINGS, frameXmlDifficultyWire } =
-  await import("../dist/code/browser/framexml/FrameXmlDifficulty.js");
-const { CannedWorldSeam } = await import("../dist/code/browser/framexml/CannedWorldSeam.js");
-const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
-const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
+  await import("../dist/code/browser/framexml/social/FrameXmlDifficulty.js");
+const { CannedWorldSeam } = await import("../dist/code/browser/framexml/runtime/CannedWorldSeam.js");
+const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
+const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
 const { globalString } = await import("../dist/code/generated/globalStrings.js");
 
 function api(seam, name, ...args) {
@@ -204,7 +204,7 @@ test("1.08: a leader's raid change reaches the members' GetRaidDifficulty before
 });
 
 test("without a seam the neutral IsInInstance is the client's nil, \"none\"", async () => {
-  const { FRAMEXML_NEUTRAL_API, FRAMEXML_NEUTRAL_PRELUDE } = await import("../dist/code/browser/framexml/FrameXmlNeutralApi.js");
+  const { FRAMEXML_NEUTRAL_API, FRAMEXML_NEUTRAL_PRELUDE } = await import("../dist/code/browser/framexml/runtime/FrameXmlNeutralApi.js");
   const { GlueLuaVm } = await import("../dist/code/browser/glue/GlueLua.js");
   const entry = FRAMEXML_NEUTRAL_API.find((candidate) => candidate.name === "IsInInstance");
   assert.equal(entry.values, undefined, "answered by the Lua half: a constant table cannot start with nil");

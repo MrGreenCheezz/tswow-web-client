@@ -5,7 +5,7 @@ import test from "node:test";
 // widget formatter (0x00818070) raises through luaL_error (0x0084f280) before the text is set, so the
 // widget keeps what it showed; since str_format is the client's (GlueLuaFormat.ts), `%s` with nil
 // raises here too, and the widget then showed its raw format string ("%s: %d").
-const { FrameXmlBoot } = await import("../dist/code/browser/framexml/FrameXmlBoot.js");
+const { FrameXmlBoot } = await import("../dist/code/browser/framexml/runtime/FrameXmlBoot.js");
 const { createFixtureProvider } = await import("../dist/code/browser/glue/GlueLoader.js");
 
 const FIXTURE = String.raw`

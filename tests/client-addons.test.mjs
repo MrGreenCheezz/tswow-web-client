@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { request as httpRequest } from "node:http";
 import test from "node:test";
 
-import { FrameXmlBoot } from "../dist/code/browser/framexml/FrameXmlBoot.js";
-import { fetchFrameXmlClientAddons } from "../dist/code/browser/framexml/FrameXmlClientAddons.js";
+import { FrameXmlBoot } from "../dist/code/browser/framexml/runtime/FrameXmlBoot.js";
+import { fetchFrameXmlClientAddons } from "../dist/code/browser/framexml/addons/FrameXmlClientAddons.js";
 import { createFixtureProvider } from "../dist/code/browser/glue/GlueLoader.js";
 import { startGateway } from "../dist/code/gateway/Gateway.js";
 

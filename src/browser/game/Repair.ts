@@ -1,5 +1,5 @@
 // Repair at a merchant (plan item 2.02), one model for the stock MerchantFrame
-// (framexml/FrameXmlRepair.ts) and the native vendor window (ui/VendorRepair.ts).
+// (framexml/npc/FrameXmlRepair.ts) and the native vendor window (ui/VendorRepair.ts).
 //
 // Everything the player sees before the realm answers is the client's own: whether the merchant
 // repairs, what it costs, whether the purse covers it, and the «repair cursor» mode in which a click

@@ -6,12 +6,12 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 const { createFrameXmlOptionsModel, FRAMEXML_OPTIONS_BINDINGS, actionBarToggleBits } =
-  await import("../dist/code/browser/framexml/FrameXmlOptions.js");
-const { createFrameXmlSettingsCVar } = await import("../dist/code/browser/framexml/FrameXmlSettingsCVar.js");
+  await import("../dist/code/browser/framexml/menu/FrameXmlOptions.js");
+const { createFrameXmlSettingsCVar } = await import("../dist/code/browser/framexml/runtime/FrameXmlSettingsCVar.js");
 const { defaultSettings } = await import("../dist/code/browser/ui/SettingsModel.js");
 const { buildSetActionBarToggles } = await import("../dist/code/world/ActionBarProtocol.js");
-const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
-const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
+const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
+const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
 
 function settings(overrides = {}) {

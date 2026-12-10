@@ -13,7 +13,7 @@ import {
   NEAREST_ANY, NEAREST_ENEMY, NEAREST_ENEMY_PLAYER, NEAREST_FRIEND, NEAREST_FRIEND_PLAYER, NEAREST_PARTY_MEMBER,
   NEAREST_RAID_MEMBER,
 } from "../dist/code/browser/game/TargetNearestModes.js";
-import { FRAMEXML_LIVE_TARGET_NEAREST } from "../dist/code/browser/framexml/FrameXmlTargetNearestLive.js";
+import { FRAMEXML_LIVE_TARGET_NEAREST } from "../dist/code/browser/framexml/input/FrameXmlTargetNearestLive.js";
 
 /*
  * Review of lane L2 (WORK_PLAN 1.10/3.11, 04.10): Tab — TargetNearestEnemy 0x525ad0 → 0x524fc0 mode 1 —

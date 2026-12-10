@@ -16,8 +16,8 @@ import { WorldClient } from "../dist/code/world/WorldClient.js";
 // right-clicked bag item goes into the slot while the Auctions tab shows, bound and timed items are
 // refused from their own update fields, a lot spans stacks, and canUse reads the template's masks.
 
-const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
-const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
+const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
+const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
 const { EventBus } = await import("../dist/code/world/EventBus.js");
 
@@ -169,11 +169,11 @@ test("canUse reads the template's AllowableClass against the player's class", ()
 // test (framexml-auction-vertical) runs the real add-on on top of this.
 const {
   FrameXmlAuctionModel, FRAMEXML_AUCTION_BINDINGS, FRAMEXML_AUCTION_CLASSES, FRAMEXML_AUCTION_INV_TYPES, frameXmlAuctionDeposit,
-} = await import("../dist/code/browser/framexml/FrameXmlAuction.js");
+} = await import("../dist/code/browser/framexml/auction/FrameXmlAuction.js");
 const {
   createCannedFrameXmlAuction, frameXmlCannedAuctionLots, frameXmlCannedOwnAuctions, FRAMEXML_CANNED_AUCTION_ITEMS,
   FRAMEXML_CANNED_AUCTIONEER_GUID,
-} = await import("../dist/code/browser/framexml/FrameXmlAuctionCanned.js");
+} = await import("../dist/code/browser/framexml/auction/FrameXmlAuctionCanned.js");
 const { AUCTION_CANCEL, AUCTION_PLACE_BID, AUCTION_SELL_ITEM } = await import("../dist/code/world/AuctionProtocol.js");
 
 const STRINGS = {

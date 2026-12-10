@@ -48,17 +48,17 @@ import { playUiSound } from "../game/GameSounds.js";
 import { className, raceName } from "./UnitSnapshot.js";
 import { unit } from "../../world/Fields.js";
 // The stock GossipFrame/TaxiFrame owners (NPC lane): while published, the native window steps aside.
-import { closeFrameXmlGossip, frameXmlGossipPublished, notifyFrameXmlGossip } from "../framexml/FrameXmlGossipController.js";
-import { frameXmlTaxiPublished, notifyFrameXmlTaxi } from "../framexml/FrameXmlTaxiController.js";
-import { frameXmlCharterPublished, notifyFrameXmlCharters } from "../framexml/FrameXmlPetitionController.js";
-import { notifyFrameXmlStable } from "../framexml/FrameXmlStableController.js";
-import { frameXmlLootPublished } from "../framexml/FrameXmlLootController.js";
-import { frameXmlPopupsPublished } from "../framexml/FrameXmlPopupsController.js";
-import { frameXmlPvpArenaPublished } from "../framexml/FrameXmlPvpController.js"; // 3.24
-import { frameXmlBattlemasterPublished, notifyFrameXmlBattlemaster } from "../framexml/FrameXmlBattlemasterController.js"; // 3.24
+import { closeFrameXmlGossip, frameXmlGossipPublished, notifyFrameXmlGossip } from "../framexml/npc/FrameXmlGossipController.js";
+import { frameXmlTaxiPublished, notifyFrameXmlTaxi } from "../framexml/npc/FrameXmlTaxiController.js";
+import { frameXmlCharterPublished, notifyFrameXmlCharters } from "../framexml/npc/FrameXmlPetitionController.js";
+import { notifyFrameXmlStable } from "../framexml/npc/FrameXmlStableController.js";
+import { frameXmlLootPublished } from "../framexml/items/FrameXmlLootController.js";
+import { frameXmlPopupsPublished } from "../framexml/popups/FrameXmlPopupsController.js";
+import { frameXmlPvpArenaPublished } from "../framexml/pvp/FrameXmlPvpController.js"; // 3.24
+import { frameXmlBattlemasterPublished, notifyFrameXmlBattlemaster } from "../framexml/pvp/FrameXmlBattlemasterController.js"; // 3.24
 import { clickVehicle } from "../../world/VehicleClick.js"; // 11.02-BCD
 import { seatClickRefused } from "../game/SeatClick.js"; // 11.02-input
-import { frameXmlAreaSpiritGuideClicked } from "../framexml/FrameXmlAreaSpiritHealer.js"; // 5.25 (11.11)
+import { frameXmlAreaSpiritGuideClicked } from "../framexml/pvp/FrameXmlAreaSpiritHealer.js"; // 5.25 (11.11)
 
 /** Everything an NPC or a corpse opens: gossip, quests, vendors, trainers, loot, death. */
 

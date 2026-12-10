@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 import test, { after } from "node:test";
 
 const { FrameXmlBattlefieldScoreModel, FRAMEXML_SCOREBOARD_BINDINGS } =
-  await import("../dist/code/browser/framexml/FrameXmlScoreboard.js");
+  await import("../dist/code/browser/framexml/pvp/FrameXmlScoreboard.js");
 const { STATUS_IN_PROGRESS } = await import("../dist/code/world/PvpProtocol.js");
 const { learnCreationNames, forgetCreationNames, raceName, className } = await import("../dist/code/browser/ui/UnitSnapshot.js");
 

@@ -187,8 +187,8 @@ test("the native guard calls a held spell not ready, with no cooldown to sweep",
 });
 
 test("the stock seam answers a held spell as stock does: no cooldown, not enabled, not usable", async () => {
-  const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
-  const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
+  const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
+  const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
   const { ACTION_BUTTON_SPELL } = await import("../dist/code/world/ActionBarProtocol.js");
   const call = (seam, name, ...args) => FRAMEXML_SEAM_BINDINGS[name](seam, args);
   const held = new Set([STEALTH]);

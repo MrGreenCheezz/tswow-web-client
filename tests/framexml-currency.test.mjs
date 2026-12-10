@@ -12,13 +12,13 @@ import test from "node:test";
 // exact stock tuples, the session view state (collapse, unused, backpack) and the held events.
 const {
   FrameXmlCurrencyModel, FRAMEXML_CURRENCY_BINDINGS, parseFrameXmlCurrencyCatalog, frameXmlUnusedCurrencyCategory,
-} = await import("../dist/code/browser/framexml/FrameXmlCurrency.js");
+} = await import("../dist/code/browser/framexml/character/FrameXmlCurrency.js");
 const { createCannedFrameXmlCurrency, FRAMEXML_CANNED_CURRENCY_CATALOG } =
-  await import("../dist/code/browser/framexml/FrameXmlCurrencyCanned.js");
+  await import("../dist/code/browser/framexml/character/FrameXmlCurrencyCanned.js");
 const { frameXmlCurrencySnapshot, createLiveFrameXmlCurrency, FrameXmlCurrencyCatalogClient } =
-  await import("../dist/code/browser/framexml/FrameXmlCurrencyLive.js");
-const { FRAMEXML_SEAM_BINDINGS, FRAMEXML_SEAM_NAMES } = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
-const { CannedWorldSeam } = await import("../dist/code/browser/framexml/CannedWorldSeam.js");
+  await import("../dist/code/browser/framexml/character/FrameXmlCurrencyLive.js");
+const { FRAMEXML_SEAM_BINDINGS, FRAMEXML_SEAM_NAMES } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
+const { CannedWorldSeam } = await import("../dist/code/browser/framexml/runtime/CannedWorldSeam.js");
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
 const { WorldState } = await import("../dist/code/world/WorldState.js");
 
@@ -292,11 +292,11 @@ test("the live catalog is fetched only once the player knows a currency; names a
 // P1-17 (UI-7): the currency model rebuilds its list when its source's revision, its view state or its
 // catalog moved, not on every tick and every C-API read; a source without a revision keeps the old
 // rebuild-on-read behaviour. The live revision (CurrencyRevision) moves with the store's field edges.
-const { FrameXmlCurrencyModel } = await import("../dist/code/browser/framexml/FrameXmlCurrency.js");
+const { FrameXmlCurrencyModel } = await import("../dist/code/browser/framexml/character/FrameXmlCurrency.js");
 const { FRAMEXML_CANNED_CURRENCY_CATALOG, FRAMEXML_CANNED_CURRENCY_ITEMS, FRAMEXML_CANNED_CURRENCY_KNOWN } =
-  await import("../dist/code/browser/framexml/FrameXmlCurrencyCanned.js");
+  await import("../dist/code/browser/framexml/character/FrameXmlCurrencyCanned.js");
 const { CurrencyRevision, createLiveFrameXmlCurrency, FRAMEXML_CURRENCY_TOKEN_SLOTS } =
-  await import("../dist/code/browser/framexml/FrameXmlCurrencyLive.js");
+  await import("../dist/code/browser/framexml/character/FrameXmlCurrencyLive.js");
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
 const { WorldState } = await import("../dist/code/world/WorldState.js");
 const { WorldStore } = await import("../dist/code/world/WorldStore.js");

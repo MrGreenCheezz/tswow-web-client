@@ -37,7 +37,7 @@ test("«Предложить цели» sends one offer to a selected player and
       "./Widgets.js": { Panel, setTip() {}, confirmPanel() {} },
       "./Notices.js": { notice: (text) => notices.push(text) },
       "./Format.js": { formatMoney: String },
-      "../framexml/FrameXmlPetitionController.js": { frameXmlCharterPublished: () => false },
+      "../framexml/npc/FrameXmlPetitionController.js": { frameXmlCharterPublished: () => false },
     });
     ui.showPetition();
     const offer = panels[0].body.children.find((child) => child.id === "petition-offer");

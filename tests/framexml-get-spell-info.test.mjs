@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
+const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
 const { FRAMEXML_SEAM_BINDINGS, FRAMEXML_SEAM_NAMES } =
-  await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
+  await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
 
 test("GetSpellInfo exposes only resolved DBC fields by id or exact cached name", () => {
   const spells = new Map([
@@ -70,7 +70,7 @@ test("GetSpellInfo(index, \"pet\") is the pet book's spell, GetSpellCooldown(id)
 // здоровья» rank 1 (dataset row: PowerType -2, ManaCost 11, ManaPerSecond 5, BaseLevel 12) is a funnel: the
 // per-second part replaces the cost and isFunnel is true; 6950 «Волшебный огонь» (15 + 2 a level from 1) is not.
 test("GetSpellInfo answers the cost function's cost, isFunnel and powerType with a player", async () => {
-  const { frameXmlSpellInfo } = await import("../dist/code/browser/framexml/FrameXmlSpellInfo.js");
+  const { frameXmlSpellInfo } = await import("../dist/code/browser/framexml/spells/FrameXmlSpellInfo.js");
   const context = { player: { slot: () => undefined, basePower: () => 1000 }, caster: { level: () => 80 } };
   const funnel = { id: 755, name: "Канал здоровья", rank: "Уровень 1", iconPath: "x", castTime: 0, rangeMin: 0, rangeMax: 20,
     powerType: -2, powerCost: 11, powerCostPercent: 0, manaPerSecond: 5, manaPerSecondPerLevel: 0, baseLevel: 12,

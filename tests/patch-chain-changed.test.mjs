@@ -9,7 +9,7 @@ import {
 } from "../dist/code/browser/data/PatchChainChanged.js";
 import { createHttpFileProvider } from "../dist/code/browser/glue/GlueLoader.js";
 import { GlueBrowserAudio } from "../dist/code/browser/glue/GlueAudio.js";
-import { fetchFrameXmlClientAddons } from "../dist/code/browser/framexml/FrameXmlClientAddons.js";
+import { fetchFrameXmlClientAddons } from "../dist/code/browser/framexml/addons/FrameXmlClientAddons.js";
 import { ModelTextureLoader } from "../dist/code/browser/data/TextureLoad.js";
 import { setPatchChainSuspectSink } from "../dist/code/browser/data/PatchChainSuspect.js"; // 22.10 ARC-2 S4b
 import { patchChainSuspectQueue } from "../dist/code/browser/render/RendererReports.js";

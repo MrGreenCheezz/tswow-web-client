@@ -20,13 +20,13 @@ const {
   FrameXmlPetHappinessWatch,
   frameXmlPetHappiness,
   frameXmlPetHappinessLevel,
-} = await import("../dist/code/browser/framexml/FrameXmlPetHappiness.js");
+} = await import("../dist/code/browser/framexml/units/FrameXmlPetHappiness.js");
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
 const { EventBus } = await import("../dist/code/world/EventBus.js");
 const { WorldState } = await import("../dist/code/world/WorldState.js");
 const { WorldStore } = await import("../dist/code/world/WorldStore.js");
-const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
-const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
+const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
+const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
 
 const offset = (name) => UPDATE_FIELDS[name].offset;
 const SELF = 0x10n;
@@ -187,8 +187,8 @@ const chain = clientDirectory ? await clientArchives(clientDirectory) : undefine
 after(() => chain?.close());
 
 test("3.36: stock PetFrame_SetHappiness shows the face and the damage line, and follows UNIT_HAPPINESS", withClient, async () => {
-  const { FrameXmlBoot } = await import("../dist/code/browser/framexml/FrameXmlBoot.js");
-  const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/FrameXmlCorpus.js");
+  const { FrameXmlBoot } = await import("../dist/code/browser/framexml/runtime/FrameXmlBoot.js");
+  const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/runtime/FrameXmlCorpus.js");
   const { WorldClient } = await import("../dist/code/world/WorldClient.js");
   const { ACT_COMMAND, COMMAND_FOLLOW, REACT_DEFENSIVE, packPetAction } =
     await import("../dist/code/world/PetProtocol.js");

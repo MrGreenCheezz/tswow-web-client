@@ -9,7 +9,7 @@ const { WorldClient } = await import("../dist/code/world/WorldClient.js");
 const { OPCODES } = await import("../dist/code/generated/opcodes.js");
 const { PacketWriter } = await import("../dist/code/protocol/PacketWriter.js");
 const { parseGmTicketStatusUpdate } = await import("../dist/code/world/TicketProtocol.js");
-const { FrameXmlHelpModel } = await import("../dist/code/browser/framexml/FrameXmlHelp.js");
+const { FrameXmlHelpModel } = await import("../dist/code/browser/framexml/menu/FrameXmlHelp.js");
 
 function connection() {
   const queue = []; let wake;

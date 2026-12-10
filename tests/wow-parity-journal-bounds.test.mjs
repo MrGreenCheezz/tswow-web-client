@@ -4,7 +4,7 @@ import test from "node:test";
 
 const ADDON = "F:/CircleClean/Interface/AddOns/WowParityJournal/WowParityJournal.lua";
 const { GlueLuaVm } = await import("../dist/code/browser/glue/GlueLua.js");
-const { SAVED_VARIABLE_LIMITS } = await import("../dist/code/browser/framexml/FrameXmlSavedVariables.js");
+const { SAVED_VARIABLE_LIMITS } = await import("../dist/code/browser/framexml/runtime/FrameXmlSavedVariables.js");
 
 const STUBS = `
   JournalHandlers = {}

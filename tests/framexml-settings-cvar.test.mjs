@@ -5,7 +5,7 @@ const {
   createFrameXmlSettingsCVar,
   FRAME_XML_SETTINGS_CVARS,
   FRAME_XML_WEBCLIENT_CVARS,
-} = await import("../dist/code/browser/framexml/FrameXmlSettingsCVar.js");
+} = await import("../dist/code/browser/framexml/runtime/FrameXmlSettingsCVar.js");
 const { defaultSettings, SETTING_DEFINITIONS } = await import("../dist/code/browser/ui/SettingsModel.js");
 
 function fakeSettings() {

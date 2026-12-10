@@ -12,7 +12,7 @@ import {
 import { itemTooltipContent } from "../dist/code/browser/ui/ItemTooltip.js";
 import { globalString } from "../dist/code/generated/globalStrings.js";
 import { gameTooltipItemStats, gameTooltipStatTableKnown } from "../dist/code/browser/glue/GlueTooltipStatDelta.js";
-import { frameXmlScaled } from "../dist/code/browser/framexml/FrameXmlTooltipExtrasAdapter.js";
+import { frameXmlScaled } from "../dist/code/browser/framexml/tooltips/FrameXmlTooltipExtrasAdapter.js";
 
 function wdbc(fields, rows) {
   const body = Buffer.alloc(rows.length * fields * 4);
@@ -223,8 +223,8 @@ test("the client keeps both tables; a malformed distribution is skipped; values 
 
 test("live: the adapters draw a heirloom at the wearer's level and compare it at the player's", async () => {
   const { game } = await import("../dist/code/browser/game/Context.js");
-  const { createFrameXmlCharacterTooltipAdapter } = await import("../dist/code/browser/framexml/FrameXmlCharacterTooltip.js");
-  const { frameXmlTooltipExtrasAdapter } = await import("../dist/code/browser/framexml/FrameXmlTooltipExtrasAdapter.js");
+  const { createFrameXmlCharacterTooltipAdapter } = await import("../dist/code/browser/framexml/tooltips/FrameXmlCharacterTooltip.js");
+  const { frameXmlTooltipExtrasAdapter } = await import("../dist/code/browser/framexml/tooltips/FrameXmlTooltipExtrasAdapter.js");
   const { resetStockTooltipRedraws } = await import("../dist/code/browser/ui/ItemTooltip.js");
   const origin = "http://scaling-live.test";
   await loadedClient(origin);

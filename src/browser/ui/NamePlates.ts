@@ -17,7 +17,7 @@ import { isWorldObjectDead, type WorldObjectState } from "../../world/WorldState
 import { RANK_NORMAL, alphaFromBrightness, plateVisible, type PlateArt, type PlateData, type PlateFilter, type PlateImage } from "./NamePlate.js";
 import { UNIT_NAME_X, UNIT_NAME_Y, UNIT_NAME_Z, resultUnitNamePoint } from "../renderworker/RenderResults.js"; // 03.11 6.37
 import { unitSeenByCamera } from "../units/UnitSceneSight.js"; // 5.16 (15.11)
-import { threatStanding } from "../framexml/FrameXmlThreat.js"; // 03.11 6.37
+import { threatStanding } from "../framexml/combat/FrameXmlThreat.js"; // 03.11 6.37
 import { settledHoveredUnitGuid } from "../game/HoverTarget.js"; // 03.11 6.37
 import { healthRatio } from "./SimpleScene.js";
 import { game } from "../game/Context.js";

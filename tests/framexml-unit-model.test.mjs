@@ -7,11 +7,11 @@ import test from "node:test";
 const {
   FrameXmlUnitModels, FrameXmlModelTurns,
   FRAMEXML_MODEL_ANIM_STAND, FRAMEXML_MODEL_ANIM_SHUFFLE_LEFT, FRAMEXML_MODEL_ANIM_SHUFFLE_RIGHT,
-} = await import("../dist/code/browser/framexml/FrameXmlUnitModel.js");
-const { frameXmlUnitSnapshot, frameXmlUnitModelSource } = await import("../dist/code/browser/framexml/FrameXmlUnitModelLive.js");
-const { watchFrameXmlUnitModelChanges } = await import("../dist/code/browser/framexml/FrameXmlUnitModelEvents.js");
-const { FrameXmlDressUpModels } = await import("../dist/code/browser/framexml/FrameXmlDressUp.js");
-const { FrameXmlDressUpStage } = await import("../dist/code/browser/framexml/FrameXmlDressUpStage.js");
+} = await import("../dist/code/browser/framexml/units/FrameXmlUnitModel.js");
+const { frameXmlUnitSnapshot, frameXmlUnitModelSource } = await import("../dist/code/browser/framexml/units/FrameXmlUnitModelLive.js");
+const { watchFrameXmlUnitModelChanges } = await import("../dist/code/browser/framexml/units/FrameXmlUnitModelEvents.js");
+const { FrameXmlDressUpModels } = await import("../dist/code/browser/framexml/character/FrameXmlDressUp.js");
+const { FrameXmlDressUpStage } = await import("../dist/code/browser/framexml/character/FrameXmlDressUpStage.js");
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
 
 /** A world of guid text → a mutable look; `snapshot` copies the look as it is now. */

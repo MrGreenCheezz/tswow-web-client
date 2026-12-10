@@ -13,10 +13,10 @@ import { showProfessions } from "./Professions.js";
 import { skinnable, slotElement, slotSiblings } from "./Slots.js";
 import { setTip, textLine } from "./Widgets.js";
 import { toggleReputation } from "./Reputation.js";
-import { frameXmlReputationBase } from "../framexml/FrameXmlReputationResolver.js";
+import { frameXmlReputationBase } from "../framexml/character/FrameXmlReputationResolver.js";
 import { className, raceName } from "./UnitSnapshot.js";
 import { stablePetRows } from "./StableControls.js";
-import { frameXmlStablePublished } from "../framexml/FrameXmlStableController.js";
+import { frameXmlStablePublished } from "../framexml/npc/FrameXmlStableController.js";
 import { requestSpellCast } from "../game/GroundTarget.js";
 import {
   PLAYER_FLAGS_HIDE_CLOAK, PLAYER_FLAGS_HIDE_HELM, SKILL_DEFENSE, showingCloak, showingHelm, unitHasMana,
@@ -25,10 +25,10 @@ import { isCharacterStatCatalog, type CharacterStatCatalog } from "../../world/C
 import { characterStatSections, titleChoices, type SheetRow, type SheetSection } from "./CharacterSheetModel.js";
 import { readSkills } from "./Skills.js";
 import { nativeString } from "./Strings.js";
-import { createLiveFrameXmlTitles } from "../framexml/FrameXmlTitlesLive.js";
-import { FrameXmlCurrencyCatalogClient, createLiveFrameXmlCurrency } from "../framexml/FrameXmlCurrencyLive.js";
-import type { FrameXmlCurrencyModel } from "../framexml/FrameXmlCurrency.js";
-import { frameXmlClassHasRelicSlot } from "../framexml/FrameXmlRelicSlot.js";
+import { createLiveFrameXmlTitles } from "../framexml/character/FrameXmlTitlesLive.js";
+import { FrameXmlCurrencyCatalogClient, createLiveFrameXmlCurrency } from "../framexml/character/FrameXmlCurrencyLive.js";
+import type { FrameXmlCurrencyModel } from "../framexml/character/FrameXmlCurrency.js";
+import { frameXmlClassHasRelicSlot } from "../framexml/items/FrameXmlRelicSlot.js";
 import type { WorldClient } from "../../world/WorldClient.js";
 
 /**

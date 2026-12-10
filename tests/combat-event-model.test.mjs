@@ -10,7 +10,7 @@ import {
   CL, auraEntry, energizeEntries, environmentalEntries, executeEntries, healEntries, meleeEntries, periodicEntries,
   spellDamageEntries, spellMissEntries,
 } from "../dist/code/world/CombatEventModel.js";
-import { FrameXmlCombatLogBuffer } from "../dist/code/browser/framexml/FrameXmlCombatLog.js";
+import { FrameXmlCombatLogBuffer } from "../dist/code/browser/framexml/combat/FrameXmlCombatLog.js";
 
 // 3.01 slice C: packet bytes (written here by hand in the core's order) → the real parsers → the
 // normaliser → 0x0074e290's argument list. Each case names the Wow.exe 3.3.5a handler it follows

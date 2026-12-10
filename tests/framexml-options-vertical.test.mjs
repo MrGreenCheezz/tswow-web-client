@@ -15,21 +15,21 @@ const { clientArchives } = await import("../tools/mpq.mjs");
 const chain = clientDirectory ? await clientArchives(clientDirectory) : undefined;
 after(() => chain?.close());
 
-const { FrameXmlBoot } = await import("../dist/code/browser/framexml/FrameXmlBoot.js");
-const { CannedWorldSeam } = await import("../dist/code/browser/framexml/CannedWorldSeam.js");
-const { FRAMEXML_VERTICAL_TOC, FRAMEXML_TOC_PATH, FRAMEXML_OPTIONS_TOC } = await import("../dist/code/browser/framexml/FrameXmlCorpus.js");
-const { createFrameXmlSettingsCVar } = await import("../dist/code/browser/framexml/FrameXmlSettingsCVar.js");
+const { FrameXmlBoot } = await import("../dist/code/browser/framexml/runtime/FrameXmlBoot.js");
+const { CannedWorldSeam } = await import("../dist/code/browser/framexml/runtime/CannedWorldSeam.js");
+const { FRAMEXML_VERTICAL_TOC, FRAMEXML_TOC_PATH, FRAMEXML_OPTIONS_TOC } = await import("../dist/code/browser/framexml/runtime/FrameXmlCorpus.js");
+const { createFrameXmlSettingsCVar } = await import("../dist/code/browser/framexml/runtime/FrameXmlSettingsCVar.js");
 const { defaultSettings } = await import("../dist/code/browser/ui/SettingsModel.js");
 const { enhancedGraphicsSettings } = await import("../dist/code/browser/ui/EnhancedGraphics.js");
 const { comparisonGraphicsSettings } = await import("../dist/code/browser/ui/ComparisonProfile.js");
 const {
   loadFrameXmlOptionsChain, frameXmlOptionsGate, createLazyFrameXmlOptionsOwner, installFrameXmlOptionsActionBars,
-} = await import("../dist/code/browser/framexml/FrameXmlOptionsOwner.js");
+} = await import("../dist/code/browser/framexml/menu/FrameXmlOptionsOwner.js");
 const {
   FRAMEXML_OPTIONS_UNAVAILABLE, FRAMEXML_OPTIONS_SESSION_NOTE, FRAMEXML_OPTIONS_NATIVE_CHAT_NOTE,
-} = await import("../dist/code/browser/framexml/FrameXmlOptions.js");
-const controller = await import("../dist/code/browser/framexml/FrameXmlOptionsController.js");
-const { installFrameXmlGameMenuButtons } = await import("../dist/code/browser/framexml/FrameXmlGameMenuOwner.js");
+} = await import("../dist/code/browser/framexml/menu/FrameXmlOptions.js");
+const controller = await import("../dist/code/browser/framexml/menu/FrameXmlOptionsController.js");
+const { installFrameXmlGameMenuButtons } = await import("../dist/code/browser/framexml/menu/FrameXmlGameMenuOwner.js");
 const { parseGlueToc } = await import("../dist/code/browser/glue/GlueLoader.js");
 const decoder = new TextDecoder("utf-8");
 const normalize = (path) => path.replaceAll("\\", "/").toLowerCase();

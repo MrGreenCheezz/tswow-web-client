@@ -10,8 +10,8 @@ import { GlueWornPieces } from "../dist/code/browser/glue/GlueWornPieces.js";
 import { figureGlowSlots, figureGlowVisual } from "../dist/code/browser/glue/FigureGlow.js";
 import { GHOST_MODEL_ALPHA, ghostLookOf, paintGhost } from "../dist/code/browser/glue/CharSelectGhost.js";
 import { characterLook } from "../dist/code/browser/glue/GlueCharacterScene.js";
-import { frameXmlUnitPieces } from "../dist/code/browser/framexml/FrameXmlUnitModelLive.js";
-import { frameXmlDressUpPieces } from "../dist/code/browser/framexml/FrameXmlDressUpStage.js";
+import { frameXmlUnitPieces } from "../dist/code/browser/framexml/units/FrameXmlUnitModelLive.js";
+import { frameXmlDressUpPieces } from "../dist/code/browser/framexml/character/FrameXmlDressUpStage.js";
 import { UPDATE_FIELDS } from "../dist/code/generated/updateFields.js";
 
 let dbcDirectory;

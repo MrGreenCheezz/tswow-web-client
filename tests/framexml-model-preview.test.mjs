@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { assertOrder, assignedExpression, familyFunction, squeezed } from "./source-pins.mjs";
 import { createFixtureProvider } from "../dist/code/browser/glue/GlueLoader.js";
-import { FrameXmlBoot } from "../dist/code/browser/framexml/FrameXmlBoot.js";
-import { FrameXmlModelPreview, frameXmlPreviewSource } from "../dist/code/browser/framexml/FrameXmlModelPreview.js";
+import { FrameXmlBoot } from "../dist/code/browser/framexml/runtime/FrameXmlBoot.js";
+import { FrameXmlModelPreview, frameXmlPreviewSource } from "../dist/code/browser/framexml/units/FrameXmlModelPreview.js";
 
 test("3.61: SetCreature resolves a template's display and retains display textures; ClearModel cancels it", async () => {
   const boot = new FrameXmlBoot({

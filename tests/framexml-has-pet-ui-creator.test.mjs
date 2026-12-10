@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { UPDATE_FIELDS } from "../dist/code/generated/updateFields.js";
-import { frameXmlHasPetUI, frameXmlIsHunterPet } from "../dist/code/browser/framexml/FrameXmlHasPetUI.js";
+import { frameXmlHasPetUI, frameXmlIsHunterPet } from "../dist/code/browser/framexml/units/FrameXmlHasPetUI.js";
 
 /*
  * L15-review (04.10, 5.05): HasPetUI's second value, Wow.exe 0x0071b630 — the creator guid is looked up

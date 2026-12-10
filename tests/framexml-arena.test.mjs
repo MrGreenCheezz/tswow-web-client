@@ -11,9 +11,9 @@ import test from "node:test";
 // differs from the player's own, slots in the order they come into sight, «seen»/«unseen»/«cleared»,
 // UNIT_PET, the UnitFrame field edges, the cast bar, and the C API Blizzard_ArenaUI reads.
 
-const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
-const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
-const { frameXmlArenaToken } = await import("../dist/code/browser/framexml/FrameXmlArena.js");
+const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
+const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
+const { frameXmlArenaToken } = await import("../dist/code/browser/framexml/pvp/FrameXmlArena.js");
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
 
 class FakeEvents {
@@ -295,10 +295,10 @@ test("a sixth enemy in sight takes no slot: MAX_ARENA_ENEMIES is five", () => {
 // 0x60dc70, 0x5a3e10, 0x6cc980 → 0x5a28e0, 0x515cc0..0x516130).
 
 const { FrameXmlArenaRosterModel, FRAMEXML_ARENA_ROSTER_BINDINGS, FRAMEXML_ARENA_ROSTER_REQUEST_INTERVAL_MS } =
-  await import("../dist/code/browser/framexml/FrameXmlArenaRoster.js");
-const { CannedWorldSeam } = await import("../dist/code/browser/framexml/CannedWorldSeam.js");
-const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
-const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
+  await import("../dist/code/browser/framexml/pvp/FrameXmlArenaRoster.js");
+const { CannedWorldSeam } = await import("../dist/code/browser/framexml/runtime/CannedWorldSeam.js");
+const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
+const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
 
 const SLOT_BASE = UPDATE_FIELDS.PLAYER_FIELD_ARENA_TEAM_INFO_1_1.offset;
@@ -520,10 +520,10 @@ test("the seams bind the names; canned and live reach the world", () => {
 
 // ── framexml-arena-seam.test.mjs
 {
-const { CannedWorldSeam } = await import("../dist/code/browser/framexml/CannedWorldSeam.js");
-const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
+const { CannedWorldSeam } = await import("../dist/code/browser/framexml/runtime/CannedWorldSeam.js");
+const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
 const { FRAMEXML_SEAM_BINDINGS, FRAMEXML_SEAM_EVENTS } = await import(
-  "../dist/code/browser/framexml/FrameXmlWorldSeam.js",
+  "../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js",
 );
 
 function api(seam, name, ...args) {

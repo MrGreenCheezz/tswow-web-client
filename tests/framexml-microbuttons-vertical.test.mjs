@@ -21,12 +21,12 @@ const { clientArchives } = await import("../tools/mpq.mjs");
 const archiveChain = clientDirectory ? await clientArchives(clientDirectory) : undefined;
 after(() => archiveChain?.close());
 
-const { FrameXmlBoot } = await import("../dist/code/browser/framexml/FrameXmlBoot.js");
-const { CannedWorldSeam } = await import("../dist/code/browser/framexml/CannedWorldSeam.js");
+const { FrameXmlBoot } = await import("../dist/code/browser/framexml/runtime/FrameXmlBoot.js");
+const { CannedWorldSeam } = await import("../dist/code/browser/framexml/runtime/CannedWorldSeam.js");
 const {
   FRAMEXML_TOC_PATH,
   FRAMEXML_VERTICAL_TOC,
-} = await import("../dist/code/browser/framexml/FrameXmlCorpus.js");
+} = await import("../dist/code/browser/framexml/runtime/FrameXmlCorpus.js");
 const { parseGlueToc } = await import("../dist/code/browser/glue/GlueLoader.js");
 const decoder = new TextDecoder("utf-8");
 
@@ -186,11 +186,11 @@ test("MainMenuMicroButton and LFDMicroButton open the stock GameMenuFrame and LF
     addEventListener() {}, removeEventListener() {}, requestAnimationFrame() { return 1; }, cancelAnimationFrame() {} };
   globalThis.location ??= globalThis.window.location;
   globalThis.localStorage ??= { getItem() { return null; }, setItem() {} };
-  const { installFrameXmlMicroButtonAdapters } = await import("../dist/code/browser/framexml/FrameXmlWorldMount.js");
-  const menuOwner = await import("../dist/code/browser/framexml/FrameXmlGameMenuOwner.js");
-  const menuController = await import("../dist/code/browser/framexml/FrameXmlGameMenuController.js");
-  const lfdOwner = await import("../dist/code/browser/framexml/FrameXmlLfdOwner.js");
-  const lfdController = await import("../dist/code/browser/framexml/FrameXmlLfdController.js");
+  const { installFrameXmlMicroButtonAdapters } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldMount.js");
+  const menuOwner = await import("../dist/code/browser/framexml/menu/FrameXmlGameMenuOwner.js");
+  const menuController = await import("../dist/code/browser/framexml/menu/FrameXmlGameMenuController.js");
+  const lfdOwner = await import("../dist/code/browser/framexml/social/FrameXmlLfdOwner.js");
+  const lfdController = await import("../dist/code/browser/framexml/social/FrameXmlLfdController.js");
   const seam = new CannedWorldSeam();
   const { boot } = await loadFromMpq(archiveChain, candidateToc(), seam, true);
   const cleanups = [];

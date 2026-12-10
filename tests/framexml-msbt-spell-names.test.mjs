@@ -23,10 +23,10 @@ const available = clientDirectory !== undefined && dbc !== undefined
   && existsSync(join(clientDirectory, "Interface", "AddOns", "MikScrollingBattleText")) && existsSync(join(dbc, "Spell.dbc"));
 const withMsbt = { skip: available ? false : "no MikScrollingBattleText in the client, or no dataset Spell.dbc", concurrency: false };
 
-const { FrameXmlBoot } = await import("../dist/code/browser/framexml/FrameXmlBoot.js");
-const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/FrameXmlCorpus.js");
-const { CannedWorldSeam } = await import("../dist/code/browser/framexml/CannedWorldSeam.js");
-const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
+const { FrameXmlBoot } = await import("../dist/code/browser/framexml/runtime/FrameXmlBoot.js");
+const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/runtime/FrameXmlCorpus.js");
+const { CannedWorldSeam } = await import("../dist/code/browser/framexml/runtime/CannedWorldSeam.js");
+const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
 const { encodeSpellInfoTable, SpellInfoTable } = await import("../dist/code/world/SpellInfoTable.js");
 const chain = available ? await (await import("../tools/mpq.mjs")).clientArchives(clientDirectory) : undefined;
 after(() => chain?.close());

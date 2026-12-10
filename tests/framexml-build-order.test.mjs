@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { FrameXmlBuildOrder } from "../dist/code/browser/ui/framexml_compat/FrameXmlBuildOrder.js";
 import { FrameXmlPictureWarmup, frameXmlFramePictures } from "../dist/code/browser/ui/framexml_compat/FrameXmlPictureWarmup.js";
-import { runFrameXmlIdleWork } from "../dist/code/browser/framexml/FrameXmlIdleWork.js";
+import { runFrameXmlIdleWork } from "../dist/code/browser/framexml/runtime/FrameXmlIdleWork.js";
 
 // 12.25: the three small pieces the deferring renderer stands on.
 

@@ -86,8 +86,8 @@ globalThis.MutationObserver = class { observe() {} disconnect() {} };
 
 const { game } = await import("../dist/code/browser/game/Context.js");
 const { usePanelHost } = await import("../dist/code/browser/ui/Widgets.js");
-const mailController = await import("../dist/code/browser/framexml/FrameXmlMailController.js");
-const tradeController = await import("../dist/code/browser/framexml/FrameXmlTradeController.js");
+const mailController = await import("../dist/code/browser/framexml/mail/FrameXmlMailController.js");
+const tradeController = await import("../dist/code/browser/framexml/social/FrameXmlTradeController.js");
 const mail = await import("../dist/code/browser/ui/Mail.js");
 const social = await import("../dist/code/browser/ui/Social.js");
 const dom = await import("../dist/code/browser/ui/Dom.js");

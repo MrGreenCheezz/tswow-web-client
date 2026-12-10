@@ -11,7 +11,7 @@ const bindings = await import("../dist/code/browser/input/Bindings.js");
 const stock = await import("../dist/code/browser/input/StockActions.js");
 const { STOCK_DEFAULT_KEYS } = await import("../dist/code/generated/stockBindings.js");
 const { FRAMEXML_STOCK_BINDING_SECTIONS, FRAMEXML_WEBCLIENT_BINDING_ROWS } =
-  await import("../dist/code/browser/framexml/FrameXmlBinding.js");
+  await import("../dist/code/browser/framexml/input/FrameXmlBinding.js");
 const developer = await import("../dist/code/browser/app/DeveloperMode.js");
 
 const { DEFAULT_BINDINGS, INPUT_ACTIONS, actionFor, bindingsOf, keysOf, useBindingStorage } = bindings;

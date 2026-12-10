@@ -156,7 +156,7 @@ test("L7 4.03: a hunter's and a warlock's pet shares in the stamina, intellect a
 });
 
 test("L7 4.03: GetMaxCombatRatingBonus answers Wow.exe's two doubles, never nil", async () => {
-  const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
+  const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
   const { maxCombatRatingBonus } = await import("../dist/code/browser/ui/CharacterSheetModel.js");
   for (const index of [1, 14, 15, 16, 17, 18, 25]) {
     assert.deepEqual(FRAMEXML_SEAM_BINDINGS.GetMaxCombatRatingBonus({}, [index]), [maxCombatRatingBonus(index)], `CR ${index}`);

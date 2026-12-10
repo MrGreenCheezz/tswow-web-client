@@ -6,7 +6,7 @@ import test from "node:test";
 
 // ── framexml-spellbook-controller.test.mjs
 {
-const controller = await import("../dist/code/browser/framexml/FrameXmlSpellBookController.js");
+const controller = await import("../dist/code/browser/framexml/spells/FrameXmlSpellBookController.js");
 
 function owner() {
   return {
@@ -50,7 +50,7 @@ test("without a published stock owner the caller can use the native fallback", (
 
 // ── framexml-spellbook-not-ready.test.mjs
 {
-const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
+const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
 
 test("an authoritative empty tab provider does not fabricate a fallback spellbook tab", () => {
   const world = {
@@ -83,9 +83,9 @@ test("an authoritative empty tab provider does not fabricate a fallback spellboo
 // GetSpellTabInfo's highest-rank offset/count and maps each shown row through
 // GetKnownSlotFromHighestRankSlot (SpellBookFrame.lua:591-601, :656-663). Both used to repeat the
 // unfolded numbers, so every lower rank stayed in the book and the checkbox changed nothing.
-const { createFrameXmlSpellBookTabResolvers } = await import("../dist/code/browser/framexml/FrameXmlSpellBookTabs.js");
-const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
-const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
+const { createFrameXmlSpellBookTabResolvers } = await import("../dist/code/browser/framexml/spells/FrameXmlSpellBookTabs.js");
+const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
+const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
 
 const call = (seam, name, ...args) => [...FRAMEXML_SEAM_BINDINGS[name](seam, args)];
 
@@ -145,12 +145,12 @@ test("GetKnownSlotFromHighestRankSlot steps over lower ranks; the book's rows ar
 const {
   CannedWorldSeam,
   CANNED_ACTION_BAR,
-} = await import("../dist/code/browser/framexml/CannedWorldSeam.js");
+} = await import("../dist/code/browser/framexml/runtime/CannedWorldSeam.js");
 const {
   FRAMEXML_SEAM_BINDINGS,
   FRAMEXML_SEAM_EVENTS,
-} = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
-const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
+} = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
+const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
 
 function pump(now = 100) {
   const events = [];
@@ -336,7 +336,7 @@ test("Live SpellBook remains compatible with older world doubles without spell c
 // ── framexml-spellbook-tabs.test.mjs
 {
 const { createFrameXmlSpellBookTabResolvers } = await import(
-  "../dist/code/browser/framexml/FrameXmlSpellBookTabs.js",
+  "../dist/code/browser/framexml/spells/FrameXmlSpellBookTabs.js",
 );
 
 test("spellbook tabs reappear when metadata arrives after an authoritative empty snapshot", () => {

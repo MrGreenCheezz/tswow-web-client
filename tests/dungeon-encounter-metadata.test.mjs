@@ -21,7 +21,7 @@ const {
   DUNGEON_ENCOUNTERS_ROUTE_PATH, DUNGEON_ENCOUNTERS_ROUTE_VERSION, DungeonEncounterClient,
   dungeonEncounterTableFrom, encounterKilled,
 } = await import("../dist/code/browser/data/DungeonEncounterClient.js");
-const { createCannedFrameXmlPopups } = await import("../dist/code/browser/framexml/FrameXmlPopupsCanned.js");
+const { createCannedFrameXmlPopups } = await import("../dist/code/browser/framexml/popups/FrameXmlPopupsCanned.js");
 
 const ORIGIN = "http://127.0.0.1:5173";
 const RU = 8;

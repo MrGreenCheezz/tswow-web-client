@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { familyFunction, familySource, initializerOf, squeezed } from "./source-pins.mjs";
-import { scaleFrameXmlStage } from "../dist/code/browser/framexml/FrameXmlStageScale.js";
+import { scaleFrameXmlStage } from "../dist/code/browser/framexml/runtime/FrameXmlStageScale.js";
 
 // 3.52: the in-world interface's stage is scaled by `zoom`, not by a `scale()` transform. Measured in
 // headless Chrome (two 128-grey pictures on black, joined where the quest window's parchment joins):

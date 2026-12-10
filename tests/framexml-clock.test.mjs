@@ -3,9 +3,9 @@ import test from "node:test";
 
 // Plan item 3.27 (03.10, L5): FrameXML's GetTime() as Wow.exe answers it (0x006081f0): whole
 // milliseconds that never go back, the same clock as the frame step's pump.now().
-const { FrameXmlBoot } = await import("../dist/code/browser/framexml/FrameXmlBoot.js");
+const { FrameXmlBoot } = await import("../dist/code/browser/framexml/runtime/FrameXmlBoot.js");
 const { createFixtureProvider } = await import("../dist/code/browser/glue/GlueLoader.js");
-const { createFrameXmlClock } = await import("../dist/code/browser/framexml/FrameXmlClock.js");
+const { createFrameXmlClock } = await import("../dist/code/browser/framexml/runtime/FrameXmlClock.js");
 
 function bootWith(clock) {
   return new FrameXmlBoot({

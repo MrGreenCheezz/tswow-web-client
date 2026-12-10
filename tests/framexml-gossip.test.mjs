@@ -10,8 +10,8 @@ import test from "node:test";
 // grey a quest row by the player's own level (UnitLevel("player"), UNIT_FIELD_LEVEL) against
 // GetQuestGreenRange, as UIParent.lua's GetQuestDifficultyColor does — the packet carries the
 // quest's level (GossipDef.cpp) and no trivial bit.
-const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
-const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
+const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
+const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
 
 const call = (name, seam, ...args) => FRAMEXML_SEAM_BINDINGS[name](seam, args);
@@ -80,12 +80,12 @@ test("a quest the player has outgrown is drawn trivial: more than GetQuestGreenR
 const {
   FRAMEXML_GOSSIP_BINDINGS, FrameXmlGossipModel, frameXmlGossipOptionType, frameXmlGossipQuests, frameXmlGossipText,
   frameXmlQuestTrivial,
-} = await import("../dist/code/browser/framexml/FrameXmlGossip.js");
+} = await import("../dist/code/browser/framexml/npc/FrameXmlGossip.js");
 const {
   FRAMEXML_CANNED_GOSSIP_PAGE, FRAMEXML_CANNED_GOSSIP_SUBPAGE, FRAMEXML_CANNED_GOSSIP_GUID, createCannedFrameXmlGossip,
-} = await import("../dist/code/browser/framexml/FrameXmlGossipCanned.js");
-const controller = await import("../dist/code/browser/framexml/FrameXmlGossipController.js");
-const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
+} = await import("../dist/code/browser/framexml/npc/FrameXmlGossipCanned.js");
+const controller = await import("../dist/code/browser/framexml/npc/FrameXmlGossipController.js");
+const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldSeam.js");
 
 function fixture({ owned = true, playerLevel } = {}) {
   const { model, world } = createCannedFrameXmlGossip(playerLevel ? { playerLevel } : {});

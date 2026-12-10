@@ -7,7 +7,7 @@ import { unit } from "../../world/Fields.js";
  * The wire carries no tabs: `SMSG_INITIAL_SPELLS` is a flat id list, and which tab a spell
  * belongs to is entirely `SkillLineAbility` / `SkillLine` data the gateway already serves through
  * `/dbc/talents`. This module is that mapping, DOM-free, so both the native book (`Spellbook.ts`)
- * and the stock FrameXML provider (`framexml/FrameXmlSpellBookTabs.ts`) answer with one model.
+ * and the stock FrameXML provider (`framexml/spells/FrameXmlSpellBookTabs.ts`) answer with one model.
  *
  * The model is the original client's: class skill lines are tabs of their own, and everything
  * else — professions, racials, mounts, and spells the realm taught with no `SkillLineAbility` row

@@ -57,12 +57,12 @@ globalThis.window = {
 globalThis.location = globalThis.window.location;
 globalThis.localStorage = { getItem() { return null; }, setItem() {} };
 
-const { frameXmlBagGate } = await import("../dist/code/browser/framexml/FrameXmlWorldMount.js");
+const { frameXmlBagGate } = await import("../dist/code/browser/framexml/runtime/FrameXmlWorldMount.js");
 const {
   frameXmlBagsOpen,
   publishFrameXmlBags,
   toggleFrameXmlBackpack,
-} = await import("../dist/code/browser/framexml/FrameXmlBagController.js");
+} = await import("../dist/code/browser/framexml/items/FrameXmlBagController.js");
 
 let clientDirectory;
 try {
@@ -309,10 +309,10 @@ test("a real frame that takes a global over during the probe keeps it: through t
 
 test("the real MPQ options chain replaces the InterfaceOptionsFrame stand-in, and releasing the bags keeps it", withClient, async () => {
   const { clientArchives } = await import("../tools/mpq.mjs");
-  const { FrameXmlBoot } = await import("../dist/code/browser/framexml/FrameXmlBoot.js");
-  const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/FrameXmlCorpus.js");
-  const { CannedWorldSeam } = await import("../dist/code/browser/framexml/CannedWorldSeam.js");
-  const { loadFrameXmlOptionsChain } = await import("../dist/code/browser/framexml/FrameXmlOptionsOwner.js");
+  const { FrameXmlBoot } = await import("../dist/code/browser/framexml/runtime/FrameXmlBoot.js");
+  const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/runtime/FrameXmlCorpus.js");
+  const { CannedWorldSeam } = await import("../dist/code/browser/framexml/runtime/CannedWorldSeam.js");
+  const { loadFrameXmlOptionsChain } = await import("../dist/code/browser/framexml/menu/FrameXmlOptionsOwner.js");
   const chain = await clientArchives(clientDirectory);
   openedChains.add(chain);
   const decoder = new TextDecoder("utf-8");
@@ -368,9 +368,9 @@ test("the real MPQ options chain replaces the InterfaceOptionsFrame stand-in, an
 
 test("the real MPQ stock backpack click opens and closes through the gated owner", withClient, async () => {
   const { clientArchives } = await import("../tools/mpq.mjs");
-  const { FrameXmlBoot } = await import("../dist/code/browser/framexml/FrameXmlBoot.js");
-  const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/FrameXmlCorpus.js");
-  const { CannedWorldSeam } = await import("../dist/code/browser/framexml/CannedWorldSeam.js");
+  const { FrameXmlBoot } = await import("../dist/code/browser/framexml/runtime/FrameXmlBoot.js");
+  const { FRAMEXML_VERTICAL_TOC } = await import("../dist/code/browser/framexml/runtime/FrameXmlCorpus.js");
+  const { CannedWorldSeam } = await import("../dist/code/browser/framexml/runtime/CannedWorldSeam.js");
   const chain = await clientArchives(clientDirectory);
   openedChains.add(chain);
   const decoder = new TextDecoder("utf-8");

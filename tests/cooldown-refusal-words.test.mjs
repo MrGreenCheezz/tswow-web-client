@@ -26,7 +26,7 @@ const { ACTION_BUTTON_ITEM, ACTION_BUTTON_SPELL } = await import("../dist/code/w
 const { game } = await import("../dist/code/browser/game/Context.js");
 const { useSlot } = await import("../dist/code/browser/ui/ActionSlots.js");
 const { castSpell } = await import("../dist/code/browser/ui/SpellCast.js");
-const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
+const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
 
 const words = (name) => globalString(name) ?? name;
 const SELF = 0x10n;
