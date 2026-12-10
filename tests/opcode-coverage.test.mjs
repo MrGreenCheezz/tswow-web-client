@@ -6,11 +6,12 @@ import { fileURLToPath } from "node:url";
 import { INBOUND_OPCODES, OUTBOUND_OPCODES } from "../dist/code/generated/opcodeCoverage.js";
 import { OPCODES } from "../dist/code/generated/opcodes.js";
 import { OPCODE_BACKLOG } from "../dist/code/world/OpcodeBacklog.js";
+import { familySource, readSource, SOURCE_FAMILIES } from "./source-pins.mjs";
 
 const sourceDir = join(dirname(fileURLToPath(import.meta.url)), "..", "src");
 
 /**
- * Opcodes this client names in its own code. `WorldClient` dispatches through a chain of
+ * Opcodes this client names in its own code. `WorldClient` and its handler files dispatch through chains of
  * `packet.opcode === OPCODES.X` comparisons rather than a table, so until that chain becomes a
  * registry, naming an opcode is the closest thing to declaring a handler for it. A name reached
  * only through a dead branch would pass this
@@ -94,13 +95,15 @@ test("coverage is measured against a whole protocol, not a fragment", () => {
 // ---- 5.29: opcodes accepted on purpose without an effect (src/world/IgnoredOpcodes.ts) ----------
 
 const { IGNORED_OPCODES } = await import("../dist/code/world/IgnoredOpcodes.js");
-const worldClientPath = join(sourceDir, "world", "WorldClient.ts");
 const backlogPath = join(sourceDir, "world", "OpcodeBacklog.ts");
 const stripComments = (text) => text.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/[^\n]*/g, "");
 
-/** Every `if (packet.opcode === OPCODES.A || … ) { … }` branch of WorldClient with its body. */
+/**
+ * Every `if (packet.opcode === OPCODES.A || … ) { … }` branch of WorldClient and of its handler files
+ * (`SOURCE_FAMILIES.worldClient`) with its body.
+ */
 async function worldClientBranches() {
-  const source = await readFile(worldClientPath, "utf8");
+  const source = await familySource("worldClient");
   const opener = /if \(packet\.opcode === OPCODES\.([A-Z0-9_]+)((?:\s*\|\|\s*packet\.opcode === OPCODES\.[A-Z0-9_]+)*)\)\s*\{/g;
   const branches = [];
   let match;
@@ -140,27 +143,35 @@ test("5.29 every ignored opcode is an inbound opcode with a reason, and a plan i
   }
 });
 
-test("5.29 no WorldClient branch drops a packet silently: every effect-free branch goes through #ignore", async () => {
+test("13.13 every handler file of WorldClient is scanned: the family lists them all", async () => {
+  // A handler file left out of the family would keep its branches out of the three checks below.
+  const onDisk = (await readdir(join(sourceDir, "world"))).filter((name) => name.endsWith("Handlers.ts")).map((name) => `world/${name}`);
+  assert.ok(onDisk.length > 0, "the handler files are found");
+  assert.deepEqual(onDisk.filter((path) => !SOURCE_FAMILIES.worldClient.includes(path)), [],
+    "add these to SOURCE_FAMILIES.worldClient in tests/source-pins.mjs");
+});
+
+test("5.29 no WorldClient branch drops a packet silently: every effect-free branch goes through ignorePacket", async () => {
   const bare = (await worldClientBranches())
     // A body that only parses, with or without `return true`, or nothing at all: the `else if`
     // chain of #dispatch needs no return, so a parse-only branch there drops the packet too.
     .filter(({ body }) => /^(?:(?:const [a-zA-Z]+ = )?(?:void )?parse[A-Za-z]+\([^;]*\);?)? ?(?:return(?: true)?;?)?$/.test(body))
     .map(({ names }) => names.join(","));
-  assert.deepEqual(bare, [], "answer these with `return this.#ignore(packet)` and list them in IGNORED_OPCODES, or give them an effect");
+  assert.deepEqual(bare, [], "answer these with `return client.ignorePacket(packet)` and list them in IGNORED_OPCODES, or give them an effect");
 });
 
-test("5.29 the registry and the #ignore branches name the same opcodes", async () => {
+test("5.29 the registry and the ignorePacket branches name the same opcodes", async () => {
   const branches = await worldClientBranches();
   const ignoring = new Set(DISPATCH_CHAIN_IGNORED);
   for (const { names, body } of branches) {
-    if (/^(?:(?:const [a-zA-Z]+ = )?parse[A-Za-z]+\([^;]*\); )?return this\.#ignore\(packet\);?$/.test(body)) {
+    if (/^(?:(?:const [a-zA-Z]+ = )?parse[A-Za-z]+\([^;]*\); )?return (?:this|client)\.ignorePacket\(packet\);?$/.test(body)) {
       for (const name of names) ignoring.add(name);
     }
   }
-  const source = await readFile(worldClientPath, "utf8");
-  assert.match(source, /MSG_MOVE_UPDATE_CAN_TRANSITION_BETWEEN_SWIM_AND_FLY\) \{[\s\S]{0,900}?this\.#ignore\(packet\);\s*return;/,
+  const source = await readSource("world/WorldClient.ts");
+  assert.match(source, /MSG_MOVE_UPDATE_CAN_TRANSITION_BETWEEN_SWIM_AND_FLY\) \{[\s\S]{0,900}?this\.ignorePacket\(packet\);\s*return;/,
     "the four never-built movement relays are counted too");
-  assert.match(source, /OPCODES\.MSG_MOVE_TIME_SKIPPED\) \{[\s\S]{0,400}?parseMovementTimeSkipped\(packet\.payload\);\s*this\.#ignore\(packet\);/,
+  assert.match(source, /OPCODES\.MSG_MOVE_TIME_SKIPPED\) \{[\s\S]{0,400}?parseMovementTimeSkipped\(packet\.payload\);\s*this\.ignorePacket\(packet\);/,
     "the time-skip relay is counted too");
   assert.deepEqual([...ignoring].filter((name) => !IGNORED_OPCODES.has(name)), [], "ignored without a registry entry");
   assert.deepEqual([...IGNORED_OPCODES.keys()].filter((name) => !ignoring.has(name)), [],

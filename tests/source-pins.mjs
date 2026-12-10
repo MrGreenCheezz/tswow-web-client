@@ -196,7 +196,12 @@ export const SOURCE_FAMILIES = {
   movement: ["browser/input/Movement.ts"],
   gateway: ["gateway/Gateway.ts"],
   gatewayConfiguration: ["gateway/GatewayConfiguration.ts"],
-  worldClient: ["world/WorldClient.ts"],
+  // The class, then its packet handlers by topic (13.13): a handler is a module function `handle…(client, packet)`.
+  worldClient: [
+    "world/WorldClient.ts",
+    "world/CalendarHandlers.ts", "world/ChannelHandlers.ts", "world/ContactHandlers.ts", "world/GuildBankHandlers.ts",
+    "world/LfgHandlers.ts", "world/LootRollHandlers.ts", "world/PartyHandlers.ts", "world/PetitionHandlers.ts",
+  ],
   terrain: ["browser/terrain/Terrain.ts"],
   glueStage: ["browser/glue/GlueModelStage.ts"],
 };

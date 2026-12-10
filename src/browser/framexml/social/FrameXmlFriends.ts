@@ -411,7 +411,7 @@ export class FrameXmlFriendsModel {
    * packet replaces `contacts` and is always announced — it is the answer to ShowFriends(), and
    * FriendsList_Update skips its rows until FriendsListFrame is shown (FriendsFrame.lua:352), which
    * FriendsFrame_OnShow does only after asking. A status packet is folded into the held list
-   * (`WorldClient.#applyFriendStatus`), so the friend and ignore halves are compared separately and
+   * (`applyFriendStatus` in `world/ContactHandlers.ts`), so the friend and ignore halves are compared separately and
    * an ignore change does not repaint friends.
    */
   #contactsChanged(): void {

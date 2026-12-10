@@ -508,9 +508,10 @@ test("a selected gossip option may open any server-authored NPC service for that
     "SMSG_SHOW_MAILBOX",
   ]) {
     const block = await opcodeBlock(opcode);
-    assert.ok(ifConditions(block).flat().some((term) => term.includes("this.#pendingGossipServiceGuid")),
+    // `this` in the class, `client` in a handler file.
+    assert.ok(ifConditions(block).flat().some((term) => term.includes(".pendingGossipServiceGuid")),
       `${opcode} must accept the currently selected gossip NPC as well as a direct request`);
-    assertOrder(block, ["this.#pendingGossipServiceGuid", "this.#consumeGossipService("], `${opcode} consumes the gossip service it accepted`);
+    assertOrder(block, [".pendingGossipServiceGuid", ".consumeGossipService("], `${opcode} consumes the gossip service it accepted`);
   }
   const textUpdate = await opcodeBlock("SMSG_NPC_TEXT_UPDATE");
   assert.deepEqual(guardOf(textUpdate, "this.onGossipChanged?.()"), ["this.gossip?.textId === text.id"],

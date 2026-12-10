@@ -636,7 +636,7 @@ export async function enterWorld(character: CharacterSummary): Promise<void> {
   onWorldEvent("WORLD_MESSAGE", (message) => {
     // A banner is an announcement and belongs over the world; a system line is a sentence about
     // the player — a friend coming online, a name that did not resolve — and belongs in chat,
-    // which is where `#recordSystemLine`'s own comment always said it was going.
+    // which is where `recordSystemLine`'s own comment always said it was going.
     if (message.kind === "system") systemLine(message.text);
     else pushCombatLine(message.text, message.kind === "banner" ? "reward" : "muted");
   });

@@ -26,7 +26,7 @@ const unplanned = (reason: string): IgnoredOpcodeReason => ({ kind: "unplanned",
 
 /**
  * Every inbound opcode `WorldClient` accepts without an effect, and why. `WorldClient` answers each
- * through `#ignore`, which counts it in `IgnoredOpcodeLog`; `tests/opcode-coverage.test.mjs` keeps
+ * through `ignorePacket`, which counts it in `IgnoredOpcodeLog`; `tests/opcode-coverage.test.mjs` keeps
  * this map, those branches and the documents in step (no bare branch outside it, no entry without
  * a branch). Wow.exe handler addresses are from read-only Ghidra notes
  * (`.runtime/re-2026-10-01/a4-world/`, registration scan `push handler; push opcode; call`).
