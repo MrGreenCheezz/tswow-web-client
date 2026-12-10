@@ -21,8 +21,9 @@
 **Вход и мир.** Страница открывает к шлюзу WebSocket, шлюз — TCP к серверу и пересылает байты в обе
 стороны. Вход — [`src/auth/`](../src/auth/) (SRP6). Байты в пакеты режет [`src/transport/`](../src/transport/),
 поля читает и пишет [`src/protocol/`](../src/protocol/). Пакеты мира принимает
-[`WorldClient.ts`](../src/world/WorldClient.ts): разбирает их функциями из соседних `*Protocol.ts` и
-складывает итог в состояние мира ([`WorldState.ts`](../src/world/WorldState.ts)). Номера опкодов и поля
+[`WorldClient.ts`](../src/world/WorldClient.ts) и раздаёт обработчикам по темам — файлам `*Handlers.ts`
+рядом; обработчик разбирает пакет функцией из `*Protocol.ts` и записывает итог в поля `WorldClient` и в
+состояние мира ([`WorldState.ts`](../src/world/WorldState.ts)). Номера опкодов и поля
 обновлений — сгенерированные таблицы в `src/generated/` (источник — TrinityCore,
 `tools/generate-protocol.mjs`).
 
@@ -58,8 +59,8 @@ Three.js. Страница говорит с ним через [`render/ClientRe
 
 | Папка | Файлов | Что там |
 | --- | --- | --- |
-| `src/browser/` | 1 320 | страница — таблица ниже |
-| `src/world/` | 169 | протокол мира и состояние мира: `WorldClient.ts`, `WorldState.ts`, разбор пакетов по темам (`*Protocol.ts`) |
+| `src/browser/` | 1 321 | страница — таблица ниже |
+| `src/world/` | 203 | клиент мира: `WorldClient.ts`, обработчики пакетов по темам (`*Handlers.ts`), формат пакетов по темам (`*Protocol.ts`), состояние мира `WorldState.ts` — раздел ниже |
 | `src/gateway/` | 124 | шлюз: `Gateway.ts`, маршруты таблиц, чтение MPQ, DBC и карт |
 | `src/auth/`, `src/transport/`, `src/protocol/` | 13 | вход (SRP6), WebSocket и нарезка пакетов, чтение и запись полей |
 | `src/generated/` | 10 | фасады сгенерированных таблиц; сами таблицы — в `client-data/` и `protocol-data/`, руками не правятся |
@@ -134,12 +135,41 @@ Three.js. Страница говорит с ним через [`render/ClientRe
 | `menu/` | 12 | 2 857 | игровое меню, настройки, помощь и обращения к ГМ |
 | `popups/` | 8 | 2 536 | вопросы сервера и их окна подтверждения |
 
+### `src/world/`
+
+Папка пока плоская; файлы различаются окончанием имени.
+
+| Файлы | Сколько | Что там |
+| --- | ---: | --- |
+| `WorldClient.ts` | 1 (6 763 строки) | класс клиента мира: поля — что клиент знает о мире и персонаже; команды серверу (`castSpell`, `sendMovement`, `offerTradeItem` …); `#dispatch` — раздача пришедших пакетов |
+| `<Тема>Handlers.ts` | 34 (4 602 строки) | что делать с пришедшим пакетом: функция `handle…(client, packet)` из веток `if (packet.opcode === OPCODES.SMSG_…)`; отвечает `true`, если пакет её |
+| `<Тема>Protocol.ts` | 62 | формат пакета: `parse…` читает, `build…` пишет; состояния не держит |
+| `WorldState.ts` и остальные | 106 | объекты мира и их движение, правила (заклинания, перезарядки, бой, транспорт), тексты сообщений |
+
+Обработчики спрашиваются в три захода, порядок задаёт `#dispatch`:
+
+- **Первыми** (`#handleUtilityPacket`, 16 файлов): `Time`, `Gossip`, `Loot`, `Auction`, `LfgQueue`, `Guild`,
+  `Mail`, `Trade`, `Duel`, `Group`, `Chat`, `Item`, `Trainer`, `Death`, `SpellCast`, `Cooldown`. Пакет,
+  взятый здесь, заканчивает `#dispatch`: конец метода (`#activateMover`, `#checkTarget`, `onStateChange`) не
+  выполняется. Эти же обработчики работают во время входа в мир, до запуска основного цикла.
+- **Затем** `MovementControl` — изменения, которые сервер ждёт подтверждёнными (телепорт, скорость, смена карты).
+- **Основная цепочка** — обновления объектов и движение соседей (в самом `#dispatch`), затем
+  `CharacterProgress`, `QuestLog`, `SpellLog`, `Combat`, `GameObject`, `World`, `Party`, `Pet`, `LootRoll`,
+  `GuildBank`, `Calendar`, `Channel`, `Contact`, `Petition`, `Lfg`, `Pvp`, `Session`. После любого из них
+  выполняется конец `#dispatch`.
+
+У каждого пакета одна ветка, поэтому порядок файлов внутри захода ничего не решает. Члены `WorldClient` с
+пометкой `@internal` (их 86) открыты только для файлов обработчиков: код страницы их не вызывает. Новый
+файл обработчиков — это вызов в `WorldClient.ts` и строка в `SOURCE_FAMILIES.worldClient`
+(`tests/source-pins.mjs`); о пропущенной строке напомнит `tests/opcode-coverage.test.mjs`.
+
 ## С чего начать правку
 
 - **Сервер прислал пакет, клиент его не понимает.** В консоли страницы `webclientUnhandledOpcodes()`
   покажет, что пришло и было отброшено. Разбор — чистая функция в `src/world/<Тема>Protocol.ts`; вызов и
-  запись в состояние — в `src/world/WorldClient.ts` (ищите `packet.opcode === OPCODES.SMSG_…`). Поля
-  пакета сверяйте с ядром TrinityCore, не с догадкой.
+  запись в состояние — ветка `if (packet.opcode === OPCODES.SMSG_…)` в `src/world/<Тема>Handlers.ts`
+  (соседние пакеты той же темы ищите по имени опкода в `src/world/`; заходы обработчиков описаны выше).
+  Поля пакета сверяйте с ядром TrinityCore, не с догадкой.
 - **Интерфейс спрашивает функцию API, которой нет или она отвечает пусто.** Имя функции — в таблице в
   `framexml/runtime/FrameXmlWorldSeam.ts`; настоящий ответ — метод в `framexml/runtime/LiveWorldSeam.ts`, ответ для
   страницы разработки `framexml.html` — в `CannedWorldSeam.ts`. Функции, на которые пока отвечает
@@ -179,11 +209,13 @@ Three.js. Страница говорит с ним через [`render/ClientRe
 ## Что ещё не разложено
 
 Раскладка 10.12 убрала 426 файлов из корня `src/browser/` и разложила 407 файлов `framexml/` по областям
-игры. Дальше по плану (13.11–13.13):
+игры; разбиение 10.12 вынесло из `WorldClient.ts` обработчики пакетов (10 970 строк → 6 763). Дальше по
+плану (13.11–13.13):
 
 - **Плоские папки:** `ui/` — 213 файлов (раскладывается после удаления окон на HTML, пункт 4.17: большая
-  часть этих файлов уйдёт), `src/world/` — 169, `src/gateway/` — 124.
-- **Большие файлы:** `render/WorldRenderer3D.ts` — 19 973 строки, `world/WorldClient.ts` — 10 970,
-  `framexml/runtime/LiveWorldSeam.ts` — 10 677, `ui/framexml_compat/FrameXmlDomRenderer.ts` — 6 010,
+  часть этих файлов уйдёт), `src/world/` — 203, `src/gateway/` — 124.
+- **Большие файлы:** `render/WorldRenderer3D.ts` — 19 973 строки, `framexml/runtime/LiveWorldSeam.ts` —
+  10 677, `world/WorldClient.ts` — 6 763 (в нём остались поля и около 450 коротких команд; самый длинный
+  метод — 135 строк), `ui/framexml_compat/FrameXmlDomRenderer.ts` — 6 010,
   `framexml/runtime/CannedWorldSeam.ts` — 4 812, `framexml/runtime/FrameXmlWorldMount.ts` — 4 787,
   `gateway/Gateway.ts` — 4 566. Всего в `src` 4 файла длиннее 5 000 строк и 13 — от 2 000 до 5 000.
