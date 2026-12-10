@@ -28,7 +28,6 @@ async function keyVerbs() {
     "../ui/ActionSlots.js": { useSlot: (column, page) => pressed.push(protocol.actionSlot(page, column)) },
     "./Bindings.js": bindings,
     "../../world/ActionBarProtocol.js": protocol,
-    "../ui/NativeHudReplacement.js": hud,
     "../game/Context.js": { game: { world: {} } },
   });
   const model = new FrameXmlBindingModel({ runAction: actions.runAction });

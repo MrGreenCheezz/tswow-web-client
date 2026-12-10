@@ -17,7 +17,7 @@ import {
 
 // The current Water module through the dist path (the source hook transpiles it, `--dist` runs the
 // build). Importing `src/browser/water/Water.ts` directly stopped resolving once Water.ts took a value
-// import of `./TextureLoad.js` (ARC-2 S1): Node's type stripping does not map `.js` to `.ts`.
+// import of `../data/TextureLoad.js` (ARC-2 S1): Node's type stripping does not map `.js` to `.ts`.
 const currentWater = await import("../dist/code/browser/water/Water.js");
 
 const PROFILE_ON = Object.freeze({

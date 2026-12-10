@@ -281,7 +281,7 @@ function bareNames(file, text, map) {
   text.split("\n").forEach((line, index) => {
     for (const match of line.matchAll(/(["'`])((?:[A-Za-z0-9_]+\/)*[A-Za-z0-9_]+(?:\.[a-z]+)?\.ts)\1/g)) {
       const to = moved.get(posix.basename(match[2]));
-      if (to !== undefined && !`/${to}`.endsWith(`/${match[2]}`)) found.push(`${file}:${index + 1}: "${match[2]}" (now ${to})`);
+      if (to !== undefined && (!match[2].includes("/") || !`/${to}`.endsWith(`/${match[2]}`))) found.push(`${file}:${index + 1}: "${match[2]}" (now ${to})`);
     }
   });
   return found;

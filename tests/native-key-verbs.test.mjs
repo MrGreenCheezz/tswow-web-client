@@ -72,8 +72,6 @@ async function harness({ classId = 1, sheath = 0, equipment = {}, health = 100, 
       toggleFrameXmlBackpack: () => calls.push(["backpack"]),
       toggleFrameXmlBag: (container) => { calls.push(["bag", container]); return container !== 3; },
     },
-    "../ui/Bags.js": {
-    },
     "../ui/ActionSlots.js": {
       getActionBarPage: () => page, turnActionPage: (next) => { page = next + 1; calls.push(["page", next]); },
       actionPageViewable: (page0) => stockLayout.mainPageViewable(page0, (bar) => shownBars.includes(bar)), // L7 4.16b

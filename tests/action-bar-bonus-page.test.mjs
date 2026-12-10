@@ -208,7 +208,7 @@ async function nativeActionBar() {
     },
     "./IconImage.js": { spellIconUrl: (iconId) => `icon ${iconId}` },
     "./SpellNames.js": { ensureSpellNames: (ids) => requested.push(...ids) },
-    "../ui/GameWindows.js": { notifyHudLayout: () => { counts.layouts += 1; } },
+    "./GameWindows.js": { notifyHudLayout: () => { counts.layouts += 1; } },
   });
   const actions = await isolatedModule("browser/input/Actions", {
     "../ui/ActionSlots.js": bar,

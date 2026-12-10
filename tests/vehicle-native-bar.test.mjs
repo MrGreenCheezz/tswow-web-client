@@ -212,7 +212,7 @@ async function petBar() {
     "./IconImage.js": { spellIconUrl: () => undefined },
     "./DragGhost.js": { beginIconDrag() {} },
     "./PetSpellbook.js": { PET_SPELL_DRAG_FORMAT: "text/pet-spell", nativePetBook: () => ({ placeSpell() {} }) },
-    "../ui/GameWindows.js": { notifyHudLayout() {} },
+    "./GameWindows.js": { notifyHudLayout() {} },
     "./VehicleBarGates.js": {
       nativeVehicleGates: (world) => gates.nativeVehicleGates(world, state.tables),
       stockOwnsVehicleRow: () => state.stock,
