@@ -21,24 +21,24 @@ import type { CreatureModelMetadata } from "../../gateway/CreatureModelMetadata.
 import {
   M2_TO_SCENE, addSkinnedClips, buildSkinnedTemplateFrom, instantiateSkinned, resolveAnimation,
   type SkinnedInstance, type SkinnedTemplate,
-} from "../AnimatedModel.js";
-import { attachmentOffset, boneOf } from "../Attachment.js";
+} from "../models/AnimatedModel.js";
+import { attachmentOffset, boneOf } from "../models/Attachment.js";
 import { GlueWornPieces } from "../glue/GlueWornPieces.js"; // 15.11 6.18
 import { figureGlowSlots } from "../glue/FigureGlow.js"; // 15.11 6.14
-import { enchantGlowTables, itemEnchantments } from "../ItemEnchantments.js"; // 15.11 6.14
+import { enchantGlowTables, itemEnchantments } from "../data/ItemEnchantments.js"; // 15.11 6.14
 import {
   CHARACTER_OPTIONS_VERSION, CREATURE_MODEL_VERSION, CharacterAtlasClient, appearanceKey,
   type CharacterAppearance,
-} from "../CharacterAtlas.js";
-import { EVERY_GEOSET, characterSlots, type BuiltModel } from "../ModelBuild.js"; // 05.10-A7a-G 6.18: geosetList → figureGeosets
-import { figureGeosets } from "../FigureGeosets.js"; // 05.10-A7a-G 6.18
-import { ModelTextureLoader } from "../TextureLoad.js";
+} from "../models/CharacterAtlas.js";
+import { EVERY_GEOSET, characterSlots, type BuiltModel } from "../models/ModelBuild.js"; // 05.10-A7a-G 6.18: geosetList → figureGeosets
+import { figureGeosets } from "../models/FigureGeosets.js"; // 05.10-A7a-G 6.18
+import { ModelTextureLoader } from "../data/TextureLoad.js";
 import { raceName } from "../ui/UnitSnapshot.js";
 import {
   TEXTURE_TYPE_BODY, TEXTURE_TYPE_OBJECT_SKIN, decodeWvaAnimations, decodeWvm9, isWvm9, textureUrl,
   visualAnimationsUrl, visualModelUrl,
   type WvmModel, type WvmSkeletonClip,
-} from "../Wvm.js";
+} from "../models/Wvm.js";
 import {
   LAB_FLAT_COLOUR, buildForLab, labAttachmentLines, labSummary,
   type LabAttachmentLine, type LabPanel,

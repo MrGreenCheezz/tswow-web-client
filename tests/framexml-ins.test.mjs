@@ -20,7 +20,7 @@ const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/F
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
 const { EventBus } = await import("../dist/code/world/EventBus.js");
 const { game } = await import("../dist/code/browser/game/Context.js");
-const { itemEnchantments } = await import("../dist/code/browser/ItemEnchantments.js");
+const { itemEnchantments } = await import("../dist/code/browser/data/ItemEnchantments.js");
 
 const call = (name, seam, ...args) => FRAMEXML_SEAM_BINDINGS[name](seam, args);
 const field = (name) => UPDATE_FIELDS[name].offset;

@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { AO_NORMAL_FLOOR, bakeVertexAo, displaceByHeight, smoothModel, submeshKinds } from "../tools/model-polish.mjs";
 import { encodeWvm9, WVM9_NORMALS_CARRY_AO } from "../tools/wvm.mjs";
-import { decodeWvm9 } from "../dist/code/browser/Wvm.js";
-import { MODEL_AO_NORMAL_FLOOR } from "../dist/code/browser/ModelVertexAo.js";
+import { decodeWvm9 } from "../dist/code/browser/models/Wvm.js";
+import { MODEL_AO_NORMAL_FLOOR } from "../dist/code/browser/models/ModelVertexAo.js";
 
 /** A model from vertex records `[x, y, z, nx, ny, nz, u, v]` and triangles, one opaque lit submesh by default. */
 function meshOf(vertices, triangles, { batch = {}, extraSubmesh } = {}) {

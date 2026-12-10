@@ -14,7 +14,7 @@
 //    the ',' to the next ' ' (atof); then x' = (x + offX) * 33.333 (0x00a3e554) and y' = (y + offY) / 1024 * 34133.33
 //    (0x00a1c8a0, 0x009e2ac8). The bounds are widened by 50 yards (0x009f22ec).
 //  - 0x0077eed0 asks with the point (17066.67 - y, 17066.67 - x) (0x009e2acc), so x' runs along -y of the world and y'
-//    along -x. The browser takes it from there (`src/browser/ZoneLightOutlines.ts`).
+//    along -x. The browser takes it from there (`src/browser/lighting/ZoneLightOutlines.ts`).
 //
 // Nothing is guessed when the file is not this build: a missing file, another image base, a table entry that is not
 // a map/light pair or a string that is not such a path leaves the outlines out, and the map's light is what

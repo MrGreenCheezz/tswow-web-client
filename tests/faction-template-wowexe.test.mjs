@@ -9,7 +9,7 @@ import {
   factionTemplateRank,
 } from "../dist/code/world/FactionTemplateReaction.js";
 import { loadFactionData } from "../dist/code/gateway/FactionMetadata.js";
-import { FactionClient } from "../dist/code/browser/FactionClient.js";
+import { FactionClient } from "../dist/code/browser/data/FactionClient.js";
 import { game } from "../dist/code/browser/game/Context.js";
 import { canAttackUnit, reactionBetween as unitReaction, reactionTo, unitReactionToPlayer } from "../dist/code/browser/game/Targeting.js";
 import { LiveWorldSeam } from "../dist/code/browser/framexml/LiveWorldSeam.js";

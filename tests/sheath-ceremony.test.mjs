@@ -3,7 +3,7 @@
 // 0x00736b60 → 0x00735820 → `CM2Model::SetBoneSequence` (0x00832ab0), and moves the piece at the clip's own
 // `$SHR`/`$SHL` event (0x00732650 → 0x00732500 → 0x007310a0). Only the active player's ToggleSheath
 // (0x0051a6b0 → 0x006e23a0 → 0x00736d30(next, 0, 0)) does it; a field update (0x00737aa0 → 0x00736d30(byte,
-// 1, 1)) moves the pieces at once. See src/browser/SheathCeremony.ts and src/browser/SheathArms.ts.
+// 1, 1)) moves the pieces at once. See src/browser/units/SheathCeremony.ts and src/browser/units/SheathArms.ts.
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
@@ -11,21 +11,21 @@ import {
   rendererMember, rendererSource,
 } from "./source-pins.mjs";
 import * as THREE from "three";
-import { buildSkinnedTemplateFrom, instantiateSkinned, applyGlobalSequenceBones } from "../dist/code/browser/AnimatedModel.js";
+import { buildSkinnedTemplateFrom, instantiateSkinned, applyGlobalSequenceBones } from "../dist/code/browser/models/AnimatedModel.js";
 import {
   HIP_SHEATH_ANIMATION, KEY_BONE_SHOULDER_LEFT, KEY_BONE_SHOULDER_RIGHT, SHEATH_ANIMATION, SHEATH_ECHO_WAIT_MS,
   SHEATH_EVENTS, SHEATH_EVENT_MEDIAN, SHEATH_REQUEST_WAIT_MS, armOfPiece, beginSheathCeremony, ceremonyBusyUntil,
   ceremonySheath, ownSheathRefused, publishOwnSheathRig, requestOwnSheath, resetOwnSheath, rigRefusesSheath,
   settleSheathCeremony, sheathAnimationFor, sheathArmPlans, sheathEventFraction, stepOwnSheath, takeOwnSheathRequest,
-} from "../dist/code/browser/SheathCeremony.js";
+} from "../dist/code/browser/units/SheathCeremony.js";
 import {
   keyBoneSubtree, poseSheathArm, resetArmBones, sheathArmPlaying, sheathArmWeight,
-} from "../dist/code/browser/SheathArms.js";
-import { closedHandsFor, HAND_RIGHT, HANDS_CLOSED_ANIMATION } from "../dist/code/browser/HandsClosed.js";
-import { worldAttachmentPoint } from "../dist/code/browser/SheathPoints.js";
-import { SHEATH_MELEE, SHEATH_RANGED, SHEATH_UNARMED } from "../dist/code/browser/Attachment.js";
+} from "../dist/code/browser/units/SheathArms.js";
+import { closedHandsFor, HAND_RIGHT, HANDS_CLOSED_ANIMATION } from "../dist/code/browser/models/HandsClosed.js";
+import { worldAttachmentPoint } from "../dist/code/browser/units/SheathPoints.js";
+import { SHEATH_MELEE, SHEATH_RANGED, SHEATH_UNARMED } from "../dist/code/browser/models/Attachment.js";
 import { ANIMATION_IDS } from "../dist/code/generated/animations.js";
-import { decodeWvm9 } from "../dist/code/browser/Wvm.js";
+import { decodeWvm9 } from "../dist/code/browser/models/Wvm.js";
 import { m2Animations, parseM2, parseM2Skeleton } from "../tools/m2.mjs";
 import { encodeWvm9 } from "../tools/wvm.mjs";
 

@@ -1,6 +1,6 @@
 import type { WorldClient } from "../../world/WorldClient.js";
 import type { WorldObjectState, WorldPosition } from "../../world/WorldState.js";
-import { gameObjectType } from "../SimpleScene.js";
+import { gameObjectType } from "../ui/SimpleScene.js";
 import { UPDATE_FIELDS } from "../../generated/updateFields.js";
 import {
   GO_FLAG_NOT_SELECTABLE, GO_TYPE_GUILD_BANK, GO_TYPE_MAILBOX, GO_TYPE_TEXT, interactiveGameObjectType,

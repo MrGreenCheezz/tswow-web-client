@@ -3,7 +3,7 @@ import test from "node:test";
 import { clearWorldContextOrder } from "./source-pins-w2-input.mjs";
 import * as THREE from "three";
 
-import { LiquidTextureClient } from "../dist/code/browser/Water.js";
+import { LiquidTextureClient } from "../dist/code/browser/water/Water.js";
 
 const settle = async (turns = 4) => {
   for (let turn = 0; turn < turns; turn++) await new Promise((resolve) => setImmediate(resolve));

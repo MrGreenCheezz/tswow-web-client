@@ -3,10 +3,10 @@ import test from "node:test";
 import * as THREE from "three";
 import { methodHarness, rendererSource, withInertFields } from "./source-pins.mjs";
 import { GROUND_COVER_BUDGET, GROUND_COVER_MARGIN, createGroundCoverCellCache, groundCoverDistanceScale,
-  groundCoverRecipeSource, scatterGroundCover } from "../dist/code/browser/GroundCover.js";
-import { createGroundCoverFadeUniforms, installGroundCoverFade, GROUND_COVER_FADE_MARKER } from "../dist/code/browser/GroundCoverFade.js";
-import { installVegetationWind, vegetationWindProfile } from "../dist/code/browser/VegetationWind.js";
-import { shouldReselect } from "../dist/code/browser/RenderStats.js";
+  groundCoverRecipeSource, scatterGroundCover } from "../dist/code/browser/terrain/GroundCover.js";
+import { createGroundCoverFadeUniforms, installGroundCoverFade, GROUND_COVER_FADE_MARKER } from "../dist/code/browser/terrain/GroundCoverFade.js";
+import { installVegetationWind, vegetationWindProfile } from "../dist/code/browser/sky/VegetationWind.js";
+import { shouldReselect } from "../dist/code/browser/render/RenderStats.js";
 // Extract the production synchronous update rather than duplicate its reselection/fade logic.
 // 13.09 (09.12): through `methodHarness` + `withInertFields` (was a hand-made TypeScript extraction of the renderer
 // file alone); the fields the rule reads before writing them are set to `undefined` explicitly.

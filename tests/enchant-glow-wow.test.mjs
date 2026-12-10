@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { assertGuard, assertSomeGuard, ifConditions, rendererMember } from "./source-pins.mjs";
 import * as THREE from "three";
-import { noGlowTint } from "../dist/code/browser/WeaponGlow.js";
-import { glowRigOnly, mountGlowBodies, poseGlowBodies } from "../dist/code/browser/WeaponGlowBody.js";
+import { noGlowTint } from "../dist/code/browser/effects/WeaponGlow.js";
+import { glowRigOnly, mountGlowBodies, poseGlowBodies } from "../dist/code/browser/effects/WeaponGlowBody.js";
 
 // 13.10 6.14: weapon enchant glows as Wow.exe 3.3.5a 12340 hangs them (read-only Ghidra).
 // 0x004ea8f0 (ItemVisuals of an item model) loads slot i's ItemVisualEffects model and calls

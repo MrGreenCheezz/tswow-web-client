@@ -3,8 +3,8 @@ import test from "node:test";
 import * as THREE from "three";
 
 import { portraitView } from "./fixtures/portrait-view.mjs"; // 22.10 ARC-2 S3b
-import { ResourceAccountingLedger } from "../dist/code/browser/ResourceAccounting.js";
-import { benchmarkResourceCheckpoint } from "../dist/code/browser/RenderBenchmarkRuntime.js";
+import { ResourceAccountingLedger } from "../dist/code/browser/render/ResourceAccounting.js";
+import { benchmarkResourceCheckpoint } from "../dist/code/browser/bench/RenderBenchmarkRuntime.js";
 
 function emptyIdentitySection(bytesName) {
   return {

@@ -3,7 +3,7 @@
  * declares an `M2Light` point light — named by the gateway so the browser asks for them as soon as a tile
  * lists a placement, as it asks for lamps.
  *
- * The browser's lamp catalog (`src/browser/LightTemplateCatalog.ts`) knows a lamp before it is built by
+ * The browser's lamp catalog (`src/browser/lighting/LightTemplateCatalog.ts`) knows a lamp before it is built by
  * its name: the enhanced profile's heuristic (flame and glow cards, unlit lamp glass, lantern panes, fire
  * emitters; `modelFixtureLights`) only ever reads a model whose file name reads as a lamp, torch or fire.
  * A model's own M2 lights are the one way a model with any other name lights, and only the file says so:
@@ -15,7 +15,7 @@
  *   GET /visual/lit-models?v=1[&vg=<visual generation>]  ->  { "version": 1, "models": ["world\\…\\x.m2", …] }
  *
  * Paths lower case with backslashes. 111 of the 22,587 models of this client; 6.9 KB. Shared by the
- * gateway route (`src/gateway/LitModelIndexRoute.ts`), the browser (`src/browser/LitModelIndexClient.ts`)
+ * gateway route (`src/gateway/LitModelIndexRoute.ts`), the browser (`src/browser/data/LitModelIndexClient.ts`)
  * and the bench (`bench/lookdev.mjs --lit-models`).
  */
 

@@ -94,7 +94,7 @@ const { usePanelHost } = await import("../dist/code/browser/ui/Widgets.js");
 const controls = await import("../dist/code/browser/input/Controls.js");
 const movement = await import("../dist/code/browser/input/Movement.js");
 const bindings = await import("../dist/code/browser/input/Bindings.js");
-const { startVehicleData } = await import("../dist/code/browser/VehicleClient.js");
+const { startVehicleData } = await import("../dist/code/browser/data/VehicleClient.js");
 const { OPCODES } = await import("../dist/code/generated/opcodes.js");
 const { MOVEMENT_FLAGS } = await import("../dist/code/world/MovementProtocol.js");
 const {

@@ -5,8 +5,8 @@ import {
   EnvironmentClient,
   TERRAIN_GRID_SIZE,
   terrainGridFootprint,
-} from "../dist/code/browser/Terrain.js";
-import { sameEnvironmentPlacement } from "../dist/code/browser/EnvironmentPlacementIdentity.js";
+} from "../dist/code/browser/terrain/Terrain.js";
+import { sameEnvironmentPlacement } from "../dist/code/browser/environment/EnvironmentPlacementIdentity.js";
 
 // 22.10 (7.34): Stormwind's city WMO is listed in 16 environment tiles under one id with equal fields. A tile landing
 // or leaving must not hand the renderer another copy: it rebuilds a placement whose object changed, and the city

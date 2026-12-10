@@ -1,9 +1,9 @@
-import type { ItemMetadata } from "../ItemMetadata.js";
+import type { ItemMetadata } from "../data/ItemMetadata.js";
 import type { ItemTemplate } from "../../world/QueryCacheProtocol.js";
 import {
   itemTooltipContent, itemTooltipFor, resetStockTooltipRedraws, type ItemTooltipContext, type ItemTooltipRandom,
 } from "../ui/ItemTooltip.js";
-import { itemLinkRandom } from "../ItemRandomProperties.js"; // 06.11 (3.12)
+import { itemLinkRandom } from "../data/ItemRandomProperties.js"; // 06.11 (3.12)
 import { game } from "../game/Context.js";
 import { sessionSpellInfoRow } from "./FrameXmlSpellInfo.js"; // 3.43 (15.11, names10)
 import { unknownLabel } from "../ui/Format.js";

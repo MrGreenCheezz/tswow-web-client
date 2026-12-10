@@ -1,4 +1,4 @@
-import { minimapBlip, type WorldPoint } from "../MinimapGeometry.js";
+import { minimapBlip, type WorldPoint } from "../minimap/MinimapGeometry.js";
 
 /**
  * 7.57 (11.11): the minimap ping as Wow.exe 12340 raises it to the interface.

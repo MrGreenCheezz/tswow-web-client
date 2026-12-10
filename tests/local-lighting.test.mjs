@@ -2,21 +2,21 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import * as THREE from "three";
 import { rendererHarness, withInertFields } from "./source-pins.mjs";
-import { fixtureLightClockMs } from "../dist/code/browser/FixtureLightClock.js";
-import { renderSwitches } from "../dist/code/browser/RenderSwitches.js";
+import { fixtureLightClockMs } from "../dist/code/browser/lighting/FixtureLightClock.js";
+import { renderSwitches } from "../dist/code/browser/render/RenderSwitches.js";
 import {
   LocalLightSelection, localLightFalloff, modelFixtureLights, sampleFixtureLight,
-} from "../dist/code/browser/LocalLighting.js";
-import { applyWorldLight, createWorldLightUniforms, setWorldLightDaylight } from "../dist/code/browser/WorldLighting.js";
-import { lightingProfile } from "../dist/code/browser/LightingQuality.js";
-import { fixtureLightSource } from "../dist/code/browser/FixtureLightSources.js"; // 06.10-render-fix
-import { LOCAL_LIGHT_FOCUS_AHEAD } from "../dist/code/browser/CinematicLights.js"; // 22.10 (7.36)
-import { LightHalos } from "../dist/code/browser/LightHalos.js"; // 22.10 (7.36)
-import { FarLightGlows } from "../dist/code/browser/FarLightGlows.js"; // 22.10 (7.46)
-import { LightTemplateCatalog } from "../dist/code/browser/LightTemplateCatalog.js"; // 24.10 (7.50)
-import { sampleFixtureLightKept } from "../dist/code/browser/LightTemplateMotion.js"; // 15.11 (7.50)
-import { PrelitLights } from "../dist/code/browser/PrelitLights.js"; // 24.10 (7.50)
-import { LightPools } from "../dist/code/browser/LightPools.js"; // 24.10 (7.50)
+} from "../dist/code/browser/lighting/LocalLighting.js";
+import { applyWorldLight, createWorldLightUniforms, setWorldLightDaylight } from "../dist/code/browser/lighting/WorldLighting.js";
+import { lightingProfile } from "../dist/code/browser/lighting/LightingQuality.js";
+import { fixtureLightSource } from "../dist/code/browser/lighting/FixtureLightSources.js"; // 06.10-render-fix
+import { LOCAL_LIGHT_FOCUS_AHEAD } from "../dist/code/browser/lighting/CinematicLights.js"; // 22.10 (7.36)
+import { LightHalos } from "../dist/code/browser/lighting/LightHalos.js"; // 22.10 (7.36)
+import { FarLightGlows } from "../dist/code/browser/lighting/FarLightGlows.js"; // 22.10 (7.46)
+import { LightTemplateCatalog } from "../dist/code/browser/lighting/LightTemplateCatalog.js"; // 24.10 (7.50)
+import { sampleFixtureLightKept } from "../dist/code/browser/lighting/LightTemplateMotion.js"; // 15.11 (7.50)
+import { PrelitLights } from "../dist/code/browser/lighting/PrelitLights.js"; // 24.10 (7.50)
+import { LightPools } from "../dist/code/browser/lighting/LightPools.js"; // 24.10 (7.50)
 
 const close = (a, b) => assert.ok(Math.abs(a - b) < 1e-6, `${a} != ${b}`);
 const lampName = "World\\Generic\\Human\\Passive Doodads\\Lampposts\\DuskwoodLamppost.m2";

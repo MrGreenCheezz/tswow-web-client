@@ -49,7 +49,7 @@ const bar = await isolatedUi("PetBar", {
     PET_SPELL_DRAG_FORMAT: "text/pet-spell",
     nativePetBook: () => ({ placeSpell: (index, spellId) => placed.push([index, spellId]) }),
   },
-  "../GameWindows.js": { notifyHudLayout() {} },
+  "../ui/GameWindows.js": { notifyHudLayout() {} },
 });
 
 const SELF = 1n;

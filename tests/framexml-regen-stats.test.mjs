@@ -12,7 +12,7 @@ const {
   frameXmlCritChanceFromAgility, frameXmlHealthRegenFromSpirit, frameXmlManaRegenFromSpirit, FRAMEXML_MANA_REGEN_EPSILON,
 } = await import("../dist/code/browser/framexml/FrameXmlRegenStats.js");
 const { characterRegenTablesFrom, CHARACTER_REGEN_ROUTE_VERSION, CHARACTER_REGEN_ROUTE_PATH } =
-  await import("../dist/code/browser/CharacterRegenClient.js");
+  await import("../dist/code/browser/data/CharacterRegenClient.js");
 const { CHARACTER_REGEN_VERSION, loadCharacterRegen } = await import("../dist/code/gateway/CharacterRegenMetadata.js");
 const { CATALOG_ROUTES } = await import("../dist/code/gateway/CatalogRoutes.js");
 

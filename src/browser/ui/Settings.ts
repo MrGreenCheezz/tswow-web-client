@@ -9,7 +9,7 @@
  */
 
 import { refreshActionSlots } from "./ActionSlots.js";
-import { setAutoQualityCeiling } from "../AutoQuality.js";
+import { setAutoQualityCeiling } from "../render/AutoQuality.js";
 import { game } from "../game/Context.js";
 import {
   cameraCeilingYards, coerceSetting, settingBoolean, settingDefinition, settingNumber,
@@ -19,9 +19,9 @@ import { SettingsAccountStore } from "./SettingsAccountStore.js";
 import { setStockCVarSlots } from "./StockCVarSlots.js";import { comparisonGraphicsSettings } from "./ComparisonProfile.js";
 import { enhancedGraphicsSettings } from "./EnhancedGraphics.js";
 import { setFpsCounterVisible } from "./FpsCounter.js";
-import { frameLimitOverride, setFrameLimit } from "../FrameLimit.js"; // 25.10
-import { setParticleDensity } from "../Particles.js"; // 11.11 (6.15)
-import { registerAccountDataFlush } from "../AccountDataFlush.js"; // widgets9 5.37
+import { frameLimitOverride, setFrameLimit } from "../render/FrameLimit.js"; // 25.10
+import { setParticleDensity } from "../effects/Particles.js"; // 11.11 (6.15)
+import { registerAccountDataFlush } from "../data/AccountDataFlush.js"; // widgets9 5.37
 
 /**
  * 5.37 (15.11): the ones Wow.exe keeps as CVars of the account's or the character's config slot are read from

@@ -8,7 +8,7 @@ import { readScalingStatDistributions, readScalingStatValues } from "../dist/cod
 import {
   itemScaledStats, itemScaling, itemScalingArmor, itemScalingDps, itemScalingLevel, itemScalingMultiplier,
   itemScalingTables,
-} from "../dist/code/browser/ItemScaling.js";
+} from "../dist/code/browser/data/ItemScaling.js";
 import { itemTooltipContent } from "../dist/code/browser/ui/ItemTooltip.js";
 import { globalString } from "../dist/code/generated/globalStrings.js";
 import { gameTooltipItemStats, gameTooltipStatTableKnown } from "../dist/code/browser/glue/GlueTooltipStatDelta.js";
@@ -195,7 +195,7 @@ test("frameXmlScaled: what the flags take from the level's row; null before the 
 
 /** The page's enchantment client with this test's heirloom tables, as a gateway since `?v=4` answers. */
 async function loadedClient(origin) {
-  const { itemEnchantments } = await import("../dist/code/browser/ItemEnchantments.js");
+  const { itemEnchantments } = await import("../dist/code/browser/data/ItemEnchantments.js");
   const previous = globalThis.fetch;
   globalThis.fetch = async () => ({ ok: true, json: async () => ({
     enchantments: [], gems: [],

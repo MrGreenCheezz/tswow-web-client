@@ -292,7 +292,7 @@ test("05.10 review: ShowHelm() with no argument is 0x00815500's default (true), 
 });
 
 test("05.10 review: the session warm-up asks for the look unitModelFor asks for (hidden pieces left out)", async () => {
-  const { SessionAssetWarmup } = await import("../dist/code/browser/AssetWarmup.js");
+  const { SessionAssetWarmup } = await import("../dist/code/browser/data/AssetWarmup.js");
   for (const flags of [0, HIDE_HELM, HIDE_CLOAK, HIDE_HELM | HIDE_CLOAK]) {
     const warmed = [];
     const framed = [];

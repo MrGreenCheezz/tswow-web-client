@@ -1,4 +1,4 @@
-import type { ItemMetadata } from "../ItemMetadata.js";
+import type { ItemMetadata } from "../data/ItemMetadata.js";
 import type { VendorInventory } from "../../world/VendorProtocol.js";
 import type { VendorCost } from "../../gateway/VendorCostMetadata.js";
 

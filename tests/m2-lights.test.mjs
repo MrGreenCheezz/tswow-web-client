@@ -4,8 +4,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import * as THREE from "three";
-import { M2_LIGHT_REACH, modelFixtureLights, sampleFixtureLight } from "../dist/code/browser/LocalLighting.js";
-import { resetRenderSwitches, setRenderSwitches } from "../dist/code/browser/RenderSwitches.js";
+import { M2_LIGHT_REACH, modelFixtureLights, sampleFixtureLight } from "../dist/code/browser/lighting/LocalLighting.js";
+import { resetRenderSwitches, setRenderSwitches } from "../dist/code/browser/render/RenderSwitches.js";
 
 const constant = (components, ...values) => ({ interpolation: 0, globalSequence: -1, components,
   tracks: [{ sequence: 0, times: new Uint32Array([0]), values: new Float32Array(values) }] });

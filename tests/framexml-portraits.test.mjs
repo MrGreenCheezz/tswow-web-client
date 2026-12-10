@@ -8,9 +8,9 @@ import * as THREE from "three";
 // (framexml/FrameXmlPortraits.ts) and the unit-token resolution behind it.
 const {
   portraitCircleMask, portraitOpaqueGround, portraitTextureOutput,
-} = await import("../dist/code/browser/PortraitRenderer.js");
+} = await import("../dist/code/browser/portrait/PortraitRenderer.js");
 // 22.10 ARC-2 S3b: the stock registry and the stock-ground mark are the page's (PortraitCanvasBridge.ts).
-const { PORTRAIT_STOCK_GROUND, StockPortraitTargets } = await import("../dist/code/browser/PortraitCanvasBridge.js");
+const { PORTRAIT_STOCK_GROUND, StockPortraitTargets } = await import("../dist/code/browser/portrait/PortraitCanvasBridge.js");
 const { portraitView } = await import("./fixtures/portrait-view.mjs");
 const {
   createFrameXmlStockPortraits, frameXmlPortraitUnitGuid, frameXmlInteractionNpcGuid,

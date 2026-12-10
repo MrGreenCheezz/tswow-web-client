@@ -1,12 +1,12 @@
 import {
   CHARACTER_PORTRAIT_SLOT, FOCUS_TARGET_PORTRAIT_SLOT, PAPERDOLL_PORTRAIT_SLOT, PARTY_PORTRAIT_SLOTS,
   QUEST_GIVER_PORTRAIT_SLOT, type PortraitSlot,
-} from "../PortraitRenderer.js";
-import { PORTRAIT_STOCK_GROUND, PortraitCanvasBridge, type PortraitTarget } from "../PortraitCanvasBridge.js"; // 22.10 ARC-2 S3b
+} from "../portrait/PortraitRenderer.js";
+import { PORTRAIT_STOCK_GROUND, PortraitCanvasBridge, type PortraitTarget } from "../portrait/PortraitCanvasBridge.js"; // 22.10 ARC-2 S3b
 import {
   HUD_PORTRAIT_CSS_PIXELS, portraitCanvasBackingPixels, setPortraitCanvasBackingStore,
-} from "../PortraitCanvas.js";
-import type { WorldRenderer3D } from "../WorldRenderer3D.js";
+} from "../portrait/PortraitCanvas.js";
+import type { WorldRenderer3D } from "../render/WorldRenderer3D.js";
 import { game } from "../game/Context.js";
 import { unit as unitField } from "../../world/Fields.js";
 import {

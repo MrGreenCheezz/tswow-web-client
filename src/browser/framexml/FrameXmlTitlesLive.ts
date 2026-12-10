@@ -8,7 +8,7 @@ import { UPDATE_FIELDS } from "../../generated/updateFields.js";
 import { readField, unit as unitField } from "../../world/Fields.js";
 import type { WorldClient } from "../../world/WorldClient.js";
 import type { WorldObjectState } from "../../world/WorldState.js";
-import { CharTitleClient } from "../CharTitleClient.js";
+import { CharTitleClient } from "../data/CharTitleClient.js";
 import { game } from "../game/Context.js";
 import {
   FRAMEXML_KNOWN_TITLE_WORDS, FrameXmlTitleModel, frameXmlTitleCatalog,

@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { createTerrainProbe } from "../dist/code/browser/input/Movement.js";
 import { LIQUID_UNKNOWN, newCharacterMotion, stepCharacter } from "../dist/code/browser/game/Physics.js";
 import { CollisionSource } from "../dist/code/browser/game/CollisionSource.js";
-import { TerrainTile } from "../dist/code/browser/Terrain.js";
+import { TerrainTile } from "../dist/code/browser/terrain/Terrain.js";
 import { decodeCollisionModel, encodeCollisionModel } from "../dist/code/world/CollisionFormat.js";
 import { parseVMapModelGroups } from "../dist/code/gateway/VMapModel.js";
 import { parseVMapTile } from "../dist/code/gateway/VMapProtocol.js";

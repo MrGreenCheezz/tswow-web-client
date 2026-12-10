@@ -7,14 +7,14 @@ import * as THREE from "three";
 import {
   CINEMATIC_TUNING, CinematicPost, VOLUME_CASCADES, VOLUME_CONTEXT_TEXELS, VOLUME_FADE_YARDS, VOLUME_REACH_YARDS,
   VOLUME_STEPS, volumeScatter,
-} from "../dist/code/browser/CinematicPost.js";
+} from "../dist/code/browser/sky/CinematicPost.js";
 import {
   VOLUME_SIDE_CONTRAST_FROM, VOLUME_SIDE_CONTRAST_FULL, VOLUME_SIDE_GAIN, VOLUME_SOFTEN_SPACING, VOLUME_SOFTEN_TAPS,
   volumeSideBeam,
-} from "../dist/code/browser/CinematicVolumeSide.js";
+} from "../dist/code/browser/sky/CinematicVolumeSide.js";
 import {
   VOLUME_SOFTEN_PASSES, VOLUME_WIDTH_FROM, VOLUME_WIDTH_FULL, VOLUME_WIDTH_TEXELS, volumeBeamWidthKeep,
-} from "../dist/code/browser/CinematicVolumeWidth.js";
+} from "../dist/code/browser/sky/CinematicVolumeWidth.js";
 
 const close = (actual, expected, epsilon = 1e-9) =>
   assert.ok(Math.abs(actual - expected) <= epsilon, `${actual} != ${expected}`);
@@ -195,8 +195,8 @@ test("22.10 (7.30): a thin volume beam fades, a wide one is kept", () => {
 test("22.10 (7.30): the sun's effects fade where the client draws no sun", async () => {
   // Owner, 22.10: «в некоторых местах солнце лишнее». Hellfire (HellfireSkyBox, flags 0), owner
   // settings: mean luma 40.7 -> 31.5 with the sun's glare and haze warmth gone; Elwynn unchanged.
-  const { clientDrawsSun, stepSunShown, SUN_SHOWN_RATE } = await import("../dist/code/browser/CinematicSunGate.js");
-  const { skyboxCoversSky } = await import("../dist/code/browser/SkyCelestials.js");
+  const { clientDrawsSun, stepSunShown, SUN_SHOWN_RATE } = await import("../dist/code/browser/sky/CinematicSunGate.js");
+  const { skyboxCoversSky } = await import("../dist/code/browser/sky/SkyCelestials.js");
   assert.equal(clientDrawsSun(true, false), true);
   assert.equal(clientDrawsSun(true, skyboxCoversSky(true, 0)), false, "a LightSkybox without Flags & 2 covers the sky");
   assert.equal(clientDrawsSun(true, skyboxCoversSky(true, 2)), true, "an overlay skybox (Flags & 2) keeps the sun");

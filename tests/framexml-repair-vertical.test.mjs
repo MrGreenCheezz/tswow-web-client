@@ -16,7 +16,7 @@ const { WorldStore } = await import("../dist/code/world/WorldStore.js");
 const { WorldState } = await import("../dist/code/world/WorldState.js");
 const { buildRepairItem } = await import("../dist/code/world/RepairProtocol.js");
 const { game } = await import("../dist/code/browser/game/Context.js");
-const { repair } = await import("../dist/code/browser/Repair.js");
+const { repair } = await import("../dist/code/browser/game/Repair.js");
 const { clientDirectory } = await import("../tools/paths.mjs");
 const { openClientArchives } = await import("../tools/mpq.mjs");
 
@@ -153,7 +153,7 @@ test("stock MerchantFrame repair over the live seam: buttons, the repair cursor,
     // The repair cursor's tooltips: SetInventoryItem's third value and SetBagItem's second are the
     // price, which PaperDollItemSlotButton_OnEnter (PaperDollFrame.lua:1346) and
     // ContainerFrameItemButton_OnEnter (ContainerFrame.lua:775) add as REPAIR_COST.
-    const { durabilityClient } = await import("../dist/code/browser/DurabilityClient.js");
+    const { durabilityClient } = await import("../dist/code/browser/data/DurabilityClient.js");
     const catalog = { version: 1, costs: [[10, ...Array.from({ length: 21 }, (_, index) => 100 + index), ...Array.from({ length: 8 }, (_, index) => 200 + index)]],
       quality: [[1, 1], [2, 0.6], [3, 1], [4, 0.8], [5, 1], [6, 1], [7, 1.2], [8, 1.25], [9, 1.44], [10, 2.5], [11, 1.728], [12, 3], [13, 0], [14, 0], [15, 1.2], [16, 1.25]] };
     globalThis.fetch = async () => new Response(JSON.stringify(catalog), { status: 200, headers: { "content-type": "application/json" } });

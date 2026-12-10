@@ -75,7 +75,7 @@ const { reactionBetween } = await import("../dist/code/world/FactionRules.js");
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
 const { seatAllowsInteraction } = await import("../dist/code/world/SeatInteraction.js");
 const { seatClickRefused } = await import("../dist/code/browser/game/SeatClick.js");
-const { startVehicleData, vehicleCatalog } = await import("../dist/code/browser/VehicleClient.js");
+const { startVehicleData, vehicleCatalog } = await import("../dist/code/browser/data/VehicleClient.js");
 const {
   VEHICLE_CATALOG_VERSION, VEHICLE_COLUMN, VEHICLE_FORMAT, VEHICLE_SEAT_COLUMN, VEHICLE_SEAT_FORMAT, vehicleCatalogFrom,
 } = await import("../dist/code/world/VehicleDbc.js");

@@ -1,25 +1,25 @@
 // 22.10 ARC-2 S2b — the lookups the world renderer made into main-thread clients while drawing (the game-object
 // display rows, the creature display rows for a mount and the stand-in ledger, the collision models a building's
 // water is built from) and the sampler the ground reticle's rings were laid with are plain data now: a pushed
-// RenderLookups record (src/browser/RenderLookups.ts, src/browser/game/RenderLookupsBuilder.ts) and the rings'
-// sampled heights (src/browser/SelectionRingHeights.ts). The data must cross `structuredClone`, answer exactly
+// RenderLookups record (src/browser/renderworker/RenderLookups.ts, src/browser/game/RenderLookupsBuilder.ts) and the rings'
+// sampled heights (src/browser/units/SelectionRingHeights.ts). The data must cross `structuredClone`, answer exactly
 // what the functions answered, and start no download the renderer did not ask for.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { UPDATE_FIELDS } from "../dist/code/generated/updateFields.js";
 import { unit } from "../dist/code/world/Fields.js";
-import { CollisionClient } from "../dist/code/browser/CollisionClient.js";
-import { GameObjectMetadataClient } from "../dist/code/browser/GameObjectMetadata.js";
+import { CollisionClient } from "../dist/code/browser/data/CollisionClient.js";
+import { GameObjectMetadataClient } from "../dist/code/browser/gameobjects/GameObjectMetadata.js";
 import { encodeCollisionModel } from "../dist/code/world/CollisionFormat.js";
 import {
   NO_RENDER_LOOKUPS, creatureDisplayAnswered, mountDisplayModel,
-} from "../dist/code/browser/RenderLookups.js";
+} from "../dist/code/browser/renderworker/RenderLookups.js";
 import { RenderLookupsBuilder, collisionModelName } from "../dist/code/browser/game/RenderLookupsBuilder.js";
 import {
   GROUND_TARGET_POINT_RING, SELECTION_RING_SEGMENTS, sampleGroundTargetRings, sampleSelectionRingHeights,
-} from "../dist/code/browser/SelectionRingHeights.js";
-import { buildSelectionRingGeometry, updateSelectionRing } from "../dist/code/browser/WorldRenderer3D.js";
+} from "../dist/code/browser/units/SelectionRingHeights.js";
+import { buildSelectionRingGeometry, updateSelectionRing } from "../dist/code/browser/render/WorldRenderer3D.js";
 import { groundRingHeights } from "../dist/code/browser/game/GroundTargetPreview.js";
 
 const F = UPDATE_FIELDS;
@@ -123,11 +123,11 @@ test("a mount and the display-answered test read the pushed creature rows as the
     // Loop.ts `loopCreatureDisplayAnswered` was `game.creatureModels?.get(displayId) !== undefined`.
     assert.equal(creatureDisplayAnswered(displayId, lookups.creatureDisplays), client.get(displayId) !== undefined);
   }
-  assert.match(source("CreatureModelClient.ts"), /get displays\(\): ReadonlyMap<number, CreatureModelMetadata> \{\s*return this\.#cache;/,
+  assert.match(source("data/CreatureModelClient.ts"), /get displays\(\): ReadonlyMap<number, CreatureModelMetadata> \{\s*return this\.#cache;/,
     "the pushed rows are the very cache `get` reads");
   assert.match(source("ui/UnitModels.ts"), /return mountDisplayModel\(object, creatureModels\);/,
     "the UI's mount lookup and the renderer's are one function");
-  assert.match(source("GameObjectMetadata.ts"), /get displays\(\): ReadonlyMap<number, GameObjectDisplayMetadata> \{\s*return this\.#cache;/);
+  assert.match(source("gameobjects/GameObjectMetadata.ts"), /get displays\(\): ReadonlyMap<number, GameObjectDisplayMetadata> \{\s*return this\.#cache;/);
 });
 
 test("collision models: peeked for the environment's WMOs, downloaded only for what the renderer missed", async () => {
@@ -217,7 +217,7 @@ test("the reticle's ring heights lay the rings exactly where the sampler laid th
 });
 
 test("draw no longer takes the lookup functions, and nothing sets a collision function", () => {
-  const renderer = source("WorldRenderer3D.ts");
+  const renderer = source("render/WorldRenderer3D.ts");
   const drawAt = renderer.indexOf("  draw(\n");
   const signature = renderer.slice(drawAt, renderer.indexOf("): WorldSubmissionReceipt | undefined {", drawAt));
   assert.ok(drawAt >= 0 && signature.length > 0, "the draw signature is found");

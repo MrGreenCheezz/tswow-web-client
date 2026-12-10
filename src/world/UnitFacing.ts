@@ -54,7 +54,7 @@
  *   with Flags VEHICLE_SEAT_FLAG_REC_HAS_VEHICLE_ENTER_ANIM (0x400000) whose VehicleEnterAnim plays and whose FlagsB
  *   has 0x800000 points the vehicle at its boarding passenger, with the animation's key bone at +0x168 (0x23 and up
  *   read as the root, 0x1a); 0x00757280 clears both when an animation on that bone ends, 0x00757900 when the kit is
- *   reset (browser/VehicleFacesPassenger.ts).
+ *   reset (browser/units/VehicleFacesPassenger.ts).
  */
 
 import { CREATURE_MOVEMENT_CHASE_RATES, EMOTE_FLAGS } from "../generated/animations.js"; // 5.32
@@ -169,7 +169,7 @@ function faceable(object: WorldObjectState, target: WorldObjectState | undefined
 /**
  * What 0x00735f60 turns `object` toward, or undefined when it keeps its own facing, in the original's order.
  * `selfGuid` is the active player. `seatFlags`: "none" off a vehicle seat, else the seat row's Flags (undefined while
- * the row is not known, which reads as no row). `vehicleAim`: the vehicle's own aim (+0xf5c +0x160, browser/VehicleFacesPassenger.ts).
+ * the row is not known, which reads as no row). `vehicleAim`: the vehicle's own aim (+0xf5c +0x160, browser/units/VehicleFacesPassenger.ts).
  */
 function facingChoice(
   object: WorldObjectState,

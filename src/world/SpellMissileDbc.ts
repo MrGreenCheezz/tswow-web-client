@@ -1,6 +1,6 @@
 // 11.02-E: the missile tables a trajectory cast needs — every SpellMissile.dbc row and the SpellMissileID
 // of every Spell.dbc row that names one — as `GET /dbc/spell-missiles?v=1` is to carry them and as the
-// page holds them (browser/SpellMissileClient.ts).
+// page holds them (browser/effects/SpellMissileClient.ts).
 //
 // Wow.exe 3.3.5a 12340 (Ghidra, read-only; .runtime/re-2026-10-03/l1102e/r1-r4.c) reads both tables on
 // the client: the cast sender (0x0080ac90) looks the spell's SpellMissileID (the in-memory spell record's

@@ -197,11 +197,11 @@ test("world player equipment survives metadata arrival and rebuilds all playable
   const { clientDirectory, dbcDirectory } = await import("../tools/paths.mjs");
   const { parseM2 } = await import("../tools/m2.mjs");
   const { encodeWvm9 } = await import("../tools/wvm.mjs");
-  const { decodeWvm9 } = await import("../dist/code/browser/Wvm.js");
-  const { CreatureModelClient } = await import("../dist/code/browser/CreatureModelClient.js");
+  const { decodeWvm9 } = await import("../dist/code/browser/models/Wvm.js");
+  const { CreatureModelClient } = await import("../dist/code/browser/data/CreatureModelClient.js");
   const { buildModel, characterSlots, worldCharacterGeosets } =
-    await import("../dist/code/browser/ModelBuild.js");
-  const { CHARACTER_APPEARANCE_VERSION } = await import("../dist/code/browser/CharacterAtlas.js");
+    await import("../dist/code/browser/models/ModelBuild.js");
+  const { CHARACTER_APPEARANCE_VERSION } = await import("../dist/code/browser/models/CharacterAtlas.js");
   const { CharacterAppearanceIndex } = await import("../dist/code/gateway/CharacterAppearance.js");
 
   const archives = await clientArchives(clientDirectory());

@@ -1,4 +1,4 @@
-// 05.10-A7a-E2 (6.14): the effect models' meshes on the glow anchors (browser/WeaponGlowBody.ts), the
+// 05.10-A7a-E2 (6.14): the effect models' meshes on the glow anchors (browser/effects/WeaponGlowBody.ts), the
 // display's own glow through the attached piece's displayId (gateway CharacterAppearance/NpcWeapons,
 // browser NpcWeapons/ItemEnchantments), and the renderer's hook lines.
 import assert from "node:assert/strict";
@@ -9,13 +9,13 @@ import {
 } from "./source-pins.mjs";
 import * as THREE from "three";
 import { loadItemVisualSlots } from "../dist/code/gateway/ItemEnchantments.js";
-import { attachedGlow } from "../dist/code/browser/ItemEnchantments.js";
-import { attachGlowAnchors, detachGlowAnchors, glowAnchorsOf, glowEmitterEntries, glowPlacement } from "../dist/code/browser/WeaponGlow.js";
+import { attachedGlow } from "../dist/code/browser/data/ItemEnchantments.js";
+import { attachGlowAnchors, detachGlowAnchors, glowAnchorsOf, glowEmitterEntries, glowPlacement } from "../dist/code/browser/effects/WeaponGlow.js";
 import {
   glowHasMesh, makeGlowBody, mountGlowBodies, pinGlowBuilds, poseGlowBodies,
   fadeGlowEmitters, glowBodyMeshes, glowShown, // 05.10: ревью E2 — the unit's opacity and visibility
-} from "../dist/code/browser/WeaponGlowBody.js";
-import { NpcWeaponClient, heldWeapons } from "../dist/code/browser/NpcWeapons.js";
+} from "../dist/code/browser/effects/WeaponGlowBody.js";
+import { NpcWeaponClient, heldWeapons } from "../dist/code/browser/units/NpcWeapons.js";
 import { UPDATE_FIELDS } from "../dist/code/generated/updateFields.js";
 
 let dbcDirectory;

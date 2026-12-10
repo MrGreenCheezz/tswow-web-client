@@ -1,18 +1,18 @@
 import "./style.css";
-import { SimpleScene } from "./SimpleScene.js";
-import { WorldRenderer3D } from "./WorldRenderer3D.js";
+import { SimpleScene } from "./ui/SimpleScene.js";
+import { WorldRenderer3D } from "./render/WorldRenderer3D.js";
 import { game } from "./game/Context.js";
 import { captureRenderTelemetry, recentFrameHitches, startRenderLoop } from "./game/Loop.js";
 import {
   benchmarkBrowserFromUserAgent, captureBenchmarkEnvironment, captureBenchmarkWebGl,
   type BenchmarkJsonObject,
-} from "./BenchmarkManifest.js";
-import { benchmarkMetadataSettings } from "./BenchmarkMetadataSettings.js"; // 09.12
-import type { FormalRenderBenchmarkConsoleApi } from "./FormalRenderBenchmarkConsole.js";
-import type { LiveFormalRenderGraphicsConfiguration } from "./LiveFormalRenderBenchmarkHost.js";
+} from "./bench/BenchmarkManifest.js";
+import { benchmarkMetadataSettings } from "./bench/BenchmarkMetadataSettings.js"; // 09.12
+import type { FormalRenderBenchmarkConsoleApi } from "./bench/FormalRenderBenchmarkConsole.js";
+import type { LiveFormalRenderGraphicsConfiguration } from "./bench/LiveFormalRenderBenchmarkHost.js";
 import {
   renderBenchmarkRuntime, type LiveRenderBenchmarkSummary, type RenderBenchmarkRuntimeStatus,
-} from "./RenderBenchmarkRuntime.js";
+} from "./bench/RenderBenchmarkRuntime.js";
 import { wireControls } from "./input/Controls.js";
 import {
   gameWindows, gatewayInput, glueHost, glueStage, glueStatus, resetLayout, world3dCanvas, worldCanvas,
@@ -24,15 +24,15 @@ import { gatewayOverride, gatewaySocketUrl } from "./glue/FrontDoor.js";
 import { settings } from "./ui/Settings.js";
 import { settingNumber } from "./ui/SettingsModel.js";
 import { wirePerformanceCapture } from "./ui/PerformanceCapture.js";
-import { installPatchChainWatch } from "./PatchChainChanged.js";
-import { gatewayOrigin as defaultGatewayOrigin, pageGatewayPolicy } from "./Environment.js";
+import { installPatchChainWatch } from "./data/PatchChainChanged.js";
+import { gatewayOrigin as defaultGatewayOrigin, pageGatewayPolicy } from "./data/Environment.js";
 import { installNativeAppShell } from "./app/NativeAppShell.js";
 import { installFullscreen } from "./app/Fullscreen.js"; // 10.28 (26.10)
 import { installFirstEntryTrace } from "./app/FirstEntryTrace.js"; // 10.29 (26.10)
 import {
   GlueServerUnavailableError, probeGlueServer, showGlueLoadFailure, showGlueServerUnavailable,
 } from "./glue/GlueRetry.js";
-import { renderWorkerChosen } from "./RenderWorkerStart.js"; // 22.10 ARC-2 S6b, 12.14
+import { renderWorkerChosen } from "./renderworker/RenderWorkerStart.js"; // 22.10 ARC-2 S6b, 12.14
 import { mountWorldRenderWorker, worldRendererCanvas } from "./app/RenderWorkerMount.js"; // 22.10 ARC-2 S6b
 
 /**
@@ -94,9 +94,9 @@ async function installRenderBenchmarkConsoles(): Promise<void> {
     { FormalRenderBenchmarkRunner },
     { createLiveFormalRenderBenchmarkHost },
   ] = await Promise.all([
-    import("./FormalRenderBenchmarkConsole.js"),
-    import("./FormalRenderBenchmarkRunner.js"),
-    import("./LiveFormalRenderBenchmarkHost.js"),
+    import("./bench/FormalRenderBenchmarkConsole.js"),
+    import("./bench/FormalRenderBenchmarkRunner.js"),
+    import("./bench/LiveFormalRenderBenchmarkHost.js"),
   ]);
 
 function captureLiveBenchmarkEnvironment(

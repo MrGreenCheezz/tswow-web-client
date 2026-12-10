@@ -11,8 +11,8 @@ import { OPCODES } from "../../generated/opcodes.js";
 import { UPDATE_FIELDS } from "../../generated/updateFields.js"; // 12.10 7.33
 import { GO_TYPE_DUNGEON_DIFFICULTY, dungeonDifficultyObjectShown } from "../../world/DungeonDifficultyObject.js"; // 12.10 7.33
 import { formatGameTime, halfMinuteOfDay } from "../../world/GameTimeProtocol.js";
-import { GhostLightFade } from "../LightStateFade.js"; // 05.10-A7b-5 (7.15)
-import { stampGlareRays } from "../SkyGlareOcclusion.js"; // 15.11 (sky8, 7.04)
+import { GhostLightFade } from "../lighting/LightStateFade.js"; // 05.10-A7b-5 (7.15)
+import { stampGlareRays } from "../sky/SkyGlareOcclusion.js"; // 15.11 (sky8, 7.04)
 import { isPlayerGhost } from "../../world/Fields.js"; // 05.10-A7b-5 (7.15)
 import { unitModel, unitModelInputs, unitModelPeek, unitModelVolatile } from "../ui/UnitModels.js";
 import {
@@ -23,15 +23,15 @@ import {
   type EyeLiquidSurface,
 } from "./Physics.js";
 import { collisionLiquidEyeSubmerged, collisionModelLiquidAtEye } from "./CollisionLiquid.js";
-import { terrainGridDependencyFootprint, terrainGridIndex } from "../Terrain.js";
+import { terrainGridDependencyFootprint, terrainGridIndex } from "../terrain/Terrain.js";
 import { updateZoneSound } from "./ZoneSound.js";
 import { updateWeatherSound } from "./WeatherAmbience.js";
 import { updateCombatSounds } from "./CombatSounds.js";
 import {
   CAMERA_DEFAULT_EYE_HEIGHT, CAMERA_DEFAULT_PIVOT_HEIGHT, createCamera,
-} from "../SimpleScene.js";
+} from "../ui/SimpleScene.js";
 import { advanceCameraFrame, cameraAllowsUpwardOrbit } from "./CameraRig.js";
-import { FrameLimiter } from "../FrameLimit.js"; // 25.10
+import { FrameLimiter } from "../render/FrameLimit.js"; // 25.10
 import { characterMotion } from "../input/Movement.js"; // L8 5.14
 import { cameraWaterSurface } from "./CameraWater.js"; // L8 5.14
 import { terrainProbe } from "../input/Movement.js"; // 5.14 (15.11)
@@ -51,22 +51,22 @@ import { vehicleCamera } from "./VehicleCamera.js"; // 11.02-GF3
 import { cameraViews } from "./CameraViews.js"; // DEC-B 3.11
 import { cameraSaved } from "./CameraSaved.js"; // 5.14
 import { advanceCameraOptions } from "./CameraOptionsLive.js"; // 5.14 (11.11)
-import { vehicleCatalog } from "../VehicleClient.js"; // 11.02-GF3
-import { itemEnchantments } from "../ItemEnchantments.js";
+import { vehicleCatalog } from "../data/VehicleClient.js"; // 11.02-GF3
+import { itemEnchantments } from "../data/ItemEnchantments.js";
 import { RenderInputsBuilder } from "./RenderInputsBuilder.js"; // 22.10 ARC-2 S2a
 import { acceptRendererReports } from "./RendererReportsMain.js"; // 22.10 ARC-2 S4b
 import { RenderLookupsBuilder } from "./RenderLookupsBuilder.js"; // 22.10 ARC-2 S2b
-import { UnitLookPrefetch } from "../UnitPrefetch.js"; // 22.10 (6.26)
+import { UnitLookPrefetch } from "../units/UnitPrefetch.js"; // 22.10 (6.26)
 import {
   resultGameObjectCorners, resultUnitEyeHeight, resultUnitHeight, resultUnitPivotHeight,
-} from "../RenderResults.js"; // 22.10 ARC-2 S3a
-import { acceptSeatResults } from "../VehiclePassengerOverlay.js"; // 22.10 ARC-2 S3a
-import { RenderBridgeLoopback, renderBridgeMode } from "../RenderBridgeLoopback.js"; // 22.10 ARC-2 S5
+} from "../renderworker/RenderResults.js"; // 22.10 ARC-2 S3a
+import { acceptSeatResults } from "../units/VehiclePassengerOverlay.js"; // 22.10 ARC-2 S3a
+import { RenderBridgeLoopback, renderBridgeMode } from "../renderworker/RenderBridgeLoopback.js"; // 22.10 ARC-2 S5
 import { updateCastBars } from "../ui/CastBar.js";
 import { updateActionBar } from "../ui/ActionBar.js";
 import { updateMirrorTimers } from "../ui/MirrorTimers.js";
 import { currentAreaId, updateMinimap } from "../ui/Minimap.js";
-import { updateLiveAreaLocator } from "../AreaLocatorLive.js"; // 05.10-A7b-4
+import { updateLiveAreaLocator } from "../terrain/AreaLocatorLive.js"; // 05.10-A7b-4
 import { updateWorldMap } from "../ui/WorldMap.js";
 import { updateHeadOverlay } from "../ui/HeadOverlay.js";
 import { plateArt, plateSource, selectionRingColour } from "../ui/NamePlates.js";
@@ -81,7 +81,7 @@ import { notice, updateNotices } from "../ui/Notices.js";
 import { updatePetBar } from "../ui/PetBar.js";
 import { updateTotems } from "../ui/Totems.js";
 import { noteWorldFrameCpu, updateFpsCounter } from "../ui/FpsCounter.js"; // 25.10 (12.14): + noteWorldFrameCpu
-import { autoQualityDue, autoQualityStatus, updateAutoQuality } from "../AutoQuality.js";
+import { autoQualityDue, autoQualityStatus, updateAutoQuality } from "../render/AutoQuality.js";
 import { updateLoadingScreen, worldPhysicsReady } from "../ui/LoadingScreen.js";
 import { updateCustomPackets, updateModuleWindowList } from "../ui/Diagnostics.js";
 import { debugTime, debugWeather, recordDebugLight } from "./DebugOverrides.js";
@@ -92,16 +92,16 @@ import {
 import {
   FullFrameClock, LONG_FRAME_THRESHOLD_MS, makeRenderTelemetrySnapshot, summarizeFrameHitch,
   topSectionAverages, type FrameHitch, type RenderTelemetrySnapshot,
-} from "../RenderStats.js";
-import type { BenchmarkClientReadinessInput } from "../RenderBenchmarkReadiness.js";
-import { ResourceAccountingLedger } from "../ResourceAccounting.js";
-import { renderBenchmarkRuntime } from "../RenderBenchmarkRuntime.js";
-import { formalRenderBenchmarkExclusiveActive } from "../RenderBenchmarkExclusiveLease.js";
+} from "../render/RenderStats.js";
+import type { BenchmarkClientReadinessInput } from "../bench/RenderBenchmarkReadiness.js";
+import { ResourceAccountingLedger } from "../render/ResourceAccounting.js";
+import { renderBenchmarkRuntime } from "../bench/RenderBenchmarkRuntime.js";
+import { formalRenderBenchmarkExclusiveActive } from "../bench/RenderBenchmarkExclusiveLease.js";
 import {
   addCheckpointSection, beginPerformanceCaptureFrame, captureFrameSections, endPerformanceCaptureFrame,
   performanceCaptureActive, recordRenderWorkerFrame,
 } from "./PerformanceCapture.js";
-import type { RenderWorkerResultSteps } from "../RenderWorkerClient.js"; // 22.10 ARC-2 S6b
+import type { RenderWorkerResultSteps } from "../renderworker/RenderWorkerClient.js"; // 22.10 ARC-2 S6b
 import { pageEnvironmentRange } from "./PageEnvironmentRange.js"; // 22.10 (12.14)
 import { showWorkerResourceStatuses } from "../app/ResourceStatusLines.js"; // 22.10 (12.14)
 import { resourceStatusTargets } from "../app/ResourceStatusTargets.js"; // 22.10 (12.14)

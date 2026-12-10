@@ -3,7 +3,7 @@ import test from "node:test";
 import {createHash} from "node:crypto";
 import {rendererSource} from "./source-pins.mjs";
 import * as THREE from "three";
-import {TERRAIN_GRID_SIZE} from "../dist/code/browser/Terrain.js";
+import {TERRAIN_GRID_SIZE} from "../dist/code/browser/terrain/Terrain.js";
 import {rendererMethods, streamingHarness, waterFixture} from "./terrain-streaming-harness.mjs";
 
 const source=await rendererSource(); // 13.09 (09.12): the renderer family through the shared reader

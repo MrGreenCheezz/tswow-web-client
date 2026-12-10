@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import * as THREE from "three";
 
-import { ModelTextureLoader, loadImageTexture, registerPendingTextureView } from "../dist/code/browser/TextureLoad.js";
+import { ModelTextureLoader, loadImageTexture, registerPendingTextureView } from "../dist/code/browser/data/TextureLoad.js";
 
 // Model textures are decoded off the main thread and shared by URL. An <img> handed to WebGL is
 // decoded again inside the draw that first samples it; the bitmap has to carry the texels that

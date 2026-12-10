@@ -7,10 +7,10 @@ import test from "node:test";
 import { parseAdtPlacements } from "../tools/adt-placements.mjs";
 import {
   biodomeDrawRange, clearDoodadModelBoxes, doodadWorldGroundExtent, recordDoodadModelBox,
-} from "../dist/code/browser/DoodadReach.js";
-import { validateEnvironmentTileReport } from "../dist/code/browser/EnvironmentTileDecode.js";
-import { environmentDrawRange, environmentRankInRange } from "../dist/code/browser/WorldRenderer3D.js";
-import { EnvironmentGridIndex } from "../dist/code/browser/EnvironmentGridIndex.js";
+} from "../dist/code/browser/wmo/DoodadReach.js";
+import { validateEnvironmentTileReport } from "../dist/code/browser/environment/EnvironmentTileDecode.js";
+import { environmentDrawRange, environmentRankInRange } from "../dist/code/browser/render/WorldRenderer3D.js";
+import { EnvironmentGridIndex } from "../dist/code/browser/environment/EnvironmentGridIndex.js";
 
 function chunk(tag, payload) {
   const header = Buffer.alloc(8);

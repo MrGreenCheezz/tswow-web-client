@@ -9,7 +9,7 @@ const GROUND_DOODAD_DIRECTORY = "World\\NoDXT\\Detail\\";
 
 /** One `GroundEffectTexture` row, as the browser needs it. */
 export interface GroundEffect {
-  /** How many doodads a growing cell gets. See the density note in `src/browser/GroundCover.ts`. */
+  /** How many doodads a growing cell gets. See the density note in `src/browser/terrain/GroundCover.ts`. */
   density: number;
   /**
    * `TerrainType.ID`: what a footstep on this ground sounds like.

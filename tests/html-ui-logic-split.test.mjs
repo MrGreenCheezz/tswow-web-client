@@ -116,7 +116,7 @@ test("the quest data asks the server with no window, and tells one when it exist
       buildQuestLogView: () => [{ questId: 7, objectives: [] }],
       buildCarriedItemCounts: () => new Map(),
     },
-    "../Inventory.js": { playerInventory: () => undefined },
+    "../game/Inventory.js": { playerInventory: () => undefined },
   });
   data.bindQuestLogStore({ events: { on } }, world);
   listeners.get("PLAYER_QUEST_LOG_UPDATE")({ guid: 1n });

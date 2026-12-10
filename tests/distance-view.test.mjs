@@ -7,17 +7,17 @@ import * as THREE from "three";
 import {
   DISTANCE_FOG_FAR_SCALE, DISTANCE_FOG_NEAR_SCALE, DISTANCE_FOG_REACH, DISTANCE_HORIZON_RANGE,
   distanceFogRange, distanceHorizonRange,
-} from "../dist/code/browser/DistanceFog.js";
-import { HORIZON_RANGE, OUTER, buildHorizonGeometry } from "../dist/code/browser/Horizon.js";
-import { HorizonBand, buildHorizonBandGeometry, horizonBandTiles } from "../dist/code/browser/HorizonBand.js";
-import { ENVIRONMENT_DETAIL_FAR_MAX, sceneryFarCap } from "../dist/code/browser/SceneryReach.js";
+} from "../dist/code/browser/sky/DistanceFog.js";
+import { HORIZON_RANGE, OUTER, buildHorizonGeometry } from "../dist/code/browser/terrain/Horizon.js";
+import { HorizonBand, buildHorizonBandGeometry, horizonBandTiles } from "../dist/code/browser/terrain/HorizonBand.js";
+import { ENVIRONMENT_DETAIL_FAR_MAX, sceneryFarCap } from "../dist/code/browser/environment/SceneryReach.js";
 import {
   ENVIRONMENT_FAR_RANGE, ENVIRONMENT_RESIDENT_HYSTERESIS, ENVIRONMENT_SHELL_RANGE, ENVIRONMENT_STREAM_RANGE,
   TERRAIN_GRID_SIZE,
-} from "../dist/code/browser/Terrain.js";
+} from "../dist/code/browser/terrain/Terrain.js";
 import {
   environmentDetailScale, environmentDrawRange, environmentSceneryRange, wmoShellRange,
-} from "../dist/code/browser/WorldRenderer3D.js";
+} from "../dist/code/browser/render/WorldRenderer3D.js";
 
 const near = (actual, expected, message) => assert.ok(Math.abs(actual - expected) < 1e-6, message ?? `${actual} != ${expected}`);
 
@@ -114,7 +114,7 @@ test("the band is built off the ring's frame, hidden while stale, gone on the fa
 test("the renderer stretches the fog per frame and builds the band only on unchanged-ring frames", async () => {
   // 13.09 (pins9): the fog's and the band's rules are the behaviour tests above; the renderer's use of them is pinned
   // by member, guard terms and order, not by a character window.
-  const source = await readSource("browser/WorldRenderer3D.ts");
+  const source = await readSource("browser/render/WorldRenderer3D.ts");
   const body = memberSource(source, "#restoreZoneFog");
   assert.match(body, /distanceFogRange\(this\.#zoneFogNear, this\.#zoneFogFar, this\.#lightingProfile\.quality,/);
   // 15.11 (7.66): the scene's range of this frame — the stretched one, or the shaped one on maps from 530 up.

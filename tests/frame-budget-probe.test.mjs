@@ -5,8 +5,8 @@ import test from "node:test";
 // next; a limiter fires at 0.1 ms; a period stacks with two or more fired limiters over 4 ms together.
 const {
   FRAME_BUDGET, FRAME_BUDGET_FIRE_MS, FRAME_BUDGET_STACK_MS, FrameBudgetProbe, frameBudgetProbe,
-} = await import("../dist/code/browser/FrameBudgetProbe.js");
-const { FrameBuildBudget } = await import("../dist/code/browser/FrameBuildBudget.js");
+} = await import("../dist/code/browser/render/FrameBudgetProbe.js");
+const { FrameBuildBudget } = await import("../dist/code/browser/render/FrameBuildBudget.js");
 
 function probeWithClock() {
   const clock = { now: 1000, reads: 0 };

@@ -7,7 +7,7 @@
  * every spell is played once (during the harness's warm-up), so its models and textures load outside the timing.
  */
 
-import { planSpellVisual, type SpellVisualPlan } from "../SpellVisuals.js";
+import { planSpellVisual, type SpellVisualPlan } from "../effects/SpellVisuals.js";
 import type { SpellVisualMetadata } from "../../gateway/SpellVisual.js";
 
 export interface BenchCastsConfig {

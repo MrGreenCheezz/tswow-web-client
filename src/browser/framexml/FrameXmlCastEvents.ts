@@ -33,7 +33,7 @@
  *   the original (harmless: CastingBarFrame only hides the shield).
  */
 
-import type { SpellMetadata } from "../SpellMetadata.js";
+import type { SpellMetadata } from "../data/SpellMetadata.js";
 import type { ActiveAura } from "../../world/AuraProtocol.js";
 
 /** Wow.exe 0x007fecc0's «success» (SPELL_FAILED_UNKNOWN, 187). */

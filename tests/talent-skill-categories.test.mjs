@@ -36,7 +36,7 @@ test("SkillLineCategory is exposed from the real DBC, including Not Displayed", 
 });
 
 test("TalentClient stays not-ready until categories arrive, then exposes an immutable revision", async () => {
-  const { TalentClient } = await import("../dist/code/browser/TalentClient.js");
+  const { TalentClient } = await import("../dist/code/browser/data/TalentClient.js");
   const previousFetch = globalThis.fetch;
   const requests = [];
   const payload = {
@@ -84,7 +84,7 @@ test("TalentClient stays not-ready until categories arrive, then exposes an immu
 });
 
 test("9.05: TalentClient files a tab under every class bit of its mask, custom classes 12/13 included", async () => {
-  const { TalentClient } = await import("../dist/code/browser/TalentClient.js");
+  const { TalentClient } = await import("../dist/code/browser/data/TalentClient.js");
   const previousFetch = globalThis.fetch;
   const tab = (id, classMask, orderIndex = 0) => ({ id, name: `tab${id}`, classMask, petTalentMask: 0, orderIndex });
   const payload = {

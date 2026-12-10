@@ -12,9 +12,9 @@ import test from "node:test";
 import { FALLING_FAR_DROP, FALLING_FAR_MS, fallsFar } from "../dist/code/browser/game/Physics.js";
 import {
   airborneChanged, isBaseIdle, isJumpAnimation, isReallyFalling, mountPoseTransition, poseAnimation, poseTransition,
-} from "../dist/code/browser/AnimatedModel.js";
-import { TRANSITION_SIDECAR_WAIT, settleTransition } from "../dist/code/browser/PendingTransition.js";
-import { poseTransitionGivesWay } from "../dist/code/browser/PoseTransitionCut.js";
+} from "../dist/code/browser/models/AnimatedModel.js";
+import { TRANSITION_SIDECAR_WAIT, settleTransition } from "../dist/code/browser/models/PendingTransition.js";
+import { poseTransitionGivesWay } from "../dist/code/browser/models/PoseTransitionCut.js";
 import {
   assertGuard, assertOrder, assignedExpression, callArguments, familyFunction, ifConditions, initializerOf,
   rendererMember,
@@ -22,7 +22,7 @@ import {
 
 /** `browser/game/Physics.ts`, a part with no family of its own yet. */
 const PHYSICS = ["browser/game/Physics.ts"];
-import { animationPlaysOnUpperBody, unitActionDisplay } from "../dist/code/browser/UnitActionArbiter.js";
+import { animationPlaysOnUpperBody, unitActionDisplay } from "../dist/code/browser/units/UnitActionArbiter.js";
 import { WorldState } from "../dist/code/world/WorldState.js";
 import { MOVEMENT_FLAGS as F } from "../dist/code/world/MovementProtocol.js";
 import { ANIMATION_DATA_AVAILABLE, ANIMATION_IDS as A } from "../dist/code/generated/animations.js";

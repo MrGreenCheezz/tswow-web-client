@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { OPCODES } from "../dist/code/generated/opcodes.js";
 import { PacketWriter } from "../dist/code/protocol/index.js";
-import { CreatureMetadataClient } from "../dist/code/browser/CreatureMetadata.js";
-import { ItemMetadataClient } from "../dist/code/browser/ItemMetadata.js";
+import { CreatureMetadataClient } from "../dist/code/browser/data/CreatureMetadata.js";
+import { ItemMetadataClient } from "../dist/code/browser/data/ItemMetadata.js";
 import { EventBus } from "../dist/code/world/EventBus.js";
 import { WorldClient } from "../dist/code/world/WorldClient.js";
 

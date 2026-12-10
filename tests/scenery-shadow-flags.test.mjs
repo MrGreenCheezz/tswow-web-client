@@ -3,13 +3,13 @@ import test from "node:test";
 
 import * as THREE from "three";
 
-import { SHADOW_CASTER_PRUNE_FRAMES, ShadowCasterList } from "../dist/code/browser/ShadowCasterList.js";
+import { SHADOW_CASTER_PRUNE_FRAMES, ShadowCasterList } from "../dist/code/browser/lighting/ShadowCasterList.js";
 import {
   SCENERY_FAR_SHADOW_MIN_RADIUS, SCENERY_SHADOW_CAST, SCENERY_SHADOW_FAR, SCENERY_SHADOW_MIN_RADIUS,
   SCENERY_SHADOW_RECEIVE, sceneryShadowFlags, sceneryShadowsWanted,
-} from "../dist/code/browser/SceneryShadowFlags.js";
-import { anyPosedFar } from "../dist/code/browser/SceneryFarPosed.js";
-import { LIGHTING_QUALITY_COMPARISON } from "../dist/code/browser/LightingQuality.js";
+} from "../dist/code/browser/lighting/SceneryShadowFlags.js";
+import { anyPosedFar } from "../dist/code/browser/environment/SceneryFarPosed.js";
+import { LIGHTING_QUALITY_COMPARISON } from "../dist/code/browser/lighting/LightingQuality.js";
 import {
   assertEverySiteHooked, assertGuard, assertOrder, assignedExpression, callArguments, methodHarness, rendererMember,
   rendererSource, withInertFields,

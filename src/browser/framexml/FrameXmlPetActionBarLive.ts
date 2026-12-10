@@ -6,14 +6,14 @@ import {
 import { readField } from "../../world/Fields.js";
 import type { WorldClient } from "../../world/WorldClient.js";
 import { isWorldObjectDead, type WorldObjectState } from "../../world/WorldState.js";
-import { spellPowerPool } from "../SpellCastGuard.js";
+import { spellPowerPool } from "../game/SpellCastGuard.js";
 import { spellPowerCostFor } from "../ui/SpellTextCost.js"; // 3.43 (15.11, follow-up)
 import { sessionCostUnitOf } from "../ui/SpellTextPetCost.js"; // 3.43 (15.11, follow-up)
 
 /** 3.43 (15.11, follow-up): 0x008017e0's two special powers — runes (5) and the core's POWER_HEALTH (−2). */
 const POWER_RUNE = 5;
 const POWER_HEALTH = -2;
-import type { SpellMetadata } from "../SpellMetadata.js";
+import type { SpellMetadata } from "../data/SpellMetadata.js";
 import {
   FRAMEXML_CREATURE_TYPE_DEMON, FRAMEXML_PET_ACTION_EVENTS, FRAMEXML_PET_ACTION_IDLE_COOLDOWN,
   FRAMEXML_PET_ACTION_SLOTS, FRAMEXML_PET_BOOK_READY_COOLDOWN,

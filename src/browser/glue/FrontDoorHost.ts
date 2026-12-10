@@ -3,7 +3,7 @@ import { frontDoorReturn, useFrontDoor, type FrontDoorHost } from "./FrontDoor.j
 import { openStatusDialog } from "./GlueMessages.js";
 import { liveGlueWorldConnector } from "./GlueWorldConnector.js";
 import type { WorldClient } from "../../world/WorldClient.js";
-import { gatewayOrigin as defaultGatewayOrigin } from "../Environment.js";
+import { gatewayOrigin as defaultGatewayOrigin } from "../data/Environment.js";
 import { game } from "../game/Context.js";
 import { adoptWorld } from "../app/Login.js";
 import { enterWorld } from "../app/EnterWorld.js";

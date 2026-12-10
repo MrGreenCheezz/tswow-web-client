@@ -14,7 +14,7 @@ import {
   lfgEntriesForSelection,
   parseManualDungeonIds,
   setVisibleLfgSelection,
-} from "../dist/code/browser/LfgDungeons.js";
+} from "../dist/code/browser/data/LfgDungeons.js";
 
 const catalog = Object.freeze([
   Object.freeze({ id: 258, name: "Наксрамас", minLevel: 80, maxLevel: 80, type: 6, difficulty: 1, expansion: 2, description: "" }),

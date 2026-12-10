@@ -3,7 +3,7 @@ import test from "node:test";
 import { CAMERA_WALL_CLEARANCE, CollisionMesh, CollisionWorld } from "../dist/code/browser/game/Collision.js";
 import {
   CAMERA_DEFAULT_DISTANCE, CAMERA_DEFAULT_EYE_HEIGHT, CAMERA_DEFAULT_PITCH, CAMERA_DEFAULT_PIVOT_HEIGHT, createCamera,
-} from "../dist/code/browser/SimpleScene.js";
+} from "../dist/code/browser/ui/SimpleScene.js";
 import {
   CAMERA_FEET_CLEARANCE, CAMERA_FLOOR_CLEARANCE, advanceCameraFrame, cameraFloorHeight,
 } from "../dist/code/browser/game/CameraRig.js";

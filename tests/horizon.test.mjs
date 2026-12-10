@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFile, readdir } from "node:fs/promises";
-import { TERRAIN_GRID_SIZE, TerrainTile } from "../dist/code/browser/Terrain.js";
-import { HORIZON_RANGE, buildHorizonGeometry, decodeHorizon, horizonTiles } from "../dist/code/browser/Horizon.js";
+import { TERRAIN_GRID_SIZE, TerrainTile } from "../dist/code/browser/terrain/Terrain.js";
+import { HORIZON_RANGE, buildHorizonGeometry, decodeHorizon, horizonTiles } from "../dist/code/browser/terrain/Horizon.js";
 
 let directories;
 try {

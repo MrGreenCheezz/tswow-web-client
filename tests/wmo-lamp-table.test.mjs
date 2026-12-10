@@ -5,9 +5,9 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
-import { decodeWwm, decodeWwmGroup } from "../dist/code/browser/WmoModel.js";
-import { WMO_MATERIAL_SIDN } from "../dist/code/browser/WmoMaterials.js";
-import { findWmoLanterns as clientFinder, wmoGroupOpenAir } from "../dist/code/browser/WmoOpenAirLamps.js";
+import { decodeWwm, decodeWwmGroup } from "../dist/code/browser/wmo/WmoModel.js";
+import { WMO_MATERIAL_SIDN } from "../dist/code/browser/wmo/WmoMaterials.js";
+import { findWmoLanterns as clientFinder, wmoGroupOpenAir } from "../dist/code/browser/wmo/WmoOpenAirLamps.js";
 import {
   WMO_GROUP_OPEN_AIR, WMO_RUN_SIDN, buildWmoLampTable, findWmoLanterns, parseWmoLampTable, readWwmLampGroups, readWwmLampMesh,
 } from "../dist/code/world/WmoLampTable.js";

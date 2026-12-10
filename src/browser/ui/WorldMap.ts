@@ -5,10 +5,10 @@ import {
 } from "../framexml/FrameXmlWorldMapPublication.js";
 import type { WorldObjectState } from "../../world/WorldState.js";
 import { game } from "../game/Context.js";
-import type { MapAreaInfo } from "../AreaClient.js";
+import type { MapAreaInfo } from "../data/AreaClient.js";
 import {
   hasMapBounds, worldMapWorld, WORLD_MAP_FRAME_HEIGHT, WORLD_MAP_FRAME_WIDTH,
-} from "../MinimapGeometry.js";
+} from "../minimap/MinimapGeometry.js";
 import { currentAreaId } from "./Minimap.js";
 import {
   questMapObjectiveMarkers, questMarkerProgress,

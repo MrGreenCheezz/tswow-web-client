@@ -4,8 +4,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { parseWmoVisual, wmoGroupMeshes, wmoMaterialTable } from "../tools/wmo-visual.mjs";
 import { WWM_MATERIALS_MAGIC, encodeWwm, encodeWwmGroup } from "../tools/wwm.mjs";
-import { decodeWwm, decodeWwmGroup } from "../dist/code/browser/WmoModel.js";
-import { WMO_SHADER_ENV_METAL, wmoRunMaterial } from "../dist/code/browser/WmoMaterials.js";
+import { decodeWwm, decodeWwmGroup } from "../dist/code/browser/wmo/WmoModel.js";
+import { WMO_SHADER_ENV_METAL, wmoRunMaterial } from "../dist/code/browser/wmo/WmoMaterials.js";
 
 function chunk(tag, payload) {
   const header = Buffer.alloc(8);

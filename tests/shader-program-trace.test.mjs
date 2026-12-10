@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { ShaderProgramTrace } from '../dist/code/browser/ShaderProgramTrace.js';
+import { ShaderProgramTrace } from '../dist/code/browser/render/ShaderProgramTrace.js';
 
 const program = (id, key = 'standard,highp,srgb,42') => ({ id, cacheKey: key, type: 'MeshStandardMaterial' });
 

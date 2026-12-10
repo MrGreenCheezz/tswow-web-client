@@ -4,10 +4,10 @@ import * as THREE from "three";
 import {
   ResourceAccountingLedger,
   visitGeometryBuffers,
-} from "../dist/code/browser/ResourceAccounting.js";
-import { makeRenderTelemetrySnapshot } from "../dist/code/browser/RenderStats.js";
-import { TerrainClient } from "../dist/code/browser/Terrain.js";
-import { TerrainSplatClient } from "../dist/code/browser/TerrainSplat.js";
+} from "../dist/code/browser/render/ResourceAccounting.js";
+import { makeRenderTelemetrySnapshot } from "../dist/code/browser/render/RenderStats.js";
+import { TerrainClient } from "../dist/code/browser/terrain/Terrain.js";
+import { TerrainSplatClient } from "../dist/code/browser/terrain/TerrainSplat.js";
 
 test("resource accounting deduplicates full CPU backing buffers by owner-resource pair", () => {
   const ledger = new ResourceAccountingLedger();

@@ -5,24 +5,24 @@ import type { AttachedModel } from "../../gateway/CharacterAppearance.js";
 import {
   M2_TO_SCENE, buildSkinnedTemplateFrom, disposeSkinnedInstance, instantiateSkinned,
   resolveAnimation,
-} from "../AnimatedModel.js";
+} from "../models/AnimatedModel.js";
 import { GlueWornPieces, type GlueWornPiece } from "./GlueWornPieces.js"; // 15.11 6.18: the pieces, hands, glows
 import { figureGlowSlots } from "./FigureGlow.js"; // 15.11 6.14
 import { CHARACTER_FLAG_GHOST, fetchGhostLook, paintGhost, type GhostLook } from "./CharSelectGhost.js"; // 15.11 6.18
-import { enchantGlowTables, itemEnchantments, type EnchantGlowTables } from "../ItemEnchantments.js"; // 15.11 6.14
+import { enchantGlowTables, itemEnchantments, type EnchantGlowTables } from "../data/ItemEnchantments.js"; // 15.11 6.14
 import {
   CHARACTER_APPEARANCE_VERSION, CREATURE_MODEL_VERSION, CharacterAtlasClient, appearanceKey,
   type CharacterAppearance,
-} from "../CharacterAtlas.js";
+} from "../models/CharacterAtlas.js";
 import { clampGlueLighting } from "./GlueBackdropLights.js"; // 12.10
-import { buildModel, characterSlots, type BuiltModel } from "../ModelBuild.js"; // 05.10-A7a-G 6.18: geosetList → figureGeosets
-import { figureGeosets } from "../FigureGeosets.js"; // 05.10-A7a-G 6.18
+import { buildModel, characterSlots, type BuiltModel } from "../models/ModelBuild.js"; // 05.10-A7a-G 6.18: geosetList → figureGeosets
+import { figureGeosets } from "../models/FigureGeosets.js"; // 05.10-A7a-G 6.18
 import { charSelectWears, figurePoint } from "./CharSelectWorn.js"; // 05.10-A7a-G 6.18; 15.11: figurePoint
-import { ModelTextureLoader } from "../TextureLoad.js";
+import { ModelTextureLoader } from "../data/TextureLoad.js";
 import {
   TEXTURE_TYPE_BODY, decodeWvm9, isWvm9, visualModelUrl,
   type WvmModel,
-} from "../Wvm.js";
+} from "../models/Wvm.js";
 import type { FrameXmlUiBridge } from "../ui/framexml_compat/FrameXmlRuntime.js";
 import type { GlueCharacterView } from "./GlueCharacterApi.js";
 import type { GlueModelStage, GlueStageActor } from "./GlueModelStage.js";

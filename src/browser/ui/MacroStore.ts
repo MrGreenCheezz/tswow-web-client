@@ -10,12 +10,12 @@
  * (keepForeign): changes then stay in this browser's mirror.
  */
 
-import { AccountStore, characterMirrorScope, type AccountStoreWorld } from "../AccountStore.js";
+import { AccountStore, characterMirrorScope, type AccountStoreWorld } from "../data/AccountStore.js";
 import { game } from "../game/Context.js"; // 5.37: the account's name for its mirror
 import { GLOBAL_MACROS_CACHE, PER_CHARACTER_MACROS_CACHE } from "../../world/SessionProtocol.js";
 import type { FrameXmlMacroStore } from "../framexml/FrameXmlMacro.js";
 import { findMacro, isAccountMacro, type Macro } from "./MacroModel.js";
-import { registerAccountDataFlush } from "../AccountDataFlush.js"; // widgets9 5.37
+import { registerAccountDataFlush } from "../data/AccountDataFlush.js"; // widgets9 5.37
 import {
   emptyMacroSlot, macroIdInSlot, macroSlotOfId, parseMacroSlot, putSlotMacro, removeSlotMacro, serialiseMacroSlot,
   type MacroSlot,

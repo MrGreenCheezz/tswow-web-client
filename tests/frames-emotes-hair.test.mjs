@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
-import { pendingActionFate } from "../dist/code/browser/AnimatedModel.js";
+import { pendingActionFate } from "../dist/code/browser/models/AnimatedModel.js";
 import {
   ANIMATION_DATA_AVAILABLE, EMOTE_ANIMATIONS, ANIMATION_FALLBACK, BASE_ANIMATIONS,
 } from "../dist/code/generated/animations.js";

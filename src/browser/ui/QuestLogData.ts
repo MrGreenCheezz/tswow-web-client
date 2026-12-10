@@ -9,7 +9,7 @@ import {
   type QuestCarriedItemStack, type QuestLogEntryView,
 } from "../../world/QuestProtocol.js";
 import { game } from "../game/Context.js";
-import { entryOf, playerInventory, stackCount } from "../Inventory.js";
+import { entryOf, playerInventory, stackCount } from "../game/Inventory.js";
 import { questLogWindows } from "./HtmlWindowHosts.js";
 
 /**

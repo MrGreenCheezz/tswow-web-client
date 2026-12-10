@@ -13,9 +13,9 @@ import {
 import { downsample, nativeScale } from "../tools/hd-texture-upscaler.mjs";
 import { entryUpToDate, hdTextureId as toolId, PIPELINE } from "../tools/upscale-textures.mjs";
 import { hdTextureId as gatewayId } from "../dist/code/gateway/HdTextures.js";
-import { HD_EFFECT_TEXTURE_PREFIXES } from "../dist/code/browser/HdEffectTextures.js";
-import { noteGatewayAssetGenerations, resetGatewayGeneration } from "../dist/code/browser/GatewayGeneration.js";
-import { HD_UI_TEXTURE_EXCLUDED, HD_UI_TEXTURE_PREFIX, isHdUiTexturePath, withHdUiTexture } from "../dist/code/browser/HdUiTextures.js";
+import { HD_EFFECT_TEXTURE_PREFIXES } from "../dist/code/browser/data/HdEffectTextures.js";
+import { noteGatewayAssetGenerations, resetGatewayGeneration } from "../dist/code/browser/data/GatewayGeneration.js";
+import { HD_UI_TEXTURE_EXCLUDED, HD_UI_TEXTURE_PREFIX, isHdUiTexturePath, withHdUiTexture } from "../dist/code/browser/data/HdUiTextures.js";
 
 function image(width, height, pixel) {
   const data = new Uint8Array(width * height * 4);

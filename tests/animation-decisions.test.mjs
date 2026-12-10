@@ -11,14 +11,14 @@ import {
 } from "../dist/code/browser/game/AnimationSplit.js";
 import {
   CAST_END_GRACE_MS, kitAnimations, kitNamesPose, planSpellCastStart,
-} from "../dist/code/browser/SpellVisuals.js";
-import { UNIT_ACTION_PRIORITY, animationPlaysOnUpperBody } from "../dist/code/browser/UnitActionArbiter.js";
+} from "../dist/code/browser/effects/SpellVisuals.js";
+import { UNIT_ACTION_PRIORITY, animationPlaysOnUpperBody } from "../dist/code/browser/units/UnitActionArbiter.js";
 import { SwingReactionCues } from "../dist/code/browser/game/SwingReactionCues.js";
 import {
   WOW_ATTACK_BEHAVIORS, attackSplitsWhileFalling, poseTakesWholeBody, unitBaseSeated,
   wholeBodyOutlivesBase, // 05.10: ревью 6.21b
 } from "../dist/code/browser/game/ActionOverBase.js"; // 05.10-6.21b
-import { unitActionDisplay } from "../dist/code/browser/UnitActionArbiter.js"; // 05.10-6.21b
+import { unitActionDisplay } from "../dist/code/browser/units/UnitActionArbiter.js"; // 05.10-6.21b
 
 const withAnimationData = { skip: ANIMATION_DATA_AVAILABLE ? false : "no locally generated animation data" };
 const kit = (startAnimation, animation) => ({ id: 1, startAnimation, animation, effects: [], sound: 0 });

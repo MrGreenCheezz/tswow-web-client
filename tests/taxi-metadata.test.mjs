@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 // 09.12 (13.09): the module the source hook loads from src/ (tools/register-test-sources.mjs), not a hand transpile.
-import { reachableTaxiRoutes } from "../dist/code/browser/TaxiMetadata.js";
+import { reachableTaxiRoutes } from "../dist/code/browser/data/TaxiMetadata.js";
 
 const read = (path) => readFile(new URL(`../${path}`, import.meta.url), "utf8");
 

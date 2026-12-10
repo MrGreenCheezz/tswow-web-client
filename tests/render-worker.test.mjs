@@ -8,20 +8,20 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
-import { RenderFrameReceiver, RenderFrameSender, emptyFrameApplied } from "../dist/code/browser/RenderWorkerBridge.js";
-import { clearPostedReports, frameTransferList } from "../dist/code/browser/RenderWorkerProtocol.js";
-import { WorkerRenderHost } from "../dist/code/browser/WorkerRenderHost.js";
-import { pageHostValues, pageRenderHost } from "../dist/code/browser/RenderHost.js";
-import { createRenderResults } from "../dist/code/browser/RenderResults.js";
-import { DEFAULT_ATMOSPHERE_PROFILE } from "../dist/code/browser/AtmosphereEffects.js";
+import { RenderFrameReceiver, RenderFrameSender, emptyFrameApplied } from "../dist/code/browser/renderworker/RenderWorkerBridge.js";
+import { clearPostedReports, frameTransferList } from "../dist/code/browser/renderworker/RenderWorkerProtocol.js";
+import { WorkerRenderHost } from "../dist/code/browser/renderworker/WorkerRenderHost.js";
+import { pageHostValues, pageRenderHost } from "../dist/code/browser/render/RenderHost.js";
+import { createRenderResults } from "../dist/code/browser/renderworker/RenderResults.js";
+import { DEFAULT_ATMOSPHERE_PROFILE } from "../dist/code/browser/sky/AtmosphereEffects.js";
 import {
   drainPatchChainSuspects, mergeRendererBudget, patchChainSuspectQueue, queuedGpuObserver, replayGpuEvents,
-} from "../dist/code/browser/RendererReports.js";
-import { FrameBudgetProbe, FRAME_BUDGET } from "../dist/code/browser/FrameBudgetProbe.js";
-import { NO_RENDER_INPUTS } from "../dist/code/browser/RenderInputs.js";
-import { gatewayGenerationPush } from "../dist/code/browser/GatewayGeneration.js";
+} from "../dist/code/browser/render/RendererReports.js";
+import { FrameBudgetProbe, FRAME_BUDGET } from "../dist/code/browser/render/FrameBudgetProbe.js";
+import { NO_RENDER_INPUTS } from "../dist/code/browser/renderworker/RenderInputs.js";
+import { gatewayGenerationPush } from "../dist/code/browser/data/GatewayGeneration.js";
 import { BenchCrowd, BenchUnitModels, benchScenario } from "../dist/code/browser/bench/BenchScene.js";
-import { flipRows } from "../dist/code/browser/PixelPng.js";
+import { flipRows } from "../dist/code/browser/bench/PixelPng.js";
 import { BENCHMARK_SCRIPT_FILES, RENDER_WORKER_SCRIPT_FILES, buildRenderWorkerBench } from "../bench/build.mjs";
 import { readSource } from "./source-pins.mjs";
 
@@ -234,19 +234,19 @@ async function importClosure(start) {
 test("the render worker entry imports no page-only module and reads no page global", async () => {
   const entry = path.join(SRC, "browser", "bench", "BenchRender.worker.ts");
   const parent = await importClosure(entry);
-  assert.ok(parent.has(path.join(SRC, "browser", "WorldRenderer3D.ts")), "the walk reached the renderer");
+  assert.ok(parent.has(path.join(SRC, "browser", "render/WorldRenderer3D.ts")), "the walk reached the renderer");
   assert.ok(parent.size > 150, `the walk followed the imports (${parent.size} files)`);
-  for (const banned of ["browser/SimpleScene.ts", "browser/NamePlate.ts", "browser/ui/IconImage.ts", "browser/ui/Dom.ts",
+  for (const banned of ["browser/ui/SimpleScene.ts", "browser/ui/NamePlate.ts", "browser/ui/IconImage.ts", "browser/ui/Dom.ts",
     "browser/main.ts", "browser/game/Loop.ts", "browser/bench/Harness.ts", "browser/bench/WorkerBenchPage.ts",
-    "browser/PatchChainChanged.ts", "browser/game/RendererReportsMain.ts"]) {
+    "browser/data/PatchChainChanged.ts", "browser/game/RendererReportsMain.ts"]) {
     const file = path.join(SRC, ...banned.split("/"));
     const chain = [];
     for (let at = file; at !== undefined && parent.has(at); at = parent.get(at)) chain.push(path.relative(SRC, at));
     assert.equal(parent.has(file), false, `${banned} is imported: ${chain.join(" <- ")}`);
   }
   const code = (text) => text.split("\n").filter((line) => !/^\s*(\/\/|\*|\/\*\*)/.test(line)).join("\n");
-  for (const file of ["bench/BenchRender.worker.ts", "bench/BenchRenderSide.ts", "bench/BenchScene.ts", "WorkerRenderHost.ts",
-    "RenderWorkerBridge.ts", "RenderWorkerProtocol.ts", "PixelPng.ts"]) {
+  for (const file of ["bench/BenchRender.worker.ts", "bench/BenchRenderSide.ts", "bench/BenchScene.ts", "renderworker/WorkerRenderHost.ts",
+    "renderworker/RenderWorkerBridge.ts", "renderworker/RenderWorkerProtocol.ts", "bench/PixelPng.ts"]) {
     const source = code(await readSource(`browser/${file}`)); // 13.09 (09.12): through the shared reader
     for (const pattern of [/\bwindow\./, /\bdocument\./, /(?<![.\w])location\./, /\.clientWidth\b/, /new ResizeObserver\b/]) {
       assert.doesNotMatch(source, pattern, file);
@@ -271,7 +271,7 @@ test("the bench's worker build serves the render worker and the workers it start
     assert.doesNotMatch(worker, /document\.querySelector/);
     const output = Object.values(result.metafile.outputs)
       .find((value) => value.entryPoint === "src/browser/bench/BenchRender.worker.ts");
-    assert.ok(output.inputs["src/browser/WorldRenderer3D.ts"], "the real renderer, not a stub");
+    assert.ok(output.inputs["src/browser/render/WorldRenderer3D.ts"], "the real renderer, not a stub");
   } finally {
     const target = path.resolve(out);
     assert.equal(path.dirname(target), path.resolve(tmpdir()));

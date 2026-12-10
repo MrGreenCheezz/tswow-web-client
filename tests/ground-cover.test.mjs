@@ -11,11 +11,11 @@ import { TERRAIN_SPLAT_GENERATION } from "../dist/code/gateway/TerrainSplatGener
 import {
   DETAIL_CELL_SIZE, GROUND_COVER_BUDGET, GROUND_COVER_MARGIN, GROUND_COVER_MAX_RADIUS,
   GROUND_COVER_SIZE, GroundCoverClient, createGroundCoverCellCache, decodeGroundCover, scatterGroundCover,
-} from "../dist/code/browser/GroundCover.js";
+} from "../dist/code/browser/terrain/GroundCover.js";
 import { coerceSetting, defaultSettings, settingDefinition } from "../dist/code/browser/ui/SettingsModel.js";
-import { RESELECT_DISTANCE } from "../dist/code/browser/RenderStats.js";
-import { TerrainTile, TERRAIN_GRID_SIZE, terrainGrid } from "../dist/code/browser/Terrain.js";
-import { ADT_MODEL_TO_SCENE, groundCoverMatrix } from "../dist/code/browser/WorldRenderer3D.js";
+import { RESELECT_DISTANCE } from "../dist/code/browser/render/RenderStats.js";
+import { TerrainTile, TERRAIN_GRID_SIZE, terrainGrid } from "../dist/code/browser/terrain/Terrain.js";
+import { ADT_MODEL_TO_SCENE, groundCoverMatrix } from "../dist/code/browser/render/WorldRenderer3D.js";
 import { GROUND_COVER_STRIDE, encodeGroundCover } from "../tools/ground-cover.mjs";
 import { repositoryRoot } from "../tools/paths.mjs";
 

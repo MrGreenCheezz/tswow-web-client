@@ -6,10 +6,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { UPDATE_FIELDS } from "../dist/code/generated/updateFields.js";
-import { liftCarrierPose, liftPoseAt } from "../dist/code/browser/LiftClock.js";
+import { liftCarrierPose, liftPoseAt } from "../dist/code/browser/gameobjects/LiftClock.js";
 import {
   transportMultiply, transportPathRotation, transportSlerp, turnByParent,
-} from "../dist/code/browser/TransportRotation.js";
+} from "../dist/code/browser/gameobjects/TransportRotation.js";
 import { addTransportRotations, parseTransportPaths } from "../dist/code/gateway/TransportPaths.js";
 
 const BYTES_1 = UPDATE_FIELDS.GAMEOBJECT_BYTES_1.offset;

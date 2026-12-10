@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import * as THREE from "three";
 
-import { createWmoPortalWalkScratch, selectWmoPortalGroups } from "../dist/code/browser/WmoOcclusion.js";
-import { createWmoPortalMemo, wmoPortalMemoAnswer, wmoPortalMemoNote } from "../dist/code/browser/WmoPortalMemo.js";
-import { createWmoOpenAirState, wmoOpenAirNoteCandidates, wmoOpenAirNoteWalk, wmoOpenAirWalkStale } from "../dist/code/browser/WmoOpenAir.js";
+import { createWmoPortalWalkScratch, selectWmoPortalGroups } from "../dist/code/browser/wmo/WmoOcclusion.js";
+import { createWmoPortalMemo, wmoPortalMemoAnswer, wmoPortalMemoNote } from "../dist/code/browser/wmo/WmoPortalMemo.js";
+import { createWmoOpenAirState, wmoOpenAirNoteCandidates, wmoOpenAirNoteWalk, wmoOpenAirWalkStale } from "../dist/code/browser/wmo/WmoOpenAir.js";
 
 // P1-12c: the portal walks of a placed building. (1) The open-air walk allocates nothing per walk:
 // its projection reads the parent rectangle from the scratch, and its answer array is kept or

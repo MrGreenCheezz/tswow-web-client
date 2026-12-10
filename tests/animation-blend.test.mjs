@@ -3,11 +3,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as THREE from "three";
-import { blendInto, blendWeight, FLINCH_WEIGHT, flinchWith } from "../dist/code/browser/AnimationBlend.js";
+import { blendInto, blendWeight, FLINCH_WEIGHT, flinchWith } from "../dist/code/browser/models/AnimationBlend.js";
 import {
   chooseAnimation, facingTurnBetween, gaitTimeScale, poseAnimation, stepStrafeYaw, strideStartTime, turnOnTheSpot,
   STRAFE_YAW_PURE, STRAFE_YAW_SETTLE_RATE,
-} from "../dist/code/browser/AnimatedModel.js";
+} from "../dist/code/browser/models/AnimatedModel.js";
 import { ANIMATION_IDS } from "../dist/code/generated/animations.js";
 import { MOVEMENT_FLAGS } from "../dist/code/world/MovementProtocol.js";
 

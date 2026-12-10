@@ -5,7 +5,7 @@
 
 import type { WorldClient } from "../../world/WorldClient.js";
 import { game } from "../game/Context.js";
-import { syncMountSpellIds } from "../MountSpells.js";
+import { syncMountSpellIds } from "../game/MountSpells.js";
 import { spellBookHost } from "./HtmlWindowHosts.js";
 import { spellAbilityMatchesActor, spellbookActor } from "./SpellbookTabs.js";
 import { isCurrentSpellMetadataRequest, spellMetadataEpoch } from "./SpellNames.js";

@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
-import { RenderBone } from '../dist/code/browser/RenderBone.js';
+import { RenderBone } from '../dist/code/browser/models/RenderBone.js';
 import {
   M2_TO_SCENE, buildSkinnedTemplateFrom, instantiateSkinned,
   applyGlobalSequenceBones, applyStrafeYaw, applyBillboardBones, skinDemandFor,
-} from '../dist/code/browser/AnimatedModel.js';
-import { BONE_SPHERICAL_BILLBOARD } from '../dist/code/browser/Wvm.js';
+} from '../dist/code/browser/models/AnimatedModel.js';
+import { BONE_SPHERICAL_BILLBOARD } from '../dist/code/browser/models/Wvm.js';
 
 test('managed bone paths follow attachment add/remove, attach, clear and subtree reparenting', () => {
   const a = new RenderBone(), b = new RenderBone(), c = new RenderBone(), other = new RenderBone();

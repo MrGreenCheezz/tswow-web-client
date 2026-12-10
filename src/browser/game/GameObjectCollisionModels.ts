@@ -1,5 +1,5 @@
 import type { CollisionModel } from "../../world/CollisionFormat.js";
-import { RetryingCatalogClient, type RetryingCatalogOptions } from "../CatalogClient.js";
+import { RetryingCatalogClient, type RetryingCatalogOptions } from "../data/CatalogClient.js";
 import type { CollisionBox } from "./Collision.js";
 
 /**

@@ -6,8 +6,8 @@
  * flip between two sets of clients and an error is not noticed twice.
  */
 
-import type { ClientRenderer } from "../ClientRenderer.js";
-import type { RenderWorkerStatus, ResourceStatusLine } from "../RenderWorkerLoading.js";
+import type { ClientRenderer } from "../render/ClientRenderer.js";
+import type { RenderWorkerStatus, ResourceStatusLine } from "../renderworker/RenderWorkerLoading.js";
 
 export interface StatusLineElement {
   className: string;

@@ -5,7 +5,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-const { activeGossipPoi, GOSSIP_POI_LIFETIME_MS } = await import("../dist/code/browser/GossipPoi.js");
+const { activeGossipPoi, GOSSIP_POI_LIFETIME_MS } = await import("../dist/code/browser/game/GossipPoi.js");
 const { gossipPoiPlacement, minimapPoiIconCell } = await import("../dist/code/browser/ui/MinimapGossipPoi.js");
 const { FrameXmlMap } = await import("../dist/code/browser/framexml/FrameXmlMap.js");
 const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");

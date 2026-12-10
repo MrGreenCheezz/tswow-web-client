@@ -1,5 +1,5 @@
 // 5.05 (15.11, bow9): which units carry Wow.exe's ranged auto-repeat mark (+0xa38 bit 0x200) and their ammo display
-// (+0xb48), for the bow draw the renderer plays (browser/BowDraw.ts). Read in Wow.exe 3.3.5a 12340
+// (+0xb48), for the bow draw the renderer plays (browser/effects/BowDraw.ts). Read in Wow.exe 3.3.5a 12340
 // (.runtime/re-2026-11-15/bow9/r1, r2; re-2026-11-11/combat/d3.c, d4.c; re-2026-10-04/l18-wiring/h1.c):
 //
 // - set: 0x007fa2e0, the cast's visual start, for a spell with AttributesEx2 & 0x20 (0x00715ac0(1)); 0x00805330 runs it

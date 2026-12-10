@@ -5,8 +5,8 @@ import {
   comparisonGraphicsSettings, comparisonOverridesFromConfigValues, comparisonOverridesFromConfigWtf, readConfigWtfAllowlisted,
 } from "../dist/code/browser/ui/ComparisonProfile.js";
 import { SETTING_DEFINITIONS, defaultSettings } from "../dist/code/browser/ui/SettingsModel.js";
-import { lightingProfile } from "../dist/code/browser/LightingQuality.js";
-import { renderSwitches } from "../dist/code/browser/RenderSwitches.js";
+import { lightingProfile } from "../dist/code/browser/lighting/LightingQuality.js";
+import { renderSwitches } from "../dist/code/browser/render/RenderSwitches.js";
 
 test("comparison profile fixes optional graphics without resetting player preferences", () => {
   const original = {

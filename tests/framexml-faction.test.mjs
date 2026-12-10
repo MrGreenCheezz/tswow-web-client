@@ -6,7 +6,7 @@ import test from "node:test";
 
 // ── framexml-faction-by-id-seam.test.mjs
 {
-const { FactionClient } = await import("../dist/code/browser/FactionClient.js");
+const { FactionClient } = await import("../dist/code/browser/data/FactionClient.js");
 const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
 const { CannedWorldSeam, CANNED_REPUTATION } =
   await import("../dist/code/browser/framexml/CannedWorldSeam.js");

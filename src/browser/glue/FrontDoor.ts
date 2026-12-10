@@ -10,7 +10,7 @@
  */
 
 import type { GlueAuthMessage } from "./GlueMessages.js";
-import { GATEWAY_ALLOWED_STORAGE_KEY, pageGatewayPolicy, type GatewayPolicy } from "../Environment.js";
+import { GATEWAY_ALLOWED_STORAGE_KEY, pageGatewayPolicy, type GatewayPolicy } from "../data/Environment.js";
 
 /**
  * `?gateway=…` — how a player points their own client at another gateway.

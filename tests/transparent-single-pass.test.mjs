@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import * as THREE from "three";
 
-import { buildModelEffects, disposeModelEffects } from "../dist/code/browser/ParticleRender.js";
-import { buildLiquidMaterial } from "../dist/code/browser/Water.js";
+import { buildModelEffects, disposeModelEffects } from "../dist/code/browser/effects/ParticleRender.js";
+import { buildLiquidMaterial } from "../dist/code/browser/water/Water.js";
 import { effectFixture } from "./fixtures/billboard-effects.mjs";
 
 /**

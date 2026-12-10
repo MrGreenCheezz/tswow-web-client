@@ -12,15 +12,15 @@ import * as THREE from "three";
 
 import {
   INDOOR_LAMPS_KEY, applyIndoorLampsToRoom, indoorLampsDrawing, indoorLampsWanted, setIndoorLampsEnabled,
-} from "../dist/code/browser/IndoorLamps.js";
-import { CINEMATIC_POOL_GLSL } from "../dist/code/browser/CinematicLights.js";
-import { LIGHT_LAMPS_GLSL, LIGHT_POOL_LAMP_GLSL } from "../dist/code/browser/LightPoolGlsl.js";
-import { lightingProfile } from "../dist/code/browser/LightingQuality.js";
-import { createModelPlacementLocalLightMaterials } from "../dist/code/browser/ModelPlacementTint.js";
+} from "../dist/code/browser/wmo/IndoorLamps.js";
+import { CINEMATIC_POOL_GLSL } from "../dist/code/browser/lighting/CinematicLights.js";
+import { LIGHT_LAMPS_GLSL, LIGHT_POOL_LAMP_GLSL } from "../dist/code/browser/lighting/LightPoolGlsl.js";
+import { lightingProfile } from "../dist/code/browser/lighting/LightingQuality.js";
+import { createModelPlacementLocalLightMaterials } from "../dist/code/browser/models/ModelPlacementTint.js";
 import {
   WORLD_LIGHT_BODY, WORLD_LIGHT_PARS, createWorldLightUniforms, setWorldLightIndoor, setWorldLightUniforms,
-} from "../dist/code/browser/WorldLighting.js";
-import { applyWmoInteriorFog } from "../dist/code/browser/WorldRenderer3D.js";
+} from "../dist/code/browser/lighting/WorldLighting.js";
+import { applyWmoInteriorFog } from "../dist/code/browser/render/WorldRenderer3D.js";
 
 const ROOM_FOG = { colour: { value: new THREE.Color() }, near: { value: 0 }, far: { value: 1 } };
 

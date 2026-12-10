@@ -13,7 +13,7 @@ test("character owns skills and collections as accessible fixed-size tabs", asyn
     source("index.html"),
     source("src/browser/ui/CharacterSheet.ts"),
     source("src/browser/ui/Professions.ts"),
-    source("src/browser/GameWindows.ts"),
+    source("src/browser/ui/GameWindows.ts"),
   ]);
 
   assert.match(html, /id="character-window"[^>]*data-window-fixed-size="true"/);
@@ -138,7 +138,7 @@ test("interface scale is persisted and published for HUD geometry", async () => 
     source("src/browser/ui/SettingsModel.ts"),
     source("src/browser/ui/Settings.ts"),
     source("src/browser/style.css"),
-    source("src/browser/GameWindows.ts"),
+    source("src/browser/ui/GameWindows.ts"),
   ]);
 
   assert.match(model, /id:\s*"uiScale"[\s\S]*?fallback:\s*100[\s\S]*?min:\s*75,\s*max:\s*125,\s*step:\s*5/);

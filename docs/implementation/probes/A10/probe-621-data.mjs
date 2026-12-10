@@ -14,7 +14,7 @@ const { openDbcFile } = await load("tools/dbc.mjs");
 const { dbcDirectory, clientDirectory } = await load("tools/paths.mjs");
 const { clientArchives } = await load("tools/mpq.mjs");
 const { m2Animations, parseM2Skeleton } = await load("tools/m2.mjs");
-const { locomotionBoneMask } = await load("dist/code/browser/AnimatedModel.js");
+const { locomotionBoneMask } = await load("dist/code/browser/models/AnimatedModel.js");
 const directory = dbcDirectory();
 
 /* ---------------------------------------------------------------- A. AnimationData ---------- */

@@ -8,7 +8,7 @@ import { UPDATE_FIELDS } from "../../generated/updateFields.js";
 import { readField } from "../../world/Fields.js";
 import type { WorldObjectState, WorldState } from "../../world/WorldState.js";
 import { SELF, type WorldStore } from "../../world/WorldStore.js";
-import { fieldGuid, inventoryWatch, type InventoryWatch } from "../Inventory.js";
+import { fieldGuid, inventoryWatch, type InventoryWatch } from "../game/Inventory.js";
 import {
   FRAMEXML_CURRENCY_CATALOG_VERSION,
   FrameXmlCurrencyModel,

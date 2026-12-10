@@ -1,16 +1,16 @@
 import ts from "typescript";
 import * as THREE from "three";
-import { terrainGrid, TERRAIN_GRID_SIZE } from "../dist/code/browser/Terrain.js";
-import { TerrainStreamingWindow, terrainTileKey } from "../dist/code/browser/TerrainStreaming.js";
-import { terrainGeometrySteps } from "../dist/code/browser/TerrainGeometry.js";
-import { waterCornerHeight, shouldRefreshWaterForNeighbour } from "../dist/code/browser/WorldRenderer3D.js";
-import { LIQUID_CELL_YARDS, liquidCalmOf, liquidClassOf } from "../dist/code/browser/Water.js";
+import { terrainGrid, TERRAIN_GRID_SIZE } from "../dist/code/browser/terrain/Terrain.js";
+import { TerrainStreamingWindow, terrainTileKey } from "../dist/code/browser/terrain/TerrainStreaming.js";
+import { terrainGeometrySteps } from "../dist/code/browser/terrain/TerrainGeometry.js";
+import { waterCornerHeight, shouldRefreshWaterForNeighbour } from "../dist/code/browser/render/WorldRenderer3D.js";
+import { LIQUID_CELL_YARDS, liquidCalmOf, liquidClassOf } from "../dist/code/browser/water/Water.js";
 // 05.10 suite-fix 2: water is grouped by surface since 05.10-A7b-8.
-import { liquidSurfaceClass, liquidSurfaceOf } from "../dist/code/browser/Water.js";
+import { liquidSurfaceClass, liquidSurfaceOf } from "../dist/code/browser/water/Water.js";
 // 11.11 (7.31): the cell UVs and the row's scroll come from Water.ts.
-import { liquidMotionOf, pushLiquidCellUvs } from "../dist/code/browser/Water.js";
+import { liquidMotionOf, pushLiquidCellUvs } from "../dist/code/browser/water/Water.js";
 // 15.11 (7.09 B): magma and slime cells take the client ADT's own (s, t) through this one.
-import { pushTerrainLiquidCellUvs } from "../dist/code/browser/Water.js";
+import { pushTerrainLiquidCellUvs } from "../dist/code/browser/water/Water.js";
 
 /** Execute the actual private methods without constructing a browser/WebGL renderer. */
 export function rendererMethods(source, names, clock = performance) {

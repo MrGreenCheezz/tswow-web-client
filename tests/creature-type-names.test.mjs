@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
 
-const { creatureTypeName } = await import("../dist/code/browser/CreatureMetadata.js");
+const { creatureTypeName } = await import("../dist/code/browser/data/CreatureMetadata.js");
 
 const DATASET_DBC = "F:/tswowRoot/tswow-install/modules/default/datasets/dataset/dbc/CreatureType.dbc";
 

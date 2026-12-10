@@ -4,7 +4,7 @@
  * MerchantRepairAllButton and MerchantGuildBankRepairButton register for (MerchantFrame.xml) to
  * enable themselves again when the wear changes.
  *
- * The rules are browser/Repair.ts's, shared with the native vendor window. The answers are the
+ * The rules are browser/game/Repair.ts's, shared with the native vendor window. The answers are the
  * client's shapes: 1 or nil (lua_pushnumber 1.0 / lua_pushnil in Wow.exe 0x005849f0, 0x005843b0,
  * 0x005cc200), and GetRepairAllCost's `cost, 1|nil` — or a lone nil without a merchant who repairs
  * (0x00585990).
@@ -17,7 +17,7 @@
 
 import { globalString } from "../../generated/globalStrings.js";
 import type { WorldObjectState } from "../../world/WorldState.js";
-import type { RepairOutcome, RepairSession } from "../Repair.js";
+import type { RepairOutcome, RepairSession } from "../game/Repair.js";
 import { pendingItemTarget } from "../game/SpellCursor.js";
 import { frameXmlNativeTargeting } from "./FrameXmlGameMenuController.js";
 import type { FrameXmlSeamBinding, FrameXmlSeamPump, FrameXmlWorldSeam } from "./FrameXmlWorldSeam.js";

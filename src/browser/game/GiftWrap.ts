@@ -1,5 +1,5 @@
 import type { WorldObjectState, WorldState } from "../../world/WorldState.js";
-import { playerInventory } from "../Inventory.js";
+import { playerInventory } from "./Inventory.js";
 import { ITEM_FIELD_FLAG_WRAPPED, ITEM_FLAG_IS_WRAPPER } from "../../world/GiftWrapProtocol.js";
 import { UPDATE_FIELDS } from "../../generated/updateFields.js";
 

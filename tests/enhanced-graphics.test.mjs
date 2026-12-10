@@ -3,7 +3,7 @@ import test from "node:test";
 import { enhancedGraphicsSettings, ENHANCED_GRAPHICS_OVERRIDES } from "../dist/code/browser/ui/EnhancedGraphics.js";
 import { defaultSettings, parseSettings, serialiseSettings, settingDefinition } from "../dist/code/browser/ui/SettingsModel.js";
 import { comparisonGraphicsSettings } from "../dist/code/browser/ui/ComparisonProfile.js";
-import { LIGHTING_QUALITY_COMPARISON, lightingClassicLook } from "../dist/code/browser/LightingQuality.js";
+import { LIGHTING_QUALITY_COMPARISON, lightingClassicLook } from "../dist/code/browser/lighting/LightingQuality.js";
 
 test("enhanced lighting can be enabled and saved without resetting player preferences", () => {
   const current = { ...defaultSettings(), renderScale: 75, autoQuality: false, uiScale: 110,

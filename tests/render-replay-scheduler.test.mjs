@@ -3,7 +3,7 @@ import test from "node:test";
 
 import {
   RenderReplayScheduler,
-} from "../dist/code/browser/RenderReplayScheduler.js";
+} from "../dist/code/browser/bench/RenderReplayScheduler.js";
 
 const scheduler = (overrides = {}) => new RenderReplayScheduler({
   frameCount: 3,

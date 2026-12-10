@@ -1,4 +1,4 @@
-import { throwIfPatchChainChanged } from "../PatchChainChanged.js";
+import { throwIfPatchChainChanged } from "../data/PatchChainChanged.js";
 import { glueWorldAddonStates } from "../glue/GlueAddons.js"; // 3.46 (11.11)
 
 export interface FrameXmlClientAddon {

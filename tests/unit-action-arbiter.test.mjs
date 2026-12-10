@@ -17,23 +17,23 @@ import { m2Animations, parseM2Skeleton } from "../tools/m2.mjs";
 import {
   animationBlend, clipBlendTime, drawClipVariation, gaitTimeScale, locomotionBoneMask, locomotionOverlayClip, pendingActionExpired,
   playedSeconds, playsAs, strideStartTime, turnOnTheSpot,
-} from "../dist/code/browser/AnimatedModel.js";
-import { blendInto, flinchWith } from "../dist/code/browser/AnimationBlend.js";
+} from "../dist/code/browser/models/AnimatedModel.js";
+import { blendInto, flinchWith } from "../dist/code/browser/models/AnimationBlend.js";
 import { isFlinchAnimation } from "../dist/code/browser/game/AnimationSplit.js";
 import { ANIMATION_DATA_AVAILABLE, ANIMATION_IDS } from "../dist/code/generated/animations.js";
 import { UPDATE_FIELDS } from "../dist/code/generated/updateFields.js";
 import { appearsDead, isWorldObjectDead } from "../dist/code/world/WorldState.js";
-import { attachedOf, weaponMetadataPending } from "../dist/code/browser/NpcWeapons.js"; // 05.10-A7a-B 6.02
-import { isBaseIdle } from "../dist/code/browser/AnimatedModel.js"; // 05.10-A7a-C
-import { UNIT_FLAG_STUNNED, syncFlagPoses } from "../dist/code/browser/UnitFlagPoses.js"; // 05.10-A7a-C 6.07
-import { extendSidecarWait, poseExitClips, sidecarClaims } from "../dist/code/browser/SidecarWait.js"; // 05.10-A7a-G2 6.19
+import { attachedOf, weaponMetadataPending } from "../dist/code/browser/units/NpcWeapons.js"; // 05.10-A7a-B 6.02
+import { isBaseIdle } from "../dist/code/browser/models/AnimatedModel.js"; // 05.10-A7a-C
+import { UNIT_FLAG_STUNNED, syncFlagPoses } from "../dist/code/browser/units/UnitFlagPoses.js"; // 05.10-A7a-C 6.07
+import { extendSidecarWait, poseExitClips, sidecarClaims } from "../dist/code/browser/models/SidecarWait.js"; // 05.10-A7a-G2 6.19
 import { poseTakesWholeBody, wholeBodyOutlivesBase } from "../dist/code/browser/game/ActionOverBase.js"; // 05.10-6.21b; ревью 6.21b
 import { // 12.10 6.03/6.07: the renderer's playback modes
   PLAYBACK_BACKWARD, PLAYBACK_FORWARD, PLAYBACK_HOLD_LAST, applyPlayback, fallbackPlayback, playbackHolds, wantedPlayback,
-} from "../dist/code/browser/AnimationPlayback.js";
+} from "../dist/code/browser/models/AnimationPlayback.js";
 
 const arbiter = await import(process.env.UNIT_ACTION_ARBITER_MODULE
-  ?? new URL("../dist/code/browser/UnitActionArbiter.js", import.meta.url).href);
+  ?? new URL("../dist/code/browser/units/UnitActionArbiter.js", import.meta.url).href);
 const {
   UNIT_ACTION_PRIORITY, UnitActionQueue, animationPlaysOnUpperBody, heldClipPlaysOnce,
   locomotionUnderlayClip, unitActionDisplay, unitActionEndsOnMovement,
@@ -41,11 +41,11 @@ const {
   startKeep, // 5.05 (11.11): the kit start's play flag 0x20
 } = arbiter;
 
-const { seatSplitsPose } = await import("../dist/code/browser/VehicleSeatPose.js"); // 5.05 (11.11): the executor's dependency
-const { cycleEndIsSheathStart } = await import("../dist/code/browser/SheathCycleStart.js"); // 5.05 (15.11, sheath6)
-const { shownParryPayload } = await import("../dist/code/browser/ShownParry.js"); // 5.05 (15.11, combat7)
+const { seatSplitsPose } = await import("../dist/code/browser/units/VehicleSeatPose.js"); // 5.05 (11.11): the executor's dependency
+const { cycleEndIsSheathStart } = await import("../dist/code/browser/units/SheathCycleStart.js"); // 5.05 (15.11, sheath6)
+const { shownParryPayload } = await import("../dist/code/browser/units/ShownParry.js"); // 5.05 (15.11, combat7)
 // 11.02 (15.11, vehicle9): #settleUnitAction's display goes through the vehicle pose narrowing (0x00724500).
-const { narrowedActionDisplay } = await import("../dist/code/browser/VehiclePoseNarrowing.js");
+const { narrowedActionDisplay } = await import("../dist/code/browser/units/VehiclePoseNarrowing.js");
 import { methodHarnessWith, rendererSource, withInertFields } from "./source-pins.mjs";
 
 const withAnimationData = { skip: ANIMATION_DATA_AVAILABLE ? false : "no locally generated animation data" };
@@ -783,8 +783,8 @@ test("executor: a whole-body swing over a combat stance plays on the whole body 
 // 12.10 6.07: Wow.exe plays a missing LootHold as Loot held on its last frame and a missing LootUp as Loot backwards
 // (0x00826350, AnimationData Flags 0x20 / 0x10) — the rig here carries Loot alone, as every playable rig does.
 test("executor: LOOTING goes down with Loot, stays down for LootHold, and gets up with Loot played backwards", { skip: ANIMATION_DATA_AVAILABLE ? false : "no animation data" }, async () => {
-  const { resolveSpellVisualAnimation } = await import("../dist/code/browser/AnimatedModel.js");
-  const { UNIT_FLAG_LOOTING } = await import("../dist/code/browser/UnitFlagPoses.js");
+  const { resolveSpellVisualAnimation } = await import("../dist/code/browser/models/AnimatedModel.js");
+  const { UNIT_FLAG_LOOTING } = await import("../dist/code/browser/units/UnitFlagPoses.js");
   const LOOT = ANIMATION_IDS.Loot;
   const run = executor({ overrides: { resolveSpellVisualAnimation } });
   const { unit, queue, frame, bones } = run;

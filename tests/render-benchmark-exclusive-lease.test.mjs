@@ -1,13 +1,13 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { formalRenderBenchmarkLeaseIdExhausted } from "../dist/code/browser/RenderBenchmarkLeaseId.js";
+import { formalRenderBenchmarkLeaseIdExhausted } from "../dist/code/browser/bench/RenderBenchmarkLeaseId.js";
 import { assertOrder, conditionTerms, familyFunction, ifCondition } from "./source-pins.mjs";
 
 import {
   acquireFormalRenderBenchmarkExclusiveLease,
   assertFormalRenderBenchmarkExclusiveLease,
   formalRenderBenchmarkExclusiveActive,
-} from "../dist/code/browser/RenderBenchmarkExclusiveLease.js";
+} from "../dist/code/browser/bench/RenderBenchmarkExclusiveLease.js";
 
 test("formal render lease is exclusive, opaque, and idempotently released", () => {
   assert.equal(formalRenderBenchmarkExclusiveActive(), false);
@@ -56,7 +56,7 @@ test("formal render lease API is input-free and protects its safe-integer id", a
   for (const next of [Number.MAX_SAFE_INTEGER, Number.MAX_SAFE_INTEGER + 2, 1.5, Number.NaN, Number.POSITIVE_INFINITY]) {
     assert.equal(formalRenderBenchmarkLeaseIdExhausted(next), true, String(next));
   }
-  const allocate = await familyFunction(["browser/RenderBenchmarkExclusiveLease.ts"], "allocateLeaseId");
+  const allocate = await familyFunction(["browser/bench/RenderBenchmarkExclusiveLease.ts"], "allocateLeaseId");
   assert.deepEqual(conditionTerms(ifCondition(allocate, "formalRenderBenchmarkLeaseIdExhausted")),
     ["formalRenderBenchmarkLeaseIdExhausted(nextFormalRenderBenchmarkExclusiveLeaseId)"]);
   assertOrder(allocate, ["formalRenderBenchmarkLeaseIdExhausted(", "throw new RangeError", "nextFormalRenderBenchmarkExclusiveLeaseId++"],

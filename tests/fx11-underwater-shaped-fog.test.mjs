@@ -4,10 +4,10 @@
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import test from "node:test";
-import { resolveLighting } from "../dist/code/browser/LightClient.js";
+import { resolveLighting } from "../dist/code/browser/lighting/LightClient.js";
 import { loadLightMetadata } from "../dist/code/gateway/LightMetadata.js";
-import { UNDERWATER_SHAPED_DENSITY_SCALE, shapedSceneFog } from "../dist/code/browser/DistanceFog.js";
-import { shapedFogOf } from "../dist/code/browser/ShapedFogSet.js";
+import { UNDERWATER_SHAPED_DENSITY_SCALE, shapedSceneFog } from "../dist/code/browser/sky/DistanceFog.js";
+import { shapedFogOf } from "../dist/code/browser/sky/ShapedFogSet.js";
 
 const DATASET_DBC = "F:/tswowRoot/tswow-install/modules/default/datasets/dataset/dbc";
 const CLIENT = process.env.CLIENT_DIR ?? "F:/Circle";

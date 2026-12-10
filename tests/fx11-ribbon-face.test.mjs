@@ -7,9 +7,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import * as THREE from "three";
-import { createQuadBuffers } from "../dist/code/browser/Particles.js";
-import { createRibbonSystem, ribbonDrawState, stepRibbon, writeRibbonStrip } from "../dist/code/browser/RibbonEmitter.js";
-import { buildModelEffects } from "../dist/code/browser/ParticleRender.js";
+import { createQuadBuffers } from "../dist/code/browser/effects/Particles.js";
+import { createRibbonSystem, ribbonDrawState, stepRibbon, writeRibbonStrip } from "../dist/code/browser/effects/RibbonEmitter.js";
+import { buildModelEffects } from "../dist/code/browser/effects/ParticleRender.js";
 
 const NONE = new Uint32Array(0);
 const track = (value, components = 1) => ({ interpolation: 0, globalSequence: -1, components,

@@ -8,12 +8,12 @@ import {
 import {
   clonePortraitMaterials,
   portraitLightingProfile,
-} from "../dist/code/browser/PortraitRenderer.js";
+} from "../dist/code/browser/portrait/PortraitRenderer.js";
 import { portraitView } from "./fixtures/portrait-view.mjs"; // 22.10 ARC-2 S3b
 import {
   applyWorldLight,
   createWorldLightUniforms,
-} from "../dist/code/browser/WorldLighting.js";
+} from "../dist/code/browser/lighting/WorldLighting.js";
 
 function canvas(width = 4, height = 4) {
   const value = { width, height, dataset: {}, image: undefined };
@@ -812,7 +812,7 @@ test("integration wires shared portrait and paperdoll slots through one renderer
     readSource("browser/ui/UnitFrames.ts"),
     readSource("browser/ui/Portraits.ts"),
     readSource("browser/app/EnterWorld.ts"),
-    readSource("browser/PortraitRenderer.ts"),
+    readSource("browser/portrait/PortraitRenderer.ts"),
   ]);
   // The portraits draw through the world's own WebGLRenderer and the world unit's build.
   assert.deepEqual(callArguments(await rendererMember("constructor"), "new PortraitRenderer").slice(0, 2),

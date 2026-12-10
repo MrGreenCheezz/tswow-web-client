@@ -4,7 +4,7 @@ import { assertOrder, methodHarness, rendererMember, rendererSource, withInertFi
 import * as THREE from "three";
 import {
   PROGRAM_WARMUP_DEPTH_VARIANTS, ProgramWarmup, shadowDepthStandIn,
-} from "../dist/code/browser/ProgramWarmup.js";
+} from "../dist/code/browser/render/ProgramWarmup.js";
 
 /**
  * A renderer stand-in that records what `compile` saw: the objects, the render target bound at
@@ -78,7 +78,7 @@ test("the shadow stand-in copies exactly what three's shadow map copies onto its
 
 test("7.26: a swaying leaf's stand-in carries the wind its depth clone will (`windShadowDepth`)", async () => {
   const { VEGETATION_WIND_MARKER, installVegetationWind, windShadowDepth } =
-    await import("../dist/code/browser/VegetationWind.js");
+    await import("../dist/code/browser/sky/VegetationWind.js");
   const leaf = new THREE.MeshStandardMaterial({ map: new THREE.Texture(), alphaTest: 224 / 255, side: THREE.DoubleSide });
   installVegetationWind(leaf, { amplitude: 0.08, frequency: 1.7, phase: 0.25, baseZ: 0, height: 2 });
   const stand = shadowDepthStandIn(leaf);

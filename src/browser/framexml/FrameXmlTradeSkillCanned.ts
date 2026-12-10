@@ -8,7 +8,7 @@
  * slot and required level from the TDB 335.24081 `item_template`; the headings from
  * `/dbc/item-subclasses`. Commands record; a test drives the bags and the queue directly.
  */
-import type { SpellMetadata } from "../SpellMetadata.js";
+import type { SpellMetadata } from "../data/SpellMetadata.js";
 import type { SpellSkillAbilityInfo } from "../../gateway/TalentMetadata.js";
 import {
   FrameXmlTradeSkillModel,

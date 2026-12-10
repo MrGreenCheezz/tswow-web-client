@@ -172,7 +172,7 @@ export interface GlueSessionOptions {
   readonly realmCategories?: () => ReadonlyMap<number, GlueRealmCategoryRow> | undefined;
 }
 
-/** What the glue reads of a Cfg_Categories row (`browser/RealmCategoryClient.ts`). */
+/** What the glue reads of a Cfg_Categories row (`browser/data/RealmCategoryClient.ts`). */
 export interface GlueRealmCategoryRow {
   readonly name: string;
   readonly createCharsetMask: number;

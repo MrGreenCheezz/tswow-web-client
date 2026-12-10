@@ -6,7 +6,7 @@
 // never, a hunter's melee never, and no ranged weapon for anyone but a hunter.
 import assert from "node:assert/strict";
 import test from "node:test";
-import { SHEATH_MELEE, SHEATH_RANGED } from "../dist/code/browser/Attachment.js";
+import { SHEATH_MELEE, SHEATH_RANGED } from "../dist/code/browser/models/Attachment.js";
 import { creationWears, figurePoint, figureSheath } from "../dist/code/browser/glue/CharSelectWorn.js";
 import { characterLook, figurePieces } from "../dist/code/browser/glue/GlueCharacterScene.js";
 

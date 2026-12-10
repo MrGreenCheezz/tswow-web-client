@@ -15,13 +15,13 @@ import { clientDirectory, vmapsDirectory } from "../tools/paths.mjs";
 import { parseWmoVisual, wmoDependencies, wmoGroupMeshes } from "../tools/wmo-visual.mjs";
 import { encodeWwm } from "../tools/wwm.mjs";
 import { parseVMapModelGroups } from "../dist/code/gateway/VMapModel.js";
-import { alignWmoMinimapGroups } from "../dist/code/browser/WmoMinimapAlign.js";
-import { decodeWwm, wmoLandFogActive, wmoLandFogAt } from "../dist/code/browser/WmoModel.js";
+import { alignWmoMinimapGroups } from "../dist/code/browser/minimap/WmoMinimapAlign.js";
+import { decodeWwm, wmoLandFogActive, wmoLandFogAt } from "../dist/code/browser/wmo/WmoModel.js";
 import {
   createWmoRoomFog, mixZoneIntoRoomFog, wmoGroupLandFog, wmoRoomFogFor, wmoRoomFogShare,
-} from "../dist/code/browser/WmoRoomFog.js";
-import { locatedWmoFog } from "../dist/code/browser/WorldRenderer3D.js";
-import { renderSwitches, resetRenderSwitches, setRenderSwitches } from "../dist/code/browser/RenderSwitches.js";
+} from "../dist/code/browser/wmo/WmoRoomFog.js";
+import { locatedWmoFog } from "../dist/code/browser/render/WorldRenderer3D.js";
+import { renderSwitches, resetRenderSwitches, setRenderSwitches } from "../dist/code/browser/render/RenderSwitches.js";
 
 const record = (land, water) => ({
   flags: 0, position: [0, 0, 0], innerRadius: 0, outerRadius: 10,

@@ -7,12 +7,12 @@ import * as THREE from "three";
 import {
   DOODAD_CLASS_FADES, doodadCandidateSlack, doodadFadeAlpha, doodadFirstSightFades, doodadViewAlpha, doodadViewDistance,
   doodadViewMeasured,
-} from "../dist/code/browser/DoodadFade.js";
+} from "../dist/code/browser/wmo/DoodadFade.js";
 import {
   DoodadFadeInstances, doodadFadeFragment, doodadFadeMaterial, doodadFadeVertex,
-} from "../dist/code/browser/DoodadFadeInstances.js";
-import { clearDoodadModelBoxes, recordDoodadModelBox } from "../dist/code/browser/DoodadReach.js";
-import { admitEnvironmentInto, environmentRankInRange } from "../dist/code/browser/WorldRenderer3D.js";
+} from "../dist/code/browser/wmo/DoodadFadeInstances.js";
+import { clearDoodadModelBoxes, recordDoodadModelBox } from "../dist/code/browser/wmo/DoodadReach.js";
+import { admitEnvironmentInto, environmentRankInRange } from "../dist/code/browser/render/WorldRenderer3D.js";
 
 const m2 = (name, extra = {}) => ({
   id: 1, kind: "m2", name, x: 0, y: 0, z: 0, rotationX: 0, rotationY: 0, rotationZ: 0, scale: 1, ...extra,

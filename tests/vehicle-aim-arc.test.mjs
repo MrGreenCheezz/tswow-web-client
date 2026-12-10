@@ -7,7 +7,7 @@ import {
   ARC_ALWAYS, ARC_MOUSE, ARC_PITCH, ARC_SPELL, ARC_TURN, VehicleArcOpacity, barSlotSpell, impactModelScale, vehicleArcCause, vehicleArcPoints,
   vehicleArcSpell, vehicleImpactModels,
 } from "../dist/code/browser/game/VehicleAimArc.js";
-import { VehicleAimArcMesh, arcRibbonRow, arcScroll } from "../dist/code/browser/VehicleAimArcMesh.js";
+import { VehicleAimArcMesh, arcRibbonRow, arcScroll } from "../dist/code/browser/units/VehicleAimArcMesh.js";
 
 // 15.11 (vehicle8): MsslTrgtImpactModel[0..1] (0x006fe9b0 loads a named slot of a row with an arc flag 0xf800000; 0x006fda20
 // scales each to MsslTrgtImpactRadius[i] over its bounding radius). Rows of the dataset's Vehicle.dbc: 24 (Flags 0x41081e77,
@@ -146,7 +146,7 @@ test("the mesh: in scene coordinates, on the ground, hidden when told", () => {
 });
 
 test("the muzzle: $AIM first, then the cast events; one request a model, an answer kept", async () => {
-  const { ModelShotEvents, muzzleEvent } = await import("../dist/code/browser/VehicleMuzzle.js");
+  const { ModelShotEvents, muzzleEvent } = await import("../dist/code/browser/units/VehicleMuzzle.js");
   const event = (id) => ({ id, bone: 1, x: 0, y: 0, z: 0 });
   assert.equal(muzzleEvent([event("$CST"), event("$AIM")]).id, "$AIM");
   assert.equal(muzzleEvent([event("$CST"), event("$CSR"), event("$CSL")]).id, "$CSL");

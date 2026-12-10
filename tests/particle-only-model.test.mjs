@@ -1,13 +1,13 @@
 // 12.10 7.33 — «порталы (вход в подземелье) иногда не видны». An old-world instance portal is its
 // particles (its slab sits on a texture weight of 0), and the emitter pass dropped it past 90 yards and
 // whenever 32 nearer emitter sets — torches — filled the budget. A model that is nothing but its emitters
-// is ranked apart, within its placement's own leash (src/browser/ParticleOnlyModel.ts).
+// is ranked apart, within its placement's own leash (src/browser/effects/ParticleOnlyModel.ts).
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { assertGuard, assertOrder, assertSomeGuard, initializerOf, rendererMember } from "./source-pins.mjs";
-import { particleOnlyModel } from "../dist/code/browser/ParticleOnlyModel.js";
-import { decodeWvm9 } from "../dist/code/browser/Wvm.js";
+import { particleOnlyModel } from "../dist/code/browser/effects/ParticleOnlyModel.js";
+import { decodeWvm9 } from "../dist/code/browser/models/Wvm.js";
 import { parseM2, parseM2Skeleton } from "../tools/m2.mjs";
 import { readParticleEmitters, readRibbonEmitters, readGlobalSequences } from "../tools/m2-particles.mjs";
 import { encodeWvm9 } from "../tools/wvm.mjs";

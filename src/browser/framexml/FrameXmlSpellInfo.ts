@@ -1,8 +1,8 @@
 import { POWER_DISPLAY_SCALE } from "../../world/Fields.js";
 import type { SpellInfoRow } from "../../world/SpellInfoTable.js"; // 3.43 (15.11, names10)
 import { game } from "../game/Context.js";
-import type { SpellMetadata } from "../SpellMetadata.js";
-import { loadedSpellInfoRow } from "../SpellInfoTableClient.js"; // 3.43 (15.11, names10)
+import type { SpellMetadata } from "../data/SpellMetadata.js";
+import { loadedSpellInfoRow } from "../data/SpellInfoTableClient.js"; // 3.43 (15.11, names10)
 import { spellCastTimeFor, spellInfoRangeFor } from "../ui/SpellCastTimeRange.js"; // 3.43 (15.11)
 import { spellCostUnit, type SpellDescriptionContext } from "../ui/SpellText.js";
 import { spellPowerCostFor, spellPowerPerSecondFor, type SpellCostUnit } from "../ui/SpellTextCost.js";

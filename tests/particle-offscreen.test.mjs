@@ -9,8 +9,8 @@ import {
   PARTICLE_FLAG_CLAMP_TAIL, PARTICLE_FLAG_HEAD, PARTICLE_FLAG_MODEL_SPACE, PARTICLE_FLAG_SCALE_WITH_EMITTER,
   PARTICLE_FLAG_TAIL, PARTICLE_FLAG_VELOCITY_HEAD, PARTICLE_FLAG_XY_QUAD,
   createParticleSystem, createQuadBuffers, writeParticleQuads,
-} from "../dist/code/browser/Particles.js";
-import { particlesOutside } from "../dist/code/browser/ParticleRender.js";
+} from "../dist/code/browser/effects/Particles.js";
+import { particlesOutside } from "../dist/code/browser/effects/ParticleRender.js";
 
 // 12.08: an emitter judged off screen must be one whose written quads could not be seen: the box
 // of every vertex `writeParticleQuads` would write lies outside the frustum whenever
@@ -124,7 +124,7 @@ test("an empty system is never culled; twinkle widens the bound; the renderer pa
   // 13.09 (09.12, lane units): by member/function, guard, product factors and assigned value. The empty system's
   // `return false` is the behaviour just above.
   assert.match(await rendererMember("#updateEffects"), /[{,]\s*frustum: this\.#effectFrustum,/);
-  const render = await readSource("browser/ParticleRender.ts");
+  const render = await readSource("browser/effects/ParticleRender.ts");
   const outside = functionSource(render, "particlesOutside");
   assertSomeGuard(outside, ["particles.length === 0"], "an empty system is never culled");
   // 25.10 (6.27): twinkle is on by default and widens the bound instead of turning the test off.

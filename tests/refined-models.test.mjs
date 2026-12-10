@@ -9,9 +9,9 @@ import test from "node:test";
 import { startGateway, visualModelCacheNamespace, visualModelHash as gatewayModelHash } from "../dist/code/gateway/Gateway.js";
 import { parseRefinedModelsEnv, refinedModelFileHash } from "../dist/code/gateway/RefinedModelRoute.js";
 import { isRefinedModelPath as worldPathRule, REFINED_MODEL_VERSION as WORLD_VERSION } from "../dist/code/world/RefinedModels.js";
-import { noteGatewayAssetGenerations, resetGatewayGeneration } from "../dist/code/browser/GatewayGeneration.js";
-import { setRefinedModelsEnabled } from "../dist/code/browser/RefinedModels.js";
-import { visualAnimationsUrl, visualModelUrl } from "../dist/code/browser/Wvm.js";
+import { noteGatewayAssetGenerations, resetGatewayGeneration } from "../dist/code/browser/data/GatewayGeneration.js";
+import { setRefinedModelsEnabled } from "../dist/code/browser/models/RefinedModels.js";
+import { visualAnimationsUrl, visualModelUrl } from "../dist/code/browser/models/Wvm.js";
 import {
   isRefinedModelPath, REFINED_MODEL_VERSION, refinedModelHash, visualModelHash,
 } from "../tools/visual-model-key.mjs";
@@ -155,7 +155,7 @@ test("a job asked for a refined name publishes the copy, with no sidecar, and th
   try {
     const { publishVisualModel } = await import("../tools/generate-visual-model.mjs");
     const { clientArchives } = await import("../tools/mpq.mjs");
-    const { decodeWvm9 } = await import("../dist/code/browser/Wvm.js");
+    const { decodeWvm9 } = await import("../dist/code/browser/models/Wvm.js");
     const archives = await clientArchives(client);
     const decode = async (hash) => {
       const bytes = await readFile(join(root, `${hash}.bin`));

@@ -5,10 +5,10 @@ import {
 } from "./source-pins.mjs";
 import * as THREE from "three";
 
-import { buildSkinnedTemplate } from "../dist/code/browser/AnimatedModel.js";
-import { BuiltModelCache } from "../dist/code/browser/BuiltModelCache.js";
-import { ModelTextureLoader } from "../dist/code/browser/TextureLoad.js";
-import { WorldMaterialCache } from "../dist/code/browser/WorldMaterialCache.js";
+import { buildSkinnedTemplate } from "../dist/code/browser/models/AnimatedModel.js";
+import { BuiltModelCache } from "../dist/code/browser/models/BuiltModelCache.js";
+import { ModelTextureLoader } from "../dist/code/browser/data/TextureLoad.js";
+import { WorldMaterialCache } from "../dist/code/browser/render/WorldMaterialCache.js";
 import {
   LEGACY_GEOMETRY_CACHE_COUNT_LIMIT,
   LEGACY_GEOMETRY_CACHE_KNOWN_BUFFER_BYTE_LIMIT,
@@ -16,7 +16,7 @@ import {
   legacyDecodedModelReplaced,
   legacyGeometryCacheKey,
   legacyRunMaterialCacheKey,
-} from "../dist/code/browser/WorldRenderer3D.js";
+} from "../dist/code/browser/render/WorldRenderer3D.js";
 
 function geometry() {
   const value = new THREE.BufferGeometry();

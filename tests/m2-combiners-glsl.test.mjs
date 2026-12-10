@@ -17,7 +17,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import * as THREE from "three";
-import { EVERY_GEOSET, buildModel } from "../dist/code/browser/ModelBuild.js";
+import { EVERY_GEOSET, buildModel } from "../dist/code/browser/models/ModelBuild.js";
 
 // --- a tiny GLSL front end -------------------------------------------------------------------
 

@@ -74,7 +74,7 @@ export async function loadAnimationCatalog(directory = dbcDirectory()) {
     const flags = dbc.int(row, "Bodyflags") >>> 0;
     if (flags !== 0) bodyFlags.set(id, flags);
     // 12.10 6.03/6.07: `Flags` 0x10 and 0x20, the two bits Wow.exe 0x00826350 reads on a row it falls back
-    // from — the fallback plays backwards, or holds (src/browser/AnimationPlayback.ts).
+    // from — the fallback plays backwards, or holds (src/browser/models/AnimationPlayback.ts).
     const playback = (dbc.int(row, "Flags") >>> 0) & 0x30;
     if (playback !== 0) playbackFlags.set(id, playback);
     // 5.05 (11.11): `Weaponflags` (record +8) and `BehaviorID` (+0x18), what Wow.exe's 0x00738180 and its

@@ -4,7 +4,7 @@ import test from "node:test";
 import {
   BATTLEGROUND_TYPE_IDS,
   BattlegroundClient,
-} from "../dist/code/browser/BattlegroundMetadata.js";
+} from "../dist/code/browser/data/BattlegroundMetadata.js";
 import {
   FRAMEXML_BATTLEGROUND_TYPE_IDS,
   FRAMEXML_CANNED_BATTLEGROUNDS,

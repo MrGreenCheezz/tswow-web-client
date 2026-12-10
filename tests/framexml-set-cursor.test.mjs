@@ -1,6 +1,6 @@
 // 05.10-5.17: the stock SetCursor/ResetCursor (framexml/FrameXmlSetCursor.ts, Wow.exe 0x005104A0,
 // 0x00510920, 0x00616830) and the lock types' cursors from /dbc/locks?v=1 (gateway/LockMetadata.ts,
-// browser/LockClient.ts, tools/dbd/LockType.dbd).
+// browser/data/LockClient.ts, tools/dbd/LockType.dbd).
 import assert from "node:assert/strict";
 import test from "node:test";
 

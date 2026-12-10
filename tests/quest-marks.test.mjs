@@ -73,7 +73,7 @@ test("the mark hangs on PlayerName and plays its own sequence: 0 would leave it 
   assert.equal(QUEST_MARK_ATTACHMENT, 18);
   assert.equal(QUEST_MARK_SEQUENCE, 190);
   // 13.09 (09.12, lane units): by member, local initializer, order and call — no whole lines or character windows.
-  const flush = memberSource(await readSource("browser/SpellVisualLifecycle.ts"), "#flushStateVisuals");
+  const flush = memberSource(await readSource("browser/effects/SpellVisualLifecycle.ts"), "#flushStateVisuals");
   assert.match(initializerOf(flush, "mark"),
     /attachment: QUEST_MARK_ATTACHMENT, scale: 1, occurrence: "questmark", modelSequence: QUEST_MARK_SEQUENCE\b/);
   const visuals = await rendererMember("#updateVisuals");

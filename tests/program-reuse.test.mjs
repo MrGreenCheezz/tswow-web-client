@@ -10,15 +10,15 @@ import test from "node:test";
 import { readFile } from "node:fs/promises";
 import * as THREE from "three";
 
-import { applyIndoorLampsToRoom, setIndoorLampsEnabled } from "../dist/code/browser/IndoorLamps.js";
-import { RELIEF_STRENGTH } from "../dist/code/browser/ReliefStrength.js";
-import { setTerrainSplatRelief } from "../dist/code/browser/TerrainReliefShader.js";
-import { applyTerrainSplat } from "../dist/code/browser/TerrainSplat.js";
-import { WET_SURFACE_UNIFORMS, setTerrainWetness, setWaterRainRipples } from "../dist/code/browser/WetSurfaces.js";
-import { WmoReliefMaps } from "../dist/code/browser/WmoReliefMaps.js";
-import { setWmoReliefActive, trackWmoReliefMaterial, wmoReliefMaps } from "../dist/code/browser/WmoReliefShader.js";
-import { applyWorldLight, createWorldLightUniforms } from "../dist/code/browser/WorldLighting.js";
-import { applyWmoInteriorFog } from "../dist/code/browser/WorldRenderer3D.js";
+import { applyIndoorLampsToRoom, setIndoorLampsEnabled } from "../dist/code/browser/wmo/IndoorLamps.js";
+import { RELIEF_STRENGTH } from "../dist/code/browser/relief/ReliefStrength.js";
+import { setTerrainSplatRelief } from "../dist/code/browser/relief/TerrainReliefShader.js";
+import { applyTerrainSplat } from "../dist/code/browser/terrain/TerrainSplat.js";
+import { WET_SURFACE_UNIFORMS, setTerrainWetness, setWaterRainRipples } from "../dist/code/browser/sky/WetSurfaces.js";
+import { WmoReliefMaps } from "../dist/code/browser/relief/WmoReliefMaps.js";
+import { setWmoReliefActive, trackWmoReliefMaterial, wmoReliefMaps } from "../dist/code/browser/relief/WmoReliefShader.js";
+import { applyWorldLight, createWorldLightUniforms } from "../dist/code/browser/lighting/WorldLighting.js";
+import { applyWmoInteriorFog } from "../dist/code/browser/render/WorldRenderer3D.js";
 
 const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
 

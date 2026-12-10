@@ -10,8 +10,8 @@ import { existsSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
-import { createRenderCanvas, pageRenderHost } from "../dist/code/browser/RenderHost.js";
-import { loadImageTexture } from "../dist/code/browser/TextureLoad.js";
+import { createRenderCanvas, pageRenderHost } from "../dist/code/browser/render/RenderHost.js";
+import { loadImageTexture } from "../dist/code/browser/data/TextureLoad.js";
 
 const SRC = fileURLToPath(new URL("../src/", import.meta.url));
 
@@ -97,7 +97,7 @@ function relativeImports(source) {
 }
 
 test("WorldRenderer3D's import closure no longer reaches the DOM overlay", async () => {
-  const start = path.join(SRC, "browser", "WorldRenderer3D.ts");
+  const start = path.join(SRC, "browser", "render/WorldRenderer3D.ts");
   const parent = new Map([[start, undefined]]);
   const queue = [start];
   while (queue.length > 0) {
@@ -110,8 +110,8 @@ test("WorldRenderer3D's import closure no longer reaches the DOM overlay", async
     }
   }
   assert.ok(parent.size > 100, `the walk followed the renderer's imports (${parent.size} files)`);
-  assert.ok(parent.has(path.join(SRC, "browser", "SceneCamera.ts")));
-  for (const banned of ["browser/SimpleScene.ts", "browser/NamePlate.ts", "browser/ui/IconImage.ts", "browser/ui/Dom.ts"]) {
+  assert.ok(parent.has(path.join(SRC, "browser", "render/SceneCamera.ts")));
+  for (const banned of ["browser/ui/SimpleScene.ts", "browser/ui/NamePlate.ts", "browser/ui/IconImage.ts", "browser/ui/Dom.ts"]) {
     const file = path.join(SRC, ...banned.split("/"));
     const chain = [];
     for (let at = file; at !== undefined && parent.has(at); at = parent.get(at)) chain.push(path.relative(SRC, at));
@@ -121,13 +121,13 @@ test("WorldRenderer3D's import closure no longer reaches the DOM overlay", async
 
 test("the renderer and its two diagnostics callers read no page globals directly", async () => {
   const code = (text) => text.split("\n").filter((line) => !/^\s*(\/\/|\*|\/\*\*)/.test(line)).join("\n");
-  const renderer = code(await readFile(path.join(SRC, "browser", "WorldRenderer3D.ts"), "utf8"));
+  const renderer = code(await readFile(path.join(SRC, "browser", "render/WorldRenderer3D.ts"), "utf8"));
   for (const pattern of [/\bwindow\./, /\.clientWidth\b/, /\.clientHeight\b/, /new ResizeObserver\b/, /THREE\.TextureLoader\b/, /(?<![.\w])location\./, /\bdocument\./]) {
     assert.doesNotMatch(renderer, pattern);
   }
   for (const file of [["browser", "main.ts"], ["browser", "game", "PerformanceCapture.ts"]]) {
     assert.doesNotMatch(code(await readFile(path.join(SRC, ...file), "utf8")), /world3dCanvas\.getContext\(/, file.join("/"));
   }
-  const water = code(await readFile(path.join(SRC, "browser", "Water.ts"), "utf8"));
+  const water = code(await readFile(path.join(SRC, "browser", "water/Water.ts"), "utf8"));
   assert.doesNotMatch(water, /THREE\.TextureLoader\b/);
 });

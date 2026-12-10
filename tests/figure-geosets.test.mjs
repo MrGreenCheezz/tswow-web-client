@@ -4,8 +4,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { familyFunction, familyMember, familySource, squeezed } from "./source-pins.mjs";
-import { figureGeosets } from "../dist/code/browser/FigureGeosets.js";
-import { EVERY_GEOSET, geosetList, worldCharacterGeosets } from "../dist/code/browser/ModelBuild.js";
+import { figureGeosets } from "../dist/code/browser/models/FigureGeosets.js";
+import { EVERY_GEOSET, geosetList, worldCharacterGeosets } from "../dist/code/browser/models/ModelBuild.js";
 import { characterLook, wornQuery } from "../dist/code/browser/glue/GlueCharacterScene.js";
 import { frameXmlDressUpKey, frameXmlDressUpSource } from "../dist/code/browser/framexml/FrameXmlDressUpStage.js";
 
@@ -123,7 +123,7 @@ test("the dressing room asks for the wearer's class (the death knight's eyes)", 
 
 test("the select-screen figure holds the hunter's bow in the left hand (0x004eacd0, attachment 2)", async () => {
   const { charSelectSheath } = await import("../dist/code/browser/glue/CharSelectWorn.js");
-  const { attachmentPoint } = await import("../dist/code/browser/Attachment.js");
+  const { attachmentPoint } = await import("../dist/code/browser/models/Attachment.js");
   const bow = { slot: 17, inventoryType: 15, path: "bow.m2" };
   assert.equal(attachmentPoint(bow, charSelectSheath(17)), 2, "left hand");
   assert.equal(attachmentPoint({ slot: 15, inventoryType: 17, path: "axe.m2" }, charSelectSheath(15)), 1, "right hand");

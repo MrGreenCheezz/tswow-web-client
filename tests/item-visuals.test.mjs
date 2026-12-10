@@ -1,13 +1,13 @@
 // 05.10-A7a-E (6.14): enchantment glow from ItemVisuals slots on the weapon's attachments 0…4
-// (gateway/ItemEnchantments.ts loadItemVisualSlots, browser/ItemEnchantments.ts, browser/WeaponGlow.ts).
+// (gateway/ItemEnchantments.ts loadItemVisualSlots, browser/data/ItemEnchantments.ts, browser/effects/WeaponGlow.ts).
 import assert from "node:assert/strict";
 import test from "node:test";
 import * as THREE from "three";
 import { loadItemVisualSlots } from "../dist/code/gateway/ItemEnchantments.js";
-import { ItemEnchantmentClient, attachedGlow, glowSlots } from "../dist/code/browser/ItemEnchantments.js";
+import { ItemEnchantmentClient, attachedGlow, glowSlots } from "../dist/code/browser/data/ItemEnchantments.js";
 import {
   attachGlowAnchors, detachGlowAnchors, glowAnchorsOf, glowEmitterEntries, glowPlacement, glowSlotsKey, resolveGlowModels,
-} from "../dist/code/browser/WeaponGlow.js";
+} from "../dist/code/browser/effects/WeaponGlow.js";
 import { UPDATE_FIELDS } from "../dist/code/generated/updateFields.js";
 
 let dbcDirectory;

@@ -5,7 +5,7 @@
 // again when it ends; a change of the field itself plays its edge.
 import assert from "node:assert/strict";
 import test from "node:test";
-import { shownStandState, standStateHoldsPose, standWakeEdge } from "../dist/code/browser/StandStateWake.js";
+import { shownStandState, standStateHoldsPose, standWakeEdge } from "../dist/code/browser/units/StandStateWake.js";
 
 const SLEEP = 3, SIT = 1, STAND = 0, DEAD = 7, KNEEL = 8;
 

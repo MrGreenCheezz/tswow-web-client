@@ -11,13 +11,13 @@ import { UPDATE_FIELDS } from "../dist/code/generated/updateFields.js";
 import { fieldsVersion } from "../dist/code/world/FieldsVersion.js";
 import {
   FrameInputDecoder, FrameInputEncoder, structuredSize,
-} from "../dist/code/browser/FrameInputCodec.js";
-import { RenderBridgeLoopback, renderBridgeMode } from "../dist/code/browser/RenderBridgeLoopback.js";
-import { RenderInputsReceiver, RenderInputsSender, RenderLookupsReceiver, RenderLookupsSender } from "../dist/code/browser/RenderTablesBridge.js";
+} from "../dist/code/browser/renderworker/FrameInputCodec.js";
+import { RenderBridgeLoopback, renderBridgeMode } from "../dist/code/browser/renderworker/RenderBridgeLoopback.js";
+import { RenderInputsReceiver, RenderInputsSender, RenderLookupsReceiver, RenderLookupsSender } from "../dist/code/browser/renderworker/RenderTablesBridge.js";
 import { viewSubjectIn } from "../dist/code/browser/game/ViewSubject.js";
-import { corpseUnitView } from "../dist/code/browser/CorpseModel.js";
-import { liftPhaseMs } from "../dist/code/browser/LiftClock.js";
-import { setRenderClockOffset } from "../dist/code/browser/RenderClock.js";
+import { corpseUnitView } from "../dist/code/browser/units/CorpseModel.js";
+import { liftPhaseMs } from "../dist/code/browser/gameobjects/LiftClock.js";
+import { setRenderClockOffset } from "../dist/code/browser/render/RenderClock.js";
 import { livingSplineCreatePacket, monsterMovePacket } from "./fixtures/world-packets.mjs";
 
 const F = (name) => UPDATE_FIELDS[name].offset;

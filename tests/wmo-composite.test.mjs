@@ -9,11 +9,11 @@ import * as THREE from "three";
 
 import { WMO_SHADER_COMPOSITE, wmoCompositeRecords, wmoCompositeStreams } from "../tools/wmo-composite.mjs";
 import { WWM_COMPOSITE_STREAMS, encodeWwmGroup } from "../tools/wwm.mjs";
-import { decodeWwmGroup } from "../dist/code/browser/WmoModel.js";
-import { buildWmoGroupGeometry } from "../dist/code/browser/WmoGeometry.js";
+import { decodeWwmGroup } from "../dist/code/browser/wmo/WmoModel.js";
+import { buildWmoGroupGeometry } from "../dist/code/browser/wmo/WmoGeometry.js";
 import {
   WMO_COMPOSITE_BLEND_ATTRIBUTE, WMO_COMPOSITE_UV_ATTRIBUTE, wmoRunLook, wmoRunLookKey,
-} from "../dist/code/browser/WmoRunLook.js";
+} from "../dist/code/browser/wmo/WmoRunLook.js";
 
 const chunk = (tag, body) => {
   const head = Buffer.alloc(8);

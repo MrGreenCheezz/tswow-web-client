@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { FactionClient } from "../dist/code/browser/FactionClient.js";
+import { FactionClient } from "../dist/code/browser/data/FactionClient.js";
 import {
   FACTION_TEMPLATE_FLAG_CONTESTED_GUARD, PLAYER_FLAGS_CONTESTED_PVP, contestedGuardHostile,
 } from "../dist/code/world/ContestedGuard.js";

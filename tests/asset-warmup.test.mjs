@@ -4,7 +4,7 @@ import {
   ASSET_WARMUP_BUDGET, ASSET_WARMUP_SOFT_WINDOW_MS, BoundedWarmFetchQueue, SessionAssetWarmup,
   actionBarWarmSpellIds, boundedUnique,
   nearestSceneryModelPaths, spellVisualModelPaths,
-} from "../dist/code/browser/AssetWarmup.js";
+} from "../dist/code/browser/data/AssetWarmup.js";
 import { ACTION_BUTTON_ITEM, ACTION_BUTTON_SPELL } from "../dist/code/world/ActionBarProtocol.js";
 import { UPDATE_FIELDS } from "../dist/code/generated/updateFields.js";
 

@@ -1,4 +1,4 @@
-import type { SpellMetadata } from "../SpellMetadata.js";
+import type { SpellMetadata } from "../data/SpellMetadata.js";
 import type { SkillEntry } from "./Skills.js";
 import type { SkillLineInfo, SpellSkillAbilityInfo } from "../../gateway/TalentMetadata.js";
 import type { ItemTemplate } from "../../world/QueryCacheProtocol.js";

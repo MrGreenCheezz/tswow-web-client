@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import * as THREE from "three";
-import { WmoGeometryBuild } from "../dist/code/browser/WmoGeometryBuild.js";
+import { WmoGeometryBuild } from "../dist/code/browser/wmo/WmoGeometryBuild.js";
 
 function fixture({ limit = 1.5, cap = 128, cost = 0.4, steps = 8 } = {}) {
   const state = { now: 0, advances: 0, cancelled: 0, created: 0 };

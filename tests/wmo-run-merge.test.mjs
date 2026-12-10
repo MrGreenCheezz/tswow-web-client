@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import * as THREE from "three";
 
-import { wmoRoomDrawGeometry, wmoRunMergePattern, wmoRunMergedGeometry } from "../dist/code/browser/WmoRunMerge.js";
+import { wmoRoomDrawGeometry, wmoRunMergePattern, wmoRunMergedGeometry } from "../dist/code/browser/wmo/WmoRunMerge.js";
 
 function room(triangles, groups) {
   const geometry = new THREE.BufferGeometry();

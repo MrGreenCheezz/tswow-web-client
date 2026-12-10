@@ -3,8 +3,8 @@ import { createHash } from "node:crypto";
 import test from "node:test";
 import {
   surfaceNormal, terrainGeometryData, terrainGeometrySteps, terrainHeightField, terrainNormals,
-} from "../dist/code/browser/TerrainGeometry.js";
-import { TERRAIN_GRID_SIZE } from "../dist/code/browser/Terrain.js";
+} from "../dist/code/browser/terrain/TerrainGeometry.js";
+import { TERRAIN_GRID_SIZE } from "../dist/code/browser/terrain/Terrain.js";
 
 // Captured from the original WorldRenderer3D terrain functions before extraction.
 // Hashes cover every Float32 bit and the complete triangle index sequence.

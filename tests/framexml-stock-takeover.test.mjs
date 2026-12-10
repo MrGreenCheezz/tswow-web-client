@@ -2,10 +2,10 @@ import assert from "node:assert/strict";
 import { assertOrder, familyFunction } from "./source-pins.mjs";
 import test from "node:test";
 
-const { fetchCatalogJson, CATALOG_FETCH_DEFAULTS } = await import("../dist/code/browser/CatalogFetch.js");
-const { BattlegroundClient } = await import("../dist/code/browser/BattlegroundMetadata.js");
+const { fetchCatalogJson, CATALOG_FETCH_DEFAULTS } = await import("../dist/code/browser/data/CatalogFetch.js");
+const { BattlegroundClient } = await import("../dist/code/browser/data/BattlegroundMetadata.js");
 const { FRAMEXML_CANNED_BATTLEGROUNDS } = await import("../dist/code/browser/framexml/FrameXmlBattlegrounds.js");
-const { LfgDungeonClient } = await import("../dist/code/browser/LfgDungeons.js");
+const { LfgDungeonClient } = await import("../dist/code/browser/data/LfgDungeons.js");
 const { FRAMEXML_QUEST_REWARD_DATA_BINDINGS } = await import("../dist/code/browser/framexml/FrameXmlQuestRewardData.js");
 const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
 const { GlueLuaVm } = await import("../dist/code/browser/glue/GlueLua.js");

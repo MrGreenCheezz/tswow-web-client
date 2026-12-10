@@ -1,12 +1,12 @@
 // The native vendor window's repair row (plan item 2.02): «repair everything», the repair cursor
 // toggle and «the guild pays», shown for a merchant who repairs, and the repair cursor's picture
-// and clicks on the native bags and paper doll (ItemSlots.ts). The rules are browser/Repair.ts's,
+// and clicks on the native bags and paper doll (ItemSlots.ts). The rules are browser/game/Repair.ts's,
 // the same ones the stock MerchantFrame reaches through framexml/FrameXmlRepair.ts.
 
 import { globalString } from "../../generated/globalStrings.js";
 import type { WorldObjectState } from "../../world/WorldState.js";
 import { game } from "../game/Context.js";
-import { repair, type RepairOutcome } from "../Repair.js";
+import { repair, type RepairOutcome } from "../game/Repair.js";
 import { vendorItems, vendorWindow } from "./Dom.js";
 import { formatMoney } from "./Format.js";
 import { notice } from "./Notices.js";

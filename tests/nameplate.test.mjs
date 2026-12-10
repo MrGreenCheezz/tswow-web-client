@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { RANK_NORMAL, plateColour } from "../dist/code/browser/NamePlate.js";
+import { RANK_NORMAL, plateColour } from "../dist/code/browser/ui/NamePlate.js";
 import {
   SELECTION_RING_RELIEF, SELECTION_RING_SEGMENTS, buildSelectionRingGeometry, buildWorldCamera,
   updateSelectionRing,
-} from "../dist/code/browser/WorldRenderer3D.js";
-import { HORIZON_RANGE, HORIZON_FAR_PLANE } from "../dist/code/browser/Horizon.js";
+} from "../dist/code/browser/render/WorldRenderer3D.js";
+import { HORIZON_RANGE, HORIZON_FAR_PLANE } from "../dist/code/browser/terrain/Horizon.js";
 import { REACTION_FRIENDLY, REACTION_HOSTILE, REACTION_NEUTRAL } from "../dist/code/world/FactionRules.js";
 import { UPDATE_FIELDS } from "../dist/code/generated/updateFields.js";
 
@@ -113,7 +113,7 @@ test("the camera is built with the far plane the horizon needs, not merely told 
  * 2D call the frame made, so that what was painted can be asserted about too.
  */
 async function overlayDraw(objects, plateFor) {
-  const { SimpleScene } = await import("../dist/code/browser/SimpleScene.js");
+  const { SimpleScene } = await import("../dist/code/browser/ui/SimpleScene.js");
   const calls = [];
   const state = {
     createLinearGradient: () => ({ addColorStop() {} }),
@@ -159,7 +159,7 @@ const worldUnit = (guid, typeId, x, health, y = 0) => ({
 });
 
 test("a plate is a click target, because at any distance it is the larger one", async () => {
-  const { createCamera, projectPoint } = await import("../dist/code/browser/SimpleScene.js");
+  const { createCamera, projectPoint } = await import("../dist/code/browser/ui/SimpleScene.js");
   const player = worldUnit(1n, 4, 0, 100);
   const mob = worldUnit(2n, 3, 22, 60);
   const objects = new Map([[1n, player], [2n, mob]]);
@@ -182,7 +182,7 @@ test("a plate is a click target, because at any distance it is the larger one", 
 });
 
 test("a corpse can be clicked, and the box is where the corpse is", async () => {
-  const { createCamera, projectPoint } = await import("../dist/code/browser/SimpleScene.js");
+  const { createCamera, projectPoint } = await import("../dist/code/browser/ui/SimpleScene.js");
   const player = worldUnit(1n, 4, 0, 100);
   const corpse = worldUnit(2n, 3, 12, 0);
   const scene = await overlayScene(new Map([[1n, player], [2n, corpse]]), () => undefined);
@@ -451,7 +451,7 @@ test("the boss comes from the template's type flags, a template can refuse a pla
 });
 
 test("a plate hangs from the name point raised by two thirds of a yard", async () => {
-  const { createCamera, projectPoint } = await import("../dist/code/browser/SimpleScene.js");
+  const { createCamera, projectPoint } = await import("../dist/code/browser/ui/SimpleScene.js");
   const player = worldUnit(1n, 4, 0, 100);
   const mob = worldUnit(2n, 3, 22, 60);
   const objects = new Map([[1n, player], [2n, mob]]);

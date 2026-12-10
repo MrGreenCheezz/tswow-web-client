@@ -11,11 +11,11 @@ import test from "node:test";
 import * as THREE from "three";
 import { startGateway } from "../dist/code/gateway/Gateway.js";
 import { IMMUTABLE, REVALIDATE } from "../dist/code/gateway/CachePolicy.js";
-import { LightTemplateCatalog } from "../dist/code/browser/LightTemplateCatalog.js";
-import { PrelitLights } from "../dist/code/browser/PrelitLights.js";
+import { LightTemplateCatalog } from "../dist/code/browser/lighting/LightTemplateCatalog.js";
+import { PrelitLights } from "../dist/code/browser/lighting/PrelitLights.js";
 import {
   LIT_INDEX_NONE, LIT_INDEX_PENDING, LitModelIndexClient, litModelIndexUrl,
-} from "../dist/code/browser/LitModelIndexClient.js";
+} from "../dist/code/browser/data/LitModelIndexClient.js";
 import {
   LIT_MODEL_INDEX_FILE, LIT_MODEL_INDEX_VERSION, parseLitModelIndex,
 } from "../dist/code/world/LitModelIndex.js";

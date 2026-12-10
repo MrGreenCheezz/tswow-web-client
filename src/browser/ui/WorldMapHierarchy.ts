@@ -3,7 +3,7 @@ import type {
 } from "../../gateway/AreaMetadata.js";
 import {
   hasMapBounds, worldMapPoint, WORLD_MAP_FRAME_HEIGHT, WORLD_MAP_FRAME_WIDTH,
-} from "../MinimapGeometry.js";
+} from "../minimap/MinimapGeometry.js";
 import { worldMapContinentRect } from "../framexml/FrameXmlWorldProjection.js"; // 3.58 tail (25.10)
 
 export type WorldMapNodeKey = "cosmic" | `world:${number}` | `area:${number}`;

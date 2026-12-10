@@ -19,7 +19,7 @@
  * A table not loaded yet, or a class/level outside it, answers 0 (the value before the route existed).
  */
 
-import type { CharacterRegenTables } from "../CharacterRegenClient.js";
+import type { CharacterRegenTables } from "../data/CharacterRegenClient.js";
 
 const GT_MAX_LEVEL = 100;
 /** DAT_00adaa10: the spirit counted at the gtOCTRegenHP rate. */

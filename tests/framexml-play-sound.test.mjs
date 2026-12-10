@@ -8,7 +8,7 @@ import { game } from "../dist/code/browser/game/Context.js";
 import {
   forgetGameSounds, playNamedUiSound, retryPendingSounds,
 } from "../dist/code/browser/game/GameSounds.js";
-import { SoundClient } from "../dist/code/browser/SoundClient.js";
+import { SoundClient } from "../dist/code/browser/sound/SoundClient.js";
 
 test("stock PlaySound binding forwards valid names and no value", () => {
   const canned = new CannedWorldSeam();

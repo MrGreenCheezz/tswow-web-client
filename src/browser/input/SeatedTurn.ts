@@ -5,7 +5,7 @@ import { seatedMovementInfo, unitSeat } from "../../world/UnitSeat.js";
 import type { VehicleCatalog } from "../../world/VehicleDbc.js";
 import { VEHICLE_SEAT_FLAGS, isVehicleCarrierGuid } from "../../world/VehicleSeatModel.js";
 import { serverControlsMovement, type WorldObjectState } from "../../world/WorldState.js";
-import { vehicleCatalog } from "../VehicleClient.js";
+import { vehicleCatalog } from "../data/VehicleClient.js";
 import { moverObject, moverState, type MoverWorld } from "./Mover.js";
 import { MOVEMENT_FLAGS2, clampVehicleFacing, moverVehicleRules } from "./VehicleMovementFlags.js";
 

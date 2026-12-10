@@ -5,11 +5,11 @@
  * the renderer's share in it. In the page the lists are empty: the renderer writes these singletons itself.
  */
 
-import { frameBudgetProbe } from "../FrameBudgetProbe.js";
-import { suspectPatchChainChange } from "../PatchChainChanged.js";
-import { renderBenchmarkGpuObserver } from "../RenderBenchmarkRuntime.js";
-import { drainPatchChainSuspects, mergeRendererBudget, replayGpuEvents } from "../RendererReports.js";
-import type { RenderResults } from "../RenderResults.js";
+import { frameBudgetProbe } from "../render/FrameBudgetProbe.js";
+import { suspectPatchChainChange } from "../data/PatchChainChanged.js";
+import { renderBenchmarkGpuObserver } from "../bench/RenderBenchmarkRuntime.js";
+import { drainPatchChainSuspects, mergeRendererBudget, replayGpuEvents } from "../render/RendererReports.js";
+import type { RenderResults } from "../renderworker/RenderResults.js";
 
 export function acceptRendererReports(results: RenderResults | undefined): void {
   if (results === undefined) return;

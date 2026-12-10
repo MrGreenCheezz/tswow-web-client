@@ -5,8 +5,8 @@ import * as THREE from 'three';
 import {
   deathFadeBatches, deathBatchOpacity, wearDeathFade, updateDeathFade, releaseDeathFade, syncDeathFade,
   heldTrackValue,
-} from '../dist/code/browser/BatchDeathFade.js';
-import { addSkinnedClips } from '../dist/code/browser/AnimatedModel.js';
+} from '../dist/code/browser/units/BatchDeathFade.js';
+import { addSkinnedClips } from '../dist/code/browser/models/AnimatedModel.js';
 
 const STAND = 0, DEATH = 7;
 

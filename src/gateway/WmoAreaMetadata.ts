@@ -7,7 +7,7 @@
 // terrain grid, then `Map.AreaTableID`; and its `Flags` override the group's MOGP 0x8 for «outdoors»
 // (Map.cpp :2882-2911: `Flags & 4` outdoors, else `Flags & 2` indoors). The client names a room from the
 // same rows: the whole-building row (`WMOGroupID` −1) and the group's own `AreaName_lang`
-// (browser/AreaLocator.ts).
+// (browser/terrain/AreaLocator.ts).
 //
 // Layout: TrinityCore `WMOAreaTableEntryfmt` "niiixxxxxiixxxxxxxxxxxxxxxxx" (DBCfmt.h:143) — 28 fields, 112
 // bytes; DBCStructure.h:1890-1905: 0 ID, 1 WMOID, 2 NameSetID, 3 WMOGroupID, 4-8 sound/music (not read:
@@ -18,7 +18,7 @@
 // filled with `map[key] = entry` in file order (:653-654), so a later row with the same cut key wins.
 // The cut and the last-wins merge are done here, once; rows that answer nothing (area 0, flags without
 // 2/4, no name) are left out, which is the same as no row for every rule that reads the table.
-// 12.10 (7.27): the minimap reads Flags too (Wow.exe 0x007F5BA0, browser/WmoMinimapGate.ts: root 0x1 and
+// 12.10 (7.27): the minimap reads Flags too (Wow.exe 0x007F5BA0, browser/minimap/WmoMinimapGate.ts: root 0x1 and
 // 0x18, group 0x20), so a row carrying any of those bits answers something: 5 rows of the dataset
 // (Stormwind's exterior group 24611 with 0x20, Dalaran's name sets 1 and 2 with 0x9, Trial of the
 // Crusader 5612 and 5686 with 0x1) were left out before and are kept now.

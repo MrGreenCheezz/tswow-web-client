@@ -8,9 +8,9 @@ import * as THREE from "three";
 
 import {
   GLARE_LIGHT_DIMMING, SUN_GLARE, dimLightSampleByGlare, glareDimming, glareLightByte, occludedGlareTarget,
-} from "../dist/code/browser/SkyGlare.js";
-import { glareOnScreen, glareRayClear, glareRays, sceneToWorldDirection } from "../dist/code/browser/SkyGlareOcclusion.js";
-import { SkyCelestials, createSkyCelestialInput } from "../dist/code/browser/SkyCelestials.js";
+} from "../dist/code/browser/sky/SkyGlare.js";
+import { glareOnScreen, glareRayClear, glareRays, sceneToWorldDirection } from "../dist/code/browser/sky/SkyGlareOcclusion.js";
+import { SkyCelestials, createSkyCelestialInput } from "../dist/code/browser/sky/SkyCelestials.js";
 
 const near = (a, b, e = 1e-9) => Math.abs(a - b) <= e;
 

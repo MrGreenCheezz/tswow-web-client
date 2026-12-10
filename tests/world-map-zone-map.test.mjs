@@ -3,13 +3,13 @@ import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
-import { AreaClient } from "../dist/code/browser/AreaClient.js";
+import { AreaClient } from "../dist/code/browser/data/AreaClient.js";
 import {
   WORLD_MAP_ZONE_MAP_BYTES,
   WorldMapZoneMapClient,
   decodeWorldMapZoneMap,
   worldMapZoneCellCenter,
-} from "../dist/code/browser/WorldMapZoneMap.js";
+} from "../dist/code/browser/minimap/WorldMapZoneMap.js";
 import { startGateway } from "../dist/code/gateway/Gateway.js";
 import { openClientArchives } from "../tools/mpq.mjs";
 

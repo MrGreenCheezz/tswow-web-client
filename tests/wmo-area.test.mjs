@@ -9,12 +9,12 @@ import test from "node:test";
 const { WMO_AREAS_VERSION, loadWmoAreas, wmoAreaCatalog } = await import("../dist/code/gateway/WmoAreaMetadata.js");
 const { serveCatalogRoute, CATALOG_ROUTES } = await import("../dist/code/gateway/CatalogRoutes.js");
 const { loadAreaData } = await import("../dist/code/gateway/AreaMetadata.js");
-const { WMO_AREAS_ROUTE_PATH, WMO_AREAS_ROUTE_VERSION, wmoAreaTableFrom, wmoAreaRootKey } = await import("../dist/code/browser/WmoAreaClient.js");
+const { WMO_AREAS_ROUTE_PATH, WMO_AREAS_ROUTE_VERSION, wmoAreaTableFrom, wmoAreaRootKey } = await import("../dist/code/browser/wmo/WmoAreaClient.js");
 const {
   AREA_FLAG_INSIDE, AREA_FLAG_OUTSIDE, AreaLocator, emptyAreaLocation, indoorZoneTexts, locateArea, wmoFloorWins,
-} = await import("../dist/code/browser/AreaLocator.js");
+} = await import("../dist/code/browser/terrain/AreaLocator.js");
 // 12.10 (7.27): the readings and the group choice of 05.10 are settled — tests/wmo-minimap-building.test.mjs.
-const { wmoModelToWorld, wmoWorldToModel } = await import("../dist/code/browser/WmoMinimapDraw.js");
+const { wmoModelToWorld, wmoWorldToModel } = await import("../dist/code/browser/minimap/WmoMinimapDraw.js");
 const { inverseTransformCollisionPoint, transformCollisionMesh } = await import("../dist/code/browser/game/Collision.js");
 const { frameXmlResolveZone } = await import("../dist/code/browser/framexml/FrameXmlZoneInfo.js");
 

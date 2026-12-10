@@ -5,7 +5,7 @@ import { formatMoney } from "./Format.js";
 import {
   BANK_BAG_SLOTS, BANK_SLOT_BAG_START, INVENTORY_SLOT_BAG_0, freeSlots, playerInventory,
   type ItemSlotState, type PlayerInventoryState,
-} from "../Inventory.js";
+} from "../game/Inventory.js";
 import { bagSection, itemSlot } from "./ItemSlots.js";
 import { setTip, Panel, confirmPanel } from "./Widgets.js";
 import { frameXmlBankPublished } from "../framexml/FrameXmlBankController.js";

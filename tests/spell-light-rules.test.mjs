@@ -7,9 +7,9 @@ import { allCallArguments, rendererMember } from "./source-pins.mjs";
 
 import {
   planSpellAuraState, planSpellAuraDone, spellGivesNoLight, spellModelGivesNoLight,
-} from "../dist/code/browser/SpellVisuals.js";
-import { spellLightKind } from "../dist/code/browser/SpellLightKind.js";
-import { SpellVisualClient } from "../dist/code/browser/SpellVisualClient.js";
+} from "../dist/code/browser/effects/SpellVisuals.js";
+import { spellLightKind } from "../dist/code/browser/lighting/SpellLightKind.js";
+import { SpellVisualClient } from "../dist/code/browser/effects/SpellVisualClient.js";
 
 const kit = (path) => ({ startAnimation: -1, animation: -1, effects: [{ path, attachment: 34, scale: 1 }] });
 const point = { x: 0, y: 0, z: 0 };

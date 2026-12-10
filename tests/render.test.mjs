@@ -4,15 +4,15 @@ import {
   assertGuard, assertOrder, callArguments, functionSource, memberSource, methodHarness, readSource, rendererMember,
   rendererSource, withInertFields,
 } from "./source-pins.mjs";
-import { M2_TO_SCENE } from "../dist/code/browser/AnimatedModel.js";
-import { mountNesting, mountSeatOffset } from "../dist/code/browser/Attachment.js";
-import { appearanceKey, IMAGE_RETRY_BACKOFF_MS } from "../dist/code/browser/CharacterAtlas.js";
-import { buildModel } from "../dist/code/browser/ModelBuild.js";
-import { FRAME_WINDOW, FrameCadenceClock, FrameClock, FullFrameClock, LONG_FRAME_THRESHOLD_MS, makeRenderTelemetrySnapshot, makeRendererTelemetrySnapshot, RESELECT_DISTANCE, shouldReselect, summarizeFrameHitch, topSectionAverages } from "../dist/code/browser/RenderStats.js";
-import { CAMERA_DEFAULT_DISTANCE, CAMERA_DEFAULT_EYE_HEIGHT, CAMERA_DEFAULT_PIVOT_HEIGHT, CAMERA_EYE_BODY_SHARE, CAMERA_FOV_DEGREES, CAMERA_MAX_PIVOT_HEIGHT, CAMERA_PIVOT_BODY_SHARE, cameraBodyHeight, createCamera, projectPoint } from "../dist/code/browser/SimpleScene.js";
-import { EnvironmentClient, MODEL_BACKGROUND_RESERVATION_MS } from "../dist/code/browser/Terrain.js";
-import { ADT_MODEL_TO_SCENE, ENVIRONMENT_SCENERY_BUDGET, buildTerrainMaterial, locatedWmoFog, mountInstanceMatches, placeEnvironmentNode, placementDistance, selectEnvironment, shouldRefreshWaterForNeighbour, staticWmoPlacementMatches, stateVisualKey, surfaceNormal, uniqueVisualWmoPlacement, waterCornerDepths, waterCornerHeight, instanceCapacity, instanceable, instanceableBuild } from "../dist/code/browser/WorldRenderer3D.js";
-import { decodeWvm9 } from "../dist/code/browser/Wvm.js";
+import { M2_TO_SCENE } from "../dist/code/browser/models/AnimatedModel.js";
+import { mountNesting, mountSeatOffset } from "../dist/code/browser/models/Attachment.js";
+import { appearanceKey, IMAGE_RETRY_BACKOFF_MS } from "../dist/code/browser/models/CharacterAtlas.js";
+import { buildModel } from "../dist/code/browser/models/ModelBuild.js";
+import { FRAME_WINDOW, FrameCadenceClock, FrameClock, FullFrameClock, LONG_FRAME_THRESHOLD_MS, makeRenderTelemetrySnapshot, makeRendererTelemetrySnapshot, RESELECT_DISTANCE, shouldReselect, summarizeFrameHitch, topSectionAverages } from "../dist/code/browser/render/RenderStats.js";
+import { CAMERA_DEFAULT_DISTANCE, CAMERA_DEFAULT_EYE_HEIGHT, CAMERA_DEFAULT_PIVOT_HEIGHT, CAMERA_EYE_BODY_SHARE, CAMERA_FOV_DEGREES, CAMERA_MAX_PIVOT_HEIGHT, CAMERA_PIVOT_BODY_SHARE, cameraBodyHeight, createCamera, projectPoint } from "../dist/code/browser/ui/SimpleScene.js";
+import { EnvironmentClient, MODEL_BACKGROUND_RESERVATION_MS } from "../dist/code/browser/terrain/Terrain.js";
+import { ADT_MODEL_TO_SCENE, ENVIRONMENT_SCENERY_BUDGET, buildTerrainMaterial, locatedWmoFog, mountInstanceMatches, placeEnvironmentNode, placementDistance, selectEnvironment, shouldRefreshWaterForNeighbour, staticWmoPlacementMatches, stateVisualKey, surfaceNormal, uniqueVisualWmoPlacement, waterCornerDepths, waterCornerHeight, instanceCapacity, instanceable, instanceableBuild } from "../dist/code/browser/render/WorldRenderer3D.js";
+import { decodeWvm9 } from "../dist/code/browser/models/Wvm.js";
 import { UPDATE_FIELDS } from "../dist/code/generated/updateFields.js";
 import { WorldState, fieldFloat, shortestTurn } from "../dist/code/world/WorldState.js";
 import { encodeWvm9 } from "../tools/wvm.mjs";

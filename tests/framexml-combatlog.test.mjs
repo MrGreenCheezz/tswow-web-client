@@ -4,7 +4,7 @@ import { FrameXmlCombatLogBuffer, FRAMEXML_COMBAT_LOG_BINDINGS, frameXmlCombatLo
 import { FrameXmlCombatLogCastRules, CAST_LOG_REPEAT_MS } from "../dist/code/browser/framexml/FrameXmlCombatLogCasts.js";
 import { combatLogLimitCategoryText, SPELL_FAILED_TOO_MANY_OF_ITEM } from "../dist/code/browser/framexml/FrameXmlCombatLogFailed.js";
 import { FrameXmlCombatLogLive } from "../dist/code/browser/framexml/FrameXmlCombatLogLive.js";
-import { ITEM_LIMIT_CATEGORIES_ROUTE_PATH, ITEM_LIMIT_CATEGORIES_ROUTE_VERSION, itemLimitCategoriesFrom } from "../dist/code/browser/ItemLimitCategoryClient.js";
+import { ITEM_LIMIT_CATEGORIES_ROUTE_PATH, ITEM_LIMIT_CATEGORIES_ROUTE_VERSION, itemLimitCategoriesFrom } from "../dist/code/browser/data/ItemLimitCategoryClient.js";
 import { CATALOG_ROUTES } from "../dist/code/gateway/CatalogRoutes.js";
 import { parseFixed } from "../dist/code/gateway/DbcFixed.js";
 import { ITEM_LIMIT_CATEGORIES_VERSION, ITEM_LIMIT_CATEGORY_LAYOUT, itemLimitCategoryCatalog } from "../dist/code/gateway/ItemLimitCategoryMetadata.js";

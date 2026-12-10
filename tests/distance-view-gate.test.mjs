@@ -4,10 +4,10 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { assertGuard, assertOrder, callArguments, readSource, rendererMember } from "./source-pins.mjs";
 import * as THREE from "three";
-import { environmentShellRange, environmentStreamRange } from "../dist/code/browser/SceneryReach.js";
-import { ENVIRONMENT_FAR_RANGE, ENVIRONMENT_SHELL_RANGE, ENVIRONMENT_STREAM_RANGE } from "../dist/code/browser/Terrain.js";
-import { WmoRangeTable } from "../dist/code/browser/WmoGroupRange.js";
-import { environmentDrawRange, environmentRankInRange, wmoShellRange } from "../dist/code/browser/WorldRenderer3D.js";
+import { environmentShellRange, environmentStreamRange } from "../dist/code/browser/environment/SceneryReach.js";
+import { ENVIRONMENT_FAR_RANGE, ENVIRONMENT_SHELL_RANGE, ENVIRONMENT_STREAM_RANGE } from "../dist/code/browser/terrain/Terrain.js";
+import { WmoRangeTable } from "../dist/code/browser/wmo/WmoGroupRange.js";
+import { environmentDrawRange, environmentRankInRange, wmoShellRange } from "../dist/code/browser/render/WorldRenderer3D.js";
 import { pageEnvironmentRange } from "../dist/code/browser/game/PageEnvironmentRange.js";
 
 const keep = {
@@ -68,7 +68,7 @@ test("the renderer asks the path for both, and reselects when the path changes",
     "a changed shell leash reselects");
   assertOrder(quality, ["const oldShellRange = this.environmentShellRange", "this.#lightingProfile = next",
     "this.environmentShellRange !== oldShellRange"], "the leash before and after the new profile");
-  for (const file of ["RenderWorkerSession.ts", "bench/Harness.ts", "bench/BenchRender.worker.ts"]) {
+  for (const file of ["renderworker/RenderWorkerSession.ts", "bench/Harness.ts", "bench/BenchRender.worker.ts"]) {
     assert.ok((await readSource(`browser/${file}`)).includes(".environmentStreamRange)"), `${file} streams the renderer's band`);
   }
 });

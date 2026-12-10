@@ -212,12 +212,12 @@ async function petBar() {
     "./IconImage.js": { spellIconUrl: () => undefined },
     "./DragGhost.js": { beginIconDrag() {} },
     "./PetSpellbook.js": { PET_SPELL_DRAG_FORMAT: "text/pet-spell", nativePetBook: () => ({ placeSpell() {} }) },
-    "../GameWindows.js": { notifyHudLayout() {} },
+    "../ui/GameWindows.js": { notifyHudLayout() {} },
     "./VehicleBarGates.js": {
       nativeVehicleGates: (world) => gates.nativeVehicleGates(world, state.tables),
       stockOwnsVehicleRow: () => state.stock,
     },
-    "../VehicleClient.js": { vehicleCatalog: () => state.tables },
+    "../data/VehicleClient.js": { vehicleCatalog: () => state.tables },
   });
   const calls = [];
   const objects = new Map([[SELF, unit(SELF, 4)], [ENGINE, unit(ENGINE, 3, { vehicleId: 117 })]]);

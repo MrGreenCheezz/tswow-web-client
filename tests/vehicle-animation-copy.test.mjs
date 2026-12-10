@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   SEAT_FLAG_B_COPIES_VEHICLE_ANIMATION, VehicleAnimationCopies, copiedVariation, seatCopiesVehicleAnimation, vehicleShownVariation,
-} from "../dist/code/browser/VehicleAnimationCopy.js";
+} from "../dist/code/browser/units/VehicleAnimationCopy.js";
 
 const SEAT_2963 = { id: 2963, flagsB: 0x10000 };
 const SEAT_2903 = { id: 2903, flagsB: 0x10006 };

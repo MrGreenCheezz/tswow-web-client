@@ -14,20 +14,20 @@
  */
 
 import type * as THREE from "three";
-import { WorldRenderer3D, type RenderFrameTime } from "../WorldRenderer3D.js";
-import { frameBudgetProbe } from "../FrameBudgetProbe.js";
-import { applyGatewayGenerationPush } from "../GatewayGeneration.js";
-import { setPatchChainSuspectSink } from "../PatchChainSuspect.js";
-import { patchChainSuspectQueue } from "../RendererReports.js";
-import { setRenderClockOffset, toMainTime } from "../RenderClock.js";
-import { WorkerRenderHost } from "../WorkerRenderHost.js";
-import { emptyFrameApplied, RenderFrameReceiver, type RenderFrameApplied } from "../RenderWorkerBridge.js";
-import type { FrameArgs } from "../FrameInput.js";
+import { WorldRenderer3D, type RenderFrameTime } from "../render/WorldRenderer3D.js";
+import { frameBudgetProbe } from "../render/FrameBudgetProbe.js";
+import { applyGatewayGenerationPush } from "../data/GatewayGeneration.js";
+import { setPatchChainSuspectSink } from "../data/PatchChainSuspect.js";
+import { patchChainSuspectQueue } from "../render/RendererReports.js";
+import { setRenderClockOffset, toMainTime } from "../render/RenderClock.js";
+import { WorkerRenderHost } from "../renderworker/WorkerRenderHost.js";
+import { emptyFrameApplied, RenderFrameReceiver, type RenderFrameApplied } from "../renderworker/RenderWorkerBridge.js";
+import type { FrameArgs } from "../renderworker/FrameInput.js";
 import {
   clearPostedReports, type PageToRenderWorker, type RenderWorkerCall, type RenderWorkerFrame, type RenderWorkerInit,
   type RenderWorkerToPage,
-} from "../RenderWorkerProtocol.js";
-import { pngDataUrl, readDrawingBuffer } from "../PixelPng.js";
+} from "../renderworker/RenderWorkerProtocol.js";
+import { pngDataUrl, readDrawingBuffer } from "./PixelPng.js";
 import { nextBenchmarkFrame } from "./FrameClock.js";
 import { installKnownMissingTextureLedger } from "./KnownMissingTextures.js";
 import { benchPhaseNames, benchScenario, type BenchConfig, type BenchScenario } from "./BenchScene.js";

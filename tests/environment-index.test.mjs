@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { assertOrder, blockAfter, rendererMember } from "./source-pins.mjs";
-import { EnvironmentGridIndex } from "../dist/code/browser/EnvironmentGridIndex.js";
-import { ENVIRONMENT_SPATIAL_MAX_CELLS_PER_OBJECT, ENVIRONMENT_SPATIAL_MAX_INDEX_ENTRIES, EnvironmentSpatialIndex, ENVIRONMENT_SPATIAL_CELL_SIZE } from "../dist/code/browser/EnvironmentSpatialIndex.js";
-import { ENVIRONMENT_RESIDENT_HYSTERESIS, ENVIRONMENT_STREAM_RANGE } from "../dist/code/browser/Terrain.js";
-import { ENVIRONMENT_RANGE, ENVIRONMENT_SCENERY_BUDGET, selectEnvironment, environmentCandidatesInRange, environmentResidentsInRange, selectEnvironmentAdmission } from "../dist/code/browser/WorldRenderer3D.js";
+import { EnvironmentGridIndex } from "../dist/code/browser/environment/EnvironmentGridIndex.js";
+import { ENVIRONMENT_SPATIAL_MAX_CELLS_PER_OBJECT, ENVIRONMENT_SPATIAL_MAX_INDEX_ENTRIES, EnvironmentSpatialIndex, ENVIRONMENT_SPATIAL_CELL_SIZE } from "../dist/code/browser/environment/EnvironmentSpatialIndex.js";
+import { ENVIRONMENT_RESIDENT_HYSTERESIS, ENVIRONMENT_STREAM_RANGE } from "../dist/code/browser/terrain/Terrain.js";
+import { ENVIRONMENT_RANGE, ENVIRONMENT_SCENERY_BUDGET, selectEnvironment, environmentCandidatesInRange, environmentResidentsInRange, selectEnvironmentAdmission } from "../dist/code/browser/render/WorldRenderer3D.js";
 
 // Merged 2026-10-20 from 2 files; each block below is one former file,
 // kept in its own scope so its helpers and module loads stay as they were.

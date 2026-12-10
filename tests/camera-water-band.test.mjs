@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { CollisionMesh, CollisionWorld } from "../dist/code/browser/game/Collision.js";
-import { CAMERA_DEFAULT_EYE_HEIGHT } from "../dist/code/browser/SimpleScene.js";
+import { CAMERA_DEFAULT_EYE_HEIGHT } from "../dist/code/browser/ui/SimpleScene.js";
 import { CAMERA_CLIP_REARM, CAMERA_NEAR_SWEEP_SCALE, cameraClipEase, nearPlaneHalfHeight } from "../dist/code/browser/game/CameraClip.js";
 import { advanceCameraFrame } from "../dist/code/browser/game/CameraRig.js";
 import {

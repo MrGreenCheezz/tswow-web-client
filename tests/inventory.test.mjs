@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { UPDATE_FIELDS } from "../dist/code/generated/updateFields.js";
-import { playerInventory } from "../dist/code/browser/Inventory.js";
+import { playerInventory } from "../dist/code/browser/game/Inventory.js";
 import { WorldState } from "../dist/code/world/WorldState.js";
 
 function object(guid, typeId) {

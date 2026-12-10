@@ -14,7 +14,7 @@ installFakeUiDocument();
 
 const protocol = await import("../dist/code/world/ActionBarProtocol.js");
 const bindings = await import("../dist/code/browser/input/Bindings.js");
-const spellMetadata = await import("../dist/code/browser/SpellMetadata.js");
+const spellMetadata = await import("../dist/code/browser/data/SpellMetadata.js");
 const context = await import("../dist/code/browser/game/Context.js");
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
 const { ACTION_BUTTON_SPELL } = protocol;
@@ -192,8 +192,8 @@ async function nativeActionBar() {
     "../input/Bindings.js": bindings,
     "../game/Context.js": context,
     "../game/BonusBar.js": await bonusBarModule(),
-    "../SpellMetadata.js": spellMetadata,
-    "../SpellCastGuard.js": { spellPowerAvailable: () => true },
+    "../data/SpellMetadata.js": spellMetadata,
+    "../game/SpellCastGuard.js": { spellPowerAvailable: () => true },
     "../../world/WorldClient.js": { MELEE_AUTO_ATTACK_SPELL_ID: 6603 },
     "./SpellCast.js": { castSpell: (id) => { casts.push(id); return true; } },
     "./SpellData.js": { highestKnownRank: (id) => id },
@@ -208,7 +208,7 @@ async function nativeActionBar() {
     },
     "./IconImage.js": { spellIconUrl: (iconId) => `icon ${iconId}` },
     "./SpellNames.js": { ensureSpellNames: (ids) => requested.push(...ids) },
-    "../GameWindows.js": { notifyHudLayout: () => { counts.layouts += 1; } },
+    "../ui/GameWindows.js": { notifyHudLayout: () => { counts.layouts += 1; } },
   });
   const actions = await isolatedModule("browser/input/Actions", {
     "../ui/ActionSlots.js": bar,

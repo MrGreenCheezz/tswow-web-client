@@ -41,7 +41,7 @@
  * `tools/generate-lit-model-index.mjs`'s output (default `.runtime/lane-tails/lit-models.json`), as a gateway with the
  * route does; without it that route is the older gateway's 404 (never fetched from the gateway, never cached).
  *
- * 24.10 (7.50): the screen-space lamp pools (`src/browser/LightPools.ts`): `--light-pools off` draws without them,
+ * 24.10 (7.50): the screen-space lamp pools (`src/browser/lighting/LightPools.ts`): `--light-pools off` draws without them,
  * `--forward-lights N` caps the forward set (0: every lamp's pool in screen space), and every still prints the
  * frame's pool counts and the lamps in view by distance (`lightPoolStats`); `--leaf-cost lightPools` times them.
  *
@@ -209,7 +209,7 @@ async function main() {
     return { visuals: await module.loadSpellVisuals(directory), kits: await module.loadSpellVisualKits(directory), served: 0 };
   })() : undefined;
   const lampTables = args.includes('--lamp-tables')
-    ? { ...(await importSource('src/world/WmoLampTable.ts')), ...(await importSource('src/browser/Wvm.ts').then(({ VISUAL_MODEL_ROUTE_VERSION }) => ({ VISUAL_MODEL_ROUTE_VERSION }))),
+    ? { ...(await importSource('src/world/WmoLampTable.ts')), ...(await importSource('src/browser/models/Wvm.ts').then(({ VISUAL_MODEL_ROUTE_VERSION }) => ({ VISUAL_MODEL_ROUTE_VERSION }))),
       built: new Map(), served: 0, ms: 0 }
     : undefined;
   // 25.10 (7.50): `--lit-models [file]`: the lit-model index a gateway with the route serves.

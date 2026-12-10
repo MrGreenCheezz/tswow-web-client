@@ -3,7 +3,7 @@
  * Everything here is a number or a rule, no drawing state: the zoom tables, which cell of which sheet stands for what,
  * and which AreaPOI get an arrow on the rim.
  */
-import { minimapBlip, type WorldPoint } from "../MinimapGeometry.js";
+import { minimapBlip, type WorldPoint } from "../minimap/MinimapGeometry.js";
 import {
   QUEST_STATUS_AVAILABLE, QUEST_STATUS_AVAILABLE_REP, QUEST_STATUS_LOW_LEVEL_AVAILABLE,
   QUEST_STATUS_LOW_LEVEL_AVAILABLE_REP, QUEST_STATUS_REWARD,

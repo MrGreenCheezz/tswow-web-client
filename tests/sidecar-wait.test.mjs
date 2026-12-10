@@ -8,9 +8,9 @@ import {
 } from "../dist/code/world/CharacterProgressProtocol.js";
 import {
   ACTION_SIDECAR_LIMIT, SIDECAR_WAIT_MARGIN, extendSidecarWait, poseExitClips, sidecarClaims,
-} from "../dist/code/browser/SidecarWait.js";
-import { pendingActionFate } from "../dist/code/browser/AnimatedModel.js";
-import { UnitActionQueue } from "../dist/code/browser/UnitActionArbiter.js";
+} from "../dist/code/browser/models/SidecarWait.js";
+import { pendingActionFate } from "../dist/code/browser/models/AnimatedModel.js";
+import { UnitActionQueue } from "../dist/code/browser/units/UnitActionArbiter.js";
 
 // 6.19 (line A7a, slice G2, 05.10): a pose asked for while its rig's sidecar (HumanMale 9.8 MB) is
 // still on the wire is not dropped at the 3-second mark; it waits while the download is really in

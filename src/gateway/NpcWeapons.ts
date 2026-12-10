@@ -50,7 +50,7 @@ export interface NpcWeapon {
    */
   displayId?: number;
   /**
-   * 05.10-A7a-G2 6.08: `Item.SheatheType`, where the creature stows it (browser/SheathPoints.ts). Optional and
+   * 05.10-A7a-G2 6.08: `Item.SheatheType`, where the creature stows it (browser/units/SheathPoints.ts). Optional and
    * additive under v=1 (unreleased, like displayId): without it the browser keeps the old points.
    */
   sheathe?: number;

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 const { game } = await import("../dist/code/browser/game/Context.js");
-const { spellCastBlockReason, spellPowerCost } = await import("../dist/code/browser/SpellCastGuard.js");
+const { spellCastBlockReason, spellPowerCost } = await import("../dist/code/browser/game/SpellCastGuard.js");
 const { WINDOW_COMMAND_TABLE } = await import("../dist/code/browser/ui/WindowActions.js");
 const { WorldClient } = await import("../dist/code/world/WorldClient.js");
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");

@@ -161,7 +161,7 @@ const { WorldStore } = await import("../dist/code/world/WorldStore.js");
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
 const { OPCODES } = await import("../dist/code/generated/opcodes.js");
 const { PacketReader } = await import("../dist/code/protocol/PacketReader.js");
-const { spellLearnEffectsFrom } = await import("../dist/code/browser/SpellLearnEffectsClient.js");
+const { spellLearnEffectsFrom } = await import("../dist/code/browser/data/SpellLearnEffectsClient.js");
 
 const decoder = new TextDecoder("utf-8");
 const normalize = (path) => path.replaceAll("\\", "/").toLowerCase();

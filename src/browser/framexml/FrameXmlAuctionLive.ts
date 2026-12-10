@@ -6,8 +6,8 @@
 import type { WorldClient } from "../../world/WorldClient.js";
 import type { WorldObjectState } from "../../world/WorldState.js";
 import { readField } from "../../world/Fields.js";
-import { entryOf, playerInventory, stackCount, type ItemSlotState } from "../Inventory.js";
-import { itemObjectNameRandom } from "../ItemEnchantments.js";
+import { entryOf, playerInventory, stackCount, type ItemSlotState } from "../game/Inventory.js";
+import { itemObjectNameRandom } from "../data/ItemEnchantments.js";
 import { FrameXmlAuctionModel, type FrameXmlAuctionItem } from "./FrameXmlAuction.js";
 import type { FrameXmlQuestItemMetadata } from "./FrameXmlWorldSeam.js";
 

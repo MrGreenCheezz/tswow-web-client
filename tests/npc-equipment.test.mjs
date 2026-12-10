@@ -75,10 +75,10 @@ const { openDbcFile } = await import("../dist/code/gateway/Dbc.js");
 const { npcWeaponsFor, parseNpcWeaponEntries, serveNpcWeaponsRoute } = await import("../dist/code/gateway/NpcWeapons.js");
 const {
   NpcWeaponClient, attachedOf, heldWeapons, virtualItemEntry, weaponMetadataPending, withVirtualWeapons,
-} = await import("../dist/code/browser/NpcWeapons.js");
-const { CREATURE_MODEL_VERSION } = await import("../dist/code/browser/CharacterAtlas.js");
+} = await import("../dist/code/browser/units/NpcWeapons.js");
+const { CREATURE_MODEL_VERSION } = await import("../dist/code/browser/models/CharacterAtlas.js");
 const { unitModelFor } = await import("../dist/code/browser/ui/UnitModels.js");
-const { actionAnimation, weaponPose } = await import("../dist/code/browser/AnimatedModel.js");
+const { actionAnimation, weaponPose } = await import("../dist/code/browser/models/AnimatedModel.js");
 const { ANIMATION_IDS } = await import("../dist/code/generated/animations.js");
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
 

@@ -4,9 +4,9 @@
  * Windows.ts Escape, and the gateway's `/dbc/taxi` client — one per mount, fetched on the first
  * flight map, the catalog the native window plans with.
  */
-import { gatewayOrigin } from "../Environment.js";
+import { gatewayOrigin } from "../data/Environment.js";
 import { game } from "../game/Context.js";
-import { TaxiMetadataClient } from "../TaxiMetadata.js";
+import { TaxiMetadataClient } from "../data/TaxiMetadata.js";
 import { showBank } from "../ui/Bank.js";
 import { showGossip, showTabardVendor, showTaxiMenu } from "../ui/Npc.js";
 import { showPetition } from "../ui/Petition.js";

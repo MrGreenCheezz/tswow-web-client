@@ -105,7 +105,7 @@ globalThis.HTMLElement = class {};
 
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
 const { game } = await import("../dist/code/browser/game/Context.js");
-const { createRenderResults } = await import("../dist/code/browser/RenderResults.js"); // 22.10 ARC-2 S3a
+const { createRenderResults } = await import("../dist/code/browser/renderworker/RenderResults.js"); // 22.10 ARC-2 S3a
 /** 22.10 ARC-2 S3a: a renderer record answering one height for every unit (was `{ unitHeight: () => h }`). */
 function anyUnitHeight(height) {
   const results = createRenderResults(undefined);
@@ -117,8 +117,8 @@ const { showTarget } = await import("../dist/code/browser/ui/Frames.js");
 const { getTip } = await import("../dist/code/browser/ui/Widgets.js");
 const { resetHeadOverlay, showChatBubble, updateHeadOverlay } =
   await import("../dist/code/browser/ui/HeadOverlay.js");
-const { createCamera, projectPoint } = await import("../dist/code/browser/SimpleScene.js");
-const { PLATE_NAME_RAISE } = await import("../dist/code/browser/NamePlate.js");
+const { createCamera, projectPoint } = await import("../dist/code/browser/ui/SimpleScene.js");
+const { PLATE_NAME_RAISE } = await import("../dist/code/browser/ui/NamePlate.js");
 
 function unit(guid, { typeId = 3, x = 0, y = 0, health = 100, dynamicFlags = 0, entry = 0 } = {}) {
   const fields = new Map([

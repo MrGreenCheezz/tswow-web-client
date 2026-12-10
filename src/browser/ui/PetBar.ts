@@ -23,9 +23,9 @@ import { IconButton, attachTooltip, confirmPanel } from "./Widgets.js";
 import { spellIconUrl } from "./IconImage.js";
 import { beginIconDrag } from "./DragGhost.js";
 import { PET_SPELL_DRAG_FORMAT, nativePetBook } from "./PetSpellbook.js";
-import { notifyHudLayout } from "../GameWindows.js";
+import { notifyHudLayout } from "./GameWindows.js";
 import { nativeVehicleGates, stockOwnsVehicleRow } from "./VehicleBarGates.js"; // 11.02-F2
-import { vehicleCatalog } from "../VehicleClient.js"; // 11.02-F2
+import { vehicleCatalog } from "../data/VehicleClient.js"; // 11.02-F2
 import { pressPetSlot, setPetAbandonConfirm } from "./PetCommands.js";
 
 let container: HTMLElement | undefined;

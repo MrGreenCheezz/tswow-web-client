@@ -6,16 +6,16 @@ import * as THREE from "three";
 import {
   CINEMATIC_POOL_PEAK, CINEMATIC_POOL_REACH, cinematicPoolFalloff, cinematicPoolNightWeight, cinematicPoolWarmthShare,
   localLightSelectionFade,
-} from "../dist/code/browser/CinematicLights.js";
-import { LocalLightSelection, m2LightFalloff, modelFixtureLights } from "../dist/code/browser/LocalLighting.js";
-import { applyWorldLight, createWorldLightUniforms, WORLD_LIGHT_BODY } from "../dist/code/browser/WorldLighting.js";
-import { lightingProfile } from "../dist/code/browser/LightingQuality.js";
-import { fixtureLightSource } from "../dist/code/browser/FixtureLightSources.js";
-import { sampleWmoLight, wmoOutdoorLights } from "../dist/code/browser/WmoFixtureLights.js";
+} from "../dist/code/browser/lighting/CinematicLights.js";
+import { LocalLightSelection, m2LightFalloff, modelFixtureLights } from "../dist/code/browser/lighting/LocalLighting.js";
+import { applyWorldLight, createWorldLightUniforms, WORLD_LIGHT_BODY } from "../dist/code/browser/lighting/WorldLighting.js";
+import { lightingProfile } from "../dist/code/browser/lighting/LightingQuality.js";
+import { fixtureLightSource } from "../dist/code/browser/lighting/FixtureLightSources.js";
+import { sampleWmoLight, wmoOutdoorLights } from "../dist/code/browser/wmo/WmoFixtureLights.js";
 import {
   LIGHT_HALO_CORE, LIGHT_HALO_SKIRT, LightHalos, lightHaloProfile, lightHaloWeight,
-} from "../dist/code/browser/LightHalos.js";
-import { CinematicPost } from "../dist/code/browser/CinematicPost.js";
+} from "../dist/code/browser/lighting/LightHalos.js";
+import { CinematicPost } from "../dist/code/browser/sky/CinematicPost.js";
 
 const close = (a, b, epsilon = 1e-6) => assert.ok(Math.abs(a - b) < epsilon, `${a} != ${b}`);
 const sample = () => ({ position: new THREE.Vector3(), colour: new THREE.Vector3(1, 0.6, 0.3), radius: 8, intensity: 1 });
@@ -66,7 +66,7 @@ test("the pool is one uniform-gated branch of the shared program, bound to every
   assert.equal(material.customProgramCacheKey(), key, "the strength is not part of the program key");
   material.dispose();
   // 13.09 (09.12, lane look): `setLightingQuality` on its own text: each quality's profile sets the pool's strength.
-  const { lightingProfile } = await import("../dist/code/browser/LightingQuality.js");
+  const { lightingProfile } = await import("../dist/code/browser/lighting/LightingQuality.js");
   const { rendererHarness, withInertFields } = await import("./source-pins.mjs");
   const Harness = await rendererHarness(["setLightingQuality"], { lightingProfile });
   const h = withInertFields(new Harness());

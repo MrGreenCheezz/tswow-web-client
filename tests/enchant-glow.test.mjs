@@ -9,7 +9,7 @@ import {
   attachedGlowTint,
   enchantGlowTint,
   visibleItemEnchants,
-} from "../dist/code/browser/ItemEnchantments.js";
+} from "../dist/code/browser/data/ItemEnchantments.js";
 
 // M1: an enchanted blade glows in its art's own colour family.
 //

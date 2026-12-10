@@ -6,8 +6,8 @@ import type { WorldObjectState } from "../../world/WorldState.js";
 import type { MissileCollisionModel } from "../../world/MissileCollision.js"; // 11.11
 import { worldObject } from "../../world/Fields.js"; // 11.11
 import { UPDATE_FIELDS } from "../../generated/updateFields.js"; // 11.11
-import { spellMissiles } from "../SpellMissileClient.js";
-import { vehicleCatalog } from "../VehicleClient.js";
+import { spellMissiles } from "../effects/SpellMissileClient.js";
+import { vehicleCatalog } from "../data/VehicleClient.js";
 import { game } from "./Context.js";
 import { vehicleAimInput, vehicleAimPower } from "./VehicleAim.js";
 
@@ -15,9 +15,9 @@ import { vehicleAimInput, vehicleAimPower } from "./VehicleAim.js";
  * 11.02-E: the page's missile solver for `WorldClient`'s trajectory casts (world/MissileCast.ts) — what
  * Wow.exe's 0x006fcd60 reads, from where this client keeps it:
  *
- * - the spell's SpellMissile row: browser/SpellMissileClient.ts (`/dbc/spell-missiles?v=1`);
+ * - the spell's SpellMissile row: browser/effects/SpellMissileClient.ts (`/dbc/spell-missiles?v=1`);
  * - the caster's Vehicle row: its kit id (`vehicleId`, CREATE or SMSG_PLAYER_VEHICLE_DATA) in the vehicle
- *   tables (browser/VehicleClient.ts);
+ *   tables (browser/data/VehicleClient.ts);
  * - the pitch: the movement code's (game/VehicleAim.ts) for the active mover, the last movement packet's
  *   for any other unit; the aim power: game/VehicleAim.ts; the facing: the unit's;
  * - the fire point: 04.11 the model's "$AIM" M2 event, then "$CSL"/"$CSR"/"$CST" (0x006fcd60, 0x0071a720; the renderer

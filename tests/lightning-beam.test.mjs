@@ -1,15 +1,15 @@
-// 13.10 (6.13): chain beams as Wow.exe's CLightning draws them (browser/LightningBeam.ts), which segments a kit
-// draws and when (browser/ChainBeamPlan.ts), the Combo rows and the persistent/fan flags (gateway
-// SpellKitExtras.ts) and the GxBlend materials (browser/ChainBeam.ts).
+// 13.10 (6.13): chain beams as Wow.exe's CLightning draws them (browser/effects/LightningBeam.ts), which segments a kit
+// draws and when (browser/effects/ChainBeamPlan.ts), the Combo rows and the persistent/fan flags (gateway
+// SpellKitExtras.ts) and the GxBlend materials (browser/effects/ChainBeam.ts).
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import test from "node:test";
 import * as THREE from "three";
 import { chainComboIds, decodeChainComboId, kitChains, parseSpellChainEffects } from "../dist/code/gateway/SpellKitExtras.js";
-import { LightningBeam, lightningAlphaReference } from "../dist/code/browser/LightningBeam.js";
-import { beamAnchors, planChainBeams } from "../dist/code/browser/ChainBeamPlan.js";
-import { applyBeamBlend } from "../dist/code/browser/ChainBeam.js";
+import { LightningBeam, lightningAlphaReference } from "../dist/code/browser/effects/LightningBeam.js";
+import { beamAnchors, planChainBeams } from "../dist/code/browser/effects/ChainBeamPlan.js";
+import { applyBeamBlend } from "../dist/code/browser/effects/ChainBeam.js";
 
 const near = (actual, expected, message, epsilon = 1e-4) =>
   assert.ok(Math.abs(actual - expected) <= epsilon, `${message}: ${actual} vs ${expected}`);

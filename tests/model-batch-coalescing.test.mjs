@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
-import { buildModel, cloneMaterialFaded, geosetList, updateBatchAppearance } from '../dist/code/browser/ModelBuild.js';
-import { clonePortraitMaterials } from '../dist/code/browser/PortraitRenderer.js';
-import { BLEND_ALPHA, MATERIAL_TWO_SIDED, MATERIAL_NO_DEPTH_WRITE, MATERIAL_NO_DEPTH_TEST } from '../dist/code/browser/Wvm.js';
+import { buildModel, cloneMaterialFaded, geosetList, updateBatchAppearance } from '../dist/code/browser/models/ModelBuild.js';
+import { clonePortraitMaterials } from '../dist/code/browser/portrait/PortraitRenderer.js';
+import { BLEND_ALPHA, MATERIAL_TWO_SIDED, MATERIAL_NO_DEPTH_WRITE, MATERIAL_NO_DEPTH_TEST } from '../dist/code/browser/models/Wvm.js';
 
 const batch = (submesh, changes = {}) => ({ submesh, blendMode: 0, materialFlags: 0,
   priorityPlane: 0, materialLayer: 0, textures: [0], uvSets: [0], shaderId: 0,

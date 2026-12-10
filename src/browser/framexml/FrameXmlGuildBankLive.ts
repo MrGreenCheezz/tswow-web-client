@@ -4,7 +4,7 @@
  * read from their caches, and `prefetchItems` (outside the read) asks for the rest.
  */
 import type { WorldClient } from "../../world/WorldClient.js";
-import { entryOf, type ItemSlotState } from "../Inventory.js";
+import { entryOf, type ItemSlotState } from "../game/Inventory.js";
 import { FrameXmlGuildBankModel } from "./FrameXmlGuildBank.js";
 import type { FrameXmlQuestItemMetadata } from "./FrameXmlWorldSeam.js";
 

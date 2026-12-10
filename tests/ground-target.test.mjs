@@ -178,7 +178,7 @@ test("the reticle wiring pushes rings and the placing ghost from the frame loop"
   assertOrder(await rendererMember("#drawFrame"),
     ["this.#updateEnvironment(", "this.#updateUnits(", "this.#updateGameObjectPreview(environmentClient)"],
     "the ghost is placed after the model passes that stock its caches");
-  const host = await readSource("browser/LiveFormalRenderBenchmarkHost.ts");
+  const host = await readSource("browser/bench/LiveFormalRenderBenchmarkHost.ts");
   assert.match(host, /"setGroundTargetPreview"/, "a formal run intercepts both new renderer mutators");
   assert.match(host, /"setGameObjectPreview"/, "a formal run intercepts both new renderer mutators");
   assertOrder(functionSource(await readSource("browser/game/Loop.ts"), "frame"), ["advanceCameraView(", "updateGroundTargetPreview()"],

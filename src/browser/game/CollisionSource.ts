@@ -1,13 +1,13 @@
-import { CollisionClient, canonicalCollisionModelName, type CollisionModel } from "../CollisionClient.js";
-import type { BenchmarkAsyncReadinessStats } from "../RenderBenchmarkReadiness.js";
-import { terrainGrid, type EnvironmentObject } from "../Terrain.js";
+import { CollisionClient, canonicalCollisionModelName, type CollisionModel } from "../data/CollisionClient.js";
+import type { BenchmarkAsyncReadinessStats } from "../bench/RenderBenchmarkReadiness.js";
+import { terrainGrid, type EnvironmentObject } from "../terrain/Terrain.js";
 import {
   CollisionMesh, CollisionWorld, inverseTransformCollisionPoint, transformCollisionBounds, transformCollisionMesh,
   type CollisionFloorHit, type CollisionPlacement, type Vector3, // 5.14 (15.11): the point transform and Vector3
 } from "./Collision.js";
 import { sampleCollisionLiquid } from "./CollisionLiquid.js"; // 5.14 (15.11)
-import { withGeneration } from "../GatewayGeneration.js";
-import { FRAME_BUDGET, frameBudgetProbe } from "../FrameBudgetProbe.js"; // P2-09a
+import { withGeneration } from "../data/GatewayGeneration.js";
+import { FRAME_BUDGET, frameBudgetProbe } from "../render/FrameBudgetProbe.js"; // P2-09a
 
 export { canonicalCollisionModelName };
 

@@ -1,6 +1,6 @@
 import type { VehicleCatalog, VehicleEntry } from "../../world/VehicleDbc.js";
 import { VEHICLE_FLAGS } from "../../world/VehicleSeatModel.js";
-import { vehicleCatalog } from "../VehicleClient.js";
+import { vehicleCatalog } from "../data/VehicleClient.js";
 import { moverObject, type MoverWorld } from "./Mover.js";
 
 /**

@@ -9,12 +9,12 @@ import test from "node:test";
 import {
   ASSET_WARMUP_BUDGET, ASSET_WARMUP_LONG_LANE_START_MS, ASSET_WARMUP_SOFT_WINDOW_MS,
   SessionAssetWarmup, WARM_LEASE_POOL_LIMIT, WarmLeasePool, loadedVisualWarmPaths,
-} from "../dist/code/browser/AssetWarmup.js";
-import { SpellVisualCoordinator } from "../dist/code/browser/SpellVisualLifecycle.js";
+} from "../dist/code/browser/data/AssetWarmup.js";
+import { SpellVisualCoordinator } from "../dist/code/browser/effects/SpellVisualLifecycle.js";
 import {
   spellAuraPrewarmPaths, spellCastPrewarmPaths,
-} from "../dist/code/browser/SpellVisuals.js";
-import { ACTION_SIDECAR_WAIT, pendingActionFate } from "../dist/code/browser/AnimatedModel.js";
+} from "../dist/code/browser/effects/SpellVisuals.js";
+import { ACTION_SIDECAR_WAIT, pendingActionFate } from "../dist/code/browser/models/AnimatedModel.js";
 import { UPDATE_FIELDS } from "../dist/code/generated/updateFields.js";
 import { ACTION_BUTTON_SPELL } from "../dist/code/world/ActionBarProtocol.js";
 

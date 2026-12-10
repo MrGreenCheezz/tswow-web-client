@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { UPDATE_FIELDS } from "../dist/code/generated/updateFields.js";
 import { VEHICLE_SEAT_FLAG_ALLOW_TURNING, unitAutoFacing, unitSeatFacing } from "../dist/code/world/UnitFacing.js";
-import { SEAT_FLAG_B_VEHICLE_FACES_PASSENGER, VehicleAims, seatAimsVehicle } from "../dist/code/browser/VehicleFacesPassenger.js";
+import { SEAT_FLAG_B_VEHICLE_FACES_PASSENGER, VehicleAims, seatAimsVehicle } from "../dist/code/browser/units/VehicleFacesPassenger.js";
 
 // 11.11 (5.32): the answers of Wow.exe 0x00735f60 that were left. A vehicle's own aim (+0xf5c +0x160), set by
 // 0x00756db0 when a passenger boards a seat with FlagsB 0x800000, is drawn. +0xa30 bit 0's fixed facing (+0xab8, set by

@@ -21,11 +21,11 @@ const { combatAnimations, swingAction } = await import(
 const {
   WEAPON_ANIMS_ROUTE_PATH, WEAPON_ANIMS_ROUTE_VERSION, STAND_IN_WEAPON_ANIMS, setWeaponAnimTable, weaponAnimTable,
   weaponAnimTableFrom,
-} = await import(process.env.WEAPON_ANIMATIONS_MODULE ?? "../dist/code/browser/WeaponAnimations.js");
+} = await import(process.env.WEAPON_ANIMATIONS_MODULE ?? "../dist/code/browser/units/WeaponAnimations.js");
 const { WEAPON_ANIMS_VERSION, loadWeaponAnims } = await import("../dist/code/gateway/WeaponAnimMetadata.js");
 const { serveCatalogRoute } = await import("../dist/code/gateway/CatalogRoutes.js");
-const { readyStance } = await import("../dist/code/browser/UnitStandingPose.js");
-const { UnitActionQueue } = await import("../dist/code/browser/UnitActionArbiter.js");
+const { readyStance } = await import("../dist/code/browser/units/UnitStandingPose.js");
+const { UnitActionQueue } = await import("../dist/code/browser/units/UnitActionArbiter.js");
 
 let dbcDirectory;
 try { dbcDirectory = (await import("../tools/paths.mjs")).dbcDirectory(); } catch { dbcDirectory = undefined; }

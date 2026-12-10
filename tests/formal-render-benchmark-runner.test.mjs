@@ -8,16 +8,16 @@ import {
   FormalRenderBenchmarkRunner,
   buildTrustedFormalBenchmarkReport,
   isTrustedFormalBenchmarkSuiteResult,
-} from "../dist/code/browser/FormalRenderBenchmarkRunner.js";
+} from "../dist/code/browser/bench/FormalRenderBenchmarkRunner.js";
 import {
   hashWorldReplayFrameOrder,
   hashWorldReplaySnapshot,
-} from "../dist/code/browser/BenchmarkReplay.js";
+} from "../dist/code/browser/bench/BenchmarkReplay.js";
 import {
   hashBenchmarkRuntimeEnvironment,
   hashBenchmarkVariantConfiguration,
-} from "../dist/code/browser/RenderBenchmarkIdentity.js";
-import { PAIRED_BENCHMARK_ORDER } from "../dist/code/browser/RenderBenchmarkPairing.js";
+} from "../dist/code/browser/bench/RenderBenchmarkIdentity.js";
+import { PAIRED_BENCHMARK_ORDER } from "../dist/code/browser/bench/RenderBenchmarkPairing.js";
 
 const QUEUE_COUNTERS = Object.freeze({
   "terrain.active": 0,

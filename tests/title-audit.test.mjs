@@ -14,7 +14,7 @@ import test from "node:test";
 // assignments to a variable named `…panel`/`…Panel` are that setter, not the attribute.
 const CEILINGS = new Map([
   // Not in ui/: the patch-chain pill's hint. The shell converts it.
-  ["src/browser/PatchChainChanged.ts", 1],
+  ["src/browser/data/PatchChainChanged.ts", 1],
   // The page markup: two HUD hints the shell converts. L7 4.10: the micro buttons' ten went — ui/HudKeys.ts
   // writes their hints from GlobalStrings and the binding table.
   ["index.html", 2],

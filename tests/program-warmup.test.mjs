@@ -3,14 +3,14 @@ import test from "node:test";
 import { assertOrder, methodHarnessWith, rendererMember, rendererSource, withInertFields } from "./source-pins.mjs";
 import ts from "typescript";
 import * as THREE from "three";
-import { disposeSkinnedInstance } from "../dist/code/browser/AnimatedModel.js";
-import { disposeModelPlacementTintMaterials } from "../dist/code/browser/ModelPlacementTint.js";
-import { dropDeathFade } from "../dist/code/browser/BatchDeathFade.js"; // 05.10 suite-fix: #clearUnitNode calls it since 05.10-A7a-F1
-import { dropBowDrawVisuals } from "../dist/code/browser/BowDrawVisuals.js"; // 5.05 (15.11, bow9)
-import { detachGlowAnchors } from "../dist/code/browser/WeaponGlow.js"; // 05.10 suite-fix: #disposeAttachedGlow calls it since 05.10-A7a-E
+import { disposeSkinnedInstance } from "../dist/code/browser/models/AnimatedModel.js";
+import { disposeModelPlacementTintMaterials } from "../dist/code/browser/models/ModelPlacementTint.js";
+import { dropDeathFade } from "../dist/code/browser/units/BatchDeathFade.js"; // 05.10 suite-fix: #clearUnitNode calls it since 05.10-A7a-F1
+import { dropBowDrawVisuals } from "../dist/code/browser/effects/BowDrawVisuals.js"; // 5.05 (15.11, bow9)
+import { detachGlowAnchors } from "../dist/code/browser/effects/WeaponGlow.js"; // 05.10 suite-fix: #disposeAttachedGlow calls it since 05.10-A7a-E
 import {
   PROGRAM_WARMUP_BATCH, PROGRAM_WARMUP_BUDGET_MS, ProgramWarmup, programWarmupKind, programWarmupProxy,
-} from "../dist/code/browser/ProgramWarmup.js";
+} from "../dist/code/browser/render/ProgramWarmup.js";
 
 /**
  * Runs `body` with `performance.now` on a clock that each `renderer.compile` call advances by

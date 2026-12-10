@@ -31,7 +31,7 @@
  * The same face as the `AccountStore` it replaces (`value`, `set`, `attach`, `accept`, `flush`, `detach`).
  */
 
-import type { AccountStoreWorld } from "../AccountStore.js";
+import type { AccountStoreWorld } from "../data/AccountStore.js";
 import {
   cvarTextOfSettings, frameXmlSettingsCVarRow, settingValueOfCVarText, type FrameXmlSettingsCVarDefinition,
 } from "../framexml/FrameXmlSettingsCVar.js";

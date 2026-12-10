@@ -5,7 +5,7 @@ import {
   canonicalBenchmarkEnvironmentJson,
   cloneBenchmarkEnvironment,
   hashBenchmarkEnvironment,
-} from "../dist/code/browser/BenchmarkManifest.js";
+} from "../dist/code/browser/bench/BenchmarkManifest.js";
 
 function environment() {
   return {

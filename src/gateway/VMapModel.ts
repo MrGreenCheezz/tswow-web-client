@@ -1,7 +1,7 @@
 import { PacketReader } from "../protocol/PacketReader.js";
 import type { EnvironmentBounds } from "./VMapProtocol.js";
-import type { WvmModel } from "../browser/Wvm.js";
-import type { WmoModel } from "../browser/WmoModel.js";
+import type { WvmModel } from "../browser/models/Wvm.js";
+import type { WmoModel } from "../browser/wmo/WmoModel.js";
 
 const decoder = new TextDecoder();
 

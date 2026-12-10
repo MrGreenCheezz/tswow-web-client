@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { fullBodyCameraSpec, m2ToScene, portraitCameraSpec } from "../dist/code/browser/PortraitCamera.js";
+import { fullBodyCameraSpec, m2ToScene, portraitCameraSpec } from "../dist/code/browser/portrait/PortraitCamera.js";
 import {
   effectiveDevicePixelRatio, portraitCanvasBackingPixels,
-} from "../dist/code/browser/PortraitCanvas.js";
+} from "../dist/code/browser/portrait/PortraitCanvas.js";
 
 const humanMale = {
   fov: 45 * Math.PI / 180,

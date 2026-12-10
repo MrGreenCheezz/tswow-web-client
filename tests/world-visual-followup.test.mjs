@@ -2,17 +2,17 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 
-import { drawableModel } from "../dist/code/browser/WorldRenderer3D.js";
-import { ENVIRONMENT_RANGE } from "../dist/code/browser/Terrain.js";
+import { drawableModel } from "../dist/code/browser/render/WorldRenderer3D.js";
+import { ENVIRONMENT_RANGE } from "../dist/code/browser/terrain/Terrain.js";
 import {
   GROUND_COVER_BUDGET, GROUND_COVER_FADE_WIDTH, GROUND_COVER_MAX_RADIUS, groundCoverDistanceScale,
-} from "../dist/code/browser/GroundCover.js";
+} from "../dist/code/browser/terrain/GroundCover.js";
 import { callArguments, functionSource, readSource, rendererSource } from "./source-pins.mjs";
 
 // 13.09 (09.12, lane look): the renderer's predicate and the constants are the built modules' own; the GLSL pins below
 // read Water.ts and TerrainSplat.ts through readSource (their shader text sits in template strings, not members).
-const water = await readSource("browser/Water.ts");
-const terrainSplat = await readSource("browser/TerrainSplat.ts");
+const water = await readSource("browser/water/Water.ts");
+const terrainSplat = await readSource("browser/terrain/TerrainSplat.ts");
 const settings = await readFile(new URL("../src/browser/ui/SettingsModel.ts", import.meta.url), "utf8");
 
 function methodSource(source, startMarker, endMarker) {

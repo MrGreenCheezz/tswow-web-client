@@ -2,10 +2,10 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import * as THREE from "three";
 
-import { CascadedSunShadows, depthOnlyActive } from "../dist/code/browser/CascadedShadows.js";
-import { lightingProfile } from "../dist/code/browser/LightingQuality.js";
-import { createWorldLightUniforms } from "../dist/code/browser/WorldLighting.js";
-import { VEGETATION_WIND_MARKER, installVegetationWind } from "../dist/code/browser/VegetationWind.js";
+import { CascadedSunShadows, depthOnlyActive } from "../dist/code/browser/lighting/CascadedShadows.js";
+import { lightingProfile } from "../dist/code/browser/lighting/LightingQuality.js";
+import { createWorldLightUniforms } from "../dist/code/browser/lighting/WorldLighting.js";
+import { VEGETATION_WIND_MARKER, installVegetationWind } from "../dist/code/browser/sky/VegetationWind.js";
 
 const sunTowards = new THREE.Vector3(0.19, 0.53, -0.84);
 

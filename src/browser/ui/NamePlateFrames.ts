@@ -16,7 +16,7 @@ import {
   plateShowsElite,
   plateShowsSkull,
   type PlateData,
-} from "../NamePlate.js";
+} from "./NamePlate.js";
 import { namePlateFrameHost, setNamePlateFrameHost, type NamePlateFrameHost } from "./NamePlateFrameSlot.js";
 import {
   FrameXmlNamePlatePool,

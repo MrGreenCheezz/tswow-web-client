@@ -20,7 +20,7 @@
  * +300); what those two are was not read.
  */
 import type { GlueFigureEffect } from "./GlueWornPieces.js";
-import { fadeMaterial, tintMaterial } from "../ModelBuild.js";
+import { fadeMaterial, tintMaterial } from "../models/ModelBuild.js";
 import type * as THREE from "three";
 
 export const CHARACTER_FLAG_GHOST = 0x2000;

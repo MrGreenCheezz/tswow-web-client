@@ -6,7 +6,7 @@ import * as THREE from "three";
 
 import {
   TONE_MAPPING_STUB_GLSL, TONE_SHOULDER_GLSL, lightingProfile, toneShoulder, withToneShoulder,
-} from "../dist/code/browser/LightingQuality.js";
+} from "../dist/code/browser/lighting/LightingQuality.js";
 import {
   assertOrder, readSource, rendererHarness, rendererMember, rendererSource, withInertFields,
 } from "./source-pins.mjs";
@@ -257,8 +257,8 @@ test("the portraits are outside the curve, because material.toneMapped is not th
   assert.match(programs, /if \( material\.toneMapped \)\s*\{\s*if \( currentRenderTarget === null \|\| currentRenderTarget\.isXRRenderTarget === true \)/,
     "three 0.185.1 still gates the curve on the render target as well as on the material");
 
-  const portraits = await readSource("browser/PortraitRenderer.ts");
-  const { PORTRAIT_SLOTS } = await import("../dist/code/browser/PortraitRenderer.js");
+  const portraits = await readSource("browser/portrait/PortraitRenderer.ts");
+  const { PORTRAIT_SLOTS } = await import("../dist/code/browser/portrait/PortraitRenderer.js");
   assert.deepEqual([...PORTRAIT_SLOTS], ["player", "target", "focus", "tot", "pet"]);
   assert.ok(portraits.includes("this.#renderer.setRenderTarget(surface.target)"),
     "every slot is painted through this one call, so the gate above covers all five");

@@ -11,7 +11,7 @@ import {
   buildPairedBenchmarkReport,
   pairedBootstrapMean,
   validatePairedBenchmarkRunRecord,
-} from "../dist/code/browser/RenderBenchmarkPairing.js";
+} from "../dist/code/browser/bench/RenderBenchmarkPairing.js";
 
 const hash = (label) => createHash("sha256").update(label).digest("hex");
 const SNAPSHOT_HASH = hash("snapshot-v1");

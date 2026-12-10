@@ -5,7 +5,7 @@ import {
   EQUIPMENT_SLOT_NAMES, INVENTORY_SLOT_BAG_0, INVENTORY_SLOT_BAG_START, freeSlots, playerInventory,
   type BagState, type InventoryWatch, type ItemSlotState, type PlayerInventoryState, entryOf, inventorySignature,
   inventoryWatch, stackCount,
-} from "../Inventory.js";
+} from "../game/Inventory.js";
 import {
   bagBar, characterWindow, equipmentSlots, inventoryMessage, inventoryMoney, inventorySlots,
   inventoryWindow,

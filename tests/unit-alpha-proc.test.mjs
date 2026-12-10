@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
-import { UnitTints, UNIT_ALPHA_FADE_MS, WHITE } from "../dist/code/browser/UnitTints.js";
-import { auraStandInOpacity, unitDisplayAlpha } from "../dist/code/browser/UnitDisplayFade.js";
-import { planSpellAuraState } from "../dist/code/browser/SpellVisuals.js";
+import { UnitTints, UNIT_ALPHA_FADE_MS, WHITE } from "../dist/code/browser/units/UnitTints.js";
+import { auraStandInOpacity, unitDisplayAlpha } from "../dist/code/browser/units/UnitDisplayFade.js";
+import { planSpellAuraState } from "../dist/code/browser/effects/SpellVisuals.js";
 import { loadSpellVisualKits } from "../dist/code/gateway/SpellVisual.js";
 import { dbcDirectory } from "../tools/paths.mjs";
 
@@ -54,7 +54,7 @@ test("6.11 the planner carries a state kit's CharProc 14 on its unit for the aur
 });
 
 test("6.11 the client accepts a kit's unitAlpha and refuses one outside (0, 1]", async () => {
-  const { SpellVisualKitClient } = await import("../dist/code/browser/SpellVisualClient.js");
+  const { SpellVisualKitClient } = await import("../dist/code/browser/effects/SpellVisualClient.js");
   const client = new SpellVisualKitClient("ws://127.0.0.1:8090/ws");
   assert.equal(client.accept({ id: 1, kit: kit({ unitAlpha: { alpha: 0.5, ms: 0 } }) }), true);
   assert.equal(client.accept({ id: 1, kit: kit({ unitAlpha: { alpha: 0, ms: 0 } }) }), false);

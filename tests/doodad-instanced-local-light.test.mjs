@@ -5,7 +5,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import * as THREE from "three";
-import { writeInstancedLocalLight } from "../dist/code/browser/InstancedLocalLight.js";
+import { writeInstancedLocalLight } from "../dist/code/browser/lighting/InstancedLocalLight.js";
 
 let archives;
 try {

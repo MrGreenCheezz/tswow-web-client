@@ -21,9 +21,9 @@ import {
   environmentSceneryRange,
   environmentSourceVisibilitySphere,
   selectEnvironmentAdmission,
-} from "../dist/code/browser/WorldRenderer3D.js";
-import { createCamera } from "../dist/code/browser/SimpleScene.js";
-import { ENVIRONMENT_RESIDENT_HYSTERESIS, ENVIRONMENT_STREAM_RANGE, terrainGrid } from "../dist/code/browser/Terrain.js";
+} from "../dist/code/browser/render/WorldRenderer3D.js";
+import { createCamera } from "../dist/code/browser/ui/SimpleScene.js";
+import { ENVIRONMENT_RESIDENT_HYSTERESIS, ENVIRONMENT_STREAM_RANGE, terrainGrid } from "../dist/code/browser/terrain/Terrain.js";
 import { SETTING_DEFINITIONS } from "../dist/code/browser/ui/SettingsModel.js";
 import { callArguments, methodHarness, rendererMember, rendererSource, withInertFields } from "./source-pins.mjs";
 

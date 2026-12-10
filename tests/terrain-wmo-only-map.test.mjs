@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { rendererSource } from "./source-pins.mjs";
-import { TerrainClient } from "../dist/code/browser/Terrain.js";
+import { TerrainClient } from "../dist/code/browser/terrain/Terrain.js";
 import { streamingHarness } from "./terrain-streaming-harness.mjs";
 
 // 12.10 7.32: the Dungeon Finder put the character in Ragefire Chasm (map 389), a dungeon that is one

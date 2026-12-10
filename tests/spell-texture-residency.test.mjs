@@ -3,9 +3,9 @@ import { assertOrder, rendererMember } from "./source-pins.mjs";
 import test from "node:test";
 import * as THREE from "three";
 
-import { EVERY_GEOSET, buildModel } from "../dist/code/browser/ModelBuild.js";
-import { buildModelEffects, disposeModelEffects } from "../dist/code/browser/ParticleRender.js";
-import { ModelTextureLoader } from "../dist/code/browser/TextureLoad.js";
+import { EVERY_GEOSET, buildModel } from "../dist/code/browser/models/ModelBuild.js";
+import { buildModelEffects, disposeModelEffects } from "../dist/code/browser/effects/ParticleRender.js";
+import { ModelTextureLoader } from "../dist/code/browser/data/TextureLoad.js";
 
 function withTextureLoader(implementation, run) {
   const original = THREE.TextureLoader.prototype.load;

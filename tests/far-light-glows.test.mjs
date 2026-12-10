@@ -5,11 +5,11 @@ import test from "node:test";
 import * as THREE from "three";
 import {
   FAR_LIGHT_LIMIT, FAR_LIGHT_RANGE, FarLightGlows, farLightGlowRadius, farLightGlowWeight, farLightSources,
-} from "../dist/code/browser/FarLightGlows.js";
+} from "../dist/code/browser/lighting/FarLightGlows.js";
 import {
   LIGHT_HALO_DAY_SHARE, LIGHT_HALO_FADE, LIGHT_HALO_RADIUS, LightHalos, lightHaloWeight,
-} from "../dist/code/browser/LightHalos.js";
-import { lightingProfile } from "../dist/code/browser/LightingQuality.js";
+} from "../dist/code/browser/lighting/LightHalos.js";
+import { lightingProfile } from "../dist/code/browser/lighting/LightingQuality.js";
 
 const close = (a, b, epsilon = 1e-6) => assert.ok(Math.abs(a - b) < epsilon, `${a} != ${b}`);
 

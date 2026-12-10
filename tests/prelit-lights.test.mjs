@@ -4,21 +4,21 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
 import * as THREE from "three";
-import { decodeWvm9 } from "../dist/code/browser/Wvm.js";
+import { decodeWvm9 } from "../dist/code/browser/models/Wvm.js";
 import {
   fixtureFlicker, fixtureNameCandidate, modelFixtureLights, sampleFixtureLight,
-} from "../dist/code/browser/LocalLighting.js";
-import { deriveLightTemplates, sampleLightTemplate } from "../dist/code/browser/LightTemplates.js";
-import { emitterFixtureBase, sampleFixtureLightKept } from "../dist/code/browser/LightTemplateMotion.js";
-import { LocalLightSelection } from "../dist/code/browser/LocalLighting.js";
-import { LightTemplateCatalog } from "../dist/code/browser/LightTemplateCatalog.js";
-import { PrelitLights } from "../dist/code/browser/PrelitLights.js";
-import { FarLightGlows, farLightSources } from "../dist/code/browser/FarLightGlows.js";
-import { ADT_MODEL_TO_SCENE, placeEnvironmentNode } from "../dist/code/browser/WorldRenderer3D.js";
-import { MemoryAssetBackend, PersistentAssetStore } from "../dist/code/browser/PersistentAssetStore.js";
-import { wmoLanterns } from "../dist/code/browser/WmoOpenAirLamps.js";
-import { noteGatewayAssetGenerations, resetGatewayGeneration } from "../dist/code/browser/GatewayGeneration.js";
-import { fixtureLightClockMs } from "../dist/code/browser/FixtureLightClock.js";
+} from "../dist/code/browser/lighting/LocalLighting.js";
+import { deriveLightTemplates, sampleLightTemplate } from "../dist/code/browser/lighting/LightTemplates.js";
+import { emitterFixtureBase, sampleFixtureLightKept } from "../dist/code/browser/lighting/LightTemplateMotion.js";
+import { LocalLightSelection } from "../dist/code/browser/lighting/LocalLighting.js";
+import { LightTemplateCatalog } from "../dist/code/browser/lighting/LightTemplateCatalog.js";
+import { PrelitLights } from "../dist/code/browser/lighting/PrelitLights.js";
+import { FarLightGlows, farLightSources } from "../dist/code/browser/lighting/FarLightGlows.js";
+import { ADT_MODEL_TO_SCENE, placeEnvironmentNode } from "../dist/code/browser/render/WorldRenderer3D.js";
+import { MemoryAssetBackend, PersistentAssetStore } from "../dist/code/browser/data/PersistentAssetStore.js";
+import { wmoLanterns } from "../dist/code/browser/wmo/WmoOpenAirLamps.js";
+import { noteGatewayAssetGenerations, resetGatewayGeneration } from "../dist/code/browser/data/GatewayGeneration.js";
+import { fixtureLightClockMs } from "../dist/code/browser/lighting/FixtureLightClock.js";
 import {
   assertGuard, assertOrder, callArguments, guardedBlock, readSource, rendererHarness, rendererMember,
   withInertFields,
@@ -523,7 +523,7 @@ test("24.10 (7.50): the renderer's wiring — cinematic only, the built mesh's f
   // 05.11 (5.36): a short hop holds the player with no curtain shown (`groundHold`); nothing is lifted at its end,
   // so it waits for the ground only and never for lamps. Red since then (13.09): this line still read the 24.10 form.
   assert.match(curtain, /\} else if \(!groundHold && !pageLightsReady\(world\.mapId, position\.x, position\.y\)\) \{/);
-  const worker = await readSource("browser/RenderWorkerSession.ts");
+  const worker = await readSource("browser/renderworker/RenderWorkerSession.ts");
   assert.ok(worker.includes("clients.terrain.isReady(map, at[0], at[1]) && this.#renderer.lightsReadyAround(map, at[0], at[1])"),
     "the worker folds the lamps into its readiness");
 });

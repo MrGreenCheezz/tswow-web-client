@@ -2,13 +2,13 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import ts from "typescript";
 import * as THREE from "three";
-import { warmPruneDue } from "../dist/code/browser/EnvironmentCadence.js";
-import { FrameBuildBudget } from "../dist/code/browser/FrameBuildBudget.js";
-import { hypot2 } from "../dist/code/browser/GroundCover.js";
-import { selectGameObjectAdmission } from "../dist/code/browser/RenderAdmission.js";
-import { sameWmoSelection } from "../dist/code/browser/WmoGroupRange.js";
+import { warmPruneDue } from "../dist/code/browser/environment/EnvironmentCadence.js";
+import { FrameBuildBudget } from "../dist/code/browser/render/FrameBuildBudget.js";
+import { hypot2 } from "../dist/code/browser/terrain/GroundCover.js";
+import { selectGameObjectAdmission } from "../dist/code/browser/render/RenderAdmission.js";
+import { sameWmoSelection } from "../dist/code/browser/wmo/WmoGroupRange.js";
 import { UPDATE_FIELDS } from "../dist/code/generated/updateFields.js";
-import * as transportAdmission from "../dist/code/browser/GameObjectTransportAdmission.js"; // 06.10-7.24: 05.10-7.05's helpers
+import * as transportAdmission from "../dist/code/browser/gameobjects/GameObjectTransportAdmission.js"; // 06.10-7.24: 05.10-7.05's helpers
 import { methodHarnessWith, rendererSource, withInertFields } from "./source-pins.mjs";
 
 // 13.09 (09.12, lane admission): `methodHarness` + `withInertFields` over the renderer family. A collaborator the

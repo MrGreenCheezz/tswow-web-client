@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import * as THREE from "three";
 
-import { TerrainSplatClient } from "../dist/code/browser/TerrainSplat.js";
-import { ResourceAccountingLedger } from "../dist/code/browser/ResourceAccounting.js";
+import { TerrainSplatClient } from "../dist/code/browser/terrain/TerrainSplat.js";
+import { ResourceAccountingLedger } from "../dist/code/browser/render/ResourceAccounting.js";
 
 const LAYER_BYTES = 256 * 256 * 4;
 const layerId = (value) => value.repeat(40);
@@ -361,8 +361,8 @@ test("dispose is idempotent and late splat completions are inert", async () => {
 
 
 test("streaming window reuses prepared and return splats, caps history and releases every owner", async () => {
-  const { TerrainStreamingWindow } = await import("../dist/code/browser/TerrainStreaming.js");
-  const { TERRAIN_GRID_SIZE } = await import("../dist/code/browser/Terrain.js");
+  const { TerrainStreamingWindow } = await import("../dist/code/browser/terrain/TerrainStreaming.js");
+  const { TERRAIN_GRID_SIZE } = await import("../dist/code/browser/terrain/Terrain.js");
   const originalFetch = globalThis.fetch;
   const originalLoad = THREE.TextureLoader.prototype.load;
   const restoreImages = installDecodedImageMocks();

@@ -9,11 +9,11 @@ import * as THREE from "three";
 import {
   MOON_GLARE, SUN_GLARE, glareAlpha, glareFacing, glareSize, glareStep, glareTarget,
   moonGlareCloudTerm, sunGlareCloudTerm,
-} from "../dist/code/browser/SkyGlare.js";
+} from "../dist/code/browser/sky/SkyGlare.js";
 import {
   CELESTIAL_FRAGMENT_SHADER, CLOUD_FRAGMENT_SHADER, SkyCelestials, createSkyCelestialInput, moon2Alpha,
-} from "../dist/code/browser/SkyCelestials.js";
-import { DayNightCloudTexture, createCloudShading } from "../dist/code/browser/SkyClouds.js"; // 23.10 (7.43)
+} from "../dist/code/browser/sky/SkyCelestials.js";
+import { DayNightCloudTexture, createCloudShading } from "../dist/code/browser/sky/SkyClouds.js"; // 23.10 (7.43)
 
 const near = (a, b, e = 1e-6) => Math.abs(a - b) <= e;
 

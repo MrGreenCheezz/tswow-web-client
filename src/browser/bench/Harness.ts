@@ -1,33 +1,33 @@
 /** Local deterministic benchmark. Imports shipping render paths; never opens a world connection. */
 import * as THREE from "three";
-import { WorldRenderer3D } from "../WorldRenderer3D.js";
+import { WorldRenderer3D } from "../render/WorldRenderer3D.js";
 import { ANIMATION_IDS } from "../../generated/animations.js";
-import { CharacterAtlasClient, appearanceKey, CREATURE_MODEL_VERSION } from "../CharacterAtlas.js";
-import type { UnitModel } from "../CreatureModelClient.js";
-import { buildModel, characterSlots } from "../ModelBuild.js"; // 05.10-A7a-G 6.18: geosetList → figureGeosets
-import { figureGeosets } from "../FigureGeosets.js"; // 05.10-A7a-G 6.18
-import { addSkinnedClips, buildSkinnedTemplateFrom, instantiateSkinned } from "../AnimatedModel.js";
-import { decodeWvm9, decodeWvaAnimations, visualModelUrl, visualAnimationsUrl, TEXTURE_TYPE_BODY } from "../Wvm.js";
-import { acquireRenderBenchmarkFormalGpuObserver } from "../RenderBenchmarkRuntime.js";
-import { createWebGlGpuTimer } from "../GpuTimer.js";
-import { UnitSceneGroup } from "../UnitSceneGroup.js";
+import { CharacterAtlasClient, appearanceKey, CREATURE_MODEL_VERSION } from "../models/CharacterAtlas.js";
+import type { UnitModel } from "../data/CreatureModelClient.js";
+import { buildModel, characterSlots } from "../models/ModelBuild.js"; // 05.10-A7a-G 6.18: geosetList → figureGeosets
+import { figureGeosets } from "../models/FigureGeosets.js"; // 05.10-A7a-G 6.18
+import { addSkinnedClips, buildSkinnedTemplateFrom, instantiateSkinned } from "../models/AnimatedModel.js";
+import { decodeWvm9, decodeWvaAnimations, visualModelUrl, visualAnimationsUrl, TEXTURE_TYPE_BODY } from "../models/Wvm.js";
+import { acquireRenderBenchmarkFormalGpuObserver } from "./RenderBenchmarkRuntime.js";
+import { createWebGlGpuTimer } from "../render/GpuTimer.js";
+import { UnitSceneGroup } from "../units/UnitSceneGroup.js";
 import { nextBenchmarkFrame } from "./FrameClock.js";
-import { frameBudgetProbe } from "../FrameBudgetProbe.js"; // P2-09a
+import { frameBudgetProbe } from "../render/FrameBudgetProbe.js"; // P2-09a
 import { installKnownMissingTextureLedger, errorsAreKnownMissingTextures } from "./KnownMissingTextures.js"; // 06.10-P1-00b
-import { RenderBridgeLoopback, renderBridgeMode } from "../RenderBridgeLoopback.js"; // 22.10 ARC-2 S5
+import { RenderBridgeLoopback, renderBridgeMode } from "../renderworker/RenderBridgeLoopback.js"; // 22.10 ARC-2 S5
 import {
   BenchCrowd, BenchUnitModels, benchCamera, benchFrameTime, benchModelOf, benchPhaseNames, benchScenario, type BenchConfig,
 } from "./BenchScene.js"; // 22.10 ARC-2 S6a
 import { benchReadiness, configureBenchRenderer, createBenchClients } from "./BenchRenderSide.js"; // 22.10 ARC-2 S6a
-import { wmoReliefStats } from "../WmoReliefShader.js"; // 22.10 (7.47 stage 2)
-import { m2ReliefStats } from "../M2Relief.js"; // 23.10 (7.47 stage 3)
-import { ResourceAccountingLedger } from "../ResourceAccounting.js"; // 23.10 (7.48 step 2)
-import { planSpellAuraState, planSpellCastStart, planSpellVisual, planSpellVisualKitEvent, type SpellVisualPlan } from "../SpellVisuals.js"; // 23.10 (6.27); 25.10 phases
-import { noteGatewayAssetGenerations } from "../GatewayGeneration.js"; // 23.10 (7.48)
+import { wmoReliefStats } from "../relief/WmoReliefShader.js"; // 22.10 (7.47 stage 2)
+import { m2ReliefStats } from "../relief/M2Relief.js"; // 23.10 (7.47 stage 3)
+import { ResourceAccountingLedger } from "../render/ResourceAccounting.js"; // 23.10 (7.48 step 2)
+import { planSpellAuraState, planSpellCastStart, planSpellVisual, planSpellVisualKitEvent, type SpellVisualPlan } from "../effects/SpellVisuals.js"; // 23.10 (6.27); 25.10 phases
+import { noteGatewayAssetGenerations } from "../data/GatewayGeneration.js"; // 23.10 (7.48)
 import type { SpellVisualKitRecord, SpellVisualMetadata } from "../../gateway/SpellVisual.js"; // 23.10 (6.27)
 import { BenchDrawCensus } from "./BenchDrawCensus.js"; // 25.10 (12.10)
 import { runLightTrace, type LightTraceSpec } from "./LightTrace.js"; // 24.10 (7.50)
-import { overrideLightCatalogGeneration } from "../LightCatalogGeneration.js"; // 24.10 (7.50)
+import { overrideLightCatalogGeneration } from "../lighting/LightCatalogGeneration.js"; // 24.10 (7.50)
 import { BenchSpellCasts } from "./BenchSpellCasts.js"; // 25.10 (perf)
 import { benchLoadCensus } from "./BenchLoadCensus.js"; // 25.10 (perf)
 

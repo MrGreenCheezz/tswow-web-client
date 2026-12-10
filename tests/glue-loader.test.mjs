@@ -11,7 +11,7 @@ import { GLUE_BUILD_INFO } from "../dist/code/browser/glue/GlueApi.js";
 import {
   GlueServerUnavailableError, probeGlueServer, retrying,
 } from "../dist/code/browser/glue/GlueRetry.js";
-import { PatchChainChangedError } from "../dist/code/browser/PatchChainChanged.js";
+import { PatchChainChangedError } from "../dist/code/browser/data/PatchChainChanged.js";
 
 // A fixture shaped like the real corpus rather than like a unit test: a TOC
 // whose second entry does not exist, a font chain, a GlueParent every screen

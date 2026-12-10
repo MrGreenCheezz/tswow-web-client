@@ -768,7 +768,7 @@ test("a seam without the model keeps the companion binding's plain send", () => 
 // since string.format became the client's own (3.27, 05.10). Nothing here talks to the running gateway.
 const { PET_FOODS_VERSION, loadPetFoods, petFoodCatalog } = await import("../dist/code/gateway/PetFoodMetadata.js");
 const { serveCatalogRoute, CATALOG_ROUTES } = await import("../dist/code/gateway/CatalogRoutes.js");
-const { PET_FOODS_ROUTE_PATH, PET_FOODS_ROUTE_VERSION, petFoodTableFrom } = await import("../dist/code/browser/PetFoodClient.js");
+const { PET_FOODS_ROUTE_PATH, PET_FOODS_ROUTE_VERSION, petFoodTableFrom } = await import("../dist/code/browser/data/PetFoodClient.js");
 const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
 const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");

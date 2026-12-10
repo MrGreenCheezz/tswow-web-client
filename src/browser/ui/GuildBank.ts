@@ -19,7 +19,7 @@ import {
   GUILD_BANK_TAB_COLUMNS, bankItemAt, bankLogLines, bankSlots, bankTabs, goldAllowanceText,
   mayDeposit, withdrawText,
 } from "./GuildBankModel.js";
-import { playerInventory } from "../Inventory.js";
+import { playerInventory } from "../game/Inventory.js";
 import { UPDATE_FIELDS } from "../../generated/updateFields.js";
 import { Panel, SlotGrid, Tabs, confirmPanel, showMenu, type MenuItem } from "./Widgets.js";
 import {

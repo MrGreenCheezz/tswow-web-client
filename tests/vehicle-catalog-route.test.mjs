@@ -16,7 +16,7 @@ const { VEHICLES_VERSION, float32Json } = await import("../dist/code/gateway/Veh
 const {
   VEHICLE_CATALOG_PATHNAME, VEHICLE_COLUMN, VEHICLE_FORMAT, VEHICLE_SEAT_COLUMN, VEHICLE_SEAT_FORMAT,
 } = await import("../dist/code/world/VehicleDbc.js");
-const { VEHICLE_ROUTE_PATH, startVehicleData, stopVehicleData, vehicleCatalog } = await import("../dist/code/browser/VehicleClient.js");
+const { VEHICLE_ROUTE_PATH, startVehicleData, stopVehicleData, vehicleCatalog } = await import("../dist/code/browser/data/VehicleClient.js");
 
 const ORIGIN = "http://127.0.0.1:5173";
 const ROUTE = "/dbc/vehicles";

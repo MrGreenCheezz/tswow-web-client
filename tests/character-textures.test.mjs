@@ -15,7 +15,7 @@ import {
 } from "../dist/code/gateway/CharacterTextures.js";
 import { CharacterAppearanceIndex } from "../dist/code/gateway/CharacterAppearance.js";
 import { startGateway } from "../dist/code/gateway/Gateway.js";
-import { CHARACTER_APPEARANCE_VERSION } from "../dist/code/browser/CharacterAtlas.js";
+import { CHARACTER_APPEARANCE_VERSION } from "../dist/code/browser/models/CharacterAtlas.js";
 import { CHARACTER_TEXTURE_PREFIXES } from "../tools/character-textures.mjs";
 
 let archives;

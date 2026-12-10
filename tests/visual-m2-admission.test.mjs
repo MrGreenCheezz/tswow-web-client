@@ -5,7 +5,7 @@ import test from "node:test";
 import * as THREE from "three";
 import {
   environmentCandidatesInRange, environmentSourceVisibilitySphere, selectEnvironmentAdmission,
-} from "../dist/code/browser/WorldRenderer3D.js";
+} from "../dist/code/browser/render/WorldRenderer3D.js";
 import { staticM2AdmissionRadius } from "../tools/m2.mjs";
 import { clientArchives } from "../tools/mpq.mjs";
 import { clientDirectory } from "../tools/paths.mjs";

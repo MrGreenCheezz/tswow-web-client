@@ -9,7 +9,7 @@ import {
   projectBenchmarkRuntimeEnvironment,
   projectBenchmarkVariantConfiguration,
   validateBenchmarkVariantKnobChange,
-} from "../dist/code/browser/RenderBenchmarkIdentity.js";
+} from "../dist/code/browser/bench/RenderBenchmarkIdentity.js";
 
 function environment() {
   return {

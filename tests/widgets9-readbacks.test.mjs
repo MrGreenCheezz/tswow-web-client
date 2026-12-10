@@ -12,7 +12,7 @@ const { FrameXmlUiBridge } = await import("../dist/code/browser/ui/framexml_comp
 const { FrameXmlBoot } = await import("../dist/code/browser/framexml/FrameXmlBoot.js");
 const { createFixtureProvider } = await import("../dist/code/browser/glue/GlueLoader.js");
 const { frameXmlSpellWeaponIcon } = await import("../dist/code/browser/framexml/FrameXmlSpellWeaponIcon.js");
-const { registerAccountDataFlush } = await import("../dist/code/browser/AccountDataFlush.js");
+const { registerAccountDataFlush } = await import("../dist/code/browser/data/AccountDataFlush.js");
 const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
 
 function fixture() {

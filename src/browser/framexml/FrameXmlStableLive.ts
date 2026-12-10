@@ -9,7 +9,7 @@ import { readField } from "../../world/Fields.js";
 import type { WorldClient } from "../../world/WorldClient.js";
 import { game } from "../game/Context.js";
 import { creatureFamilyIconUrl } from "../ui/IconImage.js";
-import { petFoodClient } from "../PetFoodClient.js"; // 05.10-petfood
+import { petFoodClient } from "../data/PetFoodClient.js"; // 05.10-petfood
 import { FrameXmlStableModel } from "./FrameXmlStable.js";
 
 export function createLiveFrameXmlStable(host: { world(): WorldClient | undefined }): FrameXmlStableModel {

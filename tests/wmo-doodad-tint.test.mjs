@@ -106,15 +106,15 @@ test("MODD final BGRA room light survives the visual-tile wire contract as RGBA 
   assert.match(protocol, /localLight\?:\s*(?:readonly\s*)?\[[^\]]*alpha:\s*number\]/,
     "the fourth MODD byte must remain the stored alpha component at the wire boundary");
 
-  const decoder = await readSource("browser/EnvironmentTileDecode.ts");
+  const decoder = await readSource("browser/environment/EnvironmentTileDecode.ts");
   assert.match(decoder, /object\.localLight[\s\S]{0,320}Number\.isInteger[\s\S]{0,160}item\s*>=\s*0[\s\S]{0,120}item\s*<=\s*255/,
     "untrusted visual-tile JSON must accept only four finite colour bytes");
 });
 
 // 13.09 (09.12, lane look): the module itself (dist), not a transpiled copy with hand stubs: its real
 // `cloneMaterialForPortrait`, `copyVegetationWind` and `WORLD_LIGHT_TARGET` take part.
-const placementTint = await import("../dist/code/browser/ModelPlacementTint.js");
-const { WORLD_LIGHT_TARGET } = await import("../dist/code/browser/WorldLighting.js");
+const placementTint = await import("../dist/code/browser/models/ModelPlacementTint.js");
+const { WORLD_LIGHT_TARGET } = await import("../dist/code/browser/lighting/WorldLighting.js");
 
 test("local WMO doodad materials use the traced fixed light and never reapply outdoor world light", () => {
   const worldTarget = WORLD_LIGHT_TARGET;
@@ -212,7 +212,7 @@ test("M2 placement tint owns one material state per placement and never treats M
 
 test("the world renderer separates local-light and outdoor M2 instances", async () => {
   // 13.09 (09.12): the bucket key is a function of its own (InstanceBucketKey.ts); the wiring by member and argument.
-  const { instanceBucketKey } = await import("../dist/code/browser/InstanceBucketKey.js");
+  const { instanceBucketKey } = await import("../dist/code/browser/render/InstanceBucketKey.js");
   const room = [255, 168, 91, 255];
   assert.notEqual(instanceBucketKey("World/Chair.m2", room), instanceBucketKey("World/Chair.m2", undefined),
     "one material bucket must never mix local and outdoor lighting modes");

@@ -4,8 +4,8 @@ import { assertOrder, familyFunction, familySource, initializerOf, squeezed } fr
 
 import {
   noteGatewayCacheGeneration, resetGatewayGeneration, trustedGatewayIconUrl,
-} from "../dist/code/browser/GatewayGeneration.js";
-import { ItemMetadataClient } from "../dist/code/browser/ItemMetadata.js";
+} from "../dist/code/browser/data/GatewayGeneration.js";
+import { ItemMetadataClient } from "../dist/code/browser/data/ItemMetadata.js";
 import { creatureFamilyIconUrl, spellIconUrl } from "../dist/code/browser/ui/IconImage.js";
 
 // 10.12 review (02.10): the icon routes are `tile` routes too (Gateway.ts `/spell-icon`,

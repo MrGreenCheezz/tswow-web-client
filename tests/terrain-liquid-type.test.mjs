@@ -3,7 +3,7 @@
 // the map is 530 (CMapChunk 0x007c5690). See src/world/TerrainLiquidType.ts.
 import assert from "node:assert/strict";
 import test from "node:test";
-import { TerrainClient, terrainGrid } from "../dist/code/browser/Terrain.js";
+import { TerrainClient, terrainGrid } from "../dist/code/browser/terrain/Terrain.js";
 import {
   LIQUID_TYPE_GREEN_LAVA, LIQUID_TYPE_MAGMA, OUTLAND_MAP, terrainLiquidEntry,
 } from "../dist/code/world/TerrainLiquidType.js";

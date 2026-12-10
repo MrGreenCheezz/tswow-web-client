@@ -2,10 +2,10 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { familySource } from './source-pins.mjs';
 import ts from 'typescript';
-import { FrameCapture, captureScriptFile } from '../dist/code/browser/FrameCapture.js';
-import { ShaderProgramTrace } from '../dist/code/browser/ShaderProgramTrace.js';
+import { FrameCapture, captureScriptFile } from '../dist/code/browser/render/FrameCapture.js';
+import { ShaderProgramTrace } from '../dist/code/browser/render/ShaderProgramTrace.js';
 import { FrameExtraColumns, PhaseAccumulator, StackingProbe } from '../dist/code/browser/game/CaptureExtras.js';
-import { FRAME_BUDGET, frameBudgetProbe } from '../dist/code/browser/FrameBudgetProbe.js';
+import { FRAME_BUDGET, frameBudgetProbe } from '../dist/code/browser/render/FrameBudgetProbe.js';
 
 // Execute the actual capture controller with browser/game dependencies replaced at the boundary.
 // 13.09 (09.12, second wave, lane input): read as a part (`familySource`), not by its own readFile of one path.

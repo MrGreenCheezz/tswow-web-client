@@ -4,10 +4,10 @@ import { readFile, readdir } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import * as THREE from "three";
-import { buildModel } from "../dist/code/browser/ModelBuild.js";
+import { buildModel } from "../dist/code/browser/models/ModelBuild.js";
 import {
   BLEND_ALPHA, MATERIAL_NO_DEPTH_TEST, MATERIAL_NO_DEPTH_WRITE, MATERIAL_UNLIT,
-} from "../dist/code/browser/Wvm.js";
+} from "../dist/code/browser/models/Wvm.js";
 
 const CSS = new URL("../src/browser/style.css", import.meta.url);
 const BROWSER = new URL("../src/browser/", import.meta.url);

@@ -1,6 +1,6 @@
 import { globalString } from "../../generated/globalStrings.js";
 import type { SpellMetadata } from "../../gateway/SpellMetadata.js";
-import { clientLocale } from "../Environment.js";
+import { clientLocale } from "../data/Environment.js";
 import {
   spellTextAtoi, spellTextDuration, spellTextEffectValue, spellTextFactor, spellTextFixed, spellTextPeriod,
   spellTextPluralForm, spellTextPluralIndex, spellTextRoundAway, spellTextRoundEven,

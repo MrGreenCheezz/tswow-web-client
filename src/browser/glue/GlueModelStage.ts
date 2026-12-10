@@ -6,21 +6,21 @@ import {
   M2_TO_SCENE, addSkinnedClips, applyBillboardBones, buildSkinnedTemplateFrom,
   disposeSkinnedInstance, instantiateSkinned, resolveAnimation,
   type SkinnedInstance, type SkinnedTemplate,
-} from "../AnimatedModel.js";
+} from "../models/AnimatedModel.js";
 import {
   EVERY_GEOSET, buildModel, characterSlots, updateBatchAppearance, type BuiltModel, // 05.10-A7a-G 6.18: geosetList → figureGeosets
-} from "../ModelBuild.js";
-import { figureGeosets } from "../FigureGeosets.js"; // 05.10-A7a-G 6.18
+} from "../models/ModelBuild.js";
+import { figureGeosets } from "../models/FigureGeosets.js"; // 05.10-A7a-G 6.18
 import {
   billboardView, buildModelEffects, disposeModelEffects, updateModelEffects, type ModelEffects,
-} from "../ParticleRender.js";
-import { portraitCameraSpec } from "../PortraitCamera.js";
-import { ModelTextureLoader } from "../TextureLoad.js";
-import { CharacterAtlasClient, appearanceKey, type CharacterAppearance } from "../CharacterAtlas.js";
+} from "../effects/ParticleRender.js";
+import { portraitCameraSpec } from "../portrait/PortraitCamera.js";
+import { ModelTextureLoader } from "../data/TextureLoad.js";
+import { CharacterAtlasClient, appearanceKey, type CharacterAppearance } from "../models/CharacterAtlas.js";
 import {
   decodeWvaAnimations, decodeWvm9, isWvm9, visualAnimationsUrl, visualModelUrl,
   TEXTURE_TYPE_BODY, type WvmModel, type WvmSkeletonClip,
-} from "../Wvm.js";
+} from "../models/Wvm.js";
 import type { FrameXmlFrame } from "../ui/framexml_compat/FrameXmlTypes.js";
 import { GlueWornPieces, type GlueWornPiece } from "./GlueWornPieces.js"; // 15.11 6.18
 

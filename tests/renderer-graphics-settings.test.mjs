@@ -21,8 +21,8 @@ function wiring(source, receiver) {
  * (plan 4.17).
  */
 async function runHelperWiring() {
-  const { applyRendererGraphicsSettings } = await import("../dist/code/browser/RendererGraphicsSettings.js");
-  const { setParticleDensity } = await import("../dist/code/browser/Particles.js");
+  const { applyRendererGraphicsSettings } = await import("../dist/code/browser/render/RendererGraphicsSettings.js");
+  const { setParticleDensity } = await import("../dist/code/browser/effects/Particles.js");
   const calls = [];
   const ids = [];
   const renderer = new Proxy({}, { get: (_target, name) => (...args) => { calls.push(String(name)); return args; } });

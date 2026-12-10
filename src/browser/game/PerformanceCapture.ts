@@ -1,16 +1,16 @@
-import { CAPTURE_DURATION_MS, CAPTURE_FRAME_LIMIT, FrameCapture, captureScriptFile } from "../FrameCapture.js";
+import { CAPTURE_DURATION_MS, CAPTURE_FRAME_LIMIT, FrameCapture, captureScriptFile } from "../render/FrameCapture.js";
 import { FrameExtraColumns, PhaseAccumulator, StackingProbe } from "./CaptureExtras.js";
-import { formalRenderBenchmarkExclusiveActive } from "../RenderBenchmarkExclusiveLease.js";
-import { renderBenchmarkRuntime } from "../RenderBenchmarkRuntime.js";
+import { formalRenderBenchmarkExclusiveActive } from "../bench/RenderBenchmarkExclusiveLease.js";
+import { renderBenchmarkRuntime } from "../bench/RenderBenchmarkRuntime.js";
 import { game } from "./Context.js";
 import { worldPanel } from "../ui/Dom.js";
 import { settings } from "../ui/Settings.js";
 import { loadingScreenVisible } from "../ui/LoadingScreen.js";
-import { autoQualityStatus } from "../AutoQuality.js";
+import { autoQualityStatus } from "../render/AutoQuality.js";
 import { setCaptureProbe } from "../../world/CaptureProbe.js";
 import { poseWorkerReport } from "../ui/PoseWorkerStatus.js"; // L10 (10.18)
-import { FRAME_BUDGET, frameBudgetProbe, type FrameBudgetReport } from "../FrameBudgetProbe.js"; // P2-09a
-import type { RenderWorkerFrameReport } from "../RenderWorkerClientProtocol.js"; // 22.10 ARC-2 S6b
+import { FRAME_BUDGET, frameBudgetProbe, type FrameBudgetReport } from "../render/FrameBudgetProbe.js"; // P2-09a
+import type { RenderWorkerFrameReport } from "../renderworker/RenderWorkerClientProtocol.js"; // 22.10 ARC-2 S6b
 
 interface LongFrameEntry extends PerformanceEntry {
   readonly blockingDuration?: number;

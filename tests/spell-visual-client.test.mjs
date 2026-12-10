@@ -3,7 +3,7 @@ import test from "node:test";
 import {
   SPELL_VISUAL_KITS_ROUTE_VERSION, SPELL_VISUAL_RETRY_BACKOFF_MS, SPELL_VISUALS_ROUTE_VERSION, SpellVisualClient,
   SpellVisualKitClient,
-} from "../dist/code/browser/SpellVisualClient.js";
+} from "../dist/code/browser/effects/SpellVisualClient.js";
 
 const kit = (sound = 0) => ({ startAnimation: -1, animation: -1, effects: [], sound });
 

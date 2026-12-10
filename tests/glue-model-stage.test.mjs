@@ -5,8 +5,8 @@ import * as THREE from "three";
 import {
   BLEND_ADD, BLEND_ALPHA, BLEND_ALPHA_KEY, BLEND_BLEND_ADD, BLEND_MOD, BLEND_MOD2X,
   BLEND_NO_ALPHA_ADD, BLEND_OPAQUE,
-} from "../dist/code/browser/Wvm.js";
-import { applyBlendMode } from "../dist/code/browser/ModelBuild.js";
+} from "../dist/code/browser/models/Wvm.js";
+import { applyBlendMode } from "../dist/code/browser/models/ModelBuild.js";
 import {
   GLUE_AUTHORED_ASPECT, GLUE_FIGURE_COMPENSATION_MAX_ASPECT, GLUE_LIGHT_INTENSITY_SCALE,
   GLUE_MAX_DIRECTIONAL_LIGHTS,
@@ -15,7 +15,7 @@ import {
   glueScaleMirrors, glueSceneLighting, glueSceneVerticalFov, glueTextureName, glueViewCoverage,
   glueViewIsSubject, glueViewResolution, glueViewSignature, glueViewTickDivisor,
 } from "../dist/code/browser/glue/GlueModelStage.js";
-import { ModelTextureLoader } from "../dist/code/browser/TextureLoad.js";
+import { ModelTextureLoader } from "../dist/code/browser/data/TextureLoad.js";
 import { frameXmlTextureCandidates } from "../dist/code/browser/ui/framexml_compat/FrameXmlTextures.js";
 import { glueLoginSceneModelIsVisible } from "../dist/code/browser/glue/GlueLoginScenePolicy.js";
 

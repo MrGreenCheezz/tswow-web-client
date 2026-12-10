@@ -891,7 +891,7 @@ test("Н1а one ambience loop fades into the next rather than cutting to it", as
   // A zone border is a line on a map and not a door. What this pins is that the second loop starts
   // at zero and climbs, the first is ridden down and *stopped* — a fade that leaves the old source
   // running is a client that accumulates one loop per zone for the length of the session.
-  const { SoundPlayer } = await import("../dist/code/browser/Sound.js");
+  const { SoundPlayer } = await import("../dist/code/browser/sound/Sound.js");
   const nodes = [];
   const param = (owner) => ({
     value: 0,
@@ -972,7 +972,7 @@ test("Н1а one ambience loop fades into the next rather than cutting to it", as
 });
 
 test("music generation ignores an old end and a guarded stale decode", async () => {
-  const { SoundPlayer } = await import("../dist/code/browser/Sound.js");
+  const { SoundPlayer } = await import("../dist/code/browser/sound/Sound.js");
   const sources = [];
   class FakeContext {
     state = "running";
@@ -1058,7 +1058,7 @@ test("Н1а the client fetches the weapon tables once and the items a batch at a
   // Against a stubbed `fetch` rather than the gateway, as the area client's test is: Node sends no
   // `Origin` header and the gateway refuses a request without one. What is worth testing here is
   // the batching — one request for everything asked for in a frame, and nothing asked for twice.
-  const { SoundClient } = await import("../dist/code/browser/SoundClient.js");
+  const { SoundClient } = await import("../dist/code/browser/sound/SoundClient.js");
   const asked = [];
   const original = globalThis.fetch;
   globalThis.fetch = async (url) => {
@@ -1384,7 +1384,7 @@ test("creature exertion guard survives deferred metadata and reaches async sound
     world.restore();
   }
   // 09.12 (13.09): what the player does with the guard, not a count of its text.
-  const { SoundPlayer } = await import("../dist/code/browser/Sound.js");
+  const { SoundPlayer } = await import("../dist/code/browser/sound/Sound.js");
   const sources = [];
   const fetched = [];
   class FakeContext {
@@ -1667,7 +1667,7 @@ test("Н1б one swing over the real sound client is one request, and the sword i
   // asks at all. Everything here is the client's own — the real `SoundClient`, the real deferral
   // queue, the real `CombatSounds` — with `fetch` and the audio device replaced and `onLoaded`
   // wired to `retryPendingSounds` the way `EnterWorld` wires it.
-  const { SoundClient } = await import("../dist/code/browser/SoundClient.js");
+  const { SoundClient } = await import("../dist/code/browser/sound/SoundClient.js");
   const requests = [];
   const played = [];
   const originalFetch = globalThis.fetch;
@@ -1786,7 +1786,7 @@ test("Н1б the player's own death is an edge on their own health, because no pa
 });
 
 test("the decoded buffer cache is bounded but never forgets a failure", async () => {
-  const { SoundPlayer } = await import("../dist/code/browser/Sound.js");
+  const { SoundPlayer } = await import("../dist/code/browser/sound/Sound.js");
   class FakeContext {
     state = "running";
     destination = {};

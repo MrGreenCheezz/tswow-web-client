@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { decodeWvaAnimations, decodeWvm9 } from "../dist/code/browser/Wvm.js";
+import { decodeWvaAnimations, decodeWvm9 } from "../dist/code/browser/models/Wvm.js";
 
 const magic = (bytes, value) => bytes.set([...value].map((character) => character.charCodeAt(0)));
 

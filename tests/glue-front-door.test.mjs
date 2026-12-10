@@ -5,7 +5,7 @@ import {
   frontDoorGatewayOrigin, frontDoorHost, frontDoorReturn,
   gatewayOverride, gatewaySocketUrl, parseGatewayOverride, useFrontDoor,
 } from "../dist/code/browser/glue/FrontDoor.js";
-import { gatewayPolicy, storedGatewayAllowList } from "../dist/code/browser/Environment.js";
+import { gatewayPolicy, storedGatewayAllowList } from "../dist/code/browser/data/Environment.js";
 import { adoptWorldConnection } from "../dist/code/browser/app/WorldAdoption.js";
 import { GlueRuntime } from "../dist/code/browser/glue/GlueRuntime.js";
 import { createFixtureProvider } from "../dist/code/browser/glue/GlueLoader.js";

@@ -14,7 +14,7 @@ import { isVehicleActionBar } from "../../world/PetProtocol.js"; // 11.02-F2
 import type { VehicleCatalog } from "../../world/VehicleDbc.js"; // 11.02-F2
 import { vehicleBarOnMainBar } from "../../world/VehicleUi.js"; // 11.02-F2
 import { frameXmlWorldObjects } from "./FrameXmlWorldObjects.js"; // seam-sweep
-import type { SpellMetadata } from "../SpellMetadata.js";
+import type { SpellMetadata } from "../data/SpellMetadata.js";
 import { frameXmlIsAttackSpell } from "./FrameXmlActionRepeat.js";
 import {
   FRAMEXML_PET_ACTION_IDLE_COOLDOWN, frameXmlPetActionInfo, frameXmlPetWordSpell, type FrameXmlPetActionCooldown,
@@ -86,7 +86,7 @@ export interface FrameXmlPossessContext {
    */
   readonly native?: boolean;
   /**
-   * 11.02-F2: the vehicle tables (browser/VehicleClient.ts `vehicleCatalog`). A vehicle's bar goes on the
+   * 11.02-F2: the vehicle tables (browser/data/VehicleClient.ts `vehicleCatalog`). A vehicle's bar goes on the
    * main bar by the seat's VehicleAbilityDisplay (world/VehicleUi.ts `vehicleBarOnMainBar`); without the
    * tables — or this hook — never, as before.
    */

@@ -54,7 +54,7 @@ export interface CreatureModelMetadata {
   alpha?: number;
   /**
    * 05.10-A7a-A 6.11а: `CreatureGeosetData` as stored, only where non-zero — one nibble per geoset
-   * group, decoded by `browser/CreatureGeosetData.ts`.
+   * group, decoded by `browser/units/CreatureGeosetData.ts`.
    */
   geosetData?: number;
   /**
@@ -67,7 +67,7 @@ export interface CreatureModelMetadata {
   particleColor?: number;
   /**
    * 05.10-A7a-H 6.11а: that `ParticleColor.dbc` row's nine `0xAARRGGBB` words (Start[3], MID[3],
-   * End[3]), where the row exists — `gateway/ParticleColors.ts`, applied by `browser/CreatureDisplayLook.ts`.
+   * End[3]), where the row exists — `gateway/ParticleColors.ts`, applied by `browser/units/CreatureDisplayLook.ts`.
    */
   particleColors?: number[];
   /**

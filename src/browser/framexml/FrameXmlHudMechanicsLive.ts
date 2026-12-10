@@ -1,7 +1,7 @@
 import { UPDATE_FIELDS } from "../../generated/updateFields.js";
 import type { WorldClient } from "../../world/WorldClient.js";
 import type { WorldObjectState } from "../../world/WorldState.js";
-import { fieldGuid } from "../Inventory.js";
+import { fieldGuid } from "../game/Inventory.js";
 import { combatFeedbackOf, frameXmlUnitCombatArgs } from "./FrameXmlCombatFeedback.js";
 import {
   EQUIPMENT_SLOT_MAINHAND, EQUIPMENT_SLOT_OFFHAND, FRAMEXML_NO_TOTEM, MAX_TOTEMS, TEMP_ENCHANTMENT_SLOT,

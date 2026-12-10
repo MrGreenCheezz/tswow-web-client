@@ -12,8 +12,8 @@ import {
   CLOUD_OCTAVES, CLOUD_OCTAVE_STEPS, CLOUD_PERMUTATION, CLOUD_RING_ALPHA, CLOUD_RING_POLAR, CLOUD_TEXTURE_SIZE,
   DayNightCloudTexture, buildCloudDomeGeometry, cloudDensityByte, cloudDomeUv, cloudFadeTable, cloudLatticeValues,
   cloudSharpnessTable, createCloudShading, fistp, setCloudBands,
-} from "../dist/code/browser/SkyClouds.js";
-import { SkyCelestials, createSkyCelestialInput } from "../dist/code/browser/SkyCelestials.js";
+} from "../dist/code/browser/sky/SkyClouds.js";
+import { SkyCelestials, createSkyCelestialInput } from "../dist/code/browser/sky/SkyCelestials.js";
 
 const near = (a, b, e = 1e-6) => Math.abs(a - b) <= e;
 const luminance = (px, i) => 0.2126 * px[i] + 0.7152 * px[i + 1] + 0.0722 * px[i + 2];

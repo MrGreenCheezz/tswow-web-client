@@ -12,7 +12,7 @@
  * in NORMAL_FONT_COLOR (0x006201c0 with the default 0x00ad2d2c), Show; an empty set, or leaving the frame with hits,
  * hides GameTooltip.
  */
-import type { MinimapPixel } from "../MinimapGeometry.js";
+import type { MinimapPixel } from "../minimap/MinimapGeometry.js";
 
 /** 0x009e3000 × the frame's scale, over a frame unit (0.6 / 768 of the screen at scale 1): 6.4 units. */
 export const MINIMAP_HOVER_ARROW_UNITS = 6.4;

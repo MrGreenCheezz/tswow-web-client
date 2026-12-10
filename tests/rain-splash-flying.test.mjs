@@ -6,7 +6,7 @@ import * as THREE from "three";
 
 import {
   RAIN_SPLASH_CELL, RAIN_SPLASH_GRID, RAIN_SPLASH_REGRID_YARDS, RainSplashes, splashesOnTerrain,
-} from "../dist/code/browser/RainSplashes.js";
+} from "../dist/code/browser/sky/RainSplashes.js";
 
 // WoW (x, y) → ground height: a slope plus ridges, so every cell differs.
 const ground = (x, y) => 12 + 0.4 * x + 9 * Math.sin(y / 7);

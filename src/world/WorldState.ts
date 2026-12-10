@@ -305,7 +305,7 @@ export class WorldState {
 
   /**
    * M7-3 (11.01-A1): moves the ships and zeppelins to where they are this frame, set by the browser
-   * (`browser/TransportMotion.ts`). The server never sends a transport's position after its create
+   * (`browser/gameobjects/TransportMotion.ts`). The server never sends a transport's position after its create
    * block, so without it every passenger rides a ship frozen where it was first seen.
    */
   poseProvider: ((state: WorldState, now: number) => void) | undefined;
@@ -313,7 +313,7 @@ export class WorldState {
   /**
    * 11.01: where a carrier the state does not move itself stands this frame, written into `out` —
    * a lift (`GAMEOBJECT_TYPE_TRANSPORT`, 11), whose state position is its spawn while Wow.exe draws
-   * and carries the car along its path (`browser/LiftClock.ts`). Undefined for anything it does
+   * and carries the car along its path (`browser/gameobjects/LiftClock.ts`). Undefined for anything it does
    * not place, which is then read from `position` as before. Set by the browser.
    */
   carrierPoseProvider: ((carrier: WorldObjectState, now: number, out: WorldPosition) => WorldPosition | undefined) | undefined;
@@ -322,7 +322,7 @@ export class WorldState {
    * 11.01: a game object's create block, or a values block that changed its `GAMEOBJECT_BYTES_1`,
    * at the moment it is read. Wow.exe runs its field callbacks there and then — the state byte's is
    * 0x00711050 (registered by 0x007140a0), which a stoppable transport's hold acts on — while a
-   * frame may be minutes away in a hidden page (`browser/TransportMotion.ts`). Set by the browser.
+   * frame may be minutes away in a hidden page (`browser/gameobjects/TransportMotion.ts`). Set by the browser.
    */
   gameObjectChanged: ((object: WorldObjectState, now: number) => void) | undefined;
 

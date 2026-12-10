@@ -444,7 +444,7 @@ test("one generation name in the generator, the gateway, its configuration and t
   assert.equal(VISUAL_TILE_GENERATION, name);
   // tools/pregenerate.mjs runs when imported: its constant is read through the helpers.
   assert.equal(initializerOf(await familySource(["../tools/pregenerate.mjs"]), "VISUAL_TILE_GENERATION"), JSON.stringify(name));
-  const { VISUAL_TILE_ROUTE_VERSION } = await import("../dist/code/browser/EnvironmentTileDecode.js");
+  const { VISUAL_TILE_ROUTE_VERSION } = await import("../dist/code/browser/environment/EnvironmentTileDecode.js");
   assert.equal(String(VISUAL_TILE_ROUTE_VERSION), name.replace("visual-tile-v", ""), "the client's ?v= is the generation number");
   // The job and the one-shot generator's arguments both name it, and the configuration publishes with them.
   const { visualTileArguments, visualTileJob } = await import("../dist/code/gateway/GeneratedTileJobs.js");

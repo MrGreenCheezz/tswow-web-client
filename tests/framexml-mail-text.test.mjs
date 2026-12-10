@@ -12,7 +12,7 @@ const { glueNameFilterRegExp } = await import("../dist/code/browser/glue/GlueNam
 const { MAIL_TEMPLATES_VERSION, MAIL_TEMPLATE_LAYOUT, mailTemplateCatalog, loadMailTemplates } =
   await import("../dist/code/gateway/MailTemplateMetadata.js");
 const { MAIL_TEMPLATES_ROUTE_VERSION, MAIL_TEMPLATES_ROUTE_PATH, mailTemplateTableFrom } =
-  await import("../dist/code/browser/MailTemplateClient.js");
+  await import("../dist/code/browser/data/MailTemplateClient.js");
 const { parseFixed } = await import("../dist/code/gateway/DbcFixed.js");
 const { CATALOG_ROUTES } = await import("../dist/code/gateway/CatalogRoutes.js");
 

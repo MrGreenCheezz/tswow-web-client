@@ -4,7 +4,7 @@ import { UPDATE_FIELDS } from "../../generated/updateFields.js";
 import { REACTION_HOSTILE } from "../../world/FactionRules.js";
 import { gameObjectCanHighlight, gameObjectHighlightWordOff } from "../../world/GameObjectHighlight.js";
 import type { WorldObjectState } from "../../world/WorldState.js";
-import { gameObjectType } from "../GameObjectClickable.js";
+import { gameObjectType } from "../gameobjects/GameObjectClickable.js";
 import { game } from "./Context.js";
 import { canAttackUnit, unitReactionToPlayer } from "./Targeting.js";
 

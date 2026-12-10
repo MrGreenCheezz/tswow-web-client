@@ -1,4 +1,4 @@
-import type { FactionClient } from "../FactionClient.js";
+import type { FactionClient } from "../data/FactionClient.js";
 import type { ReputationCatalog } from "../../gateway/ReputationMetadata.js";
 import { readByte } from "../../world/Fields.js";
 import type { WorldClient } from "../../world/WorldClient.js";

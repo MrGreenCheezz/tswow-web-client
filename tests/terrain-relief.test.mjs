@@ -8,21 +8,21 @@ import * as THREE from "three";
 
 import {
   TERRAIN_RELIEF_CONTRAST_FLOOR, TERRAIN_RELIEF_DOWNSAMPLE, deriveTerrainRelief, terrainReliefHeight, terrainReliefSize,
-} from "../dist/code/browser/TerrainReliefDerive.js";
+} from "../dist/code/browser/relief/TerrainReliefDerive.js";
 import {
   TERRAIN_RELIEF_FADE_FAR, TERRAIN_RELIEF_FADE_NEAR, TERRAIN_RELIEF_MARKER, TERRAIN_RELIEF_MAX_STEPS,
   TERRAIN_RELIEF_MIN_STEPS, TERRAIN_RELIEF_UNSETTLED, setTerrainReliefWanted, setTerrainSplatRelief, terrainReliefActive,
   terrainReliefBoundRevision, terrainReliefFade,
   terrainReliefSteps, terrainReliefWanted, terrainSplatReliefDrawing,
-} from "../dist/code/browser/TerrainReliefShader.js";
-import { TerrainSplatClient, applyTerrainSplat, setTerrainSplatMicroNormals } from "../dist/code/browser/TerrainSplat.js";
-import { applyWorldLight, createWorldLightUniforms } from "../dist/code/browser/WorldLighting.js";
-import { setTerrainWetness } from "../dist/code/browser/WetSurfaces.js";
+} from "../dist/code/browser/relief/TerrainReliefShader.js";
+import { TerrainSplatClient, applyTerrainSplat, setTerrainSplatMicroNormals } from "../dist/code/browser/terrain/TerrainSplat.js";
+import { applyWorldLight, createWorldLightUniforms } from "../dist/code/browser/lighting/WorldLighting.js";
+import { setTerrainWetness } from "../dist/code/browser/sky/WetSurfaces.js";
 import { ENHANCED_GRAPHICS_OVERRIDES } from "../dist/code/browser/ui/EnhancedGraphics.js";
 import { COMPARISON_GRAPHICS_OVERRIDES } from "../dist/code/browser/ui/ComparisonProfile.js";
 import { settingDefinition } from "../dist/code/browser/ui/SettingsModel.js";
 import { SETTING_SECTIONS } from "../dist/code/browser/ui/SettingsSections.js";
-import { RENDER_WORKER_COMMANDS } from "../dist/code/browser/RenderWorkerClientProtocol.js";
+import { RENDER_WORKER_COMMANDS } from "../dist/code/browser/renderworker/RenderWorkerClientProtocol.js";
 
 const source = (path) => readFile(new URL(`../src/browser/${path}`, import.meta.url), "utf8");
 
@@ -173,14 +173,14 @@ test("relief setting: «Объём земли», on in the enhanced preset, off 
   assert.equal(COMPARISON_GRAPHICS_OVERRIDES.experimentalTerrainRelief, false);
   assert.ok(SETTING_SECTIONS["Эффекты"]?.some((section) => section.title === "Тени и рельеф" && section.ids.includes("experimentalTerrainRelief")));
   assert.equal(RENDER_WORKER_COMMANDS.setTerrainRelief, "setting");
-  for (const file of ["ui/Settings.ts", "RendererGraphicsSettings.ts"]) {
+  for (const file of ["ui/Settings.ts", "render/RendererGraphicsSettings.ts"]) {
     assert.match(await source(file), /setTerrainRelief\?\.\(settingBoolean\(values, "experimentalTerrainRelief"\)\)/, file);
   }
-  const renderer = await source("WorldRenderer3D.ts");
+  const renderer = await source("render/WorldRenderer3D.ts");
   // The lighting level decides with the leaf, and a level change re-decides.
   assert.match(renderer, /terrainReliefActive\(this\.#terrainReliefSetting, this\.#lightingProfile\.quality\)/);
   assert.match(renderer, /this\.#syncTerrainRelief\(\); \/\/ 22\.10 \(7\.47\): the classic levels never draw the relief/);
-  assert.match(await source("FormalRenderBenchmarkConsole.ts"), /base\.experimentalTerrainRelief = false;/);
+  assert.match(await source("bench/FormalRenderBenchmarkConsole.ts"), /base\.experimentalTerrainRelief = false;/);
 });
 
 // ---- the program -------------------------------------------------------------------------------
@@ -218,7 +218,7 @@ test("04.11 (7.64): a tile first bound without its map while the leaf is on keep
   assert.equal(terrainReliefBoundRevision(false, undefined, 7), 7, "off: nothing to wait for");
   assert.equal(TERRAIN_RELIEF_UNSETTLED < 0, true, "never a revision, which count up from 0");
   // `#updateTerrainRelief` returns early on an equal revision, so the first bind is what decides it.
-  const renderer = await source("WorldRenderer3D.ts");
+  const renderer = await source("render/WorldRenderer3D.ts");
   assert.match(renderer, /rendered\.reliefRevision = terrainReliefBoundRevision\(this\.#terrainReliefActive, rendered\.relief, this\.#terrainReliefRevision\);/);
   assert.match(renderer, /if \(rendered\.reliefRevision === this\.#terrainReliefRevision \|\| !splatClient\) return;/);
 });

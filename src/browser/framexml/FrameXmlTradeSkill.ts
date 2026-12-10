@@ -35,7 +35,7 @@
  * bitmask is the client's internal encoding over SkillLineAbility order and nothing here can verify
  * it offline, so GetTradeSkillListLink answers nil and the stock link button stays hidden.
  */
-import type { SpellMetadata } from "../SpellMetadata.js";
+import type { SpellMetadata } from "../data/SpellMetadata.js";
 import type { SpellSkillAbilityInfo } from "../../gateway/TalentMetadata.js";
 import type { WorldObjectState, WorldState } from "../../world/WorldState.js";
 import {
@@ -43,7 +43,7 @@ import {
   recipeDifficulty, recipeRequiresItem, type ProfessionData,
 } from "../ui/ProfessionRules.js";
 import { effectiveSkill, readSkills } from "../ui/Skills.js";
-import { entryOf, playerInventory, stackCount, type ItemSlotState } from "../Inventory.js";
+import { entryOf, playerInventory, stackCount, type ItemSlotState } from "../game/Inventory.js";
 import { itemChatLink } from "../ui/ChatLink.js";
 import { formatSpellDescription, type SpellDescriptionContext } from "../ui/SpellText.js";
 import { globalString } from "../../generated/globalStrings.js";

@@ -17,11 +17,11 @@ import { WWM_TRANSITION_VERTICES, encodeWwmGroup } from "../tools/wwm.mjs";
 import { parseWmoVisual, wmoDependencies, wmoGroupMeshes } from "../tools/wmo-visual.mjs";
 import {
   WMO_LIGHT_INTERIOR, WMO_LIGHT_TRANSITION, classicStoredByte, classicWmoLight, decodeWwmGroup, wmoVertexLight,
-} from "../dist/code/browser/WmoModel.js";
-import { buildWmoGroupGeometry } from "../dist/code/browser/WmoGeometry.js";
+} from "../dist/code/browser/wmo/WmoModel.js";
+import { buildWmoGroupGeometry } from "../dist/code/browser/wmo/WmoGeometry.js";
 import {
   WMO_TRANSITION_GLSL, WMO_TRANSITION_SUN_ATTRIBUTE, applyWmoTransitionBlend, wmoRunBlendsSun,
-} from "../dist/code/browser/WmoTransitionLight.js";
+} from "../dist/code/browser/wmo/WmoTransitionLight.js";
 
 const srgb = (value) => (value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4);
 const near = (actual, expected, tolerance, message) =>

@@ -9,8 +9,8 @@
  * flag it is not drawn. Farther, within 694.44 yards (0x00a41e00), it is one of the (at most three) guide arrows
  * on the rim pointing at it — Interface\Minimap\Rotating-MinimapGuideArrow, the same load.
  */
-import { minimapBlip, type MinimapPixel, type WorldPoint } from "../MinimapGeometry.js";
-import type { GossipPoiMark } from "../GossipPoi.js";
+import { minimapBlip, type MinimapPixel, type WorldPoint } from "../minimap/MinimapGeometry.js";
+import type { GossipPoiMark } from "../game/GossipPoi.js";
 
 export const MINIMAP_POI_ICONS_TEXTURE = "Interface\\Minimap\\POIIcons.blp";
 export const MINIMAP_GUIDE_ARROW_TEXTURE = "Interface\\Minimap\\Rotating-MinimapGuideArrow.blp";

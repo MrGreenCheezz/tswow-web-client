@@ -4,16 +4,16 @@ import * as THREE from "three";
 import { assertOrder, rendererHarness, rendererMember, rendererSource, withInertFields } from "./source-pins.mjs";
 import { wmoRunMaterialHarness } from "./fixtures/wmo-run-material-harness.mjs";
 
-import { ResourceAccountingLedger } from "../dist/code/browser/ResourceAccounting.js";
-import { ModelTextureLoader } from "../dist/code/browser/TextureLoad.js";
-import { WorldMaterialCache } from "../dist/code/browser/WorldMaterialCache.js";
+import { ResourceAccountingLedger } from "../dist/code/browser/render/ResourceAccounting.js";
+import { ModelTextureLoader } from "../dist/code/browser/data/TextureLoad.js";
+import { WorldMaterialCache } from "../dist/code/browser/render/WorldMaterialCache.js";
 import {
   WMO_WORLD_TEXTURE_CACHE_COUNT_LIMIT,
   WMO_WORLD_TEXTURE_CACHE_KNOWN_BYTE_LIMIT,
   collectAttachedWmoGroupResourcePins,
   configureWmoCanonicalTexture,
   wmoRunMaterialCacheKey,
-} from "../dist/code/browser/WorldRenderer3D.js";
+} from "../dist/code/browser/render/WorldRenderer3D.js";
 
 function materialSpec(key, textureUrl) {
   return {

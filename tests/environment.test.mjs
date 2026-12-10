@@ -5,7 +5,7 @@ import {
   clientLocale,
   gatewayOrigin,
   gatewayWebSocketUrl,
-} from "../dist/code/browser/Environment.js";
+} from "../dist/code/browser/data/Environment.js";
 
 test("gateway addresses follow the page until an explicit public origin is configured", () => {
   const local = { protocol: "http:", hostname: "127.0.0.1" };

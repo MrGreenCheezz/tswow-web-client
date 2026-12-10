@@ -5,8 +5,8 @@ import {
   EMITTER_SPHERE, PARTICLE_FLAG_BURST, PARTICLE_FLAG_HEAD, PARTICLE_FLAG_INHERIT_VELOCITY, PARTICLE_FLAG_MODEL_SPACE,
   PARTICLE_FLAG_SPAWN_ALONG_PATH, PARTICLE_FLAG_SPAWN_ON_GROUND, PARTICLE_FLAG_XY_QUAD,
   createParticleSystem, createQuadBuffers, emitterDistanceScale, primeParticleSystem, stepParticles, writeParticleQuads,
-} from "../dist/code/browser/Particles.js";
-import { buildModelEffects, disposeModelEffects, particleLightColour, updateModelEffects } from "../dist/code/browser/ParticleRender.js";
+} from "../dist/code/browser/effects/Particles.js";
+import { buildModelEffects, disposeModelEffects, particleLightColour, updateModelEffects } from "../dist/code/browser/effects/ParticleRender.js";
 
 // 25.10 (6.27): the emitter behaviours the spell census found unread (.runtime/lane-spells2/census): bursts (record
 // 0x8000), the emitter frame's quarter turn (0x008309c0), velocity inheritance (0x40), path and ground spawning
@@ -174,7 +174,7 @@ test("6.27b a sphere's equator ring starts on the bone's y (the quarter turn app
 
 test("6.27b a spell model plays Stand, then Hold for an aura or Decay for a one-shot (0x00744870, 0x007449c0)", async () => {
   const { SPELL_ANIM_DECAY, SPELL_ANIM_HOLD, SPELL_ANIM_STAND, spellModelSequence, spellOneShotModelMs } =
-    await import("../dist/code/browser/SpellModelSequence.js");
+    await import("../dist/code/browser/effects/SpellModelSequence.js");
   const pick = { animation: -1, time: 0, loop: false };
   const shield = { stand: 0.7, hold: 0.633, decay: 1.1 };
   // Power Word: Shield's state model: the Stand flash once, then the Hold shimmer for as long as the aura lasts.
@@ -209,7 +209,7 @@ test("6.27b a spell model plays Stand, then Hold for an aura or Decay for a one-
 });
 
 test("6.27b a spline emitter spawns along its Bézier by arc length, first at the end, straight up, rate × end (0x00981d40)", async () => {
-  const { EMITTER_SPLINE } = await import("../dist/code/browser/Particles.js");
+  const { EMITTER_SPLINE } = await import("../dist/code/browser/effects/Particles.js");
   const line = emitter({ emitterType: EMITTER_SPLINE, splinePoints: Float32Array.from([0, 0, 0, 1, 0, 0, 2, 0, 0, 3, 0, 0]),
     emissionAreaLength: track([0.5]), emissionAreaWidth: track([1]), emissionSpeed: track([2]), emissionRate: track([600]),
     lifespan: track([5]) });
@@ -227,7 +227,7 @@ test("6.27b a spline emitter spawns along its Bézier by arc length, first at th
 });
 
 test("6.27b a spell model's batches are sampled on the sequence it plays (Hold's weights, not Stand's)", async () => {
-  const { updateBatchAppearance } = await import("../dist/code/browser/ModelBuild.js");
+  const { updateBatchAppearance } = await import("../dist/code/browser/models/ModelBuild.js");
   const weight = { interpolation: 0, globalSequence: -1, components: 1, tracks: [
     { sequence: 0, times: Uint32Array.from([0]), values: Float32Array.from([1]) },
     { sequence: 1, times: Uint32Array.from([0]), values: Float32Array.from([0.2]) },
@@ -241,7 +241,7 @@ test("6.27b a spell model's batches are sampled on the sequence it plays (Hold's
 });
 
 test("6.27b living spells: one light per spell model, by kind; a missile's sits on the bolt", async () => {
-  const { SpellLights, SPELL_LIGHT_KIND_SCALE, spellLightIntensity } = await import("../dist/code/browser/SpellLights.js");
+  const { SpellLights, SPELL_LIGHT_KIND_SCALE, spellLightIntensity } = await import("../dist/code/browser/lighting/SpellLights.js");
   const lights = new SpellLights();
   const bolt = {}, aura = {};
   lights.begin();
@@ -270,7 +270,7 @@ test("6.27b a sphere of no radius throws along its drawn azimuth, not straight u
 test("6.27b an aura's held model plays its Decay when the aura ends (OnSpellEffectClear 0x00743250)", async () => {
   // 13.09 (09.12, lane units): `cancelSpellVisual` is run (methodHarness), the Decay override pinned by guard and order.
   const { assertOrder, assertSomeGuard, methodHarness, rendererMember, rendererSource, withInertFields } = await import("./source-pins.mjs");
-  const { SPELL_ANIM_DECAY } = await import("../dist/code/browser/SpellModelSequence.js");
+  const { SPELL_ANIM_DECAY } = await import("../dist/code/browser/effects/SpellModelSequence.js");
   const Harness = await methodHarness(await rendererSource(), "WorldRenderer3D", ["cancelSpellVisual"],
     { SPELL_ANIM_DECAY, MODEL_VFX_MAX_MS: 5_000, visualHasStarted: (instance, now) => instance.startedAt <= now });
   const visual = (playback, decaySeconds, extra = {}) => ({
@@ -313,7 +313,7 @@ test("6.27b an aura's held model plays its Decay when the aura ends (OnSpellEffe
 });
 
 test("6.27b a spell with a SpellMissile row is never thinned by distance (0x00745230 → 0x006f75f0)", async () => {
-  const { planSpellVisual, planSpellAuraState, setMissileGravitySource } = await import("../dist/code/browser/SpellVisuals.js");
+  const { planSpellVisual, planSpellAuraState, setMissileGravitySource } = await import("../dist/code/browser/effects/SpellVisuals.js");
   const kit = { startAnimation: -1, animation: -1, sound: 0, effects: [{ path: "spells/x.m2", attachment: 34, scale: 1 }] };
   const visual = { id: 99, impact: kit, state: kit };
   const cast = { caster: 1n, casterPoint: { x: 0, y: 0, z: 0 }, targets: [{ guid: 2n, point: { x: 5, y: 0, z: 0 } }] };

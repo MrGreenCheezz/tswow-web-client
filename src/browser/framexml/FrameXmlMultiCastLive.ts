@@ -9,8 +9,8 @@
  */
 
 import type { WorldClient } from "../../world/WorldClient.js";
-import type { SpellMetadata } from "../SpellMetadata.js";
-import { playerInventory } from "../Inventory.js";
+import type { SpellMetadata } from "../data/SpellMetadata.js";
+import { playerInventory } from "../game/Inventory.js";
 import { readField } from "../../world/Fields.js";
 import {
   FRAMEXML_MULTI_CAST_FIRST_ACTION, frameXmlMultiCastActionSlot, frameXmlMultiCastLists, frameXmlTotemItemServes,

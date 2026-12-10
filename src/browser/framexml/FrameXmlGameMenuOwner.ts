@@ -21,7 +21,7 @@ import {
 } from "./FrameXmlGameMenuController.js";
 import { FRAMEXML_SEAM_NAMES } from "./FrameXmlWorldSeam.js";
 import { openFrameXmlOptions, type FrameXmlOptionsWindow } from "./FrameXmlOptionsController.js";
-import { developerMode } from "../DeveloperMode.js";
+import { developerMode } from "../app/DeveloperMode.js";
 
 /** The eight buttons the stock menu shows on a non-Mac client (GameMenuFrame.xml), top to bottom. */
 export const FRAMEXML_GAME_MENU_STOCK_BUTTONS = Object.freeze([

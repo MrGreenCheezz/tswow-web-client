@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import * as THREE from "three";
-import { ProgramWarmup, programWarmupLightView } from "../dist/code/browser/ProgramWarmup.js";
+import { ProgramWarmup, programWarmupLightView } from "../dist/code/browser/render/ProgramWarmup.js";
 
 /**
  * A WebGL2 context on which every call succeeds and draws nothing, so the real three r185

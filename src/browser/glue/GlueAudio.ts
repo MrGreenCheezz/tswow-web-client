@@ -1,5 +1,5 @@
 import type { GlueAudioSink } from "./GlueApi.js";
-import { suspectPatchChainChange } from "../PatchChainChanged.js";
+import { suspectPatchChainChange } from "../data/PatchChainChanged.js";
 
 /**
  * The glue screen's sound, over the gateway's `/sound` route.

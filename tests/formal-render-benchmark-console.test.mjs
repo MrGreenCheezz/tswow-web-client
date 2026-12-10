@@ -4,7 +4,7 @@ import ts from "typescript";
 import {
   assertOrder, assignedExpression, callArguments, familyFunction, familySource, initializerOf, squeezed,
 } from "./source-pins.mjs";
-import { benchmarkMetadataSettings } from "../dist/code/browser/BenchmarkMetadataSettings.js";
+import { benchmarkMetadataSettings } from "../dist/code/browser/bench/BenchmarkMetadataSettings.js";
 
 import { WorldState } from "../dist/code/world/WorldState.js";
 import {
@@ -13,11 +13,11 @@ import {
   buildFixedBenchmarkCameraFrames,
   buildFormalBenchmarkCandidateSnapshot,
   createFormalRenderBenchmarkConsole,
-} from "../dist/code/browser/FormalRenderBenchmarkConsole.js";
+} from "../dist/code/browser/bench/FormalRenderBenchmarkConsole.js";
 import {
   FORMAL_BENCHMARK_FRAME_COUNT,
   FORMAL_BENCHMARK_FRAME_STEP_MS,
-} from "../dist/code/browser/FormalRenderBenchmarkRunner.js";
+} from "../dist/code/browser/bench/FormalRenderBenchmarkRunner.js";
 
 const camera = Object.freeze({
   yaw: 0.2, pitch: -0.4, distance: 18, view: 18, viewPitch: -0.4, zoom: 18,

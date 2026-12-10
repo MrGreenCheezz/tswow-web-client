@@ -5,9 +5,9 @@ import test from "node:test";
 import {
   DOODAD_CLASS_DISTANCES, clearDoodadModelBoxes, doodadClassDistance, doodadOriginalReach, doodadSizeClass, doodadWorldSide,
   recordDoodadModelBox,
-} from "../dist/code/browser/DoodadReach.js";
-import { environmentHouseRange, environmentShellRange, environmentStreamRange, faithfulReach } from "../dist/code/browser/SceneryReach.js";
-import { environmentDrawRange, environmentRankInRange } from "../dist/code/browser/WorldRenderer3D.js";
+} from "../dist/code/browser/wmo/DoodadReach.js";
+import { environmentHouseRange, environmentShellRange, environmentStreamRange, faithfulReach } from "../dist/code/browser/environment/SceneryReach.js";
+import { environmentDrawRange, environmentRankInRange } from "../dist/code/browser/render/WorldRenderer3D.js";
 
 const m2 = (name, extra = {}) => ({
   id: 1, kind: "m2", name, x: 0, y: 0, z: 0, rotationX: 0, rotationY: 0, rotationZ: 0, scale: 1, ...extra,

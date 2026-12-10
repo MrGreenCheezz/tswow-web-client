@@ -10,19 +10,19 @@ import {
   applyGatewayGenerationPush, gatewayGenerationPush, gatewayMetadataGeneration, gatewayVisualGeneration,
   noteGatewayAssetGenerations, noteGatewayCacheGeneration, resetGatewayGeneration, withMetadataGeneration,
   withVisualGeneration,
-} from "../dist/code/browser/GatewayGeneration.js";
-import { readPatchStatus } from "../dist/code/browser/PatchChainChanged.js";
-import { textureUrl, visualAnimationsUrl, visualModelUrl } from "../dist/code/browser/Wvm.js";
-import { MemoryAssetBackend, PersistentAssetStore } from "../dist/code/browser/PersistentAssetStore.js";
+} from "../dist/code/browser/data/GatewayGeneration.js";
+import { readPatchStatus } from "../dist/code/browser/data/PatchChainChanged.js";
+import { textureUrl, visualAnimationsUrl, visualModelUrl } from "../dist/code/browser/models/Wvm.js";
+import { MemoryAssetBackend, PersistentAssetStore } from "../dist/code/browser/data/PersistentAssetStore.js";
 import {
   ATLAS_PERSIST_KIND, atlasPersistId, createCharacterAtlasPersistence,
-} from "../dist/code/browser/CharacterAtlasPersistence.js";
-import { createDisplayRowPersistence } from "../dist/code/browser/CreatureDisplayPersistence.js";
-import { CharacterAtlasClient } from "../dist/code/browser/CharacterAtlas.js";
-import { CreatureModelClient } from "../dist/code/browser/CreatureModelClient.js";
+} from "../dist/code/browser/models/CharacterAtlasPersistence.js";
+import { createDisplayRowPersistence } from "../dist/code/browser/data/CreatureDisplayPersistence.js";
+import { CharacterAtlasClient } from "../dist/code/browser/models/CharacterAtlas.js";
+import { CreatureModelClient } from "../dist/code/browser/data/CreatureModelClient.js";
 import {
   UNIT_LOOK_PREFETCH_INTERVAL_MS, UNIT_PREFETCH_EVERY, UnitLookPrefetch, nearestUnitsForLook, selectUnitPrefetch,
-} from "../dist/code/browser/UnitPrefetch.js";
+} from "../dist/code/browser/units/UnitPrefetch.js";
 
 const GATEWAY = "http://127.0.0.1:8090";
 const settle = async (turns = 6) => {

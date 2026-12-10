@@ -8,7 +8,7 @@ import {
   terrainGridFootprint,
   terrainGridFootprintCells,
   terrainGridIndex,
-} from "../dist/code/browser/Terrain.js";
+} from "../dist/code/browser/terrain/Terrain.js";
 
 // P1-13a (ENV-21): numeric tile identities on the per-frame terrain paths. Each numeric form must
 // answer exactly what the object/string form answers.
@@ -122,12 +122,12 @@ function hitPath(member, marker) {
 test("P1-13a: the per-frame keys compare numbers, not built strings", async () => {
   // 13.09 (09.12): each path is cut from its own member (`memberSource`, `functionSource`, `rendererMember`), not from
   // a file offset; these are absence checks on allocation, which a behaviour test cannot see.
-  const terrain = await readSource("browser/Terrain.ts");
+  const terrain = await readSource("browser/terrain/Terrain.ts");
   const around = hitPath(memberSource(terrain, "objectsAround"), "return this.#objectsCache;");
   for (const forbidden of ["`", ".sort(", ".join(", ".map("]) {
     assert.ok(!around.includes(forbidden), `objectsAround's hit path has no ${forbidden}`);
   }
-  const update = hitPath(memberSource(await readSource("browser/TerrainStreaming.ts"), "update"), "return this.#plan;");
+  const update = hitPath(memberSource(await readSource("browser/terrain/TerrainStreaming.ts"), "update"), "return this.#plan;");
   for (const forbidden of ["`", ".sort(", ".join(", ".map("]) {
     assert.ok(!update.includes(forbidden), `the streaming plan's hit path has no ${forbidden}`);
   }

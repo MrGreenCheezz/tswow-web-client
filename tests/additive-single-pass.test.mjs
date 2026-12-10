@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
-import { applyBlendMode, cloneMaterialFaded } from '../dist/code/browser/ModelBuild.js';
-import { BLEND_NO_ALPHA_ADD, BLEND_ADD, BLEND_ALPHA } from '../dist/code/browser/Wvm.js';
+import { applyBlendMode, cloneMaterialFaded } from '../dist/code/browser/models/ModelBuild.js';
+import { BLEND_NO_ALPHA_ADD, BLEND_ADD, BLEND_ALPHA } from '../dist/code/browser/models/Wvm.js';
 
 test('only unlit additive modes opt out of the two sided transparent pass', () => {
   for (const Material of [THREE.MeshBasicMaterial, THREE.MeshStandardMaterial, THREE.MeshLambertMaterial]) {

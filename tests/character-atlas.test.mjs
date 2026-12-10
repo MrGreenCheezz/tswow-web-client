@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { callArguments, methodHarness, rendererMember, rendererSource, withInertFields } from "./source-pins.mjs";
-import { buildSkinnedTemplateFrom } from "../dist/code/browser/AnimatedModel.js";
-import { ATLAS_FAILURE_LIMIT, CharacterAtlasClient, IMAGE_RETRY_BACKOFF_MS, configureCharacterAtlasTexture, layerPaths, CHARACTER_ATLAS_PAINTS_PER_FRAME, CHARACTER_ATLAS_PARTIAL_PAINT_MS, CHARACTER_ATLAS_KNOWN_LOGICAL_TEXTURE_BYTE_LIMIT, decodedCharacterAtlasImagePixels } from "../dist/code/browser/CharacterAtlas.js";
-import { CreatureModelClient } from "../dist/code/browser/CreatureModelClient.js";
-import { StandInLedger } from "../dist/code/browser/StandIn.js";
-import { isCoordinatedVisualTexturePath, TEXTURE_ROUTE_VERSION, textureUrl, VISUAL_MODEL_ROUTE_VERSION, visualAnimationsUrl, visualModelUrl } from "../dist/code/browser/Wvm.js";
+import { buildSkinnedTemplateFrom } from "../dist/code/browser/models/AnimatedModel.js";
+import { ATLAS_FAILURE_LIMIT, CharacterAtlasClient, IMAGE_RETRY_BACKOFF_MS, configureCharacterAtlasTexture, layerPaths, CHARACTER_ATLAS_PAINTS_PER_FRAME, CHARACTER_ATLAS_PARTIAL_PAINT_MS, CHARACTER_ATLAS_KNOWN_LOGICAL_TEXTURE_BYTE_LIMIT, decodedCharacterAtlasImagePixels } from "../dist/code/browser/models/CharacterAtlas.js";
+import { CreatureModelClient } from "../dist/code/browser/data/CreatureModelClient.js";
+import { StandInLedger } from "../dist/code/browser/units/StandIn.js";
+import { isCoordinatedVisualTexturePath, TEXTURE_ROUTE_VERSION, textureUrl, VISUAL_MODEL_ROUTE_VERSION, visualAnimationsUrl, visualModelUrl } from "../dist/code/browser/models/Wvm.js";
 import * as THREE from "three";
 
 // Merged 2026-10-20 from 6 files; each block below is one former file,

@@ -5,7 +5,7 @@ import * as THREE from "three";
 import {
   assertGuard, assertOrder, callArguments, rendererHarness, rendererMember, withInertFields,
 } from "./source-pins.mjs";
-import { setWaterRainRipples } from "../dist/code/browser/WetSurfaces.js";
+import { setWaterRainRipples } from "../dist/code/browser/sky/WetSurfaces.js";
 
 import {
   applyFallbackLiquidShaderProfile,
@@ -13,12 +13,12 @@ import {
   buildLiquidMaterial,
   createWaterShaderSharedUniforms,
   setLiquidWaterShaderProfile,
-} from "../dist/code/browser/Water.js";
+} from "../dist/code/browser/water/Water.js";
 
 // The current Water module through the dist path (the source hook transpiles it, `--dist` runs the
-// build). Importing `src/browser/Water.ts` directly stopped resolving once Water.ts took a value
+// build). Importing `src/browser/water/Water.ts` directly stopped resolving once Water.ts took a value
 // import of `./TextureLoad.js` (ARC-2 S1): Node's type stripping does not map `.js` to `.ts`.
-const currentWater = await import("../dist/code/browser/Water.js");
+const currentWater = await import("../dist/code/browser/water/Water.js");
 
 const PROFILE_ON = Object.freeze({
   waterFresnel: true,
@@ -476,7 +476,7 @@ test("renderer fetches the maps only under an enhanced water leaf and tags still
   // (`cinematicProfileFor`) is behaviour-tested in tests/cinematic-post; here the profile it answers is `next`.
   assertOrder(apply, ["cinematicProfileFor(this.#lightingProfile.quality,", "const next = this.#cinematic.profile",
     "this.#waterDetailMaps.request()"], "quality 0 drops the leaves before the maps are asked");
-  const { cinematicProfileFor } = await import("../dist/code/browser/CinematicProfileGate.js");
+  const { cinematicProfileFor } = await import("../dist/code/browser/sky/CinematicProfileGate.js");
   assert.equal(cinematicProfileFor(0, { waterSunGlitter: true }), undefined);
   assert.deepEqual(callArguments(await rendererMember("#syncCinematicLight"), "this.#waterShaderUniforms.visibleSun.value.copy"),
     ["sun"], "glints follow the visible disc");

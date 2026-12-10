@@ -3,18 +3,18 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 
 // 22.10 ARC-2 S3a: what the main thread reads back from the world renderer comes from one structured-clonable
-// record the renderer fills (browser/RenderResults.ts), not from getters — so the renderer can move into a
+// record the renderer fills (browser/renderworker/RenderResults.ts), not from getters — so the renderer can move into a
 // DedicatedWorker later and post the record instead.
 
 const {
   PICK_CORNER_VALUES, PICK_RESULT_SIZE, PICK_RESULT_STAMP, UNIT_RESULT_EYE, UNIT_RESULT_HEIGHT, UNIT_RESULT_PIVOT,
   UNIT_RESULT_SIZE, UNIT_RESULT_STAMP, createRenderResults, dropStaleRows, resultGameObjectCorners, resultRow,
   resultUnitEyeHeight, resultUnitHeight, resultUnitPivotHeight,
-} = await import("../dist/code/browser/RenderResults.js");
+} = await import("../dist/code/browser/renderworker/RenderResults.js");
 const {
   CAMERA_DEFAULT_EYE_HEIGHT, CAMERA_DEFAULT_PIVOT_HEIGHT, CAMERA_EYE_BODY_SHARE, CAMERA_PIVOT_BODY_SHARE, cameraBodyHeight,
-} = await import("../dist/code/browser/SceneCamera.js");
-const { DEFAULT_ATMOSPHERE_PROFILE } = await import("../dist/code/browser/AtmosphereEffects.js");
+} = await import("../dist/code/browser/render/SceneCamera.js");
+const { DEFAULT_ATMOSPHERE_PROFILE } = await import("../dist/code/browser/sky/AtmosphereEffects.js");
 
 const source = (path) => readFileSync(new URL(`../src/browser/${path}`, import.meta.url), "utf8");
 
@@ -97,7 +97,7 @@ test("22.10 ARC-2 S3a: rows are reused per guid and only the ones a fill did not
 });
 
 test("22.10 ARC-2 S3a: the renderer fills the record wherever a value it published changes", () => {
-  const renderer = source("WorldRenderer3D.ts");
+  const renderer = source("render/WorldRenderer3D.ts");
   // draw: one finally after the frame, so an early return or a throw still publishes.
   const draw = renderer.slice(renderer.indexOf("  draw(\n"), renderer.indexOf("  #drawFrame(\n"));
   assert.match(draw, /try \{\s*return this\.#drawFrame\([\s\S]*?\} finally \{\s*this\.#publishResults\(state\);\s*\}/);
@@ -138,7 +138,7 @@ test("22.10 ARC-2 S3a: the renderer fills the record wherever a value it publish
 
 test("22.10 ARC-2 S3a: the main thread's call sites read the record, not renderer getters", () => {
   const getter = /renderer\??\.(unitHeight|unitPivotHeight|unitEyeHeight|gameObjectPickCorners)\(|renderer\??\.(cameraAspect|weatherStorm|atmosphereProfile|atmosphere|fps|indoors|status)\b/;
-  for (const path of ["game/Loop.ts", "SimpleScene.ts", "ui/HeadOverlay.ts", "game/Targeting.ts", "game/WeatherAmbience.ts",
+  for (const path of ["game/Loop.ts", "ui/SimpleScene.ts", "ui/HeadOverlay.ts", "game/Targeting.ts", "game/WeatherAmbience.ts",
     "ui/DebugTab.ts", "framexml/FrameXmlWorldMount.ts", "ui/WindowBindings.ts"]) {
     assert.doesNotMatch(source(path), getter, path);
   }
@@ -163,7 +163,7 @@ test("22.10 ARC-2 S3a: the main thread's call sites read the record, not rendere
 
 // ---- 22.10 ARC-2 S3a-review: the rows are recomputed only when their inputs move --------------------------
 
-const { PickResultRows, UnitResultRows } = await import("../dist/code/browser/RenderResultRows.js");
+const { PickResultRows, UnitResultRows } = await import("../dist/code/browser/renderworker/RenderResultRows.js");
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
 const UPDATE_BYTES_1 = UPDATE_FIELDS.GAMEOBJECT_BYTES_1.offset;
 

@@ -1,5 +1,5 @@
-import { AreaClient } from "../AreaClient.js";
-import { CHARACTER_OPTIONS_VERSION, isCharacterOptions, type CharacterOptions } from "../CharacterAtlas.js";
+import { AreaClient } from "../data/AreaClient.js";
+import { CHARACTER_OPTIONS_VERSION, isCharacterOptions, type CharacterOptions } from "../models/CharacterAtlas.js";
 import { fetchCreationWithClassFlags, raceDisplayId, type CharacterCreationData } from "../ui/CharacterCreation.js";
 import { learnCreationNames } from "../ui/UnitSnapshot.js";
 import type { StartOutfitItem } from "../../gateway/CharStartOutfit.js";

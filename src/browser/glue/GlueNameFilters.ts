@@ -1,4 +1,4 @@
-import { RetryingCatalogClient, type CatalogState, type RetryingCatalogOptions } from "../CatalogClient.js";
+import { RetryingCatalogClient, type CatalogState, type RetryingCatalogOptions } from "../data/CatalogClient.js";
 
 /**
  * 1.19 (11.11): the name filters of the client's own name check — NamesProfanity, ChatProfanity and NamesReserved

@@ -6,9 +6,9 @@ import * as THREE from 'three';
 import {
   buildSkinnedTemplateFrom, instantiateSkinned, applyGlobalSequenceBones, applyBillboardBones,
   fastPoseProgramFor, skinDemandFor, writeGlobalSequenceLocals,
-} from '../dist/code/browser/AnimatedModel.js';
-import { PoseEngine, SharedPose, pagePoseEngine } from '../dist/code/browser/PoseEngine.js';
-import { BONE_SPHERICAL_BILLBOARD, BONE_CYLINDRICAL_BILLBOARD_Y } from '../dist/code/browser/Wvm.js';
+} from '../dist/code/browser/models/AnimatedModel.js';
+import { PoseEngine, SharedPose, pagePoseEngine } from '../dist/code/browser/models/PoseEngine.js';
+import { BONE_SPHERICAL_BILLBOARD, BONE_CYLINDRICAL_BILLBOARD_Y } from '../dist/code/browser/models/Wvm.js';
 
 // The same synthetic rig as fast-pose.test.mjs: 64 bones in a binary tree, two billboards, a global
 // sequence over a clip track, drawn geometry weighted to a few bones.

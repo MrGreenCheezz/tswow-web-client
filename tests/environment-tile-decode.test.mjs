@@ -3,7 +3,7 @@ import test from 'node:test';
 import {
   ENVIRONMENT_TILE_MESSAGE_OBJECTS, EnvironmentTileDecodeClient,
   decodeEnvironmentTile, environmentTileChunks,
-} from '../dist/code/browser/EnvironmentTileDecode.js';
+} from '../dist/code/browser/environment/EnvironmentTileDecode.js';
 
 const cityObjects = Array.from({ length: 7940 }, (_, id) => ({
   id, kind: id % 3 === 0 ? 'wmo' : 'm2', name: `World\\Test\\Scenery${id % 83}.m2`,
@@ -104,7 +104,7 @@ test('Node fallback keeps Response.json and the same validation contract', async
 
 // 05.10-A7b-1 (7.19): a tile is checked object by object. One object this client cannot read used to
 // fail the whole tile (and every building and tree on it); now it is left out and counted.
-const reportApi = await import('../dist/code/browser/EnvironmentTileDecode.js');
+const reportApi = await import('../dist/code/browser/environment/EnvironmentTileDecode.js');
 
 test('one unreadable object out of five is left out and counted; the other four are kept in order', () => {
   const good = cityObjects.slice(1, 5);

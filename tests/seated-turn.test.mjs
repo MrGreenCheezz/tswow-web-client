@@ -8,7 +8,7 @@ import {
   turnCharacterBy,
 } from "../dist/code/browser/input/Movement.js";
 import { seatAllowsTurning, seatedTurnSnapshot, seatedTurnSync, seatedTurner } from "../dist/code/browser/input/SeatedTurn.js";
-import { startVehicleData, vehicleCatalog } from "../dist/code/browser/VehicleClient.js";
+import { startVehicleData, vehicleCatalog } from "../dist/code/browser/data/VehicleClient.js";
 import { OPCODES } from "../dist/code/generated/opcodes.js";
 import { UPDATE_FIELDS } from "../dist/code/generated/updateFields.js";
 import { PacketReader, PacketWriter } from "../dist/code/protocol/index.js";

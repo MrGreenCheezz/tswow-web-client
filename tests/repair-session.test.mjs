@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-// Plan item 2.02, the behaviour half: browser/Repair.ts over a real WorldClient (what is walked, the
+// Plan item 2.02, the behaviour half: browser/game/Repair.ts over a real WorldClient (what is walked, the
 // reputation discount, the purse check, the cursor mode and its end), the stock C API in
 // framexml/FrameXmlRepair.ts (1-or-nil shapes, UI_ERROR_MESSAGE, UPDATE_INVENTORY_DURABILITY), and
 // the repair cursor's click through LiveWorldSeam's PickupContainerItem/PickupInventoryItem. The
@@ -17,7 +17,7 @@ const { DURABILITY_COSTS_LAYOUT, DURABILITY_QUALITY_LAYOUT, durabilityCatalog } 
   await import("../dist/code/gateway/DurabilityMetadata.js");
 const { DurabilityTables } = await import("../dist/code/world/DurabilityCost.js");
 const { buildRepairItem } = await import("../dist/code/world/RepairProtocol.js");
-const { RepairSession, reputationToRank, baseReputation, repair: pageRepair } = await import("../dist/code/browser/Repair.js");
+const { RepairSession, reputationToRank, baseReputation, repair: pageRepair } = await import("../dist/code/browser/game/Repair.js");
 const { createFrameXmlRepair, FRAMEXML_REPAIR_DURABILITY_EVENT } = await import("../dist/code/browser/framexml/FrameXmlRepair.js");
 const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
 const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
@@ -459,7 +459,7 @@ test("2.02 review: the tooltip's repair price — SetInventoryItem's third value
     castSpell: () => {},
   });
   try {
-    const { durabilityClient } = await import("../dist/code/browser/DurabilityClient.js");
+    const { durabilityClient } = await import("../dist/code/browser/data/DurabilityClient.js");
     durabilityClient(game.gatewayOrigin).load();
     for (let tries = 0; tries < 50 && !durabilityClient(game.gatewayOrigin).tables; tries++) await new Promise((resolve) => setTimeout(resolve, 5));
     assert.ok(durabilityClient(game.gatewayOrigin).tables, "the tables landed");

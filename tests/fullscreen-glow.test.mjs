@@ -15,11 +15,11 @@ import * as THREE from "three";
 import {
   GLOW_BLUR_SPREAD, GLOW_BRIGHT_HEADROOM, GLOW_BRIGHT_KNEE, GLOW_BRIGHT_KNEE_DISPLAY, GLOW_MAX_STRENGTH,
   buildFullscreenGlowPasses, glowAddStrength, glowChainSize,
-} from "../dist/code/browser/WorldRenderer3D.js";
-import { benchmarkMetadataSettings } from "../dist/code/browser/BenchmarkMetadataSettings.js";
-import { cinematicShaftStrength } from "../dist/code/browser/CinematicShaftStrength.js";
-import { TONE_SHOULDER_GLSL, toneShoulder } from "../dist/code/browser/LightingQuality.js";
-import { resolveLighting } from "../dist/code/browser/LightClient.js";
+} from "../dist/code/browser/render/WorldRenderer3D.js";
+import { benchmarkMetadataSettings } from "../dist/code/browser/bench/BenchmarkMetadataSettings.js";
+import { cinematicShaftStrength } from "../dist/code/browser/sky/CinematicShaftStrength.js";
+import { TONE_SHOULDER_GLSL, toneShoulder } from "../dist/code/browser/lighting/LightingQuality.js";
+import { resolveLighting } from "../dist/code/browser/lighting/LightClient.js";
 import { assertOrder, readSource, rendererHarness, rendererMember, withInertFields } from "./source-pins.mjs";
 
 /**
@@ -560,7 +560,7 @@ test("the reversibility checklist is wired end to end", async () => {
   const read = (path) => readSource(`browser/${path}`);
   const [model, settings, host, console_] = await Promise.all([
     read("ui/SettingsModel.ts"), read("ui/Settings.ts"),
-    read("LiveFormalRenderBenchmarkHost.ts"), read("FormalRenderBenchmarkConsole.ts"),
+    read("bench/LiveFormalRenderBenchmarkHost.ts"), read("bench/FormalRenderBenchmarkConsole.ts"),
   ]);
 
   assert.match(model, /id: "fullscreenGlow", label: "Полноэкранное свечение", group: "Эффекты", kind: "boolean", fallback: true,/,

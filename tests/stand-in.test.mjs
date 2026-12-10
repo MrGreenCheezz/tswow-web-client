@@ -6,11 +6,11 @@ import {
 } from "./source-pins.mjs";
 import {
   STAND_IN_REASONS, STAND_IN_SAMPLE_LIMIT, STAND_IN_SAMPLE_RESERVE, StandInLedger, standInSummary,
-} from "../dist/code/browser/StandIn.js";
+} from "../dist/code/browser/units/StandIn.js";
 import { // 05.10-A7b-9 (7.18)
   EnvironmentStandInLedger, environmentStandInSummary, environmentStandInsFault, environmentStandInsWith,
-} from "../dist/code/browser/StandIn.js";
-import { RetryLadder } from "../dist/code/browser/RetryLadder.js";
+} from "../dist/code/browser/units/StandIn.js";
+import { RetryLadder } from "../dist/code/browser/data/RetryLadder.js";
 
 test("the capsule ledger counts this frame's stand-ins by reason", () => {
   const ledger = new StandInLedger();

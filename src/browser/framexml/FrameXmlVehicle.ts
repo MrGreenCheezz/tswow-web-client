@@ -77,7 +77,7 @@ export interface FrameXmlVehicleWorld {
 
 export interface FrameXmlVehicleContext {
   readonly world: () => FrameXmlVehicleWorld | undefined;
-  /** The vehicle tables (browser/VehicleClient.ts `vehicleCatalog`); undefined until they land. */
+  /** The vehicle tables (browser/data/VehicleClient.ts `vehicleCatalog`); undefined until they land. */
   readonly catalog: () => VehicleCatalog | undefined;
   /** The seam's unit tokens to a guid. */
   readonly unitGuid: (unit: string) => bigint | undefined;

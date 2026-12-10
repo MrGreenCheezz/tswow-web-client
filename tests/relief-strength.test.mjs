@@ -10,20 +10,20 @@ import * as THREE from "three";
 import {
   RELIEF_CAVITY_GAIN_MAX, RELIEF_DEPTH_GAIN_MAX, RELIEF_SHADOW_MAX, RELIEF_STRENGTH, RELIEF_STRENGTH_GLSL, RELIEF_STRENGTH_MAX,
   RELIEF_STRENGTH_TAG, RELIEF_TILT_CAP, TERRAIN_RELIEF_SLOPE_CAP, reliefDepthGain, reliefStrengthScale, reliefTiltLength, setReliefStrength,
-} from "../dist/code/browser/ReliefStrength.js";
-import { setTerrainSplatRelief } from "../dist/code/browser/TerrainReliefShader.js";
-import { applyTerrainSplat, setTerrainSplatMicroNormals } from "../dist/code/browser/TerrainSplat.js";
-import { applyWorldLight, createWorldLightUniforms } from "../dist/code/browser/WorldLighting.js";
-import { RELIEF_SUN_MARKER } from "../dist/code/browser/ReliefShader.js";
-import { injectWmoRelief, setWmoReliefActive, trackWmoReliefMaterial, wmoReliefMaps } from "../dist/code/browser/WmoReliefShader.js";
-import { M2_RELIEF_BUILD, m2ReliefMaps, prepareM2ReliefTexture } from "../dist/code/browser/M2Relief.js";
-import { EVERY_GEOSET, buildModel } from "../dist/code/browser/ModelBuild.js";
-import { WmoReliefMaps } from "../dist/code/browser/WmoReliefMaps.js";
-import { BLEND_OPAQUE, TEXTURE_WRAP_X, TEXTURE_WRAP_Y } from "../dist/code/browser/Wvm.js";
-import { RenderWorkerClient } from "../dist/code/browser/RenderWorkerClient.js";
-import { RENDER_WORKER_COMMANDS } from "../dist/code/browser/RenderWorkerClientProtocol.js";
-import { applyRenderCommand } from "../dist/code/browser/RenderWorkerCommands.js";
-import { applyRendererGraphicsSettings } from "../dist/code/browser/RendererGraphicsSettings.js";
+} from "../dist/code/browser/relief/ReliefStrength.js";
+import { setTerrainSplatRelief } from "../dist/code/browser/relief/TerrainReliefShader.js";
+import { applyTerrainSplat, setTerrainSplatMicroNormals } from "../dist/code/browser/terrain/TerrainSplat.js";
+import { applyWorldLight, createWorldLightUniforms } from "../dist/code/browser/lighting/WorldLighting.js";
+import { RELIEF_SUN_MARKER } from "../dist/code/browser/relief/ReliefShader.js";
+import { injectWmoRelief, setWmoReliefActive, trackWmoReliefMaterial, wmoReliefMaps } from "../dist/code/browser/relief/WmoReliefShader.js";
+import { M2_RELIEF_BUILD, m2ReliefMaps, prepareM2ReliefTexture } from "../dist/code/browser/relief/M2Relief.js";
+import { EVERY_GEOSET, buildModel } from "../dist/code/browser/models/ModelBuild.js";
+import { WmoReliefMaps } from "../dist/code/browser/relief/WmoReliefMaps.js";
+import { BLEND_OPAQUE, TEXTURE_WRAP_X, TEXTURE_WRAP_Y } from "../dist/code/browser/models/Wvm.js";
+import { RenderWorkerClient } from "../dist/code/browser/renderworker/RenderWorkerClient.js";
+import { RENDER_WORKER_COMMANDS } from "../dist/code/browser/renderworker/RenderWorkerClientProtocol.js";
+import { applyRenderCommand } from "../dist/code/browser/renderworker/RenderWorkerCommands.js";
+import { applyRendererGraphicsSettings } from "../dist/code/browser/render/RendererGraphicsSettings.js";
 import { enhancedGraphicsSettings } from "../dist/code/browser/ui/EnhancedGraphics.js";
 import { COMPARISON_GRAPHICS_OVERRIDES } from "../dist/code/browser/ui/ComparisonProfile.js";
 import { defaultSettings, parseSettings, settingDefinition, settingNumber } from "../dist/code/browser/ui/SettingsModel.js";
@@ -88,7 +88,7 @@ test("setting: both appliers push it as a multiplier; the render worker forwards
 
 test("renderer: the setter writes the shared value only — no rebuild, no re-key, nothing re-synced", async () => {
   // Pinned (a member's whole body: what it does not do is the rule, and no output shows an absent rebuild cheaply).
-  const body = memberSource(await source("WorldRenderer3D.ts"), "setReliefStrength");
+  const body = memberSource(await source("render/WorldRenderer3D.ts"), "setReliefStrength");
   assert.deepEqual(callArguments(body, "setSharedReliefStrength"), ["scale"]);
   assert.doesNotMatch(body, /rebuild|sync|needsUpdate|this\.#/i);
 });

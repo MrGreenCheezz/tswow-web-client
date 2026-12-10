@@ -7,7 +7,7 @@ import {
   PLATE_BORDER_TEXTURE, PLATE_ELITE_TEXTURE, PLATE_GLOW_TEXTURE, PLATE_HEIGHT, PLATE_NAME_RAISE, PLATE_RAID_TEXTURE, PLATE_RANGE,
   PLATE_SHIELD_TEXTURE, PLATE_SKULL_TEXTURE, PLATE_WIDTH, RANK_BOSS, RANK_ELITE, RANK_NORMAL, RANK_RARE, RANK_RARE_ELITE, alphaFromBrightness, drawPlate,
   plateColour, plateLayout, plateLevelColour, plateShowsElite, plateShowsSkull, plateVisible,
-} from "../dist/code/browser/NamePlate.js";
+} from "../dist/code/browser/ui/NamePlate.js";
 import { REACTION_FRIENDLY, REACTION_HOSTILE, REACTION_NEUTRAL } from "../dist/code/world/FactionRules.js";
 
 function recordingContext() {

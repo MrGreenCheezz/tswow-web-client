@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   MISSILE_QUEUE_LIMIT_MS, MissileLaunchHolds, missileLaunchWait, releaseAttachment, shiftCast,
-} from "../dist/code/browser/MissileLaunchWait.js";
-import { ModelShotEvents } from "../dist/code/browser/VehicleMuzzle.js";
-import { planSpellVisual } from "../dist/code/browser/SpellVisuals.js";
+} from "../dist/code/browser/effects/MissileLaunchWait.js";
+import { ModelShotEvents } from "../dist/code/browser/units/VehicleMuzzle.js";
+import { planSpellVisual } from "../dist/code/browser/effects/SpellVisuals.js";
 import { ACTED_EVENTS, modelEventsOf } from "../tools/generate-model-events.mjs";
 
 // 15.11 (events8, 6.12): a missile queued by an animating cast (0x00732ff0) leaves at the clip's "$CSL"/"$CSR"/"$CST"/

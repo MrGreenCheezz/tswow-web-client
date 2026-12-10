@@ -1,14 +1,14 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { WARM_PRUNE_INTERVAL_FRAMES, prefetchScanDue, warmPruneDue } from "../dist/code/browser/EnvironmentCadence.js";
+import { WARM_PRUNE_INTERVAL_FRAMES, prefetchScanDue, warmPruneDue } from "../dist/code/browser/environment/EnvironmentCadence.js";
 import {
   alternativeTerms, assertGuard, assertOrder, assignedExpression, callArguments, conditionTerms, ifCondition,
   methodHarness, rendererMember, rendererSource, squeezed, withInertFields,
 } from "./source-pins.mjs";
-import { ENVIRONMENT_REQUEST_CRITICAL_SPARE, ENVIRONMENT_REQUEST_LIMIT, EnvironmentRequestBudget, environmentFetchPriority } from "../dist/code/browser/EnvironmentRequestBudget.js";
-import { BoundedTopK, stableBoundedTopKWhere } from "../dist/code/browser/RenderAdmission.js";
-import { COLLISION_HULL_RESPONSE_LIMIT_BYTES, ENVIRONMENT_ANIMATION_ENTRY_TYPED_BACKING_LIMIT_BYTES, ENVIRONMENT_ANIMATION_TYPED_BACKING_BUDGET_BYTES, ENVIRONMENT_MODEL_ENTRY_NUMERIC_ARRAY_LIMIT_ELEMENTS, ENVIRONMENT_MODEL_ENTRY_TYPED_BACKING_LIMIT_BYTES, ENVIRONMENT_MODEL_NUMERIC_ARRAY_BUDGET_ELEMENTS, ENVIRONMENT_MODEL_TYPED_BACKING_BUDGET_BYTES, VISUAL_MODEL_RESPONSE_LIMIT_BYTES, WMO_GROUP_RESPONSE_LIMIT_BYTES, WVA_ANIMATION_RESPONSE_LIMIT_BYTES, EnvironmentClient, decodedResidencyCost } from "../dist/code/browser/Terrain.js";
-import { admitEnvironmentInto, environmentCandidatesInRange, selectEnvironmentAdmission, ENVIRONMENT_RESIDENT_HYSTERESIS, environmentRankInRange, environmentResidentsInRange, ENVIRONMENT_FAR_RANGE, ENVIRONMENT_RANGE, ENVIRONMENT_SCENERY_BUDGET, ENVIRONMENT_VEGETATION_RANGE, ENVIRONMENT_WARM_EXTERIOR_BUDGET, ENVIRONMENT_WARM_INTERIOR_BUDGET, cameraAngleDelta, environmentBoundsDiagonal, environmentFarEligible, environmentObjectVisibleInFrustum, environmentVegetation, placementDistance, selectEnvironment, vegetationGrowthScale } from "../dist/code/browser/WorldRenderer3D.js";
+import { ENVIRONMENT_REQUEST_CRITICAL_SPARE, ENVIRONMENT_REQUEST_LIMIT, EnvironmentRequestBudget, environmentFetchPriority } from "../dist/code/browser/environment/EnvironmentRequestBudget.js";
+import { BoundedTopK, stableBoundedTopKWhere } from "../dist/code/browser/render/RenderAdmission.js";
+import { COLLISION_HULL_RESPONSE_LIMIT_BYTES, ENVIRONMENT_ANIMATION_ENTRY_TYPED_BACKING_LIMIT_BYTES, ENVIRONMENT_ANIMATION_TYPED_BACKING_BUDGET_BYTES, ENVIRONMENT_MODEL_ENTRY_NUMERIC_ARRAY_LIMIT_ELEMENTS, ENVIRONMENT_MODEL_ENTRY_TYPED_BACKING_LIMIT_BYTES, ENVIRONMENT_MODEL_NUMERIC_ARRAY_BUDGET_ELEMENTS, ENVIRONMENT_MODEL_TYPED_BACKING_BUDGET_BYTES, VISUAL_MODEL_RESPONSE_LIMIT_BYTES, WMO_GROUP_RESPONSE_LIMIT_BYTES, WVA_ANIMATION_RESPONSE_LIMIT_BYTES, EnvironmentClient, decodedResidencyCost } from "../dist/code/browser/terrain/Terrain.js";
+import { admitEnvironmentInto, environmentCandidatesInRange, selectEnvironmentAdmission, ENVIRONMENT_RESIDENT_HYSTERESIS, environmentRankInRange, environmentResidentsInRange, ENVIRONMENT_FAR_RANGE, ENVIRONMENT_RANGE, ENVIRONMENT_SCENERY_BUDGET, ENVIRONMENT_VEGETATION_RANGE, ENVIRONMENT_WARM_EXTERIOR_BUDGET, ENVIRONMENT_WARM_INTERIOR_BUDGET, cameraAngleDelta, environmentBoundsDiagonal, environmentFarEligible, environmentObjectVisibleInFrustum, environmentVegetation, placementDistance, selectEnvironment, vegetationGrowthScale } from "../dist/code/browser/render/WorldRenderer3D.js";
 import * as THREE from "three";
 
 // Merged 2026-10-20 from 5 files; each block below is one former file,

@@ -2,18 +2,18 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import ts from 'typescript';
 import * as THREE from 'three';
-import * as animation from '../dist/code/browser/AnimatedModel.js';
-import * as world from '../dist/code/browser/WorldRenderer3D.js';
-import * as spells from '../dist/code/browser/SpellVisuals.js';
-import * as particles from '../dist/code/browser/ParticleRender.js';
-import { boneOf } from '../dist/code/browser/Attachment.js';
-import { updateBatchColours } from '../dist/code/browser/ModelBuild.js';
-import { BONE_SPHERICAL_BILLBOARD as SPHERE, BONE_CYLINDRICAL_BILLBOARD_Z as CYLINDER } from '../dist/code/browser/Wvm.js';
+import * as animation from '../dist/code/browser/models/AnimatedModel.js';
+import * as world from '../dist/code/browser/render/WorldRenderer3D.js';
+import * as spells from '../dist/code/browser/effects/SpellVisuals.js';
+import * as particles from '../dist/code/browser/effects/ParticleRender.js';
+import { boneOf } from '../dist/code/browser/models/Attachment.js';
+import { updateBatchColours } from '../dist/code/browser/models/ModelBuild.js';
+import { BONE_SPHERICAL_BILLBOARD as SPHERE, BONE_CYLINDRICAL_BILLBOARD_Z as CYLINDER } from '../dist/code/browser/models/Wvm.js';
 import { effectFixture, compareArrays } from './fixtures/billboard-effects.mjs';
-import * as missileFlight from '../dist/code/browser/MissileFlight.js'; // 05.10: ревью G2 — straight homing (slice E)
-import * as spellSequence from '../dist/code/browser/SpellModelSequence.js'; // 25.10 (6.27)
-import * as missileSequence from '../dist/code/browser/MissileSequence.js'; // 26.10 (6.31)
-import { spellKitPhaseAdmitted } from '../dist/code/browser/SpellKitAdmission.js'; // 13.09 (09.12): #updateVisuals' phase admission
+import * as missileFlight from '../dist/code/browser/effects/MissileFlight.js'; // 05.10: ревью G2 — straight homing (slice E)
+import * as spellSequence from '../dist/code/browser/effects/SpellModelSequence.js'; // 25.10 (6.27)
+import * as missileSequence from '../dist/code/browser/effects/MissileSequence.js'; // 26.10 (6.31)
+import { spellKitPhaseAdmitted } from '../dist/code/browser/effects/SpellKitAdmission.js'; // 13.09 (09.12): #updateVisuals' phase admission
 import { methodHarnessWith, rendererSource, topLevelDeclarations, withInertFields } from './source-pins.mjs';
 
 // Execute the production visual/effect passes without a WebGL constructor. Only asset loading,

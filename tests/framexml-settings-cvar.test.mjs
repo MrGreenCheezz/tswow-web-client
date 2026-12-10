@@ -128,8 +128,8 @@ test("environmentDetail is the object distance as the stock multiplier, to 7.39'
 });
 
 test("6.15 particleDensity is the stock 0.1–1.0 slider (default 1.0) over the particle density setting", async () => {
-  const { particleDensity, setParticleDensity } = await import("../dist/code/browser/Particles.js");
-  const { applyRendererGraphicsSettings } = await import("../dist/code/browser/RendererGraphicsSettings.js");
+  const { particleDensity, setParticleDensity } = await import("../dist/code/browser/effects/Particles.js");
+  const { applyRendererGraphicsSettings } = await import("../dist/code/browser/render/RendererGraphicsSettings.js");
   const { adapter, values } = fakeSettings();
   assert.equal(adapter.get("particleDensity"), "1", "the default leaves every emitter at its authored rate");
   assert.equal(adapter.getDefault("particleDensity"), "1.0", "0x009e1340 = \"1.0\", the registered string (5.37)");

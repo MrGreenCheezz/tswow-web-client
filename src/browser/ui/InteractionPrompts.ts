@@ -5,13 +5,13 @@ import { STATUS_IN_PROGRESS, STATUS_WAIT_JOIN, STATUS_WAIT_QUEUE } from "../../w
 import { LFG_ROLE_TANK, LFG_ROLE_HEALER, LFG_ROLE_DAMAGE, splitDungeonEntry } from "../../world/LfgProtocol.js";
 import type { WorldClient } from "../../world/WorldClient.js";
 import { canAfford, playerAlive } from "../../world/ConfirmationProtocol.js";
-import { dungeonEncounterClient, encounterKilled } from "../DungeonEncounterClient.js";
+import { dungeonEncounterClient, encounterKilled } from "../data/DungeonEncounterClient.js";
 import { formatMoney } from "./Format.js";
 import { Panel } from "./Widgets.js";
 import { frameXmlLfdPublished } from "../framexml/FrameXmlLfdController.js";
 import { frameXmlQueueEyePublished } from "../framexml/FrameXmlQueueEyeController.js"; // 3.24
 import { frameXmlSharedQuestAskedByStock } from "../framexml/FrameXmlServerPrompts.js";
-import { liveAreaIdAt } from "../AreaLocatorLive.js"; // 05.10-A7b-4
+import { liveAreaIdAt } from "../terrain/AreaLocatorLive.js"; // 05.10-A7b-4
 import {
   frameXmlPopupsLeftToNative, frameXmlPopupsOwnBattlefieldEntry, frameXmlPopupsPublished,
 } from "../framexml/FrameXmlPopupsController.js";

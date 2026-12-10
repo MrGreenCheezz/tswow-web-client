@@ -29,7 +29,7 @@ import { TransportCollision } from "../dist/code/browser/game/TransportCollision
 import { SHIP_SEAT } from "../dist/code/browser/game/TransportRide.js";
 import { LOAD_WAIT_MAX } from "../dist/code/browser/game/Physics.js";
 import { handleSameMapTeleport } from "../dist/code/browser/game/TeleportEffects.js";
-import { SHIP_OFF_MAP_WARN_MS, SHIP_SAMPLE_CUT, ShipMotion } from "../dist/code/browser/TransportMotion.js";
+import { SHIP_OFF_MAP_WARN_MS, SHIP_SAMPLE_CUT, ShipMotion } from "../dist/code/browser/gameobjects/TransportMotion.js";
 
 const SELF = 0x1234n;
 const SHIP = 0x1fc0_0000_0000_0007n;

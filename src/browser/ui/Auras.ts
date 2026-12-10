@@ -2,7 +2,7 @@ import { WorldClient } from "../../world/WorldClient.js";
 import { AURA_FLAGS, type ActiveAura } from "../../world/AuraProtocol.js";
 import type { SpellMetadata } from "../../gateway/SpellMetadata.js";
 import { game } from "../game/Context.js";
-import { syncMountSpellIds } from "../MountSpells.js";
+import { syncMountSpellIds } from "../game/MountSpells.js";
 import { isCurrentSpellMetadataRequest, spellMetadataEpoch } from "./SpellNames.js";
 import { element, playerAuras, targetAuras } from "./Dom.js";
 import { attachTooltip } from "./Widgets.js";

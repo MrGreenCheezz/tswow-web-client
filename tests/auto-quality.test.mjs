@@ -28,7 +28,7 @@ globalThis.document = {
 globalThis.location = { origin: "http://127.0.0.1:5173", protocol: "http:", hostname: "127.0.0.1" };
 globalThis.window = { innerWidth: 1280, innerHeight: 720, addEventListener() {}, removeEventListener() {} };
 
-const quality = await import("../dist/code/browser/AutoQuality.js");
+const quality = await import("../dist/code/browser/render/AutoQuality.js");
 // Off by default since the owner's ruling of 12.10 (decision 0.4d); these tests drive the governor.
 const { settingsStore } = await import("../dist/code/browser/ui/Settings.js");
 settingsStore.set({ ...settingsStore.value, autoQuality: true });

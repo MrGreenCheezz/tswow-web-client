@@ -130,7 +130,7 @@ async function glyphWindow({ inscribed = [0, 0, 0, 0, 0, 0], mask = 0b000011 } =
     "../../generated/updateFields.js": { UPDATE_FIELDS },
     "./Format.js": format,
     "./TalentTree.js": talentTree,
-    "../Inventory.js": { playerInventory: () => ({ backpack: BAG.slice(0, 2).map(held), bags: [{ slots: BAG.slice(2).map(held) }] }) },
+    "../game/Inventory.js": { playerInventory: () => ({ backpack: BAG.slice(0, 2).map(held), bags: [{ slots: BAG.slice(2).map(held) }] }) },
     "../game/GroundTarget.js": { itemUseSpellId: (template) => template?.spells?.find((spell) => spell.trigger === 0)?.spellId },
     "./GlyphSockets.js": { ...sockets, loadNativeGlyphCatalog: async () => catalog },
     "./Strings.js": { nativeString: (_key, fallback, ...args) => fallback.replace("%s", String(args[0])) },

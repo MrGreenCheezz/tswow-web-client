@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { stableBoundedTopK, stableBoundedTopKWhere } from "../dist/code/browser/RenderAdmission.js";
+import { stableBoundedTopK, stableBoundedTopKWhere } from "../dist/code/browser/render/RenderAdmission.js";
 import {
   ENVIRONMENT_RANGE, ENVIRONMENT_SCENERY_BUDGET, placementDistance, selectEnvironment,
-} from "../dist/code/browser/WorldRenderer3D.js";
+} from "../dist/code/browser/render/WorldRenderer3D.js";
 
 function referenceTopK(items, k, scoreOf) {
   return items

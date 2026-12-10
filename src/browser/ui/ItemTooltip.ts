@@ -1,12 +1,12 @@
 import { ITEM_MOD_NAMES, globalString } from "../../generated/globalStrings.js";
 import { UPDATE_FIELDS } from "../../generated/updateFields.js";
-import type { ItemMetadata } from "../ItemMetadata.js";
-import { itemEnchantments, itemSocketColors, type ItemEnchantmentInfo, type GemPropertyInfo } from "../ItemEnchantments.js";
+import type { ItemMetadata } from "../data/ItemMetadata.js";
+import { itemEnchantments, itemSocketColors, type ItemEnchantmentInfo, type GemPropertyInfo } from "../data/ItemEnchantments.js";
 import { hasItemSpell, type ItemSpell, type ItemTemplate } from "../../world/QueryCacheProtocol.js";
 import { worldObject } from "../../world/Fields.js";
 import type { WorldClient } from "../../world/WorldClient.js";
-import { playerInventory } from "../Inventory.js";
-import type { SpellMetadata } from "../SpellMetadata.js";
+import { playerInventory } from "../game/Inventory.js";
+import type { SpellMetadata } from "../data/SpellMetadata.js";
 import { game } from "../game/Context.js";
 import { formatMoney, reputationRankName, unknownLabel } from "./Format.js";
 import { ensureSpellNames, spellName } from "./SpellNames.js";
@@ -18,10 +18,10 @@ import { refreshTooltip } from "./Tooltip.js";
 import {
   ITEM_RANDOM_FIRST_SLOT, itemEnchantText, itemRandomDisplayName, itemRandomEnchantAmount, itemRandomEnchantSlots,
   itemRandomTables, itemSuffixFactor, type ItemRandomTables,
-} from "../ItemRandomProperties.js"; // 06.11 (3.12)
+} from "../data/ItemRandomProperties.js"; // 06.11 (3.12)
 import {
   itemScaledStats, itemScaling, itemScalingArmor, itemScalingDps, itemScalingTables, type ItemScaling, type ItemScalingTables,
-} from "../ItemScaling.js"; // 06.11 (3.12)
+} from "../data/ItemScaling.js"; // 06.11 (3.12)
 import type { TooltipContent, TooltipLine, TooltipRefresh, TooltipTone } from "./TooltipTypes.js";
 
 /**

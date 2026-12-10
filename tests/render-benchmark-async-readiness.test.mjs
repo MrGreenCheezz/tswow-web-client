@@ -1,13 +1,13 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { LightClient } from "../dist/code/browser/LightClient.js";
-import { HorizonClient } from "../dist/code/browser/Horizon.js";
-import { GroundCoverClient } from "../dist/code/browser/GroundCover.js";
-import { GameObjectMetadataClient } from "../dist/code/browser/GameObjectMetadata.js";
-import { CharacterAtlasClient } from "../dist/code/browser/CharacterAtlas.js";
-import { RenderBenchmarkReadinessTracker } from "../dist/code/browser/RenderBenchmarkReadiness.js";
-import { makeRenderTelemetrySnapshot } from "../dist/code/browser/RenderStats.js";
+import { LightClient } from "../dist/code/browser/lighting/LightClient.js";
+import { HorizonClient } from "../dist/code/browser/terrain/Horizon.js";
+import { GroundCoverClient } from "../dist/code/browser/terrain/GroundCover.js";
+import { GameObjectMetadataClient } from "../dist/code/browser/gameobjects/GameObjectMetadata.js";
+import { CharacterAtlasClient } from "../dist/code/browser/models/CharacterAtlas.js";
+import { RenderBenchmarkReadinessTracker } from "../dist/code/browser/bench/RenderBenchmarkReadiness.js";
+import { makeRenderTelemetrySnapshot } from "../dist/code/browser/render/RenderStats.js";
 
 const renderer = Object.freeze({
   renderFrameActive: false,

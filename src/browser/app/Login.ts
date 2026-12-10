@@ -20,7 +20,7 @@ import { resetChannelRoster } from "../ui/ChannelRoster.js";
 import { resetGmTickets } from "../ui/GmTickets.js";
 import { resetPetition } from "../ui/Petition.js";
 import { clearReputation } from "../ui/Reputation.js";
-import { resetAutoQuality } from "../AutoQuality.js";
+import { resetAutoQuality } from "../render/AutoQuality.js";
 import { clearBagSearch } from "../ui/Bags.js";
 import { resetMacroWindow } from "../ui/Macros.js";
 import { macroStores } from "../ui/MacroStore.js";

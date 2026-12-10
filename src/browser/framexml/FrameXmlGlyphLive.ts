@@ -8,7 +8,7 @@
 import { UPDATE_FIELDS } from "../../generated/updateFields.js";
 import type { WorldClient } from "../../world/WorldClient.js";
 import type { WorldObjectState } from "../../world/WorldState.js";
-import { playerInventory, slotAt } from "../Inventory.js";
+import { playerInventory, slotAt } from "../game/Inventory.js";
 import { game } from "../game/Context.js";
 import {
   FRAMEXML_GLYPH_SOCKETS, FrameXmlGlyphModel, frameXmlGlyphCatalog, type FrameXmlGlyphCatalog,

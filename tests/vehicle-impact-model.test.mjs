@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import * as THREE from "three";
-import { VehicleImpactModelMesh, impactModelPlacement } from "../dist/code/browser/VehicleImpactModelMesh.js";
+import { VehicleImpactModelMesh, impactModelPlacement } from "../dist/code/browser/units/VehicleImpactModelMesh.js";
 
 const close = (actual, expected, message) => assert.ok(Math.abs(actual - expected) < 1e-6, `${message ?? ""} ${actual} vs ${expected}`);
 

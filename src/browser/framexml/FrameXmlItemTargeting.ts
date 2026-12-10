@@ -30,7 +30,7 @@ import { globalString } from "../../generated/globalStrings.js";
 import { readField, worldObject } from "../../world/Fields.js";
 import type { WorldObjectState } from "../../world/WorldState.js";
 import { cancelItemTarget, pendingItemTarget } from "../game/SpellCursor.js";
-import { INVENTORY_SLOT_BAG_0, type ItemSlotState, type PlayerInventoryState } from "../Inventory.js";
+import { INVENTORY_SLOT_BAG_0, type ItemSlotState, type PlayerInventoryState } from "../game/Inventory.js";
 import { runFrameXmlNativeEscape } from "./FrameXmlGameMenuController.js";
 import { FRAMEXML_TRADESKILL_BINDINGS } from "./FrameXmlTradeSkill.js";
 import type { FrameXmlSeamBinding, FrameXmlWorldSeam } from "./FrameXmlWorldSeam.js";

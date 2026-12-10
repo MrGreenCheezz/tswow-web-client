@@ -5,12 +5,12 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 import * as THREE from "three";
 
-import { LOOT_BEAM_FADE_IN, LOOT_BEAM_FADE_OUT, LOOT_BEAM_HEIGHT, LOOT_BEAM_LIMIT, LootBeams, lootBeamScale } from "../dist/code/browser/LootBeams.js";
+import { LOOT_BEAM_FADE_IN, LOOT_BEAM_FADE_OUT, LOOT_BEAM_HEIGHT, LOOT_BEAM_LIMIT, LootBeams, lootBeamScale } from "../dist/code/browser/effects/LootBeams.js";
 import { ENHANCED_GRAPHICS_OVERRIDES } from "../dist/code/browser/ui/EnhancedGraphics.js";
 import { COMPARISON_GRAPHICS_OVERRIDES } from "../dist/code/browser/ui/ComparisonProfile.js";
 import { settingDefinition } from "../dist/code/browser/ui/SettingsModel.js";
 import { SETTING_SECTIONS } from "../dist/code/browser/ui/SettingsSections.js";
-import { RENDER_WORKER_COMMANDS } from "../dist/code/browser/RenderWorkerClientProtocol.js";
+import { RENDER_WORKER_COMMANDS } from "../dist/code/browser/renderworker/RenderWorkerClientProtocol.js";
 
 const camera = new THREE.Vector3(0, 5, 10);
 
@@ -138,10 +138,10 @@ test("setting: on by default, off in the comparison profile, beside the missile 
   assert.equal(section.ids[section.ids.indexOf("experimentalMissileTrails") + 1], "experimentalLootBeams");
   assert.equal(RENDER_WORKER_COMMANDS.setLootBeams, "setting");
   const source = (path) => readFile(new URL(`../src/browser/${path}`, import.meta.url), "utf8");
-  for (const file of ["ui/Settings.ts", "RendererGraphicsSettings.ts"]) {
+  for (const file of ["ui/Settings.ts", "render/RendererGraphicsSettings.ts"]) {
     assert.match(await source(file), /setLootBeams\?\.\(settingBoolean\(values, "experimentalLootBeams"\)\)/, file);
   }
-  const renderer = await source("WorldRenderer3D.ts");
+  const renderer = await source("render/WorldRenderer3D.ts");
   assert.match(renderer, /if \(!object \|\| !isWorldObjectDead\(object\) \|\| !isLootable\(object\)\) continue;/);
   assert.match(renderer, /if \(this\.#lootBeams\.enabled\) this\.#updateLootBeams\(state, now\);/);
 });

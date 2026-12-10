@@ -1,4 +1,4 @@
-import { type BattlegroundCatalog } from "../BattlegroundMetadata.js";
+import { type BattlegroundCatalog } from "../data/BattlegroundMetadata.js";
 import type { BattlefieldList } from "../../world/PvpProtocol.js";
 
 /**
@@ -17,12 +17,12 @@ export const FRAMEXML_CANNED_BATTLEMASTER_LIST: BattlefieldList = Object.freeze(
 export {
   BATTLEGROUND_TYPE_IDS as FRAMEXML_BATTLEGROUND_TYPE_IDS,
   BattlegroundClient as FrameXmlBattlegroundClient,
-} from "../BattlegroundMetadata.js";
+} from "../data/BattlegroundMetadata.js";
 export type {
   BattlegroundCatalog as FrameXmlBattlegroundCatalog,
   BattlegroundMap as FrameXmlBattlegroundMap,
   BattlegroundMetadata as FrameXmlBattlegroundMetadata,
-} from "../BattlegroundMetadata.js";
+} from "../data/BattlegroundMetadata.js";
 
 /** Deterministic catalog used by the no-server seam and focused FrameXML tests. */
 export const FRAMEXML_CANNED_BATTLEGROUNDS: BattlegroundCatalog = Object.freeze([

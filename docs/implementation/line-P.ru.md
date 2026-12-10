@@ -192,10 +192,10 @@
 ```
 bench/analyze-heap-profile.mjs  bench/analyze-live.mjs  bench/build.mjs  bench/framexml-probe.mjs  bench/run.mjs
 electron/main.cjs  package.json  vite.config.mjs
-src/browser/AnimatedModel.ts  BuiltModelCache.ts  CascadedShadows.ts  CharacterAtlas.ts  FloatUniformSetters.ts
-src/browser/ModelBuild.ts  ModelPlacementTint.ts  PoseEngine.ts  ShaderProgramTrace.ts  Terrain.ts  TerrainStreaming.ts
-src/browser/TextureLoad.ts  VegetationWind.ts  WetSurfaces.ts  WorldLighting.ts  WorldMaterialCache.ts
-src/browser/WorldRenderer3D.ts  WorldSubmissionCapture.ts  app/EnterWorld.ts  bench/Harness.ts  lab/LabReport.ts
+src/browser/models/AnimatedModel.ts  BuiltModelCache.ts  CascadedShadows.ts  CharacterAtlas.ts  FloatUniformSetters.ts
+src/browser/models/ModelBuild.ts  ModelPlacementTint.ts  PoseEngine.ts  ShaderProgramTrace.ts  Terrain.ts  TerrainStreaming.ts
+src/browser/data/TextureLoad.ts  VegetationWind.ts  WetSurfaces.ts  WorldLighting.ts  WorldMaterialCache.ts
+src/browser/render/WorldRenderer3D.ts  WorldSubmissionCapture.ts  app/EnterWorld.ts  bench/Harness.ts  lab/LabReport.ts
 src/browser/framexml/{FrameXmlBoot,FrameXmlCurrency,FrameXmlCurrencyLive,FrameXmlWorldMount,FrameXmlWorldPerf,LiveWorldSeam}.ts
 src/browser/game/{Loop,PerformanceCapture}.ts  src/browser/glue/{GlueLua,GlueWidgets}.ts
 src/browser/ui/{NativeHudReplacement,UnitFrame,UnitFrames,WorldView}.ts

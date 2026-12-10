@@ -4,7 +4,7 @@ import test from "node:test";
 import { isolatedUi } from "./fixtures/isolated-ui.mjs";
 
 // Plan item 2.02 in the native vendor window (ui/VendorRepair.ts): the repair row under the goods,
-// its three buttons over browser/Repair.ts, the repair cursor's click on a native item slot and its
+// its three buttons over browser/game/Repair.ts, the repair cursor's click on a native item slot and its
 // tooltip line, and the class the stylesheet draws the repair cursor for. The module is loaded on its
 // own with a fake DOM (fixtures/isolated-ui.mjs); the wiring in Npc.ts and ItemSlots.ts is read off
 // the source.
@@ -12,7 +12,7 @@ const { OPCODES } = await import("../dist/code/generated/opcodes.js");
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
 const { WorldClient } = await import("../dist/code/world/WorldClient.js");
 const { WorldState } = await import("../dist/code/world/WorldState.js");
-const { RepairSession } = await import("../dist/code/browser/Repair.js");
+const { RepairSession } = await import("../dist/code/browser/game/Repair.js");
 const { buildRepairItem } = await import("../dist/code/world/RepairProtocol.js");
 const { DurabilityTables } = await import("../dist/code/world/DurabilityCost.js");
 const format = await import("../dist/code/browser/ui/Format.js");
@@ -77,7 +77,7 @@ async function load(session, world) {
   const module = await isolatedUi("VendorRepair", {
     "../../generated/globalStrings.js": { globalString: () => undefined },
     "../game/Context.js": { game: { world, gatewayOrigin: undefined } },
-    "../Repair.js": { repair: session },
+    "../game/Repair.js": { repair: session },
     "./Dom.js": { vendorItems, vendorWindow },
     "./Format.js": format,
     "./Notices.js": { notice: () => {} },

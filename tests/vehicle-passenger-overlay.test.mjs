@@ -7,7 +7,7 @@ import {
 import * as THREE from "three";
 
 // 11.02-tails: the overlays of a seated vehicle passenger follow its model to the seat point
-// (browser/VehiclePassengerOverlay.ts, written by browser/VehiclePassengerPose.ts), and a passenger a
+// (browser/units/VehiclePassengerOverlay.ts, written by browser/units/VehiclePassengerPose.ts), and a passenger a
 // HIDE_PASSENGER seat hides has no click box. Wow.exe 3.3.5a, Ghidra read-only
 // (.runtime/re-2026-10-03/l1102tails): the name plate is projected from the drawn model's name point
 // (0x00715720 → vtable +0x20 = 0x0071fef0 → 0x00831330), the pick list holds only objects the world
@@ -61,17 +61,17 @@ globalThis.HTMLElement = class {};
 
 const {
   acceptSeatResults, beginSeatDrawnFrame, drawnUnitPosition, hiddenBySeat, seatDrawnRecord, seatDrawnRecordOf,
-} = await import("../dist/code/browser/VehiclePassengerOverlay.js");
-const { createRenderResults } = await import("../dist/code/browser/RenderResults.js"); // 22.10 ARC-2 S3a
-const { VehiclePassengerPoser } = await import("../dist/code/browser/VehiclePassengerPose.js");
-const { M2_TO_SCENE } = await import("../dist/code/browser/AnimatedModel.js");
+} = await import("../dist/code/browser/units/VehiclePassengerOverlay.js");
+const { createRenderResults } = await import("../dist/code/browser/renderworker/RenderResults.js"); // 22.10 ARC-2 S3a
+const { VehiclePassengerPoser } = await import("../dist/code/browser/units/VehiclePassengerPose.js");
+const { M2_TO_SCENE } = await import("../dist/code/browser/models/AnimatedModel.js");
 const {
   VEHICLE_CATALOG_VERSION, VEHICLE_COLUMN, VEHICLE_FORMAT, VEHICLE_SEAT_COLUMN, VEHICLE_SEAT_FORMAT, vehicleCatalogFrom,
 } = await import("../dist/code/world/VehicleDbc.js");
 const { VEHICLE_SEAT_FLAGS } = await import("../dist/code/world/VehicleSeatModel.js");
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
-const { SimpleScene, createCamera, projectPoint } = await import("../dist/code/browser/SimpleScene.js");
-const { PLATE_NAME_RAISE, plateLayout, RANK_NORMAL } = await import("../dist/code/browser/NamePlate.js");
+const { SimpleScene, createCamera, projectPoint } = await import("../dist/code/browser/ui/SimpleScene.js");
+const { PLATE_NAME_RAISE, plateLayout, RANK_NORMAL } = await import("../dist/code/browser/ui/NamePlate.js");
 const { REACTION_HOSTILE } = await import("../dist/code/world/FactionRules.js");
 const { game, cameraPivotHeight } = await import("../dist/code/browser/game/Context.js");
 const { resetHeadOverlay, showChatBubble, updateHeadOverlay } = await import("../dist/code/browser/ui/HeadOverlay.js");
@@ -491,11 +491,11 @@ test("11.02-tails: the selection ring, the canvas overlay, the bubbles and the s
   const overlay = await readFile(new URL("../src/browser/ui/HeadOverlay.ts", import.meta.url), "utf8");
   assert.match(initializerOf(await rendererMember("#updateSelectionRings"), "position"), /\.drawnUnitPosition\(object, /,
     "the target ring is laid round the drawn feet");
-  assertGuard(memberSource(await readSource("browser/SimpleScene.ts"), "draw"), "this.#pushUnitHit(",
+  assertGuard(memberSource(await readSource("browser/ui/SimpleScene.ts"), "draw"), "this.#pushUnitHit(",
     ["clickable", "!hiddenBySeat(object)"], "no body box for a hidden passenger");
   assert.match(overlay, /function anchorFor[\s\S]{0,900}?drawnUnitPosition\(object, /, "bubbles and numbers");
   assert.match(functionSource(await readSource("browser/game/Targeting.ts"), "inSightFromCamera"), /drawnUnitPosition\(/, "the sight line");
   // 22.10 ARC-2 S3a: the poser's own records, published by guid; the loop accepts them after draw.
-  assert.match(memberSource(await readSource("browser/VehiclePassengerPose.ts"), "place"), /this\.#seatRecords\.begin\(\)/,
+  assert.match(memberSource(await readSource("browser/units/VehiclePassengerPose.ts"), "place"), /this\.#seatRecords\.begin\(\)/,
     "every place starts a new frame of records");
 });

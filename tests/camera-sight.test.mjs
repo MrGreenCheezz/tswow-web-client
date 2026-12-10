@@ -9,7 +9,7 @@ import {
   CAMERA_EYE_BODY_SHARE, CAMERA_FIRST_PERSON_DISTANCE, CAMERA_MAX_DISTANCE, CAMERA_MAX_PIVOT_HEIGHT,
   CAMERA_MIN_DISTANCE, CAMERA_MIN_PIVOT_HEIGHT, CAMERA_PIVOT_BODY_SHARE,
   boomAnchor, cameraBodyHeight, cameraPivot, createCamera, projectPoint,
-} from "../dist/code/browser/SimpleScene.js";
+} from "../dist/code/browser/ui/SimpleScene.js";
 import {
   CAMERA_FEET_CLEARANCE, CAMERA_FLOOR_CLEARANCE, CAMERA_LOOK_SENSITIVITY, CAMERA_PITCH_LIMIT,
   CAMERA_RECOVERY_SECONDS, CAMERA_TERRAIN_TAU_IN, CAMERA_TERRAIN_TAU_OUT, CAMERA_ZOOM_TAU,
@@ -21,9 +21,9 @@ import {
   CAMERA_DISTANCE_MAX_BASE, cameraCeilingYards, coerceSetting, defaultSettings,
   parseSettings, settingDefinition,
 } from "../dist/code/browser/ui/SettingsModel.js";
-import { ATTACHMENT_HELM, ATTACHMENT_SHOULDER_RIGHT } from "../dist/code/browser/Wvm.js";
-import { attachmentHeight } from "../dist/code/browser/Attachment.js";
-import { buildWorldCamera } from "../dist/code/browser/WorldRenderer3D.js";
+import { ATTACHMENT_HELM, ATTACHMENT_SHOULDER_RIGHT } from "../dist/code/browser/models/Wvm.js";
+import { attachmentHeight } from "../dist/code/browser/models/Attachment.js";
+import { buildWorldCamera } from "../dist/code/browser/render/WorldRenderer3D.js";
 import { cameraPivotHeight, game } from "../dist/code/browser/game/Context.js";
 import { inSightFromCamera } from "../dist/code/browser/game/Targeting.js";
 import { MOVEMENT_FLAGS } from "../dist/code/world/MovementProtocol.js";

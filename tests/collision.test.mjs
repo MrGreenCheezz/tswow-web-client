@@ -15,7 +15,7 @@ import {
 } from "../dist/code/browser/game/CollisionLiquid.js";
 import { parseVMapModelGroups } from "../dist/code/gateway/VMapModel.js";
 import { parseVMapTile } from "../dist/code/gateway/VMapProtocol.js";
-import { isValidWmoLiquid } from "../dist/code/browser/WorldRenderer3D.js";
+import { isValidWmoLiquid } from "../dist/code/browser/render/WorldRenderer3D.js";
 
 let vmapsDirectory;
 try {

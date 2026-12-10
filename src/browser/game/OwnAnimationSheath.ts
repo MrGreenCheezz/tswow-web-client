@@ -7,9 +7,9 @@
  * sends CMSG_SET_SHEATHED on a change. One judgement per draw that moved the count: starts within one frame end on that
  * frame's animation and its last start's bit.
  */
-import type { OwnAnimationResult } from "../RenderResults.js";
-import { toMainTime } from "../RenderClock.js"; // 5.05 (15.11, combat7)
-import { acceptOwnSheathRig, ownSheathRigReport } from "../SheathCeremony.js"; // 5.05 (15.11, combat7)
+import type { OwnAnimationResult } from "../renderworker/RenderResults.js";
+import { toMainTime } from "../render/RenderClock.js"; // 5.05 (15.11, combat7)
+import { acceptOwnSheathRig, ownSheathRigReport } from "../units/SheathCeremony.js"; // 5.05 (15.11, combat7)
 
 export interface OwnAnimationWorld {
   readonly state: { readonly selfGuid?: bigint | undefined };

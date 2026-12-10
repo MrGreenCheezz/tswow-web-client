@@ -4,14 +4,14 @@ import test from "node:test";
 
 import {
   DEFAULT_EXPERIMENTAL_SHADER_PROFILE,
-} from "../dist/code/browser/WorldRenderer3D.js";
+} from "../dist/code/browser/render/WorldRenderer3D.js";
 import {
   defaultSettings,
   parseSettings,
   serialiseSettings,
   settingDefinition,
 } from "../dist/code/browser/ui/SettingsModel.js";
-import { LiveFormalRenderBenchmarkHost } from "../dist/code/browser/LiveFormalRenderBenchmarkHost.js";
+import { LiveFormalRenderBenchmarkHost } from "../dist/code/browser/bench/LiveFormalRenderBenchmarkHost.js";
 import { assertGuard, readSource, rendererHarness, rendererMember, withInertFields } from "./source-pins.mjs";
 
 const PROFILE_IDS = [

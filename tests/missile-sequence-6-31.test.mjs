@@ -11,10 +11,10 @@ import { encodeWvaAnimations } from "../tools/wvm.mjs";
 import { isSpellModelPath, visualModelNamespace } from "../tools/visual-model-key.mjs";
 import {
   WVA_CLIP_SEQUENCE_FLAGS, WVA_CLIP_STRIDE, decodeWvaAnimations, decodeWvaAnimationsPacked,
-} from "../dist/code/browser/Wvm.js";
+} from "../dist/code/browser/models/Wvm.js";
 import {
   MISSILE_ANIM_IN_FLIGHT, MISSILE_ANIM_STAND, missileSequence, missileSequenceTime,
-} from "../dist/code/browser/MissileSequence.js";
+} from "../dist/code/browser/effects/MissileSequence.js";
 
 const out = () => ({ animation: -1, timeScale: -1 });
 

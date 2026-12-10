@@ -1,6 +1,6 @@
 import { game } from "../game/Context.js";
-import { entryOf, isBankSlot, playerInventory, slotAt, stackCount, type ItemSlotState } from "../Inventory.js";
-import { gemFitsSocket, itemEnchantmentIds, itemEnchantments, itemSocketColors, socketColorName } from "../ItemEnchantments.js";
+import { entryOf, isBankSlot, playerInventory, slotAt, stackCount, type ItemSlotState } from "../game/Inventory.js";
+import { gemFitsSocket, itemEnchantmentIds, itemEnchantments, itemSocketColors, socketColorName } from "../data/ItemEnchantments.js";
 import { equipErrorText } from "../../world/ItemProtocol.js";
 import type { WorldClient } from "../../world/WorldClient.js";
 import { itemTooltipFor } from "./ItemTooltip.js";

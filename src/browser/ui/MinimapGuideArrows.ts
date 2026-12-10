@@ -11,7 +11,7 @@
  * minimap draws an AreaPOI's with Rotating-MinimapArrow, the corpse's with the corpse arrow, the others with the guide
  * arrow (0x0057d860), and over a building's own minimap only the client's marks and AreaPOI with flag 0x100.
  */
-import type { WorldPoint } from "../MinimapGeometry.js";
+import type { WorldPoint } from "../minimap/MinimapGeometry.js";
 
 /** 0x00a34c18. */
 const NEAR_FRACTION = 0.8;

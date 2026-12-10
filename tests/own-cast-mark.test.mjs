@@ -4,7 +4,7 @@ import { OPCODES } from "../dist/code/generated/opcodes.js";
 import { UPDATE_FIELDS } from "../dist/code/generated/updateFields.js";
 import { WorldClient } from "../dist/code/world/WorldClient.js";
 import { OwnCastMark, ownSheathCasting } from "../dist/code/world/OwnCastMark.js";
-import { cycleEndIsSheathStart } from "../dist/code/browser/SheathCycleStart.js";
+import { cycleEndIsSheathStart } from "../dist/code/browser/units/SheathCycleStart.js";
 import { setPetSpellAttributesSource } from "../dist/code/world/PetCastSpell.js";
 import { OwnAnimationSheath } from "../dist/code/browser/game/OwnAnimationSheath.js";
 import {

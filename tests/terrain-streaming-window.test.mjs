@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { TERRAIN_GRID_SIZE } from "../dist/code/browser/Terrain.js";
-import { TerrainStreamingWindow, TERRAIN_RETAINED_LIMIT, terrainTileKey } from "../dist/code/browser/TerrainStreaming.js";
+import { TERRAIN_GRID_SIZE } from "../dist/code/browser/terrain/Terrain.js";
+import { TerrainStreamingWindow, TERRAIN_RETAINED_LIMIT, terrainTileKey } from "../dist/code/browser/terrain/TerrainStreaming.js";
 
 const position = (grid, fraction = 0.5) => (32 - grid - fraction) * TERRAIN_GRID_SIZE;
 const at = (window, gx, gy, fx = 0.5, fy = 0.5, map = 0, speculative = true) =>

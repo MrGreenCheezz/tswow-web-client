@@ -8,19 +8,19 @@ import * as THREE from "three";
 import { WebGLPrograms } from "three/src/renderers/webgl/WebGLPrograms.js";
 import {
   ProgramWarmup, programWarmupKind, PROGRAM_WARMUP_RETAINED_PROGRAMS, PROGRAM_WARMUP_UNIT_RETAINED_PROGRAMS,
-} from "../dist/code/browser/ProgramWarmup.js";
-import { FADE_ALPHA_TEST_FLOOR, applyBlendMode, cloneMaterialFaded } from "../dist/code/browser/ModelBuild.js";
+} from "../dist/code/browser/render/ProgramWarmup.js";
+import { FADE_ALPHA_TEST_FLOOR, applyBlendMode, cloneMaterialFaded } from "../dist/code/browser/models/ModelBuild.js";
 import {
   borrowFadedMaterials, createFadeProgramTwin, createUnitCapsuleMaterial, returnBorrowedMaterials,
   unitWarmBody, updateBorrowedMaterials,
-} from "../dist/code/browser/WorldRenderer3D.js";
+} from "../dist/code/browser/render/WorldRenderer3D.js";
 // 15.11 (6.11): a unit fades in over Wow.exe's 1000 ms (UnitSpawnFade.ts), not the old 400 ms window.
-import { unitSpawnFactor, UNIT_SPAWN_FADE_MS as SPAWN_FADE_WINDOW_MS } from "../dist/code/browser/UnitSpawnFade.js";
-import { glowBodyMeshes } from "../dist/code/browser/WeaponGlowBody.js"; // 05.10: ревью E2
-import { bowDrawMeshes } from "../dist/code/browser/BowDrawVisuals.js"; // 5.05 (15.11, bow9)
-import { glowAnchorsOf } from "../dist/code/browser/WeaponGlow.js"; // 05.10: ревью E2
-import { fadedDepthWrite } from "../dist/code/browser/FadeDepth.js"; // 22.10 (7.42)
-import { applyWorldLight, createWorldLightUniforms } from "../dist/code/browser/WorldLighting.js";
+import { unitSpawnFactor, UNIT_SPAWN_FADE_MS as SPAWN_FADE_WINDOW_MS } from "../dist/code/browser/units/UnitSpawnFade.js";
+import { glowBodyMeshes } from "../dist/code/browser/effects/WeaponGlowBody.js"; // 05.10: ревью E2
+import { bowDrawMeshes } from "../dist/code/browser/effects/BowDrawVisuals.js"; // 5.05 (15.11, bow9)
+import { glowAnchorsOf } from "../dist/code/browser/effects/WeaponGlow.js"; // 05.10: ревью E2
+import { fadedDepthWrite } from "../dist/code/browser/units/FadeDepth.js"; // 22.10 (7.42)
+import { applyWorldLight, createWorldLightUniforms } from "../dist/code/browser/lighting/WorldLighting.js";
 
 // The unit warm hold (city-arrival: seven shader programs linked inside the frame a unit was first
 // drawn, 24–149 ms each). The renderer half runs the real methods out of WorldRenderer3D.ts against a

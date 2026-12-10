@@ -203,7 +203,7 @@ glow, god rays, трава 80/3. Камера облетает игрока на
 
 `--settings <файл>` запускает стенд с настройками игрока: объект `settings` из записи фризов (или
 файл только с этими значениями) применяется к рендеру так же, как страница
-(`src/browser/RendererGraphicsSettings.ts`), поверх графики сценария. Настройки входят в config, так
+(`src/browser/render/RendererGraphicsSettings.ts`), поверх графики сценария. Настройки входят в config, так
 что сравнимы только прогоны с одинаковыми настройками.
 
 `--heap-profile` снимает выборку выделений памяти (CDP HeapProfiler, шаг 16 КиБ) за измеряемые секунды
@@ -241,7 +241,7 @@ stdout не доходит, а перенаправленный в файл stdo
 
 Страница стенда, как и dev-сервер (`vite.config.mjs`), отдаётся с `Cross-Origin-Opener-Policy:
 same-origin` и `Cross-Origin-Embedder-Policy: credentialless`: без cross-origin isolation нет
-`SharedArrayBuffer`, и позы толпы не уходят в Web Worker (`src/browser/PoseEngine.ts`, шаг 17).
+`SharedArrayBuffer`, и позы толпы не уходят в Web Worker (`src/browser/models/PoseEngine.ts`, шаг 17).
 `--no-isolation` снимает заголовки (всегда `valid=false`) — так мерится страница без воркера поз.
 Воркер поз собирается отдельной точкой входа `PoseEngine.worker.ts`, как анимационный. В результате
 `scenarios[].hardware.crossOriginIsolated` и `scenarios[].poseWorker` — задания за замер и кто их

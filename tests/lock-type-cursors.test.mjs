@@ -51,7 +51,7 @@ test("5.17 (11.11) a dataset without LockType.dbc still serves its locks, withou
 });
 
 test("the browser asks /dbc/locks?v=1 and answers a lock type's cursor; an older gateway's answer has none", async () => {
-  const { LockClient } = await import("../dist/code/browser/LockClient.js");
+  const { LockClient } = await import("../dist/code/browser/data/LockClient.js");
   const realFetch = globalThis.fetch;
   const asked = [];
   let body = { locks: { 7: [{ type: 2, index: 1000, skill: 1 }] }, openers: [], lockTypeCursors: { 1000: "Mine", 1: "PickLock" } };

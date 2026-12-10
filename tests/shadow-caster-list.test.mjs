@@ -4,8 +4,8 @@ import * as THREE from "three";
 
 import {
   SHADOW_CASTER_PRUNE_FRAMES, ShadowCasterList, ShadowCasterRoot, referenceShadowWalk, shadowCasterKind,
-} from "../dist/code/browser/ShadowCasterList.js";
-import { RenderBone } from "../dist/code/browser/RenderBone.js";
+} from "../dist/code/browser/lighting/ShadowCasterList.js";
+import { RenderBone } from "../dist/code/browser/models/RenderBone.js";
 
 const SHADOW_PROXY_LAYER = 29;
 const SHADOW_FAR_LAYER = 30;

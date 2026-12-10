@@ -1,6 +1,6 @@
 // 29.10: hunter shots (owner: «у охотника не проигрывается анимация стрельбы») — SMSG_SPELL_GO/START's CAST_FLAG_AMMO
 // pair (world/SpellAmmo.ts), the ranged release of every ammo GO and the ammo flying as Wow.exe 0x00732ff0 →
-// 0x004eab50 draws it (browser/AmmoMissile.ts, AmmoModelClient.ts, gateway/AmmoModels.ts).
+// 0x004eab50 draws it (browser/effects/AmmoMissile.ts, AmmoModelClient.ts, gateway/AmmoModels.ts).
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -11,9 +11,9 @@ import {
 import { parseSpellGo, parseSpellStart } from "../dist/code/world/SpellProtocol.js";
 import { CAST_FLAG_AMMO, castCarriesAmmo, castFlightAmmo } from "../dist/code/world/SpellAmmo.js";
 import { PacketWriter } from "../dist/code/protocol/PacketWriter.js";
-import { SpellVisualCoordinator } from "../dist/code/browser/SpellVisualLifecycle.js";
-import { castReleasesRangedWeapon, skinAmmoMissiles, withAmmoMissile } from "../dist/code/browser/AmmoMissile.js";
-import { AmmoModelClient } from "../dist/code/browser/AmmoModelClient.js";
+import { SpellVisualCoordinator } from "../dist/code/browser/effects/SpellVisualLifecycle.js";
+import { castReleasesRangedWeapon, skinAmmoMissiles, withAmmoMissile } from "../dist/code/browser/effects/AmmoMissile.js";
+import { AmmoModelClient } from "../dist/code/browser/effects/AmmoModelClient.js";
 import { ammoModelFor, parseAmmoItems } from "../dist/code/gateway/AmmoModels.js";
 
 const POWER_LEFT_SELF = 0x800;

@@ -13,7 +13,7 @@ import {
   compressedFile, compressPipeline, pipelineFor, COMPRESS_PIPELINE, DILATED_PIPELINE, MODEL, PIPELINE, SCALE_POLICY, SET_MODEL,
 } from "../tools/upscale-textures.mjs";
 import { assemble, buildWorkImages, dilateUnderAlpha, planLayout } from "../tools/hd-texture-image.mjs";
-import { HD_MODEL_TEXTURE_PREFIXES, isHdModelTexturePath } from "../dist/code/browser/HdWorldTextures.js";
+import { HD_MODEL_TEXTURE_PREFIXES, isHdModelTexturePath } from "../dist/code/browser/data/HdWorldTextures.js";
 
 function chunk(tag, body) {
   const head = Buffer.alloc(8);

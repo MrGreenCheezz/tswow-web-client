@@ -4,8 +4,8 @@ import { join } from "node:path";
 import test from "node:test";
 import {
   creatureDisplayAlpha, creatureGeosetChoice, isParticleColours, particleColouredWvm,
-} from "../dist/code/browser/CreatureDisplayLook.js";
-import { EVERY_GEOSET, geosetList, geosetVisible } from "../dist/code/browser/ModelBuild.js";
+} from "../dist/code/browser/units/CreatureDisplayLook.js";
+import { EVERY_GEOSET, geosetList, geosetVisible } from "../dist/code/browser/models/ModelBuild.js";
 import { attachParticleColors, parseParticleColors } from "../dist/code/gateway/ParticleColors.js";
 
 // 6.11а (line A7a, slice H, 05.10): applying the three CreatureDisplayInfo columns.

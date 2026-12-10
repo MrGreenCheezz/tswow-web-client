@@ -3,7 +3,7 @@ import {
   actionPage, actionSlot, type ExtraActionBar,
 } from "../../world/ActionBarProtocol.js";
 import { game } from "../game/Context.js";
-import { playerInventory, stackCount } from "../Inventory.js";
+import { playerInventory, stackCount } from "../game/Inventory.js";
 import { macroAt } from "./MacroStore.js";
 import { macroLabel, macroLines } from "./MacroModel.js";
 import { actionBar } from "./Dom.js";
@@ -27,7 +27,7 @@ import { worldObject } from "../../world/Fields.js";
 import { ACTION_BAR_SLOTS, bindingsOf, describeChord, EXTRA_ACTION_BAR_SLOTS } from "../input/Bindings.js";
 import { unknownLabel } from "./Format.js";
 import { itemTooltipFor } from "./ItemTooltip.js";
-import { notifyHudLayout } from "../GameWindows.js";
+import { notifyHudLayout } from "./GameWindows.js";
 import { NATIVE_LANES_REPLACED, nativeHudReplaced } from "./NativeHudReplacement.js";
 import { beginIconDrag } from "./DragGhost.js";
 import {

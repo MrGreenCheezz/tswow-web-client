@@ -20,8 +20,8 @@ import * as THREE from "three";
 
 import {
   applyWorldLight, createWorldLightUniforms, setWorldLightImmersiveStrength,
-} from "../dist/code/browser/WorldLighting.js";
-import { applyTerrainSplat } from "../dist/code/browser/TerrainSplat.js";
+} from "../dist/code/browser/lighting/WorldLighting.js";
+import { applyTerrainSplat } from "../dist/code/browser/terrain/TerrainSplat.js";
 
 function resolveIncludes(source, depth = 0) {
   assert.ok(depth < 8, "include recursion");

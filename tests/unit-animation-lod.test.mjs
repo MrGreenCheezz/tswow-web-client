@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
-import { buildSkinnedTemplateFrom, instantiateSkinned } from '../dist/code/browser/AnimatedModel.js';
+import { buildSkinnedTemplateFrom, instantiateSkinned } from '../dist/code/browser/models/AnimatedModel.js';
 import {
   stepUnitAnimationClock, unitAnimationCadenceMs,
-} from '../dist/code/browser/WorldRenderer3D.js';
+} from '../dist/code/browser/render/WorldRenderer3D.js';
 
 function clock(phase = 0) {
   return { pendingSeconds: 0, nextStepAtMs: undefined, previousNowMs: undefined, intervalMs: 0, phase };

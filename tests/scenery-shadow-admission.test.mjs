@@ -9,8 +9,8 @@ import * as THREE from "three";
 
 import {
   SCENERY_SHADOW_ADMISSION_BUDGET, admitShadowCastersInto, outdoorCasterGroups, shadowCasterSphere, shadowReachesView,
-} from "../dist/code/browser/SceneryShadowAdmission.js";
-import { admitEnvironmentInto } from "../dist/code/browser/WorldRenderer3D.js";
+} from "../dist/code/browser/lighting/SceneryShadowAdmission.js";
+import { admitEnvironmentInto } from "../dist/code/browser/render/WorldRenderer3D.js";
 
 // Three's default camera at the origin looks down -z; "behind" it is +z. World (x, y, z) maps to
 // scene (x, z, -y), so a world y of -20 stands 20 yards behind the camera.

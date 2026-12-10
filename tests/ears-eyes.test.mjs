@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { CharacterAppearanceIndex } from "../dist/code/gateway/CharacterAppearance.js";
-import { CreatureModelClient } from "../dist/code/browser/CreatureModelClient.js";
-import { CHARACTER_APPEARANCE_VERSION } from "../dist/code/browser/CharacterAtlas.js";
+import { CreatureModelClient } from "../dist/code/browser/data/CreatureModelClient.js";
+import { CHARACTER_APPEARANCE_VERSION } from "../dist/code/browser/models/CharacterAtlas.js";
 
 // 6.10 (line A7a): the ear stub a helmet leaves behind and the death knight's eye glow. Both are
 // decided by the gateway's geoset list, so the test reads the dataset's own DBCs; the census that

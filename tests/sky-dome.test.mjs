@@ -10,7 +10,7 @@ import {
   CLASSIC_DOME_FRAGMENT_SHADER, CLASSIC_DOME_LIFT, CLASSIC_DOME_POLAR, CLASSIC_DOME_SEGMENTS, CLASSIC_DOME_VERTICES,
   HIGHLIGHT_AZIMUTH_KEYS, HIGHLIGHT_TIME_KEYS, buildClassicDome, buildClassicDomeGeometry, classicDomeColours,
   domeByte, domeLerp, domeVertexAzimuth, highlightStrength, packDisplayColour, writeClassicDomeColours,
-} from "../dist/code/browser/SkyDome.js";
+} from "../dist/code/browser/sky/SkyDome.js";
 
 test("the client's byte rounding: fistp of x − 0.5, half to even", () => {
   assert.equal(domeByte(3.2), 3);
@@ -105,8 +105,8 @@ test("the dome material: vertex colours decoded once, no depth, drawn first", ()
 test("the renderer shows it on the classic look and under the cinematic chain, the band shader's surface stepping aside", async () => {
   // 13.09 (09.12, lane look): `#updateClassicDome` on its own text, with the real colour packing, highlight and day
   // fraction; the dome's colour write is counted and the highlight it is given is read.
-  const { lightingClassicLook } = await import("../dist/code/browser/LightingQuality.js");
-  const { skyDayFraction } = await import("../dist/code/browser/SkyCelestials.js");
+  const { lightingClassicLook } = await import("../dist/code/browser/lighting/LightingQuality.js");
+  const { skyDayFraction } = await import("../dist/code/browser/sky/SkyCelestials.js");
   const { assertOrder, rendererHarness, rendererMember, withInertFields } = await import("./source-pins.mjs");
   const highlights = [];
   let writes = 0;

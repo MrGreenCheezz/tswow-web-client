@@ -9,7 +9,7 @@ import { adtSplatVerdict } from "../tools/adt-alpha.mjs";
 import { SourceMissing } from "../tools/source-missing.mjs";
 import { dbcDirectory } from "../tools/paths.mjs";
 import { startGateway } from "../dist/code/gateway/Gateway.js";
-import { TerrainSplatClient } from "../dist/code/browser/TerrainSplat.js";
+import { TerrainSplatClient } from "../dist/code/browser/terrain/TerrainSplat.js";
 
 // 7.23: a tile whose ADT has nothing to paint (the flat stubs under dungeons — every Gundrak tile)
 // or that the client does not hold is a final 404, remembered on disk by a stamped `.nosplat`, and

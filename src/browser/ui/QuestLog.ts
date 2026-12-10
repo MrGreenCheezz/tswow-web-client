@@ -2,7 +2,7 @@ import type { WorldClient } from "../../world/WorldClient.js";
 import {
   questObjectiveLabel, type QuestLogEntryView, type QuestLogObjectiveView, type QuestTemplate,
 } from "../../world/QuestProtocol.js";
-import { creatureIconSource } from "../CreatureMetadata.js";
+import { creatureIconSource } from "../data/CreatureMetadata.js";
 import { game } from "../game/Context.js";
 import { rightRail } from "./Dom.js";
 import { clearSlot, skinnable, slot } from "./Slots.js";

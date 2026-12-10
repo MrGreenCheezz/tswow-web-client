@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
-import { WorldSubmissionCapture } from '../dist/code/browser/WorldSubmissionCapture.js';
-import { buildSkinnedTemplateFrom, instantiateSkinned } from '../dist/code/browser/AnimatedModel.js';
+import { WorldSubmissionCapture } from '../dist/code/browser/render/WorldSubmissionCapture.js';
+import { buildSkinnedTemplateFrom, instantiateSkinned } from '../dist/code/browser/models/AnimatedModel.js';
 
 function fixture(t, rig) {
   let time = 1000;

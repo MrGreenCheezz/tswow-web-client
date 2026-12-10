@@ -10,9 +10,9 @@ test('benchmark builds and fingerprints the worker served at the production URL'
   try {
     const result = await buildBenchmarkBundle(out);
     const main = await readFile(join(out, 'harness.js'), 'utf8');
-    for (const [entry, decoder, dependency] of [
-      ['WvaAnimationDecode.worker.ts', /decodeWvaAnimations/, 'src/browser/Wvm.ts'],
-      ['EnvironmentTileDecode.worker.ts', /decodeEnvironmentTile/, 'src/browser/EnvironmentTileDecode.ts'],
+    for (const [folder, entry, decoder, dependency] of [
+      ['models', 'WvaAnimationDecode.worker.ts', /decodeWvaAnimations/, 'src/browser/models/Wvm.ts'],
+      ['environment', 'EnvironmentTileDecode.worker.ts', /decodeEnvironmentTile/, 'src/browser/environment/EnvironmentTileDecode.ts'],
     ]) {
       assert.match(main, new RegExp(`new URL\\("\\./${entry.replaceAll('.', '\\.')}"\\, import\\.meta\\.url\\)`),
         `exercise the production URL for ${entry}`);
@@ -21,7 +21,7 @@ test('benchmark builds and fingerprints the worker served at the production URL'
       const worker = await readFile(join(out, artifact), 'utf8');
       assert.match(worker, /postMessage\(/);
       assert.match(worker, decoder);
-      const output = Object.values(result.metafile.outputs).find(value => value.entryPoint === `src/browser/${entry}`);
+      const output = Object.values(result.metafile.outputs).find(value => value.entryPoint === `src/browser/${folder}/${entry}`);
       assert.ok(output);
       assert.ok(output.inputs[dependency], 'real decoder, not an empty worker stub');
       for (const input of Object.keys(output.inputs)) assert.ok(result.metafile.inputs[input]);

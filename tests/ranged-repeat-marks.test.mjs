@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { RangedRepeatMarks } from "../dist/code/world/RangedRepeatMarks.js";
-import { RenderInputsReceiver, RenderInputsSender } from "../dist/code/browser/RenderTablesBridge.js";
-import { NO_RENDER_INPUTS } from "../dist/code/browser/RenderInputs.js";
+import { RenderInputsReceiver, RenderInputsSender } from "../dist/code/browser/renderworker/RenderTablesBridge.js";
+import { NO_RENDER_INPUTS } from "../dist/code/browser/renderworker/RenderInputs.js";
 
 // 5.05 (15.11, bow9): Wow.exe's auto-repeat mark +0xa38 0x200 (0x007fa2e0 from 0x00805330: the own send and every
 // SMSG_SPELL_START without CAST_FLAG_PENDING; cleared by 0x0072d130 and 0x00807560) and the ammo display 0x00806700 hands

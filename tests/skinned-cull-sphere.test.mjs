@@ -8,8 +8,8 @@ import * as THREE from "three";
 import {
   SKINNED_CULL_MARGIN, SKINNED_CULL_SCALE, skinnedCullRadius, sphereMissesCascade,
   unitCullingEnabled,
-} from "../dist/code/browser/SkinnedCullSphere.js";
-import { buildSkinnedTemplateFrom, instantiateSkinned } from "../dist/code/browser/AnimatedModel.js";
+} from "../dist/code/browser/models/SkinnedCullSphere.js";
+import { buildSkinnedTemplateFrom, instantiateSkinned } from "../dist/code/browser/models/AnimatedModel.js";
 
 const header = (min, max, radius) => ({ min, max, radius });
 

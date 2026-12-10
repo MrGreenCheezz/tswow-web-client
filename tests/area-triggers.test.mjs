@@ -24,7 +24,7 @@ const {
 } = await import("../dist/code/gateway/AreaTriggerMetadata.js");
 const {
   AREA_TRIGGER_ROUTE_PATH, AREA_TRIGGER_ROUTE_VERSION, areaTriggerRows, startAreaTriggers, stopAreaTriggers,
-} = await import("../dist/code/browser/AreaTriggerClient.js");
+} = await import("../dist/code/browser/data/AreaTriggerClient.js");
 const {
   AREA_TRIGGER_TICK, AreaTriggerIndex, AreaTriggerTracker, AreaTriggerWatcher, areaTriggers, triggerContains,
   updateAreaTriggers,

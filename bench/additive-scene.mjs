@@ -1,8 +1,8 @@
 import * as THREE from 'three';
-import { decodeWvm9, decodeWvaAnimations, visualModelUrl, visualAnimationsUrl } from '../src/browser/Wvm.ts';
-import { buildModel, EVERY_GEOSET, updateBatchAppearance, applyBlendMode, fadeMaterial } from '../src/browser/ModelBuild.ts';
-import { buildSkinnedTemplateFrom, instantiateSkinned, addSkinnedClips, applyBillboardBones, applyGlobalSequenceBones } from '../src/browser/AnimatedModel.ts';
-import { buildModelEffects, updateModelEffects, billboardView } from '../src/browser/ParticleRender.ts';
+import { decodeWvm9, decodeWvaAnimations, visualModelUrl, visualAnimationsUrl } from '../src/browser/models/Wvm.ts';
+import { buildModel, EVERY_GEOSET, updateBatchAppearance, applyBlendMode, fadeMaterial } from '../src/browser/models/ModelBuild.ts';
+import { buildSkinnedTemplateFrom, instantiateSkinned, addSkinnedClips, applyBillboardBones, applyGlobalSequenceBones } from '../src/browser/models/AnimatedModel.ts';
+import { buildModelEffects, updateModelEffects, billboardView } from '../src/browser/effects/ParticleRender.ts';
 
 // Prototype only: exercise the exact current production material and animation paths,
 // then toggle a single Three material property. Nothing installs this policy in the game.

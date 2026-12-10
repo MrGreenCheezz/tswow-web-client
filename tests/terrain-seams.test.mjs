@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFile } from "node:fs/promises";
-import { TERRAIN_GRID_SIZE, TerrainTile } from "../dist/code/browser/Terrain.js";
-import { terrainHeightField, terrainNormals } from "../dist/code/browser/WorldRenderer3D.js";
-import { terrainGeometryData } from "../dist/code/browser/TerrainGeometry.js";
+import { TERRAIN_GRID_SIZE, TerrainTile } from "../dist/code/browser/terrain/Terrain.js";
+import { terrainHeightField, terrainNormals } from "../dist/code/browser/render/WorldRenderer3D.js";
+import { terrainGeometryData } from "../dist/code/browser/terrain/TerrainGeometry.js";
 import { rendererMethods } from "./terrain-streaming-harness.mjs";
 import { rendererSource } from "./source-pins.mjs";
 

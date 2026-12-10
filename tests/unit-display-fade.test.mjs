@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   DISPLAY_ALPHA_FADE_MS, alphaByte, setDisplayAlpha, stepDisplayAlpha, unitDisplayAlpha,
-} from "../dist/code/browser/UnitDisplayFade.js";
+} from "../dist/code/browser/units/UnitDisplayFade.js";
 
 // 15.11 (6.11): CreatureModelAlpha through Wow.exe's unit fade — 0x0071abe0 → 0x00744030 (a byte target over 1000 ms,
 // at once when equal) and 0x0071ac30 (linear in integer bytes).

@@ -13,7 +13,7 @@ const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js")
 const { WorldState } = await import("../dist/code/world/WorldState.js");
 const { WorldStore } = await import("../dist/code/world/WorldStore.js");
 const { WorldClient } = await import("../dist/code/world/WorldClient.js");
-const { bindUnitModelRequests, sweepUnitModels } = await import("../dist/code/browser/UnitModelRequests.js");
+const { bindUnitModelRequests, sweepUnitModels } = await import("../dist/code/browser/units/UnitModelRequests.js");
 
 const DISPLAY = UPDATE_FIELDS.UNIT_FIELD_DISPLAYID.offset;
 const MOUNT = UPDATE_FIELDS.UNIT_FIELD_MOUNTDISPLAYID.offset;

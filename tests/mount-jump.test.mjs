@@ -13,11 +13,11 @@ import {
   airborneChanged, chooseAnimation, clipMovingSpeed, drawClipVariation, gaitTimeScale, isUnitMoving, mountPose, mountPoseTransition,
   mountSpecialAnimation, playedSeconds, playsAs, poseAnimation, poseTransition, stepStrafeYaw, strafeYawTarget, strideStartTime,
   turnOnTheSpot,
-} from "../dist/code/browser/AnimatedModel.js";
-import { blendInto } from "../dist/code/browser/AnimationBlend.js";
-import { PLAYBACK_BACKWARD, PLAYBACK_FORWARD, applyPlayback, playbackHolds } from "../dist/code/browser/AnimationPlayback.js";
-import { poseTransitionClip } from "../dist/code/browser/UnitFlagPoses.js";
-import { poseTransitionGivesWay } from "../dist/code/browser/PoseTransitionCut.js";
+} from "../dist/code/browser/models/AnimatedModel.js";
+import { blendInto } from "../dist/code/browser/models/AnimationBlend.js";
+import { PLAYBACK_BACKWARD, PLAYBACK_FORWARD, applyPlayback, playbackHolds } from "../dist/code/browser/models/AnimationPlayback.js";
+import { poseTransitionClip } from "../dist/code/browser/units/UnitFlagPoses.js";
+import { poseTransitionGivesWay } from "../dist/code/browser/models/PoseTransitionCut.js";
 import { ANIMATION_IDS } from "../dist/code/generated/animations.js";
 import { MOVEMENT_FLAGS as F } from "../dist/code/world/MovementProtocol.js";
 

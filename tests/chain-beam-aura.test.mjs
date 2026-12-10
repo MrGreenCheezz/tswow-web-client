@@ -1,10 +1,10 @@
 // 11.11 (6.13): an aura's StateKit beams run from the aura's caster to its holder — Wow.exe plays a StateKit as kit
 // type 2 with the aura's caster (0x00724820 → 0x00745230 play flags 0x21000), and the beam procedure 0x007265c0 with
 // flag 0x1000 and another unit's guid takes that unit as the first end and the holder as the only target
-// (browser/SpellVisuals.ts `planSpellAuraState`, ChainBeamPlan.ts).
+// (browser/effects/SpellVisuals.ts `planSpellAuraState`, ChainBeamPlan.ts).
 import assert from "node:assert/strict";
 import test from "node:test";
-import { planSpellAuraState } from "../dist/code/browser/SpellVisuals.js";
+import { planSpellAuraState } from "../dist/code/browser/effects/SpellVisuals.js";
 
 const row = (extra = {}) => ({
   id: 1, texture: "T.blp", width: 0.5, avgSegLen: 2, noiseScale: 0, texCoordScale: 0, textureLength: 2, segDuration: 1000,
@@ -32,7 +32,7 @@ test("the StateKit's beam starts at the aura's caster and ends at the holder, fo
 });
 
 test("the coordinator hands an aura's caster to the StateKit and the beam goes with the aura's handle", async () => {
-  const { SpellVisualCoordinator } = await import("../dist/code/browser/SpellVisualLifecycle.js");
+  const { SpellVisualCoordinator } = await import("../dist/code/browser/effects/SpellVisualLifecycle.js");
   const listeners = new Map();
   const events = {
     on(name, listener) { (listeners.get(name) ?? listeners.set(name, new Set()).get(name)).add(listener); return () => {}; },

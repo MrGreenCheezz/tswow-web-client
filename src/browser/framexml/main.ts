@@ -1,5 +1,5 @@
 import "../glue/glue.css";
-import { gatewayOrigin as defaultGatewayOrigin, clientLocale } from "../Environment.js";
+import { gatewayOrigin as defaultGatewayOrigin, clientLocale } from "../data/Environment.js";
 import { createHttpFileProvider } from "../glue/GlueLoader.js";
 import { GLUE_LOGICAL_HEIGHT, glueViewportMetrics } from "../glue/GlueRuntime.js";
 import { scaleFrameXmlStage } from "./FrameXmlStageScale.js";

@@ -3,19 +3,19 @@
 // profile) every texture URL is byte-identical to what it was.
 import assert from "node:assert/strict";
 import test from "node:test";
-import { textureUrl } from "../dist/code/browser/Wvm.js";
+import { textureUrl } from "../dist/code/browser/models/Wvm.js";
 import {
   applyGatewayGenerationPush, gatewayGenerationPush, gatewayHdTextureGeneration, noteGatewayAssetGenerations,
   resetGatewayGeneration,
-} from "../dist/code/browser/GatewayGeneration.js";
+} from "../dist/code/browser/data/GatewayGeneration.js";
 import {
   hdEffectTexturesEnabled, isHdEffectTexturePath, setHdEffectTexturesEnabled, withHdEffectTexture,
-} from "../dist/code/browser/HdEffectTextures.js";
+} from "../dist/code/browser/data/HdEffectTextures.js";
 import { ENHANCED_GRAPHICS_OVERRIDES } from "../dist/code/browser/ui/EnhancedGraphics.js";
 import { COMPARISON_GRAPHICS_OVERRIDES } from "../dist/code/browser/ui/ComparisonProfile.js";
 import { defaultSettings, settingDefinition } from "../dist/code/browser/ui/SettingsModel.js";
-import { applyRendererGraphicsSettings } from "../dist/code/browser/RendererGraphicsSettings.js";
-import { RENDER_WORKER_COMMANDS } from "../dist/code/browser/RenderWorkerClientProtocol.js";
+import { applyRendererGraphicsSettings } from "../dist/code/browser/render/RendererGraphicsSettings.js";
+import { RENDER_WORKER_COMMANDS } from "../dist/code/browser/renderworker/RenderWorkerClientProtocol.js";
 
 const BASE = "http://127.0.0.1:8090";
 const VG = "aaaaaaaaaaaaaaaaaaaa";

@@ -11,7 +11,7 @@
  */
 
 import { STOCK_ACTIONS, stockDefaultBindings } from "./StockActions.js";
-import { developerMode } from "../DeveloperMode.js";
+import { developerMode } from "../app/DeveloperMode.js";
 
 /**
  * The actions this table was built with. The stock commands added since (3.11) are in

@@ -10,7 +10,7 @@ import { missileCollisionLaunch, ownsMissileCollision } from "../dist/code/world
 import { UPDATE_FIELDS } from "../dist/code/generated/updateFields.js";
 import {
   clearProjectileFlights, launchMissile, missileSample, setProjectilePosition, stepMissile,
-} from "../dist/code/browser/MissileFlight.js";
+} from "../dist/code/browser/effects/MissileFlight.js";
 
 // 11.02 (11.11): CMSG_UPDATE_PROJECTILE_POSITION and SMSG_SET_PROJECTILE_POSITION as Wow.exe 3.3.5a 12340 has them
 // (.runtime/re-2026-11-11/vehicle2/v1-v4.c): the path 0x006fcb60, the pick 0x006fcaa0/0x006fc4a0, the sphere

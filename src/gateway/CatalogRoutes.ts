@@ -8,7 +8,7 @@
 // rejection (500). A new route is a row here instead: `serveCatalogRoute` is that block once, and
 // its memo is `DatasetIndexes.catalogs`, which `DatasetIndexes.reset()` forgets with the rest.
 //
-// The browser half is `browser/CatalogClient.ts`: a gateway process older than a row here answers
+// The browser half is `browser/data/CatalogClient.ts`: a gateway process older than a row here answers
 // 404 for it, and the client retries rather than giving up on the mechanic for the whole page.
 
 import type { IncomingMessage, ServerResponse } from "node:http";

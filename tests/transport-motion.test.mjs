@@ -1,14 +1,14 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-// 11.01 slice A1, the browser half (browser/TransportMotion.ts) and M7-3: the transport clock is the
+// 11.01 slice A1, the browser half (browser/gameobjects/TransportMotion.ts) and M7-3: the transport clock is the
 // create block's PathProgress (Object.cpp:442-454) plus the time since, modulo GAMEOBJECT_LEVEL
 // (Transport.cpp:95), and nothing else — 11.01: Wow.exe never reads a later GAMEOBJECT_DYNAMIC phase
 // word for a transport (0x0070cb60 → handler vt+0x2c = 0x005eeb70, a bare `ret`);
 // the gateway's baked track is used only when its period is the server's; and the ship is moved
 // through WorldState.poseProvider before passengers are carried, so a passenger stands on the deck
 // where the deck is this frame. Nothing here talks to a gateway: fetch and timers are fakes.
-const motion = await import("../dist/code/browser/TransportMotion.js");
+const motion = await import("../dist/code/browser/gameobjects/TransportMotion.js");
 const ships = await import("../dist/code/gateway/TransportShipPaths.js");
 const { WorldState } = await import("../dist/code/world/WorldState.js");
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");

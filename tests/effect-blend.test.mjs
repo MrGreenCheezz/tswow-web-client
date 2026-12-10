@@ -15,8 +15,8 @@ import test from "node:test";
 import * as THREE from "three";
 import {
   EVERY_GEOSET, buildModel, setBuiltModelFantasyGlow, updateBatchAppearance, // 05.10-A7a-F2
-} from "../dist/code/browser/ModelBuild.js";
-import { ModelTextureLoader } from "../dist/code/browser/TextureLoad.js";
+} from "../dist/code/browser/models/ModelBuild.js";
+import { ModelTextureLoader } from "../dist/code/browser/data/TextureLoad.js";
 
 const MATERIAL_UNLIT = 0x01;
 

@@ -50,7 +50,7 @@
  * cast record +0x48/+0x50 (the target block's location transports [assumed]), which this log does not check.
  */
 
-import type { SpellMetadata } from "../SpellMetadata.js";
+import type { SpellMetadata } from "../data/SpellMetadata.js";
 
 /** `CAST_FLAG_PENDING` (Spell.h:81): a triggered cast (Spell.cpp:4427-4428, 4484-4485). */
 export const CAST_LOG_PENDING = 0x1;

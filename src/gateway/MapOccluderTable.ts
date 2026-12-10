@@ -5,7 +5,7 @@
 //   +0x00 map id, +0x04 flags (bit 0: never clipped at the doors' depth; bit 1: also used by 0x7bd200),
 //   +0x08..+0x1f a box 0x7ccd20 grows over the points at run time, +0x20 a pointer to the points (x, y, z floats),
 //   +0x24 their count.
-// The browser builds the shadow volumes from them (`src/browser/MapOccluders.ts`). This file only reads the table and
+// The browser builds the shadow volumes from them (`src/browser/terrain/MapOccluders.ts`). This file only reads the table and
 // serves one map's records; nothing of it is stored in the project.
 //
 // Nothing is guessed when the file is not this build: a missing file, another image base, a grid centre that is not
@@ -102,7 +102,7 @@ export async function readMapOccluders(clientDirectory: string): Promise<Map<num
   return parseMapOccluders(exe);
 }
 
-/** The route's version: `/dbc/occluders/<map>?v=` (`src/browser/MapOccluderClient.ts` asks this one). */
+/** The route's version: `/dbc/occluders/<map>?v=` (`src/browser/terrain/MapOccluderClient.ts` asks this one). */
 export const MAP_OCCLUDERS_VERSION = 1;
 
 const READ = new Map<string, Promise<Map<number, MapOccluderRecordJson[]> | undefined>>();

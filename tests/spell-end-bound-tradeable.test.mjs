@@ -22,9 +22,9 @@ const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldS
 const { game } = await import("../dist/code/browser/game/Context.js");
 const cursor = await import("../dist/code/browser/game/SpellCursor.js");
 const bound = await import("../dist/code/browser/game/BoundTradeable.js");
-const { currencyTokenSlots: frameXmlCurrencyTokenSlots } = await import("../dist/code/browser/CarriedItems.js");
+const { currencyTokenSlots: frameXmlCurrencyTokenSlots } = await import("../dist/code/browser/units/CarriedItems.js");
 const { findSpellTargetItem } = await import("../dist/code/browser/framexml/FrameXmlItemTargeting.js");
-const { playerInventory } = await import("../dist/code/browser/Inventory.js");
+const { playerInventory } = await import("../dist/code/browser/game/Inventory.js");
 const { frameXmlEndBoundTradeable, frameXmlObservePendingSpells } = await import("../dist/code/browser/framexml/FrameXmlBoundTradeable.js");
 
 const offset = (name) => UPDATE_FIELDS[name].offset;

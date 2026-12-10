@@ -4,7 +4,7 @@ import * as THREE from "three";
 
 // Only the model builder is imported here, as on the page's own thread when the world draws in a worker: the login
 // screens set a fog, and their additive batches and particles compile ModelBuild's fog step.
-import { applyFogMode } from "../dist/code/browser/ModelBuild.js";
+import { applyFogMode } from "../dist/code/browser/models/ModelBuild.js";
 
 test("7.66: importing the model builder alone installs the fog function its fog step calls", () => {
   const material = new THREE.MeshBasicMaterial();

@@ -3,7 +3,7 @@ import { readFile, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
-import { SpellMetadataClient, spellButtonUsable } from "../dist/code/browser/SpellMetadata.js";
+import { SpellMetadataClient, spellButtonUsable } from "../dist/code/browser/data/SpellMetadata.js";
 import { SPELL_REQUIRED_TARGET_MASK, SPELL_REQUIRED_TARGET_MODE, spellRequiredTargeting } from "../dist/code/gateway/SpellMetadata.js";
 import { parseSpellShapeshiftFormBonuses } from "../dist/code/gateway/SpellShapeshiftForms.js";
 
@@ -439,7 +439,7 @@ test("served v=16 columns match Spell.dbc on every row; the shaman's totems land
 });
 
 test("the browser refuses a v=16 field that is not what it says", async () => {
-  const { SpellMetadataClient } = await import("../dist/code/browser/SpellMetadata.js");
+  const { SpellMetadataClient } = await import("../dist/code/browser/data/SpellMetadata.js");
   const row = (extra) => ({
     id: 3599, name: "Опаляющий тотем", rank: "Уровень 1", description: "", iconId: 0, iconPath: "",
     passive: false, hidden: false, powerType: 0, powerCost: 0, powerCostPercent: 9, recoveryTime: 0,
@@ -643,7 +643,7 @@ test("served v=17 columns match Spell.dbc and SummonProperties.dbc on every row 
 });
 
 test("the browser asks v=19; a batch without v=19's category is asked once more past the cache", async () => {
-  const { SpellMetadataClient } = await import("../dist/code/browser/SpellMetadata.js");
+  const { SpellMetadataClient } = await import("../dist/code/browser/data/SpellMetadata.js");
   const row = (extra) => ({
     id: 3599, name: "Опаляющий тотем", rank: "", description: "", iconId: 0, iconPath: "",
     passive: false, hidden: false, powerType: 0, powerCost: 0, powerCostPercent: 9, recoveryTime: 0,

@@ -3,7 +3,7 @@ import test from "node:test";
 import { UPDATE_FIELDS } from "../dist/code/generated/updateFields.js";
 import { WorldState } from "../dist/code/world/WorldState.js";
 import { WorldStore } from "../dist/code/world/WorldStore.js";
-import { InventoryWatch, inventoryWatch, playerInventory } from "../dist/code/browser/Inventory.js";
+import { InventoryWatch, inventoryWatch, playerInventory } from "../dist/code/browser/game/Inventory.js";
 
 // In a crowd the store changes every frame, and two consumers rebuilt the player's inventory on
 // every one of those flushes: the bags' redraw guard and the stock containers' signatures. Nothing a

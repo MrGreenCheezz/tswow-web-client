@@ -20,9 +20,9 @@ import { dbcDirectory } from "../tools/paths.mjs";
 import {
   TerrainSplatClient, applyTerrainSplat, setTerrainSpecularStrength, terrainSpecularStrength,
   terrainSpecularStrengthValue, terrainSplatSpecularMasks,
-} from "../dist/code/browser/TerrainSplat.js";
-import { applyWorldLight, createWorldLightUniforms } from "../dist/code/browser/WorldLighting.js";
-import { renderSwitches, resetRenderSwitches, setRenderSwitches } from "../dist/code/browser/RenderSwitches.js";
+} from "../dist/code/browser/terrain/TerrainSplat.js";
+import { applyWorldLight, createWorldLightUniforms } from "../dist/code/browser/lighting/WorldLighting.js";
+import { renderSwitches, resetRenderSwitches, setRenderSwitches } from "../dist/code/browser/render/RenderSwitches.js";
 import {
   assertDeclaredBeforeUse, declarations, preprocess, resolveIncludes, typeCheck, typeOf,
 } from "./glsl-static-check.mjs";
@@ -440,7 +440,7 @@ test("the renderer sets the specular strength with the baked shadow's, once per 
 // ---------------------------------------------------------------- 05.10 review (7.16 Б/Г)
 
 test("05.10 review: the specular program with MCCV, micro-normals and shadows — every combination", async () => {
-  const { setTerrainSplatMicroNormals } = await import("../dist/code/browser/TerrainSplat.js");
+  const { setTerrainSplatMicroNormals } = await import("../dist/code/browser/terrain/TerrainSplat.js");
   for (const painted of [false, true]) for (const micro of [false, true]) for (const shadows of [false, true]) {
     const label = JSON.stringify({ painted, micro, shadows });
     const material = new THREE.MeshLambertMaterial({ color: 0x426b45 });
@@ -480,7 +480,7 @@ test("05.10 review: the specular program with MCCV, micro-normals and shadows �
 });
 
 test("05.10 review: Wow.exe's terrain constants — c[18] repeat and c[27].w exponent", async () => {
-  const { SPLAT_REPEAT, TERRAIN_SPECULAR_EXPONENT } = await import("../dist/code/browser/TerrainSplat.js");
+  const { SPLAT_REPEAT, TERRAIN_SPECULAR_EXPONENT } = await import("../dist/code/browser/terrain/TerrainSplat.js");
   // c[18] = (-K, -K, 0, 0), K = -1 / -4.166667 (0x00A3FDD4 → 0x00D254A8 → 0x00D25488 in 0x007C3D90;
   // uploaded by 0x007D0050): one texture per 4.1667 yards, eight per 33.33-yard chunk, 16 chunks a tile.
   assert.equal(SPLAT_REPEAT, Math.round((533.3333 / 16 / 4.166667) * 16));

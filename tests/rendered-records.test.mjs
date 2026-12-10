@@ -7,7 +7,7 @@ import ts from "typescript";
 // present from the creation literal on and is cleared with `= undefined`, never `delete`: deleting
 // a property that was not the last one added turns the object into a slow dictionary for good.
 
-const source = await readFile(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
+const source = await readFile(new URL("../src/browser/render/WorldRenderer3D.ts", import.meta.url), "utf8");
 const file = ts.createSourceFile("WorldRenderer3D.ts", source, ts.ScriptTarget.Latest, true);
 
 const RECORDS = ["RenderedEnvironment", "PosedModel", "RenderedUnit", "RenderedGameObject", "RenderedMount"];

@@ -10,16 +10,16 @@ import * as THREE from "three";
 import { parseAdtPlacements } from "../tools/adt-placements.mjs";
 import { parseWmoVisual, wmoDependencies, wmoGroupMeshes } from "../tools/wmo-visual.mjs";
 import { encodeWwm } from "../tools/wwm.mjs";
-import { decodeWwm } from "../dist/code/browser/WmoModel.js";
-import { placeEnvironmentNode, setOutsideInView } from "../dist/code/browser/WorldRenderer3D.js";
-import { SHADOW_FAR_LAYER, SHADOW_PROXY_LAYER } from "../dist/code/browser/CascadedShadows.js";
-import { createWmoPortalWalkScratch } from "../dist/code/browser/WmoOcclusion.js";
+import { decodeWwm } from "../dist/code/browser/wmo/WmoModel.js";
+import { placeEnvironmentNode, setOutsideInView } from "../dist/code/browser/render/WorldRenderer3D.js";
+import { SHADOW_FAR_LAYER, SHADOW_PROXY_LAYER } from "../dist/code/browser/lighting/CascadedShadows.js";
+import { createWmoPortalWalkScratch } from "../dist/code/browser/wmo/WmoOcclusion.js";
 import {
   WMO_GROUP_ALWAYS_DRAW, createWmoCameraWalkState, walkWmoFromCamera, wmoCameraWalkNote, wmoCameraWalkStale,
   wmoGroupIsRoom, wmoGroupOfCollision, wmoGroupTwinCount, wmoGroupTwinsUncertain, wmoHasOutdoorGroup, wmoPlacementOwns, wmoPortalPlanes, wmoWalkReachedOutside,
-} from "../dist/code/browser/WmoCameraWalk.js";
+} from "../dist/code/browser/wmo/WmoCameraWalk.js";
 import { CollisionMesh, CollisionWorld } from "../dist/code/browser/game/Collision.js";
-import { createMapOccluderFrame, mapOccluderMode, mapOccludersForModel } from "../dist/code/browser/MapOccluders.js";
+import { createMapOccluderFrame, mapOccluderMode, mapOccludersForModel } from "../dist/code/browser/terrain/MapOccluders.js";
 import { readMapOccluders } from "../dist/code/gateway/MapOccluderTable.js";
 import {
   assertGuard, assertOrder, callArguments, readSource, rendererHarness, rendererMember, withInertFields,

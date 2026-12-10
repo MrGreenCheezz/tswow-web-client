@@ -12,11 +12,11 @@ import { WWM_TRIANGLE_BUDGET, encodeWwm, encodeWwmGroup } from "../tools/wwm.mjs
 import {
   WMO_FOG_UNBOUNDED, decodeWwm, decodeWwmGroup, wmoFogAt, wmoLandFogActive, wmoLandFogAt,
   wmoRunIsInterior, wmoVertexLight,
-} from "../dist/code/browser/WmoModel.js";
+} from "../dist/code/browser/wmo/WmoModel.js";
 import {
   placeEnvironmentNode, wmoGroupBoxes, wmoGroupsInRange, wmoShellRange,
-} from "../dist/code/browser/WorldRenderer3D.js";
-import { selectWmoPortalGroups } from "../dist/code/browser/WmoOcclusion.js";
+} from "../dist/code/browser/render/WorldRenderer3D.js";
+import { selectWmoPortalGroups } from "../dist/code/browser/wmo/WmoOcclusion.js";
 
 function chunk(tag, payload) {
   const header = Buffer.alloc(8);

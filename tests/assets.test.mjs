@@ -7,9 +7,9 @@ import {
   parseWmoDoodads, parseWmoVisual, wmoDependencies, wmoGroupMeshes,
 } from "../tools/wmo-visual.mjs";
 import { encodeWwm, encodeWwmGroup, WWM_TRIANGLE_BUDGET } from "../tools/wwm.mjs";
-import { decodeVisualModel } from "../dist/code/browser/Terrain.js";
-import { decodeWwm, decodeWwmGroup } from "../dist/code/browser/WmoModel.js";
-import { VISUAL_MODEL_ROUTE_VERSION } from "../dist/code/browser/Wvm.js";
+import { decodeVisualModel } from "../dist/code/browser/terrain/Terrain.js";
+import { decodeWwm, decodeWwmGroup } from "../dist/code/browser/wmo/WmoModel.js";
+import { VISUAL_MODEL_ROUTE_VERSION } from "../dist/code/browser/models/Wvm.js";
 
 test("ADT visual placements retain full paths and convert client coordinates", () => {
   const worldMid = 0.5 * 64 * 533.33333333;

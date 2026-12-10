@@ -6,8 +6,8 @@ import test from "node:test";
 import { readAdtLiquid } from "../tools/adt-liquid.mjs";
 import {
   AUTHORED_LIQUID_UV_SCALE, AuthoredLiquidClient, parseAuthoredLiquidTile, pushAuthoredLiquidCellUvs,
-} from "../dist/code/browser/WaterAuthored.js";
-import { liquidMotionOfRow, pushTerrainLiquidCellUvs, pushLiquidCellUvs, pushWmoLiquidVertexUv } from "../dist/code/browser/Water.js";
+} from "../dist/code/browser/water/WaterAuthored.js";
+import { liquidMotionOfRow, pushTerrainLiquidCellUvs, pushLiquidCellUvs, pushWmoLiquidVertexUv } from "../dist/code/browser/water/Water.js";
 import { adtLiquidRequest, adtLiquidFile } from "../dist/code/gateway/AdtLiquidRoute.js";
 
 // 15.11 water12 (7.09 slice B, 7.31): the authored liquid layers of a client ADT — the reader

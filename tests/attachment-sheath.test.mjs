@@ -3,12 +3,12 @@ import test from "node:test";
 import {
   SHEATH_MELEE, SHEATH_RANGED, SHEATH_UNARMED,
   attachmentPoint, attachmentRefusal, attachmentRotation, stowedOnBack, stowedOnHip,
-} from "../dist/code/browser/Attachment.js";
+} from "../dist/code/browser/models/Attachment.js";
 import { charSelectWears, figureSheath } from "../dist/code/browser/glue/CharSelectWorn.js"; // 05.10-A7a-H
 import {
   ATTACHMENT_BACK, ATTACHMENT_HAND_LEFT, ATTACHMENT_HAND_RIGHT, ATTACHMENT_HIP_LEFT,
   ATTACHMENT_HIP_RIGHT, ATTACHMENT_SHIELD,
-} from "../dist/code/browser/Wvm.js";
+} from "../dist/code/browser/models/Wvm.js";
 
 // V1: stowed back-carriers ride attachment 12 — grounded in Item.dbc SheatheType over this
 // dataset (2H→1, staff→2, shield→4) and in the playable models' own attachment tables, where 12

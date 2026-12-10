@@ -280,7 +280,7 @@ test("an <IMG> src reaches the element only through the host's texture resolver,
   // loads its own art. The renderer hands `src` to the host's resolver (`/texture?path=…` in every
   // mount; the world mount lets through nothing but its own gateway's icon routes), so the element
   // never gets the page's string as its URL.
-  const { trustedGatewayIconUrl } = await import("../dist/code/browser/GatewayGeneration.js");
+  const { trustedGatewayIconUrl } = await import("../dist/code/browser/data/GatewayGeneration.js");
   const vm = new GlueLuaVm();
   const bridge = new FrameXmlUiBridge();
   const binder = new GlueWidgetBinder(vm, bridge);

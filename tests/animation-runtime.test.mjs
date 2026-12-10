@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { addSkinnedClips, buildSkinnedTemplateFrom, mergeSkinnedClips, skinnedClipsBoneSpan, instantiateSkinned } from "../dist/code/browser/AnimatedModel.js";
+import { addSkinnedClips, buildSkinnedTemplateFrom, mergeSkinnedClips, skinnedClipsBoneSpan, instantiateSkinned } from "../dist/code/browser/models/AnimatedModel.js";
 import * as THREE from "three";
 
 // Merged 2026-10-20 from 3 files; each block below is one former file,

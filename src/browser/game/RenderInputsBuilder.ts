@@ -21,16 +21,16 @@ import type { VehicleCatalog } from "../../world/VehicleDbc.js";
 import type { WorldObjectState } from "../../world/WorldState.js";
 import type { RangedRepeatMarks } from "../../world/RangedRepeatMarks.js"; // 5.05 (15.11, bow9)
 import { UPDATE_FIELDS } from "../../generated/updateFields.js";
-import { GAMEOBJECT_RANGE, gameObjectWithinAdmissionRange } from "../GameObjectTransportAdmission.js";
-import { hypot2 } from "../GroundCover.js";
-import { frameBudgetProbe } from "../FrameBudgetProbe.js"; // 22.10 ARC-2 S4b
-import { gatewayGenerationPush } from "../GatewayGeneration.js"; // 22.10 ARC-2 S4b
-import { enchantGlowTables, type ItemEnchantmentClient } from "../ItemEnchantments.js";
-import { renderSwitchesPush } from "../RenderSwitches.js"; // 22.10 ARC-2 S4b
-import type { RenderInputs } from "../RenderInputs.js";
-import { pendingOwnSheathRequest } from "../SheathCeremony.js"; // 5.05 (15.11, combat7)
-import type { SpellMetadata } from "../SpellMetadata.js";
-import { spellAttributeWordsOf } from "../SpellRows.js";
+import { GAMEOBJECT_RANGE, gameObjectWithinAdmissionRange } from "../gameobjects/GameObjectTransportAdmission.js";
+import { hypot2 } from "../terrain/GroundCover.js";
+import { frameBudgetProbe } from "../render/FrameBudgetProbe.js"; // 22.10 ARC-2 S4b
+import { gatewayGenerationPush } from "../data/GatewayGeneration.js"; // 22.10 ARC-2 S4b
+import { enchantGlowTables, type ItemEnchantmentClient } from "../data/ItemEnchantments.js";
+import { renderSwitchesPush } from "../render/RenderSwitches.js"; // 22.10 ARC-2 S4b
+import type { RenderInputs } from "../renderworker/RenderInputs.js";
+import { pendingOwnSheathRequest } from "../units/SheathCeremony.js"; // 5.05 (15.11, combat7)
+import type { SpellMetadata } from "../data/SpellMetadata.js";
+import { spellAttributeWordsOf } from "../data/SpellRows.js";
 import { UnitGroundNormals, type UnitGroundSources } from "./UnitGroundNormals.js"; // 05.11 (6.44)
 import { viewSubjectIn, type ViewSubjectState } from "./ViewSubject.js";
 

@@ -6,7 +6,7 @@ import {
 } from "./source-pins.mjs";
 import * as THREE from "three";
 
-// 11.02-H: where a vehicle passenger is drawn and which pose it holds (browser/VehiclePassengerPose.ts),
+// 11.02-H: where a vehicle passenger is drawn and which pose it holds (browser/units/VehiclePassengerPose.ts),
 // by Wow.exe 3.3.5a's rules (Ghidra, read-only, .runtime/re-2026-10-03/l1102h): the seat attachment
 // table 0x00a2d3f0, the seat matrix 0x007490f0 (Rz(f − yaw) · Rx(roll) · Ry(pitch), AttachmentOffset,
 // PassengerAttachmentID 0x00748400), the ride animations 0x00747b20/0x007485b0, HIDE_PASSENGER
@@ -14,14 +14,14 @@ import * as THREE from "three";
 const {
   VEHICLE_SEAT_ATTACHMENT_POINTS, VehiclePassengerPoser, findAttachment, passengerSeatRotation, placeOnSeatAttachment,
   seatRotationWithoutAttachment, vehicleSeatAttachmentPoint,
-} = await import("../dist/code/browser/VehiclePassengerPose.js");
+} = await import("../dist/code/browser/units/VehiclePassengerPose.js");
 const {
   SEAT_FLAG_HAS_UPPER_ANIM_FOR_RIDE, passengerSeatAnimations, seatPoseFamily, seatPoseWanted, vehiclePassengerSeatPose,
   vehicleSeatTransition,
-} = await import("../dist/code/browser/VehicleSeatPose.js");
+} = await import("../dist/code/browser/units/VehicleSeatPose.js");
 const {
   M2_TO_SCENE, chooseAnimation, needsSidecarAnimations, poseAnimation, poseAnimationFamily, poseTransition,
-} = await import("../dist/code/browser/AnimatedModel.js");
+} = await import("../dist/code/browser/models/AnimatedModel.js");
 const { ANIMATION_IDS } = await import("../dist/code/generated/animations.js");
 const { MOVEMENT_FLAGS } = await import("../dist/code/world/MovementProtocol.js");
 const {

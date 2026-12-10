@@ -9,7 +9,7 @@ import { game } from "../game/Context.js";
 import {
   MINIMAP_TILE_PIXELS, MINIMAP_YARDS_PER_PIXEL, clampToCircle, minimapBlip, minimapPixel,
   minimapTileOf, minimapWorldAt, type MinimapPixel, type WorldPoint,
-} from "../MinimapGeometry.js";
+} from "../minimap/MinimapGeometry.js";
 import {
   MINIMAP_CORPSE_ARROW_TEXTURE, MINIMAP_CORPSE_POI_ICON, MINIMAP_DEFAULT_INDOOR_ZOOM, MINIMAP_DEFAULT_OUTDOOR_ZOOM,
   MINIMAP_GROUP_ARROW_TEXTURE, MINIMAP_ICON_UNITS, MINIMAP_MASK_TEXTURE, MINIMAP_OBJECT_CELL, MINIMAP_OBJECT_ICONS_TEXTURE,
@@ -23,7 +23,7 @@ import { townTrackedCell, townTrackerShowsSubName, trivialQuestsTracked } from "
 import { readField, unit as unitField, worldObject } from "../../world/Fields.js";
 import { GROUPTYPE_RAID } from "../../world/GroupProtocol.js";
 import { UNIT_NPC_FLAG_FLIGHTMASTER } from "../../world/QuestGiverMarker.js";
-import type { AreaPoiInfo } from "../AreaClient.js";
+import type { AreaPoiInfo } from "../data/AreaClient.js";
 // 3.13 (07.11): the guide arrows and the hover tooltip, as Wow.exe 0x007f44a0 and 0x0057c720.
 import { minimapGuideArrowInside, minimapGuideMarks, type MinimapGuideCandidate } from "./MinimapGuideArrows.js";
 import {
@@ -39,18 +39,18 @@ import { toggleTrackingMenu, trackingMatcher } from "./Tracking.js";
 import { toggleWorldMap } from "./WorldMap.js";
 import { setTip } from "./Widgets.js";
 import { partyBlipMembers } from "../game/PartyPositions.js";
-import { activeGossipPoi, type GossipPoiMark } from "../GossipPoi.js"; // 3.13
+import { activeGossipPoi, type GossipPoiMark } from "../game/GossipPoi.js"; // 3.13
 import { minimapPingFraction } from "../framexml/FrameXmlMinimapPing.js"; // 7.57 (11.11)
 import { SPIRIT_HEALER_POI_ICON } from "../../world/SpiritHealerMark.js"; // 3.13 (11.11)
 import {
   drawGossipPoi, minimapPoiIconCell, MINIMAP_GUIDE_ARROW_TEXTURE, MINIMAP_POI_ICONS_TEXTURE, type GossipPoiPlacement,
 } from "./MinimapGossipPoi.js"; // 3.13
 // 05.10-A7b-4 (7.13/7.14): the located area (WMO room → grid → map) and the building's own minimap.
-import { drawLiveWmoMinimap, liveAreaIdAt, liveIndoorZoneTexts, liveWmoMinimapApplies, liveWmoMinimapRevision } from "../AreaLocatorLive.js";
+import { drawLiveWmoMinimap, liveAreaIdAt, liveIndoorZoneTexts, liveWmoMinimapApplies, liveWmoMinimapRevision } from "../terrain/AreaLocatorLive.js";
 // 3.13 (15.11): objects in a building — hidden from a player in another, grey to a player outside (0x0057F7F0).
 import {
   MINIMAP_WMO_GREY, MinimapWmoMembership, minimapWmoVerdict, type MinimapWmoSources,
-} from "../MinimapWmoMembership.js";
+} from "../minimap/MinimapWmoMembership.js";
 
 /**
  * The minimap: the client's own baked tiles under the character, with the zone name and the

@@ -8,7 +8,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import * as THREE from "three";
 
-import { LiquidTextureClient, buildLiquidMaterial } from "../dist/code/browser/Water.js";
+import { LiquidTextureClient, buildLiquidMaterial } from "../dist/code/browser/water/Water.js";
 
 const ROWS = {
   1: { soundBank: 0, family: "lake_a", textures: ["XTextures\\river\\lake_a.%d.blp"] },

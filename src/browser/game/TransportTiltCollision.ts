@@ -4,7 +4,7 @@ import { CollisionMesh, CollisionWorld } from "./Collision.js";
 
 /**
  * 11.01 (15.11): the collision of a lift car turned beyond its heading by its TransportRotation.dbc keys (194301 and 194303
- * in the dataset; browser/TransportRotation.ts). Wow.exe's game object entity carries the object's whole matrix — the
+ * in the dataset; browser/gameobjects/TransportRotation.ts). Wow.exe's game object entity carries the object's whole matrix — the
  * rotation the model is drawn with (0x0070c700), which the path writes every frame (0x0070dc10) — so its floor tilts with
  * it. The colliders here keep a yaw-only frame (DynamicColliderProbe.ts: vertical rays, a level cylinder), so the tilt
  * goes into the mesh instead: the car's own mesh (`scale · v`, TransportCollision.ts) turned by the part of the rotation

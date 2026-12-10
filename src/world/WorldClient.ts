@@ -1,7 +1,7 @@
 import { OPCODES } from "../generated/opcodes.js";
 import { MirrorImages, buildGetMirrorImageData } from "./MirrorImages.js"; // 05.10-A7a-H 6.11б
-import { playerInventory, slotAt, stackCount } from "../browser/Inventory.js";
-import { carriedOutsideBags } from "../browser/CarriedItems.js"; // L1 (2.05)
+import { playerInventory, slotAt, stackCount } from "../browser/game/Inventory.js";
+import { carriedOutsideBags } from "../browser/units/CarriedItems.js"; // L1 (2.05)
 import { GO_DESPAWN_ANIM_INDEX } from "./GameObjectDespawn.js"; // 11.11 (6.03)
 import { buildBuyItemInSlot } from "./VendorSlotProtocol.js"; // L1 (3.23)
 import { PacketReader } from "../protocol/PacketReader.js";
@@ -947,9 +947,9 @@ export class WorldClient {
   autoDismountFlying: () => boolean = () => false; // 5.05 (11.11)
   /** 5.05 (11.11): the CVar autoStand (0x00bd08f8, default "1") 0x0071b090 reads before a seated cast stands up. */
   autoStand: () => boolean = () => true; // 5.05 (11.11)
-  /** 5.05 (15.11, combat7): an OverrideSpellData row by id (browser/OverrideSpellClient.ts); none until the rows land. */
+  /** 5.05 (15.11, combat7): an OverrideSpellData row by id (browser/data/OverrideSpellClient.ts); none until the rows land. */
   overrideSpellRow: (id: number) => OverrideSpellRow | undefined = () => undefined; // 5.05 (15.11, combat7)
-  /** 11.02 (15.11, vehicle8): a vehicle's VehicleSeat row for a slot (browser/VehicleClient.ts); none until the rows land. */
+  /** 11.02 (15.11, vehicle8): a vehicle's VehicleSeat row for a slot (browser/data/VehicleClient.ts); none until the rows land. */
   vehicleSeatRow: (vehicleId: number, slot: number) => CastPreflightSeat | undefined = () => undefined; // 11.02 (15.11, vehicle8)
   /** L15 5.05: the range of the controller's spell for the player against a target (0x00802c30); the browser's. */
   autoRangedLimits: (spellId: number, player: WorldObjectState, target: WorldObjectState) => AutoRangedLimits | undefined = () => undefined; // L15 5.05
@@ -3783,7 +3783,7 @@ export class WorldClient {
   /**
    * `CMSG_REPAIR_ITEM` at the open merchant (2.02): one item by guid, or everything with 0n, and
    * whether the guild bank pays. The price check and the merchant's repair flag are the caller's
-   * (browser/Repair.ts), as they are the original client's; the realm decides the rest.
+   * (browser/game/Repair.ts), as they are the original client's; the realm decides the rest.
    */
   repairAtVendor(itemGuid: bigint, guildBank: boolean): void {
     const vendor = this.vendor;

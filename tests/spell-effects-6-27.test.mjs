@@ -6,15 +6,15 @@ import {
   PARTICLE_FLAG_SPHERE_STOP_AT_CENTRE, PARTICLE_FLAG_SPHERE_STRAIGHT_UP, PARTICLE_FLAG_TAIL, PARTICLE_FLAG_UNFOGGED,
   PARTICLE_FLAG_VELOCITY_HEAD, createParticleSystem, createQuadBuffers, particleAppearance, particleCapacity,
   particleQuadsPerParticle, stepParticles, writeParticleQuads,
-} from "../dist/code/browser/Particles.js";
-import { buildModelEffects, disposeModelEffects, setModelEffectsGround, updateModelEffects } from "../dist/code/browser/ParticleRender.js";
+} from "../dist/code/browser/effects/Particles.js";
+import { buildModelEffects, disposeModelEffects, setModelEffectsGround, updateModelEffects } from "../dist/code/browser/effects/ParticleRender.js";
 import {
   SPELL_GLOW_KNEE, SPELL_SOFT_GROUND, spellGlowColour, spellParticleLookOf, spellSoftGroundFade,
-} from "../dist/code/browser/SpellParticleLook.js";
+} from "../dist/code/browser/effects/SpellParticleLook.js";
 import {
   SPELL_LIGHT_GATHER, SPELL_LIGHT_LIMIT, SPELL_LIGHT_PEAK, SPELL_LIGHT_RADIUS, SpellLights, gatheredSpellLight,
   spellLightIntensity,
-} from "../dist/code/browser/SpellLights.js";
+} from "../dist/code/browser/lighting/SpellLights.js";
 import { ENHANCED_GRAPHICS_OVERRIDES } from "../dist/code/browser/ui/EnhancedGraphics.js";
 import { COMPARISON_GRAPHICS_OVERRIDES } from "../dist/code/browser/ui/ComparisonProfile.js";
 import { settingDefinition } from "../dist/code/browser/ui/SettingsModel.js";

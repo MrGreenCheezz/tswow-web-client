@@ -9,9 +9,9 @@ import { encodeWvaAnimations } from "../tools/wvm.mjs";
 import { isUnitModelPath, visualModelNamespace } from "../tools/visual-model-key.mjs";
 import {
   addSkinnedClips, buildSkinnedTemplateFrom, chooseAnimation, chooseClipVariation, clipReplays, drawClipVariation, playedSeconds, playsAs,
-} from "../dist/code/browser/AnimatedModel.js";
-import { decodeWvaAnimations, decodeWvaAnimationsPacked } from "../dist/code/browser/Wvm.js";
-import { unpackWvaAnimations } from "../dist/code/browser/WvaAnimationDecode.js";
+} from "../dist/code/browser/models/AnimatedModel.js";
+import { decodeWvaAnimations, decodeWvaAnimationsPacked } from "../dist/code/browser/models/Wvm.js";
+import { unpackWvaAnimations } from "../dist/code/browser/models/WvaAnimationDecode.js";
 import { visualModelCacheNamespace } from "../dist/code/gateway/Gateway.js";
 
 let archives;

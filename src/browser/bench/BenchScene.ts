@@ -8,9 +8,9 @@
 import { WorldState, type WorldObjectState } from "../../world/WorldState.js";
 import { UPDATE_FIELDS } from "../../generated/updateFields.js";
 import { MOVEMENT_FLAGS } from "../../world/MovementProtocol.js";
-import type { UnitModel } from "../CreatureModelClient.js";
-import { NO_RENDER_LOOKUPS, type RenderLookups } from "../RenderLookups.js";
-import type { RenderFrameTime } from "../WorldRenderer3D.js";
+import type { UnitModel } from "../data/CreatureModelClient.js";
+import { NO_RENDER_LOOKUPS, type RenderLookups } from "../renderworker/RenderLookups.js";
+import type { RenderFrameTime } from "../render/WorldRenderer3D.js";
 import type { SettingValues } from "../ui/SettingsModel.js";
 import type { BenchCastsConfig } from "./BenchSpellCasts.js";
 

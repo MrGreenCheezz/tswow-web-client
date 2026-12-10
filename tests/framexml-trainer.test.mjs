@@ -118,7 +118,7 @@ const { PacketReader } = await import("../dist/code/protocol/PacketReader.js");
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
 const {
   spellLearnEffectsFrom, SPELL_LEARN_EFFECTS_ROUTE_VERSION, SPELL_LEARN_EFFECTS_ROUTE_PATH,
-} = await import("../dist/code/browser/SpellLearnEffectsClient.js");
+} = await import("../dist/code/browser/data/SpellLearnEffectsClient.js");
 const { SPELL_LEARN_EFFECTS_VERSION, loadSpellLearnEffects } = await import("../dist/code/gateway/SpellLearnEffectsMetadata.js");
 const { CATALOG_ROUTES } = await import("../dist/code/gateway/CatalogRoutes.js");
 
@@ -1198,7 +1198,7 @@ const { WorldClient } = await import("../dist/code/world/WorldClient.js");
 const { OPCODES } = await import("../dist/code/generated/opcodes.js");
 const { PacketReader } = await import("../dist/code/protocol/PacketReader.js");
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
-const { spellLearnEffectsFrom } = await import("../dist/code/browser/SpellLearnEffectsClient.js");
+const { spellLearnEffectsFrom } = await import("../dist/code/browser/data/SpellLearnEffectsClient.js");
 
 function row(spellId, usable, requiredLevel = 1) {
   return {

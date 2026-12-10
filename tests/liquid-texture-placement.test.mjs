@@ -6,7 +6,7 @@ import * as THREE from "three";
 import {
   LIQUID_ANIMATION_PERIOD_MS, LIQUID_MOTION_NONE, LIQUID_UV_PER_YARD, buildLiquidMaterial, liquidFrameAt,
   liquidMotionOf, liquidMotionOfRow, parseLiquidTypes, pushLiquidCellUvs, updateLiquidMaterial,
-} from "../dist/code/browser/Water.js";
+} from "../dist/code/browser/water/Water.js";
 import { loadLiquidRows } from "../dist/code/gateway/LiquidMetadata.js";
 import { dbcDirectory } from "../tools/paths.mjs";
 

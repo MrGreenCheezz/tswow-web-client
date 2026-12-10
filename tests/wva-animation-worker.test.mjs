@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { encodeWvaAnimations } from '../tools/wvm.mjs';
-import { decodeWvaAnimations } from '../dist/code/browser/Wvm.js';
-import { EnvironmentClient, decodedResidencyCost } from '../dist/code/browser/Terrain.js';
-import { decodeWvaAnimationRequest, unpackWvaAnimations } from '../dist/code/browser/WvaAnimationDecode.js';
-import { WvaAnimationDecodeClient, WVA_ANIMATION_DECODE_LIMIT } from '../dist/code/browser/WvaAnimationDecodeClient.js';
+import { decodeWvaAnimations } from '../dist/code/browser/models/Wvm.js';
+import { EnvironmentClient, decodedResidencyCost } from '../dist/code/browser/terrain/Terrain.js';
+import { decodeWvaAnimationRequest, unpackWvaAnimations } from '../dist/code/browser/models/WvaAnimationDecode.js';
+import { WvaAnimationDecodeClient, WVA_ANIMATION_DECODE_LIMIT } from '../dist/code/browser/models/WvaAnimationDecodeClient.js';
 
 const settle = async (turns = 6) => {
   for (let turn = 0; turn < turns; turn++) await new Promise(resolve => setImmediate(resolve));

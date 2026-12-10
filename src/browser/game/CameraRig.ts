@@ -1,7 +1,7 @@
 import {
   CAMERA_FIRST_PERSON_DISTANCE, CAMERA_MAX_DISTANCE, CAMERA_MIN_DISTANCE, // 3.11: CAMERA_DEFAULT_PITCH was the old follow's
   boomAnchor, createCamera, type Vector3,
-} from "../SimpleScene.js";
+} from "../ui/SimpleScene.js";
 import { boomLimits, type CollisionWorld } from "./Collision.js";
 import { FLOOR_SEARCH_DEPTH } from "./Physics.js";
 import { MOVEMENT_FLAGS } from "../../world/MovementProtocol.js";

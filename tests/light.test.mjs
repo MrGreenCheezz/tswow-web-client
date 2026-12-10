@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { advanceGameTime, formatGameTime, halfMinuteOfDay, parseLoginSetTimeSpeed } from "../dist/code/world/GameTimeProtocol.js";
-import { lightOverrideWeight, resolveLighting, skyboxAnimationTimeMs } from "../dist/code/browser/LightClient.js";
+import { lightOverrideWeight, resolveLighting, skyboxAnimationTimeMs } from "../dist/code/browser/lighting/LightClient.js";
 import { eyeUnderwater } from "../dist/code/browser/game/Physics.js";
 
 function timeSpeedPacket({ minute, hour, weekday = 3, day = 14, month = 7, year = 26, speed = 1 / 60 }) {
@@ -597,7 +597,7 @@ test("a missing light sample clears the previous map's authored skybox", async (
 });
 
 test("a liquid cell's class comes out of the flag byte the map file already carries", async () => {
-  const { liquidClassOf } = await import("../dist/code/browser/Water.js");
+  const { liquidClassOf } = await import("../dist/code/browser/water/Water.js");
   // MAP_LIQUID_TYPE_WATER 0x01, OCEAN 0x02, MAGMA 0x04, SLIME 0x08, DARK_WATER 0x10. Every cell
   // used to draw as one translucent blue sheet because this byte was read and then discarded.
   assert.equal(liquidClassOf(0x01), "water");
@@ -616,7 +616,7 @@ test("a liquid cell's class comes out of the flag byte the map file already carr
 });
 
 test("the liquid row beats the flag byte, because one row of the table lies about itself", async () => {
-  const { liquidClassOf } = await import("../dist/code/browser/Water.js");
+  const { liquidClassOf } = await import("../dist/code/browser/water/Water.js");
   const { liquidClassFromTexture } = await import("../dist/code/gateway/LiquidMetadata.js");
 
   // Row 181, "Orange Slime": sound bank 0, which the map file's flag repeats as water, and a

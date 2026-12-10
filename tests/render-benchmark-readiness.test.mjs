@@ -3,7 +3,7 @@ import test from "node:test";
 
 import {
   RenderBenchmarkReadinessTracker,
-} from "../dist/code/browser/RenderBenchmarkReadiness.js";
+} from "../dist/code/browser/bench/RenderBenchmarkReadiness.js";
 
 const accounting = Object.freeze({
   cpu: Object.freeze({ uniqueRetainedBytes: 1, uniqueResources: 1, owners: 1, references: 1, sharedResources: 0 }),

@@ -117,7 +117,7 @@ async function main() {
   }
   // A player's own account settings (the `settings` object of a freeze recording, or a file of just
   // those values): the harness pushes them to the renderer the way the page does
-  // (src/browser/RendererGraphicsSettings.ts), over the scenario's own graphics block. Part of the
+  // (src/browser/render/RendererGraphicsSettings.ts), over the scenario's own graphics block. Part of the
   // config, so only runs with the same settings share a config hash.
   const settingsFile = value('--settings');
   if (settingsFile) {

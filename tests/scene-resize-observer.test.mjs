@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { SimpleScene } from "../dist/code/browser/SimpleScene.js";
+import { SimpleScene } from "../dist/code/browser/ui/SimpleScene.js";
 
 // The 2D overlay read `getBoundingClientRect` once a frame, after the frame had already written to
 // the page, which forced a layout in the middle of every frame. It is told its size by a

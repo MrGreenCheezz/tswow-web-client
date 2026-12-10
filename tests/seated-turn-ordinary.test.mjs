@@ -7,7 +7,7 @@ import { game } from "../dist/code/browser/game/Context.js";
 import * as current from "../dist/code/browser/input/Movement.js";
 import { setRideCarriers } from "../dist/code/browser/input/MovementRide.js";
 import { TransportCollision } from "../dist/code/browser/game/TransportCollision.js";
-import { startVehicleData } from "../dist/code/browser/VehicleClient.js";
+import { startVehicleData } from "../dist/code/browser/data/VehicleClient.js";
 import { OPCODES } from "../dist/code/generated/opcodes.js";
 import { UPDATE_FIELDS } from "../dist/code/generated/updateFields.js";
 import { PacketWriter } from "../dist/code/protocol/index.js";

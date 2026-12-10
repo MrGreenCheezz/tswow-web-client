@@ -1,6 +1,6 @@
 import { UPDATE_FIELDS } from "../../generated/updateFields.js";
 import { game } from "./Context.js";
-import type { SoundChannel } from "../Sound.js";
+import type { SoundChannel } from "../sound/Sound.js";
 
 /**
  * The noises the game makes about itself, as opposed to the ones the server asks for by number.

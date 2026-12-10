@@ -23,7 +23,7 @@ import {
 } from "../dist/code/browser/input/Movement.js";
 import { currentRide, setRideCarriers } from "../dist/code/browser/input/MovementRide.js";
 import { TransportCollision } from "../dist/code/browser/game/TransportCollision.js";
-import { createCamera } from "../dist/code/browser/SimpleScene.js";
+import { createCamera } from "../dist/code/browser/ui/SimpleScene.js";
 
 const SELF = 0x1234n;
 const SHIP = 0x1fc0_0000_0000_0007n;

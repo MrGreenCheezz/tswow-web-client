@@ -10,7 +10,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { fixtureLightSource } from "../dist/code/browser/FixtureLightSources.js";
+import { fixtureLightSource } from "../dist/code/browser/lighting/FixtureLightSources.js";
 
 /** A WMO doodad as `generate-visual-tile.mjs` ids it: -(placement * 1e6 + ordinal + 1). */
 const doodadId = (placement, ordinal) => -(placement * 1_000_000 + ordinal + 1);

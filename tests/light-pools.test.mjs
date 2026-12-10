@@ -7,16 +7,16 @@ import test from "node:test";
 import * as THREE from "three";
 import {
   CINEMATIC_POOL_GLSL, CINEMATIC_POOL_REACH, LOCAL_LIGHT_FADE_BAND, WMO_LIGHT_RANK_SCALE, localLightSelectionFade,
-} from "../dist/code/browser/CinematicLights.js";
-import { FAR_LIGHT_STRIDE, FAR_LIGHT_WMO_SHARE, farLightSources } from "../dist/code/browser/FarLightGlows.js";
-import { LIGHT_HALO_STRENGTH } from "../dist/code/browser/LightHalos.js";
+} from "../dist/code/browser/lighting/CinematicLights.js";
+import { FAR_LIGHT_STRIDE, FAR_LIGHT_WMO_SHARE, farLightSources } from "../dist/code/browser/lighting/FarLightGlows.js";
+import { LIGHT_HALO_STRENGTH } from "../dist/code/browser/lighting/LightHalos.js";
 import {
   LIGHT_POOL_FADE_OUT, LIGHT_POOL_LIMIT, LIGHT_POOL_RANGE, LightPools, lightPoolReach, lightPoolWeight,
-} from "../dist/code/browser/LightPools.js";
-import { LIGHT_POOL_DARKNESS_GLSL, LIGHT_POOL_LAMP_GLSL, LIGHT_POOL_LIT_GLSL } from "../dist/code/browser/LightPoolGlsl.js";
-import { LightPoolPass } from "../dist/code/browser/LightPoolPass.js";
-import { LocalLightSelection } from "../dist/code/browser/LocalLighting.js";
-import { WORLD_LIGHT_BODY, WORLD_LOCAL_LIGHT_LIMIT, createWorldLightUniforms } from "../dist/code/browser/WorldLighting.js";
+} from "../dist/code/browser/lighting/LightPools.js";
+import { LIGHT_POOL_DARKNESS_GLSL, LIGHT_POOL_LAMP_GLSL, LIGHT_POOL_LIT_GLSL } from "../dist/code/browser/lighting/LightPoolGlsl.js";
+import { LightPoolPass } from "../dist/code/browser/lighting/LightPoolPass.js";
+import { LocalLightSelection } from "../dist/code/browser/lighting/LocalLighting.js";
+import { WORLD_LIGHT_BODY, WORLD_LOCAL_LIGHT_LIMIT, createWorldLightUniforms } from "../dist/code/browser/lighting/WorldLighting.js";
 import {
   assertGuard, assertOrder, callArguments, conditionTerms, ifCondition, rendererMember,
 } from "./source-pins.mjs";
@@ -270,7 +270,7 @@ test("the renderer's wiring: enhanced lights only, after the forward set, before
 });
 
 test("halos and far glows are drawn after the pools, tested against the world depth, then hidden again", async () => {
-  const { LightHalos } = await import("../dist/code/browser/LightHalos.js");
+  const { LightHalos } = await import("../dist/code/browser/lighting/LightHalos.js");
   const halos = new LightHalos();
   const view = camera();
   const seen = [];
@@ -314,7 +314,7 @@ test("halos and far glows are drawn after the pools, tested against the world de
 });
 
 test("an opaque lit surface writes its sun shadow into alpha, only while the pools run; a blended one never", async () => {
-  const { applyWorldLight, WORLD_SHADOW_ALPHA_GLSL } = await import("../dist/code/browser/WorldLighting.js");
+  const { applyWorldLight, WORLD_SHADOW_ALPHA_GLSL } = await import("../dist/code/browser/lighting/WorldLighting.js");
   const compile = (material) => {
     const uniforms = createWorldLightUniforms();
     applyWorldLight(material, uniforms, "surface");

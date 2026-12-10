@@ -6,12 +6,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import * as THREE from "three";
-import { godRaySunDirection } from "../dist/code/browser/WorldRenderer3D.js";
+import { godRaySunDirection } from "../dist/code/browser/render/WorldRenderer3D.js";
 
 import {
   KEY_LIGHT_AZIMUTH, KEY_LIGHT_POLAR, classicKeyLightDirection, classicSunDirection,
-} from "../dist/code/browser/ClassicSun.js";
-import { computeCelestialFrame, createCelestialFrame } from "../dist/code/browser/SkyCelestials.js";
+} from "../dist/code/browser/sky/ClassicSun.js";
+import { computeCelestialFrame, createCelestialFrame } from "../dist/code/browser/sky/SkyCelestials.js";
 
 const hour = (h) => h * 120;
 const deg = (radians) => radians * 180 / Math.PI;
@@ -79,7 +79,7 @@ test("renderer hooks: quality 0 takes the client's key light and sun, the others
   const { assertOrder, callArguments, rendererHarness, rendererMember, withInertFields } = await import("./source-pins.mjs");
   // 05.10-7.20: the quality-0 branches ask `lightingClassicLook`, true for 0 and the comparison
   // level 3, false for the enhanced presets 1 and 2.
-  const { lightingClassicLook } = await import("../dist/code/browser/LightingQuality.js");
+  const { lightingClassicLook } = await import("../dist/code/browser/lighting/LightingQuality.js");
   assert.deepEqual([0, 1, 2].map(lightingClassicLook), [true, false, false]);
   const update = await rendererMember("updateLighting");
   assertOrder(update, ["const direction = lightingClassicLook(this.#lightingProfile.quality)",

@@ -3,7 +3,7 @@
 // so the precast keeps the whole body moving or standing; when the mark drops the ordinary chain chooses again.
 import assert from "node:assert/strict";
 import test from "node:test";
-import { narrowedActionDisplay, vehicleNarrowsPose } from "../dist/code/browser/VehiclePoseNarrowing.js";
+import { narrowedActionDisplay, vehicleNarrowsPose } from "../dist/code/browser/units/VehiclePoseNarrowing.js";
 
 // Rows of the dataset's Vehicle.dbc (.runtime/re-2026-11-15/vehicle9/probe1.txt): 26 Flags 0x470d6677 and 113 Flags 0x90000
 // have 0x10000 (12 rows do); 24 Flags 0x41081e77 does not.

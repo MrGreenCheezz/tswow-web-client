@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   DEFAULT_FRAME_LIMIT, FrameLimiter, HIDDEN_FPS, effectiveFrameLimit, frameLimitOverride,
-} from "../dist/code/browser/FrameLimit.js";
+} from "../dist/code/browser/render/FrameLimit.js";
 import { defaultSettings, settingDefinition } from "../dist/code/browser/ui/SettingsModel.js";
 
 /** How many of `seconds` worth of refreshes at `hz` a limiter at `fps` accepts. */

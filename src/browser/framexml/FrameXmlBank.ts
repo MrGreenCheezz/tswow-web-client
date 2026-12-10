@@ -24,7 +24,7 @@ import {
   BANK_BAG_SLOTS, BANK_ITEM_SLOTS, BANK_SLOT_BAG_START, BANK_SLOT_ITEM_START, INVENTORY_SLOT_BAG_0,
   entryOf, firstFreeSlot, slotAt, stackCount,
   type ItemSlotState, type PlayerInventoryState,
-} from "../Inventory.js";
+} from "../game/Inventory.js";
 import { bankSlotResultText } from "../../world/BankProtocol.js";
 
 /** `BANK_CONTAINER` (Constants.lua). */

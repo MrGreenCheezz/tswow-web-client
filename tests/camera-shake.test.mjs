@@ -1,5 +1,5 @@
 // 05.10-A7a-E (6.13): kit camera shakes — CameraShakes/SpellEffectCameraShakes rows and the bank that runs
-// them the way Wow.exe's 0x00606970 / 0x005fe6c0 do (browser/CameraShake.ts).
+// them the way Wow.exe's 0x00606970 / 0x005fe6c0 do (browser/effects/CameraShake.ts).
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -7,8 +7,8 @@ import test from "node:test";
 import { parseCameraShakes } from "../dist/code/gateway/SpellKitExtras.js";
 import {
   CameraShakeBank, SHAKE_AMPLITUDE_SCALE, SHAKE_CAPACITY, shakeAttenuation, shakeValue,
-} from "../dist/code/browser/CameraShake.js";
-import { planSpellVisual } from "../dist/code/browser/SpellVisuals.js";
+} from "../dist/code/browser/effects/CameraShake.js";
+import { planSpellVisual } from "../dist/code/browser/effects/SpellVisuals.js";
 
 let dbcDirectory;
 try {

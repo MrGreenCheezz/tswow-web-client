@@ -3,12 +3,12 @@ import test from "node:test";
 
 import {
   beginGatewayCacheBypass, gatewayCacheGeneration, noteGatewayCacheGeneration, resetGatewayGeneration, withGeneration,
-} from "../dist/code/browser/GatewayGeneration.js";
+} from "../dist/code/browser/data/GatewayGeneration.js";
 import {
   installPatchChainWatch, readPatchStatus, reloadBypassingCache, resetPatchChainWatch,
-} from "../dist/code/browser/PatchChainChanged.js";
-import { EnvironmentClient, TerrainClient } from "../dist/code/browser/Terrain.js";
-import { VISUAL_TILE_ROUTE_VERSION } from "../dist/code/browser/EnvironmentTileDecode.js"; // 05.10 suite-fix 2
+} from "../dist/code/browser/data/PatchChainChanged.js";
+import { EnvironmentClient, TerrainClient } from "../dist/code/browser/terrain/Terrain.js";
+import { VISUAL_TILE_ROUTE_VERSION } from "../dist/code/browser/environment/EnvironmentTileDecode.js"; // 05.10 suite-fix 2
 import { IMMUTABLE, LEGACY_TILE_HOUR, REVALIDATE, tileCacheControl } from "../dist/code/gateway/CachePolicy.js";
 
 // 10.12, browser half: tile URLs carry the gateway's `cacheGeneration` once it is known.

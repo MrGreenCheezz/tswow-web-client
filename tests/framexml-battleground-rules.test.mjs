@@ -10,7 +10,7 @@ const { pvpDifficultyCatalog, loadPvpDifficulty, PVP_DIFFICULTY_VERSION, PVP_DIF
   await import("../dist/code/gateway/PvpDifficultyMetadata.js");
 const { parseFixed } = await import("../dist/code/gateway/DbcFixed.js");
 const { CATALOG_ROUTES } = await import("../dist/code/gateway/CatalogRoutes.js");
-const { pvpDifficultyTableFrom, PVP_DIFFICULTY_ROUTE_VERSION } = await import("../dist/code/browser/PvpDifficultyClient.js");
+const { pvpDifficultyTableFrom, PVP_DIFFICULTY_ROUTE_VERSION } = await import("../dist/code/browser/data/PvpDifficultyClient.js");
 const { frameXmlBattlegroundCanEnter, frameXmlBattlegroundHoliday, frameXmlSortBattlegrounds } =
   await import("../dist/code/browser/framexml/FrameXmlBattlegroundRules.js");
 const { FRAMEXML_CANNED_BATTLEGROUNDS } = await import("../dist/code/browser/framexml/FrameXmlBattlegrounds.js");

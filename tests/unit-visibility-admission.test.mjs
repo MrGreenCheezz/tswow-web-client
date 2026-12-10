@@ -3,7 +3,7 @@ import test from "node:test";
 import * as THREE from "three";
 import ts from "typescript";
 
-import { selectUnitAdmission } from "../dist/code/browser/RenderAdmission.js";
+import { selectUnitAdmission } from "../dist/code/browser/render/RenderAdmission.js";
 import {
   compositeUnitVisibilityRadius,
   conservativeUnitVisibilityRadius,
@@ -11,8 +11,8 @@ import {
   unitObjectScale,
   unitSphereVisibleInFrustum,
   unitWireHasCompositeSilhouette,
-} from "../dist/code/browser/WorldRenderer3D.js";
-import { hypot2 } from "../dist/code/browser/GroundCover.js";
+} from "../dist/code/browser/render/WorldRenderer3D.js";
+import { hypot2 } from "../dist/code/browser/terrain/GroundCover.js";
 import { fieldFloat } from "../dist/code/world/WorldState.js";
 import { UPDATE_FIELDS } from "../dist/code/generated/updateFields.js";
 import {

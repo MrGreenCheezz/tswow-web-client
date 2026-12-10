@@ -8,8 +8,8 @@ import * as THREE from "three";
 import {
   WMO_PORTAL_MAX_DEPTH, createWmoPortalFrustaScratch, walkWmoPortalFrusta, wmoBoxInScreenRect, wmoCameraInPortal,
   wmoPortalScreenRect,
-} from "../dist/code/browser/WmoPortalFrusta.js";
-import { wmoPortalPlanes } from "../dist/code/browser/WmoCameraWalk.js";
+} from "../dist/code/browser/wmo/WmoPortalFrusta.js";
+import { wmoPortalPlanes } from "../dist/code/browser/wmo/WmoCameraWalk.js";
 
 const INDOOR = 0x2000, OUTDOOR = 0x8;
 /** The eye at the origin looking down -z, 90 degrees, square: model space is view space. */

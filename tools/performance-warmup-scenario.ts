@@ -1,6 +1,6 @@
 /** Synthetic lifetime probe using the real Three.js/WebGL renderer and ProgramWarmup. */
 import * as THREE from 'three';
-import { ProgramWarmup } from '../src/browser/ProgramWarmup.js';
+import { ProgramWarmup } from '../src/browser/render/ProgramWarmup.js';
 
 const canvas = document.querySelector('canvas')!;
 const button = document.querySelector('button')!;

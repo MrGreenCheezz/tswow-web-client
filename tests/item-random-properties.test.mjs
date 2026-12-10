@@ -10,7 +10,7 @@ import {
 import {
   itemEnchantText, itemLinkRandom, itemRandomDisplayName, itemRandomEnchantAmount, itemRandomEnchantSlots,
   itemRandomStatEffects, itemRandomTables, itemSuffixFactor,
-} from "../dist/code/browser/ItemRandomProperties.js";
+} from "../dist/code/browser/data/ItemRandomProperties.js";
 import { itemTooltipContent } from "../dist/code/browser/ui/ItemTooltip.js";
 import { globalString } from "../dist/code/generated/globalStrings.js";
 import {
@@ -232,7 +232,7 @@ test("frameXmlRandomEffects: a type-3 spell's auras, whatever its attributes; nu
 
 test("live: the adapter's link brings the random suffix — title, `$i` lines with the link's factor", async () => {
   const { game } = await import("../dist/code/browser/game/Context.js");
-  const { itemEnchantments } = await import("../dist/code/browser/ItemEnchantments.js");
+  const { itemEnchantments } = await import("../dist/code/browser/data/ItemEnchantments.js");
   const { createFrameXmlCharacterTooltipAdapter } = await import("../dist/code/browser/framexml/FrameXmlCharacterTooltip.js");
   const { resetStockTooltipRedraws } = await import("../dist/code/browser/ui/ItemTooltip.js");
   const origin = "http://random-312.test";
@@ -263,7 +263,7 @@ test("live: the adapter's link brings the random suffix — title, `$i` lines wi
 });
 
 test("the enchantment client keeps the random tables and the effects; an older answer leaves them unready", async () => {
-  const { ItemEnchantmentClient } = await import("../dist/code/browser/ItemEnchantments.js");
+  const { ItemEnchantmentClient } = await import("../dist/code/browser/data/ItemEnchantments.js");
   const previous = globalThis.fetch;
   const answer = (body) => { globalThis.fetch = async () => ({ ok: true, json: async () => body }); };
   try {
@@ -299,7 +299,7 @@ test("the enchantment client keeps the random tables and the effects; an older a
 
 test("the tooltip extras adapter: a random link's itemStats carries its effects once the tables are there", async () => {
   const { frameXmlTooltipExtrasAdapter } = await import("../dist/code/browser/framexml/FrameXmlTooltipExtrasAdapter.js");
-  const { itemEnchantments } = await import("../dist/code/browser/ItemEnchantments.js");
+  const { itemEnchantments } = await import("../dist/code/browser/data/ItemEnchantments.js");
   const origin = "http://extras-312.test";
   const client = itemEnchantments(origin);
   client.ready = true;

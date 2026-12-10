@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import * as THREE from "three";
-import { createQuadBuffers } from "../dist/code/browser/Particles.js";
+import { createQuadBuffers } from "../dist/code/browser/effects/Particles.js";
 import {
   createRibbonSystem, ribbonAlphaReference, ribbonDrawState, stepRibbon, writeRibbonStrip,
-} from "../dist/code/browser/RibbonEmitter.js";
-import { buildModelEffects } from "../dist/code/browser/ParticleRender.js";
+} from "../dist/code/browser/effects/RibbonEmitter.js";
+import { buildModelEffects } from "../dist/code/browser/effects/ParticleRender.js";
 
 // 15.11 (6.15): CRibbonEmitter as Wow.exe 3.3.5a 12340 updates and draws it (read-only Ghidra,
 // .runtime/re-2026-11-15/fx7): 0x00980090 rewrites every edge's texture coordinates from the current slot each frame;

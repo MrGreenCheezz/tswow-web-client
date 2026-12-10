@@ -7,14 +7,14 @@ import test from "node:test";
 import * as THREE from "three";
 
 import { compressTexture } from "../tools/hd-texture-bc7.mjs";
-import { noteGatewayAssetGenerations, resetGatewayGeneration } from "../dist/code/browser/GatewayGeneration.js";
+import { noteGatewayAssetGenerations, resetGatewayGeneration } from "../dist/code/browser/data/GatewayGeneration.js";
 import {
   isHdModelTexturePath, isHdModelTextureUrl, setHdWorldTexturesEnabled, withHdModelTexture,
-} from "../dist/code/browser/HdWorldTextures.js";
-import { setHdEffectTexturesEnabled } from "../dist/code/browser/HdEffectTextures.js";
-import { ModelTextureLoader } from "../dist/code/browser/TextureLoad.js";
-import { EVERY_GEOSET, buildModel } from "../dist/code/browser/ModelBuild.js";
-import { textureUrl } from "../dist/code/browser/Wvm.js";
+} from "../dist/code/browser/data/HdWorldTextures.js";
+import { setHdEffectTexturesEnabled } from "../dist/code/browser/data/HdEffectTextures.js";
+import { ModelTextureLoader } from "../dist/code/browser/data/TextureLoad.js";
+import { EVERY_GEOSET, buildModel } from "../dist/code/browser/models/ModelBuild.js";
+import { textureUrl } from "../dist/code/browser/models/Wvm.js";
 
 const BASE = "http://gateway.test:8090";
 const HG = "cccccccccccccccccccc";

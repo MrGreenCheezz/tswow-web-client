@@ -1,9 +1,9 @@
 import { zoomedDistance } from "./CameraRig.js";
-import { CAMERA_FIRST_PERSON_DISTANCE, CAMERA_MAX_DISTANCE, CAMERA_MIN_DISTANCE } from "../SimpleScene.js"; // 11.02-input
+import { CAMERA_FIRST_PERSON_DISTANCE, CAMERA_MAX_DISTANCE, CAMERA_MIN_DISTANCE } from "../ui/SimpleScene.js"; // 11.02-input
 import type { VehicleCatalog, VehicleEntry, VehicleSeatEntry } from "../../world/VehicleDbc.js";
 import { VEHICLE_SEAT_FLAGS, isVehicleCarrierGuid } from "../../world/VehicleSeatModel.js";
 import type { WorldObjectState } from "../../world/WorldState.js";
-import { VEHICLE_FLAG_CAMERA_FADE } from "../VehicleCameraFade.js";
+import { VEHICLE_FLAG_CAMERA_FADE } from "../units/VehicleCameraFade.js";
 
 /**
  * 11.02-G: the camera of a character seated in a vehicle, driver or passenger — what the seat's and

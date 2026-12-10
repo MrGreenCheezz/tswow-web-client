@@ -9,7 +9,7 @@ globalThis.window ??= {};
 globalThis.window.setTimeout = (run) => { timers.push(run); return timers.length; };
 globalThis.window.clearTimeout = () => {};
 
-const { AccountStore } = await import("../dist/code/browser/AccountStore.js");
+const { AccountStore } = await import("../dist/code/browser/data/AccountStore.js");
 const { defaultSettings, resetSettingValues } = await import("../dist/code/browser/ui/SettingsModel.js");
 
 function storeOver(text, keepForeign) {

@@ -6,13 +6,13 @@ import { UPDATE_FIELDS } from "../../generated/updateFields.js";
 import { unit } from "../../world/Fields.js";
 import { PLAYER_FLAGS_HIDE_CLOAK, PLAYER_FLAGS_HIDE_HELM } from "../../world/CharacterStatFields.js"; // 05.10-A7a-A 6.09
 import type { WorldObjectState } from "../../world/WorldState.js";
-import type { CreatureModelClient, EquippedItem, UnitModel } from "../CreatureModelClient.js";
-import type { ItemMetadataClient } from "../ItemMetadata.js";
-import { withVirtualWeapons } from "../NpcWeapons.js"; // 05.10-A7a-B 6.02
-import { wornSheathes } from "../SheathPoints.js"; // 05.10-A7a-G2 6.08
-import { corpseModelFor } from "../CorpseModel.js"; // 05.10-A7a-G2 6.05
-import { mirrorImageModelFor } from "../MirrorImageModel.js"; // 05.10-A7a-H 6.11б
-import { mountDisplayModel } from "../RenderLookups.js"; // 22.10 ARC-2 S2b
+import type { CreatureModelClient, EquippedItem, UnitModel } from "../data/CreatureModelClient.js";
+import type { ItemMetadataClient } from "../data/ItemMetadata.js";
+import { withVirtualWeapons } from "../units/NpcWeapons.js"; // 05.10-A7a-B 6.02
+import { wornSheathes } from "../units/SheathPoints.js"; // 05.10-A7a-G2 6.08
+import { corpseModelFor } from "../units/CorpseModel.js"; // 05.10-A7a-G2 6.05
+import { mirrorImageModelFor } from "../units/MirrorImageModel.js"; // 05.10-A7a-H 6.11б
+import { mountDisplayModel } from "../renderworker/RenderLookups.js"; // 22.10 ARC-2 S2b
 import { UNIT_FLAG2_MIRROR_IMAGE, type MirrorImages } from "../../world/MirrorImages.js"; // 05.10-A7a-H 6.11б
 import { game } from "../game/Context.js";
 

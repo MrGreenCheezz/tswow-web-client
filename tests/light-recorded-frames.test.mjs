@@ -3,11 +3,11 @@
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import test from "node:test";
-import { resolveLighting } from "../dist/code/browser/LightClient.js";
+import { resolveLighting } from "../dist/code/browser/lighting/LightClient.js";
 import { loadLightMetadata } from "../dist/code/gateway/LightMetadata.js";
 import { LightOverrideList } from "../dist/code/world/LightOverrideList.js";
-import { SUN_GLARE, dimLightSampleByGlare, glareDimming } from "../dist/code/browser/SkyGlare.js";
-import { SUN_AZIMUTH, SUN_POLAR, skyKeyCurve } from "../dist/code/browser/SkyCelestials.js";
+import { SUN_GLARE, dimLightSampleByGlare, glareDimming } from "../dist/code/browser/sky/SkyGlare.js";
+import { SUN_AZIMUTH, SUN_POLAR, skyKeyCurve } from "../dist/code/browser/sky/SkyCelestials.js";
 
 const DATASET_DBC = "F:/tswowRoot/tswow-install/modules/default/datasets/dataset/dbc";
 const byte = (value) => Math.round(value * 255);

@@ -2,13 +2,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
-import { renderSwitches, setRenderSwitches, resetRenderSwitches } from '../dist/code/browser/RenderSwitches.js';
-import { TWINKLE_NOISE, twinkleNoise, twinklePhase, twinkleSize } from '../dist/code/browser/ParticleTwinkle.js';
-import { applyBlendMode } from '../dist/code/browser/ModelBuild.js';
-import { BLEND_ALPHA, BLEND_ALPHA_KEY, BLEND_OPAQUE } from '../dist/code/browser/Wvm.js';
+import { renderSwitches, setRenderSwitches, resetRenderSwitches } from '../dist/code/browser/render/RenderSwitches.js';
+import { TWINKLE_NOISE, twinkleNoise, twinklePhase, twinkleSize } from '../dist/code/browser/effects/ParticleTwinkle.js';
+import { applyBlendMode } from '../dist/code/browser/models/ModelBuild.js';
+import { BLEND_ALPHA, BLEND_ALPHA_KEY, BLEND_OPAQUE } from '../dist/code/browser/models/Wvm.js';
 import {
   createParticleSystem, particleAppearance, resetParticleSystem, stepParticles,
-} from '../dist/code/browser/Particles.js';
+} from '../dist/code/browser/effects/Particles.js';
 
 test('defaults are the frame this client already drew', () => {
   resetRenderSwitches();

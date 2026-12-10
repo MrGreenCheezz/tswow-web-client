@@ -2,11 +2,11 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import * as THREE from "three";
 import { TRACK_KINDS, encodeVisualModel } from "../tools/m2-visual.mjs";
-import { decodeVisualModel } from "../dist/code/browser/Terrain.js";
+import { decodeVisualModel } from "../dist/code/browser/terrain/Terrain.js";
 import {
   MOVEMENT_FLAG_TRANSLATING, MOVEMENT_FLAG_WALKING, buildSkinnedTemplate, chooseAnimation,
   instantiateSkinned, isUnitMoving,
-} from "../dist/code/browser/AnimatedModel.js";
+} from "../dist/code/browser/models/AnimatedModel.js";
 import { ANIMATION_IDS } from "../dist/code/generated/animations.js";
 import { MOVEMENT_FLAGS } from "../dist/code/world/MovementProtocol.js";
 

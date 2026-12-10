@@ -94,7 +94,7 @@
   `VITE_GATEWAY_ORIGIN`, `WEB_ALLOWED_HOSTS` (`.env.example`). `VITE_GATEWAY_ORIGIN` зашивается при
   сборке, поэтому смена домена означает пересборку.
 - **HTTPS.** При `https`-адресе шлюза страница сама переходит на `wss://` (`gatewayWebSocketUrl`
-  в `src/browser/Environment.ts`).
+  в `src/browser/data/Environment.ts`).
 - **Пароль.** SRP6 выполняется в браузере (`computeSrpProof` в `src/auth/Srp6.ts`), пароль шлюз не видит.
 - **Попытки входа (10.01).** *12.10: в коде, действует после перезапуска gateway.* Для authserver и
   worldserver все игроки приходят с адреса шлюза, поэтому ограничения ядра игроков не различают: бан

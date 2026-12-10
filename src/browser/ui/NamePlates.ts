@@ -14,15 +14,15 @@
 import { REACTION_FRIENDLY, REACTION_HOSTILE, REACTION_NEUTRAL, UNIT_FLAGS_UNTARGETABLE } from "../../world/FactionRules.js";
 import { unit, worldObject } from "../../world/Fields.js";
 import { isWorldObjectDead, type WorldObjectState } from "../../world/WorldState.js";
-import { RANK_NORMAL, alphaFromBrightness, plateVisible, type PlateArt, type PlateData, type PlateFilter, type PlateImage } from "../NamePlate.js";
-import { UNIT_NAME_X, UNIT_NAME_Y, UNIT_NAME_Z, resultUnitNamePoint } from "../RenderResults.js"; // 03.11 6.37
-import { unitSeenByCamera } from "../UnitSceneSight.js"; // 5.16 (15.11)
+import { RANK_NORMAL, alphaFromBrightness, plateVisible, type PlateArt, type PlateData, type PlateFilter, type PlateImage } from "./NamePlate.js";
+import { UNIT_NAME_X, UNIT_NAME_Y, UNIT_NAME_Z, resultUnitNamePoint } from "../renderworker/RenderResults.js"; // 03.11 6.37
+import { unitSeenByCamera } from "../units/UnitSceneSight.js"; // 5.16 (15.11)
 import { threatStanding } from "../framexml/FrameXmlThreat.js"; // 03.11 6.37
 import { settledHoveredUnitGuid } from "../game/HoverTarget.js"; // 03.11 6.37
-import { healthRatio } from "../SimpleScene.js";
+import { healthRatio } from "./SimpleScene.js";
 import { game } from "../game/Context.js";
 import { reactionBetween, reactionTo, unitReactionToPlayer } from "../game/Targeting.js"; // 5.05 (12.10): unitReactionToPlayer
-import type { FactionClient } from "../FactionClient.js";
+import type { FactionClient } from "../data/FactionClient.js";
 import { settingOn } from "./Settings.js";
 import { ensureSpellNames } from "./SpellNames.js";
 import { classColor, raidMarksByUnit } from "./UnitSnapshot.js";

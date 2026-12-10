@@ -6,8 +6,8 @@
  * a fallback to the in-page renderer sends the next asks to the page's client again.
  */
 
-import type { ClientRenderer } from "../ClientRenderer.js";
-import type { EnvironmentClient, EnvironmentModel, ModelLoadPriority } from "../Terrain.js";
+import type { ClientRenderer } from "../render/ClientRenderer.js";
+import type { EnvironmentClient, EnvironmentModel, ModelLoadPriority } from "../terrain/Terrain.js";
 
 const RANK: Readonly<Record<ModelLoadPriority, number>> = { background: 0, normal: 1, critical: 2 };
 

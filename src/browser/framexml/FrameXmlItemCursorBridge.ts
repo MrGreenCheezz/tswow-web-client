@@ -1,4 +1,4 @@
-import type { ItemSlotState } from "../Inventory.js";
+import type { ItemSlotState } from "../game/Inventory.js";
 
 /** The stock bag VM and the native bank panel share one local item cursor while FrameXML owns bags. */
 export interface FrameXmlNativeBankCursorOwner {

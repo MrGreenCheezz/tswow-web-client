@@ -11,7 +11,7 @@ const { createLiveFrameXmlTitles, liveFrameXmlTitleWearer } = await import("../d
 const {
   createCannedFrameXmlTitles, CANNED_TITLE_ROWS, CANNED_KNOWN_TITLES, CANNED_CHOSEN_TITLE,
 } = await import("../dist/code/browser/framexml/FrameXmlTitlesCanned.js");
-const { CHAR_TITLE_ROUTE_VERSION, CHAR_TITLE_ROUTE_PATH, charTitleRows } = await import("../dist/code/browser/CharTitleClient.js");
+const { CHAR_TITLE_ROUTE_VERSION, CHAR_TITLE_ROUTE_PATH, charTitleRows } = await import("../dist/code/browser/data/CharTitleClient.js");
 const { CHAR_TITLES_VERSION, loadCharTitles } = await import("../dist/code/gateway/CharTitleMetadata.js");
 const { buildSetTitle, buildUnlearnSkill } = await import("../dist/code/world/CharacterProgressProtocol.js");
 const { CannedWorldSeam } = await import("../dist/code/browser/framexml/CannedWorldSeam.js");

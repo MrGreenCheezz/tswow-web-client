@@ -109,7 +109,7 @@ test("a non-player's level for a spell is UNIT_FIELD_LEVEL capped at MaxLevel (0
 test("gtNPCManaCostScaler scales a pet's cost by its level against SpellLevel (0x008012f0 step 6)",
   { skip: existsSync(`${DBC}/gtNPCManaCostScaler.dbc`) ? false : "no dataset" }, async () => {
     const { loadNpcManaCostScaler } = await import("../dist/code/gateway/NpcManaCostScalerMetadata.js");
-    const { NPC_MANA_COST_SCALER_ROUTE_VERSION, npcManaCostScalerFrom } = await import("../dist/code/browser/NpcManaCostScalerClient.js");
+    const { NPC_MANA_COST_SCALER_ROUTE_VERSION, npcManaCostScalerFrom } = await import("../dist/code/browser/data/NpcManaCostScalerClient.js");
     const catalog = await loadNpcManaCostScaler(DBC);
     assert.equal(catalog.version, NPC_MANA_COST_SCALER_ROUTE_VERSION, "the gateway and the browser agree on the route's shape");
     const scaler = npcManaCostScalerFrom(JSON.parse(JSON.stringify(catalog)));

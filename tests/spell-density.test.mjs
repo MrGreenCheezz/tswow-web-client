@@ -8,13 +8,13 @@ import * as THREE from "three";
 import {
   PARTICLE_FLAG_SPAWN_ON_GROUND, PARTICLE_FLAG_XY_QUAD, createParticleSystem, createQuadBuffers, stepParticles,
   writeParticleQuads,
-} from "../dist/code/browser/Particles.js";
-import { SPELL_DENSITY_ALPHA, SPELL_DENSITY_EMISSION, spellDensityFor } from "../dist/code/browser/SpellDensity.js";
+} from "../dist/code/browser/effects/Particles.js";
+import { SPELL_DENSITY_ALPHA, SPELL_DENSITY_EMISSION, spellDensityFor } from "../dist/code/browser/effects/SpellDensity.js";
 import { ENHANCED_GRAPHICS_OVERRIDES } from "../dist/code/browser/ui/EnhancedGraphics.js";
 import { COMPARISON_GRAPHICS_OVERRIDES } from "../dist/code/browser/ui/ComparisonProfile.js";
 import { settingDefinition } from "../dist/code/browser/ui/SettingsModel.js";
 import { SETTING_SECTIONS } from "../dist/code/browser/ui/SettingsSections.js";
-import { RENDER_WORKER_COMMANDS } from "../dist/code/browser/RenderWorkerClientProtocol.js";
+import { RENDER_WORKER_COMMANDS } from "../dist/code/browser/renderworker/RenderWorkerClientProtocol.js";
 
 const IDENTITY = new THREE.Matrix4().elements;
 const VIEW = { rightX: 1, rightY: 0, rightZ: 0, upX: 0, upY: 1, upZ: 0 };
@@ -91,10 +91,10 @@ test("setting: off by default, outside the enhanced preset, off in the compariso
   assert.equal(section.ids[section.ids.indexOf("experimentalLivingSpells") + 1], "experimentalSpellDensity");
   assert.equal(RENDER_WORKER_COMMANDS.setSpellDensity, "setting");
   const source = (path) => readFile(new URL(`../src/browser/${path}`, import.meta.url), "utf8");
-  for (const file of ["ui/Settings.ts", "RendererGraphicsSettings.ts"]) {
+  for (const file of ["ui/Settings.ts", "render/RendererGraphicsSettings.ts"]) {
     assert.match(await source(file), /setSpellDensity\?\.\(settingBoolean\(values, "experimentalSpellDensity"\)\)/, file);
   }
-  const renderer = await source("WorldRenderer3D.ts");
+  const renderer = await source("render/WorldRenderer3D.ts");
   assert.match(renderer, /\.\.\.\(entry\.spell && this\.#spellDensity \? \{ spellDensity: true \} : \{\}\)/, "spell effects only");
-  assert.match(await source("ParticleRender.ts"), /options\.spellDensity \? spellDensityFor\(emitter\) : undefined/);
+  assert.match(await source("effects/ParticleRender.ts"), /options\.spellDensity \? spellDensityFor\(emitter\) : undefined/);
 });

@@ -3,9 +3,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import * as THREE from "three";
-import { LightClient } from "../dist/code/browser/LightClient.js";
-import { HorizonClient } from "../dist/code/browser/Horizon.js";
-import { TerrainSplatClient } from "../dist/code/browser/TerrainSplat.js";
+import { LightClient } from "../dist/code/browser/lighting/LightClient.js";
+import { HorizonClient } from "../dist/code/browser/terrain/Horizon.js";
+import { TerrainSplatClient } from "../dist/code/browser/terrain/TerrainSplat.js";
 
 const GATEWAY = "ws://example.test:1234/world";
 const settle = async (turns = 6) => {

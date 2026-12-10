@@ -1,14 +1,14 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { liveFrameElapsed } from "../dist/code/browser/LiveFrameElapsed.js";
+import { liveFrameElapsed } from "../dist/code/browser/render/LiveFrameElapsed.js";
 import { assertOrder, blockAfter, callArguments, rendererMember } from "./source-pins.mjs";
 
 import * as THREE from "three";
 import {
   cloneRenderFrameTime,
   validateRenderFrameTime,
-} from "../dist/code/browser/WorldRenderer3D.js";
-import { WeatherEffect } from "../dist/code/browser/WeatherEffect.js";
+} from "../dist/code/browser/render/WorldRenderer3D.js";
+import { WeatherEffect } from "../dist/code/browser/sky/WeatherEffect.js";
 
 test("render frame time validation accepts only finite non-negative deterministic tickets", () => {
   const input = { nowMs: 1_500.25, elapsedSeconds: 1 / 60, frameIndex: 90 };

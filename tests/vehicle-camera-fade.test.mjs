@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { assertGuard, assertOrder, rendererMember } from "./source-pins.mjs";
 import { cameraSubjectOpacity } from "../dist/code/browser/game/CameraClip.js";
-import { cameraChainFade } from "../dist/code/browser/VehicleCameraFade.js";
+import { cameraChainFade } from "../dist/code/browser/units/VehicleCameraFade.js";
 
 const VEHICLE = 0xf150_7d9a_0000_0042n;
 const RIDER = 0x0000_0000_0000_0007n;

@@ -6,13 +6,13 @@
  */
 
 import type { WorldClient } from "../../world/WorldClient.js";
-import { onWindowLayoutChanged } from "../GameWindows.js";
+import { onWindowLayoutChanged } from "../ui/GameWindows.js";
 import { gameWindows } from "../ui/Dom.js";
 import { notice } from "../ui/Notices.js";
 import { applyBindingTables, bindingTables, onBindingsChanged } from "./Bindings.js";
 import { BindingsSlotSync } from "./BindingsSlotSync.js";
 import { INPUT_ACCOUNT_SYNC_KEYS, LayoutAccountSync, accountSyncEnabled } from "./InputAccount.js";
-import { registerAccountDataFlush } from "../AccountDataFlush.js"; // widgets9 5.37
+import { registerAccountDataFlush } from "../data/AccountDataFlush.js"; // widgets9 5.37
 
 const onForeign = (): void => {
   notice("Расположение окон в данных персонажа записано в другом формате. Оно сохранено без изменений; используется локальное.",

@@ -3,7 +3,7 @@ import test from "node:test";
 
 import {
   UniqueVisualWmoPlacementCache, uniqueVisualWmoPlacement,
-} from "../dist/code/browser/WorldRenderer3D.js";
+} from "../dist/code/browser/render/WorldRenderer3D.js";
 
 const raw = {
   spawnId: 1, map: 0, key: "0:1", modelName: "GoldshireInn.wmo", canonicalModelName: "goldshireinn.wmo",

@@ -57,7 +57,7 @@ async function hunter() {
   const lines = [];
   const commands = await load("CombatCommands.ts", {
     "../game/Context.js": { game },
-    "../Inventory.js": { playerInventory: () => undefined },
+    "../game/Inventory.js": { playerInventory: () => undefined },
     "../../world/Fields.js": fields,
     "./SpellCast.js": { castSpell: (...args) => { casts.push(args[0]); return true; } },
     "../game/GroundTarget.js": { requestInventoryItemUse() {} },

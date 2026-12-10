@@ -4,14 +4,14 @@ import { CollisionMesh, CollisionWorld, boomLimits } from "../dist/code/browser/
 import {
   CAMERA_DEFAULT_DISTANCE, CAMERA_DEFAULT_EYE_HEIGHT, CAMERA_DEFAULT_PITCH, CAMERA_FOV_DEGREES, CAMERA_NEAR_PLANE,
   boomAnchor, createCamera,
-} from "../dist/code/browser/SimpleScene.js";
+} from "../dist/code/browser/ui/SimpleScene.js";
 import {
   CAMERA_CLIP_MARGIN, CAMERA_CLIP_NEAR, CAMERA_CLIP_REARM, CAMERA_NEAR_SWEEP_SCALE, CAMERA_PIVOT_BODY_SHARE_FLOOR, CAMERA_PIVOT_FLOOR,
   CAMERA_SUBJECT_FADE_END, CAMERA_SUBJECT_FADE_START,
   cameraArmClip, cameraClipEase, cameraPivotUnderCeiling, cameraSubjectOpacity, nearPlaneHalfHeight,
 } from "../dist/code/browser/game/CameraClip.js";
 import { CAMERA_MIN_WALL_DISTANCE, advanceCameraFrame } from "../dist/code/browser/game/CameraRig.js";
-import { WORLD_CAMERA_NEAR_PLANE } from "../dist/code/browser/WorldRenderer3D.js";
+import { WORLD_CAMERA_NEAR_PLANE } from "../dist/code/browser/render/WorldRenderer3D.js";
 import { cameraModelPivotHeight, cameraPivotHeight, game } from "../dist/code/browser/game/Context.js";
 
 // 5.33: the owner's live check — inside buildings the camera jerks and goes into the ceiling. Wow.exe

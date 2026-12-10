@@ -4,7 +4,7 @@ import { join } from "node:path";
 import test from "node:test";
 import { parseCreatureModelMetadata } from "../dist/code/gateway/CreatureModelMetadata.js";
 import { openDbc } from "../dist/code/gateway/Dbc.js";
-import { creatureGeosetDataGeosets } from "../dist/code/browser/CreatureGeosetData.js";
+import { creatureGeosetDataGeosets } from "../dist/code/browser/units/CreatureGeosetData.js";
 
 // 6.11а (line A7a): three CreatureDisplayInfo columns the gateway now publishes. The numbers are the
 // dataset's own (`.runtime/re-2026-10-05/A7a-A/probe-display-fields.mjs`): 1,264 displays with

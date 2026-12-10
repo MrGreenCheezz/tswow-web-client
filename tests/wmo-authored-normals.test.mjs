@@ -6,16 +6,16 @@ import {
   wmoGroupMeshes,
 } from "../tools/wmo-visual.mjs";
 import { encodeWwm, encodeWwmGroup } from "../tools/wwm.mjs";
-import { buildWmoGroupGeometry } from "../dist/code/browser/WmoGeometry.js";
+import { buildWmoGroupGeometry } from "../dist/code/browser/wmo/WmoGeometry.js";
 import {
   decodeWwm,
   decodeWwmGroup,
   wmoVertexLight,
-} from "../dist/code/browser/WmoModel.js";
+} from "../dist/code/browser/wmo/WmoModel.js";
 import {
   ADT_MODEL_TO_SCENE,
-} from "../dist/code/browser/WorldRenderer3D.js";
-import { decodeVisualModel } from "../dist/code/browser/Terrain.js";
+} from "../dist/code/browser/render/WorldRenderer3D.js";
+import { decodeVisualModel } from "../dist/code/browser/terrain/Terrain.js";
 import { visualModelCacheNamespace } from "../dist/code/gateway/Gateway.js";
 
 function chunk(tag, payload) {

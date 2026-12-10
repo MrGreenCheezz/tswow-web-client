@@ -1,15 +1,15 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { BowDraw, HOLD_BOW, LOAD_BOW } from "../dist/code/browser/BowDraw.js";
+import { BowDraw, HOLD_BOW, LOAD_BOW } from "../dist/code/browser/effects/BowDraw.js";
 import {
   HIP_SHEATH_ANIMATION, SHEATH_ANIMATION, beginSheathCeremony, ceremonySheath, sheathArmPlans,
-} from "../dist/code/browser/SheathCeremony.js";
-import { sheathArmPlaying, sheathArmWeight } from "../dist/code/browser/SheathArms.js";
-import { worldAttachmentPoint } from "../dist/code/browser/SheathPoints.js";
+} from "../dist/code/browser/units/SheathCeremony.js";
+import { sheathArmPlaying, sheathArmWeight } from "../dist/code/browser/units/SheathArms.js";
+import { worldAttachmentPoint } from "../dist/code/browser/units/SheathPoints.js";
 import { SHEATH_MELEE, SHEATH_RANGED, SHEATH_UNARMED } from "../dist/code/browser/input/StockVerbs.js";
-import { woundTakesWholeBody } from "../dist/code/browser/WoundTrack.js";
-import { advanceOffscreenSwing } from "../dist/code/browser/OffscreenSwingClock.js";
-import { mountShownDisplay } from "../dist/code/browser/MountPassengerHold.js";
+import { woundTakesWholeBody } from "../dist/code/browser/units/WoundTrack.js";
+import { advanceOffscreenSwing } from "../dist/code/browser/units/OffscreenSwingClock.js";
+import { mountShownDisplay } from "../dist/code/browser/units/MountPassengerHold.js";
 
 // 15.11 (combat11): rules recorded on the Oracle stand (Wow.exe 3.3.5a 12340, F:\WowOracle\runs\combat11-*).
 

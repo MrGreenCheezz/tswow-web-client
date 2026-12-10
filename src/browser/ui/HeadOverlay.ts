@@ -11,12 +11,12 @@
  * resolving it at start-up would throw before the world is ever entered.
  */
 
-import { createCamera, projectPoint } from "../SimpleScene.js";
+import { createCamera, projectPoint } from "./SimpleScene.js";
 import { isWorldObjectDead } from "../../world/WorldState.js";
 import { cameraPivotHeight, game } from "../game/Context.js";
 import { viewSubjectPosition } from "../game/ViewSubject.js"; // 11.02-I
-import { drawnUnitPosition, type DrawnPoint } from "../VehiclePassengerOverlay.js"; // 11.02-tails
-import { UNIT_NAME_X, UNIT_NAME_Y, UNIT_NAME_Z, resultUnitHeight, resultUnitNamePoint } from "../RenderResults.js"; // 22.10 ARC-2 S3a
+import { drawnUnitPosition, type DrawnPoint } from "../units/VehiclePassengerOverlay.js"; // 11.02-tails
+import { UNIT_NAME_X, UNIT_NAME_Y, UNIT_NAME_Z, resultUnitHeight, resultUnitNamePoint } from "../renderworker/RenderResults.js"; // 22.10 ARC-2 S3a
 import { plainChatText } from "./ChatLink.js";
 import { currentQuestLogEntries } from "./QuestLogData.js";
 import {

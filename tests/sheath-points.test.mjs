@@ -4,16 +4,16 @@ import { readFileSync } from "node:fs";
 import { callArguments, functionSource, memberSource, readSource, rendererMember } from "./source-pins.mjs";
 import {
   SHEATH_MELEE, SHEATH_RANGED, SHEATH_UNARMED, attachmentPoint,
-} from "../dist/code/browser/Attachment.js";
+} from "../dist/code/browser/models/Attachment.js";
 import {
   ATTACHMENT_BACK, ATTACHMENT_HAND_LEFT, ATTACHMENT_HAND_RIGHT, ATTACHMENT_HIP_LEFT, ATTACHMENT_HIP_RIGHT,
   ATTACHMENT_SHIELD,
-} from "../dist/code/browser/Wvm.js";
+} from "../dist/code/browser/models/Wvm.js";
 import {
   SHEATH_POINT_BACK_MAIN, SHEATH_POINT_BACK_OFF, SHEATH_POINT_SHIELD, SHEATH_POINT_STAFF_MAIN,
   SHEATH_POINT_STAFF_OFF, SHEATH_POINT_HIP_MAIN, SHEATH_POINT_HIP_OFF,
   sheathPoint, sheatheOf, worldAttachmentPoint, wornSheathes,
-} from "../dist/code/browser/SheathPoints.js";
+} from "../dist/code/browser/units/SheathPoints.js";
 
 // 6.08 (line A7a, slice G2, 05.10): where a stowed weapon hangs, by Wow.exe 3.3.5a 12340.
 // 0x004eacd0 (the one hang routine: character select, corpse, NPC virtual items 0x00725010 and the
@@ -109,7 +109,7 @@ test("the renderer hangs through worldAttachmentPoint and the corpse/item plumbi
   assert.equal(hung[2], "sheatheOf(item, metadata)");
   const frames = readFileSync(new URL("../src/browser/ui/UnitModels.ts", import.meta.url), "utf8");
   assert.match(frames, /wornSheathes\(equipment\)/);
-  const metadata = await readSource("browser/ItemMetadata.ts");
+  const metadata = await readSource("browser/data/ItemMetadata.ts");
   assert.match(memberSource(metadata, "#absorb"), /\bsheath: template\.sheath\b/);
   assert.match(functionSource(metadata, "sameItemMetadata"), /\bleft\.sheath === right\.sheath\b/);
   // The creature's weapon row carries Item.SheatheType (Wow.exe 0x00725010 reads it at +0x1c).

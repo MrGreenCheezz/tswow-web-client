@@ -56,7 +56,7 @@ test("the acceptance confirms the request's own end without moving it; a later r
 // attaches and the shared cast guard (SpellCastGuard.ts) every cast path asks.
 test("the guard over a live prediction: off-GCD spells pass, the hasted end is the realm's, melee is not hasted", async () => {
   const { game } = await import("../dist/code/browser/game/Context.js");
-  const { spellCastBlockReason } = await import("../dist/code/browser/SpellCastGuard.js");
+  const { spellCastBlockReason } = await import("../dist/code/browser/game/SpellCastGuard.js");
   const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
   const SELF = 0x10n;
   // Dataset Spell.dbc: StartRecoveryTime, DefenseType, Attributes.
@@ -272,7 +272,7 @@ test("L13: a value written by someone else holds every category but 0; a reset c
 
 test("L13 + 12.10: the guard over a live prediction — 0 and 38 do not hold 133 spells; 133 holds Воля Отрекшихся; 0 holds 0", async () => {
   const { game } = await import("../dist/code/browser/game/Context.js");
-  const { spellCastBlockReason } = await import("../dist/code/browser/SpellCastGuard.js");
+  const { spellCastBlockReason } = await import("../dist/code/browser/game/SpellCastGuard.js");
   const SELF = 0x10n;
   const rows = new Map([...CATEGORY_ROWS].map(([id, columns]) => [id, {
     id, name: `spell ${id}`, passive: false, recoveryTime: 0, categoryRecoveryTime: 0,

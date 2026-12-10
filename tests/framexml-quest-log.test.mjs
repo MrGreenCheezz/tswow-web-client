@@ -16,7 +16,7 @@ const { FRAMEXML_SEAM_BINDINGS, FRAMEXML_SEAM_EVENTS } = await import("../dist/c
 const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
 const { QUEST_LOG_NAMES_VERSION, questLogNameCatalog } = await import("../dist/code/gateway/QuestLogNameMetadata.js");
-const { QUEST_LOG_NAMES_ROUTE_VERSION, questLogNameTableFrom } = await import("../dist/code/browser/QuestLogNameClient.js");
+const { QUEST_LOG_NAMES_ROUTE_VERSION, questLogNameTableFrom } = await import("../dist/code/browser/data/QuestLogNameClient.js");
 
 const AREAS = new Map([[12, "Элвиннский лес"], [40, "Западный Край"]]);
 const SORTS = new Map([[284, "Особые"]]);

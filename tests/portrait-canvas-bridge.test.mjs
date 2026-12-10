@@ -6,10 +6,10 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 import * as THREE from "three";
 
-import { PortraitRenderer, portraitCircleMask } from "../dist/code/browser/PortraitRenderer.js";
+import { PortraitRenderer, portraitCircleMask } from "../dist/code/browser/portrait/PortraitRenderer.js";
 import {
   PORTRAIT_STOCK_GROUND, PortraitCanvasBridge, StockPortraitTargets,
-} from "../dist/code/browser/PortraitCanvasBridge.js";
+} from "../dist/code/browser/portrait/PortraitCanvasBridge.js";
 
 function canvas(width, height) {
   const value = { width, height, dataset: {}, image: undefined, contexts: 0, clears: 0 };
@@ -207,10 +207,10 @@ test("clear blanks the page's canvases through the same operations", async () =>
 test("sources: the renderer side holds no DOM canvas, and the page drains where it used to be painted", async () => {
   const read = (path) => readFile(new URL(`../src/browser/${path}`, import.meta.url), "utf8");
   const [portraitRenderer, world, portraits, main, loop, enterWorld, context, workerMount] = await Promise.all([
-    read("PortraitRenderer.ts"), read("WorldRenderer3D.ts"), read("ui/Portraits.ts"), read("main.ts"),
+    read("portrait/PortraitRenderer.ts"), read("render/WorldRenderer3D.ts"), read("ui/Portraits.ts"), read("main.ts"),
     read("game/Loop.ts"), read("app/EnterWorld.ts"), read("game/Context.ts"), read("app/RenderWorkerMount.ts"),
   ]);
-  for (const [name, source] of [["PortraitRenderer.ts", portraitRenderer], ["WorldRenderer3D.ts", world]]) {
+  for (const [name, source] of [["portrait/PortraitRenderer.ts", portraitRenderer], ["render/WorldRenderer3D.ts", world]]) {
     assert.doesNotMatch(source, /getContext\("2d"\)|ImageData|putImageData|\.dataset\b|dataset\[/, name);
   }
   assert.doesNotMatch(portraitRenderer, /HTMLCanvasElement/);

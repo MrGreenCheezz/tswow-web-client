@@ -51,7 +51,7 @@ import { movementCommandInput, type MovementCommandInput } from "../input/Moveme
 import type { MouseCommandHow } from "../input/MovementCommands.js"; // 3.11/5.09
 import { FRAMEXML_MOVEMENT_BINDINGS } from "./FrameXmlMovementApi.js"; // L8 5.09
 import { actionOffered } from "../input/Bindings.js"; // 4.11
-import { developerMode } from "../DeveloperMode.js"; // 4.11
+import { developerMode } from "../app/DeveloperMode.js"; // 4.11
 import { bindingSetOf, currentBindingSet, loadBindingSet, saveBindingSet } from "../input/BindingSet.js"; // 5.37
 
 /** `DEFAULT_BINDINGS`, `ACCOUNT_BINDINGS`, `CHARACTER_BINDINGS` in Blizzard_BindingUI.lua. */

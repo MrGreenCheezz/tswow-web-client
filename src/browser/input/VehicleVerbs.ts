@@ -4,7 +4,7 @@ import { canExitVehicle, canSwitchVehicleSeats } from "../../world/VehicleSeatMo
 import type { WorldObjectState } from "../../world/WorldState.js";
 import { frameXmlVehicleLive } from "../framexml/FrameXmlVehicle.js";
 import { vehicleAimInput, type VehicleAimInput } from "../game/VehicleAim.js";
-import { vehicleCatalog } from "../VehicleClient.js";
+import { vehicleCatalog } from "../data/VehicleClient.js";
 
 /**
  * 11.02-input: the verbs of Bindings.xml's VEHICLE section for the native key table (StockActions.ts rows,

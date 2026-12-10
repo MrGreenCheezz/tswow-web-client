@@ -2,8 +2,8 @@ import { missileAim, missileLaunch, flyMissile, type MissileSegmentHit, type Vec
 import { unitVehicleSeat } from "../../world/VehicleSeatModel.js";
 import type { SpellMissileEntry } from "../../world/SpellMissileDbc.js";
 import type { VehicleEntry } from "../../world/VehicleDbc.js";
-import { spellMissiles } from "../SpellMissileClient.js";
-import { vehicleCatalog } from "../VehicleClient.js";
+import { spellMissiles } from "../effects/SpellMissileClient.js";
+import { vehicleCatalog } from "../data/VehicleClient.js";
 import { game } from "./Context.js";
 import { muzzleOf, worldSegmentHit } from "./MissileShot.js";
 import { vehicleAimInput, vehicleAimPower } from "./VehicleAim.js";
@@ -40,10 +40,10 @@ import { vehicleAimInput, vehicleAimPower } from "./VehicleAim.js";
 export {
   ARC_ALWAYS, ARC_MOUSE, ARC_PITCH, ARC_SPELL, ARC_TURN, impactModelScale, vehicleImpactModels,
   type VehicleAimArcShape, type VehicleImpactModel,
-} from "../VehicleAimArcShape.js";
+} from "../units/VehicleAimArcShape.js";
 import {
   ARC_ALWAYS, ARC_ANY, ARC_MOUSE, ARC_PITCH, ARC_SPELL, ARC_TURN, vehicleImpactModels,
-} from "../VehicleAimArcShape.js";
+} from "../units/VehicleAimArcShape.js";
 
 const SEAT_ARC_TURN = 0x300;
 const SEAT_ARC_TURN_NOT = 0x200_0001;

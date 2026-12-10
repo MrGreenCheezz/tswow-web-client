@@ -23,8 +23,8 @@
  * show an empty map, then DrawOneHopLines would close it with ERR_TAXINOPATHS.
  */
 import type { TaxiMenu } from "../../world/TaxiProtocol.js";
-import { reachableTaxiRoutes, type TaxiCatalog, type TaxiNodeMetadata, type ReachableTaxiRoute } from "../TaxiMetadata.js";
-import { hasMapBounds, worldMapPoint, type MapAreaBounds } from "../MinimapGeometry.js";
+import { reachableTaxiRoutes, type TaxiCatalog, type TaxiNodeMetadata, type ReachableTaxiRoute } from "../data/TaxiMetadata.js";
+import { hasMapBounds, worldMapPoint, type MapAreaBounds } from "../minimap/MinimapGeometry.js";
 
 /** The world facts and commands the model reads; `WorldClient` satisfies it structurally. */
 export interface FrameXmlTaxiWorld {

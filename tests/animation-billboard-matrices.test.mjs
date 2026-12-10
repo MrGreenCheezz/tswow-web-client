@@ -4,11 +4,11 @@ import * as THREE from 'three';
 import {
   applyBillboardBones, applyGlobalSequenceBones, applyStrafeYaw,
   buildSkinnedTemplateFrom, instantiateSkinned,
-} from '../dist/code/browser/AnimatedModel.js';
+} from '../dist/code/browser/models/AnimatedModel.js';
 import {
   BONE_SPHERICAL_BILLBOARD, BONE_CYLINDRICAL_BILLBOARD_X,
   BONE_CYLINDRICAL_BILLBOARD_Y, BONE_CYLINDRICAL_BILLBOARD_Z,
-} from '../dist/code/browser/Wvm.js';
+} from '../dist/code/browser/models/Wvm.js';
 
 // Reference algorithm before the ancestor-path optimization. Keep both full subtree passes:
 // the regression compares the pose and immediate matrix contract, including nested billboards.

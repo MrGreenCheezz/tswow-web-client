@@ -7,9 +7,9 @@
 import { openFrameXmlTradeSkill } from "../framexml/FrameXmlTradeSkillController.js";
 import { game } from "../game/Context.js";
 import { requestSpellCast } from "../game/GroundTarget.js";
-import { entryOf, playerInventory, stackCount, type ItemSlotState } from "../Inventory.js";
-import { spellCastBlockReason } from "../SpellCastGuard.js";
-import type { SpellMetadata } from "../SpellMetadata.js";
+import { entryOf, playerInventory, stackCount, type ItemSlotState } from "../game/Inventory.js";
+import { spellCastBlockReason } from "../game/SpellCastGuard.js";
+import type { SpellMetadata } from "../data/SpellMetadata.js";
 import { professionWindows } from "./HtmlWindowHosts.js";
 import { notice } from "./Notices.js";
 import { craftableCount, learnedProfessions, professionRecipe, recipeAcceptsItem, recipeRequiresItem } from "./ProfessionRules.js";

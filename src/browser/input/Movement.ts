@@ -10,7 +10,7 @@ import type { WorldObjectState } from "../../world/WorldState.js";
 import type { CollisionFloorHit, CollisionWorld } from "../game/Collision.js";
 import { collisionModelLiquidAt, positionLiquid, type WmoLiquidFooting } from "../game/CollisionLiquid.js";
 import type { CollisionSource } from "../game/CollisionSource.js";
-import type { TerrainClient } from "../Terrain.js";
+import type { TerrainClient } from "../terrain/Terrain.js";
 import {
   CHARACTER_PITCH_LIMIT, DEFAULT_COLLISION_HEIGHT, applyImpulse, latchAirKey, FLOOR_SEARCH_DEPTH, LIQUID_UNKNOWN, STEP_HEIGHT, newCharacterMotion,
   stepCharacter,

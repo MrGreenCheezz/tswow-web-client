@@ -5,11 +5,11 @@ import {
   withInertFields,
 } from "./source-pins.mjs";
 import * as THREE from "three";
-import { BuiltModelCache, knownGeometryBufferBytes } from "../dist/code/browser/BuiltModelCache.js";
+import { BuiltModelCache, knownGeometryBufferBytes } from "../dist/code/browser/models/BuiltModelCache.js";
 import {
   WMO_GROUP_GEOMETRY_CACHE_COUNT_LIMIT,
   WMO_GROUP_GEOMETRY_CACHE_KNOWN_BUFFER_BYTE_LIMIT,
-} from "../dist/code/browser/WorldRenderer3D.js";
+} from "../dist/code/browser/render/WorldRenderer3D.js";
 
 function geometry(vertices = 4, indices = new Uint16Array([0, 1, 2, 1, 3, 2])) {
   const value = new THREE.BufferGeometry();

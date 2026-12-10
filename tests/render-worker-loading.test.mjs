@@ -5,16 +5,16 @@
 // (game/PageEnvironmentRange.ts).
 import assert from "node:assert/strict";
 import test from "node:test";
-import { RenderWorkerReadinessTracker, RenderWorkerStatusCollector } from "../dist/code/browser/RenderWorkerLoading.js";
-import { RenderWorkerModelWarmup } from "../dist/code/browser/RenderWorkerModelWarmup.js";
+import { RenderWorkerReadinessTracker, RenderWorkerStatusCollector } from "../dist/code/browser/renderworker/RenderWorkerLoading.js";
+import { RenderWorkerModelWarmup } from "../dist/code/browser/renderworker/RenderWorkerModelWarmup.js";
 import { warmModelTarget } from "../dist/code/browser/app/WarmModelTarget.js";
 import { showPageResourceStatus, showWorkerResourceStatuses } from "../dist/code/browser/app/ResourceStatusLines.js";
 import { PAGE_ONLY_ENVIRONMENT_RANGE, pageEnvironmentRange } from "../dist/code/browser/game/PageEnvironmentRange.js";
-import { ENVIRONMENT_STREAM_RANGE, terrainGridFootprintCells } from "../dist/code/browser/Terrain.js";
-import { RenderWorkerClient } from "../dist/code/browser/RenderWorkerClient.js";
-import { RenderWorkerSession } from "../dist/code/browser/RenderWorkerSession.js";
-import { createRenderResults } from "../dist/code/browser/RenderResults.js";
-import { DEFAULT_ATMOSPHERE_PROFILE } from "../dist/code/browser/AtmosphereEffects.js";
+import { ENVIRONMENT_STREAM_RANGE, terrainGridFootprintCells } from "../dist/code/browser/terrain/Terrain.js";
+import { RenderWorkerClient } from "../dist/code/browser/renderworker/RenderWorkerClient.js";
+import { RenderWorkerSession } from "../dist/code/browser/renderworker/RenderWorkerSession.js";
+import { createRenderResults } from "../dist/code/browser/renderworker/RenderResults.js";
+import { DEFAULT_ATMOSPHERE_PROFILE } from "../dist/code/browser/sky/AtmosphereEffects.js";
 
 const STORMWIND = { map: 0, x: -8840, y: 626 };
 

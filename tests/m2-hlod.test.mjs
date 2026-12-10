@@ -464,9 +464,9 @@ test("R4.0b stays offline while terrain streaming keeps its visible and dependen
   assert.doesNotMatch(generator, /01\.skin|02\.skin|simplifyStaticM2|m2-lod/i,
     "R4.0b must not wire generated HLOD into the model generator yet");
   // 13.09 (09.12): the range by its exported value, the renderer's use of the plan by member.
-  const { ENVIRONMENT_RANGE } = await import("../dist/code/browser/Terrain.js");
+  const { ENVIRONMENT_RANGE } = await import("../dist/code/browser/terrain/Terrain.js");
   assert.equal(ENVIRONMENT_RANGE, 400);
-  const { TerrainStreamingWindow } = await import("../dist/code/browser/TerrainStreaming.js");
+  const { TerrainStreamingWindow } = await import("../dist/code/browser/terrain/TerrainStreaming.js");
   const plan = new TerrainStreamingWindow().update(0, 0, 0, false);
   assert.equal(plan.visible.length, 9, "foreground terrain remains 3x3");
   assert.equal(plan.dependencies.length, 25, "CPU sampling retains a 5x5 dependency ring");

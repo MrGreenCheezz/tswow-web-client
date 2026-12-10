@@ -6,8 +6,8 @@
  */
 import { UPDATE_FIELDS } from "../../generated/updateFields.js";
 import type { WorldClient } from "../../world/WorldClient.js";
-import { entryOf, playerInventory, type ItemSlotState, type PlayerInventoryState } from "../Inventory.js";
-import type { MapAreaBounds } from "../MinimapGeometry.js";
+import { entryOf, playerInventory, type ItemSlotState, type PlayerInventoryState } from "../game/Inventory.js";
+import type { MapAreaBounds } from "../minimap/MinimapGeometry.js";
 import { formatNpcText, type NpcTextSubject } from "../ui/NpcText.js";
 import { FrameXmlGossipModel } from "./FrameXmlGossip.js";
 import { FrameXmlBankModel, frameXmlBankInventorySlot, type FrameXmlBankItemTemplate } from "./FrameXmlBank.js";

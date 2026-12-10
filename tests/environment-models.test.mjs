@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { callArguments, familyMember, familySource } from "./source-pins.mjs";
-import { IMAGE_RETRY_BACKOFF_MS } from "../dist/code/browser/CharacterAtlas.js";
-import { setRecencyStampLimitForTests } from "../dist/code/browser/RecencyStamps.js";
-import { EnvironmentClient, TERRAIN_GRID_SIZE } from "../dist/code/browser/Terrain.js";
+import { IMAGE_RETRY_BACKOFF_MS } from "../dist/code/browser/models/CharacterAtlas.js";
+import { setRecencyStampLimitForTests } from "../dist/code/browser/render/RecencyStamps.js";
+import { EnvironmentClient, TERRAIN_GRID_SIZE } from "../dist/code/browser/terrain/Terrain.js";
 
 /** 09.12 (13.09): the environment client's files, for the few pins below (no SOURCE_FAMILIES entry yet). */
 const TERRAIN = "terrain";
@@ -213,7 +213,7 @@ test("P1-10a-2: the same across frame renumbering", async () => {
 });
 
 test("P1-10a-2: frame demand is written in place, with no per-frame set", async () => {
-  // 09.12 (13.09): through the helpers, by member (the part: the environment client, browser/Terrain.ts). What the
+  // 09.12 (13.09): through the helpers, by member (the part: the environment client, browser/terrain/Terrain.ts). What the
   // demand does is the replays above; these pins hold only that it is written in place.
   assert.doesNotMatch(await familySource(TERRAIN), /this\.#(frameModelKeys|activeModelKeys)/, "the two sets are gone");
   assert.deepEqual(callArguments(await familyMember(TERRAIN, "#touchModelDemand"), "this.#modelDemand.set"),

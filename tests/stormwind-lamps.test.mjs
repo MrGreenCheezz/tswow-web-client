@@ -3,10 +3,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import * as THREE from "three";
-import { FarLightGlows } from "../dist/code/browser/FarLightGlows.js";
-import { modelFixtureLights } from "../dist/code/browser/LocalLighting.js";
-import { LightTemplateCatalog } from "../dist/code/browser/LightTemplateCatalog.js"; // 24.10 (7.50)
-import { PrelitLights } from "../dist/code/browser/PrelitLights.js"; // 24.10 (7.50)
+import { FarLightGlows } from "../dist/code/browser/lighting/FarLightGlows.js";
+import { modelFixtureLights } from "../dist/code/browser/lighting/LocalLighting.js";
+import { LightTemplateCatalog } from "../dist/code/browser/lighting/LightTemplateCatalog.js"; // 24.10 (7.50)
+import { PrelitLights } from "../dist/code/browser/lighting/PrelitLights.js"; // 24.10 (7.50)
 
 /** A model with an opaque post and one more batch: `texture`, `flags`, `blend`, 4 yards up. */
 const model = (texture, flags = 1, blend = 0) => ({

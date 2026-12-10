@@ -1,5 +1,5 @@
 // 23.10 (7.48 step 2): the world HD set's BC7 encoder, mip chain and `WHT1` container (tools/hd-texture-bc7.mjs),
-// and the browser's parser of the same container (src/browser/HdTextureContainer.ts).
+// and the browser's parser of the same container (src/browser/data/HdTextureContainer.ts).
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
@@ -40,7 +40,7 @@ test("back-projection: the HD picture's 2×2 averages become the source again, i
   }
   assert.equal(backProject(hd, picture(4, 4)), hd, "not exactly ×2: unchanged");
 });
-import { isHdTextureContainer, parseHdTexture } from "../dist/code/browser/HdTextureContainer.js";
+import { isHdTextureContainer, parseHdTexture } from "../dist/code/browser/data/HdTextureContainer.js";
 import { HD_TEXTURE_CONTENT_TYPE } from "../dist/code/gateway/HdTextures.js";
 
 /** A deterministic test picture: smooth gradients with some texture, optional varying alpha. */

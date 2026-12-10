@@ -5,7 +5,7 @@ import { nativeItemLocked } from "./NativeItemLocks.js"; // 2.05 (13.10)
 import {
   INVENTORY_SLOT_BAG_0, INVENTORY_SLOT_BAG_START, INVENTORY_SLOT_ITEM_START, KEYRING_SLOT_START, KEYRING_SLOTS,
   type ItemSlotState,
-} from "../Inventory.js";
+} from "../game/Inventory.js";
 
 /**
  * The native bags' share of gift wrapping (plan item 2.05 slice E, lane L1; game/GiftWrap.ts holds

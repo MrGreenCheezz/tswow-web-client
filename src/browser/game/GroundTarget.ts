@@ -1,7 +1,7 @@
-import { CAMERA_FOV_DEGREES, createCamera, type Camera, type Vector3 } from "../SimpleScene.js";
+import { CAMERA_FOV_DEGREES, createCamera, type Camera, type Vector3 } from "../ui/SimpleScene.js";
 import { cameraPivotHeight, game } from "./Context.js";
 import { viewSubjectPosition } from "./ViewSubject.js"; // 11.02-I
-import { spellCastBlockReason } from "../SpellCastGuard.js";
+import { spellCastBlockReason } from "./SpellCastGuard.js";
 import type { SpellMetadata } from "../../gateway/SpellMetadata.js";
 import { worldObject } from "../../world/Fields.js";
 import type { WorldObjectState, WorldPosition } from "../../world/WorldState.js";

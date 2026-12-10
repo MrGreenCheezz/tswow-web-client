@@ -7,8 +7,8 @@ import test from "node:test";
 import {
   WMO_OPEN_AIR_ROOM_RANGE, createWmoOpenAirState, wmoOpenAirCandidatesStale, wmoOpenAirNoteCandidates,
   wmoOpenAirNoteWalk, wmoOpenAirWalkStale,
-} from "../dist/code/browser/WmoOpenAir.js";
-import { selectWmoPortalGroups } from "../dist/code/browser/WmoOcclusion.js";
+} from "../dist/code/browser/wmo/WmoOpenAir.js";
+import { selectWmoPortalGroups } from "../dist/code/browser/wmo/WmoOcclusion.js";
 import {
   assertGuard, assertOrder, callArguments, conditionTerms, memberSource, readSource,
 } from "./source-pins.mjs";
@@ -70,7 +70,7 @@ test("the state's walk options carry its own scratch and seed from outside", () 
 test("the renderer walks from open air only for static buildings with a street, behind the switch", async () => {
   // 13.09 (pins9): the walk's own rules are the behaviour tests above and tests/wmo-faithful-rooms (the leashes); what
   // stays pinned is the renderer's wiring, by the guard's terms and the call's arguments rather than whole lines.
-  const source = await readSource("browser/WorldRenderer3D.ts");
+  const source = await readSource("browser/render/WorldRenderer3D.ts");
   const groups = memberSource(source, "#updateWmoGroups");
   // 22.10 (7.41): a static building admitted for its shadow alone is not viewed, so it does not walk.
   // 13.09 (09.12, lane look): the remaining whole-line pins below go by terms, member, argument and guard.
@@ -98,7 +98,7 @@ test("the renderer walks from open air only for static buildings with a street, 
     "a building of rooms alone binds as before, on the environment range");
   // A room's doodad no walk has bound keeps the rooms' sixty yards, by behaviour; a bound one takes its rooms' leash
   // through the size class (`boundDoodadClassLeash`'s values: tests/wmo-faithful-rooms), pinned by its one call.
-  const { environmentDrawRange } = await import("../dist/code/browser/WorldRenderer3D.js");
+  const { environmentDrawRange } = await import("../dist/code/browser/render/WorldRenderer3D.js");
   assert.equal(environmentDrawRange({ id: -7_000_001, kind: "m2", interior: true, position: { x: 0, y: 0, z: 0 } }), 60);
   assert.deepEqual(callArguments(source, "return boundDoodadClassLeash"),
     ["object", "rooms?.leash ?? INTERIOR_ONLY_RANGE", "rooms?.classDetail"]);
@@ -114,7 +114,7 @@ test("the renderer walks from open air only for static buildings with a street, 
 // (`.runtime/re-2026-10-05/A7b-2-review/rebind-bench.mjs`; the Stormwind/Elwynn block holds 104,920
 // objects, 84,262 of them WMO doodads). The snapshot is now grouped by parent once.
 test("a snapshot's WMO doodads are grouped by placement once, in snapshot order", async () => {
-  const { wmoDoodadsOfPlacement } = await import("../dist/code/browser/WmoOpenAir.js");
+  const { wmoDoodadsOfPlacement } = await import("../dist/code/browser/wmo/WmoOpenAir.js");
   const doodad = (parent, ordinal) => ({ id: -(parent * 1_000_000 + ordinal + 1), interior: true });
   const objects = [doodad(7, 0), { id: 5 }, doodad(9, 2), doodad(7, 3), { id: -(7 * 1_000_000 + 1) }, doodad(7, 1)];
   const seven = wmoDoodadsOfPlacement(objects, 7);
@@ -125,7 +125,7 @@ test("a snapshot's WMO doodads are grouped by placement once, in snapshot order"
   assert.deepEqual(wmoDoodadsOfPlacement(objects, 1).length, 0);
 
   // Pinned: the renderer's bind walks this grouping, not the snapshot (a cost, which no result shows).
-  const bind = memberSource(await readSource("browser/WorldRenderer3D.ts"), "#bindWmoDoodads");
+  const bind = memberSource(await readSource("browser/render/WorldRenderer3D.ts"), "#bindWmoDoodads");
   assert.match(bind, /of wmoDoodadsOfPlacement\(objects, placed\.visualId\)/);
   assert.doesNotMatch(bind, /for \(const object of objects\)/, "no walk over the whole snapshot per placement");
 });

@@ -35,7 +35,7 @@ import { globalString } from "../../generated/globalStrings.js";
 import { notice } from "../ui/Notices.js";
 import { UNIT_STAND_STATE_SIT, UNIT_STAND_STATE_STAND } from "../../world/CharacterProgressProtocol.js";
 import { UPDATE_FIELDS } from "../../generated/updateFields.js";
-import { playerInventory } from "../Inventory.js";
+import { playerInventory } from "../game/Inventory.js";
 import { toggleFrameXmlBackpack, toggleFrameXmlBag } from "../framexml/FrameXmlBagController.js";
 import { toggleFrameXmlCharacter, toggleFrameXmlCharacterTab } from "../framexml/FrameXmlCharacterController.js";
 import { toggleFrameXmlSpellBook } from "../framexml/FrameXmlSpellBookController.js";
@@ -58,14 +58,14 @@ import {
 import { // 11.02-input
   VEHICLE_CAMERA_KEY_YARDS, vehicleAimStepKey, vehicleExitKey, vehicleSeatKey,
 } from "./VehicleVerbs.js";
-import { ownSheathRefused, requestOwnSheath } from "../SheathCeremony.js"; // 12.10 6.08
+import { ownSheathRefused, requestOwnSheath } from "../units/SheathCeremony.js"; // 12.10 6.08
 import { vehicleCamera } from "../game/VehicleCamera.js"; // 11.02-input
 import { cameraMaxDistance } from "../ui/Settings.js"; // 11.02-input
 import { liveCameraViews, useCameraViewMotion } from "../game/CameraViewsLive.js"; // DEC-B 3.11
 import { VEHICLE_ZOOM_DISTANCE } from "../game/VehicleCamera.js"; // DEC-B 3.11
 import { settings } from "../ui/Settings.js"; // DEC-B 3.11
 import { settingNumber } from "../ui/SettingsModel.js"; // DEC-B 3.11
-import { developerMode } from "../DeveloperMode.js"; // 4.11
+import { developerMode } from "../app/DeveloperMode.js"; // 4.11
 
 // DEC-B 3.11: a view switch's speeds and ceiling (game/CameraViews.ts) — cameraYawSmoothSpeed, the pitch at a
 // quarter of it (the stock slider's cameraPitchSmoothSpeed), the wheel's ceiling of the moment (the vehicle's

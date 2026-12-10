@@ -5,9 +5,9 @@ import test from "node:test";
 import * as THREE from "three";
 import {
   SEAT_VEHICLE_ANIM_FLAGS, SEAT_VEHICLE_WAIT_SECONDS, VehicleOwnAnimations, boneSubtreeClip, seatVehicleAnimation, seatVehicleWaitSeconds,
-} from "../dist/code/browser/VehicleOwnAnimation.js";
-import { SEAT_TRANSITION_FLAGS, VehicleSeatTransitions } from "../dist/code/browser/VehicleSeatTransition.js";
-import { seatSplitsPose, seatUpperMove, vehiclePassengerSeatPose, vehicleSeatTransition, vehicleSeatTransitionPose } from "../dist/code/browser/VehicleSeatPose.js";
+} from "../dist/code/browser/units/VehicleOwnAnimation.js";
+import { SEAT_TRANSITION_FLAGS, VehicleSeatTransitions } from "../dist/code/browser/units/VehicleSeatTransition.js";
+import { seatSplitsPose, seatUpperMove, vehiclePassengerSeatPose, vehicleSeatTransition, vehicleSeatTransitionPose } from "../dist/code/browser/units/VehicleSeatPose.js";
 
 const F = SEAT_VEHICLE_ANIM_FLAGS;
 const seat = (over = {}) => ({

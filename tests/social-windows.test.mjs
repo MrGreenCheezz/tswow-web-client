@@ -226,7 +226,7 @@ test("a roll with no number is a need, not a pass", () => {
 });
 
 test("a window opened where another already sits steps clear of it", async () => {
-  const { CASCADE_STEP, cascadePlacement } = await import("../dist/code/browser/GameWindows.js");
+  const { CASCADE_STEP, cascadePlacement } = await import("../dist/code/browser/ui/GameWindows.js");
   const size = { width: 430, height: 300 };
   const viewport = { width: 1600, height: 900 };
   // `.game-window` gives every window `top: 92px` and no `left`, and only six have a rule of their
@@ -245,7 +245,7 @@ test("a window opened where another already sits steps clear of it", async () =>
 });
 
 test("the cascade gives up rather than walking off the bottom of the screen", async () => {
-  const { cascadePlacement } = await import("../dist/code/browser/GameWindows.js");
+  const { cascadePlacement } = await import("../dist/code/browser/ui/GameWindows.js");
   const size = { width: 430, height: 300 };
   const viewport = { width: 900, height: 500 };
   // Eight windows already open in a short viewport: the ninth takes the original place and

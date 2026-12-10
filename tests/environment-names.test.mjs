@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import test from "node:test";
-import { environmentVegetationKind } from "../dist/code/browser/EnvironmentNames.js";
+import { environmentVegetationKind } from "../dist/code/browser/environment/EnvironmentNames.js";
 
 // Real outdoor M2 paths from the cached visual tiles (probes/A7b/probe-trees*.out.txt).
 const TREES = [

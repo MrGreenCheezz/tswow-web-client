@@ -5,7 +5,7 @@ import {
   BUBBLE_MAX_CHARS, BUBBLE_MAX_MS, BUBBLE_MIN_MS, FLOATER_LIFE_MS,
   addFloater, bubbleLifetime, expire, floaterOffset, floatingAmountText, putBubble,
 } from "../dist/code/browser/ui/OverlayModel.js";
-import { createCamera, projectPoint } from "../dist/code/browser/SimpleScene.js";
+import { createCamera, projectPoint } from "../dist/code/browser/ui/SimpleScene.js";
 
 const currentOverlay = await import(`../src/browser/ui/OverlayModel.ts?relevance=${Date.now()}`);
 

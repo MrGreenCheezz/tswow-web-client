@@ -1,8 +1,8 @@
 // 1.24 / М-A7b-2: the retry ladder shared by the splat, light and horizon clients.
 import assert from "node:assert/strict";
 import test from "node:test";
-import { RETRY_LADDER_STEPS_MS, RetryLadder } from "../dist/code/browser/RetryLadder.js";
-import { IMAGE_RETRY_BACKOFF_MS } from "../dist/code/browser/CharacterAtlas.js";
+import { RETRY_LADDER_STEPS_MS, RetryLadder } from "../dist/code/browser/data/RetryLadder.js";
+import { IMAGE_RETRY_BACKOFF_MS } from "../dist/code/browser/models/CharacterAtlas.js";
 
 function clock(start = 1_000) {
   const time = { now: start };

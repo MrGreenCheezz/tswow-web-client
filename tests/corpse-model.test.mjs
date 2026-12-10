@@ -6,7 +6,7 @@ import { UPDATE_FIELDS } from "../dist/code/generated/updateFields.js";
 import {
   CORPSE_FLAG_BONES, CORPSE_FLAG_HIDE_CLOAK, CORPSE_FLAG_HIDE_HELM, CORPSE_RACE_FILES,
   corpseLook, corpseModelFor, corpseOfView, corpseSkeletonPath, corpseUnitView,
-} from "../dist/code/browser/CorpseModel.js";
+} from "../dist/code/browser/units/CorpseModel.js";
 
 // 6.05 (line A7a, slice G2, 05.10): a player's corpse (type 7) drawn as its body, or as its bones.
 // TrinityCore `Player::CreateCorpse` (Player.cpp:4811-4862) writes the fields; Wow.exe 0x00705b20
@@ -115,13 +115,13 @@ test("the model: the owner's look composed like a live player's, the bones as th
 
 test("the hooks: admission, the dead pose, the display request, the model, the marker", () => {
   const src = (path) => readFileSync(new URL(`../src/${path}`, import.meta.url), "utf8");
-  const renderer = src("browser/WorldRenderer3D.ts");
+  const renderer = src("browser/render/WorldRenderer3D.ts");
   assert.match(renderer, /candidate\.typeId === 7 \? corpseUnitView\(candidate\) : candidate/);
   assert.match(renderer, /const dead = isWorldObjectDead\(object\) \|\| object\.typeId === 7;/);
   // P1-20c: the world pass's model requests moved to UnitModelRequests.ts (events + WorldView's sweep).
-  assert.match(src("browser/UnitModelRequests.ts"), /corpseDisplayRequest\(object\)/);
+  assert.match(src("browser/units/UnitModelRequests.ts"), /corpseDisplayRequest\(object\)/);
   assert.match(src("browser/ui/WorldView.ts"), /sweepUnitModels\(state, game\.creatureModels\)/);
   // 22.10 ARC-2 S2c: + the read-only flag of `unitModelPeek`.
   assert.match(src("browser/ui/UnitModels.ts"), /if \(object\.typeId === 7\) return corpseModelFor\(object, creatureModels, readOnly\);/);
-  assert.match(src("browser/SimpleScene.ts"), /object\.typeId === 7 && unitHeight\?\.\(object\.guid\) !== undefined/);
+  assert.match(src("browser/ui/SimpleScene.ts"), /object\.typeId === 7 && unitHeight\?\.\(object\.guid\) !== undefined/);
 });

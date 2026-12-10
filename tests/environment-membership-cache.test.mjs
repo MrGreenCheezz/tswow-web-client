@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import ts from 'typescript';
 import * as THREE from 'three';
-import { warmPruneDue } from '../dist/code/browser/EnvironmentCadence.js';
+import { warmPruneDue } from '../dist/code/browser/environment/EnvironmentCadence.js';
 import { methodHarnessWith, rendererSource, withInertFields } from './source-pins.mjs';
 
 // 13.09 (09.12, lane admission): `methodHarness` + `withInertFields` — the pass's own members compiled from the

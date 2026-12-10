@@ -33,7 +33,7 @@
 
 import type { WorldClient } from "../../world/WorldClient.js";
 import type { WorldObjectState } from "../../world/WorldState.js";
-import type { SpellMetadata } from "../SpellMetadata.js";
+import type { SpellMetadata } from "../data/SpellMetadata.js";
 import type { UnitCombatEvent } from "../../world/UnitCombat.js";
 import type { CombatFact } from "../../world/CombatFacts.js";
 import type { ActiveAura } from "../../world/AuraProtocol.js";
@@ -56,7 +56,7 @@ import { frameXmlFactionText, frameXmlHonorCreditText, frameXmlQuestRewardTexts 
 import { globalString } from "../../generated/globalStrings.js"; // 06.11 (3.01)
 import { combatLogLimitCategoryText, type CombatLogLimitCategory } from "./FrameXmlCombatLogFailed.js"; // 05.10-3.01
 import { formatGlobalStringByName } from "../../world/GlobalStringFormat.js"; // 05.10-3.01
-import { itemLimitCategoryClient } from "../ItemLimitCategoryClient.js"; // 05.10-3.01
+import { itemLimitCategoryClient } from "../data/ItemLimitCategoryClient.js"; // 05.10-3.01
 import { game } from "../game/Context.js"; // 05.10-3.01
 
 /** How long an event nobody took is not built again. */

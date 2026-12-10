@@ -76,7 +76,7 @@ async function seated() {
 }
 
 test("the options route version is the one the creation screens cache", async () => {
-  const { CHARACTER_OPTIONS_VERSION } = await import("../dist/code/browser/CharacterAtlas.js");
+  const { CHARACTER_OPTIONS_VERSION } = await import("../dist/code/browser/models/CharacterAtlas.js");
   assert.equal(FRAMEXML_BARBER_OPTIONS_VERSION, CHARACTER_OPTIONS_VERSION);
 });
 

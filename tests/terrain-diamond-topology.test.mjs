@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { TERRAIN_GRID_SIZE, TerrainTile } from "../dist/code/browser/Terrain.js";
-import { terrainGeometryData } from "../dist/code/browser/WorldRenderer3D.js";
+import { TERRAIN_GRID_SIZE, TerrainTile } from "../dist/code/browser/terrain/Terrain.js";
+import { terrainGeometryData } from "../dist/code/browser/render/WorldRenderer3D.js";
 
 const CELLS = 128;
 const CORNERS = CELLS + 1;

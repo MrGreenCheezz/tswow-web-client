@@ -5,7 +5,7 @@ import { canEjectPassenger } from "../../world/VehicleUi.js";
 import type { WorldObjectState } from "../../world/WorldState.js";
 import { frameXmlPossessLive } from "../framexml/FrameXmlPossess.js";
 import { frameXmlVehicleLive } from "../framexml/FrameXmlVehicle.js";
-import { vehicleCatalog } from "../VehicleClient.js";
+import { vehicleCatalog } from "../data/VehicleClient.js";
 
 /**
  * 11.02-F2: the native vehicle row (ui/PetBar.ts) under Wow.exe's gates, and when the stock UI owns

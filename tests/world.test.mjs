@@ -20,7 +20,7 @@ import {
   MOVEMENT_FLAGS, buildMovementPacket, parseMovementPacket, writeMovementInfoBody,
 } from "../dist/code/world/MovementProtocol.js";
 import { SPLINE_MOVE_STATES } from "../dist/code/world/SplineStateProtocol.js";
-import { isUnitMoving, MOVEMENT_FLAG_TRANSLATING, poseAnimation } from "../dist/code/browser/AnimatedModel.js";
+import { isUnitMoving, MOVEMENT_FLAG_TRANSLATING, poseAnimation } from "../dist/code/browser/models/AnimatedModel.js";
 import { ANIMATION_IDS } from "../dist/code/generated/animations.js";
 import { WorldClient } from "../dist/code/world/WorldClient.js";
 import {

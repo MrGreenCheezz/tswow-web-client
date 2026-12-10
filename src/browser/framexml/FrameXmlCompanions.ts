@@ -42,7 +42,7 @@
  */
 import { readByte, unit as unitField } from "../../world/Fields.js";
 import type { WorldObjectState } from "../../world/WorldState.js";
-import { SPELL_AURA_MOUNTED, type SpellMetadata } from "../SpellMetadata.js";
+import { SPELL_AURA_MOUNTED, type SpellMetadata } from "../data/SpellMetadata.js";
 import type { FrameXmlSpellCooldown } from "./FrameXmlWorldSeam.js";
 
 /** Stock WotLK `SkillLine` rows: the same two ui/CharacterSheet.ts reads for its «Коллекции». */

@@ -1,4 +1,4 @@
-import type { SpellMetadata } from "../SpellMetadata.js";
+import type { SpellMetadata } from "../data/SpellMetadata.js";
 import type { KnownSpell } from "../../world/SpellProtocol.js";
 import type { SpellSkillAbilityInfo } from "../../gateway/TalentMetadata.js";
 

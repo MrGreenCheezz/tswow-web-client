@@ -14,7 +14,7 @@
  *
  * Only the three hand slots are hung by 0x004eacd0, so only they glow.
  */
-import type { EnchantGlowTables } from "../ItemEnchantments.js";
+import type { EnchantGlowTables } from "../data/ItemEnchantments.js";
 
 const GLOW_SLOTS = new Set([15, 16, 17]);
 

@@ -6,14 +6,14 @@ import {
   EMITTER_CAPACITY, PARTICLE_FLAG_RANDOM_FLIPBOOK, PARTICLE_FLAG_SPIN_EITHER_WAY,
   createParticleSystem, createQuadBuffers, emitterTrackSequence, particleCapacity, particleSpins,
   stepParticles, writeParticleQuads,
-} from "../dist/code/browser/Particles.js";
+} from "../dist/code/browser/effects/Particles.js";
 import {
   createRibbonSystem, ribbonCapacity, ribbonLifetime, stepRibbon, writeRibbonStrip,
-} from "../dist/code/browser/RibbonEmitter.js";
-import { buildModelEffects, disposeModelEffects, updateModelEffects } from "../dist/code/browser/ParticleRender.js";
+} from "../dist/code/browser/effects/RibbonEmitter.js";
+import { buildModelEffects, disposeModelEffects, updateModelEffects } from "../dist/code/browser/effects/ParticleRender.js";
 import {
   emittingItemModel, itemEffectKey, modelEmits, playingSequence, rememberItemModel,
-} from "../dist/code/browser/AttachedEmitters.js";
+} from "../dist/code/browser/effects/AttachedEmitters.js";
 
 // 13.10 6.15: M2 particles and ribbons ported from Wow.exe 3.3.5a 12340 (read-only Ghidra):
 // CParticleEmitter2 pool 0x0097edf0/0x0097e3f0 and draw limit 0x0097e730; per-sequence tracks 0x0082d2f0 →

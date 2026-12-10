@@ -6,11 +6,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import * as THREE from "three";
-import { FarLightGlows, farLightSources } from "../dist/code/browser/FarLightGlows.js";
-import { fixtureLightSource } from "../dist/code/browser/FixtureLightSources.js";
+import { FarLightGlows, farLightSources } from "../dist/code/browser/lighting/FarLightGlows.js";
+import { fixtureLightSource } from "../dist/code/browser/lighting/FixtureLightSources.js";
 import {
   findWmoLanterns, sampleWmoLantern, wmoDoodadOpenAir, wmoGroupOpenAir, wmoLanternGeneration, wmoLanterns,
-} from "../dist/code/browser/WmoOpenAirLamps.js";
+} from "../dist/code/browser/wmo/WmoOpenAirLamps.js";
 
 const SIDN_CLAMPED = 0xd0; // StormwindLampGlass.blp's MOMT flags: SIDN, clamp S and T
 

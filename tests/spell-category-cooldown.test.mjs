@@ -153,7 +153,7 @@ const goFor = (connection, spellId, opcode = OPCODES.CMSG_CAST_SPELL) => {
 test("a stance's GO files category 47: the other stances wait the realm's second, then the reset frees them", async () => {
   const { client, connection } = await stanceClient();
   const { game } = await import("../dist/code/browser/game/Context.js");
-  const { spellCastBlockReason } = await import("../dist/code/browser/SpellCastGuard.js");
+  const { spellCastBlockReason } = await import("../dist/code/browser/game/SpellCastGuard.js");
   const saved = { world: game.world, spells: game.spells, gcd: game.globalCooldownUntil };
   try {
     client.castSpell(71); // no duration from the caller: Оборонительная стойка has no recovery of its own

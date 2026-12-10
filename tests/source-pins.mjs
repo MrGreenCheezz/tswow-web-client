@@ -136,7 +136,7 @@ function skipCode(source, from, close) {
  * 09.12: the files the world renderer's members live in. A pin names a member, not a file, so a member moved out of
  * `WorldRenderer3D.ts` into a file listed here keeps its pins: this list is the one place a split has to touch.
  */
-export const RENDERER_FAMILY = ["browser/WorldRenderer3D.ts"];
+export const RENDERER_FAMILY = ["browser/render/WorldRenderer3D.ts"];
 
 /** The text of every file of the renderer family, joined: for the rare pin that has to search all of it. */
 export async function rendererSource(family = RENDERER_FAMILY) {
@@ -197,7 +197,7 @@ export const SOURCE_FAMILIES = {
   gateway: ["gateway/Gateway.ts"],
   gatewayConfiguration: ["gateway/GatewayConfiguration.ts"],
   worldClient: ["world/WorldClient.ts"],
-  terrain: ["browser/Terrain.ts"],
+  terrain: ["browser/terrain/Terrain.ts"],
   glueStage: ["browser/glue/GlueModelStage.ts"],
 };
 

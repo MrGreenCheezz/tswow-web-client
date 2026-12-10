@@ -12,7 +12,7 @@ const stock = await import("../dist/code/browser/input/StockActions.js");
 const { STOCK_DEFAULT_KEYS } = await import("../dist/code/generated/stockBindings.js");
 const { FRAMEXML_STOCK_BINDING_SECTIONS, FRAMEXML_WEBCLIENT_BINDING_ROWS } =
   await import("../dist/code/browser/framexml/FrameXmlBinding.js");
-const developer = await import("../dist/code/browser/DeveloperMode.js");
+const developer = await import("../dist/code/browser/app/DeveloperMode.js");
 
 const { DEFAULT_BINDINGS, INPUT_ACTIONS, actionFor, bindingsOf, keysOf, useBindingStorage } = bindings;
 const STORAGE_KEY = "webclient.keybindings.v1";
@@ -165,7 +165,7 @@ test("the diagnostics verb answers only with the developer flag; without it the 
     "../game/Context.js": { game: { world: {} } },
     "./Bindings.js": bindings,
     "../../world/ActionBarProtocol.js": await import("../dist/code/world/ActionBarProtocol.js"),
-    "../DeveloperMode.js": { developerMode: () => flag },
+    "../app/DeveloperMode.js": { developerMode: () => flag },
     "../ui/Dom.js": { diagnosticsWindow, chatInput: {}, spellbookWindow: {} },
     "../ui/Windows.js": { toggleGameWindow: (window) => { window.hidden = !window.hidden; calls.push("toggle"); } },
     "../ui/Diagnostics.js": { showUnhandledOpcodes: () => calls.push("refresh") },

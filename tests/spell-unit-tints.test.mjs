@@ -3,9 +3,9 @@ import test from "node:test";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import * as THREE from "three";
-import { UnitTints, WHITE, flashColour } from "../dist/code/browser/UnitTints.js";
-import { planSpellAuraState, planSpellVisual } from "../dist/code/browser/SpellVisuals.js";
-import { cloneMaterialTinted } from "../dist/code/browser/ModelBuild.js";
+import { UnitTints, WHITE, flashColour } from "../dist/code/browser/units/UnitTints.js";
+import { planSpellAuraState, planSpellVisual } from "../dist/code/browser/effects/SpellVisuals.js";
+import { cloneMaterialTinted } from "../dist/code/browser/models/ModelBuild.js";
 import { kitColour, loadSpellVisualKits } from "../dist/code/gateway/SpellVisual.js";
 import { dbcDirectory } from "../tools/paths.mjs";
 
@@ -72,7 +72,7 @@ test("6.27 the gateway reads CharProc 1 and 13 off the dataset's kits", { skip: 
 });
 
 test("6.27 the client accepts a kit's tint and flash and refuses a malformed one", async () => {
-  const { SpellVisualKitClient } = await import("../dist/code/browser/SpellVisualClient.js");
+  const { SpellVisualKitClient } = await import("../dist/code/browser/effects/SpellVisualClient.js");
   const client = new SpellVisualKitClient("ws://127.0.0.1:8090/ws");
   assert.equal(client.accept({ id: 1, kit: kit({ tint: 0x6666ff, flash: { colour: 0xff0000, delayMs: 0, durationMs: 500 } }) }), true);
   assert.equal(client.accept({ id: 1, kit: kit({ tint: 0x1000000 }) }), false);

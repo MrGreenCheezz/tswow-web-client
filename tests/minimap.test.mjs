@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { TERRAIN_GRID_SIZE, terrainGrid } from "../dist/code/browser/Terrain.js";
+import { TERRAIN_GRID_SIZE, terrainGrid } from "../dist/code/browser/terrain/Terrain.js";
 import {
   MINIMAP_TILE_PIXELS, MINIMAP_YARDS_PER_PIXEL, WORLD_MAP_FRAME_HEIGHT, WORLD_MAP_FRAME_WIDTH,
   clampToCircle, hasMapBounds, minimapBlip, minimapPixel, minimapTileOf, minimapWorldAt,
   worldMapPoint, worldMapWorld,
-} from "../dist/code/browser/MinimapGeometry.js";
+} from "../dist/code/browser/minimap/MinimapGeometry.js";
 import { loadMinimapIndex, minimapTexturePath, parseMd5Translate, tilesOfMap } from "../tools/minimap-index.mjs";
 import { openClientArchives } from "../tools/mpq.mjs";
 

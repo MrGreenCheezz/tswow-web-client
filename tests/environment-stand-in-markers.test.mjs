@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   ENVIRONMENT_STAND_IN_MARKER_PIN_SIZE, EnvironmentStandInMarkers, environmentStandInMarkerBox,
-} from "../dist/code/browser/EnvironmentStandInMarkers.js";
+} from "../dist/code/browser/environment/EnvironmentStandInMarkers.js";
 
 const placement = (id, extra = {}) => ({
   id, kind: "wmo", name: `World\\Building${id}.wmo`, x: 10, y: 20, z: 5,

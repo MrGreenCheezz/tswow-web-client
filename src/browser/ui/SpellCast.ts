@@ -8,8 +8,8 @@ import { game } from "../game/Context.js";
 import { armItemTarget, isItemTargetSpell, spellTargetsObject } from "../game/SpellCursor.js";
 import { beginGroundTarget, cancelGroundTarget, isGroundTargetSpell } from "../game/GroundTarget.js";
 import { castOnMainHandWeapon } from "../game/MainHandEnchant.js"; // 05.10-2.05
-import { spellButtonUsable } from "../SpellMetadata.js";
-import { refuseSpellOnCooldown, spellCastBlockReason, spellCastRefusedNotReady } from "../SpellCastGuard.js"; // 3.47: + the refusal
+import { spellButtonUsable } from "../data/SpellMetadata.js";
+import { refuseSpellOnCooldown, spellCastBlockReason, spellCastRefusedNotReady } from "../game/SpellCastGuard.js"; // 3.47: + the refusal
 import { notice } from "./Notices.js";
 import { openProfession } from "./ProfessionCraft.js";
 import { professionOpener, professionSpellSkill } from "./ProfessionRules.js";

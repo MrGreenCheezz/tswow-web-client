@@ -8,7 +8,7 @@ import test from "node:test";
 
 // Plan item 2.09's boss table (docs/implementation/line-A3.ru.md «2.09», М2): DungeonEncounter.dbc
 // served as `/dbc/dungeon-encounters?v=1` (gateway/DungeonEncounterMetadata.ts) and indexed by the
-// browser as the original client walks it (browser/DungeonEncounterClient.ts): the rows of a map
+// browser as the original client walks it (browser/data/DungeonEncounterClient.ts): the rows of a map
 // and difficulty in file order, a boss killed by its own Bit in the lock packet's mask (Wow.exe
 // 0x00553830, 0x005538b0). Synthetic tables for the route and the client; the dataset's own table
 // when it is on this machine. Nothing here talks to the running gateway.
@@ -20,7 +20,7 @@ const { serveCatalogRoute, CATALOG_ROUTES } = await import("../dist/code/gateway
 const {
   DUNGEON_ENCOUNTERS_ROUTE_PATH, DUNGEON_ENCOUNTERS_ROUTE_VERSION, DungeonEncounterClient,
   dungeonEncounterTableFrom, encounterKilled,
-} = await import("../dist/code/browser/DungeonEncounterClient.js");
+} = await import("../dist/code/browser/data/DungeonEncounterClient.js");
 const { createCannedFrameXmlPopups } = await import("../dist/code/browser/framexml/FrameXmlPopupsCanned.js");
 
 const ORIGIN = "http://127.0.0.1:5173";

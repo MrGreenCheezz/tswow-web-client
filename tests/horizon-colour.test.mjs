@@ -13,9 +13,9 @@ import { PNG } from "pngjs";
 
 import {
   HORIZON_COLOUR_SIDE, HorizonClient, buildHorizonGeometry, horizonColourWanted, horizonTileAt,
-} from "../dist/code/browser/Horizon.js";
-import { HorizonMaterialSelector } from "../dist/code/browser/HorizonMaterial.js";
-import { createWorldLightUniforms } from "../dist/code/browser/WorldLighting.js";
+} from "../dist/code/browser/terrain/Horizon.js";
+import { HorizonMaterialSelector } from "../dist/code/browser/terrain/HorizonMaterial.js";
+import { createWorldLightUniforms } from "../dist/code/browser/lighting/WorldLighting.js";
 import { startGateway } from "../dist/code/gateway/Gateway.js";
 import {
   HORIZON_FALLBACK_RGB, averageBlocks, composeHorizonColour,
@@ -366,7 +366,7 @@ test("HorizonClient.colour: after the .wdl only, 404 is final, the previous map'
  * a colour client and a geometry builder that record what they are handed.
  */
 async function horizonPass(source) {
-  const { terrainGridIndex } = await import("../dist/code/browser/Terrain.js");
+  const { terrainGridIndex } = await import("../dist/code/browser/terrain/Terrain.js");
   const built = [];
   const tileLookups = [];
   const Pass = await methodHarness(source ?? await rendererSource(), "WorldRenderer3D", ["#updateHorizon"], {

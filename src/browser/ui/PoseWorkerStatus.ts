@@ -1,4 +1,4 @@
-import { poseEngineAvailability, poseEngineStatus, type PoseEngineAvailability } from "../PoseEngine.js";
+import { poseEngineAvailability, poseEngineStatus, type PoseEngineAvailability } from "../models/PoseEngine.js";
 
 /**
  * 10.18 (L10): where crowd poses run, in the diagnostics window ("Состояние клиента", O) under the

@@ -6,12 +6,12 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
-import { decodeWvm9 } from "../dist/code/browser/Wvm.js";
-import { fixtureNameCandidate, modelFixtureLights } from "../dist/code/browser/LocalLighting.js";
-import { deriveLightTemplates } from "../dist/code/browser/LightTemplates.js";
-import { LightTemplateCatalog } from "../dist/code/browser/LightTemplateCatalog.js";
-import { fixtureLightSource } from "../dist/code/browser/FixtureLightSources.js";
-import { decodeEnvironmentTile } from "../dist/code/browser/EnvironmentTileDecode.js";
+import { decodeWvm9 } from "../dist/code/browser/models/Wvm.js";
+import { fixtureNameCandidate, modelFixtureLights } from "../dist/code/browser/lighting/LocalLighting.js";
+import { deriveLightTemplates } from "../dist/code/browser/lighting/LightTemplates.js";
+import { LightTemplateCatalog } from "../dist/code/browser/lighting/LightTemplateCatalog.js";
+import { fixtureLightSource } from "../dist/code/browser/lighting/FixtureLightSources.js";
+import { decodeEnvironmentTile } from "../dist/code/browser/environment/EnvironmentTileDecode.js";
 
 const SCONCES = [
   "World\\Expansion02\\Doodads\\Dalaran\\Dalaran_Sconce_Indoor_01.m2",

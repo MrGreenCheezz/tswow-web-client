@@ -203,7 +203,7 @@ test("macros run every line and refuse only a unit or options /cast cannot read"
   const executions = [], notices = [];
   class AccountStore { value = { macros: [] }; } // 5.37: a store holds the slot (MacroSlot.ts)
   const macroRunner = await import("../dist/code/browser/macro/MacroRunner.js");
-  const store = await isolatedUi("MacroStore", { "../AccountStore.js": { AccountStore }, "./MacroModel.js": macroModel });
+  const store = await isolatedUi("MacroStore", { "../data/AccountStore.js": { AccountStore }, "./MacroModel.js": macroModel });
   const macros = await isolatedUi("MacroRun", {
     "./MacroStore.js": store, "./MacroModel.js": macroModel, "../macro/MacroRunner.js": macroRunner,
     "./Chat.js": { submitChat: (line) => executions.push(line) }, "./Notices.js": { notice: (message) => notices.push(message) },
@@ -258,7 +258,7 @@ test("combat commands use the existing cast guard and find an item in the curren
     "./MacroModel.js": macroModel,
     "./SpellCast.js": { castSpell: (id) => { casts.push(id); return false; } },
     "./Chat.js": { systemLine: (message) => messages.push(message) },
-    "../Inventory.js": { playerInventory: () => ({ equipment: [], backpack: [], bags: [{ slots: [{ bag: 2, slot: 4, guid: 88n, item: { entry: 6948 } }] }] }) },
+    "../game/Inventory.js": { playerInventory: () => ({ equipment: [], backpack: [], bags: [{ slots: [{ bag: 2, slot: 4, guid: 88n, item: { entry: 6948 } }] }] }) },
     "../../world/Fields.js": { worldObject: { entry: (item) => item.entry } },
     "../game/GroundTarget.js": { requestInventoryItemUse: (slot, send) => send() },
   });
@@ -675,7 +675,7 @@ test("learning a top rank promotes bar slots holding its lower ranks", async () 
   };
   const bar = await isolatedActionBar({
     "../game/Context.js": { game: { world } },
-    "../Inventory.js": { playerInventory: () => undefined },
+    "../game/Inventory.js": { playerInventory: () => undefined },
     "./SpellCast.js": { castSpell: () => false },
     "./SpellTooltip.js": { spellTooltip: () => ({}) },
     "./SpellData.js": { highestKnownRank: (id) => (id === 2 ? 1 : id) },

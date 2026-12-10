@@ -15,7 +15,7 @@ import { UPDATE_FIELDS } from "../../generated/updateFields.js";
 import { unit as unitFields } from "../../world/Fields.js";
 import { game } from "../game/Context.js";
 import { visibleEquipmentFor } from "../ui/UnitModels.js";
-import { wornSheathes } from "../SheathPoints.js"; // 15.11 6.18
+import { wornSheathes } from "../units/SheathPoints.js"; // 15.11 6.18
 import type { FrameXmlDressUpHost, FrameXmlDressUpItem, FrameXmlDressUpLook } from "./FrameXmlDressUp.js";
 
 export function createLiveFrameXmlDressUpHost(): FrameXmlDressUpHost {

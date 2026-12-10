@@ -8,11 +8,11 @@ import { isPlayerGhost, readField } from "../../world/Fields.js";
 import type { WorldClient } from "../../world/WorldClient.js";
 import { fieldFloat, isWorldObjectDead, type WorldObjectState } from "../../world/WorldState.js";
 import { game } from "../game/Context.js";
-import { dungeonEncounterClient } from "../DungeonEncounterClient.js";
+import { dungeonEncounterClient } from "../data/DungeonEncounterClient.js";
 import type { FrameXmlDungeonEncounter, FrameXmlPopupsContext, FrameXmlPopupsCursorItem } from "./FrameXmlPopups.js";
 import { frameXmlPopupsTalentUiLoaded, frameXmlQuitIntent } from "./FrameXmlPopupsController.js";
 import { openFrameXmlStockTalent } from "./FrameXmlTalentController.js";
-import { liveAreaIdAt } from "../AreaLocatorLive.js"; // 05.10-A7b-4
+import { liveAreaIdAt } from "../terrain/AreaLocatorLive.js"; // 05.10-A7b-4
 
 /** Stock unit tokens a group member can hold: four party slots, forty raid slots. */
 const GROUP_TOKENS: readonly string[] = Object.freeze([

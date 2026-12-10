@@ -3,12 +3,12 @@ import type { WorldPosition } from "./WorldState.js";
 
 /**
  * 11.01 (15.11): a carrier whose whole rotation is more than a heading — a lift car turned by its TransportRotation.dbc keys
- * (browser/TransportRotation.ts, 0x0070dc10). Wow.exe packs that rotation into the object's rotation word, draws the model
+ * (browser/gameobjects/TransportRotation.ts, 0x0070dc10). Wow.exe packs that rotation into the object's rotation word, draws the model
  * with it (0x0070c700) and composes each passenger's matrix as its offset times the carrier's (0x00704cc0 → carrier
  * vt+0xc4): the offset is turned by the whole rotation, not by its heading alone. In the dataset only 194301 and 194303
  * tilt (they turn about their y axis through a full circle on the way up); every other key set is a heading.
  *
- * A pose that carries it is the lift's (browser/LiftClock.ts `LiftPose`): `rotated` and `rotation`, the rotation in WoW
+ * A pose that carries it is the lift's (browser/gameobjects/LiftClock.ts `LiftPose`): `rotated` and `rotation`, the rotation in WoW
  * axes, `orientation` its heading. Every other pose is composed by heading alone, as before. Pure; nothing allocated.
  */
 export interface RotatedCarrier {

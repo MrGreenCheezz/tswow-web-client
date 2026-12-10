@@ -2,7 +2,7 @@ import {
   EQUIPMENT_SET_SLOTS, MAX_EQUIPMENT_SETS, type EquipmentSet,
 } from "../../world/CharacterProgressProtocol.js";
 import { game } from "../game/Context.js";
-import { playerInventory } from "../Inventory.js";
+import { playerInventory } from "../game/Inventory.js";
 import { equipmentSets as container } from "./Dom.js";
 import { setTip, attachTooltip, closeFloating, confirmPanel, openFloating } from "./Widgets.js";
 import { equipmentSetPieces, equipmentSlotName, ignoredSlotsOf } from "./EquipmentSetModel.js";

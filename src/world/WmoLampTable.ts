@@ -3,7 +3,7 @@
  * gateway and handed to the browser before the groups themselves arrive.
  *
  * Stormwind's 215 lamp posts are the city WMO's own geometry (`StormwindLampGlass` SIDN panes, see
- * `src/browser/WmoOpenAirLamps.ts`). The browser found them group by group as the groups' meshes came
+ * `src/browser/wmo/WmoOpenAirLamps.ts`). The browser found them group by group as the groups' meshes came
  * in, so on a first visit to the trade district the lamp posts lit ≈1.75 s after the loading screen
  * lifted (103 of 149 lamps within 150 yards at the lift). Everything else the light pass needs of a
  * building travels in its root — MOLT (`WmoFixtureLights.ts`), the groups' MOGP flags (open air), WME4

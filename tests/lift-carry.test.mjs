@@ -24,7 +24,7 @@ import { TransportCollision } from "../dist/code/browser/game/TransportCollision
 import {
   GO_FLAG_TRANSPORT, GO_STATE_READY, GO_TYPE_TRANSPORT, GameObjectColliders, setGameObjectColliders,
 } from "../dist/code/browser/game/GameObjectColliders.js";
-import { liftCarrierPose, liftClock, liftPoseAt } from "../dist/code/browser/LiftClock.js";
+import { liftCarrierPose, liftClock, liftPoseAt } from "../dist/code/browser/gameobjects/LiftClock.js";
 
 const SELF = 0x1234n;
 const LIFT = 0xf110_0000_0000_00aan;

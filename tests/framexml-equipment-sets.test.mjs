@@ -18,7 +18,7 @@ const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/F
 const { FrameXmlCursorModel } = await import("../dist/code/browser/framexml/FrameXmlCursor.js");
 const { EventBus } = await import("../dist/code/world/EventBus.js");
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
-const { playerInventory } = await import("../dist/code/browser/Inventory.js");
+const { playerInventory } = await import("../dist/code/browser/game/Inventory.js");
 
 // Constants.lua:189-192, :224, :229 — and EquipmentManager_UnpackLocation (EquipmentManager.lua:133-159) as written.
 const LOCATION_PLAYER = 0x00100000;

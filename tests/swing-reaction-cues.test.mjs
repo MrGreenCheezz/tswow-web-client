@@ -24,8 +24,8 @@ const VICTIM = 22n;
 const record = (hitInfo, victimState, blocked = 0) => ({ attacker: ATTACKER, victim: VICTIM, hitInfo, victimState, blocked });
 
 // 22.10 ARC-2 S4a: the renderer side of the swing timing (SwingProgressWatch.ts) and the record it fills.
-const { SwingProgressWatch } = await import(process.env.SWING_PROGRESS_WATCH_MODULE ?? "../dist/code/browser/SwingProgressWatch.js");
-const { createRenderResults } = await import("../dist/code/browser/RenderResults.js");
+const { SwingProgressWatch } = await import(process.env.SWING_PROGRESS_WATCH_MODULE ?? "../dist/code/browser/units/SwingProgressWatch.js");
+const { createRenderResults } = await import("../dist/code/browser/renderworker/RenderResults.js");
 
 /**
  * 22.10 ARC-2 S4a: a renderer on the command/result interface. A swing is queued under main's id and watched; a

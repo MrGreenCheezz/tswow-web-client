@@ -39,8 +39,8 @@ import {
   playerInventory,
   slotAt,
   stackCount,
-} from "../Inventory.js";
-import type { BuybackSlotState, ItemSlotState, PlayerInventoryState } from "../Inventory.js";
+} from "../game/Inventory.js";
+import type { BuybackSlotState, ItemSlotState, PlayerInventoryState } from "../game/Inventory.js";
 import { itemUseSpellId, requestInventoryItemUse } from "../game/GroundTarget.js";
 import {
   bindEnchantWithCursor, cancelItemTarget, observeItemTarget, pendingItemTarget, replaceEnchantWithCursor,
@@ -54,7 +54,7 @@ import { frameXmlSpellWeaponIcon, type SpellWeaponIconPlayer } from "./FrameXmlS
 import { observeSpellEnchantQuestion } from "../game/MainHandEnchant.js"; // 05.10-2.05
 import { frameXmlResetCursor } from "./FrameXmlSetCursor.js"; // 05.10-5.17 review
 import { onHardwareCursorChange } from "../input/HardwareCursor.js"; // 5.17 (11.11)
-import { currencyTokenSlots } from "../CarriedItems.js"; // L1 (2.05)
+import { currencyTokenSlots } from "../units/CarriedItems.js"; // L1 (2.05)
 import { frameXmlLiveDropItemOnUnit } from "./FrameXmlDropItemOnUnit.js"; // L1 (1.10)
 import { frameXmlBuyMerchantItemInSlot } from "./FrameXmlMerchantCursor.js"; // L1 (3.23)
 import {
@@ -79,7 +79,7 @@ import { minimapPingUnitToken } from "./FrameXmlMinimapPing.js"; // 7.57 (11.11)
 import {
   frameXmlCritChanceFromAgility, frameXmlHealthRegenFromSpirit, frameXmlManaRegenFromSpirit, type FrameXmlRegenUnit,
 } from "./FrameXmlRegenStats.js";
-import type { CharacterRegenTables } from "../CharacterRegenClient.js";
+import type { CharacterRegenTables } from "../data/CharacterRegenClient.js";
 import { FrameXmlServerPromptsModel } from "./FrameXmlServerPrompts.js";
 import { FrameXmlQuestPoiModel, frameXmlQuestPoiMask, type FrameXmlQuestPoiQuest } from "./FrameXmlQuestPoi.js";
 import { questPoiShiftComplete } from "./FrameXmlQuestPoiLayout.js"; // 3.13d (L6)
@@ -167,7 +167,7 @@ import {
   TRAINER_SPELL_KNOWN,
   TRAINER_SPELL_UNAVAILABLE,
 } from "../../world/TrainerProtocol.js";
-import type { SpellMetadata } from "../SpellMetadata.js";
+import type { SpellMetadata } from "../data/SpellMetadata.js";
 import type { SpellSkillAbilityInfo } from "../../gateway/TalentMetadata.js";
 import { frameXmlShapeshiftForms, type FrameXmlShapeshiftForm } from "./FrameXmlShapeshiftForms.js";
 import { createMacroContext, frameXmlSeamMacroSource, macroFormMemo } from "../macro/MacroContext.js";
@@ -206,7 +206,7 @@ import { frameXmlTrainerBuyAll, frameXmlTrainerSkillLineModel } from "./FrameXml
 import { FrameXmlTrainerListChanges } from "./FrameXmlTrainerListChange.js"; // 3.29 (13.10)
 import { frameXmlStockTrainerType } from "./FrameXmlTrainerController.js"; // 3.24
 import type { TrainerSpell } from "../../world/TrainerProtocol.js";
-import type { SpellLearnEffectsTable } from "../SpellLearnEffectsClient.js";
+import type { SpellLearnEffectsTable } from "../data/SpellLearnEffectsClient.js";
 
 /** The trainer list's empty rows, and the type filter's word for each state (FrameXmlTrainerGroups.ts). */
 const NO_TRAINER_ROWS: readonly TrainerSpell[] = Object.freeze([]);
@@ -244,7 +244,7 @@ import {
 import { FRAMEXML_OFFHAND_EQUIPMENT_SLOT, frameXmlOffhandIsWeapon } from "./FrameXmlDurabilityFrame.js";
 import { createFrameXmlWorldEntry, type FrameXmlWorldEntry } from "./FrameXmlWorldEntry.js";
 import { FrameXmlAutoCompleteModel } from "./FrameXmlAutoComplete.js"; // L5c 3.18
-import { repair as repairSession } from "../Repair.js";
+import { repair as repairSession } from "../game/Repair.js";
 import type { FrameXmlBarberModel } from "./FrameXmlBarber.js";
 import { createLiveFrameXmlBarber } from "./FrameXmlBarberLive.js";
 import type { FrameXmlGlyphModel } from "./FrameXmlGlyph.js";
@@ -277,7 +277,7 @@ import { frameXmlBankContainer, frameXmlIsBankContainer, FRAMEXML_FIRST_BANK_INV
 import { frameXmlQuestTrivial } from "./FrameXmlGossip.js";
 import { frameXmlTaxiMapBounds } from "./FrameXmlTaxi.js";
 import { questGreenRange } from "./FrameXmlWorldSeam.js";
-import type { LfgStockCatalog } from "../LfgDungeons.js";
+import type { LfgStockCatalog } from "../data/LfgDungeons.js";
 import { FrameXmlHudMechanicsLive } from "./FrameXmlHudMechanicsLive.js";
 import { FrameXmlCastEventsLive } from "./FrameXmlCastEvents.js";
 import { FrameXmlSpellActive } from "./FrameXmlSpellActive.js"; // 06.11 (3.01)
@@ -290,7 +290,7 @@ import { POSSESS_BONUS_BAR_OFFSET, POSSESS_FIRST_SLOT, POSSESS_MIRRORED_SLOTS } 
 import { FrameXmlVehicleModel } from "./FrameXmlVehicle.js"; // 11.02-F2
 import { FrameXmlPetDeclensionModel } from "./FrameXmlPetDeclension.js"; // L17 3.09
 import { FrameXmlVehicleAimModel } from "./FrameXmlVehicleAim.js"; // 11.02-E
-import { vehicleCatalog } from "../VehicleClient.js"; // 11.02-F2
+import { vehicleCatalog } from "../data/VehicleClient.js"; // 11.02-F2
 import type { VehicleCatalog } from "../../world/VehicleDbc.js"; // 11.02-F2
 /** 11.02-F2: no party members whose stats can name a vehicle seat (alone, or in a raid). */
 const NO_PARTY_GUIDS: readonly bigint[] = Object.freeze([]);
@@ -321,7 +321,7 @@ import { // 19.10
   type ActionUsableHost,
 } from "./FrameXmlActionUsable.js";
 import { settledHoveredUnitGuid } from "../game/HoverTarget.js";
-import { clientLocale } from "../Environment.js";
+import { clientLocale } from "../data/Environment.js";
 import {
   isTracking, trackingFieldsSignature, trackingSpellsOf, type TrackingSpell,
 } from "../ui/TrackingSpells.js";
@@ -434,14 +434,14 @@ import { frameXmlQuestText } from "./FrameXmlQuestText.js"; // 3.53
 import { cachedQuestRewardSpellInfo } from "./FrameXmlQuestRewardData.js";
 import { publishFrameXmlNativeBankCursor } from "./FrameXmlItemCursorBridge.js";
 import { frameXmlLootMethod, FRAMEXML_LOOT_METHODS, type FrameXmlLootMethod } from "./FrameXmlGroupLoot.js";
-import { itemEnchantmentIds, itemObjectNameRandom, itemObjectRandom } from "../ItemEnchantments.js"; // 06.11 (3.12): itemObjectRandom
+import { itemEnchantmentIds, itemObjectNameRandom, itemObjectRandom } from "../data/ItemEnchantments.js"; // 06.11 (3.12): itemObjectRandom
 import { ITEM_FIELD_FLAG_WRAPPED } from "../../world/GiftWrapProtocol.js"; // 06.11 (3.12)
-import { itemLinkFields, itemRandomDisplayName, type ItemRandomTables } from "../ItemRandomProperties.js"; // 06.11 (3.12)
+import { itemLinkFields, itemRandomDisplayName, type ItemRandomTables } from "../data/ItemRandomProperties.js"; // 06.11 (3.12)
 import type {
   FrameXmlBattlegroundCatalog,
 } from "./FrameXmlBattlegrounds.js";
 import { FRAMEXML_BATTLEGROUND_TYPE_IDS } from "./FrameXmlBattlegrounds.js";
-import type { PvpDifficultyTable } from "../PvpDifficultyClient.js"; // 11.11 (3.24)
+import type { PvpDifficultyTable } from "../data/PvpDifficultyClient.js"; // 11.11 (3.24)
 import {
   FrameXmlBattlegroundTypeList, frameXmlBattlegroundCanEnter, frameXmlBattlegroundHoliday,
 } from "./FrameXmlBattlegroundRules.js"; // 11.11 (3.24)
@@ -454,7 +454,7 @@ import {
 import { FrameXmlBattlefieldListState } from "./FrameXmlBattlefieldList.js"; // 3.24
 import { FrameXmlWorldPvpModel, type FrameXmlWorldPvpArea } from "./FrameXmlWorldPvpQueue.js"; // 3.24
 import { FrameXmlHelpModel } from "./FrameXmlHelp.js"; // 3.24
-import { activeGossipPoi, type GossipPoiMark } from "../GossipPoi.js"; // 3.13
+import { activeGossipPoi, type GossipPoiMark } from "../game/GossipPoi.js"; // 3.13
 import { macroShown, parseMacroShown, resolveMacroShown, type MacroShown, type MacroShownHost } from "../macro/MacroShownAction.js"; // 1.14
 import { macroShownCommands } from "./FrameXmlMacroCommands.js"; // 1.14
 import { queryMacroCastSequence } from "../macro/MacroCastSequence.js"; // 1.14 (15.11)
@@ -556,7 +556,7 @@ export interface LiveWorldSeamContext {
    * absent, the page's table for the session's gateway (FrameXmlSpellInfo.ts `sessionSpellInfoRow`).
    */
   readonly spellInfoRow?: (id: number) => SpellInfoRow | undefined;
-  /** 11.02-F2: the vehicle tables; absent, the page's `vehicleCatalog()` (browser/VehicleClient.ts). */
+  /** 11.02-F2: the vehicle tables; absent, the page's `vehicleCatalog()` (browser/data/VehicleClient.ts). */
   readonly vehicles?: () => VehicleCatalog | undefined;
   /** Resolved spell cache for the name form of `GetSpellInfo`; never fetches in a Lua C-API read. */
   readonly spells?: () => Iterable<SpellMetadata>;
@@ -807,7 +807,7 @@ export class LiveWorldSeam implements FrameXmlWorldSeam {
   readonly inspect: FrameXmlInspectModel;
   /** Stops the attach-time link between the item-target cursor and the enchant/glyph cursors. */
   #unobserveSpellCursors: (() => void) | undefined;
-  /** The merchant's repair and the repair cursor (FrameXmlRepair.ts, browser/Repair.ts). */
+  /** The merchant's repair and the repair cursor (FrameXmlRepair.ts, browser/game/Repair.ts). */
   readonly repair: FrameXmlRepairModel = createFrameXmlRepair(repairSession);
   /** UPDATE_INVENTORY_ALERTS over `inventoryAlertStatus` (FrameXmlInventoryAlerts.ts). */
   readonly inventoryAlerts: FrameXmlInventoryAlerts = createFrameXmlInventoryAlerts((index) => this.inventoryAlertStatus(index));

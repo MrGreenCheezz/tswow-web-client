@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { creatureFamilyIconUrl, needsFetch, spellIconUrl } from "../dist/code/browser/ui/IconImage.js";
-import { creatureIconSource } from "../dist/code/browser/CreatureMetadata.js";
+import { creatureIconSource } from "../dist/code/browser/data/CreatureMetadata.js";
 
 test("an icon from the gateway is fetched, one from beside the page is not", () => {
   const page = "http://localhost:5173";

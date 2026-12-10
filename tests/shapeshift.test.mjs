@@ -106,13 +106,13 @@ globalThis.HTMLElement = class {};
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
 const { game } = await import("../dist/code/browser/game/Context.js");
 const { mountModel, unitModel } = await import("../dist/code/browser/ui/UnitModels.js");
-const { CreatureModelClient } = await import("../dist/code/browser/CreatureModelClient.js");
-const { CREATURE_MODEL_VERSION, IMAGE_RETRY_BACKOFF_MS } = await import("../dist/code/browser/CharacterAtlas.js");
-const { unitObjectScale } = await import("../dist/code/browser/WorldRenderer3D.js");
+const { CreatureModelClient } = await import("../dist/code/browser/data/CreatureModelClient.js");
+const { CREATURE_MODEL_VERSION, IMAGE_RETRY_BACKOFF_MS } = await import("../dist/code/browser/models/CharacterAtlas.js");
+const { unitObjectScale } = await import("../dist/code/browser/render/WorldRenderer3D.js");
 const { geosetList, geosetVisible, resolveGeosets, unitGeosets } =
-  await import("../dist/code/browser/ModelBuild.js");
-const { attachmentPoint, SHEATH_MELEE } = await import("../dist/code/browser/Attachment.js");
-const { ATTACHMENT_SHIELD } = await import("../dist/code/browser/Wvm.js");
+  await import("../dist/code/browser/models/ModelBuild.js");
+const { attachmentPoint, SHEATH_MELEE } = await import("../dist/code/browser/models/Attachment.js");
+const { ATTACHMENT_SHIELD } = await import("../dist/code/browser/models/Wvm.js");
 const { buildWindowSnapshot } = await import("../dist/code/browser/ui/WindowBindings.js");
 
 /** Night elf female (race 4, sex 1), the shape a shapeshifting character actually has. */

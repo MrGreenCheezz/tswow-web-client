@@ -6,8 +6,8 @@ import {
 } from "../dist/code/browser/input/Movement.js";
 import { vehicleAimInput, setVehicleAimPower } from "../dist/code/browser/game/VehicleAim.js";
 import { missileShotFor, pageMissileShotSource, worldSegmentHit } from "../dist/code/browser/game/MissileShot.js";
-import { forgetSpellMissileClient, spellMissileClient, spellMissiles } from "../dist/code/browser/SpellMissileClient.js";
-import { startVehicleData, vehicleCatalog } from "../dist/code/browser/VehicleClient.js";
+import { forgetSpellMissileClient, spellMissileClient, spellMissiles } from "../dist/code/browser/effects/SpellMissileClient.js";
+import { startVehicleData, vehicleCatalog } from "../dist/code/browser/data/VehicleClient.js";
 import { OPCODES } from "../dist/code/generated/opcodes.js";
 import { UPDATE_FIELDS } from "../dist/code/generated/updateFields.js";
 import { missileShotSource } from "../dist/code/world/MissileCast.js";
@@ -19,7 +19,7 @@ import {
 // 11.02-E: the browser half of aiming — the movement code's pitch as the aim (Movement.ts `requestMoverPitch` and its
 // registration in game/VehicleAim.ts; Wow.exe 0x005fb3a0 for the active mover), the page's missile solver
 // (game/MissileShot.ts: the tables, the mover's pitch, the power, the terrain and the collision world as 0x0077f310's
-// ray test) and the missile tables' client (browser/SpellMissileClient.ts, `/dbc/spell-missiles?v=1`).
+// ray test) and the missile tables' client (browser/effects/SpellMissileClient.ts, `/dbc/spell-missiles?v=1`).
 
 const SELF = 0x1n;
 const VEHICLE = 0xf150_7d9a_0000_0042n;

@@ -1,4 +1,4 @@
-import { worldMapPoint, type MapPoint, type WorldPoint } from "../MinimapGeometry.js";
+import { worldMapPoint, type MapPoint, type WorldPoint } from "../minimap/MinimapGeometry.js";
 import type { QuestMapObjectiveMarker } from "./QuestObjectiveMarkers.js";
 import type {
   WorldMapHierarchy, WorldMapNode, WorldMapTarget,

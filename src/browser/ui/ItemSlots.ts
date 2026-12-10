@@ -9,7 +9,7 @@ import {
   BUYBACK_SLOT_START, EQUIPMENT_SLOT_NAMES, INVENTORY_SLOT_BAG_0, KEYRING_SLOT_START,
   firstFreeSlot, isBankSlot, itemEnchantPresence, itemWear, playerInventory, slotAt,
   type ItemSlotState, stackCount,
-} from "../Inventory.js";
+} from "../game/Inventory.js";
 import { itemActionDragPayload } from "./ActionBar.js";
 import { beginIconDrag } from "./DragGhost.js";
 import { systemLine } from "./Chat.js";
@@ -17,7 +17,7 @@ import { insertIntoChat } from "./ChatDock.js";
 import { itemChatLink } from "./ChatLink.js";
 import { formatMoney, unknownLabel } from "./Format.js";
 import { itemTooltipFor } from "./ItemTooltip.js";
-import { itemEnchantmentIds, itemSocketColors } from "../ItemEnchantments.js";
+import { itemEnchantmentIds, itemSocketColors } from "../data/ItemEnchantments.js";
 import { openSocketing } from "./Socketing.js";
 import { extendItemTooltip, hideItemTooltipExtension } from "./ItemTooltipExtensions.js";
 import { attachTooltip, hideTooltip, setTip, lastPointer,

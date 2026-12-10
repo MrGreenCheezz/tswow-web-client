@@ -3,7 +3,7 @@
 // the camera, which stays put. Without them the camera is the plain orbit to the last bit.
 import assert from "node:assert/strict";
 import test from "node:test";
-import { createCamera } from "../dist/code/browser/SimpleScene.js";
+import { createCamera } from "../dist/code/browser/ui/SimpleScene.js";
 
 const player = { x: 10, y: 20, z: 5, orientation: 0.7 };
 const close = (actual, expected, message) => assert.ok(Math.abs(actual - expected) < 1e-9, `${message} ${actual} vs ${expected}`);

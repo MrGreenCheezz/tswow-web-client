@@ -27,9 +27,9 @@ import type {
 } from "../glue/GlueTooltipStatDelta.js"; // 3.12 (04.10, L4); GameTooltipRandomEffect, GameTooltipScaled 06.11
 import {
   itemScaledStats, itemScaling, itemScalingArmor, itemScalingDps, itemScalingTables, type ItemScalingTables,
-} from "../ItemScaling.js"; // 3.12 (06.11)
-import { itemEnchantments } from "../ItemEnchantments.js"; // 3.12 (06.11)
-import { itemLinkRandom, itemRandomStatEffects, itemRandomTables, type ItemRandomTables } from "../ItemRandomProperties.js"; // 3.12 (06.11)
+} from "../data/ItemScaling.js"; // 3.12 (06.11)
+import { itemEnchantments } from "../data/ItemEnchantments.js"; // 3.12 (06.11)
+import { itemLinkRandom, itemRandomStatEffects, itemRandomTables, type ItemRandomTables } from "../data/ItemRandomProperties.js"; // 3.12 (06.11)
 import { frameXmlQuestText } from "./FrameXmlQuestText.js"; // 3.12 (13.10): was ui/NpcText.ts formatNpcText
 import type { FrameXmlWorldSeam } from "./FrameXmlWorldSeam.js";
 import type { FrameXmlTalentCellSnapshot, FrameXmlTalentSnapshot } from "./FrameXmlTalentResolver.js";

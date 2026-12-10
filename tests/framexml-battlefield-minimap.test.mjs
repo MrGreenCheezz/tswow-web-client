@@ -24,7 +24,7 @@ const { frameXmlPlayerIsPvpInactive, FRAMEXML_PVP_INACTIVE_SPELL } = await impor
   "../dist/code/browser/framexml/FrameXmlBattlefieldMinimapApi.js",
 );
 const { createFrameXmlBattlefieldMinimapOwner } = await import("../dist/code/browser/framexml/FrameXmlBattlefieldMinimapLod.js");
-const { worldMapPoint } = await import("../dist/code/browser/MinimapGeometry.js");
+const { worldMapPoint } = await import("../dist/code/browser/minimap/MinimapGeometry.js");
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
 
 const data = dbcDirectory ? await loadAreaData(dbcDirectory) : undefined;

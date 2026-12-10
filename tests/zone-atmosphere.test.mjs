@@ -4,13 +4,13 @@ import * as THREE from "three";
 import {
   advanceZoneWeights, caveRoom, countZoneTrees, emptyZoneSample, mapSnowShare, MAP_COLOUR_TEXELS, sampleZoneTerrain,
   snowTexel, zeroZoneWeights, zoneKindTargets,
-} from "../dist/code/browser/ZoneAtmosphereKinds.js";
+} from "../dist/code/browser/sky/ZoneAtmosphereKinds.js";
 import {
   OUTDOOR_FOG_KINDS, CAVE_FOG_KINDS, mistKinds, shapeZoneFog, zoneShaftBoost, zoneStrength,
-} from "../dist/code/browser/ZoneAtmosphere.js";
-import { GroundMist, MIST_GRID, mistHollow } from "../dist/code/browser/GroundMist.js";
-import { AtmosphereEffects, normaliseAtmosphereProfile } from "../dist/code/browser/AtmosphereEffects.js";
-import { applyRendererGraphicsSettings } from "../dist/code/browser/RendererGraphicsSettings.js";
+} from "../dist/code/browser/sky/ZoneAtmosphere.js";
+import { GroundMist, MIST_GRID, mistHollow } from "../dist/code/browser/sky/GroundMist.js";
+import { AtmosphereEffects, normaliseAtmosphereProfile } from "../dist/code/browser/sky/AtmosphereEffects.js";
+import { applyRendererGraphicsSettings } from "../dist/code/browser/render/RendererGraphicsSettings.js";
 import { ENHANCED_GRAPHICS_OVERRIDES } from "../dist/code/browser/ui/EnhancedGraphics.js";
 import { COMPARISON_GRAPHICS_OVERRIDES } from "../dist/code/browser/ui/ComparisonProfile.js";
 import { defaultSettings, settingDefinition } from "../dist/code/browser/ui/SettingsModel.js";

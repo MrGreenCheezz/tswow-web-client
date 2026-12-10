@@ -7,7 +7,7 @@ import test, { after } from "node:test";
 // measured shapes — a masked class spell (Greater Heal), a maskless talent spell in a class line
 // (Corpse Explosion), a racial line in category 9, a profession, a mount line with a few paladin
 // rows, a rowless module spell — for the owner's class 13 HERO and for a stock mage.
-const { TalentClient } = await import("../dist/code/browser/TalentClient.js");
+const { TalentClient } = await import("../dist/code/browser/data/TalentClient.js");
 const {
   SPELLBOOK_GENERAL_TAB, SPELLBOOK_OTHER_CLASS_TAB, spellbookClassLines, spellbookOtherClassSpell,
   spellbookOtherClassTabName, spellbookTabFor,

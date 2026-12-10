@@ -6,7 +6,7 @@ import {
 import { gameObjectPlacementEntry, gameObjectPreviewModel } from "./GameObjectPreview.js";
 import type { SpellMetadata } from "../../gateway/SpellMetadata.js";
 import type { WorldPosition } from "../../world/WorldState.js";
-import { sampleGroundTargetRings, type GroundTargetRingHeights } from "../SelectionRingHeights.js"; // 22.10 ARC-2 S2b
+import { sampleGroundTargetRings, type GroundTargetRingHeights } from "../units/SelectionRingHeights.js"; // 22.10 ARC-2 S2b
 
 /**
  * The live ground reticle: where the click would land, how wide the spell's area is, and what a

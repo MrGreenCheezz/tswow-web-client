@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { streamingHarness } from './terrain-streaming-harness.mjs';
-import { TERRAIN_GRID_SIZE } from '../dist/code/browser/Terrain.js';
+import { TERRAIN_GRID_SIZE } from '../dist/code/browser/terrain/Terrain.js';
 import * as THREE from 'three';
 import { rendererMethods } from './terrain-streaming-harness.mjs';
 import { rendererSource } from './source-pins.mjs';

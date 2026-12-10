@@ -11,9 +11,9 @@ import * as THREE from "three";
 
 import {
   WMO_RUN_LOOK_GLSL, applyWmoRunLook, wmoRunLook, wmoRunLookKey,
-} from "../dist/code/browser/WmoRunLook.js";
-import { applyWorldLight, createWorldLightUniforms } from "../dist/code/browser/WorldLighting.js";
-import { applyWmoInteriorFog, wmoRunMaterialCacheKey } from "../dist/code/browser/WorldRenderer3D.js";
+} from "../dist/code/browser/wmo/WmoRunLook.js";
+import { applyWorldLight, createWorldLightUniforms } from "../dist/code/browser/lighting/WorldLighting.js";
+import { applyWmoInteriorFog, wmoRunMaterialCacheKey } from "../dist/code/browser/render/WorldRenderer3D.js";
 import { assertGuard, assertOrder, callArguments, rendererMember } from "./source-pins.mjs";
 
 const record = (shader, { flags = 0, sidn = [0, 0, 0, 0], texture2 = "" } = {}) => ({
@@ -50,7 +50,7 @@ test("a record's look: only what the client's programs change", () => {
 // (environment) texture, and no record uses 4 (Opaque) - under the order 1 Opaque ... 4 Env, Env would
 // be the unused one and "Metal" would carry environment maps.
 test("MOMT shader ids follow the client's program table: 1 Specular, 2 Metal, 3 Env, 4 Opaque", async () => {
-  const ids = await import("../dist/code/browser/WmoMaterials.js");
+  const ids = await import("../dist/code/browser/wmo/WmoMaterials.js");
   assert.deepEqual(
     [ids.WMO_SHADER_DIFFUSE, ids.WMO_SHADER_SPECULAR, ids.WMO_SHADER_METAL, ids.WMO_SHADER_ENV, ids.WMO_SHADER_OPAQUE,
       ids.WMO_SHADER_ENV_METAL, ids.WMO_SHADER_COMPOSITE],

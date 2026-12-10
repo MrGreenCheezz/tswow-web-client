@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { prefetchScanDue } from "../dist/code/browser/EnvironmentCadence.js";
+import { prefetchScanDue } from "../dist/code/browser/environment/EnvironmentCadence.js";
 import {
   ENVIRONMENT_RANGE,
   ENVIRONMENT_RESIDENT_HYSTERESIS,
@@ -9,7 +9,7 @@ import {
   environmentResidentsInRange,
   selectEnvironmentAdmission,
   selectPrefetchModels,
-} from "../dist/code/browser/WorldRenderer3D.js";
+} from "../dist/code/browser/render/WorldRenderer3D.js";
 import {
   assertOrder, callArguments, methodHarness, readSource, rendererMember, rendererSource, withInertFields,
 } from "./source-pins.mjs";

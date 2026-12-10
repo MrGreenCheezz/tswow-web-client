@@ -2,12 +2,12 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import * as THREE from "three";
 
-import { ResourceAccountingLedger } from "../dist/code/browser/ResourceAccounting.js";
-import { ModelTextureLoader } from "../dist/code/browser/TextureLoad.js";
+import { ResourceAccountingLedger } from "../dist/code/browser/render/ResourceAccounting.js";
+import { ModelTextureLoader } from "../dist/code/browser/data/TextureLoad.js";
 import {
   WORLD_MATERIAL_CACHE_COUNT_LIMIT,
   WorldMaterialCache,
-} from "../dist/code/browser/WorldMaterialCache.js";
+} from "../dist/code/browser/render/WorldMaterialCache.js";
 
 function withTextureLoader(implementation, run) {
   const original = THREE.TextureLoader.prototype.load;

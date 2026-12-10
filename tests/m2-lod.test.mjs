@@ -364,9 +364,9 @@ test("offline audit names canonical authored profiles while generator remains 00
 
 test("R4.0a stays offline while terrain streaming retains its visible and dependency rings", async () => {
   // 13.09 (09.12): the range by its exported value, the renderer's use of the plan by member and argument.
-  const { ENVIRONMENT_RANGE } = await import("../dist/code/browser/Terrain.js");
+  const { ENVIRONMENT_RANGE } = await import("../dist/code/browser/terrain/Terrain.js");
   assert.equal(ENVIRONMENT_RANGE, 400);
-  const { TerrainStreamingWindow } = await import("../dist/code/browser/TerrainStreaming.js");
+  const { TerrainStreamingWindow } = await import("../dist/code/browser/terrain/TerrainStreaming.js");
   const plan = new TerrainStreamingWindow().update(0, 0, 0, false);
   assert.equal(plan.visible.length, 9, "foreground terrain remains 3x3");
   assert.equal(plan.dependencies.length, 25, "CPU sampling retains a 5x5 dependency ring");

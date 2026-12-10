@@ -6,9 +6,9 @@ import { assertOrder, ifConditions, rendererMember, rendererSource } from "./sou
 import * as THREE from "three";
 import {
   MISSILE_OVERRUN_MS, flyMissileInstance, missileSample, missileStillFlying,
-} from "../dist/code/browser/MissileFlight.js";
-import { selectVisualEffectGroups } from "../dist/code/browser/WorldRenderer3D.js";
-import { SPELL_LIGHT_GATHER, SPELL_LIGHT_SLOT_HOLD, SpellLights } from "../dist/code/browser/SpellLights.js";
+} from "../dist/code/browser/effects/MissileFlight.js";
+import { selectVisualEffectGroups } from "../dist/code/browser/render/WorldRenderer3D.js";
+import { SPELL_LIGHT_GATHER, SPELL_LIGHT_SLOT_HOLD, SpellLights } from "../dist/code/browser/lighting/SpellLights.js";
 
 function points(map) {
   return {

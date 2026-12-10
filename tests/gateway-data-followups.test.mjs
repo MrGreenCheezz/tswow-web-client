@@ -13,7 +13,7 @@ import test from "node:test";
 const { loadCharacterCreation } = await import("../dist/code/gateway/CharacterCreation.js");
 const { CATALOG_ROUTES, serveCatalogRoute } = await import("../dist/code/gateway/CatalogRoutes.js");
 const { REALM_CATEGORIES_VERSION } = await import("../dist/code/gateway/RealmCategoryMetadata.js");
-const { REALM_CATEGORIES_ROUTE_PATH, realmCategoryTableFrom } = await import("../dist/code/browser/RealmCategoryClient.js");
+const { REALM_CATEGORIES_ROUTE_PATH, realmCategoryTableFrom } = await import("../dist/code/browser/data/RealmCategoryClient.js");
 
 const ORIGIN = "http://127.0.0.1:5173";
 

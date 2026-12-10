@@ -5,7 +5,7 @@ import * as THREE from "three";
 import {
   GLUE_MAX_POINT_LIGHTS, applyGlueBackdropPointLight, clampGlueLighting, glueBackdropPointLights,
 } from "../dist/code/browser/glue/GlueBackdropLights.js";
-import { M2_TO_SCENE } from "../dist/code/browser/AnimatedModel.js";
+import { M2_TO_SCENE } from "../dist/code/browser/models/AnimatedModel.js";
 
 /**
  * 12.10 — a glue model's point lights light its scene and the figure in it; the race light sets

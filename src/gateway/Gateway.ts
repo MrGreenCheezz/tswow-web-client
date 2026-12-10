@@ -197,7 +197,7 @@ const MAX_BRIDGED_SOCKETS_PER_ADDRESS = 8;
 // with its frequency and replay, and the head of each is the one Wow.exe's lookup table finds. Only they turn over.
 // 05.11 (6.44): visual-unit-v2: and the M2 header's flags, how the model leans with the ground (world/UnitTilt.ts).
 // 05.11 (6.45): visual-spell-v2 and visual-goober-v1: M2Batch.flags in the WVE1 record, what Wow.exe projects onto the ground
-// (browser/ProjectedDecals.ts). The unit models carry them from visual-unit-v2 on.
+// (browser/effects/ProjectedDecals.ts). The unit models carry them from visual-unit-v2 on.
 export function visualModelCacheNamespace(modelPath: string): "visual-v24" | "visual-wmo-v27" | "visual-spell-v2" | "visual-goober-v1" | "visual-unit-v2" {
   const lower = modelPath.toLowerCase();
   if (lower.endsWith(".wmo")) return "visual-wmo-v27";
@@ -1555,7 +1555,7 @@ export async function createGatewayAssetHandler(options: GatewayOptions): Promis
       cacheControl: (requested) => assetCacheControl(requested, visualAssetGeneration, REVALIDATE),
     })) return;
 
-    // 11.02 (04.11): `/visual/model-events?v=2&path=<model.m2>`, a model's M2 events (browser/VehicleMuzzle.ts).
+    // 11.02 (04.11): `/visual/model-events?v=2&path=<model.m2>`, a model's M2 events (browser/units/VehicleMuzzle.ts).
     if (request.method === "GET" && pathname === "/visual/model-events" && options.visualModelsDirectory) {
       const origin = request.headers.origin;
       if (!originAllowed(origin, options.allowedOrigins)) {

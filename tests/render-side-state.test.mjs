@@ -1,27 +1,27 @@
 // 22.10 ARC-2 S4b — page state the renderer shared through module singletons now crosses as data: the render switches
 // and the gateway cache generation are pushed in RenderInputs and applied to the renderer realm's own copy
-// (src/browser/RenderSidePushes.ts); the frame-budget sensor, the GPU timer's observer and the patch-chain suspicion
-// come back through RenderResults (src/browser/RendererReports.ts) and land in the page's singletons. A renderer realm
+// (src/browser/renderworker/RenderSidePushes.ts); the frame-budget sensor, the GPU timer's observer and the patch-chain suspicion
+// come back through RenderResults (src/browser/render/RendererReports.ts) and land in the page's singletons. A renderer realm
 // is simulated here by resetting the module state after the push was cloned, as a fresh worker module would start.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 
-import { FRAME_BUDGET, FrameBudgetProbe } from "../dist/code/browser/FrameBudgetProbe.js";
+import { FRAME_BUDGET, FrameBudgetProbe } from "../dist/code/browser/render/FrameBudgetProbe.js";
 import {
   gatewayGenerationPush, noteGatewayCacheGeneration, resetGatewayGeneration, withGeneration,
-} from "../dist/code/browser/GatewayGeneration.js";
-import { RenderBenchmarkRuntime } from "../dist/code/browser/RenderBenchmarkRuntime.js";
-import { NO_RENDER_INPUTS } from "../dist/code/browser/RenderInputs.js";
-import { createRenderResults } from "../dist/code/browser/RenderResults.js";
+} from "../dist/code/browser/data/GatewayGeneration.js";
+import { RenderBenchmarkRuntime } from "../dist/code/browser/bench/RenderBenchmarkRuntime.js";
+import { NO_RENDER_INPUTS } from "../dist/code/browser/renderworker/RenderInputs.js";
+import { createRenderResults } from "../dist/code/browser/renderworker/RenderResults.js";
 import {
   RENDERER_REPORT_QUEUE_LIMIT, drainPatchChainSuspects, mergeRendererBudget, publishRendererBudget, queuedGpuObserver,
   replayGpuEvents,
-} from "../dist/code/browser/RendererReports.js";
-import { RenderSidePushes } from "../dist/code/browser/RenderSidePushes.js";
+} from "../dist/code/browser/render/RendererReports.js";
+import { RenderSidePushes } from "../dist/code/browser/renderworker/RenderSidePushes.js";
 import {
   renderSwitches, renderSwitchesPush, resetRenderSwitches, setRenderSwitches,
-} from "../dist/code/browser/RenderSwitches.js";
+} from "../dist/code/browser/render/RenderSwitches.js";
 import { RenderInputsBuilder } from "../dist/code/browser/game/RenderInputsBuilder.js";
 
 const source = (path) => readFileSync(new URL(`../src/browser/${path}`, import.meta.url), "utf8");
@@ -180,8 +180,8 @@ test("queued patch-chain suspicions drain in order, once", () => {
 // ---- source guards ------------------------------------------------------------------------------------------
 
 test("the renderer applies the pushes and reports through the record; the loop accepts the reports", () => {
-  const renderer = source("WorldRenderer3D.ts");
-  assert.doesNotMatch(renderer, /from "\.\/RenderBenchmarkRuntime\.js"/, "the GPU observer comes from the host");
+  const renderer = source("render/WorldRenderer3D.ts");
+  assert.doesNotMatch(renderer, /from "[^"]*\/RenderBenchmarkRuntime\.js"/, "the GPU observer comes from the host");
   assert.match(renderer, /createWebGlGpuTimer\(this\.#renderer\.getContext\(\), this\.#host\.gpuTimerObserver\(this\.#results\)\)/);
   const at = (head) => {
     const start = renderer.indexOf(head);
@@ -195,11 +195,11 @@ test("the renderer applies the pushes and reports through the record; the loop a
   assert.match(at("  observeFrame(timestamp: number): number | undefined {"), /this\.#results\.frameInterval = interval;/);
   assert.match(at("  endRenderFrame(): number | undefined {"), /this\.#results\.rendererFrameMs = elapsed;/);
   // TextureLoad reports to its realm's sink, never to the page's banner module.
-  const textures = source("TextureLoad.ts");
+  const textures = source("data/TextureLoad.ts");
   assert.doesNotMatch(textures, /PatchChainChanged\.js/);
   assert.match(textures, /reportPatchChainSuspect\(url\);/);
   // The page host answers with the page's own objects.
-  assert.match(source("RenderHost.ts"), /gpuTimerObserver: \(\) => renderBenchmarkGpuObserver,[^\n]*\n\s*frameBudgetProbe: undefined,/);
+  assert.match(source("render/RenderHost.ts"), /gpuTimerObserver: \(\) => renderBenchmarkGpuObserver,[^\n]*\n\s*frameBudgetProbe: undefined,/);
   const loop = source("game/Loop.ts");
   const frame = loop.slice(loop.indexOf("function frame(now: number): void {"), loop.indexOf("export function animate(now: number): void {"));
   assert.match(frame, /game\.renderer\?\.observeFrame\(now\);\s*const frameInterval = game\.renderer\?\.results\.frameInterval;/);
@@ -210,7 +210,7 @@ test("the renderer applies the pushes and reports through the record; the loop a
 });
 
 test("absolute main times reach the renderer through RenderClock", () => {
-  const renderer = source("WorldRenderer3D.ts");
+  const renderer = source("render/WorldRenderer3D.ts");
   assert.match(renderer, /this\.#cadence\.observe\(toRenderTime\(timestamp\)\)/);
   assert.match(renderer, /this\.#environmentStandInMarkers\.showUntil\(toRenderTime\(untilMs\)\)/);
   assert.match(renderer, /this\.#portraits\.render\(mainNow === undefined \? performance\.now\(\) : toRenderTime\(mainNow\)\)/);

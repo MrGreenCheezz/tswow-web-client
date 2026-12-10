@@ -3,14 +3,14 @@ import test from "node:test";
 import { readFileSync } from "node:fs";
 import ts from "typescript";
 import * as THREE from "three";
-import { FrameBuildBudget } from "../dist/code/browser/FrameBuildBudget.js";
-import { hypot2 } from "../dist/code/browser/GroundCover.js";
-import { selectUnitAdmission } from "../dist/code/browser/RenderAdmission.js";
-import { UnitShadowCasterSet } from "../dist/code/browser/UnitShadowCasters.js"; // 06.10-shadow
-import { extendSidecarWait, poseExitClips, sidecarClaims } from "../dist/code/browser/SidecarWait.js"; // 05.10-A7a-G2 6.19
+import { FrameBuildBudget } from "../dist/code/browser/render/FrameBuildBudget.js";
+import { hypot2 } from "../dist/code/browser/terrain/GroundCover.js";
+import { selectUnitAdmission } from "../dist/code/browser/render/RenderAdmission.js";
+import { UnitShadowCasterSet } from "../dist/code/browser/lighting/UnitShadowCasters.js"; // 06.10-shadow
+import { extendSidecarWait, poseExitClips, sidecarClaims } from "../dist/code/browser/models/SidecarWait.js"; // 05.10-A7a-G2 6.19
 import { methodHarness, withInertFields } from "./source-pins.mjs";
 
-const source = readFileSync(new URL("../src/browser/WorldRenderer3D.ts", import.meta.url), "utf8");
+const source = readFileSync(new URL("../src/browser/render/WorldRenderer3D.ts", import.meta.url), "utf8");
 function methods(names, dependencies = {}) {
   const parsed = ts.createSourceFile("renderer.ts", source, ts.ScriptTarget.ES2022, true);
   const renderer = parsed.statements.find(n => ts.isClassDeclaration(n) && n.name?.text === "WorldRenderer3D");
@@ -240,9 +240,9 @@ test("sidecar prefetch requests are cheap and critical poses get the frame slice
 // `UnitActionQueue`s settled in `#settleUnitAction`/`#entryAnimation`. These four keep the same
 // asset-wait guarantees on the new methods: the harness is the same source extraction.
 async function actionHarness() {
-  const { pendingActionExpired, pendingActionFate } = await import("../dist/code/browser/AnimatedModel.js");
-  const arbiter = await import("../dist/code/browser/UnitActionArbiter.js");
-  const { narrowedActionDisplay } = await import("../dist/code/browser/VehiclePoseNarrowing.js");
+  const { pendingActionExpired, pendingActionFate } = await import("../dist/code/browser/models/AnimatedModel.js");
+  const arbiter = await import("../dist/code/browser/units/UnitActionArbiter.js");
+  const { narrowedActionDisplay } = await import("../dist/code/browser/units/VehiclePoseNarrowing.js");
   const resolve = (clips, wanted) => wanted.find(id => clips.has(id));
   const Harness = methods(["#settleUnitAction", "#advanceLeadIn", "#entryAnimation", "#releaseUnitAction",
     "#requestAnimations"], {

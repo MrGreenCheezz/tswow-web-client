@@ -8,7 +8,7 @@ import {
   type FrameXmlFrame,
 } from "../ui/framexml_compat/FrameXmlTypes.js";
 import type { GlueLuaVm } from "./GlueLua.js";
-import { throwIfPatchChainChanged } from "../PatchChainChanged.js";
+import { throwIfPatchChainChanged } from "../data/PatchChainChanged.js";
 import { GlueHttpStatusError, GlueServerUnavailableError, isRetryableGlueFailure, retrying } from "./GlueRetry.js";
 
 /**

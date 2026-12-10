@@ -32,7 +32,7 @@ import type { KnownSpell } from "../../world/SpellProtocol.js";
 import type { WorldObjectState } from "../../world/WorldState.js";
 import type { CreatureTemplate } from "../../world/QueryCacheProtocol.js";
 import type { GuildQueryInfo } from "../../world/GuildProtocol.js";
-import { creatureTypeName } from "../CreatureMetadata.js";
+import { creatureTypeName } from "../data/CreatureMetadata.js";
 import type { GatherSpellRow } from "../game/CreatureGather.js";
 import { frameXmlUnitSkinnableLine } from "../framexml/FrameXmlSkinnableTooltip.js";
 import { nativeString } from "./Strings.js";

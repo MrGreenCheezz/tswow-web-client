@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import { startGateway } from "../dist/code/gateway/Gateway.js";
-import { AreaClient } from "../dist/code/browser/AreaClient.js";
+import { AreaClient } from "../dist/code/browser/data/AreaClient.js";
 
 const encoder = new TextEncoder();
 

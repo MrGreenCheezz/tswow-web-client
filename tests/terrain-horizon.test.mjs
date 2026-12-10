@@ -4,7 +4,7 @@
 
 import assert from "node:assert/strict";
 import test from "node:test";
-import { TerrainHorizon, rint } from "../dist/code/browser/TerrainHorizon.js";
+import { TerrainHorizon, rint } from "../dist/code/browser/terrain/TerrainHorizon.js";
 
 // Looking north (+x) from the origin, level; the projection's scales 1 and 1, near 0.2, far 1000.
 const camera = (fz = 0) => ({ x: 0, y: 0, z: 0, fx: Math.sqrt(1 - fz * fz), fy: 0, fz, xScale: 1, yScale: 1, near: 0.2, far: 1000 });

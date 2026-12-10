@@ -3,7 +3,7 @@ import test from "node:test";
 import { callArguments, methodHarness, rendererMember, rendererSource, withInertFields } from "./source-pins.mjs";
 import * as THREE from "three";
 
-import { ModelTextureLoader } from "../dist/code/browser/TextureLoad.js";
+import { ModelTextureLoader } from "../dist/code/browser/data/TextureLoad.js";
 
 test("model texture loader exposes frozen exact pending/terminal stats", () => {
   const originalLoad = THREE.TextureLoader.prototype.load;

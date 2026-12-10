@@ -30,7 +30,7 @@ const talentController = await import("../dist/code/browser/framexml/FrameXmlTal
 const { frameXmlPopupsLiveContext } = await import("../dist/code/browser/framexml/FrameXmlPopupsLive.js");
 const { game } = await import("../dist/code/browser/game/Context.js");
 const canned = await import("../dist/code/browser/framexml/FrameXmlPopupsCanned.js");
-const encounters = await import("../dist/code/browser/DungeonEncounterClient.js");
+const encounters = await import("../dist/code/browser/data/DungeonEncounterClient.js");
 const { FRAMEXML_POPUPS_DIALOGS } = await import("../dist/code/browser/framexml/FrameXmlPopupsOwner.js");
 const { FRAMEXML_SEAM_BINDINGS, FRAMEXML_SEAM_NAMES } = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
 
@@ -709,7 +709,7 @@ async function nativePrompts(world, extraModules = {}) {
     "../framexml/FrameXmlLfdController.js": { frameXmlLfdPublished: () => false },
     // 05.10 suite-fix 2: since 05.10-A7b-4 the place comes through the live locator, which (no locator
     // answer here) falls back to this fake's terrain grid, as the real one does.
-    "../AreaLocatorLive.js": { liveAreaIdAt: (mapId, x, y) => game.terrain?.areaAt(mapId, x, y) ?? 0 },
+    "../terrain/AreaLocatorLive.js": { liveAreaIdAt: (mapId, x, y) => game.terrain?.areaAt(mapId, x, y) ?? 0 },
     // The real left-to-native registry, the one the stock model marks.
     "../framexml/FrameXmlPopupsController.js": {
       frameXmlPopupsPublished: () => state.published, frameXmlPopupsOwnBattlefieldEntry: () => false,
@@ -906,7 +906,7 @@ test("2.09 native: with the DungeonEncounter table the boss line is killed of to
   const asked = [];
   const table = new Map([["574/0", [{ bit: 2, name: "Третий" }, { bit: 0, name: "Первый" }, { bit: 1, name: "Второй" }]]]);
   const ui = await nativePrompts(client, {
-    "../DungeonEncounterClient.js": {
+    "../data/DungeonEncounterClient.js": {
       encounterKilled: encounters.encounterKilled,
       dungeonEncounterClient: (origin) => ({
         encounters: (mapId, difficulty) => { asked.push([origin, mapId, difficulty]); return table.get(`${mapId}/${difficulty}`); },
@@ -935,7 +935,7 @@ test("2.09 native: the table landing while the question is on screen repaints th
   let loaded;
   const table = new Map([["574/0", [{ bit: 0, name: "Первый" }, { bit: 1, name: "Второй" }, { bit: 2, name: "Третий" }]]]);
   const ui = await nativePrompts(client, {
-    "../DungeonEncounterClient.js": {
+    "../data/DungeonEncounterClient.js": {
       encounterKilled: encounters.encounterKilled,
       dungeonEncounterClient: () => ({
         get table() { return loaded; },

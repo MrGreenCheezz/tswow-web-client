@@ -5,9 +5,9 @@ import * as THREE from "three";
 import {
   ResourceAccountingLedger,
   visitMaterialTextures,
-} from "../dist/code/browser/ResourceAccounting.js";
-import { benchmarkResourceCheckpoint } from "../dist/code/browser/RenderBenchmarkRuntime.js";
-import { CharacterAtlasClient } from "../dist/code/browser/CharacterAtlas.js";
+} from "../dist/code/browser/render/ResourceAccounting.js";
+import { benchmarkResourceCheckpoint } from "../dist/code/browser/bench/RenderBenchmarkRuntime.js";
+import { CharacterAtlasClient } from "../dist/code/browser/models/CharacterAtlas.js";
 
 function rgbaTexture(data = new Uint8Array(4 * 2 * 4)) {
   const texture = new THREE.DataTexture(data, 4, 2, THREE.RGBAFormat, THREE.UnsignedByteType);

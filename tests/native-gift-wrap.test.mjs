@@ -10,7 +10,7 @@ const { OPCODES } = await import("../dist/code/generated/opcodes.js");
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
 const { WorldClient } = await import("../dist/code/world/WorldClient.js");
 const { WorldState } = await import("../dist/code/world/WorldState.js");
-const { playerInventory } = await import("../dist/code/browser/Inventory.js");
+const { playerInventory } = await import("../dist/code/browser/game/Inventory.js");
 const wrap = await import("../dist/code/browser/game/GiftWrap.js");
 const native = await import("../dist/code/browser/ui/NativeGiftWrap.js");
 

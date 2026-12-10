@@ -4,15 +4,15 @@
  * worker of `--renderbridge worker` (BenchRender.worker.ts), so both build and judge the same renderer.
  */
 
-import type { WorldRenderer3D } from "../WorldRenderer3D.js";
-import { TerrainClient, EnvironmentClient } from "../Terrain.js";
-import { TerrainSplatClient } from "../TerrainSplat.js";
-import { GroundCoverClient } from "../GroundCover.js";
-import { LightClient } from "../LightClient.js";
-import { LiquidTextureClient } from "../Water.js";
-import { HorizonClient } from "../Horizon.js";
-import { environmentStandInsWith } from "../StandIn.js"; // 05.10-A7b-9 (7.18)
-import { applyRendererGraphicsSettings } from "../RendererGraphicsSettings.js";
+import type { WorldRenderer3D } from "../render/WorldRenderer3D.js";
+import { TerrainClient, EnvironmentClient } from "../terrain/Terrain.js";
+import { TerrainSplatClient } from "../terrain/TerrainSplat.js";
+import { GroundCoverClient } from "../terrain/GroundCover.js";
+import { LightClient } from "../lighting/LightClient.js";
+import { LiquidTextureClient } from "../water/Water.js";
+import { HorizonClient } from "../terrain/Horizon.js";
+import { environmentStandInsWith } from "../units/StandIn.js"; // 05.10-A7b-9 (7.18)
+import { applyRendererGraphicsSettings } from "../render/RendererGraphicsSettings.js";
 import { defaultSettings } from "../ui/SettingsModel.js";
 import type { KnownMissingTextureLedger } from "./KnownMissingTextures.js";
 import type { BenchConfig, BenchGraphics } from "./BenchScene.js";

@@ -251,7 +251,7 @@ test("ShowRepairCursor waits while a spell or item waits for an item (0x00584a60
 
 // ---- review of 2.05 (30.09): the client's click order and questions -----------------------------
 
-const { itemEnchantments } = await import("../dist/code/browser/ItemEnchantments.js");
+const { itemEnchantments } = await import("../dist/code/browser/data/ItemEnchantments.js");
 
 test("a locked bag item is nobody's target: the lock is asked before the stock enchant (0x005d8650)", () => {
   withSeam(({ call, seam }) => {
@@ -387,8 +387,8 @@ test("one pending spell: the item-target cursor going up drops a waiting enchant
   });
 });
 
-test("the native repair session also waits while the item-target cursor is up (browser/Repair.ts)", async () => {
-  const { repair } = await import("../dist/code/browser/Repair.js");
+test("the native repair session also waits while the item-target cursor is up (browser/game/Repair.ts)", async () => {
+  const { repair } = await import("../dist/code/browser/game/Repair.js");
   const VENDOR = 0x600n;
   const live = {
     mapId: 0, vendor: { guid: VENDOR, items: [] },

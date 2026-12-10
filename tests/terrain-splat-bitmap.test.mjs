@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import * as THREE from "three";
-import { TerrainSplatClient } from "../dist/code/browser/TerrainSplat.js";
+import { TerrainSplatClient } from "../dist/code/browser/terrain/TerrainSplat.js";
 
 // The alpha, index and vertex-colour maps are decoded off the main thread. What WebGL's own <img>
 // upload did to them has to be what the decoder is asked for: rows flipped (the Texture default),

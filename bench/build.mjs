@@ -101,11 +101,11 @@ export async function buildBenchmarkBundle(outdir = 'bench/build', variantDir = 
     plugins: variant ? [variant.plugin] : [],
     entryPoints: {
       harness: 'src/browser/bench/Harness.ts',
-      'WvaAnimationDecode.worker': 'src/browser/WvaAnimationDecode.worker.ts',
-      'EnvironmentTileDecode.worker': 'src/browser/EnvironmentTileDecode.worker.ts',
-      'PoseEngine.worker': 'src/browser/PoseEngine.worker.ts',
-      'TerrainRelief.worker': 'src/browser/TerrainRelief.worker.ts', // 22.10 (7.47)
-      'WmoRelief.worker': 'src/browser/WmoRelief.worker.ts', // 22.10 (7.47 stage 2)
+      'WvaAnimationDecode.worker': 'src/browser/models/WvaAnimationDecode.worker.ts',
+      'EnvironmentTileDecode.worker': 'src/browser/environment/EnvironmentTileDecode.worker.ts',
+      'PoseEngine.worker': 'src/browser/models/PoseEngine.worker.ts',
+      'TerrainRelief.worker': 'src/browser/relief/TerrainRelief.worker.ts', // 22.10 (7.47)
+      'WmoRelief.worker': 'src/browser/relief/WmoRelief.worker.ts', // 22.10 (7.47 stage 2)
     },
     outdir, bundle: true, format: 'esm', platform: 'browser', target: bundleOptions.target,
     // The harness entry (bench-only) awaits at top level, which esbuild refuses below es2022 although

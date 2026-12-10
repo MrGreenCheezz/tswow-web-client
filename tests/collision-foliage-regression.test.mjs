@@ -4,13 +4,13 @@ import test from "node:test";
 // (tools/register-test-sources.mjs) serves from the current sources. They used to be read as text and compiled with
 // their import lines rewritten by string replacement, which silently did nothing once an import line changed.
 const physics = await import("../dist/code/browser/game/Physics.js");
-const wind = await import("../dist/code/browser/VegetationWind.js");
-const collisionClient = await import("../dist/code/browser/CollisionClient.js");
+const wind = await import("../dist/code/browser/sky/VegetationWind.js");
+const collisionClient = await import("../dist/code/browser/data/CollisionClient.js");
 const collisionSource = await import("../dist/code/browser/game/CollisionSource.js");
 const collisionFormat = await import("../dist/code/world/CollisionFormat.js");
 const {
   BLEND_ALPHA_KEY, MATERIAL_NO_DEPTH_TEST, MATERIAL_TWO_SIDED, MATERIAL_UNLIT,
-} = await import("../dist/code/browser/Wvm.js");
+} = await import("../dist/code/browser/models/Wvm.js");
 
 function input(overrides = {}) {
   return {

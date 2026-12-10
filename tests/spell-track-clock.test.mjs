@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { allCallArguments, assignedExpression, functionSource, readSource, rendererMember } from "./source-pins.mjs";
 
-import { sampleTrack } from "../dist/code/browser/Particles.js";
+import { sampleTrack } from "../dist/code/browser/effects/Particles.js";
 
 const step = { interpolation: 0, globalSequence: -1, components: 1, tracks: [{ sequence: 0, times: [0, 166], values: [1, 0] }] };
 const fade = { interpolation: 1, globalSequence: -1, components: 1, tracks: [{ sequence: 0, times: [0, 466], values: [1, 0] }] };
@@ -31,9 +31,9 @@ test("wiring: spell effects pass their clip time (or a once-played model's age) 
   const colours = allCallArguments(effects, "updateBatchColours").map((args) => `${args[1]} | ${args[4]}`);
   assert.ok(colours.includes("visual.action.time * 1000 | true"), `an action's clip time (${colours})`);
   assert.ok(colours.includes('Math.max(0, now - origin) | visual.instance.modelPlayback !== "hold"'), `a once-played model's age (${colours})`);
-  assert.equal(assignedExpression(functionSource(await readSource("browser/ParticleRender.ts"), "updateModelEffects"), "emitterFrame.inSequence"),
+  assert.equal(assignedExpression(functionSource(await readSource("browser/effects/ParticleRender.ts"), "updateModelEffects"), "emitterFrame.inSequence"),
     "frame.inSequence");
-  const particles = await readSource("browser/Particles.ts");
+  const particles = await readSource("browser/effects/Particles.ts");
   // 11.11 (6.15): the emission rate's variation is read on the same clock, a sixth read.
   assert.equal((particles.match(/frame\.inSequence === true/g) ?? []).length, 6, "every emitter track read takes it");
 });

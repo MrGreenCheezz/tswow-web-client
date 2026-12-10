@@ -6,7 +6,7 @@
  */
 import { readField } from "../../world/Fields.js";
 import type { WorldClient } from "../../world/WorldClient.js";
-import { entryOf, playerInventory, type ItemSlotState, type PlayerInventoryState } from "../Inventory.js";
+import { entryOf, playerInventory, type ItemSlotState, type PlayerInventoryState } from "../game/Inventory.js";
 import {
   FrameXmlEquipmentSetModel, type FrameXmlEquipmentSetLocated, type FrameXmlEquipmentSetPlace,
   type FrameXmlEquipmentSetRow,

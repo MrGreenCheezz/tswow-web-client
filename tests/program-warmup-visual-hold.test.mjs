@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { assertOrder, methodHarness, rendererMember, rendererSource, withInertFields } from "./source-pins.mjs";
 import test from "node:test";
 import * as THREE from "three";
-import { ProgramWarmup, WarmHold } from "../dist/code/browser/ProgramWarmup.js";
+import { ProgramWarmup, WarmHold } from "../dist/code/browser/render/ProgramWarmup.js";
 
 /** A renderer stand-in: `compile` gives every material one program; `ready` is what it reports. */
 function fakeRenderer() {

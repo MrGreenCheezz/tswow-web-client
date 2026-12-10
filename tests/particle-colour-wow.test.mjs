@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { callArguments, initializerOf, rendererMember } from "./source-pins.mjs";
-import { particleColourOverride, particleTableMiddle } from "../dist/code/browser/CreatureDisplayLook.js";
-import { mountBuildKey, mountGeosets } from "../dist/code/browser/MountDisplayLook.js";
-import { EVERY_GEOSET, geosetVisible } from "../dist/code/browser/ModelBuild.js";
+import { particleColourOverride, particleTableMiddle } from "../dist/code/browser/units/CreatureDisplayLook.js";
+import { mountBuildKey, mountGeosets } from "../dist/code/browser/units/MountDisplayLook.js";
+import { EVERY_GEOSET, geosetVisible } from "../dist/code/browser/models/ModelBuild.js";
 
 // 13.10 6.11: the display's ParticleColor placement and the mount's display look, as Wow.exe 3.3.5a 12340 does
 // them (read-only Ghidra). 0x0097d370 builds an emitter's three-segment table (start, middle at +0x118, end)

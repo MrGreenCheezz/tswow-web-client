@@ -40,7 +40,7 @@ import { MOVEMENT_FLAGS } from "../../world/MovementProtocol.js";
 import type { KnownSpell } from "../../world/SpellProtocol.js";
 import { isWorldObjectDead, type WorldObjectState } from "../../world/WorldState.js";
 import type { SpellSkillAbilityInfo } from "../../gateway/TalentMetadata.js";
-import type { SpellMetadata } from "../SpellMetadata.js";
+import type { SpellMetadata } from "../data/SpellMetadata.js";
 import { FRAMEXML_AUCTION_CLASSES } from "../framexml/FrameXmlAuction.js";
 import { FRAMEXML_MODIFIED_CLICK_DEFAULTS } from "../framexml/FrameXmlNeutralApi.js";
 import { frameXmlShapeshiftForms, type FrameXmlShapeshiftForm } from "../framexml/FrameXmlShapeshiftForms.js";

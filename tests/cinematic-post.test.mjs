@@ -30,18 +30,18 @@ import {
   scatteringPhase,
   shaftCeiling,
   unitLuminanceHue,
-} from "../dist/code/browser/CinematicPost.js";
-import { GOD_RAY_STRENGTH_SCALE_MAX } from "../dist/code/browser/LightingQuality.js";
-import { cinematicSkyTexel } from "../dist/code/browser/CinematicSky.js";
-import { lowSunRimStrength, createWorldLightUniforms, setWorldLightRim, WORLD_LIGHT_BODY } from "../dist/code/browser/WorldLighting.js";
-import { LIGHT_LAMPS_GLSL } from "../dist/code/browser/LightPoolGlsl.js";
-import { copyWaterSkyBands, createWaterShaderSharedUniforms, setLiquidWaterShaderProfile } from "../dist/code/browser/Water.js";
+} from "../dist/code/browser/sky/CinematicPost.js";
+import { GOD_RAY_STRENGTH_SCALE_MAX } from "../dist/code/browser/lighting/LightingQuality.js";
+import { cinematicSkyTexel } from "../dist/code/browser/sky/CinematicSky.js";
+import { lowSunRimStrength, createWorldLightUniforms, setWorldLightRim, WORLD_LIGHT_BODY } from "../dist/code/browser/lighting/WorldLighting.js";
+import { LIGHT_LAMPS_GLSL } from "../dist/code/browser/lighting/LightPoolGlsl.js";
+import { copyWaterSkyBands, createWaterShaderSharedUniforms, setLiquidWaterShaderProfile } from "../dist/code/browser/water/Water.js";
 import { ENHANCED_GRAPHICS_OVERRIDES } from "../dist/code/browser/ui/EnhancedGraphics.js";
 import { COMPARISON_GRAPHICS_OVERRIDES } from "../dist/code/browser/ui/ComparisonProfile.js";
 import { settingDefinition } from "../dist/code/browser/ui/SettingsModel.js";
-import { LIGHTING_QUALITY_COMPARISON } from "../dist/code/browser/LightingQuality.js";
-import { sceneryShadowsWanted } from "../dist/code/browser/SceneryShadowFlags.js";
-import { cinematicProfileFor } from "../dist/code/browser/CinematicProfileGate.js";
+import { LIGHTING_QUALITY_COMPARISON } from "../dist/code/browser/lighting/LightingQuality.js";
+import { sceneryShadowsWanted } from "../dist/code/browser/lighting/SceneryShadowFlags.js";
+import { cinematicProfileFor } from "../dist/code/browser/sky/CinematicProfileGate.js";
 import {
   assertOrder, callArguments, memberSource, productFactors, readSource, rendererHarness, rendererMember,
   withInertFields,
@@ -412,7 +412,7 @@ test("the frame's shaft ceiling passes the account's multiplier above one instea
   assert.equal(shaftCeiling(3), 3, "300 % survives to the march's strength");
   assert.equal(shaftCeiling(10), GOD_RAY_STRENGTH_SCALE_MAX, "and a settings file stops at the shared bound");
   // 13.09 (09.12): by member and factor, not by line (CinematicPost.render needs a WebGL context to run).
-  const render = memberSource(await readSource("browser/CinematicPost.ts"), "render");
+  const render = memberSource(await readSource("browser/sky/CinematicPost.ts"), "render");
   assert.ok(render.includes("const ceiling = shaftCeiling(frame.shafts)"));
   const from = render.indexOf("const wanted = ") + "const wanted = ".length;
   assert.ok(productFactors(render.slice(from, render.indexOf(";", from))).includes("ceiling"),

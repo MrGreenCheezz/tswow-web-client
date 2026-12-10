@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import * as THREE from "three";
 
-import { shadowDepthFor, shadowDepthKind } from "../dist/code/browser/ShadowDepthKinds.js";
+import { shadowDepthFor, shadowDepthKind } from "../dist/code/browser/lighting/ShadowDepthKinds.js";
 
 const box = () => new THREE.BoxGeometry();
 const plain = () => new THREE.Mesh(box(), new THREE.MeshStandardMaterial());
@@ -78,10 +78,10 @@ test("a prototype method swapped for a frame (the bench census) is not taken for
 });
 
 test("the cascades swap only while they render, through renderBufferDirect installed once", async () => {
-  const { CascadedSunShadows } = await import("../dist/code/browser/CascadedShadows.js");
-  const { lightingProfile } = await import("../dist/code/browser/LightingQuality.js");
-  const { createWorldLightUniforms } = await import("../dist/code/browser/WorldLighting.js");
-  const { ShadowCasterList } = await import("../dist/code/browser/ShadowCasterList.js");
+  const { CascadedSunShadows } = await import("../dist/code/browser/lighting/CascadedShadows.js");
+  const { lightingProfile } = await import("../dist/code/browser/lighting/LightingQuality.js");
+  const { createWorldLightUniforms } = await import("../dist/code/browser/lighting/WorldLighting.js");
+  const { ShadowCasterList } = await import("../dist/code/browser/lighting/ShadowCasterList.js");
   const scene = new THREE.Scene();
   const primary = new THREE.DirectionalLight(0xffffff, 0);
   scene.add(primary, primary.target);

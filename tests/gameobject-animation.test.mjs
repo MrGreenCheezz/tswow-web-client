@@ -9,14 +9,14 @@ import {
   GO_KIND_OPENING, GO_KIND_REBUILDING, GO_DESPAWN_ANIM_INDEX, GameObjectAnimator,
   animatesAsGameObject, customGameObjectAnimation, gameObjectClip, gameObjectClipTime, gameObjectKindRequest,
   gameObjectNextKind, gameObjectStateKind,
-} from "../dist/code/browser/GameObjectAnimation.js";
+} from "../dist/code/browser/gameobjects/GameObjectAnimation.js";
 import {
   PLAYBACK_BACKWARD, PLAYBACK_FORWARD, PLAYBACK_HOLD_FIRST, PLAYBACK_HOLD_LAST,
-} from "../dist/code/browser/AnimationPlayback.js";
+} from "../dist/code/browser/models/AnimationPlayback.js";
 import {
   TRANSPORT_CUT_SPEED, placeOnTransportPath, sampleTransportPath,
-} from "../dist/code/browser/TransportPath.js";
-import { liftPhaseMs } from "../dist/code/browser/LiftClock.js";
+} from "../dist/code/browser/gameobjects/TransportPath.js";
+import { liftPhaseMs } from "../dist/code/browser/gameobjects/LiftClock.js";
 import { parseTransportPaths } from "../dist/code/gateway/TransportPaths.js";
 import { WorldState } from "../dist/code/world/WorldState.js";
 import { UPDATE_FIELDS } from "../dist/code/generated/updateFields.js";

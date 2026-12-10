@@ -29,7 +29,7 @@ export interface TransportPath {
   frames: TransportKeyframe[];
   /**
    * 11.01: the entry's `TransportRotation.dbc` rows in time order, when it has any — the rotation Wow.exe turns the car
-   * by along the path (0x0070dc10; browser/TransportRotation.ts). 15 entries in this dataset, 227 rows.
+   * by along the path (0x0070dc10; browser/gameobjects/TransportRotation.ts). 15 entries in this dataset, 227 rows.
    */
   rotations?: TransportRotationKey[];
 }

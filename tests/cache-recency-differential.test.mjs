@@ -3,10 +3,10 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 import * as THREE from "three";
 
-import { BuiltModelCache } from "../dist/code/browser/BuiltModelCache.js";
-import { setRecencyStampLimitForTests } from "../dist/code/browser/RecencyStamps.js";
-import { ModelTextureLoader } from "../dist/code/browser/TextureLoad.js";
-import { WorldMaterialCache } from "../dist/code/browser/WorldMaterialCache.js";
+import { BuiltModelCache } from "../dist/code/browser/models/BuiltModelCache.js";
+import { setRecencyStampLimitForTests } from "../dist/code/browser/render/RecencyStamps.js";
+import { ModelTextureLoader } from "../dist/code/browser/data/TextureLoad.js";
+import { WorldMaterialCache } from "../dist/code/browser/render/WorldMaterialCache.js";
 
 // P1-10b (MEM-2): the texture loader, the world-material cache and the built-model cache stamp a
 // touch in place instead of re-inserting the entry into their `Map`. What they evict, and the
@@ -372,8 +372,8 @@ test("P1-10b: built-model eviction follows the re-insertion LRU; peek does not t
 });
 
 test("P1-10b: the caches stamp touches instead of re-inserting", async () => {
-  for (const [path, head] of [["TextureLoad.ts", "#touch(entry: TextureEntry)"],
-    ["WorldMaterialCache.ts", "#touch(entry: CachedWorldMaterial)"], ["BuiltModelCache.ts", "get(key: string)"]]) {
+  for (const [path, head] of [["data/TextureLoad.ts", "#touch(entry: TextureEntry)"],
+    ["render/WorldMaterialCache.ts", "#touch(entry: CachedWorldMaterial)"], ["models/BuiltModelCache.ts", "get(key: string)"]]) {
     const source = await readFile(new URL(`../src/browser/${path}`, import.meta.url), "utf8");
     const start = source.indexOf(`  ${head}`);
     assert.ok(start >= 0, `${path}: ${head}`);

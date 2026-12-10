@@ -5,8 +5,8 @@
 // loop pushes the targets every frame before the portrait pass, so `render` here pushes the last map first —
 // what the canvases say now (size, marks, ready flag) — as `syncPortraitTargets` does; `clear` forgets the map
 // until the next `setTargets`, as the world-exit paths clear the page's map with the renderer.
-import { PortraitRenderer } from "../../dist/code/browser/PortraitRenderer.js";
-import { PortraitCanvasBridge } from "../../dist/code/browser/PortraitCanvasBridge.js";
+import { PortraitRenderer } from "../../dist/code/browser/portrait/PortraitRenderer.js";
+import { PortraitCanvasBridge } from "../../dist/code/browser/portrait/PortraitCanvasBridge.js";
 
 export function portraitView(renderer, source, options = {}) {
   const { stockTargets, ...rest } = options;

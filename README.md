@@ -70,7 +70,7 @@
 
 | Путь | Что там |
 | --- | --- |
-| `src/browser/` | страница: рендер мира, интерфейс, ввод |
+| `src/browser/` | страница: рендер мира, интерфейс, ввод — по папкам подсистем, см. [карту проекта](docs/ARCHITECTURE.ru.md) |
 | `src/gateway/`, `src/auth/`, `src/transport/`, `src/protocol/`, `src/world/` | шлюз, авторизация, протокол, состояние мира |
 | `src/generated/` | сгенерированные таблицы (протокол, DBC, строки) |
 | `index.html`, `glue.html`, `framexml.html`, `character-lab.html` | страницы — точки входа Vite (`vite.config.mjs`) |

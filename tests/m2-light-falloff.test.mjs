@@ -6,11 +6,11 @@ import * as THREE from "three";
 
 import {
   LocalLightSelection, M2_LIGHT_REACH, m2LightFalloff, modelFixtureLights, sampleFixtureLight,
-} from "../dist/code/browser/LocalLighting.js";
+} from "../dist/code/browser/lighting/LocalLighting.js";
 import {
   M2_LIGHT_ATTENUATION, M2_LIGHT_FALLOFF_CAP, WORLD_LIGHT_BODY, createWorldLightUniforms,
-} from "../dist/code/browser/WorldLighting.js";
-import { resetRenderSwitches, setRenderSwitches } from "../dist/code/browser/RenderSwitches.js";
+} from "../dist/code/browser/lighting/WorldLighting.js";
+import { resetRenderSwitches, setRenderSwitches } from "../dist/code/browser/render/RenderSwitches.js";
 
 const close = (actual, expected, epsilon = 1e-4) =>
   assert.ok(Math.abs(actual - expected) <= epsilon, `${actual} != ${expected}`);

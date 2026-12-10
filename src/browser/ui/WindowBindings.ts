@@ -69,7 +69,7 @@ import { buildCarriedItemCounts, buildQuestLogView, questObjectiveLabel } from "
 import type { WorldObjectState } from "../../world/WorldState.js";
 import type { WorldClient } from "../../world/WorldClient.js";
 import { UPDATE_FIELDS } from "../../generated/updateFields.js";
-import { entryOf, playerInventory, stackCount, type ItemSlotState } from "../Inventory.js";
+import { entryOf, playerInventory, stackCount, type ItemSlotState } from "../game/Inventory.js";
 import { game } from "../game/Context.js";
 import { reactionTo } from "../game/Targeting.js";
 import { allMembers } from "./GroupModel.js";
@@ -79,7 +79,7 @@ import { arenaOpponentGuids, engagedBossGuids } from "../game/Encounters.js";
 import type { ExpressionScope } from "./WindowExpression.js";
 import { WINDOW_STATE_ROOTS } from "./WindowSchema.js";
 import { patchRegistry, windowRegistry } from "./WindowRegistry.js";
-import { liveAreaIdAt } from "../AreaLocatorLive.js"; // 05.10-A7b-4
+import { liveAreaIdAt } from "../terrain/AreaLocatorLive.js"; // 05.10-A7b-4
 
 /**
  * `UNIT_FLAG_IN_COMBAT`, `UnitDefines.h:154`. The only thing on the wire that says "in combat".

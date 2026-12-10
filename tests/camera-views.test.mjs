@@ -5,7 +5,7 @@ import {
   cameraViewCVar, cameraViewStorageKey, cameraYawOffFlip,
 } from "../dist/code/browser/game/CameraViews.js";
 import { CAMERA_INPUT_FORWARD, CameraFollow } from "../dist/code/browser/game/CameraFollow.js"; // 3.11
-import { CAMERA_DEFAULT_PITCH } from "../dist/code/browser/SimpleScene.js";
+import { CAMERA_DEFAULT_PITCH } from "../dist/code/browser/ui/SimpleScene.js";
 
 /*
  * DEC-B 3.11 (04.10): the stock camera views as Wow.exe 3.3.5a 12340 keeps them — SetView 0x6039b0,

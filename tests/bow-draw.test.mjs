@@ -3,8 +3,8 @@ import test from "node:test";
 import {
   BOW_PULL, BOW_RELEASE, BowDraw, HOLD_BOW, HOLD_RIFLE, HOLD_THROWN, LOAD_BOW, LOAD_RIFLE, LOAD_THROWN, PULL_BLOCKING_MOVEMENT,
   READY_UNARMED_ANIMATION, WEAPON_STAND, ammoInventoryType, bowPullSpeed, clipEndFollower, rangedLoadAnimation, rangedSubClass,
-} from "../dist/code/browser/BowDraw.js";
-import { rangedLoadLadder, readyStance, standingAnimations } from "../dist/code/browser/UnitStandingPose.js";
+} from "../dist/code/browser/effects/BowDraw.js";
+import { rangedLoadLadder, readyStance, standingAnimations } from "../dist/code/browser/units/UnitStandingPose.js";
 import { modelEventsOf } from "../tools/generate-model-events.mjs";
 
 // 5.05 (15.11, bow9): the auto-repeat rung 0x00714f90, the clip ends of 0x0073b510, "$BWP" (0x00756240 → 0x00756040) and

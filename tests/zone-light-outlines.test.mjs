@@ -4,8 +4,8 @@ import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import test from "node:test";
-import { resolveLighting } from "../dist/code/browser/LightClient.js";
-import { zoneOutlineSignedDistance, zoneOutlineWeights } from "../dist/code/browser/ZoneLightOutlines.js";
+import { resolveLighting } from "../dist/code/browser/lighting/LightClient.js";
+import { zoneOutlineSignedDistance, zoneOutlineWeights } from "../dist/code/browser/lighting/ZoneLightOutlines.js";
 import { parseOutlinePath, parseZoneLightOutlines } from "../dist/code/gateway/ZoneLightOutlines.js";
 import { attachZoneLightOutlines } from "../dist/code/gateway/LightMetadata.js";
 

@@ -1,7 +1,7 @@
 import { readByte, readField, trackedTypesFromMask } from "../../world/Fields.js";
 import type { WorldObjectState } from "../../world/WorldState.js";
 import { game } from "../game/Context.js";
-import type { SpellMetadata } from "../SpellMetadata.js";
+import type { SpellMetadata } from "../data/SpellMetadata.js";
 
 /**
  * Tracking: what the character has asked to see on the minimap, and what that turns out to mean.

@@ -1,5 +1,5 @@
 // 3.43 (15.11, names10): `/dbc/spell-info?v=<SPELL_INFO_TABLE_VERSION>` — every spell of the dataset as the compact
-// table the by-id spell globals answer from (src/world/SpellInfoTable.ts; browser half src/browser/SpellInfoTableClient.ts).
+// table the by-id spell globals answer from (src/world/SpellInfoTable.ts; browser half src/browser/data/SpellInfoTableClient.ts).
 //
 // Built from the very rows `/dbc/spells` serves (`indexes.spellMetadata`, gateway/SpellMetadata.ts — the same parse, the
 // same locale), encoded once per parse: a rebuilt dataset drops that parse (DatasetIndexes.reset), and the memo below,

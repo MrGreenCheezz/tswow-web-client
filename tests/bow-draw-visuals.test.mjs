@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import * as THREE from "three";
-import { BOW_PULL, WEAPON_STAND } from "../dist/code/browser/BowDraw.js";
+import { BOW_PULL, WEAPON_STAND } from "../dist/code/browser/effects/BowDraw.js";
 import {
   bowDrawMeshes, dropBowDrawVisuals, newBowDrawUnit, pinBowDrawBuilds, shownClip, syncBowDrawVisuals,
-} from "../dist/code/browser/BowDrawVisuals.js";
+} from "../dist/code/browser/effects/BowDrawVisuals.js";
 
 // 5.05 (15.11, bow9): what the draw shows — the ammo on HandArrow 35 while it is hung (0x00831630 / 0x008274f0), the
 // ranged weapon's own rig playing the asked sequence in place of its rigid piece, and nothing left behind when it goes.

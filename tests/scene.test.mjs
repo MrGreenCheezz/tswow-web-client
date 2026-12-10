@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { UPDATE_FIELDS } from "../dist/code/generated/updateFields.js";
-import { SimpleScene, createCamera, gameObjectLabel, gameObjectType, healthRatio, projectPoint } from "../dist/code/browser/SimpleScene.js";
+import { SimpleScene, createCamera, gameObjectLabel, gameObjectType, healthRatio, projectPoint } from "../dist/code/browser/ui/SimpleScene.js";
 
 test("scene projection centers points on the camera axis and rejects points behind it", () => {
   const camera = createCamera({ x: 0, y: 0, z: 0, orientation: 0 });

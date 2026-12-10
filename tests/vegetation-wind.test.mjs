@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import * as THREE from "three";
-import { EVERY_GEOSET, buildModel } from "../dist/code/browser/ModelBuild.js";
+import { EVERY_GEOSET, buildModel } from "../dist/code/browser/models/ModelBuild.js";
 import {
   BLEND_ALPHA_KEY,
   MATERIAL_NO_DEPTH_TEST,
@@ -10,12 +10,12 @@ import {
   MATERIAL_TWO_SIDED,
   MATERIAL_UNLIT,
   decodeWvm9,
-} from "../dist/code/browser/Wvm.js";
-import * as sourceWind from "../dist/code/browser/VegetationWind.js";
+} from "../dist/code/browser/models/Wvm.js";
+import * as sourceWind from "../dist/code/browser/sky/VegetationWind.js";
 import {
   createInstancedModelPlacementLocalLightMaterials, createModelPlacementLocalLightMaterials, createModelPlacementTintMaterials,
-} from "../dist/code/browser/ModelPlacementTint.js";
-import { applyWorldLight, createWorldLightUniforms } from "../dist/code/browser/WorldLighting.js";
+} from "../dist/code/browser/models/ModelPlacementTint.js";
+import { applyWorldLight, createWorldLightUniforms } from "../dist/code/browser/lighting/WorldLighting.js";
 
 // 09.12 (13.09): the module is the one the source hook loads from `src/` (tools/register-test-sources.mjs); the test
 // no longer transpiles a second copy of its text by hand.

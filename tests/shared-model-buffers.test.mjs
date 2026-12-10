@@ -3,9 +3,9 @@ import test from "node:test";
 import { assertOrder, rendererMember, rendererSource } from "./source-pins.mjs";
 import * as THREE from "three";
 
-import { buildModel, geosetList } from "../dist/code/browser/ModelBuild.js";
-import { SharedModelBuffers } from "../dist/code/browser/SharedModelBuffers.js";
-import { BuiltModelCache, disposeEvictedBuiltModels } from "../dist/code/browser/BuiltModelCache.js";
+import { buildModel, geosetList } from "../dist/code/browser/models/ModelBuild.js";
+import { SharedModelBuffers } from "../dist/code/browser/models/SharedModelBuffers.js";
+import { BuiltModelCache, disposeEvictedBuiltModels } from "../dist/code/browser/models/BuiltModelCache.js";
 
 const batch = (submesh, texture = 0) => ({ submesh, blendMode: 0, materialFlags: 0,
   priorityPlane: 0, materialLayer: 0, textures: [texture], uvSets: [0], shaderId: 0,

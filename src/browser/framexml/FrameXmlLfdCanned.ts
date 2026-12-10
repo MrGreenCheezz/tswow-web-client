@@ -18,7 +18,7 @@ import {
   type LfgRoleChosen,
   type LfgUpdate,
 } from "../../world/LfgProtocol.js";
-import type { LfgDungeon, LfgDungeonGroupRow, LfgStockCatalog } from "../LfgDungeons.js";
+import type { LfgDungeon, LfgDungeonGroupRow, LfgStockCatalog } from "../data/LfgDungeons.js";
 import { FrameXmlLfdModel, type FrameXmlLfdContext, type FrameXmlLfdWorld } from "./FrameXmlLfd.js";
 
 type Row = readonly [id: number, name: string, min: number, max: number, rec: number, recMin: number,

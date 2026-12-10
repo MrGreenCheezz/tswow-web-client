@@ -6,8 +6,8 @@ import test from "node:test";
 // factor, the player's level) — and the packet fields that carry them.
 
 const { itemChatLink } = await import("../dist/code/browser/ui/ChatLink.js");
-const { itemLinkFields, itemLinkRandom } = await import("../dist/code/browser/ItemRandomProperties.js");
-const { itemObjectNameRandom } = await import("../dist/code/browser/ItemEnchantments.js");
+const { itemLinkFields, itemLinkRandom } = await import("../dist/code/browser/data/ItemRandomProperties.js");
+const { itemObjectNameRandom } = await import("../dist/code/browser/data/ItemEnchantments.js");
 const { findSpellTargetItem } = await import("../dist/code/browser/framexml/FrameXmlItemTargeting.js");
 const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
 const { FRAMEXML_AUCTION_BINDINGS } = await import("../dist/code/browser/framexml/FrameXmlAuction.js");

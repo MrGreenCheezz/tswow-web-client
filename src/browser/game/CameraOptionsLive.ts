@@ -13,7 +13,7 @@ import { vehicleCamera } from "./VehicleCamera.js";
 import { characterMotion } from "../input/Movement.js";
 import { moverGuid } from "../input/Mover.js";
 import { viewIsOut, viewSubject } from "./ViewSubject.js";
-import { resultUnitHeight } from "../RenderResults.js";
+import { resultUnitHeight } from "../renderworker/RenderResults.js";
 import { cameraSteerInputs, type CameraSteerWater } from "./CameraSteerPitch.js"; // 5.14 (15.11)
 import { readByte, readField } from "../../world/Fields.js"; // 5.14 (15.11)
 

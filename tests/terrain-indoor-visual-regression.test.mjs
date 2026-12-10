@@ -3,13 +3,13 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 import * as THREE from "three";
 import ts from "typescript";
-import { ENVIRONMENT_WARM_INTERIOR_BUDGET, selectEnvironment } from "../dist/code/browser/WorldRenderer3D.js";
+import { ENVIRONMENT_WARM_INTERIOR_BUDGET, selectEnvironment } from "../dist/code/browser/render/WorldRenderer3D.js";
 import {
   callArguments, methodHarness, readSource, rendererMember, rendererSource, withInertFields,
 } from "./source-pins.mjs";
 
-const terrainSplat = await readSource("browser/TerrainSplat.ts");
-const wmoOcclusion = await readSource("browser/WmoOcclusion.ts");
+const terrainSplat = await readSource("browser/terrain/TerrainSplat.ts");
+const wmoOcclusion = await readSource("browser/wmo/WmoOcclusion.ts");
 const gateway = await readSource("gateway/Gateway.ts");
 const fingerprint = await readSource("gateway/DatasetFingerprint.ts");
 const visualTileGenerator = await readFile(new URL("../tools/generate-visual-tile.mjs", import.meta.url), "utf8");

@@ -6,7 +6,7 @@
 // the server's own objects, by identity, so the renderer's change checks see no difference.
 
 import type { GameTime } from "../../world/GameTimeProtocol.js";
-import type { LightSample } from "../LightTypes.js";
+import type { LightSample } from "../lighting/LightTypes.js";
 import {
   WEATHER_BLACK_RAIN, WEATHER_BLACK_SNOW, WEATHER_DRIZZLE, WEATHER_FINE, WEATHER_FOG, WEATHER_HEAVY_RAIN,
   WEATHER_HEAVY_SANDSTORM, WEATHER_HEAVY_SNOW, WEATHER_LIGHT_RAIN, WEATHER_LIGHT_SANDSTORM, WEATHER_LIGHT_SNOW,

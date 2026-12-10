@@ -177,7 +177,7 @@ export async function effectsSet(archives, report = () => undefined) {
   return mergeUses(lists).filter((entry) => EFFECT_TEXTURE_PREFIXES.some((prefix) => entry.path.startsWith(prefix)));
 }
 
-/** 3.63: what the `ui` set covers. Equal to `src/browser/HdUiTextures.ts` (a test holds them so). */
+/** 3.63: what the `ui` set covers. Equal to `src/browser/data/HdUiTextures.ts` (a test holds them so). */
 export const UI_TEXTURE_PREFIX = "interface\\";
 export const UI_TEXTURE_EXCLUDED = ["interface\\worldmap\\", "interface\\glues\\", "interface\\cursor\\"];
 
@@ -280,7 +280,7 @@ export function wmoSecondTextures(root) {
 /**
  * 24.10 (7.48 step 3): the folders whose models are scenery — world doodads (ADT and WMO doodad sets), trees, game
  * objects' props, skybox models — and whose own textures the world set takes. Equal to `HD_MODEL_TEXTURE_PREFIXES`
- * in src/browser/HdWorldTextures.ts (a test holds them so): the browser asks for an HD copy of exactly these paths.
+ * in src/browser/data/HdWorldTextures.ts (a test holds them so): the browser asks for an HD copy of exactly these paths.
  */
 export const MODEL_TEXTURE_PREFIXES = ["world\\", "dungeons\\", "environments\\"];
 /** 24.10 (7.48): never part of the world set even under those folders (the minimap bakes). */

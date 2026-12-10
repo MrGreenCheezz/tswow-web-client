@@ -6,7 +6,7 @@ import {
   RENDER_BENCHMARK_MANIFEST_VERSION,
   benchmarkEffectivePixelRatio,
   captureBenchmarkEnvironment,
-} from "../dist/code/browser/BenchmarkManifest.js";
+} from "../dist/code/browser/bench/BenchmarkManifest.js";
 
 test("the R1 benchmark manifest freezes approved and pending fixtures", () => {
   assert.equal(RENDER_BENCHMARK_MANIFEST_VERSION, 1);

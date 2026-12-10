@@ -24,7 +24,7 @@
 
 // `/spell-icon` and `/creature-icon` are `tile` cache routes (10.12): with the gateway's `g` they are
 // cached for good, and a new generation is a new URL.
-import { withGeneration } from "../GatewayGeneration.js";
+import { withGeneration } from "../data/GatewayGeneration.js";
 
 /**
  * Whether a source has to be fetched rather than assigned.

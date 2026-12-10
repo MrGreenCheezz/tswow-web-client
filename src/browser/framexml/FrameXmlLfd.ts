@@ -40,7 +40,7 @@ import {
   type LfgRoleChosen,
   type LfgUpdate,
 } from "../../world/LfgProtocol.js";
-import type { LfgDungeon, LfgDungeonGroupRow, LfgStockCatalog } from "../LfgDungeons.js";
+import type { LfgDungeon, LfgDungeonGroupRow, LfgStockCatalog } from "../data/LfgDungeons.js";
 import type { LfgPlayerReward } from "../../world/LfgProtocol.js"; // L5c 3.25
 
 /** `TYPEID_*` in LFDFrame.lua:5-8. */

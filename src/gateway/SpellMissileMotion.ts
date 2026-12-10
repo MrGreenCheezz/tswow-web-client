@@ -5,7 +5,7 @@
 // (probe docs/implementation/probes/A7a/probe-motion.mjs: 204 rows, Flags 0 on every row, MissileCount
 // 1…10; Wow.exe 0x006ff0a0 reads the row's +4 name and +8 script). `SpellVisual.MissileMotion` names a row
 // (1,053 visuals, 185 distinct rows). The script is carried verbatim — the browser compiles it
-// (browser/MissileScript.ts) — and the name is dropped: nothing reads it.
+// (browser/effects/MissileScript.ts) — and the name is dropped: nothing reads it.
 
 import { parseFixed, type FixedLayout } from "./DbcFixed.js";
 

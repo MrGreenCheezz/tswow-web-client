@@ -5,11 +5,11 @@ import { setIconSource, spellIconUrl } from "./IconImage.js";
 import {
   SKILL_CATEGORY_NAMES, SKILL_CATEGORY_ORDER, effectiveSkill, readSkills, type SkillEntry,
 } from "./Skills.js";
-import { entryOf, stackCount, type ItemSlotState } from "../Inventory.js";
-import { spellCastBlockReason } from "../SpellCastGuard.js";
+import { entryOf, stackCount, type ItemSlotState } from "../game/Inventory.js";
+import { spellCastBlockReason } from "../game/SpellCastGuard.js";
 import { spellTooltip } from "./SpellTooltip.js";
 import { itemTooltipFor } from "./ItemTooltip.js";
-import type { SpellMetadata } from "../SpellMetadata.js";
+import type { SpellMetadata } from "../data/SpellMetadata.js";
 import {
   craftableCount, filterCraftable, professionOpener, professionRecipes,
   professionSpellSkill, recipeAcceptsItem, recipeDifficulty, recipeRequiresItem, sortCraftRecipes,

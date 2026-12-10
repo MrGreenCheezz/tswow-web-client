@@ -10,7 +10,7 @@ import {
   CollisionMesh, CollisionWorld, transformCollisionBounds, transformCollisionMesh,
 } from "../dist/code/browser/game/Collision.js";
 import { CollisionSource } from "../dist/code/browser/game/CollisionSource.js";
-import { CollisionClient } from "../dist/code/browser/CollisionClient.js";
+import { CollisionClient } from "../dist/code/browser/data/CollisionClient.js";
 import { parseVMapModelGroups } from "../dist/code/gateway/VMapModel.js";
 import { parseVMapTile } from "../dist/code/gateway/VMapProtocol.js";
 

@@ -57,7 +57,7 @@ async function actionBarFor(world) {
   const exports = await isolatedActionBar({
     "../../world/ActionBarProtocol.js": actionProtocol,
     "../game/Context.js": { game },
-    "../Inventory.js": { playerInventory: () => ({ backpack: [slot], bags: [], keyring: [] }), stackCount: () => 1 },
+    "../game/Inventory.js": { playerInventory: () => ({ backpack: [slot], bags: [], keyring: [] }), stackCount: () => 1 },
     "../game/GroundTarget.js": {
       itemUseSpellId: (template) => template?.spells?.find((spell) => [0, 4, 5, 6].includes(spell.trigger))?.spellId,
       // 3.47 (12.10): the bar hands a cooling item on to its use, whose guard refuses it before any packet

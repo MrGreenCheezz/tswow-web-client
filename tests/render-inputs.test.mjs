@@ -1,6 +1,6 @@
 // 22.10 ARC-2 S2a — what the world renderer used to get by calling back into the main thread (an enchant glow
 // resolver, a game-object predicate, the unit facing's registered sources, the page's spell rows and vehicle
-// tables) is now one plain record the frame loop builds and pushes before `draw` (src/browser/RenderInputs.ts,
+// tables) is now one plain record the frame loop builds and pushes before `draw` (src/browser/renderworker/RenderInputs.ts,
 // src/browser/game/RenderInputsBuilder.ts). The record must cross `structuredClone` unchanged and answer exactly
 // what the old callbacks answered.
 import assert from "node:assert/strict";
@@ -9,11 +9,11 @@ import test from "node:test";
 import { UPDATE_FIELDS } from "../dist/code/generated/updateFields.js";
 import {
   ItemEnchantmentClient, attachedGlow, enchantGlowSource, enchantGlowTables,
-} from "../dist/code/browser/ItemEnchantments.js";
-import { NO_RENDER_INPUTS } from "../dist/code/browser/RenderInputs.js";
+} from "../dist/code/browser/data/ItemEnchantments.js";
+import { NO_RENDER_INPUTS } from "../dist/code/browser/renderworker/RenderInputs.js";
 import { RenderInputsBuilder } from "../dist/code/browser/game/RenderInputsBuilder.js";
-import { SpellRows, spellAttributeWordsOf } from "../dist/code/browser/SpellRows.js";
-import { GAMEOBJECT_RANGE } from "../dist/code/browser/GameObjectTransportAdmission.js";
+import { SpellRows, spellAttributeWordsOf } from "../dist/code/browser/data/SpellRows.js";
+import { GAMEOBJECT_RANGE } from "../dist/code/browser/gameobjects/GameObjectTransportAdmission.js";
 import { dungeonDifficultyObjectShown } from "../dist/code/world/DungeonDifficultyObject.js";
 import { SPELL_ATTR5_DONT_TURN_DURING_CAST, unitAutoFacing, unitFacingTurn } from "../dist/code/world/UnitFacing.js";
 import { VehicleCatalog, vehicleCatalogOfRows } from "../dist/code/world/VehicleDbc.js";
@@ -207,8 +207,8 @@ function reachable(path) {
 }
 
 test("PortraitRenderer.ts no longer reaches game/Context.ts", () => {
-  assert.doesNotMatch(source("browser/PortraitRenderer.ts"), /game\/Context\.js/);
-  assert.equal(reachable("browser/PortraitRenderer.ts").has("browser/game/Context.ts"), false);
+  assert.doesNotMatch(source("browser/portrait/PortraitRenderer.ts"), /game\/Context\.js/);
+  assert.equal(reachable("browser/portrait/PortraitRenderer.ts").has("browser/game/Context.ts"), false);
 });
 
 test("the facing and the renderer's pushed record hold no live main-thread source", () => {
@@ -216,11 +216,11 @@ test("the facing and the renderer's pushed record hold no live main-thread sourc
   assert.equal(reachable("world/UnitFacing.ts").has("world/PetCastSpell.ts"), false, "spellAttributeWords is no longer read");
   assert.doesNotMatch(facing, /^let /m, "no module state");
   assert.doesNotMatch(facing, /setUnitFacingSources/);
-  const inputs = reachable("browser/RenderInputs.ts");
-  for (const singleton of ["browser/game/Context.ts", "world/PetCastSpell.ts", "browser/VehicleClient.ts"]) {
+  const inputs = reachable("browser/renderworker/RenderInputs.ts");
+  for (const singleton of ["browser/game/Context.ts", "world/PetCastSpell.ts", "browser/data/VehicleClient.ts"]) {
     assert.equal(inputs.has(singleton), false, singleton);
   }
-  const renderer = source("browser/WorldRenderer3D.ts");
-  assert.doesNotMatch(renderer, /from "\.\/VehicleClient\.js"/, "vehicleCatalog() is pushed");
+  const renderer = source("browser/render/WorldRenderer3D.ts");
+  assert.doesNotMatch(renderer, /from "[^"]*\/VehicleClient\.js"/, "vehicleCatalog() is pushed");
   assert.doesNotMatch(renderer, /setEnchantGlow\(|setGameObjectShown\(|interactionNpcGuid\(\)/);
 });

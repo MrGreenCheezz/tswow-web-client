@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import * as THREE from "three";
-import { ProgramWarmup, PROGRAM_WARMUP_RETAINED_PROGRAMS } from "../dist/code/browser/ProgramWarmup.js";
+import { ProgramWarmup, PROGRAM_WARMUP_RETAINED_PROGRAMS } from "../dist/code/browser/render/ProgramWarmup.js";
 
 /** Models Three's acquire/release ownership at Material.dispose, with actual material events. */
 function rendererWithProgramLifetimes() {

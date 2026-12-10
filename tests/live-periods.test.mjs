@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import { analyzeCapture, compareGroups, nearestRank, summarizeGroup } from '../bench/live-periods.mjs';
-import { FrameClock } from '../dist/code/browser/RenderStats.js';
+import { FrameClock } from '../dist/code/browser/render/RenderStats.js';
 
 const SCRIPT = 'bench/live-periods.mjs';
 const COLUMNS = ['rafAtMs', 'callbackStartMs', 'cpuMs', 'intervalMs', 'failed'];

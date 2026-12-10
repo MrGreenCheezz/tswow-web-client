@@ -8,7 +8,7 @@
 //   tools/neural-relief.mjs) after refining the mesh to the map's detail.
 // - `bakeVertexAo`: self-occlusion by rays against the model's own triangles, written into the length of
 //   the normal (`AO_NORMAL_FLOOR`), which needs no new stream: every lit path normalises it anyway, and
-//   `src/browser/ModelVertexAo.ts` reads it back only on a model whose artifact sets the flag.
+//   `src/browser/models/ModelVertexAo.ts` reads it back only on a model whose artifact sets the flag.
 //
 // Nothing here may open a crack. Two triangles that share an edge by position (a UV seam splits the
 // vertices, not the surface) must agree on every new point, so a new point is worked out once per welded

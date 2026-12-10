@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import * as THREE from "three";
-import { ProgramWarmup } from "../dist/code/browser/ProgramWarmup.js";
+import { ProgramWarmup } from "../dist/code/browser/render/ProgramWarmup.js";
 import {
   assertOrder, blockAfter, methodHarness, rendererMember, rendererSource, withInertFields,
 } from "./source-pins.mjs";

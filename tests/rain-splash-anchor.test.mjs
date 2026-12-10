@@ -4,7 +4,7 @@ import test from "node:test";
 
 import {
   RAIN_SPLASH_INNER_RADIUS, RAIN_SPLASH_INNER_SHARE, RAIN_SPLASH_RADIUS, RainSplashes, splashWindowOffset,
-} from "../dist/code/browser/RainSplashes.js";
+} from "../dist/code/browser/sky/RainSplashes.js";
 
 const rimFade = (radius, reach) => {
   const t = Math.max(0, Math.min(1, (radius / reach - 0.6) / 0.4));

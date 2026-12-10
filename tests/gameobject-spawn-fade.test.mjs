@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   GAMEOBJECT_SPAWN_FADE_MS, GAMEOBJECT_TYPE_DUNGEON_DIFFICULTY, gameObjectModelAlpha, gameObjectModelAlphaOf, gameObjectSpawnAlpha,
-} from "../dist/code/browser/GameObjectSpawnFade.js";
+} from "../dist/code/browser/gameobjects/GameObjectSpawnFade.js";
 import { UPDATE_FIELDS } from "../dist/code/generated/updateFields.js";
 
 // 15.11 (6.11, fade9): a new game object fades in as Wow.exe does (.runtime/re-2026-11-15/fade9): 0x00712f30 → 0x00744a50,

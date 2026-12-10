@@ -13,19 +13,19 @@ const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js")
 const { MOVEMENT_FLAGS } = await import("../dist/code/world/MovementProtocol.js");
 const {
   isBaseIdle, poseAnimation, poseTransition,
-} = await import("../dist/code/browser/AnimatedModel.js");
+} = await import("../dist/code/browser/models/AnimatedModel.js");
 const {
   EMOTE_FLAG_STOPS_FOR_INTERACTION, READY_UNARMED, applyStandingPose, emoteStateAnimation, readyStance,
   standingAnimations,
-} = await import("../dist/code/browser/UnitStandingPose.js");
+} = await import("../dist/code/browser/units/UnitStandingPose.js");
 const { EMOTE_FLAGS } = await import("../dist/code/generated/animations.js"); // 12.10 6.03
 const {
   PLAYBACK_BACKWARD, PLAYBACK_FORWARD, PLAYBACK_HOLD_LAST, wantedPlayback,
-} = await import("../dist/code/browser/AnimationPlayback.js"); // 12.10 6.07
+} = await import("../dist/code/browser/models/AnimationPlayback.js"); // 12.10 6.07
 const {
   FLAG_POSE_LOOT, FLAG_POSE_STUN, UNIT_FLAG_LOOTING, UNIT_FLAG_STUNNED, flagPoseBits, poseTransitionClip, syncFlagPoses,
-} = await import("../dist/code/browser/UnitFlagPoses.js");
-const UnitArbiter = await import("../dist/code/browser/UnitActionArbiter.js");
+} = await import("../dist/code/browser/units/UnitFlagPoses.js");
+const UnitArbiter = await import("../dist/code/browser/units/UnitActionArbiter.js");
 const { UnitActionQueue } = UnitArbiter;
 
 const withData = { skip: ANIMATION_DATA_AVAILABLE ? false : "no locally generated animation data" };

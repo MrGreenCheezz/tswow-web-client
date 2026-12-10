@@ -13,8 +13,8 @@
  */
 
 import { game } from "../game/Context.js";
-import { syncMountSpellIds } from "../MountSpells.js";
-import type { SpellMetadataClient } from "../SpellMetadata.js";
+import { syncMountSpellIds } from "../game/MountSpells.js";
+import type { SpellMetadataClient } from "../data/SpellMetadata.js";
 import type { WorldClient } from "../../world/WorldClient.js";
 
 /** Ids already asked for, whether or not the answer arrived. */

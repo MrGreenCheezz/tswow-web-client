@@ -8,8 +8,8 @@ import {
   benchmarkBrowserFromUserAgent,
   captureBenchmarkEnvironment,
   captureBenchmarkWebGl,
-} from "../dist/code/browser/BenchmarkManifest.js";
-import { RenderBenchmarkRuntime } from "../dist/code/browser/RenderBenchmarkRuntime.js";
+} from "../dist/code/browser/bench/BenchmarkManifest.js";
+import { RenderBenchmarkRuntime } from "../dist/code/browser/bench/RenderBenchmarkRuntime.js";
 
 const telemetry = {
   renderer: undefined,

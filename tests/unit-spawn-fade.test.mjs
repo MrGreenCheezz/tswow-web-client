@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   UNIT_SPAWN_FADE_MS, carrierGuid, noteUnitSpawn, unitAlphaWalking, unitFadesIn, unitSpawnFactor,
-} from "../dist/code/browser/UnitSpawnFade.js";
-import { unitDisplayAlpha } from "../dist/code/browser/UnitDisplayFade.js";
+} from "../dist/code/browser/units/UnitSpawnFade.js";
+import { unitDisplayAlpha } from "../dist/code/browser/units/UnitDisplayFade.js";
 
 // 15.11 (6.11): a new unit fades in as Wow.exe does — byte +0xc8 from 0 (constructor 0x00745e60) to CreatureModelAlpha
 // over 1000 ms on creation (0x0073fcc0 → 0x00744a50), in whole bytes (0x0071ac30), unless 0x00716650 says no.

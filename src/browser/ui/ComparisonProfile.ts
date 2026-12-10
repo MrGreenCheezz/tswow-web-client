@@ -1,5 +1,5 @@
 import { coerceSetting, settingDefinition, type SettingValues } from "./SettingsModel.js";
-import { LIGHTING_QUALITY_COMPARISON } from "../LightingQuality.js"; // 05.10-7.20
+import { LIGHTING_QUALITY_COMPARISON } from "../lighting/LightingQuality.js"; // 05.10-7.20
 
 /**
  * 05.10-7.20: the only `Config.wtf` keys the comparison profile reads. Graphics CVars of the

@@ -5,7 +5,7 @@ import test from "node:test";
 // renderer can read the mounts the way the live client's display cache answers them.
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
 const { BenchCrowd, BenchUnitModels, benchRiderMount, benchScenario } = await import("../dist/code/browser/bench/BenchScene.js");
-const { mountDisplayModel } = await import("../dist/code/browser/RenderLookups.js");
+const { mountDisplayModel } = await import("../dist/code/browser/renderworker/RenderLookups.js");
 
 const MOUNT = UPDATE_FIELDS.UNIT_FIELD_MOUNTDISPLAYID.offset;
 const city = {

@@ -5,10 +5,10 @@ import { animationFileSuffix, m2Animations, parseM2Skeleton } from "../tools/m2.
 import { encodeWvaAnimations, encodeWvm9 } from "../tools/wvm.mjs";
 import { readGlobalSequences, readRibbonEmitters } from "../tools/m2-particles.mjs";
 import { BASE_ANIMATION_NAMES, baseAnimationIds, loadAnimationCatalog } from "../tools/animations.mjs";
-import { decodeWvaAnimations, decodeWvm9 } from "../dist/code/browser/Wvm.js";
+import { decodeWvaAnimations, decodeWvm9 } from "../dist/code/browser/models/Wvm.js";
 import {
   createQuadBuffers, createRibbonSystem, stepRibbon, writeRibbonStrip,
-} from "../dist/code/browser/Particles.js";
+} from "../dist/code/browser/effects/Particles.js";
 import {
   actionAnimation, addSkinnedClips, animationBlend, chooseAnimation,
   clipBlendTime, pendingActionExpired,
@@ -26,7 +26,7 @@ import {
   resolveStrafeYawBones, stepStrafeYaw, strafeYawBonesFor,
   strafeYawTarget, STRAFE_YAW_DIAGONAL, STRAFE_YAW_PURE, STRAFE_YAW_SETTLE_RATE, strafeYawSnapsBack,
   strafeUpperBodyTurns, STRAFE_UPPER_BODY_LIMIT, // 11.10
-} from "../dist/code/browser/AnimatedModel.js";
+} from "../dist/code/browser/models/AnimatedModel.js";
 import {
   UNIT_STAND_STATE_DEAD, UNIT_STAND_STATE_SIT, UNIT_STAND_STATE_SIT_LOW_CHAIR,
 } from "../dist/code/world/CharacterProgressProtocol.js";

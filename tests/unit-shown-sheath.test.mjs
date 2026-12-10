@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { ANIMATION_IDS, ANIMATION_WEAPON_FLAGS } from "../dist/code/generated/animations.js";
-import { stepUnitShownSheath, animationSheathRow } from "../dist/code/browser/UnitShownSheath.js";
+import { stepUnitShownSheath, animationSheathRow } from "../dist/code/browser/units/UnitShownSheath.js";
 
 /*
  * 5.05 (15.11): Wow.exe 0x00738180 runs for every unit (its one caller is CGUnit's animation player 0x007385c0, no

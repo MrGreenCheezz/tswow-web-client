@@ -27,9 +27,9 @@
 // * Holds are not covered: Wow.exe re-sets the base whenever movement changes, which a hold off the
 //   list would not survive; a hold keeps waiting for the base to settle.
 
-import type { UnitPose } from "../AnimatedModel.js";
+import type { UnitPose } from "../models/AnimatedModel.js";
 import { animationBehavior } from "./AnimationSplit.js";
-import { seatPoseWanted } from "../VehicleSeatPose.js";
+import { seatPoseWanted } from "../units/VehicleSeatPose.js";
 import { ANIMATION_IDS, ANIMATION_NAMES } from "../../generated/animations.js";
 import {
   UNIT_STAND_STATE_DEAD, UNIT_STAND_STATE_KNEEL, UNIT_STAND_STATE_SIT, UNIT_STAND_STATE_SIT_CHAIR,

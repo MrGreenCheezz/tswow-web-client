@@ -7,13 +7,13 @@ import * as THREE from "three";
 import {
   GOD_RAY_SAMPLES, buildFullscreenGlowPasses, buildWorldCamera, glowChainSize, godRaySunDirection,
   godRayScreenSource, godRayVisibility,
-} from "../dist/code/browser/WorldRenderer3D.js";
+} from "../dist/code/browser/render/WorldRenderer3D.js";
 import {
   GOD_RAY_STRENGTH_SCALE_MAX, godRayStrengthScale, lightingProfile,
-} from "../dist/code/browser/LightingQuality.js";
+} from "../dist/code/browser/lighting/LightingQuality.js";
 import {
   CAMERA_DEFAULT_DISTANCE, CAMERA_DEFAULT_PITCH, CAMERA_DEFAULT_PIVOT_HEIGHT, createCamera,
-} from "../dist/code/browser/SimpleScene.js";
+} from "../dist/code/browser/ui/SimpleScene.js";
 import {
   CAMERA_FEET_CLEARANCE, CAMERA_PITCH_LIMIT, cameraFloorPitch,
 } from "../dist/code/browser/game/CameraRig.js";
@@ -23,8 +23,8 @@ import {
 import { SETTING_SECTIONS } from "../dist/code/browser/ui/SettingsSections.js";
 import { COMPARISON_GRAPHICS_OVERRIDES } from "../dist/code/browser/ui/ComparisonProfile.js";
 import { enhancedGraphicsSettings } from "../dist/code/browser/ui/EnhancedGraphics.js";
-import { AtmosphereEffects } from "../dist/code/browser/AtmosphereEffects.js";
-import { cinematicShaftStrength } from "../dist/code/browser/CinematicShaftStrength.js";
+import { AtmosphereEffects } from "../dist/code/browser/sky/AtmosphereEffects.js";
+import { cinematicShaftStrength } from "../dist/code/browser/sky/CinematicShaftStrength.js";
 import {
   assertGuard, assertOrder, callArguments, initializerOf, readSource, rendererHarness, rendererMember, rendererSource,
   withInertFields,
@@ -147,7 +147,7 @@ test("«Сила солнечных лучей» is a percentage under its leaf,
 
   // Both appliers push the multiplier right after the leaf: the page and the bench draw the same.
   const page = await readFile(new URL("../src/browser/ui/Settings.ts", import.meta.url), "utf8");
-  const helper = await readSource("browser/RendererGraphicsSettings.ts");
+  const helper = await readSource("browser/render/RendererGraphicsSettings.ts");
   for (const [source, receiver] of [[page, "game\\.renderer\\?"], [helper, "renderer"]]) {
     const leaf = source.search(new RegExp(`${receiver}\\.setGodRays\\?\\.\\(settingBoolean\\(values, "godRays"\\)\\)`));
     const slider = source.search(

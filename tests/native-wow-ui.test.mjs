@@ -689,7 +689,7 @@ test("native windows reserve the live bottom deck and action keys do not cover s
     source("src/browser/style.css"),
     source("src/browser/ui/ActionBar.ts"),
     source("src/browser/ui/PetBar.ts"),
-    source("src/browser/GameWindows.ts"),
+    source("src/browser/ui/GameWindows.ts"),
   ]);
 
   assert.match(html, /id="bottom-hud"[^>]+data-window-reserve-bottom/,

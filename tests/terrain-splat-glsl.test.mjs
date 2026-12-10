@@ -9,8 +9,8 @@ import * as THREE from "three";
 
 import {
   applyTerrainSplat, setTerrainBakedShadowStrength, setTerrainSplatMicroNormals,
-} from "../dist/code/browser/TerrainSplat.js";
-import { applyWorldLight, createWorldLightUniforms } from "../dist/code/browser/WorldLighting.js";
+} from "../dist/code/browser/terrain/TerrainSplat.js";
+import { applyWorldLight, createWorldLightUniforms } from "../dist/code/browser/lighting/WorldLighting.js";
 import {
   assertDeclaredBeforeUse, declarations, preprocess, resolveIncludes, typeCheck,
 } from "./glsl-static-check.mjs";

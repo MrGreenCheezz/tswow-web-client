@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-const { VendorCostClient } = await import("../dist/code/browser/VendorCostClient.js");
+const { VendorCostClient } = await import("../dist/code/browser/data/VendorCostClient.js");
 
 test("vendor cost client loads the DBC catalog once and exposes cache-only prices", async () => {
   const previousFetch = globalThis.fetch;

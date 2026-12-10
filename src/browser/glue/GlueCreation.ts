@@ -1,4 +1,4 @@
-import type { CharacterOptions } from "../CharacterAtlas.js";
+import type { CharacterOptions } from "../models/CharacterAtlas.js";
 import type { CreationClass, CreationRace } from "../../gateway/CharacterCreation.js";
 import type { StartOutfitItem } from "../../gateway/CharStartOutfit.js";
 import type { GlueSceneLook } from "./GlueCharacterScene.js";

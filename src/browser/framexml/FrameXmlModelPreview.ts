@@ -13,7 +13,7 @@
  */
 
 import type { CreatureTemplate } from "../../world/QueryCacheProtocol.js";
-import { CreatureModelClient } from "../CreatureModelClient.js";
+import { CreatureModelClient } from "../data/CreatureModelClient.js";
 import { GlueModelStage, type GlueModelSource } from "../glue/GlueModelStage.js";
 import type { FrameXmlUiBridge } from "../ui/framexml_compat/FrameXmlRuntime.js";
 import type { FrameXmlFrame } from "../ui/framexml_compat/FrameXmlTypes.js";

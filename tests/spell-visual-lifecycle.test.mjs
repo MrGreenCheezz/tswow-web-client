@@ -3,8 +3,8 @@ import test from "node:test";
 import {
   assertOrder, blockAfter, callArguments, callArgumentsAt, familyFunction, familySource, guardedBlock, ifCondition,
 } from "./source-pins.mjs";
-import { SpellVisualCoordinator, usesStockRangedRelease } from "../dist/code/browser/SpellVisualLifecycle.js";
-import { CAST_END_GRACE_MS, IMPACT_KIT_MS, PACKET_KIT_MS } from "../dist/code/browser/SpellVisuals.js";
+import { SpellVisualCoordinator, usesStockRangedRelease } from "../dist/code/browser/effects/SpellVisualLifecycle.js";
+import { CAST_END_GRACE_MS, IMPACT_KIT_MS, PACKET_KIT_MS } from "../dist/code/browser/effects/SpellVisuals.js";
 
 class Events {
   #listeners = new Map();

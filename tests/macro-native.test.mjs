@@ -54,7 +54,7 @@ function scene() {
 async function combatCommands(game, casts, lines, bonusBar = () => 0) {
   return load("CombatCommands.ts", {
     "../game/Context.js": { game },
-    "../Inventory.js": { playerInventory: () => undefined },
+    "../game/Inventory.js": { playerInventory: () => undefined },
     "../../world/Fields.js": fields,
     "./SpellCast.js": { castSpell: (...args) => { casts.push(args); return true; } },
     "../game/GroundTarget.js": { requestInventoryItemUse() {} },
@@ -201,13 +201,13 @@ async function nativeMacros(commands, chat, notices) {
     flush() {}
   }
   const store = await load("MacroStore.ts", {
-    "../AccountStore.js": { AccountStore },
+    "../data/AccountStore.js": { AccountStore },
     "../../world/SessionProtocol.js": { GLOBAL_MACROS_CACHE: 5, PER_CHARACTER_MACROS_CACHE: 6 },
     "./MacroModel.js": macroModel,
     // 5.37 (11.11): a store's value is the slot (MacroSlot.ts), its macros under `macros`.
     "./MacroSlot.js": { emptyMacroSlot: () => ({ macros: [], origins: {}, spare: [] }) },
     // widgets9 5.37 (15.11): the store registers its flush for Lua UploadSettings; the registry is a leaf module.
-    "../AccountDataFlush.js": await import("../dist/code/browser/AccountDataFlush.js"),
+    "../data/AccountDataFlush.js": await import("../dist/code/browser/data/AccountDataFlush.js"),
   });
   const macros = await load("MacroRun.ts", {
     "./MacroStore.js": store,
@@ -279,7 +279,7 @@ test("runMacro runs the slash lines through the one runner: conditions choose, /
 async function guardedMacros({ predictedGcd = false } = {}) {
   const { WorldClient } = await import("../dist/code/world/WorldClient.js");
   const { OPCODES } = await import("../dist/code/generated/opcodes.js");
-  const { spellCastBlockReason } = await import("../dist/code/browser/SpellCastGuard.js");
+  const { spellCastBlockReason } = await import("../dist/code/browser/game/SpellCastGuard.js");
   const { game } = await import("../dist/code/browser/game/Context.js");
   const packets = [];
   const connection = {

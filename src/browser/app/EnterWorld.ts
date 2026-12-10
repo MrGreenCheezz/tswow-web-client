@@ -22,7 +22,7 @@ import { forgetSpellMetadataSettled, loadSpellMetadata } from "../ui/SpellData.j
 import { showTarget } from "../ui/Frames.js";
 import { forgetUnitFrames, showUnitFrames } from "../ui/UnitFrames.js";
 import { bindUnitFrameRefresh } from "../ui/UnitFrameRefresh.js"; // P1-20b
-import { bindUnitModelRequests } from "../UnitModelRequests.js"; // P1-20c
+import { bindUnitModelRequests } from "../units/UnitModelRequests.js"; // P1-20c
 import { applyPortraitVisibility, clearPortraitTargets, mountNativeCharacterPortrait } from "../ui/Portraits.js";
 import { queueWorldState, showWorldState } from "../ui/WorldView.js";
 import { queueFrameTask } from "../../transport/PacketPump.js";
@@ -73,17 +73,17 @@ import { macroStores } from "../ui/MacroStore.js";
 import { attachMacroButtons } from "../ui/MacroButtonsWiring.js";
 import { resetPetBar, showPetBar } from "../ui/PetBar.js";
 import { resetTotems } from "../ui/Totems.js";
-import { resetAutoQuality } from "../AutoQuality.js";
+import { resetAutoQuality } from "../render/AutoQuality.js";
 import { maybeShowWelcomeHints } from "../ui/WelcomeHints.js";
 import { watchHtmlFallbacks } from "../ui/HtmlFallbackWatch.js"; // 4.17 stage 1, temporary
 import {
   awaitEntryInterface, entryInterfaceSettled, hideLoadingScreen, holdForGround, resetLoadingScreen, showLoadingScreen,
 } from "../ui/LoadingScreen.js"; // 5.36: holdForGround; owner, 09.12: the entry's curtain waits for the interface
-import { SPELL_INFO_TABLE_WAIT_MS, spellInfoTableClient } from "../SpellInfoTableClient.js"; // 3.43 (15.11, names10)
+import { SPELL_INFO_TABLE_WAIT_MS, spellInfoTableClient } from "../data/SpellInfoTableClient.js"; // 3.43 (15.11, names10)
 import { resetDeathScreenEffect } from "../ui/DeathScreenEffect.js";
 import { watchMinimapRotation } from "../ui/Minimap.js";
 import { chatClass } from "../ui/ChatFormat.js";
-import { EmoteClient } from "../EmoteClient.js";
+import { EmoteClient } from "../data/EmoteClient.js";
 import {
   CHAT_MSG_EMOTE, CHAT_MSG_MONSTER_EMOTE, CHAT_MSG_MONSTER_SAY, CHAT_MSG_MONSTER_YELL, CHAT_MSG_SAY,
   CHAT_MSG_TEXT_EMOTE, CHAT_MSG_YELL,
@@ -91,47 +91,47 @@ import {
 } from "../../world/ChatProtocol.js";
 import { emoteSoundId } from "../../world/EmoteRules.js";
 import { worldNameSources } from "../../world/WorldNames.js";
-import { EnvironmentClient, TerrainClient } from "../Terrain.js";
-import { TerrainSplatClient } from "../TerrainSplat.js";
-import { GroundCoverClient } from "../GroundCover.js";
-import { LightClient } from "../LightClient.js";
-import { LiquidTextureClient } from "../Water.js";
-import { SpellMetadataClient } from "../SpellMetadata.js";
-import { SpellVisualClient, SpellVisualKitClient } from "../SpellVisualClient.js";
-import { setMissileGravitySource, spellVisualKitPaths } from "../SpellVisuals.js"; // 13.10 (6.12): gravity
-import { spellMissiles } from "../SpellMissileClient.js"; // 13.10 (6.12)
-import { SpellVisualCoordinator } from "../SpellVisualLifecycle.js";
-import { AmmoModelClient } from "../AmmoModelClient.js"; // 29.10
-import { CreatureMetadataClient } from "../CreatureMetadata.js";
-import { GameObjectMetadataClient } from "../GameObjectMetadata.js";
-import { TransportPathClient } from "../TransportPath.js";
-import { HorizonClient } from "../Horizon.js";
-import { CreatureModelClient } from "../CreatureModelClient.js";
-import { ItemMetadataClient } from "../ItemMetadata.js";
-import { LockClient } from "../LockClient.js";
-import { FactionClient } from "../FactionClient.js";
-import { TalentClient } from "../TalentClient.js";
-import { BarberClient } from "../BarberClient.js";
-import { SlotPriceClient } from "../SlotPriceClient.js";
-import { VendorCostClient } from "../VendorCostClient.js";
-import { AreaClient } from "../AreaClient.js";
-import { startAreaTriggers, stopAreaTriggers } from "../AreaTriggerClient.js";
-import { startShipMotion, stopShipMotion } from "../TransportMotion.js";
-import { startLiftCarriers } from "../LiftClock.js"; // 11.01
-import { startVehicleData, stopVehicleData, vehicleCatalog } from "../VehicleClient.js"; // 11.02-F1; 15.11 (vehicle8)
+import { EnvironmentClient, TerrainClient } from "../terrain/Terrain.js";
+import { TerrainSplatClient } from "../terrain/TerrainSplat.js";
+import { GroundCoverClient } from "../terrain/GroundCover.js";
+import { LightClient } from "../lighting/LightClient.js";
+import { LiquidTextureClient } from "../water/Water.js";
+import { SpellMetadataClient } from "../data/SpellMetadata.js";
+import { SpellVisualClient, SpellVisualKitClient } from "../effects/SpellVisualClient.js";
+import { setMissileGravitySource, spellVisualKitPaths } from "../effects/SpellVisuals.js"; // 13.10 (6.12): gravity
+import { spellMissiles } from "../effects/SpellMissileClient.js"; // 13.10 (6.12)
+import { SpellVisualCoordinator } from "../effects/SpellVisualLifecycle.js";
+import { AmmoModelClient } from "../effects/AmmoModelClient.js"; // 29.10
+import { CreatureMetadataClient } from "../data/CreatureMetadata.js";
+import { GameObjectMetadataClient } from "../gameobjects/GameObjectMetadata.js";
+import { TransportPathClient } from "../gameobjects/TransportPath.js";
+import { HorizonClient } from "../terrain/Horizon.js";
+import { CreatureModelClient } from "../data/CreatureModelClient.js";
+import { ItemMetadataClient } from "../data/ItemMetadata.js";
+import { LockClient } from "../data/LockClient.js";
+import { FactionClient } from "../data/FactionClient.js";
+import { TalentClient } from "../data/TalentClient.js";
+import { BarberClient } from "../data/BarberClient.js";
+import { SlotPriceClient } from "../data/SlotPriceClient.js";
+import { VendorCostClient } from "../data/VendorCostClient.js";
+import { AreaClient } from "../data/AreaClient.js";
+import { startAreaTriggers, stopAreaTriggers } from "../data/AreaTriggerClient.js";
+import { startShipMotion, stopShipMotion } from "../gameobjects/TransportMotion.js";
+import { startLiftCarriers } from "../gameobjects/LiftClock.js"; // 11.01
+import { startVehicleData, stopVehicleData, vehicleCatalog } from "../data/VehicleClient.js"; // 11.02-F1; 15.11 (vehicle8)
 import { rideCollisionModels, startTransportRide, stopTransportRide } from "../input/MovementRide.js";
 import { startGameObjectColliders, stopGameObjectColliders } from "../game/GameObjectColliders.js";
-import { MinimapTileClient } from "../MinimapTiles.js";
-import { SoundClient } from "../SoundClient.js";
-import { SoundPlayer } from "../Sound.js";
+import { MinimapTileClient } from "../minimap/MinimapTiles.js";
+import { SoundClient } from "../sound/SoundClient.js";
+import { SoundPlayer } from "../sound/Sound.js";
 import { forgetZoneSound } from "../game/ZoneSound.js";
 import {
   forgetGameSounds, playCreatureSound, playKit, playUiSound, retryPendingSounds,
 } from "../game/GameSounds.js";
 import { forgetCombatSounds, playSwingSounds, spellCombatVoices } from "../game/CombatSounds.js";
 import { applySoundVolumes } from "../ui/Settings.js";
-import { TextureBitmapCache } from "../TextureBitmaps.js";
-import { ASSET_WARMUP_BUDGET, SessionAssetWarmup, loadedVisualWarmPaths } from "../AssetWarmup.js";
+import { TextureBitmapCache } from "../data/TextureBitmaps.js";
+import { ASSET_WARMUP_BUDGET, SessionAssetWarmup, loadedVisualWarmPaths } from "../data/AssetWarmup.js";
 import { showTalents } from "../ui/Talents.js";
 import { resetBarberShop, showBarberShop } from "../ui/BarberShop.js";
 import { channelRosterOpen, resetChannelRoster, showChannelRoster } from "../ui/ChannelRoster.js";
@@ -167,11 +167,11 @@ import {
 import { createFrameXmlMerchantMetadataCoordinator } from "../framexml/FrameXmlMerchantMetadata.js";
 import { WorldEntryLifecycle } from "./WorldEntryLifecycle.js";
 import { destinationStreamed } from "./DestinationStreamed.js"; // 1.17 (09.12)
-import { itemLimitCategoryClient } from "../ItemLimitCategoryClient.js"; // 05.10-3.02
-import { overrideSpellClient } from "../OverrideSpellClient.js"; // 5.05 (15.11, combat7)
+import { itemLimitCategoryClient } from "../data/ItemLimitCategoryClient.js"; // 05.10-3.02
+import { overrideSpellClient } from "../data/OverrideSpellClient.js"; // 5.05 (15.11, combat7)
 import { swingAction } from "../game/CombatAnimations.js"; // 05.10-A7a-D 6.06
 import { SwingMeleeReactions } from "../game/SwingReactionHost.js"; // 05.10-A7a-D2 6.06
-import { weaponAnimClient } from "../WeaponAnimations.js"; // 05.10-A7a-D 6.06
+import { weaponAnimClient } from "../units/WeaponAnimations.js"; // 05.10-A7a-D 6.06
 /**
  * Entering the world: the login handshake for a chosen character, the asset clients that realm
  * needs, and the couple of dozen callbacks that connect the world client to the panels.

@@ -4,7 +4,7 @@ import test from "node:test";
 
 import {
   buildPairedBenchmarkRunRecord,
-} from "../dist/code/browser/RenderBenchmarkFormalRun.js";
+} from "../dist/code/browser/bench/RenderBenchmarkFormalRun.js";
 
 const hash = (label) => createHash("sha256").update(label).digest("hex");
 

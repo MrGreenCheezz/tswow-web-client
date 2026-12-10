@@ -8,16 +8,16 @@
 
 import * as THREE from "three";
 import type { AttachedModel } from "../../gateway/CharacterAppearance.js";
-import { attachmentRefusal } from "../Attachment.js";
-import { worldAttachmentPoint } from "../SheathPoints.js"; // 05.10-A7a-G2 6.08: the world's walk
+import { attachmentRefusal } from "../models/Attachment.js";
+import { worldAttachmentPoint } from "../units/SheathPoints.js"; // 05.10-A7a-G2 6.08: the world's walk
 import {
   FLAT_SLOT_COLOUR, buildModel, geosetVisible,
   type BuiltModel, type GeosetChoice, type TextureSlots,
-} from "../ModelBuild.js";
+} from "../models/ModelBuild.js";
 import {
   TEXTURE_TYPE_BODY, TEXTURE_TYPE_HAIR, TEXTURE_TYPE_OBJECT_SKIN, TEXTURE_TYPE_OWN,
   TEXTURE_TYPE_SKIN_EXTRA, type WvmModel,
-} from "../Wvm.js";
+} from "../models/Wvm.js";
 
 /**
  * `M2Texture.type` by name. The client reads five of them — 0, 1, 2, 6 and 8 — and the rest are

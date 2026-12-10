@@ -1,15 +1,15 @@
 import { GlueLoadScheduler } from "../glue/GlueLoadScheduler.js";
-import { FrameLimiter } from "../FrameLimit.js"; // 25.10
-import { itemEnchantments } from "../ItemEnchantments.js"; // 06.11 (3.12)
-import { itemRandomTables } from "../ItemRandomProperties.js"; // 06.11 (3.12)
-import { gatewayOrigin as defaultGatewayOrigin, clientLocale } from "../Environment.js";
-import { questLogNameClient } from "../QuestLogNameClient.js";
-import { creatureTypeClient } from "../CreatureTypeClient.js";
-import { petFoodClient } from "../PetFoodClient.js"; // 05.10-petfood
-import { petSpellClient } from "../PetSpellClient.js"; // 4.04 (11.11)
-import { pvpDifficultyClient } from "../PvpDifficultyClient.js"; // 3.24 (11.11)
-import { characterRegenClient } from "../CharacterRegenClient.js";
-import { spellLearnEffectsClient } from "../SpellLearnEffectsClient.js";
+import { FrameLimiter } from "../render/FrameLimit.js"; // 25.10
+import { itemEnchantments } from "../data/ItemEnchantments.js"; // 06.11 (3.12)
+import { itemRandomTables } from "../data/ItemRandomProperties.js"; // 06.11 (3.12)
+import { gatewayOrigin as defaultGatewayOrigin, clientLocale } from "../data/Environment.js";
+import { questLogNameClient } from "../data/QuestLogNameClient.js";
+import { creatureTypeClient } from "../data/CreatureTypeClient.js";
+import { petFoodClient } from "../data/PetFoodClient.js"; // 05.10-petfood
+import { petSpellClient } from "../data/PetSpellClient.js"; // 4.04 (11.11)
+import { pvpDifficultyClient } from "../data/PvpDifficultyClient.js"; // 3.24 (11.11)
+import { characterRegenClient } from "../data/CharacterRegenClient.js";
+import { spellLearnEffectsClient } from "../data/SpellLearnEffectsClient.js";
 import { installFrameXmlQuestPoiFrame } from "./FrameXmlQuestBlobPainter.js";
 import { installNamePlateFrames } from "../ui/NamePlateFrames.js"; // plates12 6.37
 import { createBundledFileProvider } from "../glue/InterfaceBundleClient.js"; // 25.10 (serve S3)
@@ -75,7 +75,7 @@ import {
   setMinimapHoverHost,
 } from "../ui/Minimap.js";
 import { compileFrameXmlMinimapHover } from "./FrameXmlMinimapHover.js"; // 3.13 (07.11)
-import { liveIndoorZoneTexts, liveWmoInterior } from "../AreaLocatorLive.js"; // 05.10-A7b-4 (+ review)
+import { liveIndoorZoneTexts, liveWmoInterior } from "../terrain/AreaLocatorLive.js"; // 05.10-A7b-4 (+ review)
 import { FrameXmlDomRenderer, fontFamilyName } from "../ui/framexml_compat/FrameXmlDomRenderer.js";
 import { startFrameXmlInterfaceFonts } from "./FrameXmlInterfaceFonts.js";
 import { runFrameXmlIdleWork } from "./FrameXmlIdleWork.js"; // 12.25
@@ -107,8 +107,8 @@ import { frameXmlCombatLogOwned, loadFrameXmlCombatLog } from "./FrameXmlCombatL
 import { createFrameXmlFallbackNotices } from "./FrameXmlFallbackNotices.js";
 import { frameXmlGlobalSelfCallHint } from "./FrameXmlTsAddonLint.js";
 import { notice } from "../ui/Notices.js";
-import { isPatchChainChangedError, type PatchChainChangedError } from "../PatchChainChanged.js";
-import { trustedGatewayIconUrl } from "../GatewayGeneration.js";
+import { isPatchChainChangedError, type PatchChainChangedError } from "../data/PatchChainChanged.js";
+import { trustedGatewayIconUrl } from "../data/GatewayGeneration.js";
 import {
   publishFrameXmlBags,
   type FrameXmlBagOwner,
@@ -215,7 +215,7 @@ import { createFrameXmlBattlefieldMinimapOwner, installFrameXmlBattlefieldMinima
 import { installFrameXmlBattlefieldMinimapApi } from "./FrameXmlBattlefieldMinimapApi.js";
 import { publishFrameXmlBattlefieldMinimapKey } from "./FrameXmlBattlefieldMinimapKey.js"; // 05.10-L17t
 import { frameXmlBattlefieldMapSource, frameXmlGuidValue } from "./FrameXmlBattlefieldMapSource.js";
-import { vehicleCatalog as frameXmlVehicleCatalog } from "../VehicleClient.js"; // L17 3.14
+import { vehicleCatalog as frameXmlVehicleCatalog } from "../data/VehicleClient.js"; // L17 3.14
 import {
   createFrameXmlGlyphExtension, FRAMEXML_GLYPH_ENTRY_POINTS, type FrameXmlGlyphTalentHost, type FrameXmlTalentLodExtension,
 } from "./FrameXmlGlyphOwner.js";
@@ -240,7 +240,7 @@ import { closeScoreboard } from "../ui/Scoreboard.js"; // 3.24
 import { publishFrameXmlBattlemaster, type FrameXmlBattlemasterOwner } from "./FrameXmlBattlemasterController.js"; // 3.24
 import { mountFrameXmlBattlemaster } from "./FrameXmlBattlemasterOwner.js"; // 3.24
 import { mountFrameXmlQueueEye } from "./FrameXmlQueueEyeOwner.js"; // 3.24
-import { activeGossipPoi } from "../GossipPoi.js"; // 3.13
+import { activeGossipPoi } from "../game/GossipPoi.js"; // 3.13
 import { publishFrameXmlQueueEye } from "./FrameXmlQueueEyeController.js"; // 3.24
 import type { FrameXmlLootOwner } from "./FrameXmlLootController.js";
 import {
@@ -262,7 +262,7 @@ import { frameXmlLiveTradeSkillHost, mountFrameXmlTradeSkill, type FrameXmlTrade
 import { mountFrameXmlNpcWindows } from "./FrameXmlGossipNpcMount.js";
 import { showMail as showNativeMail } from "../ui/Mail.js";
 import { showTrade as showNativeTrade } from "../ui/Social.js";
-import { LfgDungeonClient } from "../LfgDungeons.js";
+import { LfgDungeonClient } from "../data/LfgDungeons.js";
 import { closeSettingsWindow } from "../ui/SettingsWindow.js";
 import { closeKeyBindingsWindow } from "../ui/KeyBindings.js";
 import { frameXmlKeyBindingsOpen, toggleFrameXmlKeyBindings } from "./FrameXmlBindingController.js";
@@ -280,7 +280,7 @@ import {
 
 import { frameXmlViewport } from "./FrameXmlWorldPolicy.js";
 import { hideFrameXmlPanel, showFrameXmlPanel } from "./FrameXmlPanels.js"; // 3.62
-import { withHdUiTexture } from "../HdUiTextures.js"; // 3.63
+import { withHdUiTexture } from "../data/HdUiTextures.js"; // 3.63
 import { settingOn } from "../ui/Settings.js"; // 3.63
 
 /** `WorldObjectState.typeId` of a player, as the other FrameXML resolvers spell it. */

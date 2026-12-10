@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { stackPlates } from '../dist/code/browser/NamePlate.js';
+import { stackPlates } from '../dist/code/browser/ui/NamePlate.js';
 
 function plate(x, y, depth, width = 144, height = 32) {
   return { depth, box: { x, y, width, height, scale: 1 } };

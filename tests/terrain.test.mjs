@@ -10,10 +10,10 @@ import {
   terrainGrid,
   terrainGridDependencyFootprint,
   terrainGridFootprint,
-} from "../dist/code/browser/Terrain.js";
-import * as TerrainModule from "../dist/code/browser/Terrain.js";
-import { TerrainSplatClient } from "../dist/code/browser/TerrainSplat.js";
-import { IMAGE_RETRY_BACKOFF_MS } from "../dist/code/browser/CharacterAtlas.js";
+} from "../dist/code/browser/terrain/Terrain.js";
+import * as TerrainModule from "../dist/code/browser/terrain/Terrain.js";
+import { TerrainSplatClient } from "../dist/code/browser/terrain/TerrainSplat.js";
+import { IMAGE_RETRY_BACKOFF_MS } from "../dist/code/browser/models/CharacterAtlas.js";
 import * as THREE from "three";
 
 const gridKeys = (grids) => grids.map(({ x, y }) => `${x}/${y}`);

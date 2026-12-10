@@ -12,16 +12,16 @@ import * as THREE from "three";
 import {
   NEURAL_RELIEF_GAIN, neuralReliefWanted, neuralTerrainRelief, parseNeuralHeight, setNeuralReliefWanted,
   terrainReliefSourceRevision,
-} from "../dist/code/browser/TerrainReliefNeural.js";
-import { TERRAIN_RELIEF_DEPTH, deriveTerrainRelief } from "../dist/code/browser/TerrainReliefDerive.js";
-import { setTerrainReliefWanted, terrainReliefWanted } from "../dist/code/browser/TerrainReliefShader.js";
-import { TerrainSplatClient } from "../dist/code/browser/TerrainSplat.js";
+} from "../dist/code/browser/relief/TerrainReliefNeural.js";
+import { TERRAIN_RELIEF_DEPTH, deriveTerrainRelief } from "../dist/code/browser/relief/TerrainReliefDerive.js";
+import { setTerrainReliefWanted, terrainReliefWanted } from "../dist/code/browser/relief/TerrainReliefShader.js";
+import { TerrainSplatClient } from "../dist/code/browser/terrain/TerrainSplat.js";
 import { NEURAL_RELIEF_ROUTE, parseNeuralReliefEnv, serveNeuralReliefRoute } from "../dist/code/gateway/NeuralReliefRoute.js";
 import { ENHANCED_GRAPHICS_OVERRIDES } from "../dist/code/browser/ui/EnhancedGraphics.js";
 import { COMPARISON_GRAPHICS_OVERRIDES } from "../dist/code/browser/ui/ComparisonProfile.js";
 import { settingDefinition } from "../dist/code/browser/ui/SettingsModel.js";
 import { SETTING_SECTIONS } from "../dist/code/browser/ui/SettingsSections.js";
-import { RENDER_WORKER_COMMANDS } from "../dist/code/browser/RenderWorkerClientProtocol.js";
+import { RENDER_WORKER_COMMANDS } from "../dist/code/browser/renderworker/RenderWorkerClientProtocol.js";
 
 const source = (path) => readFile(new URL(`../src/${path}`, import.meta.url), "utf8");
 
@@ -279,10 +279,10 @@ test("setting: «Нейросетевой объём», off by default and in th
   const section = SETTING_SECTIONS["Эффекты"]?.find((entry) => entry.title === "Тени и рельеф");
   assert.equal(section?.ids[section.ids.indexOf("reliefStrength") + 1], "experimentalNeuralRelief", "after the three it chooses the maps of, and their strength");
   assert.equal(RENDER_WORKER_COMMANDS.setNeuralRelief, "setting");
-  for (const file of ["browser/ui/Settings.ts", "browser/RendererGraphicsSettings.ts"]) {
+  for (const file of ["browser/ui/Settings.ts", "browser/render/RendererGraphicsSettings.ts"]) {
     assert.match(await source(file), /setNeuralRelief\?\.\(settingBoolean\(values, "experimentalNeuralRelief"\)\)/, file);
   }
-  assert.match(await source("browser/FormalRenderBenchmarkConsole.ts"), /base\.experimentalNeuralRelief = false;/);
+  assert.match(await source("browser/bench/FormalRenderBenchmarkConsole.ts"), /base\.experimentalNeuralRelief = false;/);
   assert.match(await source("gateway/GatewayConfiguration.ts"), /parseNeuralReliefEnv\(process\.env\)/);
   assert.match(await readFile(new URL("../tools/start-server.mjs", import.meta.url), "utf8"),
     /process\.env\.NEURAL_RELIEF = process\.env\.PUBLIC_NEURAL_RELIEF\?\.trim\(\) === "1" \? "1" : "0";/,
@@ -292,7 +292,7 @@ test("setting: «Нейросетевой объём», off by default and in th
 // ---- buildings and doodads (by texture content) ------------------------------------------------
 
 test("content keys: the source mark is outermost and comes off whole; the setting decides it", async () => {
-  const { NEURAL_RELIEF_KEY_SUFFIX, reliefSourceOf, withReliefSource, contentDigest } = await import("../dist/code/browser/WmoReliefNeural.js");
+  const { NEURAL_RELIEF_KEY_SUFFIX, reliefSourceOf, withReliefSource, contentDigest } = await import("../dist/code/browser/relief/WmoReliefNeural.js");
   const before = neuralReliefWanted();
   try {
     setNeuralReliefWanted(false);
@@ -314,7 +314,7 @@ test("building texture: with the neural mark the map comes from `/neural-relief/
   const { createRequire } = await import("node:module");
   const { createHash } = await import("node:crypto");
   const { PNG } = createRequire(import.meta.url)("pngjs");
-  const { loadWmoRelief } = await import("../dist/code/browser/WmoReliefLoad.js");
+  const { loadWmoRelief } = await import("../dist/code/browser/relief/WmoReliefLoad.js");
   const png = new PNG({ width: 128, height: 64 });
   for (let index = 0; index < 128 * 64; index++) {
     const value = 90 + 60 * Math.sin(index / 7) * Math.cos(Math.floor(index / 128) / 5);
@@ -352,10 +352,10 @@ test("building texture: with the neural mark the map comes from `/neural-relief/
 });
 
 test("doodads and buildings: maps are asked for under source-marked keys; the doodads' build key carries the source", async () => {
-  const m2 = await source("browser/M2Relief.ts");
+  const m2 = await source("browser/relief/M2Relief.ts");
   assert.match(m2, /m2ReliefMaps\(\)\.acquire\(withReliefSource\(m2ReliefMapKey\(url, slotFlags\)\)/);
-  assert.match(await source("browser/WmoReliefShader.ts"), /wmoReliefMaps\(\)\.acquire\(withReliefSource\(absoluteUrl\(tracked\.url\)\)/);
-  const renderer = await source("browser/WorldRenderer3D.ts");
+  assert.match(await source("browser/relief/WmoReliefShader.ts"), /wmoReliefMaps\(\)\.acquire\(withReliefSource\(absoluteUrl\(tracked\.url\)\)/);
+  const renderer = await source("browser/render/WorldRenderer3D.ts");
   assert.match(renderer, /\$\{M2_RELIEF_BUILD_PREFIX\}\$\{neuralReliefWanted\(\) \? "neural\|" : ""\}\$\{key\}/);
   assert.match(renderer, /setWmoReliefActive\(false\);\n\s+setWmoReliefActive\(true\);/);
 });

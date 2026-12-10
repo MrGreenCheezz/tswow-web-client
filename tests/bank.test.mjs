@@ -14,7 +14,7 @@ import {
   BANK_ITEM_SLOTS, BANK_SLOT_BAG_START, BANK_SLOT_ITEM_START, BUYBACK_SLOT_START, KEYRING_SLOTS,
   KEYRING_SLOT_START, INVENTORY_SLOT_BAG_0, firstFreeSlot, freeSlots, isBankSlot, locateItem,
   playerInventory, slotAt,
-} from "../dist/code/browser/Inventory.js";
+} from "../dist/code/browser/game/Inventory.js";
 import { WorldState } from "../dist/code/world/WorldState.js";
 
 function object(guid, typeId) {

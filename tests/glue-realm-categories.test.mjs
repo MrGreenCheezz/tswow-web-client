@@ -3,7 +3,7 @@ import test from "node:test";
 import { GlueSession } from "../dist/code/browser/glue/GlueSession.js";
 import {
   REALM_CATEGORIES_ROUTE_PATH, RealmCategoryClient, realmCategoryTableFrom,
-} from "../dist/code/browser/RealmCategoryClient.js";
+} from "../dist/code/browser/data/RealmCategoryClient.js";
 import { checkCharacterName } from "../dist/code/browser/glue/GlueNameRules.js";
 
 /**

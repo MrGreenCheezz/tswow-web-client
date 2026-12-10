@@ -12,10 +12,10 @@ import { wmoRunMaterialHarness } from "./fixtures/wmo-run-material-harness.mjs";
 import {
   WMO_UNLIT_MOCV_ATTRIBUTE, WMO_UNLIT_MOCV_GLSL, applyWmoRunClamp, applyWmoUnlitMocv, wmoGroupNeedsUnlitMocv,
   wmoRunDrawState, wmoRunDrawStateKey, wmoUnlitMocv,
-} from "../dist/code/browser/WmoMaterialFlags.js";
-import { buildWmoGroupGeometry } from "../dist/code/browser/WmoGeometry.js";
-import { WMO_LIGHT_EXTERIOR, WMO_LIGHT_INTERIOR, WMO_LIGHT_TRANSITION } from "../dist/code/browser/WmoModel.js";
-import { wmoRunMaterialCacheKey } from "../dist/code/browser/WorldRenderer3D.js";
+} from "../dist/code/browser/wmo/WmoMaterialFlags.js";
+import { buildWmoGroupGeometry } from "../dist/code/browser/wmo/WmoGeometry.js";
+import { WMO_LIGHT_EXTERIOR, WMO_LIGHT_INTERIOR, WMO_LIGHT_TRANSITION } from "../dist/code/browser/wmo/WmoModel.js";
+import { wmoRunMaterialCacheKey } from "../dist/code/browser/render/WorldRenderer3D.js";
 
 const CLASSIC = { vertexLight: "classic" };
 const UNIFIED = { vertexLight: "unified" };

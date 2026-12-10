@@ -1,7 +1,7 @@
 import type {
   AreaData, AreaInfo, AreaPoiInfo, DungeonMapInfo, MapAreaInfo, MapOverlayInfo,
 } from "../../gateway/AreaMetadata.js";
-import { hasMapBounds } from "../MinimapGeometry.js";
+import { hasMapBounds } from "../minimap/MinimapGeometry.js";
 // 3.58 tail (25.10): the Azeroth world map's projection (0x00544140 over WorldMapContinent/WorldMapTransforms).
 import { worldMapPoint as azerothMapPoint } from "./FrameXmlWorldProjection.js";
 // 3.58 (24.10): Wow.exe's landmark rows and icons (0x00546310, 0x005445f0, 0x00545a30).

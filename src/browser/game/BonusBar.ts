@@ -1,6 +1,6 @@
 import { unit as unitField } from "../../world/Fields.js";
 import type { WorldObjectState } from "../../world/WorldState.js";
-import type { SpellMetadata } from "../SpellMetadata.js";
+import type { SpellMetadata } from "../data/SpellMetadata.js";
 import { game } from "./Context.js";
 
 /**

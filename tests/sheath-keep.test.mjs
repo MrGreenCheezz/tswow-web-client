@@ -11,8 +11,8 @@ import { OwnAnimationSheath } from "../dist/code/browser/game/OwnAnimationSheath
 import { parseSpellVisualKits, parseSpellVisuals } from "../dist/code/gateway/SpellVisual.js";
 import {
   kitAnimations, planSpellAuraState, planSpellCastStart, planSpellVisual, planSpellVisualKitEvent,
-} from "../dist/code/browser/SpellVisuals.js";
-import { startKeep } from "../dist/code/browser/UnitActionArbiter.js";
+} from "../dist/code/browser/effects/SpellVisuals.js";
+import { startKeep } from "../dist/code/browser/units/UnitActionArbiter.js";
 import { fakeWorldConnection, loginVerifyWorldPacket, settle } from "./fixtures/world-packets.mjs";
 
 /*

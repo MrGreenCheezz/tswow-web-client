@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { sunDirection } from "../dist/code/browser/WorldRenderer3D.js";
+import { sunDirection } from "../dist/code/browser/render/WorldRenderer3D.js";
 
 /** Half-minutes of a game day, which is what the light bands are keyed on. */
 const hour = (h) => h * 120;

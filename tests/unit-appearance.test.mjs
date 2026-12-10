@@ -12,14 +12,14 @@ import {
   UNIT_VIS_FLAG_CREEP, isPlayerGhost, isUnitCreeping, unit as unitFields, unitAppearance,
 } from "../dist/code/world/Fields.js";
 import { UPDATE_FIELDS } from "../dist/code/generated/updateFields.js";
-import { applyBlendMode, fadeMaterial, cloneMaterialFaded } from "../dist/code/browser/ModelBuild.js";
+import { applyBlendMode, fadeMaterial, cloneMaterialFaded } from "../dist/code/browser/models/ModelBuild.js";
 import {
   borrowFadedMaterials, returnBorrowedMaterials,
-} from "../dist/code/browser/WorldRenderer3D.js";
+} from "../dist/code/browser/render/WorldRenderer3D.js";
 import {
   chooseAnimation, mountPose, needsSidecarAnimations, poseAnimation, poseAnimationFamily,
   resolveAnimation, resolveStealthAnimation, stealthGroundAnimations,
-} from "../dist/code/browser/AnimatedModel.js";
+} from "../dist/code/browser/models/AnimatedModel.js";
 import { ANIMATION_DATA_AVAILABLE, ANIMATION_IDS } from "../dist/code/generated/animations.js";
 import { MOVEMENT_FLAGS } from "../dist/code/world/MovementProtocol.js";
 import {

@@ -1,7 +1,7 @@
 import { POWER, readField, readSlot } from "../../world/Fields.js";
 import type { WorldObjectState } from "../../world/WorldState.js";
 import { game } from "../game/Context.js";
-import { npcManaCostScalerClient } from "../NpcManaCostScalerClient.js";
+import { npcManaCostScalerClient } from "../data/NpcManaCostScalerClient.js";
 import type { SpellDescriptionContext } from "./SpellText.js";
 import type { SpellTextCaster, SpellTextCasterRecord } from "./SpellTextCaster.js";
 import type { SpellCostUnit } from "./SpellTextCost.js";

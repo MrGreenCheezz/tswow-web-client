@@ -5,7 +5,7 @@
 // flat stand-ins so the blend can be read off.
 import assert from "node:assert/strict";
 import test from "node:test";
-import { resolveLighting, wowVolumeBlendOrder } from "../dist/code/browser/LightClient.js";
+import { resolveLighting, wowVolumeBlendOrder } from "../dist/code/browser/lighting/LightClient.js";
 import { LightOverrideList } from "../dist/code/world/LightOverrideList.js";
 
 function band(times, values) {

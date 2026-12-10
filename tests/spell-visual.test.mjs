@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { attachmentOffset } from "../dist/code/browser/Attachment.js";
-import { ChainBeams, beamTexturePath } from "../dist/code/browser/ChainBeam.js";
-import { flyMissileInstance, launchMissile, missileSample, stepMissile } from "../dist/code/browser/MissileFlight.js";
-import { MOTION_OUT, compileMissileScript, missileProgram } from "../dist/code/browser/MissileScript.js";
-import { AREA_EFFECT_SIZE_MAX_GROWTH, CAST_END_GRACE_MS, CAST_KIT_MS, IMPACT_KIT_MS, MISSILE_FALLBACK_SPEED, MISSILE_COUNT_MAX, MISSILE_TARGET_ATTACHMENT, MISSILE_MAX_SECONDS, areaEffectScale, expiredInstances, missileDirection, missilePoint, missileSeconds, planSpellAuraDone, planSpellAuraState, planSpellCastStart, planSpellVisual, planSpellVisualKitEvent, spellVisualTransformEuler, spellVisualTransformOffset } from "../dist/code/browser/SpellVisuals.js";
-import { applySpellVisualTransformFrame, composeSpellVisualTransform, placeOnAttachmentBone } from "../dist/code/browser/WorldRenderer3D.js";
+import { attachmentOffset } from "../dist/code/browser/models/Attachment.js";
+import { ChainBeams, beamTexturePath } from "../dist/code/browser/effects/ChainBeam.js";
+import { flyMissileInstance, launchMissile, missileSample, stepMissile } from "../dist/code/browser/effects/MissileFlight.js";
+import { MOTION_OUT, compileMissileScript, missileProgram } from "../dist/code/browser/effects/MissileScript.js";
+import { AREA_EFFECT_SIZE_MAX_GROWTH, CAST_END_GRACE_MS, CAST_KIT_MS, IMPACT_KIT_MS, MISSILE_FALLBACK_SPEED, MISSILE_COUNT_MAX, MISSILE_TARGET_ATTACHMENT, MISSILE_MAX_SECONDS, areaEffectScale, expiredInstances, missileDirection, missilePoint, missileSeconds, planSpellAuraDone, planSpellAuraState, planSpellCastStart, planSpellVisual, planSpellVisualKitEvent, spellVisualTransformEuler, spellVisualTransformOffset } from "../dist/code/browser/effects/SpellVisuals.js";
+import { applySpellVisualTransformFrame, composeSpellVisualTransform, placeOnAttachmentBone } from "../dist/code/browser/render/WorldRenderer3D.js";
 import { loadSpellVisualKits, loadSpellVisuals, parseSpellVisualKits, parseSpellVisuals } from "../dist/code/gateway/SpellVisual.js";
 import { parseSpellGo, TARGET_FLAG_CORPSE_ALLY, TARGET_FLAG_CORPSE_ENEMY, TARGET_FLAG_DEST_LOCATION, TARGET_FLAG_GAMEOBJECT, TARGET_FLAG_ITEM, TARGET_FLAG_SOURCE_LOCATION, TARGET_FLAG_STRING, TARGET_FLAG_TRADE_ITEM, TARGET_FLAG_UNIT, TARGET_FLAG_UNIT_MINIPET } from "../dist/code/world/SpellProtocol.js";
 import * as THREE from "three";

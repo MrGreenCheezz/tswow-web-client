@@ -20,12 +20,12 @@
  */
 
 import type { CollisionModel } from "../../world/CollisionFormat.js";
-import type { RenderLookups } from "../RenderLookups.js";
-import type { EnvironmentObject } from "../Terrain.js";
-import type { CreatureModelMetadata } from "../CreatureModelClient.js";
-import type { GameObjectDisplayMetadata } from "../GameObjectMetadata.js";
-import type { UnitModel } from "../CreatureModelClient.js";
-import { corpseUnitView } from "../CorpseModel.js";
+import type { RenderLookups } from "../renderworker/RenderLookups.js";
+import type { EnvironmentObject } from "../terrain/Terrain.js";
+import type { CreatureModelMetadata } from "../data/CreatureModelClient.js";
+import type { GameObjectDisplayMetadata } from "../gameobjects/GameObjectMetadata.js";
+import type { UnitModel } from "../data/CreatureModelClient.js";
+import { corpseUnitView } from "../units/CorpseModel.js";
 import { fieldsVersion } from "../../world/FieldsVersion.js";
 import type { WorldObjectState } from "../../world/WorldState.js";
 

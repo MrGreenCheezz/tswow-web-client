@@ -1,4 +1,4 @@
-import { FrameCadenceClock } from "../RenderStats.js";
+import { FrameCadenceClock } from "../render/RenderStats.js";
 import { worldPanel } from "./Dom.js";
 import { WorldCpuWindow, fpsCounterText } from "./FpsCounterText.js"; // 22.10 ARC-2 live fix; 25.10 (12.14): + WorldCpuWindow
 

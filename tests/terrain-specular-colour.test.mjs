@@ -7,8 +7,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { assertOrder, callArguments, rendererMember } from "./source-pins.mjs";
 
-import { setTerrainSpecularColour, terrainSpecularColourValue } from "../dist/code/browser/TerrainSplat.js";
-import { renderSwitches } from "../dist/code/browser/RenderSwitches.js";
+import { setTerrainSpecularColour, terrainSpecularColourValue } from "../dist/code/browser/terrain/TerrainSplat.js";
+import { renderSwitches } from "../dist/code/browser/render/RenderSwitches.js";
 
 test("c[27].rgb: band 9's bytes over 255, the diffuse band without the v5 channels", () => {
   setTerrainSpecularColour(0xff8040, { r: 0.1, g: 0.2, b: 0.3 });

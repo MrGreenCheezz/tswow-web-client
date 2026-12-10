@@ -66,7 +66,7 @@ async function harness({ classId = 1, sheath = 0, equipment = {}, health = 100, 
     "../../generated/updateFields.js": UPDATE,
     "./StockVerbs.js": verbs,
     "../framexml/FrameXmlRelicSlot.js": relic,
-    "../Inventory.js": { playerInventory: () => ({ equipment: Array.from({ length: 19 }, (_, index) => slots[index] ?? { item: undefined }) }) },
+    "../game/Inventory.js": { playerInventory: () => ({ equipment: Array.from({ length: 19 }, (_, index) => slots[index] ?? { item: undefined }) }) },
     "../ui/CombatCommands.js": { macroUnitGuid: (token) => units[token] },
     "../framexml/FrameXmlBagController.js": {
       toggleFrameXmlBackpack: () => calls.push(["backpack"]),

@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   MemoryAssetBackend, PersistentAssetStore, persistentAssetKey,
-} from "../dist/code/browser/PersistentAssetStore.js";
+} from "../dist/code/browser/data/PersistentAssetStore.js";
 
 const GATEWAY = "http://127.0.0.1:8090";
 

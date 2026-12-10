@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   CAMERA_DEFAULT_DISTANCE, CAMERA_DEFAULT_EYE_HEIGHT, CAMERA_DEFAULT_PITCH, CAMERA_DEFAULT_PIVOT_HEIGHT, createCamera,
-} from "../dist/code/browser/SimpleScene.js";
+} from "../dist/code/browser/ui/SimpleScene.js";
 import { advanceCameraFrame } from "../dist/code/browser/game/CameraRig.js";
 import { cameraCVarDefinition, cameraCVarFloat, cameraTerrainTiltCVar } from "../dist/code/browser/game/CameraCVars.js";
 import {

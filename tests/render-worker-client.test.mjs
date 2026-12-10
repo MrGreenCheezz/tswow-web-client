@@ -8,16 +8,16 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import test from "node:test";
-import { RenderWorkerClient } from "../dist/code/browser/RenderWorkerClient.js";
-import { applyRenderCommand } from "../dist/code/browser/RenderWorkerCommands.js";
-import { RENDER_WORKER_COMMANDS } from "../dist/code/browser/RenderWorkerClientProtocol.js";
+import { RenderWorkerClient } from "../dist/code/browser/renderworker/RenderWorkerClient.js";
+import { applyRenderCommand } from "../dist/code/browser/renderworker/RenderWorkerCommands.js";
+import { RENDER_WORKER_COMMANDS } from "../dist/code/browser/renderworker/RenderWorkerClientProtocol.js";
 import {
   desktopAppUserAgent, renderWorkerChosen, renderWorkerRequested, renderWorkerSupported, startRenderWorker,
-} from "../dist/code/browser/RenderWorkerStart.js";
-import { RenderFrameReceiver, emptyFrameApplied } from "../dist/code/browser/RenderWorkerBridge.js";
-import { createRenderResults } from "../dist/code/browser/RenderResults.js";
-import { DEFAULT_ATMOSPHERE_PROFILE } from "../dist/code/browser/AtmosphereEffects.js";
-import { NO_RENDER_INPUTS } from "../dist/code/browser/RenderInputs.js";
+} from "../dist/code/browser/renderworker/RenderWorkerStart.js";
+import { RenderFrameReceiver, emptyFrameApplied } from "../dist/code/browser/renderworker/RenderWorkerBridge.js";
+import { createRenderResults } from "../dist/code/browser/renderworker/RenderResults.js";
+import { DEFAULT_ATMOSPHERE_PROFILE } from "../dist/code/browser/sky/AtmosphereEffects.js";
+import { NO_RENDER_INPUTS } from "../dist/code/browser/renderworker/RenderInputs.js";
 
 const SRC = fileURLToPath(new URL("../src/", import.meta.url));
 const ROOT = fileURLToPath(new URL("../", import.meta.url));
@@ -325,15 +325,15 @@ async function importClosure(start) {
 }
 
 test("the client render worker imports no page-only module and reads no page global", async () => {
-  const entry = path.join(SRC, "browser", "RenderWorker.worker.ts");
+  const entry = path.join(SRC, "browser", "renderworker/RenderWorker.worker.ts");
   const parent = await importClosure(entry);
-  for (const reached of ["WorldRenderer3D.ts", "TransportPath.ts", "RenderWorkerSession.ts", "PageVisibility.ts"]) {
+  for (const reached of ["render/WorldRenderer3D.ts", "gameobjects/TransportPath.ts", "renderworker/RenderWorkerSession.ts", "render/PageVisibility.ts"]) {
     assert.ok(parent.has(path.join(SRC, "browser", reached)), `the walk reached ${reached}`);
   }
   assert.ok(parent.size > 150, `the walk followed the imports (${parent.size} files)`);
-  for (const banned of ["browser/SimpleScene.ts", "browser/NamePlate.ts", "browser/ui/IconImage.ts", "browser/ui/Dom.ts",
+  for (const banned of ["browser/ui/SimpleScene.ts", "browser/ui/NamePlate.ts", "browser/ui/IconImage.ts", "browser/ui/Dom.ts",
     "browser/main.ts", "browser/game/Loop.ts", "browser/game/Context.ts", "browser/app/RenderWorkerMount.ts",
-    "browser/RenderWorkerClient.ts", "browser/RenderWorkerStart.ts", "browser/PatchChainChanged.ts",
+    "browser/renderworker/RenderWorkerClient.ts", "browser/renderworker/RenderWorkerStart.ts", "browser/data/PatchChainChanged.ts",
     "browser/game/RendererReportsMain.ts", "browser/ui/Portraits.ts", "browser/bench/Harness.ts"]) {
     const file = path.join(SRC, ...banned.split("/"));
     const chain = [];
@@ -341,8 +341,8 @@ test("the client render worker imports no page-only module and reads no page glo
     assert.equal(parent.has(file), false, `${banned} is imported: ${chain.join(" <- ")}`);
   }
   const code = (text) => text.split("\n").filter((line) => !/^\s*(\/\/|\*|\/\*\*)/.test(line)).join("\n");
-  for (const file of ["RenderWorker.worker.ts", "RenderWorkerSession.ts", "RenderWorkerClients.ts", "RenderWorkerCommands.ts",
-    "RenderWorkerClientProtocol.ts", "RenderWorkerClient.ts", "RenderWorkerStart.ts"]) {
+  for (const file of ["renderworker/RenderWorker.worker.ts", "renderworker/RenderWorkerSession.ts", "renderworker/RenderWorkerClients.ts", "renderworker/RenderWorkerCommands.ts",
+    "renderworker/RenderWorkerClientProtocol.ts", "renderworker/RenderWorkerClient.ts", "renderworker/RenderWorkerStart.ts"]) {
     const source = code(await readFile(path.join(SRC, "browser", file), "utf8"));
     for (const pattern of [/\bwindow\./, /\bdocument\./, /(?<![.\w])location\./, /\.clientWidth\b/, /new ResizeObserver\b/]) {
       assert.doesNotMatch(source, pattern, file);
@@ -372,5 +372,5 @@ test("the page starts the render worker as chosen, with the in-page path unchang
   const main = await readFile(path.join(SRC, "browser", "main.ts"), "utf8");
   assert.match(main, /if \(renderWorkerChosen\(location\.search, settingNumber\(settings\(\), "renderWorker"\), navigator\.userAgent\)\) \{\s*(\/\/[^\n]*\n\s*)+game\.renderer = mountWorldRenderWorker\(world3dCanvas\);\s*\} else \{\s*const renderer = new WorldRenderer3D\(world3dCanvas\);/);
   const mount = await readFile(path.join(SRC, "browser", "app", "RenderWorkerMount.ts"), "utf8");
-  assert.match(mount, /new Worker\(new URL\("\.\.\/RenderWorker\.worker\.ts", import\.meta\.url\), \{\s*type: "module"/);
+  assert.match(mount, /new Worker\(new URL\("\.\.\/renderworker\/RenderWorker\.worker\.ts", import\.meta\.url\), \{\s*type: "module"/);
 });

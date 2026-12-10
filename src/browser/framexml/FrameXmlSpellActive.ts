@@ -12,7 +12,7 @@
  * own rank source is not read).
  */
 
-import type { SpellMetadata } from "../SpellMetadata.js";
+import type { SpellMetadata } from "../data/SpellMetadata.js";
 
 const SPELL_ATTR4_TRIGGER_ACTIVATE = 0x200;
 const USABLE = 1;

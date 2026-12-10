@@ -6,14 +6,14 @@ import {
   GATEWAY_RESTARTING_MESSAGE, PATCH_CHAIN_CHANGED_MESSAGE, PatchChainChangedError, bootPatchGeneration, describePatchState,
   formatRestartCountdown, installPatchChainWatch, isPatchChainChangedResponse, notePatchResourceEntries, patchChainChanged,
   readPatchStatus, reportPatchChainChanged, resetPatchChainWatch, restartRemainingMs,
-} from "../dist/code/browser/PatchChainChanged.js";
+} from "../dist/code/browser/data/PatchChainChanged.js";
 import { createHttpFileProvider } from "../dist/code/browser/glue/GlueLoader.js";
 import { GlueBrowserAudio } from "../dist/code/browser/glue/GlueAudio.js";
 import { fetchFrameXmlClientAddons } from "../dist/code/browser/framexml/FrameXmlClientAddons.js";
-import { ModelTextureLoader } from "../dist/code/browser/TextureLoad.js";
-import { setPatchChainSuspectSink } from "../dist/code/browser/PatchChainSuspect.js"; // 22.10 ARC-2 S4b
-import { patchChainSuspectQueue } from "../dist/code/browser/RendererReports.js";
-import { createRenderResults } from "../dist/code/browser/RenderResults.js";
+import { ModelTextureLoader } from "../dist/code/browser/data/TextureLoad.js";
+import { setPatchChainSuspectSink } from "../dist/code/browser/data/PatchChainSuspect.js"; // 22.10 ARC-2 S4b
+import { patchChainSuspectQueue } from "../dist/code/browser/render/RendererReports.js";
+import { createRenderResults } from "../dist/code/browser/renderworker/RenderResults.js";
 import { acceptRendererReports } from "../dist/code/browser/game/RendererReportsMain.js";
 
 const LATCH = { error: "client_patch_chain_changed", message: "The client patch set changed while the gateway was running." };

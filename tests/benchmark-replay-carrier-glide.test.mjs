@@ -7,7 +7,7 @@ import test from "node:test";
 // ship's passenger in a captured scene stood at the end of its glide — up to 180 ms ahead of the
 // live picture. The capture samples the carrier glide at the capture moment, on the carrier's pose
 // it has just materialized, and leaves the live state alone.
-import { canonicalWorldReplayJson, captureWorldReplaySnapshot } from "../dist/code/browser/BenchmarkReplay.js";
+import { canonicalWorldReplayJson, captureWorldReplaySnapshot } from "../dist/code/browser/bench/BenchmarkReplay.js";
 import { WorldState } from "../dist/code/world/WorldState.js";
 import { UPDATE_FIELDS } from "../dist/code/generated/updateFields.js";
 

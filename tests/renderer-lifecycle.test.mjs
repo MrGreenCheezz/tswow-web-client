@@ -7,12 +7,12 @@ import * as THREE from "three";
 
 import {
   disposeSkinnedInstance,
-} from "../dist/code/browser/AnimatedModel.js";
-import { ModelTextureLoader } from "../dist/code/browser/TextureLoad.js";
+} from "../dist/code/browser/models/AnimatedModel.js";
+import { ModelTextureLoader } from "../dist/code/browser/data/TextureLoad.js";
 import {
   worldBuiltModelCacheKey,
   worldResourceCacheKey,
-} from "../dist/code/browser/WorldRenderer3D.js";
+} from "../dist/code/browser/render/WorldRenderer3D.js";
 
 test("skinned instance disposal is exactly once and leaves shared model resources alone", () => {
   let stopped = 0;
@@ -104,7 +104,7 @@ test("renderer lifecycle routes realm and full teardown through one world clear"
   // 13.09 (09.12): each check reads its own member (`rendererMember`, `functionSource`) instead of a window between
   // two neighbouring declarations; orders by `assertOrder`.
   const [renderer, context, portrait] = await Promise.all([
-    rendererSource(), readSource("browser/game/Context.ts"), readSource("browser/PortraitRenderer.ts"),
+    rendererSource(), readSource("browser/game/Context.ts"), readSource("browser/portrait/PortraitRenderer.ts"),
   ]);
 
   const clear = await rendererMember("clearWorldResources");

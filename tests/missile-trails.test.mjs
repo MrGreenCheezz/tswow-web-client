@@ -5,12 +5,12 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 import * as THREE from "three";
 
-import { MISSILE_TRAIL_SECONDS, MissileTrails, missileTrailColour } from "../dist/code/browser/MissileTrails.js";
+import { MISSILE_TRAIL_SECONDS, MissileTrails, missileTrailColour } from "../dist/code/browser/effects/MissileTrails.js";
 import { ENHANCED_GRAPHICS_OVERRIDES } from "../dist/code/browser/ui/EnhancedGraphics.js";
 import { COMPARISON_GRAPHICS_OVERRIDES } from "../dist/code/browser/ui/ComparisonProfile.js";
 import { settingDefinition } from "../dist/code/browser/ui/SettingsModel.js";
 import { SETTING_SECTIONS } from "../dist/code/browser/ui/SettingsSections.js";
-import { RENDER_WORKER_COMMANDS } from "../dist/code/browser/RenderWorkerClientProtocol.js";
+import { RENDER_WORKER_COMMANDS } from "../dist/code/browser/renderworker/RenderWorkerClientProtocol.js";
 
 const ramp = (values, components) => ({ components, times: new Float32Array(values.length / components), values: Float32Array.from(values) });
 const emitter = (colour, opacity) => ({ color: ramp(colour, 3), opacity: ramp(opacity, 1) });
@@ -63,10 +63,10 @@ test("setting: off by default, outside the enhanced preset, off in the compariso
   assert.equal(section.ids[section.ids.indexOf("experimentalSpellDensity") + 1], "experimentalMissileTrails");
   assert.equal(RENDER_WORKER_COMMANDS.setMissileTrails, "setting");
   const source = (path) => readFile(new URL(`../src/browser/${path}`, import.meta.url), "utf8");
-  for (const file of ["ui/Settings.ts", "RendererGraphicsSettings.ts"]) {
+  for (const file of ["ui/Settings.ts", "render/RendererGraphicsSettings.ts"]) {
     assert.match(await source(file), /setMissileTrails\?\.\(settingBoolean\(values, "experimentalMissileTrails"\)\)/, file);
   }
-  const renderer = await source("WorldRenderer3D.ts");
+  const renderer = await source("render/WorldRenderer3D.ts");
   assert.match(renderer, /if \(colour\) this\.#missileTrails\.sample\(visual, visual\.node\.position, now, colour, instance\.scale\);/);
   assert.match(renderer, /this\.#missileTrails\.update\(now, this\.#camera\);/);
 });

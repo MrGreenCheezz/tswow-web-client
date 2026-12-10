@@ -1,5 +1,5 @@
 import type { WorldState } from "../../world/WorldState.js";
-import { INVENTORY_SLOT_BAG_0, playerInventory } from "../Inventory.js";
+import { INVENTORY_SLOT_BAG_0, playerInventory } from "../game/Inventory.js";
 import type { FrameXmlCursorModel } from "./FrameXmlCursor.js";
 
 /**

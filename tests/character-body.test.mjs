@@ -5,13 +5,13 @@ import { join, resolve } from "node:path";
 import * as THREE from "three";
 import { parseM2 } from "../tools/m2.mjs";
 import { encodeWvm9 } from "../tools/wvm.mjs";
-import { decodeWvm9 } from "../dist/code/browser/Wvm.js";
+import { decodeWvm9 } from "../dist/code/browser/models/Wvm.js";
 import {
   BODY_ONLY, EVERY_GEOSET, characterSlots, defaultCharacterGeosets, geosetList, geosetVisible,
   resolveGeosetId, resolveGeosets, unitGeosets, worldCharacterGeosets,
-} from "../dist/code/browser/ModelBuild.js";
+} from "../dist/code/browser/models/ModelBuild.js";
 import { buildForLab, labSummary } from "../dist/code/browser/lab/LabReport.js";
-import { appearanceKey } from "../dist/code/browser/CharacterAtlas.js";
+import { appearanceKey } from "../dist/code/browser/models/CharacterAtlas.js";
 import { CharacterAppearanceIndex } from "../dist/code/gateway/CharacterAppearance.js";
 
 // The whole of Т1 and Т2 is about what a real model does with a real appearance, so both come

@@ -6,13 +6,13 @@
  * every setting the proxy was given replayed onto it.
  */
 
-import { frameLimit, onFrameLimitChange } from "../FrameLimit.js"; // 25.10
-import type { ClientRenderer } from "../ClientRenderer.js";
-import { WorldRenderer3D } from "../WorldRenderer3D.js";
-import { gatewayGenerationPush } from "../GatewayGeneration.js";
-import { pageHostValues } from "../RenderHost.js";
-import type { RenderWorkerHostValues } from "../RenderWorkerProtocol.js";
-import { renderWorkerSupported, startRenderWorker, type RenderWorkerHandle } from "../RenderWorkerStart.js";
+import { frameLimit, onFrameLimitChange } from "../render/FrameLimit.js"; // 25.10
+import type { ClientRenderer } from "../render/ClientRenderer.js";
+import { WorldRenderer3D } from "../render/WorldRenderer3D.js";
+import { gatewayGenerationPush } from "../data/GatewayGeneration.js";
+import { pageHostValues } from "../render/RenderHost.js";
+import type { RenderWorkerHostValues } from "../renderworker/RenderWorkerProtocol.js";
+import { renderWorkerSupported, startRenderWorker, type RenderWorkerHandle } from "../renderworker/RenderWorkerStart.js";
 import { game } from "../game/Context.js";
 import { renderWorkerResultSteps } from "../game/Loop.js";
 import { attachPortraitOutputs } from "../ui/Portraits.js";
@@ -59,7 +59,7 @@ export function mountWorldRenderWorker(canvas: HTMLCanvasElement): ClientRendere
   const unwatch: Array<() => void> = [];
   const client = startRenderWorker({
     canvas,
-    createWorker: () => new Worker(new URL("../RenderWorker.worker.ts", import.meta.url), {
+    createWorker: () => new Worker(new URL("../renderworker/RenderWorker.worker.ts", import.meta.url), {
       type: "module", name: "world-renderer",
     }) as RenderWorkerHandle,
     host: () => hostValues(canvas),

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { RECENCY_STAMP_LIMIT, renumberByUsed, renumberRecency } from "../dist/code/browser/RecencyStamps.js";
+import { RECENCY_STAMP_LIMIT, renumberByUsed, renumberRecency } from "../dist/code/browser/render/RecencyStamps.js";
 
 test("P1-10: the stamp limit stays a small integer", () => {
   assert.equal(RECENCY_STAMP_LIMIT, 1 << 29);
@@ -23,7 +23,7 @@ test("P1-10: renumberByUsed keeps the order of the entries' stamps and returns n
 });
 
 test("P1-10: the test seam lowers the stamp limit and restores the default", async () => {
-  const stamps = await import("../dist/code/browser/RecencyStamps.js");
+  const stamps = await import("../dist/code/browser/render/RecencyStamps.js");
   assert.equal(stamps.recencyStampLimit, RECENCY_STAMP_LIMIT);
   stamps.setRecencyStampLimitForTests(5);
   assert.equal(stamps.recencyStampLimit, 5, "a live binding every cache reads");

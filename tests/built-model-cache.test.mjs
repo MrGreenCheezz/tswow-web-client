@@ -6,7 +6,7 @@ import {
   BuiltModelCache,
   disposeEvictedBuiltModels,
   knownGeometryBufferBytes,
-} from "../dist/code/browser/BuiltModelCache.js";
+} from "../dist/code/browser/models/BuiltModelCache.js";
 
 function geometry(bytes) {
   const value = new THREE.BufferGeometry();

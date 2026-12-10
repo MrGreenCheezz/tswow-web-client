@@ -3,7 +3,7 @@ import { readFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import { PerformanceObserver, constants } from "node:perf_hooks";
 import test from "node:test";
-import { TERRAIN_GRID_SIZE, TerrainClient, TerrainTile, terrainGrid, EnvironmentClient } from "../dist/code/browser/Terrain.js";
+import { TERRAIN_GRID_SIZE, TerrainClient, TerrainTile, terrainGrid, EnvironmentClient } from "../dist/code/browser/terrain/Terrain.js";
 
 // Merged 2026-10-20 from 3 files; each block below is one former file,
 // kept in its own scope so its helpers and module loads stay as they were.

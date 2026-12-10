@@ -1650,7 +1650,7 @@ wasm частично падают — они тестируют то, что н
   ограничителей (`terrain`, `env`, `ground`, `objects`, `warm`) ≥ 0,1 мс и вместе > 4 мс, — верхняя граница критерия:
   city 0 %, movement 1,04 %, wc64 0,60 %, arrival 0,55 %; с порогом 2,35 мс (скорость E-ядер, ×1,7) — 0,12 / 2,60 /
   2,05 / 1,64 %. Зона неопределённости, точный датчик нужен (скрипт `scratchpad/stacking-upper.mjs` сессии 11.10).
-- **Датчик.** `src/browser/FrameBudgetProbe.ts`: накопители по 13 строкам (12 ограничителей + шаг FrameXML), период —
+- **Датчик.** `src/browser/render/FrameBudgetProbe.ts`: накопители по 13 строкам (12 ограничителей + шаг FrameXML), период —
   от начала колбэка кадра до начала следующего; «сработал» ≥ 0,1 мс; «наложение» — ≥ 2 сработавших и > 4 мс вместе;
   `withStep` — то же с шагом FrameXML; вердикт по критерию отказа (доля < 2 % → NO-GO). Выключенный датчик не читает
   часы. Точки: `FrameBuildBudget.take/done` (юниты, анимации, окружение, комнаты, игровые объекты; `done()` в конце
@@ -2638,8 +2638,8 @@ depth-вариантов alpha-test в тенях. world-crowd-64 и movement (d
 
 ### План A/B (когда машина свободна)
 
-1. `node .runtime/perf-step18/make-variants.mjs` — из текущего дерева: `variant-on/browser/ModelBuild.ts`
-   (как есть) и `variant-off/browser/ModelBuild.ts` (одна ветка `if ((false as boolean) && …)`, ключи не
+1. `node .runtime/perf-step18/make-variants.mjs` — из текущего дерева: `variant-on/browser/models/ModelBuild.ts`
+   (как есть) и `variant-off/browser/models/ModelBuild.ts` (одна ветка `if ((false as boolean) && …)`, ключи не
    считаются); обе стороны подменяют один и тот же файл.
 2. `node .runtime/perf-step18/series.mjs .runtime/perf-step18/plan-step18.json` — строго, без
    `--allow-load`: city ×4 пары (on/off, off/on, on/off, off/on), world-crowd-64 ×2, movement ×2.

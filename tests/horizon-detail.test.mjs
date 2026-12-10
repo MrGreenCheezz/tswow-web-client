@@ -2,15 +2,15 @@
 // windows, its streaming and upload budget, the shader it installs and who gets it.
 import assert from "node:assert/strict";
 import test from "node:test";
-import { lightingClassicLook } from "../dist/code/browser/LightingQuality.js";
+import { lightingClassicLook } from "../dist/code/browser/lighting/LightingQuality.js";
 import { methodHarness, rendererSource, withInertFields } from "./source-pins.mjs";
 import * as THREE from "three";
 import {
   HORIZON_DETAIL_LEVELS, HORIZON_DETAIL_UPLOADS_PER_FRAME, HorizonDetail, horizonDetailBytes,
   horizonDetailFragment, horizonDetailSlot, horizonDetailWindow,
-} from "../dist/code/browser/HorizonDetail.js";
-import { HorizonMaterialSelector } from "../dist/code/browser/HorizonMaterial.js";
-import { createWorldLightUniforms } from "../dist/code/browser/WorldLighting.js";
+} from "../dist/code/browser/terrain/HorizonDetail.js";
+import { HorizonMaterialSelector } from "../dist/code/browser/terrain/HorizonMaterial.js";
+import { createWorldLightUniforms } from "../dist/code/browser/lighting/WorldLighting.js";
 
 test("a tile's slot is its grid coordinate modulo the window, negative-safe", () => {
   assert.equal(horizonDetailSlot(49, 6), 1);

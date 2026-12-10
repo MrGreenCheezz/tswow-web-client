@@ -14,7 +14,7 @@ globalThis.document ??= {
 globalThis.localStorage ??= { getItem() { return null; }, setItem() {} };
 
 const { game } = await import("../dist/code/browser/game/Context.js");
-const { syncMountSpellIds } = await import("../dist/code/browser/MountSpells.js");
+const { syncMountSpellIds } = await import("../dist/code/browser/game/MountSpells.js");
 const { autoRangedLimits } = await import("../dist/code/browser/game/Targeting.js");
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
 

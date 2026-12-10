@@ -15,9 +15,9 @@ import { game } from "../game/Context.js";
 import { itemUseSpellId, requestInventoryItemUse } from "../game/GroundTarget.js";
 import { itemUseCooldownBlock } from "../game/ItemUseCooldown.js"; // 3.47 (12.10)
 import { globalCooldownEndFor } from "../game/PredictedGlobalCooldown.js"; // L13 5.30
-import { playerInventory } from "../Inventory.js";
-import { refuseSpellOnCooldown, spellPowerAvailable } from "../SpellCastGuard.js"; // 3.47: + the refusal
-import { spellButtonUsable } from "../SpellMetadata.js";
+import { playerInventory } from "../game/Inventory.js";
+import { refuseSpellOnCooldown, spellPowerAvailable } from "../game/SpellCastGuard.js"; // 3.47: + the refusal
+import { spellButtonUsable } from "../data/SpellMetadata.js";
 import { redrawActionBar } from "./HtmlWindowHosts.js";
 import { mainPageViewable } from "./ActionBarStockLayout.js"; // L7 4.16b
 import { wearEquipmentSetByIndex } from "./EquipmentSetUse.js";

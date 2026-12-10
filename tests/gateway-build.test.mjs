@@ -74,9 +74,9 @@ test("the gateway reaches browser modules only through type imports", () => {
   assert.deepEqual(runtimeBrowserImports(root), []);
   const dir = fixture({
     "tsconfig.gateway.json": GATEWAY_CONFIG,
-    "src/gateway/main.ts": 'import type { Wvm } from "../browser/Wvm.js";\nimport { helper } from "../world/Helper.js";\n',
+    "src/gateway/main.ts": 'import type { Wvm } from "../browser/models/Wvm.js";\nimport { helper } from "../world/Helper.js";\n',
     "src/world/Helper.ts": 'import { draw } from "../browser/Draw.js";\nexport const helper = draw;\n',
-    "src/browser/Wvm.ts": "export interface Wvm { readonly x: number }\n",
+    "src/browser/models/Wvm.ts": "export interface Wvm { readonly x: number }\n",
     "src/browser/Draw.ts": "export const draw = 1;\n",
   });
   try {

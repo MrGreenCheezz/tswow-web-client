@@ -15,9 +15,9 @@ import { assertGuard, assertOrder, callArguments, initializerOf, rendererMember 
 import { encodeWmoDoodadList } from "../tools/wmo-doodad-list.mjs";
 import { worldDoodad } from "../tools/generate-visual-tile.mjs";
 import { wmoDependencies } from "../tools/wmo-visual.mjs";
-import { gameObjectDoodadsFor, placeWmoDoodad } from "../dist/code/browser/GameObjectDoodads.js";
-import { WmoDoodadClient, parseWmoDoodadList, wmoDoodadsUrl } from "../dist/code/browser/WmoDoodadClient.js";
-import { placeEnvironmentNode } from "../dist/code/browser/WorldRenderer3D.js";
+import { gameObjectDoodadsFor, placeWmoDoodad } from "../dist/code/browser/gameobjects/GameObjectDoodads.js";
+import { WmoDoodadClient, parseWmoDoodadList, wmoDoodadsUrl } from "../dist/code/browser/wmo/WmoDoodadClient.js";
+import { placeEnvironmentNode } from "../dist/code/browser/render/WorldRenderer3D.js";
 import { startGateway } from "../dist/code/gateway/Gateway.js";
 
 let archives;

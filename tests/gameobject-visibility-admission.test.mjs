@@ -3,15 +3,15 @@ import test from "node:test";
 import * as THREE from "three";
 import ts from "typescript";
 
-import { selectGameObjectAdmission } from "../dist/code/browser/RenderAdmission.js";
+import { selectGameObjectAdmission } from "../dist/code/browser/render/RenderAdmission.js";
 import {
   conservativeGameObjectVisibilityRadius,
   conservativeGameObjectVisibilityRadiusValues,
   gameObjectWireIsMovingTransport,
   unitSphereVisibleInFrustum,
-} from "../dist/code/browser/WorldRenderer3D.js";
-import * as transportAdmission from "../dist/code/browser/GameObjectTransportAdmission.js";
-import { hypot2 } from "../dist/code/browser/GroundCover.js";
+} from "../dist/code/browser/render/WorldRenderer3D.js";
+import * as transportAdmission from "../dist/code/browser/gameobjects/GameObjectTransportAdmission.js";
+import { hypot2 } from "../dist/code/browser/terrain/GroundCover.js";
 import { UPDATE_FIELDS } from "../dist/code/generated/updateFields.js";
 import { gameObjectNodeYaw } from "../dist/code/world/GameObjectModelFrame.js";
 import { fieldFloat } from "../dist/code/world/WorldState.js";
@@ -388,7 +388,7 @@ test("game-object admission stamps only the current model identity and resets tr
     "the pushed lookups carry the metadata revision beside the rows");
   assert.ok(squeezed(await readSource("browser/game/Loop.ts")).includes("gameObjectMetadata:game.gameObjectMetadata"),
     "the live draw path supplies the metadata revision");
-  assert.ok(squeezed(await readSource("browser/LiveFormalRenderBenchmarkHost.ts")).includes("gameObjectMetadata:resources.gameObjectMetadata"),
+  assert.ok(squeezed(await readSource("browser/bench/LiveFormalRenderBenchmarkHost.ts")).includes("gameObjectMetadata:resources.gameObjectMetadata"),
     "the formal replay draw path supplies the same metadata revision contract");
 
   // OBJECT_FIELD_ENTRY keys transport paths: a changed entry restarts the phase and is installed before the path

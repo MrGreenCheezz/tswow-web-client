@@ -43,7 +43,7 @@ import { STATUS_IN_PROGRESS } from "../../world/PvpProtocol.js";
 import type { VehicleCatalog } from "../../world/VehicleDbc.js";
 import { unitVehicleGuid } from "../../world/VehicleSeatModel.js";
 import { isWorldObjectDead, type WorldObjectState } from "../../world/WorldState.js";
-import { hasMapBounds, worldMapPoint } from "../MinimapGeometry.js";
+import { hasMapBounds, worldMapPoint } from "../minimap/MinimapGeometry.js";
 import type { FrameXmlBattlefieldVehicle, FrameXmlMapSource } from "./FrameXmlMap.js";
 import { frameXmlRaceSide } from "./FrameXmlScoreboard.js";
 

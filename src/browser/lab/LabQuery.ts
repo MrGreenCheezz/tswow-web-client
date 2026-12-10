@@ -5,9 +5,9 @@
 // "hair=4" silently becoming style 0 — would make every observation it produces worthless.
 
 import type { EquippedItem } from "../../gateway/CharacterAppearance.js";
-import { SHEATH_MELEE, SHEATH_RANGED, SHEATH_UNARMED } from "../Attachment.js";
-import { CHARACTER_APPEARANCE_VERSION } from "../CharacterAtlas.js";
-import { gatewayOrigin } from "../Environment.js";
+import { SHEATH_MELEE, SHEATH_RANGED, SHEATH_UNARMED } from "../models/Attachment.js";
+import { CHARACTER_APPEARANCE_VERSION } from "../models/CharacterAtlas.js";
+import { gatewayOrigin } from "../data/Environment.js";
 
 export interface LabLook {
   race: number;

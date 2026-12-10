@@ -2,13 +2,13 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
 import { rendererHarness, withInertFields } from './source-pins.mjs';
-import * as rendererExports from '../dist/code/browser/WorldRenderer3D.js';
-import {applyBlendMode, cloneMaterialFaded} from '../dist/code/browser/ModelBuild.js';
-import {gameObjectModelAlphaOf, gameObjectSpawnAlpha} from '../dist/code/browser/GameObjectSpawnFade.js'; // 15.11 (6.11, fade9)
-import {glowBodyMeshes, makeGlowBody, mountGlowBodies} from '../dist/code/browser/WeaponGlowBody.js'; // 05.10: ревью E2
-import {attachGlowAnchors, glowAnchorsOf, glowPlacement} from '../dist/code/browser/WeaponGlow.js'; // 05.10: ревью E2
-import {fadedDepthWrite} from '../dist/code/browser/FadeDepth.js'; // 22.10 (7.42)
-import {bowDrawMeshes} from '../dist/code/browser/BowDrawVisuals.js'; // 5.05 (15.11, bow9)
+import * as rendererExports from '../dist/code/browser/render/WorldRenderer3D.js';
+import {applyBlendMode, cloneMaterialFaded} from '../dist/code/browser/models/ModelBuild.js';
+import {gameObjectModelAlphaOf, gameObjectSpawnAlpha} from '../dist/code/browser/gameobjects/GameObjectSpawnFade.js'; // 15.11 (6.11, fade9)
+import {glowBodyMeshes, makeGlowBody, mountGlowBodies} from '../dist/code/browser/effects/WeaponGlowBody.js'; // 05.10: ревью E2
+import {attachGlowAnchors, glowAnchorsOf, glowPlacement} from '../dist/code/browser/effects/WeaponGlow.js'; // 05.10: ревью E2
+import {fadedDepthWrite} from '../dist/code/browser/units/FadeDepth.js'; // 22.10 (7.42)
+import {bowDrawMeshes} from '../dist/code/browser/effects/BowDrawVisuals.js'; // 5.05 (15.11, bow9)
 
 // 13.09 (09.12, lane look): compiled from the members' own text by the shared harness (tests/source-pins.mjs).
 const Harness = await rendererHarness(['#applyUnitOpacity', '#releaseUnitOpacity', '#unitOpacityStale',

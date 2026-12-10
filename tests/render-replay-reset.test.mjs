@@ -10,18 +10,18 @@ import {
   resetRibbonSystem,
   stepParticles,
   stepRibbon,
-} from "../dist/code/browser/Particles.js";
+} from "../dist/code/browser/effects/Particles.js";
 import {
   buildModelEffects,
   disposeModelEffects,
   resetModelEffects,
   updateModelEffects,
-} from "../dist/code/browser/ParticleRender.js";
+} from "../dist/code/browser/effects/ParticleRender.js";
 import {
   modelEffectSeed,
   validateReplayEpochBoundary,
   validateRenderEvolutionMode,
-} from "../dist/code/browser/WorldRenderer3D.js";
+} from "../dist/code/browser/render/WorldRenderer3D.js";
 
 const IDENTITY = new THREE.Matrix4().elements;
 const VIEW = { rightX: 1, rightY: 0, rightZ: 0, upX: 0, upY: 1, upZ: 0 };

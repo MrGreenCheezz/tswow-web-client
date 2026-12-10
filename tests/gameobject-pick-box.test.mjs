@@ -5,8 +5,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import * as THREE from "three";
 import { UPDATE_FIELDS } from "../dist/code/generated/updateFields.js";
-import { SimpleScene, createCamera, projectPoint } from "../dist/code/browser/SimpleScene.js";
-import { modelPickBox } from "../dist/code/browser/GameObjectPickBox.js";
+import { SimpleScene, createCamera, projectPoint } from "../dist/code/browser/ui/SimpleScene.js";
+import { modelPickBox } from "../dist/code/browser/gameobjects/GameObjectPickBox.js";
 import { gameObjectWorldRotation, placedBoxCorners } from "../dist/code/world/GameObjectModelFrame.js";
 
 const WIDTH = 1280;

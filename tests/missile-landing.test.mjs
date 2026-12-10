@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   clearProjectileFlights, flyMissileInstance, missileLandedAt, missileSample, setProjectilePosition,
-} from "../dist/code/browser/MissileFlight.js";
-import { landImpacts } from "../dist/code/browser/MissileLanding.js";
-import { planSpellVisual } from "../dist/code/browser/SpellVisuals.js";
+} from "../dist/code/browser/effects/MissileFlight.js";
+import { landImpacts } from "../dist/code/browser/effects/MissileLanding.js";
+import { planSpellVisual } from "../dist/code/browser/effects/SpellVisuals.js";
 
 // 15.11 (11.02): SMSG_SET_PROJECTILE_POSITION reaches the drawn missiles (0x008005a0 → 0x006ff2c0, 0x007015d0's
 // 0x400000 landing) and the landing's ImpactAreaKit stands at +0x44 — the point it stopped at (0x00700e20 →

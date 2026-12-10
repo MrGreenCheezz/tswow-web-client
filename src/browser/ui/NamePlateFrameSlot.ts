@@ -3,7 +3,7 @@
  * FrameXML world is mounted. A file of its own, importing nothing but types: SimpleScene is imported by renderer-side
  * modules, and the host's own imports (settings, the FrameXML runtime) must not follow it there.
  */
-import type { PlateBox, PlateData } from "../NamePlate.js";
+import type { PlateBox, PlateData } from "./NamePlate.js";
 
 /** One plate the scene placed this frame: its box in the overlay's CSS pixels and what it says. */
 export interface NamePlateFramePlacement {

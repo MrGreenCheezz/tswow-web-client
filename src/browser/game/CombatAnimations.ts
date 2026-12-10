@@ -15,7 +15,7 @@
 
 import { ANIMATION_FALLBACK, ANIMATION_IDS } from "../../generated/animations.js";
 import { HITINFO_OFFHAND } from "../../world/CombatProtocol.js";
-import { PARRY_UNARMED, weaponAnimTable, type WeaponAnimTable, type WeaponHand } from "../WeaponAnimations.js";
+import { PARRY_UNARMED, weaponAnimTable, type WeaponAnimTable, type WeaponHand } from "../units/WeaponAnimations.js";
 
 /**
  * What the victim of a swing does. 05.10-A7a-D2: `standWound` is Wow.exe's flinch of a victim with

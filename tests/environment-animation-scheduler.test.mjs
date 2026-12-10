@@ -5,7 +5,7 @@ import {
   ENVIRONMENT_ANIMATION_LOAD_CONCURRENCY,
   ENVIRONMENT_ANIMATION_QUEUE_LIMIT,
   EnvironmentClient,
-} from "../dist/code/browser/Terrain.js";
+} from "../dist/code/browser/terrain/Terrain.js";
 
 const settle = async (turns = 6) => {
   for (let turn = 0; turn < turns; turn++) await new Promise((resolve) => setImmediate(resolve));

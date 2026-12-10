@@ -10,9 +10,9 @@ import test from "node:test";
 import * as THREE from "three";
 import { m2Animations, parseM2 } from "../tools/m2.mjs";
 import { encodeWvm9 } from "../tools/wvm.mjs";
-import { decodeWvm9 } from "../dist/code/browser/Wvm.js";
-import { EVERY_GEOSET, buildModel, updateBatchColours } from "../dist/code/browser/ModelBuild.js";
-import { ModelTextureLoader, substituteMissingPixel } from "../dist/code/browser/TextureLoad.js";
+import { decodeWvm9 } from "../dist/code/browser/models/Wvm.js";
+import { EVERY_GEOSET, buildModel, updateBatchColours } from "../dist/code/browser/models/ModelBuild.js";
+import { ModelTextureLoader, substituteMissingPixel } from "../dist/code/browser/data/TextureLoad.js";
 
 let archives;
 try {

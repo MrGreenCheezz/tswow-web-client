@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import * as THREE from "three";
 
-import { setRecencyStampLimitForTests } from "../dist/code/browser/RecencyStamps.js";
-import { ModelTextureLoader } from "../dist/code/browser/TextureLoad.js";
-import { WorldMaterialCache } from "../dist/code/browser/WorldMaterialCache.js";
+import { setRecencyStampLimitForTests } from "../dist/code/browser/render/RecencyStamps.js";
+import { ModelTextureLoader } from "../dist/code/browser/data/TextureLoad.js";
+import { WorldMaterialCache } from "../dist/code/browser/render/WorldMaterialCache.js";
 
 // P1-11 (ENV-2, first half): `commitPins` returns at once when it is handed the committed pins over
 // a cache and loader that have not moved since a pass that changed nothing, and the full pass asks

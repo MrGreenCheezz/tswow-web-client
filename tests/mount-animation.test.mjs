@@ -8,14 +8,14 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import * as THREE from "three";
 import { encodeWvaAnimations } from "../tools/wvm.mjs";
-import { decodeWvaAnimations } from "../dist/code/browser/Wvm.js";
+import { decodeWvaAnimations } from "../dist/code/browser/models/Wvm.js";
 import {
   GAIT_MAX_TIME_SCALE, GAIT_MIN_TIME_SCALE,
   chooseAnimation, gaitTimeScale, mountPose, mountPoseTransition, mountedRiderAnimations,
   needsSidecarAnimations, poseAnimation, resolveAnimation, resolveMountedRiderAnimation,
   unitTravelSpeed,
   addSkinnedClips, instantiateSkinned, skinnedClipsBoneSpan,
-} from "../dist/code/browser/AnimatedModel.js";
+} from "../dist/code/browser/models/AnimatedModel.js";
 import {
   ANIMATION_DATA_AVAILABLE, ANIMATION_FALLBACK, ANIMATION_IDS, BASE_ANIMATIONS,
 } from "../dist/code/generated/animations.js";

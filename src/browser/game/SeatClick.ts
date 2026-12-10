@@ -1,7 +1,7 @@
 import { isPlayerGhost } from "../../world/Fields.js";
 import { seatAllowsInteraction } from "../../world/SeatInteraction.js";
 import type { WorldObjectState } from "../../world/WorldState.js";
-import { vehicleCatalog } from "../VehicleClient.js";
+import { vehicleCatalog } from "../data/VehicleClient.js";
 import { canAttackUnit } from "./Targeting.js";
 
 /** The parts of `WorldClient` the gate reads and drives. */

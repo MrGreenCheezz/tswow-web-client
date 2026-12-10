@@ -13,7 +13,7 @@ import zlib from "node:zlib";
 const { encodeSpellInfoTable, SpellInfoTable, SPELL_INFO_ROW_KEYS, SPELL_INFO_TABLE_PATH, SPELL_INFO_TABLE_VERSION } =
   await import("../dist/code/world/SpellInfoTable.js");
 const { serveSpellInfoTable } = await import("../dist/code/gateway/SpellInfoTableRoute.js");
-const { SpellInfoTableClient } = await import("../dist/code/browser/SpellInfoTableClient.js");
+const { SpellInfoTableClient } = await import("../dist/code/browser/data/SpellInfoTableClient.js");
 const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");
 const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
 

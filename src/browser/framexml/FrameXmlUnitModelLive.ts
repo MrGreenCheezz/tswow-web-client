@@ -13,14 +13,14 @@ import { UPDATE_FIELDS } from "../../generated/updateFields.js";
 import type { WorldObjectState } from "../../world/WorldState.js";
 import type { GlueModelSource } from "../glue/GlueModelStage.js";
 import type { GlueWornPiece } from "../glue/GlueWornPieces.js"; // 15.11 6.18
-import type { CreatureModelClient, UnitModel } from "../CreatureModelClient.js";
-import type { ItemMetadataClient } from "../ItemMetadata.js";
+import type { CreatureModelClient, UnitModel } from "../data/CreatureModelClient.js";
+import type { ItemMetadataClient } from "../data/ItemMetadata.js";
 import {
   attachedGlow, enchantGlowSource, enchantGlowTables, itemEnchantments, type GlowSource, type ItemEnchantmentClient,
-} from "../ItemEnchantments.js"; // 15.11 6.14
-import { attachedOf } from "../NpcWeapons.js"; // 15.11 6.18
-import { sheatheOf, worldAttachmentPoint } from "../SheathPoints.js"; // 15.11 6.18
-import { glowSlotsKey } from "../WeaponGlow.js"; // 15.11 6.14
+} from "../data/ItemEnchantments.js"; // 15.11 6.14
+import { attachedOf } from "../units/NpcWeapons.js"; // 15.11 6.18
+import { sheatheOf, worldAttachmentPoint } from "../units/SheathPoints.js"; // 15.11 6.18
+import { glowSlotsKey } from "../effects/WeaponGlow.js"; // 15.11 6.14
 import { game } from "../game/Context.js";
 import { unitModelFor, type MirrorImageSource } from "../ui/UnitModels.js";
 import type { FrameXmlUnitModelHost } from "./FrameXmlUnitModel.js";

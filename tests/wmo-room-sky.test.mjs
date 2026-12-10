@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { wmoGroupShowsSky } from "../dist/code/browser/WmoCameraWalk.js";
+import { wmoGroupShowsSky } from "../dist/code/browser/wmo/WmoCameraWalk.js";
 
 const MEASURED = [
   // Flags of the group under the camera, and whether Wow.exe drew the sky.

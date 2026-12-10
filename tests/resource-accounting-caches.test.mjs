@@ -3,16 +3,16 @@ import test from "node:test";
 import { functionSource, readSource, rendererMember } from "./source-pins.mjs";
 import * as THREE from "three";
 
-import { ResourceAccountingLedger, visitMaterialTextures } from "../dist/code/browser/ResourceAccounting.js";
-import { visitModelEffectsResources } from "../dist/code/browser/ParticleRender.js";
-import { EnvironmentClient } from "../dist/code/browser/Terrain.js";
-import { LiquidTextureClient } from "../dist/code/browser/Water.js";
-import { WeatherEffect } from "../dist/code/browser/WeatherEffect.js";
-import { ModelTextureLoader } from "../dist/code/browser/TextureLoad.js";
+import { ResourceAccountingLedger, visitMaterialTextures } from "../dist/code/browser/render/ResourceAccounting.js";
+import { visitModelEffectsResources } from "../dist/code/browser/effects/ParticleRender.js";
+import { EnvironmentClient } from "../dist/code/browser/terrain/Terrain.js";
+import { LiquidTextureClient } from "../dist/code/browser/water/Water.js";
+import { WeatherEffect } from "../dist/code/browser/sky/WeatherEffect.js";
+import { ModelTextureLoader } from "../dist/code/browser/data/TextureLoad.js";
 import {
   GROUND_COVER_SIZE, GROUND_COVER_MAGIC, GroundCoverClient,
-} from "../dist/code/browser/GroundCover.js";
-import { HorizonClient } from "../dist/code/browser/Horizon.js";
+} from "../dist/code/browser/terrain/GroundCover.js";
+import { HorizonClient } from "../dist/code/browser/terrain/Horizon.js";
 
 const settle = () => new Promise((resolve) => setImmediate(resolve));
 

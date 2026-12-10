@@ -6,7 +6,7 @@ import {
 import {
   GATEWAY_RESTARTING, describeFailure, WORLD_CONNECTION_LOST, worldConnectionLost,
 } from "../dist/code/browser/glue/GlueMessages.js";
-import { GATEWAY_RESTARTING_MESSAGE } from "../dist/code/browser/PatchChainChanged.js";
+import { GATEWAY_RESTARTING_MESSAGE } from "../dist/code/browser/data/PatchChainChanged.js";
 import { enterWorldRefusal } from "../dist/code/browser/glue/GlueEnterGate.js";
 import { TransportClosedError } from "../dist/code/transport/WebSocketByteStream.js";
 

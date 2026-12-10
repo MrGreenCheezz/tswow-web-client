@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { encodeWvaAnimations } from '../tools/wvm.mjs';
-import { decodeWvaAnimations } from '../dist/code/browser/Wvm.js';
-import { decodedAnimationResidencyCost, decodedResidencyCost } from '../dist/code/browser/Terrain.js';
+import { decodeWvaAnimations } from '../dist/code/browser/models/Wvm.js';
+import { decodedAnimationResidencyCost, decodedResidencyCost } from '../dist/code/browser/terrain/Terrain.js';
 
 const arrayBuffer = (bytes) => bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
 // 05.10 suite-fix: linear (M2Track.interpolation 1) like nearly every real clip track; since

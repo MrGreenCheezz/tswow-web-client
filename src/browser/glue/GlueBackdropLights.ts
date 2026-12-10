@@ -28,8 +28,8 @@
  */
 
 import * as THREE from "three";
-import { sampleTrack } from "../Particles.js";
-import type { WvmLight, WvmModel } from "../Wvm.js";
+import { sampleTrack } from "../effects/Particles.js";
+import type { WvmLight, WvmModel } from "../models/Wvm.js";
 
 /** `M2Light.type` of a point light (LocalLighting.ts reads the same records in the world). */
 const M2_LIGHT_POINT = 1;

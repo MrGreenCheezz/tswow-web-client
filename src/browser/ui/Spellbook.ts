@@ -1,5 +1,5 @@
 import { game } from "../game/Context.js";
-import { spellButtonUsable, type SpellMetadata } from "../SpellMetadata.js";
+import { spellButtonUsable, type SpellMetadata } from "../data/SpellMetadata.js";
 import { ensureSpellNames } from "./SpellNames.js";
 import { PET_SPELL_DRAG_FORMAT, SPELLBOOK_PET_TAB, nativePetBook, petBookAutocast, petBookTab, type PetBookRow } from "./PetSpellbook.js";
 import { clearPetBookCooldowns, registerPetBookCooldown, updatePetBookCooldowns } from "./PetSpellbook.js"; // L7 4.03

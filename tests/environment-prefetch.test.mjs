@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { EnvironmentClient, ENVIRONMENT_MODEL_QUEUE_LIMIT } from '../dist/code/browser/Terrain.js';
-import { IMAGE_RETRY_BACKOFF_MS } from '../dist/code/browser/CharacterAtlas.js';
+import { EnvironmentClient, ENVIRONMENT_MODEL_QUEUE_LIMIT } from '../dist/code/browser/terrain/Terrain.js';
+import { IMAGE_RETRY_BACKOFF_MS } from '../dist/code/browser/models/CharacterAtlas.js';
 
 const settle = async () => {
   for (let turn = 0; turn < 4; turn++) await new Promise(resolve => setImmediate(resolve));

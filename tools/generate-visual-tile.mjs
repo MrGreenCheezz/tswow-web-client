@@ -358,7 +358,7 @@ async function cachedEffectiveWmoDoodadSets(rootData, rootPath, groupPaths, arch
   return sets;
 }
 
-/** `terrainGrid` of `src/browser/Terrain.ts`, one axis: -1 off the map. */
+/** `terrainGrid` of `src/browser/terrain/Terrain.ts`, one axis: -1 off the map. */
 const GRID_SIZE = 533.3333333333334;
 function gridAxis(value) {
   if (!Number.isFinite(value) || value < -32 * GRID_SIZE || value > 32 * GRID_SIZE) return -1;
@@ -404,7 +404,7 @@ async function ownTileRecords(objects, doodadParents, mapName, gridX, gridY, arc
   return kept;
 }
 
-// Exported for 12.10 6.25: a game object's WMO doodads (`src/browser/GameObjectDoodads.ts`) must land
+// Exported for 12.10 6.25: a game object's WMO doodads (`src/browser/gameobjects/GameObjectDoodads.ts`) must land
 // where this puts a placed WMO's.
 export function worldDoodad(placement, doodad, doodadIndex, v5 = false) {
   const parentRotation = mappedRotation(placement.rotationX, placement.rotationY, placement.rotationZ);

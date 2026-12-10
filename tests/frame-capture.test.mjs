@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { FrameCapture, captureScriptFile } from '../dist/code/browser/FrameCapture.js';
+import { FrameCapture, captureScriptFile } from '../dist/code/browser/render/FrameCapture.js';
 
 test('a between-callback hitch is recorded even when both CPU callbacks are cheap', () => {
   const capture = new FrameCapture(100);
@@ -77,7 +77,7 @@ test('invalid/backwards samples and pre-capture events cannot pollute statistics
 });
 
 test('script attribution excludes credentials, host, directories and URL parameters', () => {
-  assert.equal(captureScriptFile('http://user:secret@localhost:5173/src/browser/Terrain.ts?token=secret#secret'), 'Terrain.ts');
+  assert.equal(captureScriptFile('http://user:secret@localhost:5173/src/browser/terrain/Terrain.ts?token=secret#secret'), 'Terrain.ts');
   assert.equal(captureScriptFile('data:text/javascript,secret'), 'unavailable');
   assert.equal(captureScriptFile('file:///C:/private/secret.js'), 'unavailable');
   assert.equal(captureScriptFile(''), 'unavailable');

@@ -2,8 +2,8 @@ import { UPDATE_FIELDS } from "../../generated/updateFields.js";
 import { runFrameTasks } from "../../transport/PacketPump.js";
 import { player } from "../../world/Fields.js";
 import { WorldObjectState, WorldState, isWorldObjectDead } from "../../world/WorldState.js";
-import { creatureIconSource } from "../CreatureMetadata.js";
-import { sweepUnitModels } from "../UnitModelRequests.js"; // P1-20c (corpses: 05.10-A7a-G2 6.05)
+import { creatureIconSource } from "../data/CreatureMetadata.js";
+import { sweepUnitModels } from "../units/UnitModelRequests.js"; // P1-20c (corpses: 05.10-A7a-G2 6.05)
 import { game } from "../game/Context.js";
 import { renderInventory } from "./Bags.js";
 import { setIconSource } from "./IconImage.js";

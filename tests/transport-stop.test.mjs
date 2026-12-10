@@ -15,7 +15,7 @@ import test from "node:test";
 // (0x007f7d30); the clock runs on until it crosses that point within a frame (0x007f7840 /
 // 0x007f77d0) and then holds there; ACTIVE resumes from that point at once (0x007f78c0). At creation
 // GO_DYNFLAG_LO_STOPPED (0x10) in GAMEOBJECT_DYNAMIC holds it straight away (0x007100d0 → 0x007f80a0).
-const motion = await import("../dist/code/browser/TransportMotion.js");
+const motion = await import("../dist/code/browser/gameobjects/TransportMotion.js");
 const ships = await import("../dist/code/gateway/TransportShipPaths.js");
 const { WorldState } = await import("../dist/code/world/WorldState.js");
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");

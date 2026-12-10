@@ -3,9 +3,9 @@ import test from "node:test";
 import { methodHarnessWith, rendererSource } from "./source-pins.mjs";
 import ts from "typescript";
 import * as THREE from "three";
-import { WmoGeometryBuild } from "../dist/code/browser/WmoGeometryBuild.js";
-import { FrameBuildBudget } from "../dist/code/browser/FrameBuildBudget.js";
-import { sameWmoSelection } from "../dist/code/browser/WmoGroupRange.js";
+import { WmoGeometryBuild } from "../dist/code/browser/wmo/WmoGeometryBuild.js";
+import { FrameBuildBudget } from "../dist/code/browser/render/FrameBuildBudget.js";
+import { sameWmoSelection } from "../dist/code/browser/wmo/WmoGroupRange.js";
 
 // 13.09 (09.12): compiled by `methodHarnessWith` from the renderer family. The instance stays plain (no
 // `withInertFields`): the room pass reads optional switches (`#sceneryShadowsApplied`, view layers) that must stay

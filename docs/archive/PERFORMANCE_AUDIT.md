@@ -931,7 +931,7 @@ GPU checkpoint содержит скользящее окно из 120 асин�
 исходный массив материалов и освобождаются копии. Новые копии также регистрируются в прогреве.
 Текущие 400 мс появления и шесть шагов для game objects сохранены.
 
-Изменённые файлы: `src/browser/WorldRenderer3D.ts`, `src/browser/ModelBuild.ts`.
+Изменённые файлы: `src/browser/render/WorldRenderer3D.ts`, `src/browser/models/ModelBuild.ts`.
 Регрессии: `tests/spawn-fade-materials.test.mjs`.
 
 ### 10.3. Проверка до/после
@@ -1047,7 +1047,7 @@ GPU используется аппаратно; запись не указыв�
 WVA вместо рекурсивного обхода каждого scalar/object. Точный учёт памяти не отключён:
 13 465 940 и 11 316 544 байта до/после, numeric array elements — 0. Проверены shared views
 и общие backing stores между clips; ограничения отдельных записей и LRU продолжают работать.
-Изменены `src/browser/Wvm.ts`, `src/browser/Terrain.ts`.
+Изменены `src/browser/models/Wvm.ts`, `src/browser/terrain/Terrain.ts`.
 
 **Текстуры.** `ModelBuild` раньше вызывал uncached loader для каждого batch, в том числе
 при одинаковом URL. В изолированной сборке всех geosets NightElfMale это 72 загрузки
@@ -1057,7 +1057,7 @@ wrap, transform и прочие настройки не смешиваются, 
 Исходные uncached handles и views освобождаются существующим владельцем built model;
 глобального кеша без лимита не добавлено. Переданные body atlases остаются внешними,
 borrowed spell textures сохраняют свой контракт. Готовность/ошибка асинхронной загрузки
-передаётся всем views. Изменены `src/browser/ModelBuild.ts`, `src/browser/WorldRenderer3D.ts`.
+передаётся всем views. Изменены `src/browser/models/ModelBuild.ts`, `src/browser/render/WorldRenderer3D.ts`.
 
 ### 11.3. Проверка на GPU и точность данных
 

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import * as THREE from "three";
-import { applyFogMode, fogModeBody } from "../dist/code/browser/ModelBuild.js";
+import { applyFogMode, fogModeBody } from "../dist/code/browser/models/ModelBuild.js";
 
 // 15.11 (6.11 follow-up): an M2 draw's fog colour by blend, Wow.exe 0x0081fb10 reading 0x00a45390:
 // {0: scene, 1: scene, 2: scene, 3: black, 4: black, 5: white, 6: grey 0x808080, 7: none}; the stand's mod2x batches

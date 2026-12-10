@@ -12,7 +12,7 @@ import {
   MOVEMENT_FLAGS2, VEHICLE_DEFAULT_PITCH_LIMIT, VEHICLE_FLAG_CAMERA_PITCH, VEHICLE_FLAG_MOUSE_PITCH, clampVehicleFacing,
   clampVehiclePitch, moverVehicleRules, vehicleMovementFlags2, vehicleMoverRules, vehicleSteerPitchesFromCamera,
 } from "../dist/code/browser/input/VehicleMovementFlags.js";
-import { startVehicleData, vehicleCatalog } from "../dist/code/browser/VehicleClient.js";
+import { startVehicleData, vehicleCatalog } from "../dist/code/browser/data/VehicleClient.js";
 import { OPCODES } from "../dist/code/generated/opcodes.js";
 import { UPDATE_FIELDS } from "../dist/code/generated/updateFields.js";
 import { MOVEMENT_FLAGS, buildMovementPacket, parseMovementPacket, writeMovementInfo } from "../dist/code/world/MovementProtocol.js";

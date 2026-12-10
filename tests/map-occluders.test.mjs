@@ -12,13 +12,13 @@ import * as THREE from "three";
 import {
   buildMapOccluderVolumes, createMapOccluderFrame, createMapOccluderVolumes, mapOccluderVolumesInModel,
   mapOccluderMode, mapOccludersForModel, mapOccludersHidePoints, mapOccludersHideSphere, wmoOccludersApply,
-} from "../dist/code/browser/MapOccluders.js";
-import { MapOccluderClient, parseMapOccluderBody } from "../dist/code/browser/MapOccluderClient.js";
+} from "../dist/code/browser/terrain/MapOccluders.js";
+import { MapOccluderClient, parseMapOccluderBody } from "../dist/code/browser/terrain/MapOccluderClient.js";
 import { parseMapOccluders, readMapOccluders } from "../dist/code/gateway/MapOccluderTable.js";
 import {
   createWmoPortalFrustaScratch, walkWmoPortalFrusta, wmoDoorViewDepth, wmoPortalAsksOccluders,
-} from "../dist/code/browser/WmoPortalFrusta.js";
-import { wmoPortalPlanes } from "../dist/code/browser/WmoCameraWalk.js";
+} from "../dist/code/browser/wmo/WmoPortalFrusta.js";
+import { wmoPortalPlanes } from "../dist/code/browser/wmo/WmoCameraWalk.js";
 
 const WOW_TO_THREE = new THREE.Matrix4().set(1, 0, 0, 0, 0, 0, 1, 0, 0, -1, 0, 0, 0, 0, 0, 1);
 /** The eye at the origin, looking along WoW +y (this client's -z), 90 degrees, square. */

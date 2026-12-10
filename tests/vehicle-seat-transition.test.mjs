@@ -8,7 +8,7 @@ import * as THREE from "three";
 import {
   SEAT_TRANSITION_FLAGS, VehicleSeatTransitions, seatTransitionArc, seatTransitionArcs, seatTransitionBlend,
   seatTransitionDelay, seatTransitionMotion,
-} from "../dist/code/browser/VehicleSeatTransition.js";
+} from "../dist/code/browser/units/VehicleSeatTransition.js";
 
 const F = SEAT_TRANSITION_FLAGS;
 // Seat 305 of the dataset: speed 7, gravity 19.29, 0.6…1 s, arc 1.5…4 yards. Both exit bits, as 521 of the 720 seats.
@@ -122,7 +122,7 @@ test("2.11: scenery emitters hang from its bones or its node, never from the wor
 });
 
 test("6.40: a ring in the air stays flat; near the ground it still follows it", async () => {
-  const { buildSelectionRingGeometry, updateSelectionRing, SELECTION_RING_ALOFT } = await import("../dist/code/browser/WorldRenderer3D.js");
+  const { buildSelectionRingGeometry, updateSelectionRing, SELECTION_RING_ALOFT } = await import("../dist/code/browser/render/WorldRenderer3D.js");
   const geometry = buildSelectionRingGeometry();
   const wavy = (x) => 100 + (x > 0 ? 1 : 0);
   const heights = () => {
@@ -138,7 +138,7 @@ test("6.40: a ring in the air stays flat; near the ground it still follows it", 
 });
 
 test("the pose on the way: EnterAnimStart then EnterAnimLoop in, ExitAnimStart then ExitAnimLoop out, each a pose of its own", async () => {
-  const { vehicleSeatTransitionPose, vehiclePassengerSeatPose, vehicleSeatTransition } = await import("../dist/code/browser/VehicleSeatPose.js");
+  const { vehicleSeatTransitionPose, vehiclePassengerSeatPose, vehicleSeatTransition } = await import("../dist/code/browser/units/VehicleSeatPose.js");
   const row = {
     ...seat(), id: 305, rideAnimStart: -1, rideAnimLoop: 91, rideUpperAnimStart: -1, rideUpperAnimLoop: -1,
     enterAnimStart: 37, enterAnimLoop: 38, exitAnimStart: 39, exitAnimLoop: 40, flags: F.ENTER | F.EXIT_FORCED | 0x2,

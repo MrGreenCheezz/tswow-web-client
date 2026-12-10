@@ -5,7 +5,7 @@ import test from "node:test";
 import {
   lightingProfile, normaliseLightingQuality, shadowMaterialEligible,
   stabiliseDirectionalShadowCenter, unitCastsEnhancedShadow,
-} from "../dist/code/browser/LightingQuality.js";
+} from "../dist/code/browser/lighting/LightingQuality.js";
 import {
   defaultSettings, parseSettings, settingDefinition,
 } from "../dist/code/browser/ui/SettingsModel.js";

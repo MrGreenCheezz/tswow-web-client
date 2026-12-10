@@ -5,11 +5,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import * as THREE from "three";
-import { WmoRangeTable } from "../dist/code/browser/WmoGroupRange.js";
-import { WMO_OPEN_AIR_ROOM_RANGE, wmoOpenAirRoomRange } from "../dist/code/browser/WmoOpenAir.js";
-import { boundDoodadClassLeash, clearDoodadModelBoxes, recordDoodadModelBox } from "../dist/code/browser/DoodadReach.js";
-import { admitEnvironmentInto, wmoShellRange } from "../dist/code/browser/WorldRenderer3D.js";
-import { FAITHFUL_ADMISSION_QUOTA, admissionQuota } from "../dist/code/browser/AdmissionQuotas.js";
+import { WmoRangeTable } from "../dist/code/browser/wmo/WmoGroupRange.js";
+import { WMO_OPEN_AIR_ROOM_RANGE, wmoOpenAirRoomRange } from "../dist/code/browser/wmo/WmoOpenAir.js";
+import { boundDoodadClassLeash, clearDoodadModelBoxes, recordDoodadModelBox } from "../dist/code/browser/wmo/DoodadReach.js";
+import { admitEnvironmentInto, wmoShellRange } from "../dist/code/browser/render/WorldRenderer3D.js";
+import { FAITHFUL_ADMISSION_QUOTA, admissionQuota } from "../dist/code/browser/lighting/AdmissionQuotas.js";
 
 const box = (x, z, size) => new THREE.Box3(new THREE.Vector3(x, 0, z), new THREE.Vector3(x + size, size, z + size));
 

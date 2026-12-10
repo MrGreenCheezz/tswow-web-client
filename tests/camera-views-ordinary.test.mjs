@@ -108,7 +108,7 @@ const movement = await import("../dist/code/browser/input/Movement.js");
 const commands = await import("../dist/code/browser/input/MovementCommands.js");
 // 3.11: the real CameraRig module was read only by the follow arithmetic test, gone with advanceCameraFollow.
 const { CameraViews, cameraViews, cameraYawOffFlip } = await import("../dist/code/browser/game/CameraViews.js"); // 3.11: cameraViews
-const { CAMERA_DEFAULT_DISTANCE, CAMERA_DEFAULT_PITCH } = await import("../dist/code/browser/SimpleScene.js");
+const { CAMERA_DEFAULT_DISTANCE, CAMERA_DEFAULT_PITCH } = await import("../dist/code/browser/ui/SimpleScene.js");
 const { OPCODES } = await import("../dist/code/generated/opcodes.js");
 usePanelHost({ viewport: document.body, attach() {} });
 

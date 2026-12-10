@@ -4,7 +4,7 @@ import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { readSource, rendererSource } from "./source-pins.mjs";
 import { encodeWvm9 } from "../tools/wvm.mjs";
-import { decodeWvm9 } from "../dist/code/browser/Wvm.js";
+import { decodeWvm9 } from "../dist/code/browser/models/Wvm.js";
 
 // R4.1 is deliberately offline-only. The proposed first broadened geometry slice is:
 //
@@ -641,15 +641,15 @@ test("nested parsed records are allowlisted without reading enumerable unknown g
 test("R4.1 remains offline and does not wire runtime ranges or the generator", async () => {
   // 13.09 (09.12): sources through the shared readers; the range by its exported value, not its declaration line.
   const renderer = await rendererSource();
-  const terrain = await readSource("browser/Terrain.ts");
+  const terrain = await readSource("browser/terrain/Terrain.ts");
   const generator = await readFile(new URL("../tools/generate-visual-model.mjs", import.meta.url), "utf8");
   for (const source of [renderer, terrain, generator]) {
     assert.doesNotMatch(source, /simplifySkinnedM2|m2-skinned-lod/i,
       "R4.1 low geometry must not be runtime/generator-wired yet");
   }
-  const { ENVIRONMENT_RANGE } = await import("../dist/code/browser/Terrain.js");
+  const { ENVIRONMENT_RANGE } = await import("../dist/code/browser/terrain/Terrain.js");
   assert.equal(ENVIRONMENT_RANGE, 400);
-  const { TerrainStreamingWindow } = await import("../dist/code/browser/TerrainStreaming.js");
+  const { TerrainStreamingWindow } = await import("../dist/code/browser/terrain/TerrainStreaming.js");
   const window = new TerrainStreamingWindow();
   assert.equal(window.update(0, 0, 0).visible.length, 9, "near terrain ring remains 3x3");
   assert.equal(window.update(0, 0, 0, false).visible.length, 9, "formal capture keeps the same ring");

@@ -1,7 +1,7 @@
 // 10.18 — why a page has no crowd pose worker is decided in one pure function and said out loud.
 import assert from "node:assert/strict";
 import test from "node:test";
-import { poseEngineAvailability } from "../dist/code/browser/PoseEngine.js";
+import { poseEngineAvailability } from "../dist/code/browser/models/PoseEngine.js";
 
 const capable = { crossOriginIsolated: true, Worker: class {}, SharedArrayBuffer, Atomics, location: { search: "" } };
 

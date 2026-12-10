@@ -201,7 +201,7 @@ export interface SpellVisualMissile {
   /**
    * SpellVisual.MissileDestinationAttachment, raw. 13.10: settled (Wow.exe 0x00732ff0, 0x007fabf0) — an index
    * into the 16-entry table 0x00adaa20 (0 head, 1 chest, 2 ground, 3/4 spell hands, 5 breath, …;
-   * browser/SpellVisualAttach.ts), or the attachment id itself when SpellVisual.Flags has 0x200 (`destRaw`).
+   * browser/effects/SpellVisualAttach.ts), or the attachment id itself when SpellVisual.Flags has 0x200 (`destRaw`).
    */
   dest?: number;
   /** 13.10: SpellVisual.Flags & 0x200 — `dest` (and a beam's MissileAttachment) is an attachment id, not an index. */

@@ -11,7 +11,7 @@ import {
   hashWorldReplayFrameOrder,
   hydrateWorldReplaySnapshot,
   validateWorldReplayObservation,
-} from "../dist/code/browser/BenchmarkReplay.js";
+} from "../dist/code/browser/bench/BenchmarkReplay.js";
 import { WorldState } from "../dist/code/world/WorldState.js";
 import { parseWeather } from "../dist/code/world/WorldMessageProtocol.js";
 import { parseMonsterMove } from "../dist/code/world/MonsterMoveProtocol.js";

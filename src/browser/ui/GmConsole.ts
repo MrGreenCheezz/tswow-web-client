@@ -1,6 +1,6 @@
 import { game } from "../game/Context.js";
-import { gatewayOrigin as defaultGatewayOrigin } from "../Environment.js";
-import { withGeneration } from "../GatewayGeneration.js";
+import { gatewayOrigin as defaultGatewayOrigin } from "../data/Environment.js";
+import { withGeneration } from "../data/GatewayGeneration.js";
 import { readField } from "../../world/Fields.js";
 import { CHAT_MSG_SYSTEM, type ChatMessage } from "../../world/ChatProtocol.js";
 import type { WorldClient } from "../../world/WorldClient.js";

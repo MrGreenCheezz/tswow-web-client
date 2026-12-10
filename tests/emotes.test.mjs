@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { emoteById, emoteSentence, emoteSoundId, emoteStandState, findEmote } from "../dist/code/world/EmoteRules.js";
 import { loadEmoteData } from "../dist/code/gateway/EmoteMetadata.js";
-import { EMOTE_ROUTE_VERSION, EmoteClient } from "../dist/code/browser/EmoteClient.js";
+import { EMOTE_ROUTE_VERSION, EmoteClient } from "../dist/code/browser/data/EmoteClient.js";
 import { dbcDirectory } from "../tools/paths.mjs";
 import {
   UNIT_STAND_STATE_KNEEL, UNIT_STAND_STATE_SIT, UNIT_STAND_STATE_SLEEP,

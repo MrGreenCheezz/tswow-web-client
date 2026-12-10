@@ -486,7 +486,7 @@ export interface EquippedItem {
   subClass?: number;
   /**
    * 05.10-A7a-G2 6.08: `item_template.sheath` from the item query, when it arrived. Browser-side only:
-   * it is not part of the look's key or request (browser/SheathPoints.ts reads it for the stowed point).
+   * it is not part of the look's key or request (browser/units/SheathPoints.ts reads it for the stowed point).
    */
   sheathe?: number;
 }
@@ -516,7 +516,7 @@ export interface AttachedModel {
   displayId?: number;
   /**
    * 05.10-A7a-G2 6.08: SheatheType, for a creature's held weapon (`Item.dbc` by entry, NpcWeapons.ts). The
-   * appearance route never sends it; a player's comes from the item query (browser/SheathPoints.ts).
+   * appearance route never sends it; a player's comes from the item query (browser/units/SheathPoints.ts).
    */
   sheathe?: number;
 }

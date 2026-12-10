@@ -16,7 +16,7 @@ test('freeze windows name source functions through the build source map', async 
     const map = new SourceMapGenerator({ file: 'main-abc.js' });
     // Minified line 1: `a` at column 10 is decodeTile, `b` at column 40 is drawFrame.
     map.addMapping({ generated: { line: 1, column: 9 }, original: { line: 120, column: 2 },
-      source: '../../src/browser/Terrain.ts', name: 'decodeTile' });
+      source: '../../src/browser/terrain/Terrain.ts', name: 'decodeTile' });
     map.addMapping({ generated: { line: 1, column: 39 }, original: { line: 50, column: 0 },
       source: '../../src/browser/game/Loop.ts', name: 'drawFrame' });
     await mkdir(join(directory, 'maps', 'assets'), { recursive: true });
@@ -55,13 +55,13 @@ test('freeze windows name source functions through the build source map', async 
     const [window] = report.windows;
     assert.equal(window.fromMs, 116);
     assert.equal(window.toMs, 236);
-    assert.equal(window.profile.self[0].what, 'decodeTile (src/browser/Terrain.ts:120)');
+    assert.equal(window.profile.self[0].what, 'decodeTile (src/browser/terrain/Terrain.ts:120)');
     assert.equal(window.profile.self[0].ms, 32, 'two samples of 16 ms each');
     assert.equal(window.profile.idleMs, 32, 'a gap in sampling is capped at two periods');
     assert.deepEqual(window.profile.inclusive.map((row) => row.what),
-      ['drawFrame (src/browser/game/Loop.ts:50)', 'decodeTile (src/browser/Terrain.ts:120)']);
+      ['drawFrame (src/browser/game/Loop.ts:50)', 'decodeTile (src/browser/terrain/Terrain.ts:120)']);
     assert.equal(window.slowPackets[0].opcode, 0x1f6);
-    assert.ok(window.longAnimationFrames[0].scripts[0].endsWith('@decodeTile (src/browser/Terrain.ts:120)'),
+    assert.ok(window.longAnimationFrames[0].scripts[0].endsWith('@decodeTile (src/browser/terrain/Terrain.ts:120)'),
       'a LoAF entry point is named through the bundle offset and the map');
     assert.deepEqual(window.heap, { beforeMB: 400, afterMB: 320, deltaMB: -80 });
     assert.equal(report.ordinary.self[0].what, 'drawFrame (src/browser/game/Loop.ts:50)',

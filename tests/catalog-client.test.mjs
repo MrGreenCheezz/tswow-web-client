@@ -7,7 +7,7 @@ import test from "node:test";
 // attempt after 15 s. The clock and fetch are fakes, so nothing here waits or touches the network.
 const {
   RetryingCatalogClient, CATALOG_MAX_ATTEMPTS, CATALOG_RETRY_DELAYS, CATALOG_STALE_GATEWAY_DELAY,
-} = await import("../dist/code/browser/CatalogClient.js");
+} = await import("../dist/code/browser/data/CatalogClient.js");
 
 const ORIGIN = "http://127.0.0.1:8090";
 const PATH = "/dbc/example?v=1";

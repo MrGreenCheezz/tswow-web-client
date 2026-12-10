@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import * as THREE from "three";
 
-import { carrySkyboxBatchStages } from "../dist/code/browser/SkyboxMaterial.js";
+import { carrySkyboxBatchStages } from "../dist/code/browser/sky/SkyboxMaterial.js";
 
 function skyCopy(source) {
   // As `WorldRenderer3D.#updateSkybox` builds it before the carry.

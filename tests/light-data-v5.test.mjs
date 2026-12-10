@@ -3,9 +3,9 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
-import { resolveLighting } from "../dist/code/browser/LightClient.js";
-import { GhostLightFade, GHOST_LIGHT_FADE_MS } from "../dist/code/browser/LightStateFade.js";
-import { UNDERWATER_LAKE_TINT, UNDERWATER_SURFACE_HANDOFF, underwaterFogStrength, underwaterOverlayFrame } from "../dist/code/browser/WorldRenderer3D.js";
+import { resolveLighting } from "../dist/code/browser/lighting/LightClient.js";
+import { GhostLightFade, GHOST_LIGHT_FADE_MS } from "../dist/code/browser/lighting/LightStateFade.js";
+import { UNDERWATER_LAKE_TINT, UNDERWATER_SURFACE_HANDOFF, underwaterFogStrength, underwaterOverlayFrame } from "../dist/code/browser/render/WorldRenderer3D.js";
 
 // Merged 2026-10-20 from 2 files; each block below is one former file,
 // kept in its own scope so its helpers and module loads stay as they were.

@@ -13,7 +13,7 @@ import { startGateway } from "../dist/code/gateway/Gateway.js";
 import { WMO_MINIMAP_ROUTE_VERSION, wmoMinimapKey } from "../dist/code/gateway/WmoMinimapRoute.js";
 import {
   WMO_MINIMAP_TILE_SIZE, WmoMinimapTileClient, wmoMinimapCell,
-} from "../dist/code/browser/WmoMinimapTiles.js";
+} from "../dist/code/browser/minimap/WmoMinimapTiles.js";
 
 const HASH = (n) => n.toString(16).padStart(32, "0");
 const TRS = [

@@ -5,7 +5,7 @@
  * require it (tests/electron-gateway-target.test.mjs).
  *
  * The page finds its gateway by itself: VITE_GATEWAY_ORIGIN baked into the build, else the page's
- * own host on 8090 (src/browser/Environment.ts), and a `?gateway=` link to a gateway on the page's
+ * own host on 8090 (src/browser/data/Environment.ts), and a `?gateway=` link to a gateway on the page's
  * host (src/browser/glue/FrontDoor.ts, 10.03). The shell needs the same address to wait for it and
  * to mark it secure, and used to assume <page host>:8090. A players' server whose gateway listens
  * elsewhere says so in the player app's server.json (`gatewayPort`, or `gatewayUrl` for another

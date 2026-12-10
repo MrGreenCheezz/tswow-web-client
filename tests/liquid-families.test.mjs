@@ -3,7 +3,7 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
-import { LiquidTextureClient, buildLiquidMaterial, buildLiquidSurfaces, liquidSurfaceClass, liquidSurfaceFamily, liquidSurfaceOf, parseLiquidTypes, updateLiquidMaterial, liquidClassOf } from "../dist/code/browser/Water.js";
+import { LiquidTextureClient, buildLiquidMaterial, buildLiquidSurfaces, liquidSurfaceClass, liquidSurfaceFamily, liquidSurfaceOf, parseLiquidTypes, updateLiquidMaterial, liquidClassOf } from "../dist/code/browser/water/Water.js";
 import { liquidFamilyOf, liquidFamilyPattern, liquidFrameInputs, liquidTexturePattern } from "../tools/generate-liquid-texture.mjs";
 import { SourceMissing } from "../tools/source-missing.mjs";
 import * as THREE from "three";

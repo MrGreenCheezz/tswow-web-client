@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
 import { UPDATE_FIELDS } from '../dist/code/generated/updateFields.js';
-import { NO_RENDER_INPUTS } from '../dist/code/browser/RenderInputs.js';
-import { attachedGlow, enchantGlowSource } from '../dist/code/browser/ItemEnchantments.js';
+import { NO_RENDER_INPUTS } from '../dist/code/browser/renderworker/RenderInputs.js';
+import { attachedGlow, enchantGlowSource } from '../dist/code/browser/data/ItemEnchantments.js';
 import { rendererHarness, withInertFields } from './source-pins.mjs';
 
 // Exercise the actual attachment construction method; the asset request/build boundary is stubbed. 13.09 (09.12, lane

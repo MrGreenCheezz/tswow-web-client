@@ -4,8 +4,8 @@ import { isLootable, unit } from "../../world/Fields.js";
 import type { KnownSpell } from "../../world/SpellProtocol.js";
 import type { WorldClient } from "../../world/WorldClient.js";
 import { isWorldObjectDead, type WorldObjectState } from "../../world/WorldState.js";
-import { spellCastBlockReason } from "../SpellCastGuard.js";
-import type { SpellMetadata } from "../SpellMetadata.js";
+import { spellCastBlockReason } from "./SpellCastGuard.js";
+import type { SpellMetadata } from "../data/SpellMetadata.js";
 import { game } from "./Context.js";
 
 /**

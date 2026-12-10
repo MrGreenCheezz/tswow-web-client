@@ -6,7 +6,7 @@ import {join} from 'node:path';
 import {loadTalentData} from '../dist/code/gateway/TalentMetadata.js';
 import {openDbcFile} from '../dist/code/gateway/Dbc.js';
 import {DBC_LAYOUTS} from '../dist/code/generated/dbcLayouts.js';
-import {TalentClient} from '../dist/code/browser/TalentClient.js';
+import {TalentClient} from '../dist/code/browser/data/TalentClient.js';
 import {dbcDirectory} from '../tools/paths.mjs';
 
 test('signed pet types include zero and exclude negative or unrepresentable masks', async()=>{

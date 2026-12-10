@@ -6,7 +6,7 @@
 //   (336 kits, 28 distinct ids).
 // - CameraShakes.dbc, 8 fields: ID, ShakeType, Direction, Amplitude, Frequency, Duration, Phase, Coefficient
 //   (78 rows). Wow.exe 3.3.5a 12340 reads them in this order (0x00606410 → 0x00606330 stores them;
-//   0x00606970 runs them; 0x005fe6c0 applies one — browser/CameraShake.ts has the arithmetic).
+//   0x00606970 runs them; 0x005fe6c0 applies one — browser/effects/CameraShake.ts has the arithmetic).
 // - SpellChainEffects.dbc, 935 records of 177 bytes (the header says 48 fields): dwords 0–38 (ID, AvgSegLen,
 //   Width, NoiseScale, TexCoordScale, SegDuration, SegDelay, Texture, Flags, JointCount, … PulseFadeLength),
 //   bytes 156–159 four colour channels, byte 160 BlendMode, then unaligned dwords at 161 Combo (string),
@@ -55,7 +55,7 @@ export interface SpellVisualShake {
   coefficient: number;
 }
 
-/** One SpellChainEffects row, every column Lightning.cpp reads (browser/LightningBeam.ts has the arithmetic). */
+/** One SpellChainEffects row, every column Lightning.cpp reads (browser/effects/LightningBeam.ts has the arithmetic). */
 export interface SpellChainEffect {
   id: number;
   /** MPQ path, e.g. `Textures\SpellChainEffects\Lightning.blp`. */

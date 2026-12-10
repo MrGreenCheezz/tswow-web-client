@@ -67,7 +67,7 @@ test("bat 01 and 02 ask /health before starting the gateway; bat 11 rebuilds by 
 
 test("Node code that names a launcher names one that exists", () => {
   const files = ["tools/test-local.mjs", "tools/start-server.mjs", "tools/stop-gateway.mjs", "electron/main.cjs",
-    "electron/build.mjs", "src/browser/PatchChainChanged.ts", "src/browser/ui/GmConsole.ts"];
+    "electron/build.mjs", "src/browser/data/PatchChainChanged.ts", "src/browser/ui/GmConsole.ts"];
   let named = 0;
   for (const file of files) {
     const text = readFileSync(join(root, file), "utf8");

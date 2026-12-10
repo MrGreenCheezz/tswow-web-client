@@ -8,7 +8,7 @@ import { POWER, POWER_DISPLAY_SCALE, readField } from "../../world/Fields.js";
 import { globalString } from "../../generated/globalStrings.js";
 import { game } from "../game/Context.js";
 import { GROUND_TARGET_MODE } from "../game/GroundTarget.js";
-import type { SpellMetadata } from "../SpellMetadata.js";
+import type { SpellMetadata } from "../data/SpellMetadata.js";
 import { unknownLabel } from "./Format.js";
 import { fillTemplate } from "./ItemTooltip.js";
 import { formatSpellDescription, spellCostUnit, type SpellDescriptionContext } from "./SpellText.js";

@@ -15,10 +15,10 @@ import {
   SkyCelestials, celestialDirection, cloudCoverThreshold, cloudLightIsSun, computeCelestialFrame,
   createCelestialFrame, createSkyCelestialInput, moon2Fraction, skyBasicMaterials, skyDayFraction,
   skyKeyCurve, skyPostDrawsSun, skyboxClipTimeMs, skyboxCoversSky, starAlpha, starsDrawn,
-} from "../dist/code/browser/SkyCelestials.js";
+} from "../dist/code/browser/sky/SkyCelestials.js";
 import { functionSource, rendererHarness, rendererMember, rendererSource, withInertFields } from "./source-pins.mjs";
-import { skyboxAnimationTimeMs } from "../dist/code/browser/LightClient.js";
-import { godRaySunDirection, godRayVisibility } from "../dist/code/browser/WorldRenderer3D.js";
+import { skyboxAnimationTimeMs } from "../dist/code/browser/lighting/LightClient.js";
+import { godRaySunDirection, godRayVisibility } from "../dist/code/browser/render/WorldRenderer3D.js";
 
 const near = (actual, expected, epsilon = 1e-6) => Math.abs(actual - expected) <= epsilon;
 const degrees = (radians) => radians * 180 / Math.PI;
@@ -464,7 +464,7 @@ test("05.10 review: the sun quad hides only when another pass really draws a sun
   h.updateSkyCelestials(undefined);
   assert.equal(handed.at(-1).postSun, false, "unless their slider is at 0");
   // 22.10 (7.30): and under the chain the dome is the client's (SkyDome.ts), as on the faithful look.
-  const { lightingClassicLook, LIGHTING_QUALITY_COMPARISON } = await import("../dist/code/browser/LightingQuality.js");
+  const { lightingClassicLook, LIGHTING_QUALITY_COMPARISON } = await import("../dist/code/browser/lighting/LightingQuality.js");
   const Dome = await rendererHarness(["#updateClassicDome"], { lightingClassicLook });
   const dome = withInertFields(new Dome());
   const colours = { skyTop: 0, skyUpper: 0, skyMiddle: 0, skyBand1: 0, skyBand2: 0, skySmog: 0, fog: 0 };

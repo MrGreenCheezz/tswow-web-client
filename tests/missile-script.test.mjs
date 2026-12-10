@@ -1,4 +1,4 @@
-// 05.10-A7a-E (6.12): SpellMissileMotion scripts — the interpreter subset (browser/MissileScript.ts)
+// 05.10-A7a-E (6.12): SpellMissileMotion scripts — the interpreter subset (browser/effects/MissileScript.ts)
 // against synthetic scripts and against every row of the dataset's SpellMissileMotion.dbc.
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
@@ -6,7 +6,7 @@ import { join } from "node:path";
 import test from "node:test";
 import {
   MISSILE_MOTION_INPUTS, MISSILE_MOTION_OUTPUTS, MOTION_IN, MOTION_OUT, compileMissileScript, missileProgram,
-} from "../dist/code/browser/MissileScript.js";
+} from "../dist/code/browser/effects/MissileScript.js";
 import { parseSpellMissileMotions } from "../dist/code/gateway/SpellMissileMotion.js";
 
 let dbcDirectory;

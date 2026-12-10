@@ -1,6 +1,6 @@
 import "./glue.css";
-import { clientLocale, gatewayOrigin as defaultGatewayOrigin } from "../Environment.js";
-import { RealmCategoryClient } from "../RealmCategoryClient.js";
+import { clientLocale, gatewayOrigin as defaultGatewayOrigin } from "../data/Environment.js";
+import { RealmCategoryClient } from "../data/RealmCategoryClient.js";
 import { GlueNameFilterClient } from "./GlueNameFilters.js"; // 1.19 (11.11)
 import { FrameXmlDomRenderer } from "../ui/framexml_compat/FrameXmlDomRenderer.js";
 import { FrameXmlFontLoader } from "../ui/framexml_compat/FrameXmlFonts.js";

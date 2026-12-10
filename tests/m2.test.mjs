@@ -9,7 +9,7 @@ import {
 } from "../tools/m2.mjs";
 import { encodeWvm9 } from "../tools/wvm.mjs";
 import { openDbcFile } from "../tools/dbc.mjs";
-import { decodeWvm9, isWvm9 } from "../dist/code/browser/Wvm.js";
+import { decodeWvm9, isWvm9 } from "../dist/code/browser/models/Wvm.js";
 
 let archives;
 let dbcDirectory;

@@ -5,13 +5,13 @@ import * as THREE from "three";
 import {
   WVM_SLOT_NONE, buildSlotAttribute, createSlotDepthMaterial, createSlotUniforms, slotDepthMaterialFor, slotMapsOf,
   slotStep,
-} from "../dist/code/browser/SlotMaterial.js";
+} from "../dist/code/browser/models/SlotMaterial.js";
 import {
   buildModel, cloneMaterialFaded, geosetList, guardSlotFolds, planSlotFolds,
-} from "../dist/code/browser/ModelBuild.js";
-import { portraitTextureRevision } from "../dist/code/browser/PortraitRenderer.js";
-import { shadowDepthStandIn } from "../dist/code/browser/ProgramWarmup.js";
-import { BLEND_ALPHA, BLEND_ALPHA_KEY, MATERIAL_TWO_SIDED, MATERIAL_UNLIT } from "../dist/code/browser/Wvm.js";
+} from "../dist/code/browser/models/ModelBuild.js";
+import { portraitTextureRevision } from "../dist/code/browser/portrait/PortraitRenderer.js";
+import { shadowDepthStandIn } from "../dist/code/browser/render/ProgramWarmup.js";
+import { BLEND_ALPHA, BLEND_ALPHA_KEY, MATERIAL_TWO_SIDED, MATERIAL_UNLIT } from "../dist/code/browser/models/Wvm.js";
 
 // --- the planner --------------------------------------------------------------------------------
 
@@ -259,7 +259,7 @@ test("the wiring: unit meshes carry the slot depth, and the warm pass reads it",
   // 13.09 (09.12, lane look): the renderer's side runs `#wvmBuild` on its own text; the build sites are checked over
   // the whole renderer family (a site moved to another file of the family is still found).
   const { readSource, rendererHarness, rendererSource, withInertFields } = await import("./source-pins.mjs");
-  const animated = await readSource("browser/AnimatedModel.ts");
+  const animated = await readSource("browser/models/AnimatedModel.ts");
   assert.match(animated, /const slotDepth = slotDepthMaterialFor\(material\);\s+if \(slotDepth\) mesh\.customDepthMaterial = slotDepth;/);
   // Every plain Mesh made from a build (a mount without a rig, attachments, bow9's arrow in the hand) takes it too:
   // each one is followed by it, so a new build site that forgets it fails here, whatever the count.
@@ -270,7 +270,7 @@ test("the wiring: unit meshes carry the slot depth, and the warm pass reads it",
     const next = renderer.slice(site.index + site[0].length).trimStart();
     assert.ok(next.startsWith("applySlotDepth(mesh);"), `the plain mesh at offset ${site.index} carries the slot depth`);
   }
-  const warmup = await readSource("browser/ProgramWarmup.ts");
+  const warmup = await readSource("browser/render/ProgramWarmup.ts");
   assert.match(warmup, /shadowDepthStandIn\(material, \(mesh as THREE\.Mesh \| undefined\)\?\.customDepthMaterial\)/);
 
   // Rigged unit bodies fold their passes into slot carriers and nothing else does; the sampler budget keeps eight

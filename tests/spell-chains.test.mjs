@@ -1,5 +1,5 @@
 // 05.10-A7a-E (6.13): chain beams — SpellChainEffects (raw 177-byte layout), kit CharProc 0/12 slots, the
-// planner's beams and the renderer-side band (browser/ChainBeam.ts).
+// planner's beams and the renderer-side band (browser/effects/ChainBeam.ts).
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -9,8 +9,8 @@ import { kitChains, parseSpellChainEffects } from "../dist/code/gateway/SpellKit
 import { parseSpellVisualKits, parseSpellVisuals } from "../dist/code/gateway/SpellVisual.js";
 import {
   BEAM_CAPACITY, ChainBeams, beamBlending, beamColour, channelObjectOf,
-} from "../dist/code/browser/ChainBeam.js";
-import { BEAM_CHEST_ATTACHMENT, CAST_KIT_MS, planSpellCastStart, planSpellVisual } from "../dist/code/browser/SpellVisuals.js";
+} from "../dist/code/browser/effects/ChainBeam.js";
+import { BEAM_CHEST_ATTACHMENT, CAST_KIT_MS, planSpellCastStart, planSpellVisual } from "../dist/code/browser/effects/SpellVisuals.js";
 import { UPDATE_FIELDS } from "../dist/code/generated/updateFields.js";
 
 let dbcDirectory;

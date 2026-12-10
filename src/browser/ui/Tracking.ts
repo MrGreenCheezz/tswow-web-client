@@ -3,7 +3,7 @@ import { LOCK_KEY_SKILL } from "../../world/LockRules.js";
 import { worldObject } from "../../world/Fields.js";
 import type { WorldObjectState, WorldState } from "../../world/WorldState.js";
 import { game } from "../game/Context.js";
-import { spellCastAllowed } from "../SpellCastGuard.js";
+import { spellCastAllowed } from "../game/SpellCastGuard.js";
 import { requestSpellCast } from "../game/GroundTarget.js";
 import { IconButton, Panel } from "./Widgets.js";
 import { spellIconUrl } from "./IconImage.js";

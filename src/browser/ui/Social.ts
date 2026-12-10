@@ -13,13 +13,13 @@ import {
   LfgDungeonClient, filterLfgDungeons, groupLfgDungeons, isSpecificLfgDungeon, lfgDungeonBackgroundPath, lfgDungeonEntry,
   lfgDungeonHeroic, lfgEntriesForSelection, parseManualDungeonIds, setVisibleLfgSelection,
   type LfgDungeon, type LfgDungeonCatalog, type LfgDungeonFilter,
-} from "../LfgDungeons.js";
+} from "../data/LfgDungeons.js";
 import { WorldClient } from "../../world/WorldClient.js";
 import { firstFreeTradeSlot } from "../../world/TradeProtocol.js";
 import { game } from "../game/Context.js";
 import { showUnitFrames } from "./UnitFrames.js";
 import { ITEM_DRAG_FORMAT, readItemDrag } from "./ItemSlots.js";
-import { playerInventory, slotAt } from "../Inventory.js"; // 2.05 (13.10)
+import { playerInventory, slotAt } from "../game/Inventory.js"; // 2.05 (13.10)
 import { nativePaperLocked } from "./NativeItemLocks.js"; // 2.05 (13.10)
 import { clickTradeEnchantSlot } from "./ItemTargetClick.js";
 import { setTip, attachTooltip, confirmPanel } from "./Widgets.js";

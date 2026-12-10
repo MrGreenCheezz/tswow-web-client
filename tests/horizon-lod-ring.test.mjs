@@ -5,9 +5,9 @@ import * as THREE from "three";
 import {
   HORIZON_LOD_BUILDS_PER_FRAME, HORIZON_LOD_SKIRT, HORIZON_LOD_SUBDIVISIONS, HorizonLodRing,
   buildHorizonLodGeometry, horizonLodCells, wdlHeightAt,
-} from "../dist/code/browser/HorizonLodRing.js";
-import { horizonTiles } from "../dist/code/browser/Horizon.js";
-import { TERRAIN_GRID_SIZE, TerrainClient } from "../dist/code/browser/Terrain.js";
+} from "../dist/code/browser/terrain/HorizonLodRing.js";
+import { horizonTiles } from "../dist/code/browser/terrain/Horizon.js";
+import { TERRAIN_GRID_SIZE, TerrainClient } from "../dist/code/browser/terrain/Terrain.js";
 
 const T = TERRAIN_GRID_SIZE;
 /** A smooth analytic surface: the same function on every tile, so shared edges must agree. */
@@ -125,9 +125,9 @@ test("the terrain probe never starts a download", () => {
 
 test("the renderer draws the ring on the enhanced path only and keys the WDL ring on its inner reach", async () => {
   // 13.09 (09.12): `#updateHorizon` run as it is, with the real `lightingClassicLook` and ring reach (was whole lines).
-  const { lightingClassicLook } = await import("../dist/code/browser/LightingQuality.js");
-  const { HORIZON_LOD_REACH } = await import("../dist/code/browser/HorizonLodRing.js");
-  const { terrainGridIndex } = await import("../dist/code/browser/Terrain.js");
+  const { lightingClassicLook } = await import("../dist/code/browser/lighting/LightingQuality.js");
+  const { HORIZON_LOD_REACH } = await import("../dist/code/browser/terrain/HorizonLodRing.js");
+  const { terrainGridIndex } = await import("../dist/code/browser/terrain/Terrain.js");
   const { methodHarness, rendererSource, withInertFields } = await import("./source-pins.mjs");
   const asked = [];
   let builds = 0;

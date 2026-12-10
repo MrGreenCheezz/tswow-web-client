@@ -1,11 +1,11 @@
-// 05.10-A7a-E (6.12): a spell missile in flight (browser/MissileFlight.ts) — homing, no invented arc,
+// 05.10-A7a-E (6.12): a spell missile in flight (browser/effects/MissileFlight.ts) — homing, no invented arc,
 // the motion script's offsets in Wow.exe's frame (0x00700550), speed outputs, arrival and facing.
 import assert from "node:assert/strict";
 import test from "node:test";
 import * as THREE from "three";
 import {
   flyMissileInstance, launchMissile, missileQuaternion, missileSample, missileStateOf, stepMissile,
-} from "../dist/code/browser/MissileFlight.js";
+} from "../dist/code/browser/effects/MissileFlight.js";
 
 const near = (actual, expected, message, epsilon = 1e-6) =>
   assert.ok(Math.abs(actual - expected) <= epsilon, `${message}: ${actual} vs ${expected}`);

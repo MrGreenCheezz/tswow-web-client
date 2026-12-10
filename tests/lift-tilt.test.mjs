@@ -14,8 +14,8 @@ import { decodeCollisionModel, encodeCollisionModel } from "../dist/code/world/C
 import { TransportCollision } from "../dist/code/browser/game/TransportCollision.js";
 import { GO_STATE_READY, GO_TYPE_TRANSPORT, GameObjectColliders } from "../dist/code/browser/game/GameObjectColliders.js";
 import { TILT_REBUILD_RADIANS, TiltedCarrierWorlds, tiltBeyondHeading } from "../dist/code/browser/game/TransportTiltCollision.js";
-import { liftCarrierPose } from "../dist/code/browser/LiftClock.js";
-import { keepPathRotation } from "../dist/code/browser/TransportPickRotation.js";
+import { liftCarrierPose } from "../dist/code/browser/gameobjects/LiftClock.js";
+import { keepPathRotation } from "../dist/code/browser/gameobjects/TransportPickRotation.js";
 
 const LIFT = 0xf110_0000_0000_00bbn;
 const SELF = 0x1234n;

@@ -1,15 +1,15 @@
 // 11.11 (6.12): where a spell missile leaves its caster — Wow.exe's fire point 0x00720bf0 (MissileAttachment through
-// 0x00adaa20, MissileCastOffset in the attachment's frame) as the launch 0x0072df00 takes it; browser/SpellVisualAttach.ts
+// 0x00adaa20, MissileCastOffset in the attachment's frame) as the launch 0x0072df00 takes it; browser/effects/SpellVisualAttach.ts
 // `missileLaunchPoint`, SpellVisuals.ts (the plan), MissileFlight.ts (the read), gateway/SpellVisual.ts (`launch`).
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import test from "node:test";
-import { flyMissileInstance, missileSample } from "../dist/code/browser/MissileFlight.js";
+import { flyMissileInstance, missileSample } from "../dist/code/browser/effects/MissileFlight.js";
 import {
   ATTACH_SPELL_HAND_DIRECTED, MISSILE_DESTINATION_ATTACHMENTS, missileLaunchPoint,
-} from "../dist/code/browser/SpellVisualAttach.js";
-import { planSpellVisual } from "../dist/code/browser/SpellVisuals.js";
+} from "../dist/code/browser/effects/SpellVisualAttach.js";
+import { planSpellVisual } from "../dist/code/browser/effects/SpellVisuals.js";
 
 let dbcDirectory;
 try {

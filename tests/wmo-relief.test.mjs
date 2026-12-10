@@ -7,24 +7,24 @@ import test from "node:test";
 import { PNG } from "pngjs";
 import * as THREE from "three";
 
-import { decodePngRgba } from "../dist/code/browser/WmoReliefPng.js";
+import { decodePngRgba } from "../dist/code/browser/relief/WmoReliefPng.js";
 import {
   WMO_RELIEF_INPUT_MAX, WMO_RELIEF_MIN_CONTRAST, deriveWmoRelief, wmoReliefInputFrom, wmoReliefInputSide, wmoReliefMapSide,
-} from "../dist/code/browser/WmoReliefDerive.js";
-import { WMO_RELIEF_FLAT, WmoReliefMaps } from "../dist/code/browser/WmoReliefMaps.js";
+} from "../dist/code/browser/relief/WmoReliefDerive.js";
+import { WMO_RELIEF_FLAT, WmoReliefMaps } from "../dist/code/browser/relief/WmoReliefMaps.js";
 import {
   WMO_RELIEF_CAVITY, WMO_RELIEF_DEPTH_MAX, WMO_RELIEF_DEPTH_UV, WMO_RELIEF_LOCAL_SPAN, WMO_RELIEF_MARKER, WMO_RELIEF_NORMAL_MAX_TILT,
   WMO_RELIEF_NORMAL_STRENGTH, WMO_RELIEF_SHADOW_STRENGTH, WMO_RELIEF_SKY, WMO_RELIEF_SUN_FACING, WMO_RELIEF_SUN_GAIN,
   WMO_RELIEF_SUN_RANGE, WMO_RELIEF_WALL_TILT, WMO_RELIEF_FADE_IN_MS, injectWmoRelief, setWmoReliefActive, setWmoReliefClock, trackWmoReliefMaterial,
   wmoReliefActive, wmoReliefDepth, wmoReliefDrawing, wmoReliefMapReady, wmoReliefMaps, wmoReliefStats, wmoRunReliefVariant,
-} from "../dist/code/browser/WmoReliefShader.js";
-import { applyWorldLight, createWorldLightUniforms } from "../dist/code/browser/WorldLighting.js";
-import { setTerrainWetness } from "../dist/code/browser/WetSurfaces.js";
+} from "../dist/code/browser/relief/WmoReliefShader.js";
+import { applyWorldLight, createWorldLightUniforms } from "../dist/code/browser/lighting/WorldLighting.js";
+import { setTerrainWetness } from "../dist/code/browser/sky/WetSurfaces.js";
 import { ENHANCED_GRAPHICS_OVERRIDES } from "../dist/code/browser/ui/EnhancedGraphics.js";
 import { COMPARISON_GRAPHICS_OVERRIDES } from "../dist/code/browser/ui/ComparisonProfile.js";
 import { settingDefinition } from "../dist/code/browser/ui/SettingsModel.js";
 import { SETTING_SECTIONS } from "../dist/code/browser/ui/SettingsSections.js";
-import { RENDER_WORKER_COMMANDS } from "../dist/code/browser/RenderWorkerClientProtocol.js";
+import { RENDER_WORKER_COMMANDS } from "../dist/code/browser/renderworker/RenderWorkerClientProtocol.js";
 
 const source = (path) => readFile(new URL(`../src/browser/${path}`, import.meta.url), "utf8");
 
@@ -454,14 +454,14 @@ test("setting: «Объём зданий», its own leaf beside «Объём з�
   assert.ok(section?.ids.includes("experimentalWmoRelief"));
   assert.equal(section.ids.indexOf("experimentalWmoRelief"), section.ids.indexOf("experimentalTerrainRelief") + 1);
   assert.equal(RENDER_WORKER_COMMANDS.setWmoRelief, "setting");
-  for (const file of ["ui/Settings.ts", "RendererGraphicsSettings.ts"]) {
+  for (const file of ["ui/Settings.ts", "render/RendererGraphicsSettings.ts"]) {
     assert.match(await source(file), /setWmoRelief\?\.\(settingBoolean\(values, "experimentalWmoRelief"\)\)/, file);
   }
-  assert.match(await source("FormalRenderBenchmarkConsole.ts"), /base\.experimentalWmoRelief = false;/);
+  assert.match(await source("bench/FormalRenderBenchmarkConsole.ts"), /base\.experimentalWmoRelief = false;/);
 });
 
 test("renderer: the lighting level decides with the leaf; a run's relief is decided by parts of its key and bound after every hook", async () => {
-  const renderer = await source("WorldRenderer3D.ts");
+  const renderer = await source("render/WorldRenderer3D.ts");
   assert.match(renderer, /setWmoReliefActive\(wmoReliefActive\(this\.#wmoReliefSetting, this\.#lightingProfile\.quality\)\)/);
   assert.match(renderer, /this\.#syncWmoRelief\(\); \/\/ 22\.10 \(7\.47 stage 2\)/);
   assert.match(renderer, /const relief = wmoRunReliefVariant\(\{\s*url, blendMode: run\.blendMode, materialFlags: run\.materialFlags, unlit: state\.unlit, clamped,/);
@@ -470,5 +470,5 @@ test("renderer: the lighting level decides with the leaf; a run's relief is deci
   assert.ok(track < renderer.indexOf("return value;", track));
   const build = await readFile(new URL("../bench/build.mjs", import.meta.url), "utf8");
   assert.match(build, /'\/WmoRelief\.worker\.ts': 'WmoRelief\.worker\.js'/);
-  assert.match(build, /'WmoRelief\.worker': 'src\/browser\/WmoRelief\.worker\.ts'/);
+  assert.match(build, /'WmoRelief\.worker': 'src\/browser\/relief\/WmoRelief\.worker\.ts'/);
 });

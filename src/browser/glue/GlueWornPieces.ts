@@ -30,17 +30,17 @@ import type { AttachedModel } from "../../gateway/CharacterAppearance.js";
 import {
   addSkinnedClips, applyGlobalSequenceBones, buildSkinnedTemplateFrom,
   type SkinnedInstance, type SkinnedTemplate,
-} from "../AnimatedModel.js";
-import { attachmentOffset, attachmentRotation, boneOf } from "../Attachment.js";
-import { HANDS_CLOSED_ANIMATION, closedHandsFor, handOfPoint } from "../HandsClosed.js";
-import { EVERY_GEOSET, buildModel, type BuiltModel } from "../ModelBuild.js";
-import { billboardView, buildModelEffects, disposeModelEffects, updateModelEffects, type ModelEffects } from "../ParticleRender.js";
-import type { BillboardView } from "../Particles.js";
-import { glowPlacement } from "../WeaponGlow.js";
-import { disposeGlowBody, glowHasMesh, glowRigOnly, makeGlowBody, poseGlowBodies, type GlowBody } from "../WeaponGlowBody.js";
+} from "../models/AnimatedModel.js";
+import { attachmentOffset, attachmentRotation, boneOf } from "../models/Attachment.js";
+import { HANDS_CLOSED_ANIMATION, closedHandsFor, handOfPoint } from "../models/HandsClosed.js";
+import { EVERY_GEOSET, buildModel, type BuiltModel } from "../models/ModelBuild.js";
+import { billboardView, buildModelEffects, disposeModelEffects, updateModelEffects, type ModelEffects } from "../effects/ParticleRender.js";
+import type { BillboardView } from "../effects/Particles.js";
+import { glowPlacement } from "../effects/WeaponGlow.js";
+import { disposeGlowBody, glowHasMesh, glowRigOnly, makeGlowBody, poseGlowBodies, type GlowBody } from "../effects/WeaponGlowBody.js";
 import {
   TEXTURE_TYPE_OBJECT_SKIN, decodeWvaAnimations, visualAnimationsUrl, type WvmModel, type WvmSkeletonClip,
-} from "../Wvm.js";
+} from "../models/Wvm.js";
 
 /** One worn item and the point the screen's rule hangs it on; `glow` is its ItemVisuals slots, if any. */
 export interface GlueWornPiece {

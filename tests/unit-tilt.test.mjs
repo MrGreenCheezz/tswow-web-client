@@ -8,8 +8,8 @@ import {
 } from "../dist/code/world/UnitTilt.js";
 import { UnitGroundNormals } from "../dist/code/browser/game/UnitGroundNormals.js";
 import { CollisionMesh, CollisionWorld } from "../dist/code/browser/game/Collision.js";
-import { RenderInputsReceiver, RenderInputsSender } from "../dist/code/browser/RenderTablesBridge.js";
-import { NO_RENDER_INPUTS } from "../dist/code/browser/RenderInputs.js";
+import { RenderInputsReceiver, RenderInputsSender } from "../dist/code/browser/renderworker/RenderTablesBridge.js";
+import { NO_RENDER_INPUTS } from "../dist/code/browser/renderworker/RenderInputs.js";
 import { WVM9_TILT_X, WVM9_TILT_Y } from "../tools/wvm.mjs";
 
 const DEG = Math.PI / 180;

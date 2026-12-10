@@ -4,7 +4,7 @@ import { POWER, isLootable, player as playerFields, unit } from "../../world/Fie
 import { NPC_FLAGS_INTERACTION_MASK, NPC_FLAGS_VENDOR_MASK } from "../../world/NpcProtocol.js";
 import { WorldObjectState, isWorldObjectDead } from "../../world/WorldState.js";
 import { SELF, WorldStore } from "../../world/WorldStore.js";
-import { creatureIconSource, creatureTypeName } from "../CreatureMetadata.js";
+import { creatureIconSource, creatureTypeName } from "../data/CreatureMetadata.js";
 import { game } from "../game/Context.js";
 import { setTip, Bar } from "./Widgets.js";
 import { showAuras } from "./Auras.js";

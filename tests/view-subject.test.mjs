@@ -15,7 +15,7 @@ import { WorldClient } from "../dist/code/world/WorldClient.js";
 import {
   CAMERA_DEFAULT_DISTANCE, CAMERA_DEFAULT_EYE_HEIGHT, CAMERA_DEFAULT_PITCH, CAMERA_DEFAULT_PIVOT_HEIGHT,
   SimpleScene, createCamera, projectPoint,
-} from "../dist/code/browser/SimpleScene.js";
+} from "../dist/code/browser/ui/SimpleScene.js";
 import { advanceCameraFrame } from "../dist/code/browser/game/CameraRig.js";
 import { CollisionMesh, CollisionWorld } from "../dist/code/browser/game/Collision.js";
 import { inSightFromCamera } from "../dist/code/browser/game/Targeting.js";

@@ -47,7 +47,7 @@ export interface FrameXmlVehicleAimWorld {
 
 export interface FrameXmlVehicleAimContext {
   readonly world: () => FrameXmlVehicleAimWorld | undefined;
-  /** The vehicle tables (browser/VehicleClient.ts `vehicleCatalog`); undefined until they land. */
+  /** The vehicle tables (browser/data/VehicleClient.ts `vehicleCatalog`); undefined until they land. */
   readonly catalog: () => VehicleCatalog | undefined;
   /** The movement code's pitch (game/VehicleAim.ts); the registered one when absent. */
   readonly input?: () => VehicleAimInput | undefined;

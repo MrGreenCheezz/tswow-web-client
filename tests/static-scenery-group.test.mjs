@@ -3,7 +3,7 @@ import test from "node:test";
 import { assertOrder, assignedExpression, blockAfter, rendererMember, rendererSource } from "./source-pins.mjs";
 import * as THREE from "three";
 
-import { StaticSceneryGroup } from "../dist/code/browser/StaticSceneryGroup.js";
+import { StaticSceneryGroup } from "../dist/code/browser/environment/StaticSceneryGroup.js";
 
 function frozen(x) {
   const node = new THREE.Group();

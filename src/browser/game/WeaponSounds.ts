@@ -1,4 +1,4 @@
-import type { ItemSoundInfo, WeaponSoundTables } from "../SoundClient.js";
+import type { ItemSoundInfo, WeaponSoundTables } from "../sound/SoundClient.js";
 
 /**
  * Which `SoundEntries` rows one swing makes, decided from the tables and from what the two

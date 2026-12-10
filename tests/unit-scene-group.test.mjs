@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
-import { UnitSceneGroup } from '../dist/code/browser/UnitSceneGroup.js';
-import { buildSkinnedTemplateFrom, instantiateSkinned } from '../dist/code/browser/AnimatedModel.js';
+import { UnitSceneGroup } from '../dist/code/browser/units/UnitSceneGroup.js';
+import { buildSkinnedTemplateFrom, instantiateSkinned } from '../dist/code/browser/models/AnimatedModel.js';
 
 function setup(Group = THREE.Group) {
   const skeleton={parents:Int16Array.from([-1,0,1,2]),flags:new Uint16Array(4),

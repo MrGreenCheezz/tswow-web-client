@@ -14,7 +14,7 @@ const { createGatewayAssetHandler } = await import("../dist/code/gateway/Gateway
 const { CATALOG_ROUTES } = await import("../dist/code/gateway/CatalogRoutes.js");
 const { SPELL_MISSILES_VERSION, SPELL_MISSILE_LAYOUT } = await import("../dist/code/gateway/SpellMissileMetadata.js");
 const { SPELL_MISSILE_CATALOG_PATHNAME, SPELL_MISSILE_CATALOG_VERSION, SPELL_MISSILE_COLUMN } = await import("../dist/code/world/SpellMissileDbc.js");
-const { SPELL_MISSILE_ROUTE_PATH, forgetSpellMissileClient, spellMissileClient } = await import("../dist/code/browser/SpellMissileClient.js");
+const { SPELL_MISSILE_ROUTE_PATH, forgetSpellMissileClient, spellMissileClient } = await import("../dist/code/browser/effects/SpellMissileClient.js");
 
 const ORIGIN = "http://127.0.0.1:5173";
 const ROUTE = "/dbc/spell-missiles";

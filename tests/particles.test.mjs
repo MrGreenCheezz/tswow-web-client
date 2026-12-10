@@ -6,7 +6,7 @@ import { join } from "node:path";
 import * as THREE from "three";
 import { readGlobalSequences, readParticleEmitters, readRibbonEmitters } from "../tools/m2-particles.mjs";
 import { encodeWvm9 } from "../tools/wvm.mjs";
-import { decodeWvm9 } from "../dist/code/browser/Wvm.js";
+import { decodeWvm9 } from "../dist/code/browser/models/Wvm.js";
 import {
   EMITTER_SPHERE, PARTICLE_FLAG_CLAMP_TAIL, PARTICLE_FLAG_MODEL_SPACE, PARTICLE_FLAG_SCALE_WITH_EMITTER,
   PARTICLE_FLAG_TAIL, PARTICLE_FLAG_XY_QUAD,
@@ -14,14 +14,14 @@ import {
   particleAppearance, primeParticleSystem, sampleRamp, sampleTrack, seededRandom,
   stepParticles, stepParticlesCatchUp, stepRibbon,
   writeParticleQuads, writeRibbonStrip,
-} from "../dist/code/browser/Particles.js";
+} from "../dist/code/browser/effects/Particles.js";
 import {
   buildModelEffects, disposeModelEffects, setModelEffectsFantasyGlow, updateModelEffects,
-} from "../dist/code/browser/ParticleRender.js";
-import { spellEffectPrimeSeconds } from "../dist/code/browser/WorldRenderer3D.js";
-import { applyBillboardBones, buildSkinnedTemplateFrom, instantiateSkinned } from "../dist/code/browser/AnimatedModel.js";
-import { BONE_CYLINDRICAL_BILLBOARD_Z, BONE_SPHERICAL_BILLBOARD } from "../dist/code/browser/Wvm.js";
-import { resetRenderSwitches, setRenderSwitches } from "../dist/code/browser/RenderSwitches.js"; // 25.10 (6.27)
+} from "../dist/code/browser/effects/ParticleRender.js";
+import { spellEffectPrimeSeconds } from "../dist/code/browser/render/WorldRenderer3D.js";
+import { applyBillboardBones, buildSkinnedTemplateFrom, instantiateSkinned } from "../dist/code/browser/models/AnimatedModel.js";
+import { BONE_CYLINDRICAL_BILLBOARD_Z, BONE_SPHERICAL_BILLBOARD } from "../dist/code/browser/models/Wvm.js";
+import { resetRenderSwitches, setRenderSwitches } from "../dist/code/browser/render/RenderSwitches.js"; // 25.10 (6.27)
 
 const array = (buffer, at) => ({ count: buffer.readUInt32LE(at), offset: buffer.readUInt32LE(at + 4) });
 const HEADER = { globalLoops: 0x14, ribbonEmitters: 0x120, particleEmitters: 0x128 };

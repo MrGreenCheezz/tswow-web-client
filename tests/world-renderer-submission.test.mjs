@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import ts from "typescript";
 
-import { webGlContextCanSubmit } from "../dist/code/browser/WorldRenderer3D.js";
-import { submissionSerialExhausted } from "../dist/code/browser/SubmissionSerial.js";
-import { TERRAIN_GRID_SIZE, terrainGridDependencyFootprint, terrainGridIndex } from "../dist/code/browser/Terrain.js";
+import { webGlContextCanSubmit } from "../dist/code/browser/render/WorldRenderer3D.js";
+import { submissionSerialExhausted } from "../dist/code/browser/render/SubmissionSerial.js";
+import { TERRAIN_GRID_SIZE, terrainGridDependencyFootprint, terrainGridIndex } from "../dist/code/browser/terrain/Terrain.js";
 import {
   assertOrder, assignedExpression, methodHarness, readSource, rendererMember, rendererSource, topLevelDeclarations,
   withInertFields,

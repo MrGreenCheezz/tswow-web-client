@@ -8,19 +8,19 @@ import v8 from "node:v8";
 import * as THREE from "three";
 
 import { compressTexture } from "../tools/hd-texture-bc7.mjs";
-import { noteGatewayAssetGenerations, resetGatewayGeneration } from "../dist/code/browser/GatewayGeneration.js";
+import { noteGatewayAssetGenerations, resetGatewayGeneration } from "../dist/code/browser/data/GatewayGeneration.js";
 import {
   compressedLayerArray, hdWorldTexturesActive, isHdWorldTextureUrl, setHdWorldTexturesEnabled, withHdWorldTexture,
-} from "../dist/code/browser/HdWorldTextures.js";
-import { parseHdTexture } from "../dist/code/browser/HdTextureContainer.js";
-import { ModelTextureLoader, registerPendingTextureView } from "../dist/code/browser/TextureLoad.js";
-import { TerrainSplatClient, setTerrainSpecularStrength, terrainGlintDrawn } from "../dist/code/browser/TerrainSplat.js";
-import { knownLogicalTextureBytes } from "../dist/code/browser/ResourceAccounting.js";
+} from "../dist/code/browser/data/HdWorldTextures.js";
+import { parseHdTexture } from "../dist/code/browser/data/HdTextureContainer.js";
+import { ModelTextureLoader, registerPendingTextureView } from "../dist/code/browser/data/TextureLoad.js";
+import { TerrainSplatClient, setTerrainSpecularStrength, terrainGlintDrawn } from "../dist/code/browser/terrain/TerrainSplat.js";
+import { knownLogicalTextureBytes } from "../dist/code/browser/render/ResourceAccounting.js";
 import { ENHANCED_GRAPHICS_OVERRIDES } from "../dist/code/browser/ui/EnhancedGraphics.js";
 import { COMPARISON_GRAPHICS_OVERRIDES } from "../dist/code/browser/ui/ComparisonProfile.js";
 import { defaultSettings, settingDefinition } from "../dist/code/browser/ui/SettingsModel.js";
-import { applyRendererGraphicsSettings } from "../dist/code/browser/RendererGraphicsSettings.js";
-import { RENDER_WORKER_COMMANDS } from "../dist/code/browser/RenderWorkerClientProtocol.js";
+import { applyRendererGraphicsSettings } from "../dist/code/browser/render/RendererGraphicsSettings.js";
+import { RENDER_WORKER_COMMANDS } from "../dist/code/browser/renderworker/RenderWorkerClientProtocol.js";
 
 const BASE = "http://gateway.test:8090";
 const HG = "bbbbbbbbbbbbbbbbbbbb";

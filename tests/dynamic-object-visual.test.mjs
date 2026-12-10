@@ -4,8 +4,8 @@ import { assertGuard, assertOrder, callArguments, familyMember } from "./source-
 import { UPDATE_FIELDS } from "../dist/code/generated/updateFields.js";
 import {
   DYNAMIC_OBJECT_CAST_WINDOW_MS, DynamicObjectAreas, dynamicObjectArea,
-} from "../dist/code/browser/DynamicObjectVisual.js";
-import { planPersistentArea } from "../dist/code/browser/SpellVisuals.js";
+} from "../dist/code/browser/effects/DynamicObjectVisual.js";
+import { planPersistentArea } from "../dist/code/browser/effects/SpellVisuals.js";
 
 // 6.05б (line A7a, slice G2, 05.10): a DynamicObject (type 6) shows its spell's PersistentAreaKit for
 // as long as it exists — unless the cast that made it already shows the area. Wow.exe 0x00705230
@@ -115,8 +115,8 @@ test("planPersistentArea: the PersistentAreaKit alone, held", () => {
 
 test("the coordinator hooks: noteCast on SPELL_GO, sync on tick, clear with the effects", async () => {
   // 09.12 (13.09): by member and call through the helpers (the part: the spell visual coordinator,
-  // browser/SpellVisualLifecycle.ts), not by windows of its text. What the areas do is the tests above.
-  const LIFECYCLE = ["browser/SpellVisualLifecycle.ts"];
+  // browser/effects/SpellVisualLifecycle.ts), not by windows of its text. What the areas do is the tests above.
+  const LIFECYCLE = ["browser/effects/SpellVisualLifecycle.ts"];
   assert.deepEqual(callArguments(await familyMember(LIFECYCLE, "#onSpellGo"), "this.#areas.noteCast"),
     ["cast.casterUnit !== 0n ? cast.casterUnit : cast.casterGuid", "cast.spellId", "now"]);
   const tick = await familyMember(LIFECYCLE, "tick");

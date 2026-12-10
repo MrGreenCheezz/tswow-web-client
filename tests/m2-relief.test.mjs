@@ -8,29 +8,29 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 import * as THREE from "three";
 
-import { EVERY_GEOSET, buildModel } from "../dist/code/browser/ModelBuild.js";
+import { EVERY_GEOSET, buildModel } from "../dist/code/browser/models/ModelBuild.js";
 import {
   M2_RELIEF_BUILD, M2_RELIEF_BUILD_PREFIX, M2_RELIEF_DEPTH_MAX, M2_RELIEF_DEPTH_UV, M2_RELIEF_MARKER,
   installM2ReliefShape, installM2ReliefSun, m2BatchReliefRejection, m2ReliefActive, m2ReliefDrawing,
   m2ReliefMapKey, m2ReliefMapReady, m2ReliefMaps, m2ReliefStats, prepareM2ReliefTexture,
-} from "../dist/code/browser/M2Relief.js";
-import { RELIEF_SUN_MARKER, setReliefClock } from "../dist/code/browser/ReliefShader.js";
-import { RELIEF_STRENGTH_TAG } from "../dist/code/browser/ReliefStrength.js"; // 24.10 (7.47)
-import { injectWmoRelief } from "../dist/code/browser/WmoReliefShader.js";
-import { WMO_RELIEF_FLAT, WmoReliefMaps } from "../dist/code/browser/WmoReliefMaps.js";
-import { applyWorldLight, cloneMaterialForPortrait, createWorldLightUniforms } from "../dist/code/browser/WorldLighting.js";
+} from "../dist/code/browser/relief/M2Relief.js";
+import { RELIEF_SUN_MARKER, setReliefClock } from "../dist/code/browser/relief/ReliefShader.js";
+import { RELIEF_STRENGTH_TAG } from "../dist/code/browser/relief/ReliefStrength.js"; // 24.10 (7.47)
+import { injectWmoRelief } from "../dist/code/browser/relief/WmoReliefShader.js";
+import { WMO_RELIEF_FLAT, WmoReliefMaps } from "../dist/code/browser/relief/WmoReliefMaps.js";
+import { applyWorldLight, cloneMaterialForPortrait, createWorldLightUniforms } from "../dist/code/browser/lighting/WorldLighting.js";
 import {
   createModelPlacementLocalLightMaterials, createModelPlacementTintMaterials,
-} from "../dist/code/browser/ModelPlacementTint.js";
+} from "../dist/code/browser/models/ModelPlacementTint.js";
 import {
   BLEND_ADD, BLEND_ALPHA, BLEND_ALPHA_KEY, BLEND_OPAQUE, MATERIAL_BILLBOARD, MATERIAL_TWO_SIDED, MATERIAL_UNLIT,
   TEXTURE_WRAP_X, TEXTURE_WRAP_Y, decodeWvm9,
-} from "../dist/code/browser/Wvm.js";
+} from "../dist/code/browser/models/Wvm.js";
 import { ENHANCED_GRAPHICS_OVERRIDES } from "../dist/code/browser/ui/EnhancedGraphics.js";
 import { COMPARISON_GRAPHICS_OVERRIDES } from "../dist/code/browser/ui/ComparisonProfile.js";
 import { settingDefinition } from "../dist/code/browser/ui/SettingsModel.js";
 import { SETTING_SECTIONS } from "../dist/code/browser/ui/SettingsSections.js";
-import { RENDER_WORKER_COMMANDS } from "../dist/code/browser/RenderWorkerClientProtocol.js";
+import { RENDER_WORKER_COMMANDS } from "../dist/code/browser/renderworker/RenderWorkerClientProtocol.js";
 
 const source = (path) => readFile(new URL(`../src/browser/${path}`, import.meta.url), "utf8");
 
@@ -318,15 +318,15 @@ test("setting: «Объём предметов» after «Объём зданий
   const section = SETTING_SECTIONS["Эффекты"]?.find((entry) => entry.title === "Тени и рельеф");
   assert.equal(section.ids.indexOf("experimentalModelRelief"), section.ids.indexOf("experimentalWmoRelief") + 1);
   assert.equal(RENDER_WORKER_COMMANDS.setM2Relief, "setting");
-  for (const file of ["ui/Settings.ts", "RendererGraphicsSettings.ts"]) {
+  for (const file of ["ui/Settings.ts", "render/RendererGraphicsSettings.ts"]) {
     assert.match(await source(file), /setM2Relief\?\.\(settingBoolean\(values, "experimentalModelRelief"\)\)/, file);
   }
-  assert.match(await source("FormalRenderBenchmarkConsole.ts"), /base\.experimentalModelRelief = false;/);
-  assert.match(await source("ClientRenderer.ts"), /"setM2Relief"/);
+  assert.match(await source("bench/FormalRenderBenchmarkConsole.ts"), /base\.experimentalModelRelief = false;/);
+  assert.match(await source("render/ClientRenderer.ts"), /"setM2Relief"/);
 });
 
 test("renderer: the leaf and the lighting level decide; placed doodads build and instance under one key; ground cover never", async () => {
-  const renderer = await source("WorldRenderer3D.ts");
+  const renderer = await source("render/WorldRenderer3D.ts");
   assert.match(renderer, /const active = m2ReliefActive\(this\.#m2ReliefSetting, this\.#lightingProfile\.quality\);/);
   assert.match(renderer, /this\.#syncM2Relief\(\); \/\/ 23\.10 \(7\.47 stage 3\)/, "re-decided on a lighting change");
   assert.match(renderer, /this\.#m2ReliefActive = active;\s*this\.#rebuildSceneryModels\(\);/);
@@ -341,7 +341,7 @@ test("renderer: the leaf and the lighting level decide; placed doodads build and
 });
 
 test("25.10 (perf): a relief switch whose fade has finished stops reading the clock", async () => {
-  const { ReliefSwitch } = await import("../dist/code/browser/ReliefShader.js");
+  const { ReliefSwitch } = await import("../dist/code/browser/relief/ReliefShader.js");
   let reads = 0;
   let clock = 5000;
   setReliefClock(() => { reads++; return clock; });

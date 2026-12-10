@@ -5,7 +5,7 @@ import * as THREE from "three";
 import {
   WORLD_AERIAL_FOG_BODY, aerialFogFactor, aerialWarmthForSunElevation,
   applyHorizonAerialFog, applyWorldLight, createWorldLightUniforms, setWorldLightAerialFog,
-} from "../dist/code/browser/WorldLighting.js";
+} from "../dist/code/browser/lighting/WorldLighting.js";
 
 test("aerial height fog respects the authored near and far joins", () => {
   for (const height of [-250, -20, 0, 20, 250]) {

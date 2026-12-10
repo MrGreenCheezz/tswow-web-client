@@ -19,8 +19,8 @@ const withDataset = { skip: dbcDirectory ? false : "no 3.3.5a DBC dataset on thi
 
 const { loadItemSubclassNames } = await import("../dist/code/gateway/ItemMetadata.js");
 const { startGateway } = await import("../dist/code/gateway/Gateway.js");
-const { ItemMetadataClient } = await import("../dist/code/browser/ItemMetadata.js");
-const { SpellMetadataClient } = await import("../dist/code/browser/SpellMetadata.js");
+const { ItemMetadataClient } = await import("../dist/code/browser/data/ItemMetadata.js");
+const { SpellMetadataClient } = await import("../dist/code/browser/data/SpellMetadata.js");
 const { game } = await import("../dist/code/browser/game/Context.js");
 const ItemTooltip = await import("../dist/code/browser/ui/ItemTooltip.js");
 const SpellTooltip = await import("../dist/code/browser/ui/SpellTooltip.js");

@@ -77,7 +77,7 @@ const NO_TILT = 1e-4;
  * when the object rides one (0x0074b510); the model matrix (0x0070c700) is position · that · scale.
  * PARENTROTATION is read by the animated transport's path alone (0x0070dc10, from 0x007106d0 /
  * 0x00711f20: the TransportRotation key slerp ⊗ parent, packed back as the object's rotation), which
- * 11.01 (11.11) replays for lifts (browser/TransportRotation.ts; the renderer draws that rotation through
+ * 11.01 (11.11) replays for lifts (browser/gameobjects/TransportRotation.ts; the renderer draws that rotation through
  * `rotationTilt`). The tilt is the local rotation times the inverse of the
  * orientation's yaw, so applying it after the yaw the renderer already applies gives the whole
  * rotation back. Allocates nothing: it runs per object per frame.

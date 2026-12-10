@@ -17,8 +17,8 @@
  * — the hunter holds the bow in the left hand. `charSelectSheath` names that in this client's terms.
  */
 import type { AttachedModel } from "../../gateway/CharacterAppearance.js";
-import { SHEATH_MELEE, SHEATH_RANGED, attachmentPoint } from "../Attachment.js";
-import { ATTACHMENT_HAND_LEFT, ATTACHMENT_HAND_RIGHT, ATTACHMENT_SHIELD } from "../Wvm.js";
+import { SHEATH_MELEE, SHEATH_RANGED, attachmentPoint } from "../models/Attachment.js";
+import { ATTACHMENT_HAND_LEFT, ATTACHMENT_HAND_RIGHT, ATTACHMENT_SHIELD } from "../models/Wvm.js";
 
 const SLOT_HEAD = 0;
 const SLOT_BACK = 14;

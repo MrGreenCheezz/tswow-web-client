@@ -2,7 +2,7 @@ import { MAIL_AUCTION, MAIL_CALENDAR, MAIL_ERR_EQUIP_ERROR, MAIL_OK, MAIL_SEND, 
 import { equipErrorText } from "../../world/ItemProtocol.js";
 import type { WorldClient } from "../../world/WorldClient.js";
 import { game } from "../game/Context.js";
-import { entryOf, playerInventory, stackCount } from "../Inventory.js";
+import { entryOf, playerInventory, stackCount } from "../game/Inventory.js";
 import { element, mailBody, mailList, mailMessage, mailMoney, mailSend, mailSubject, mailTo, mailWindow } from "./Dom.js";
 import { formatMoney } from "./Format.js";
 import { setIconSource } from "./IconImage.js";

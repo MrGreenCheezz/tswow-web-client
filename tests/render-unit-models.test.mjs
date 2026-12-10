@@ -46,7 +46,7 @@ globalThis.HTMLElement = class {};
 
 const { unitModelFor, unitModelInputs, unitModelPeek, unitModelVolatile } = await import("../dist/code/browser/ui/UnitModels.js");
 const { bumpFieldsVersion } = await import("../dist/code/world/FieldsVersion.js");
-const { CreatureModelClient } = await import("../dist/code/browser/CreatureModelClient.js");
+const { CreatureModelClient } = await import("../dist/code/browser/data/CreatureModelClient.js");
 const { MirrorImages } = await import("../dist/code/world/MirrorImages.js");
 const { RenderLookupsBuilder } = await import("../dist/code/browser/game/RenderLookupsBuilder.js");
 
@@ -187,7 +187,7 @@ async function fetchLog(state, run) {
   try { return await run(); } finally { globalThis.fetch = original; }
 }
 
-const { corpseUnitView } = await import("../dist/code/browser/CorpseModel.js");
+const { corpseUnitView } = await import("../dist/code/browser/units/CorpseModel.js");
 
 test("frame by frame the pushed table answers what the in-draw call answered, and the same asks leave", async () => {
   const before = world();
@@ -319,7 +319,7 @@ test("draw takes no model function; the loop, the replay host and the bench push
   assert.deepEqual(callArgumentsAt(loop, asks, "renderLookups.requestUnitModels"),
     ["world.state.objects", "renderer.unitModelWants()", "unitModel"]);
   assertOrder(loop, ["renderer.draw(", asks, "renderer.renderPortraits(now)"], "the asking path runs after draw, before the portraits");
-  const host = await familySource(["browser/LiveFormalRenderBenchmarkHost.ts"]);
+  const host = await familySource(["browser/bench/LiveFormalRenderBenchmarkHost.ts"]);
   assert.deepEqual(callArguments(host, "this.#renderLookups.requestUnitModels"),
     ["replay.state.objects", "resources.renderer.unitModelWants()", "bindings.unitModel"]);
   // 22.10 ARC-2 S6a: the bench's table moved to BenchScene.ts so the worker bench page shares it.

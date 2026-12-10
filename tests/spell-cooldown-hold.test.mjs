@@ -161,7 +161,7 @@ test("the browser's cooldown handler starts the real timer, and the buttons hear
 
 test("the native guard calls a held spell not ready, with no cooldown to sweep", async () => {
   const { game } = await import("../dist/code/browser/game/Context.js");
-  const { spellCastBlockReason } = await import("../dist/code/browser/SpellCastGuard.js");
+  const { spellCastBlockReason } = await import("../dist/code/browser/game/SpellCastGuard.js");
   const { client, connection } = await travelClient([], SELF);
   const row = (id) => ({ id, name: "Незаметность", passive: false, powerType: 3, powerCost: 0, powerCostPercent: 0,
     schoolMask: 1, recoveryTime: 10_000, categoryRecoveryTime: 0, startRecoveryTime: 0 });
@@ -351,9 +351,9 @@ test("the native bar greys a held slot with no sweep, and its own press stops th
       "../input/Bindings.js": await import("../dist/code/browser/input/Bindings.js"),
       "../game/Context.js": context,
       "../game/BonusBar.js": await import("../dist/code/browser/game/BonusBar.js"),
-      "../SpellMetadata.js": await import("../dist/code/browser/SpellMetadata.js"),
+      "../data/SpellMetadata.js": await import("../dist/code/browser/data/SpellMetadata.js"),
       // 3.47 (12.10): the bar's refusal of a held press, and the item use's own hold question.
-      "../SpellCastGuard.js": { spellPowerAvailable: () => true, refuseSpellOnCooldown: (_world, id) => refusals.push(id) },
+      "../game/SpellCastGuard.js": { spellPowerAvailable: () => true, refuseSpellOnCooldown: (_world, id) => refusals.push(id) },
       "../game/ItemUseCooldown.js": await import("../dist/code/browser/game/ItemUseCooldown.js"),
       "../../world/WorldClient.js": { MELEE_AUTO_ATTACK_SPELL_ID: 6603 },
       "./SpellCast.js": { castSpell: (id) => { casts.push(id); return true; } },

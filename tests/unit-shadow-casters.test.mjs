@@ -9,12 +9,12 @@ import * as THREE from "three";
 
 import {
   UNIT_SHADOW_DISTANCE_SLACK, UNIT_SHADOW_RANK_SLACK, UnitShadowCasterSet, unitShadowFootprint, unitShadowInReach,
-} from "../dist/code/browser/UnitShadowCasters.js";
-import { CascadedSunShadows, SHADOW_CASCADE_BLEND } from "../dist/code/browser/CascadedShadows.js";
-import { directionalShadowBasis, lightingProfile, unitCastsEnhancedShadow } from "../dist/code/browser/LightingQuality.js";
-import { selectUnitAdmission } from "../dist/code/browser/RenderAdmission.js";
-import { classicKeyLightDirection } from "../dist/code/browser/ClassicSun.js";
-import { unitSphereVisibleInFrustum } from "../dist/code/browser/WorldRenderer3D.js";
+} from "../dist/code/browser/lighting/UnitShadowCasters.js";
+import { CascadedSunShadows, SHADOW_CASCADE_BLEND } from "../dist/code/browser/lighting/CascadedShadows.js";
+import { directionalShadowBasis, lightingProfile, unitCastsEnhancedShadow } from "../dist/code/browser/lighting/LightingQuality.js";
+import { selectUnitAdmission } from "../dist/code/browser/render/RenderAdmission.js";
+import { classicKeyLightDirection } from "../dist/code/browser/sky/ClassicSun.js";
+import { unitSphereVisibleInFrustum } from "../dist/code/browser/render/WorldRenderer3D.js";
 
 const comparison = lightingProfile(3);
 

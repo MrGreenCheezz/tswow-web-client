@@ -6,11 +6,11 @@ import test from "node:test";
 import * as THREE from "three";
 import {
   ENVIRONMENT_FAR_RANGE, ENVIRONMENT_RANGE, environmentDrawRange, selectEnvironmentAdmission, wmoHousePlacement,
-} from "../dist/code/browser/WorldRenderer3D.js";
+} from "../dist/code/browser/render/WorldRenderer3D.js";
 import {
   ENVIRONMENT_HOUSE_RANGE, environmentHouseRange, environmentShellRange,
-} from "../dist/code/browser/SceneryReach.js";
-import { WmoRangeTable } from "../dist/code/browser/WmoGroupRange.js";
+} from "../dist/code/browser/environment/SceneryReach.js";
+import { WmoRangeTable } from "../dist/code/browser/wmo/WmoGroupRange.js";
 
 const ENHANCED = environmentShellRange(2);
 const FAITHFUL = environmentShellRange(0);

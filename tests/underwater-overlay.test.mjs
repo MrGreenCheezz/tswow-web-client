@@ -9,7 +9,7 @@ import {
   UNDERWATER_MAX_FOG, UNDERWATER_MENISCUS_YARDS, UNDERWATER_RIPPLE_YARDS,
   UNDERWATER_SURFACE_HANDOFF, WORLD_CAMERA_NEAR_PLANE, buildUnderwaterOverlay,
   underwaterCrossingBand, underwaterFogStrength, underwaterLiquidIsCanal, underwaterOverlayFrame,
-} from "../dist/code/browser/WorldRenderer3D.js";
+} from "../dist/code/browser/render/WorldRenderer3D.js";
 import { EYE_LIQUID_SAMPLE_BAND, eyeLiquidSurface } from "../dist/code/browser/game/Physics.js";
 import {
   collisionLiquidEyeSubmerged, collisionModelLiquidAtEye,
@@ -274,7 +274,7 @@ test("P3-9 the switch is a leaf setting, a renderer mutator and a readback field
   }
 
   // Scout rule: a renderer mutator that the formal host does not know about fails a formal run.
-  const host = await readSource("browser/LiveFormalRenderBenchmarkHost.ts");
+  const host = await readSource("browser/bench/LiveFormalRenderBenchmarkHost.ts");
   const allowlist = host.slice(host.indexOf("const RENDERER_MUTATORS = ["), host.indexOf("] as const;\n\ntype RendererMutatorName"));
   assert.match(allowlist, /"setUnderwaterSurface"/, "the per-frame surface push is intercepted");
   assert.match(allowlist, /"setUnderwaterOverlay"/, "so is the switch");

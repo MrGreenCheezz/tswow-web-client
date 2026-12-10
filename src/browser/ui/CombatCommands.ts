@@ -5,7 +5,7 @@
  * client's own world ({@link nativeMacroContext}).
  */
 import { game } from "../game/Context.js";
-import { playerInventory } from "../Inventory.js";
+import { playerInventory } from "../game/Inventory.js";
 import { unit as unitField, worldObject } from "../../world/Fields.js";
 import { castSpell } from "./SpellCast.js";
 import { requestInventoryItemUse } from "../game/GroundTarget.js";

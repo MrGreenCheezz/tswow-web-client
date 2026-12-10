@@ -8,7 +8,7 @@ import test from "node:test";
 const { CREATURE_TYPES_VERSION, loadCreatureTypes } = await import("../dist/code/gateway/CreatureTypeMetadata.js");
 const { serveCatalogRoute, CATALOG_ROUTES } = await import("../dist/code/gateway/CatalogRoutes.js");
 const { CREATURE_TYPES_ROUTE_PATH, CREATURE_TYPES_ROUTE_VERSION, creatureTypeTableFrom } =
-  await import("../dist/code/browser/CreatureTypeClient.js");
+  await import("../dist/code/browser/data/CreatureTypeClient.js");
 const { FRAMEXML_CREATURE_TYPE_BINDINGS, frameXmlUnitCreatureFamily } = await import("../dist/code/browser/framexml/FrameXmlCreatureType.js");
 const { FRAMEXML_SEAM_BINDINGS } = await import("../dist/code/browser/framexml/FrameXmlWorldSeam.js");
 const { LiveWorldSeam } = await import("../dist/code/browser/framexml/LiveWorldSeam.js");

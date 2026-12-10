@@ -13,7 +13,7 @@ import { isWorldObjectDead, type WorldObjectState, type WorldPosition } from "./
  *   (≤ 100). CreatureType.dbc rows with flag 1 (critter 8, non-combat pet 12, gas cloud 13 on this
  *   dataset) never enter. 5.16 (15.11): nor does a unit the camera did not see in the last frame
  *   (0x0077F0B0, its map entity's +0x25: frustum, occluders, horizon) — the caller's `accept` asks
- *   the renderer's `unitsSeen` (browser/UnitSceneSight.ts); the pick's re-check does not.
+ *   the renderer's `unitsSeen` (browser/units/UnitSceneSight.ts); the pick's re-check does not.
  * * order (qsort with 0x5131d0): the ±30° cone first, then distance. No tie-break there; ours adds
  *   the guid so equal distances keep one order.
  * * cycle: the sorted list is kept while presses come less than 3 s apart, the mode stays and the

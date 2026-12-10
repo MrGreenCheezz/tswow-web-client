@@ -5,7 +5,7 @@
 
 import { EQUIPMENT_SET_SLOTS, type EquipmentSet } from "../../world/CharacterProgressProtocol.js";
 import { game } from "../game/Context.js";
-import { locateItem, playerInventory } from "../Inventory.js";
+import { locateItem, playerInventory } from "../game/Inventory.js";
 
 export function wearSet(set: EquipmentSet): void {
   const world = game.world;

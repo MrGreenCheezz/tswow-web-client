@@ -3,15 +3,15 @@ import test from "node:test";
 import * as THREE from "three";
 
 import { assertGuard, assertOrder, readSource, rendererMember, rendererSource } from "./source-pins.mjs";
-import { buildTerrainMaterial, createUnitCapsuleMaterial } from "../dist/code/browser/WorldRenderer3D.js";
+import { buildTerrainMaterial, createUnitCapsuleMaterial } from "../dist/code/browser/render/WorldRenderer3D.js";
 
 import {
   WORLD_LIGHT_BODY, WORLD_LIGHT_TARGET, applyLightHeadroom, applyWorldLight,
   cloneMaterialForPortrait, createWorldLightUniforms, setWorldLightImmersiveStrength,
   setWorldLightUniforms, worldLightFactor,
-} from "../dist/code/browser/WorldLighting.js";
-import { applyTerrainSplat } from "../dist/code/browser/TerrainSplat.js";
-import { toneShoulder } from "../dist/code/browser/LightingQuality.js";
+} from "../dist/code/browser/lighting/WorldLighting.js";
+import { applyTerrainSplat } from "../dist/code/browser/terrain/TerrainSplat.js";
+import { toneShoulder } from "../dist/code/browser/lighting/LightingQuality.js";
 
 const close = (actual, expected, epsilon = 1e-6) => {
   assert.ok(Math.abs(actual - expected) <= epsilon, `${actual} != ${expected}`);
@@ -328,7 +328,7 @@ test("renderer material policy hooks every lit world path and leaves authored fl
   // 13.09 (09.12): the exported builders by behaviour; the members by call inside the member; the absences over the
   // whole renderer family. (The fallback liquid's MeshBasic material is run in tests/water-shader-profile.)
   const world = await rendererSource();
-  const models = await readSource("browser/ModelBuild.ts");
+  const models = await readSource("browser/models/ModelBuild.ts");
   assert.doesNotMatch(world, /new THREE\.HemisphereLight/);
   assert.doesNotMatch(world, /^\s*readonly #ambient\s*=/m);
   assert.doesNotMatch(world, /^\s*#applyGroundBounce\(\): void/m);

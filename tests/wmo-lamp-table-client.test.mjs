@@ -5,14 +5,14 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import * as THREE from "three";
-import { FarLightGlows, farLightSources } from "../dist/code/browser/FarLightGlows.js";
-import { LightTemplateCatalog } from "../dist/code/browser/LightTemplateCatalog.js";
-import { PrelitLights } from "../dist/code/browser/PrelitLights.js";
-import { decodeWwm, decodeWwmGroup } from "../dist/code/browser/WmoModel.js";
-import { wmoLanterns } from "../dist/code/browser/WmoOpenAirLamps.js";
+import { FarLightGlows, farLightSources } from "../dist/code/browser/lighting/FarLightGlows.js";
+import { LightTemplateCatalog } from "../dist/code/browser/lighting/LightTemplateCatalog.js";
+import { PrelitLights } from "../dist/code/browser/lighting/PrelitLights.js";
+import { decodeWwm, decodeWwmGroup } from "../dist/code/browser/wmo/WmoModel.js";
+import { wmoLanterns } from "../dist/code/browser/wmo/WmoOpenAirLamps.js";
 import {
   LAMP_TABLE_NONE, LAMP_TABLE_PENDING, WmoLampTableClient, wmoLampTableUrl,
-} from "../dist/code/browser/WmoLampTableClient.js";
+} from "../dist/code/browser/wmo/WmoLampTableClient.js";
 import { buildWmoLampTable } from "../dist/code/world/WmoLampTable.js";
 import { buffer, syntheticCity } from "./fixtures/wmo-lamp-city.mjs";
 

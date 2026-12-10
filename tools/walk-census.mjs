@@ -32,7 +32,7 @@ const pageFetch = globalThis.fetch;
 globalThis.fetch = (input, init = {}) => pageFetch(input, { ...init, headers: { ...init.headers, Origin: ORIGIN } });
 
 const code = (path) => pathToFileURL(join(root, "dist/code", path)).href;
-const { TerrainClient } = await import(code("browser/Terrain.js"));
+const { TerrainClient } = await import(code("browser/terrain/Terrain.js"));
 const { CollisionSource } = await import(code("browser/game/CollisionSource.js"));
 const { createTerrainProbe } = await import(code("browser/input/Movement.js"));
 const physicsPath = option("physics", undefined);

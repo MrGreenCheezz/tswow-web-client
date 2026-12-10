@@ -5,14 +5,14 @@ import * as THREE from "three";
 import {
   CascadedSunShadows, SHADOW_CASCADE_BLEND, SHADOW_FAR_IDLE_REFRESH_MS, SHADOW_FAR_LAYER, SHADOW_PROXY_LAYER,
   farCascadeReason, farCascadeStale,
-} from "../dist/code/browser/CascadedShadows.js";
+} from "../dist/code/browser/lighting/CascadedShadows.js";
 import {
   SHADOW_FADE_FRACTION, frustumSliceSphere, lightingProfile,
-} from "../dist/code/browser/LightingQuality.js";
+} from "../dist/code/browser/lighting/LightingQuality.js";
 import {
   WORLD_LIGHT_BODY, applyWorldLight, createWorldLightUniforms,
-} from "../dist/code/browser/WorldLighting.js";
-import { wmoShadowProxyGeometry } from "../dist/code/browser/WorldRenderer3D.js";
+} from "../dist/code/browser/lighting/WorldLighting.js";
+import { wmoShadowProxyGeometry } from "../dist/code/browser/render/WorldRenderer3D.js";
 
 /** A renderer stand-in with exactly what the cascades touch: a shadow map to wrap and a draw counter. */
 function fakeRenderer() {
@@ -305,7 +305,7 @@ test("each cascade is drawn through a camera whose layers name its casters", () 
 });
 
 test("with a caster list each cascade walks the list's root; other lights still walk the scene", async () => {
-  const { ShadowCasterList, ShadowCasterRoot } = await import("../dist/code/browser/ShadowCasterList.js");
+  const { ShadowCasterList, ShadowCasterRoot } = await import("../dist/code/browser/lighting/ShadowCasterList.js");
   const { cascades, renderer, scene, calls } = setup(2);
   const camera = makeCamera();
   const list = new ShadowCasterList();
@@ -340,7 +340,7 @@ test("with a caster list each cascade walks the list's root; other lights still 
 });
 
 test("a hidden legacy placement that is its own owner casts through gate 2, shown for the pass only", async () => {
-  const { ShadowCasterList } = await import("../dist/code/browser/ShadowCasterList.js");
+  const { ShadowCasterList } = await import("../dist/code/browser/lighting/ShadowCasterList.js");
   const { cascades, renderer, scene, calls } = setup(2);
   const camera = makeCamera();
   const list = new ShadowCasterList();

@@ -6,7 +6,7 @@ import {
   BENCHMARK_RUN_DURATION_MS,
   BENCHMARK_RUN_SAMPLE_CAP,
   BenchmarkRunAccumulator,
-} from "../dist/code/browser/RenderBenchmarkRun.js";
+} from "../dist/code/browser/bench/RenderBenchmarkRun.js";
 
 const run = (sampleCap = 64) => new BenchmarkRunAccumulator({
   scenario: "goldshire-exterior",

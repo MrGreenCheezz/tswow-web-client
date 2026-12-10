@@ -1,5 +1,5 @@
 import { game } from "./Context.js";
-import { WeatherSoundDriver } from "../WeatherSound.js";
+import { WeatherSoundDriver } from "../sound/WeatherSound.js";
 
 /**
  * The weather's own sounds, once a frame beside the zone's (`experimentalWeatherSounds`).

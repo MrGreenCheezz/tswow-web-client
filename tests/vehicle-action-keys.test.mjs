@@ -18,7 +18,7 @@ installFakeUiDocument();
 
 const protocol = await import("../dist/code/world/ActionBarProtocol.js");
 const bindings = await import("../dist/code/browser/input/Bindings.js");
-const spellMetadata = await import("../dist/code/browser/SpellMetadata.js");
+const spellMetadata = await import("../dist/code/browser/data/SpellMetadata.js");
 const context = await import("../dist/code/browser/game/Context.js");
 const bonusBar = await import("../dist/code/browser/game/BonusBar.js");
 const possessBar = await import("../dist/code/world/PossessBar.js");
@@ -182,7 +182,7 @@ async function nativeBar(given, tables) {
     "../../world/PossessBar.js": possessBar,
     "../framexml/FrameXmlPossess.js": possessModel,
     "../game/Context.js": context,
-    "../VehicleClient.js": { vehicleCatalog: () => tables },
+    "../data/VehicleClient.js": { vehicleCatalog: () => tables },
     "./Format.js": { unknownLabel: (kind, id) => `${kind} ${id}` },
     "./IconImage.js": { spellIconUrl: (iconId) => `icon ${iconId}` },
     "./SpellNames.js": { ensureSpellNames: () => {} },
@@ -194,8 +194,8 @@ async function nativeBar(given, tables) {
     "../game/Context.js": context,
     "../game/BonusBar.js": bonusBar,
     "./PossessActionBar.js": possessUi,
-    "../SpellMetadata.js": spellMetadata,
-    "../SpellCastGuard.js": { spellPowerAvailable: () => true },
+    "../data/SpellMetadata.js": spellMetadata,
+    "../game/SpellCastGuard.js": { spellPowerAvailable: () => true },
     "../../world/WorldClient.js": { MELEE_AUTO_ATTACK_SPELL_ID: 6603 },
     "./SpellCast.js": { castSpell: (id) => { casts.push(id); return true; } },
     "./SpellData.js": { highestKnownRank: (id) => id },

@@ -7,7 +7,7 @@ import {
 import { GO_FLAG_NOT_SELECTABLE } from "../dist/code/world/GameObjectProtocol.js";
 import {
   CAMERA_DEFAULT_DISTANCE, CAMERA_FIRST_PERSON_DISTANCE, SimpleScene, createCamera, projectPoint,
-} from "../dist/code/browser/SimpleScene.js";
+} from "../dist/code/browser/ui/SimpleScene.js";
 
 const WIDTH = 1280;
 const HEIGHT = 720;

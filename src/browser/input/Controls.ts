@@ -3,7 +3,7 @@ import { gameObjectAnswersPointer, gameObjectHostileToPlayer } from "../game/Gam
 import type { WorldObjectState } from "../../world/WorldState.js";
 import { UPDATE_FIELDS } from "../../generated/updateFields.js";
 import { game } from "../game/Context.js";
-import { gameObjectType } from "../SimpleScene.js";
+import { gameObjectType } from "../ui/SimpleScene.js";
 import { chatInput, worldCanvas } from "../ui/Dom.js";
 import { anyGameWindowOpen, closeGameWindows } from "../ui/Windows.js";
 import { showTarget } from "../ui/Frames.js";
@@ -21,7 +21,7 @@ import { gatherPlan } from "../game/CreatureGather.js";
 import { gameObjectWithinReach } from "../game/Interaction.js"; // 4.15 (15.11)
 import { cancelGiftWrap, giftWrapPending, observeGiftWrap } from "../game/GiftWrap.js"; // L1-review: cancelGiftWrap
 import { groundTargetInRange } from "../game/GroundTargetPreview.js";
-import { repair } from "../Repair.js";
+import { repair } from "../game/Repair.js";
 import type { WorldClient } from "../../world/WorldClient.js";
 import {
   CURSOR, REPAIR_CURSOR_FILE, castCursorForBody, cursorCss, onCursorPicture, useCursorPictures, worldObjectCursor,
@@ -29,7 +29,7 @@ import {
 } from "./Cursors.js";
 import { setWorldCursor } from "./HardwareCursor.js"; // 5.17 (11.11)
 import { seatAllowsInteraction } from "../../world/SeatInteraction.js"; // 11.02 (04.11)
-import { vehicleCatalog } from "../VehicleClient.js";
+import { vehicleCatalog } from "../data/VehicleClient.js";
 import { cancelLogoutCountdown, gameMenuOpen, logoutCountdownOpen, toggleGameMenu } from "../ui/GameMenu.js";
 import {
   escapeFrameXmlGameMenu, registerFrameXmlNativeEscape, type FrameXmlNativeEscape,

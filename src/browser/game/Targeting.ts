@@ -6,16 +6,16 @@ import {
 } from "../../world/TargetSearch.js";
 import { CREATURE_TYPE_FLAG_TREAT_AS_RAID_UNIT, collectTabList } from "../../world/TargetSearch.js"; // 5.16 (11.11)
 import { unitVehicleSeat } from "../../world/VehicleSeatModel.js"; // 5.16 (11.11)
-import { vehicleCatalog } from "../VehicleClient.js"; // 5.16 (11.11)
+import { vehicleCatalog } from "../data/VehicleClient.js"; // 5.16 (11.11)
 import type { WorldObjectState } from "../../world/WorldState.js";
-import type { FactionClient } from "../FactionClient.js";
-import { createCamera } from "../SimpleScene.js";
+import type { FactionClient } from "../data/FactionClient.js";
+import { createCamera } from "../ui/SimpleScene.js";
 import { cameraPivotHeight, game } from "./Context.js";
 import { viewSubjectPosition } from "./ViewSubject.js"; // 11.02-I
 import { canInteractWithUnit } from "../../world/UnitInteractGate.js"; // 11.02-tails
-import { drawnUnitPosition } from "../VehiclePassengerOverlay.js"; // 11.02-tails
-import { resultUnitHeight } from "../RenderResults.js"; // 22.10 ARC-2 S3a
-import { unitSeenByCamera } from "../UnitSceneSight.js"; // 5.16 (15.11)
+import { drawnUnitPosition } from "../units/VehiclePassengerOverlay.js"; // 11.02-tails
+import { resultUnitHeight } from "../renderworker/RenderResults.js"; // 22.10 ARC-2 S3a
+import { unitSeenByCamera } from "../units/UnitSceneSight.js"; // 5.16 (15.11)
 import { reactionsByTemplate } from "../../world/UnitInteractGate.js"; // 11.02-tails-review
 import { isPlayerGhost } from "../../world/Fields.js"; // 11.02-tails-review
 import { isTabIgnoredCreatureType } from "../../world/TargetSearch.js"; // L2 1.10

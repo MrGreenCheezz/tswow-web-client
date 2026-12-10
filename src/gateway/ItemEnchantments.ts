@@ -73,7 +73,7 @@ export interface ItemEnchantmentData {
   visuals: Record<string, string[]>;
   /**
    * 05.10-A7a-E (6.14): ItemVisuals id → its five slots, each the effect model (`.mdx` renamed to `.m2`)
-   * or null — slot i is hung on the weapon model's attachment i (browser/WeaponGlow.ts), so the slot
+   * or null — slot i is hung on the weapon model's attachment i (browser/effects/WeaponGlow.ts), so the slot
    * number must survive, which `visuals` (flattened, deduplicated) does not keep. Additive under `?v=2`:
    * an older gateway sends no key and the page keeps the tint.
    */

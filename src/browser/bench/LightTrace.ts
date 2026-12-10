@@ -14,7 +14,7 @@
  *
  * Positions are world coordinates (x north, y west, z up) from `WorldRenderer3D.lightCensus`.
  */
-import type { LightCensusFrame } from "../LightCensus.js";
+import type { LightCensusFrame } from "../lighting/LightCensus.js";
 
 export interface LightTraceSpec {
   readonly name: string;

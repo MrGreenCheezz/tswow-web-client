@@ -22,7 +22,7 @@ import { SourceMissing, SOURCE_MISSING_EXIT } from "./source-missing.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
-/** `/visual/model-events?v=`; browser/VehicleMuzzle.ts `MODEL_EVENTS_VERSION`. */
+/** `/visual/model-events?v=`; browser/units/VehicleMuzzle.ts `MODEL_EVENTS_VERSION`. */
 export const MODEL_EVENTS_VERSION = 2;
 
 /** The events a shot can leave from, by Wow.exe's reading order (version 1's whole set). */

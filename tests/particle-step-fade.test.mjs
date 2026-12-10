@@ -5,9 +5,9 @@ import {
   PARTICLE_FLAG_FOLLOW,
   createParticleSystem, createQuadBuffers, particleDensity, particleSubsteps, setParticleDensity,
   stepParticles, writeParticleQuads,
-} from "../dist/code/browser/Particles.js";
-import { createRibbonSystem, stepRibbon } from "../dist/code/browser/RibbonEmitter.js";
-import { MODEL_ALPHA_DRAWN, buildModelEffects, updateModelEffects } from "../dist/code/browser/ParticleRender.js";
+} from "../dist/code/browser/effects/Particles.js";
+import { createRibbonSystem, stepRibbon } from "../dist/code/browser/effects/RibbonEmitter.js";
+import { MODEL_ALPHA_DRAWN, buildModelEffects, updateModelEffects } from "../dist/code/browser/effects/ParticleRender.js";
 
 // 11.11 (6.15, 6.11): how Wow.exe 3.3.5a 12340 advances an emitter in time, thins it, and fades it with its model —
 // CParticleEmitter2::Update 0x0097eb10, InternalUpdate 0x0097acb0, EmitNewParticles 0x0097d8c0, the particleDensity

@@ -1,6 +1,6 @@
 // 12.10 6.03/6.07 — how Wow.exe plays an animation a model lacks: 0x00826350 walks AnimationData.Fallback and each row
 // it leaves adds its Flags (0x10 backwards, 0x20 hold) to a mode that 0x00826b00 applies (modes 1/3 negate the speed
-// and start at the end, 2/3 then stop it). See src/browser/AnimationPlayback.ts.
+// and start at the end, 2/3 then stop it). See src/browser/models/AnimationPlayback.ts.
 import assert from "node:assert/strict";
 import test from "node:test";
 import { assertOrder, assertSomeGuard, callArguments, initializerOf, rendererMember } from "./source-pins.mjs";
@@ -8,8 +8,8 @@ import * as THREE from "three";
 import {
   PLAYBACK_BACKWARD, PLAYBACK_FORWARD, PLAYBACK_HOLD_FIRST, PLAYBACK_HOLD_LAST, applyPlayback, fallbackPlayback,
   playbackHolds, wantedPlayback,
-} from "../dist/code/browser/AnimationPlayback.js";
-import { chooseAnimation, poseAnimation } from "../dist/code/browser/AnimatedModel.js";
+} from "../dist/code/browser/models/AnimationPlayback.js";
+import { chooseAnimation, poseAnimation } from "../dist/code/browser/models/AnimatedModel.js";
 import { ANIMATION_DATA_AVAILABLE, ANIMATION_IDS as A, ANIMATION_PLAYBACK_FLAGS } from "../dist/code/generated/animations.js";
 import { MOVEMENT_FLAGS } from "../dist/code/world/MovementProtocol.js";
 

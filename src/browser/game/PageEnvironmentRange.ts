@@ -8,8 +8,8 @@
  * decodes nor holds the other tiles a second time.
  */
 
-import type { ClientRenderer } from "../ClientRenderer.js";
-import { ENVIRONMENT_STREAM_RANGE } from "../Terrain.js";
+import type { ClientRenderer } from "../render/ClientRenderer.js";
+import { ENVIRONMENT_STREAM_RANGE } from "../terrain/Terrain.js";
 
 /** The page's own band while a worker draws: the subject's tile, and the next one within this many yards of an edge. */
 export const PAGE_ONLY_ENVIRONMENT_RANGE = 64;

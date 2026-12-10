@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test, { mock } from "node:test";
-import { FactionClient } from "../dist/code/browser/FactionClient.js";
-import { TalentClient } from "../dist/code/browser/TalentClient.js";
+import { FactionClient } from "../dist/code/browser/data/FactionClient.js";
+import { TalentClient } from "../dist/code/browser/data/TalentClient.js";
 
 /*
  * WORK_PLAN 5.16: a failed /dbc/factions or /dbc/talents fetch used to leave the client with a

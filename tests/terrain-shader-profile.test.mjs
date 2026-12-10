@@ -6,8 +6,8 @@ import {
   TERRAIN_MICRO_NORMAL_PROFILE_VERSION,
   applyTerrainSplat,
   setTerrainSplatMicroNormals,
-} from "../dist/code/browser/TerrainSplat.js";
-import { applyWorldLight, createWorldLightUniforms } from "../dist/code/browser/WorldLighting.js";
+} from "../dist/code/browser/terrain/TerrainSplat.js";
+import { applyWorldLight, createWorldLightUniforms } from "../dist/code/browser/lighting/WorldLighting.js";
 
 /** The vertex and fragment text of every splat program: plain and painted, micro-normals off and on, with world light. */
 function compiledVariants() {

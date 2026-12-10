@@ -7,11 +7,11 @@ import { familySource, methodHarness, withInertFields } from "./source-pins.mjs"
 import { WorldState } from "../dist/code/world/WorldState.js";
 import { parseMonsterMove } from "../dist/code/world/MonsterMoveProtocol.js";
 import { UPDATE_FIELDS } from "../dist/code/generated/updateFields.js";
-import { RenderFrameReceiver, RenderFrameSender, emptyFrameApplied } from "../dist/code/browser/RenderWorkerBridge.js";
+import { RenderFrameReceiver, RenderFrameSender, emptyFrameApplied } from "../dist/code/browser/renderworker/RenderWorkerBridge.js";
 import {
   EXTRAPOLATION_CAP_MS, INPUT_EXTRAPOLATED, INPUT_FRESH, INPUT_HELD, INPUT_INTERPOLATED, summarizeInputStates,
-} from "../dist/code/browser/RenderInputSmoothing.js";
-import { liftCarrierPose } from "../dist/code/browser/LiftClock.js";
+} from "../dist/code/browser/renderworker/RenderInputSmoothing.js";
+import { liftCarrierPose } from "../dist/code/browser/gameobjects/LiftClock.js";
 import { livingSplineCreatePacket, monsterMovePacket } from "./fixtures/world-packets.mjs";
 
 /** `browser/bench/BenchRender.worker.ts`, the bench's render worker: a part with no family of its own yet. */

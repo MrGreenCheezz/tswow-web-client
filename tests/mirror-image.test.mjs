@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { mirrorImageModelFor } from "../dist/code/browser/MirrorImageModel.js";
+import { mirrorImageModelFor } from "../dist/code/browser/units/MirrorImageModel.js";
 import { OPCODES } from "../dist/code/generated/opcodes.js";
 import { PacketWriter } from "../dist/code/protocol/PacketWriter.js";
 import { MIRROR_IMAGE_RETRY_MS, MirrorImages, UNIT_FLAG2_MIRROR_IMAGE, buildGetMirrorImageData, mirrorImageEquipment } from "../dist/code/world/MirrorImages.js";

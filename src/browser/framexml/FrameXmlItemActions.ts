@@ -38,7 +38,7 @@
  * template has not arrived is answered with nil, never with a guess, and nothing here fetches.
  */
 
-import { KEYRING_SLOTS, KEYRING_SLOT_START } from "../Inventory.js";
+import { KEYRING_SLOTS, KEYRING_SLOT_START } from "../game/Inventory.js";
 import { FRAMEXML_BANK_BINDINGS, frameXmlBankButtonInventoryId } from "./FrameXmlBank.js";
 import { FRAMEXML_POPUPS_BINDINGS } from "./FrameXmlPopups.js";
 import type { FrameXmlSeamBinding } from "./FrameXmlWorldSeam.js";

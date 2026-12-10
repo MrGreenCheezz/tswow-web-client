@@ -7,7 +7,7 @@ import {
   ENVIRONMENT_MODEL_QUEUE_LIMIT,
   ENVIRONMENT_MODEL_GROUP_QUEUE_LIMIT,
   EnvironmentClient,
-} from "../dist/code/browser/Terrain.js";
+} from "../dist/code/browser/terrain/Terrain.js";
 
 const settle = async (turns = 4) => {
   for (let turn = 0; turn < turns; turn++) await new Promise((resolve) => setImmediate(resolve));

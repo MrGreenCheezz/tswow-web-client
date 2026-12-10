@@ -10,7 +10,7 @@ import {
 import {
   WEATHER_CAPACITY, WEATHER_FADE_SECONDS, WEATHER_PRESETS, WeatherEffect,
   advanceWeather, buildWeatherGeometry, weatherDensity, weatherDrawCount,
-} from "../dist/code/browser/WeatherEffect.js";
+} from "../dist/code/browser/sky/WeatherEffect.js";
 
 test("every weather state the server can send resolves to something to draw", () => {
   assert.equal(weatherKind(WEATHER_FINE), "fine");

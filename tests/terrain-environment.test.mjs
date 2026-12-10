@@ -13,9 +13,9 @@ import * as THREE from "three";
 
 import {
   TERRAIN_CUBE_LIMIT, terrainEnvironmentDirection, terrainEnvironmentPlan,
-} from "../dist/code/browser/TerrainEnvironment.js";
-import { applyTerrainSplat } from "../dist/code/browser/TerrainSplat.js";
-import { applyWorldLight, createWorldLightUniforms } from "../dist/code/browser/WorldLighting.js";
+} from "../dist/code/browser/terrain/TerrainEnvironment.js";
+import { applyTerrainSplat } from "../dist/code/browser/terrain/TerrainSplat.js";
+import { applyWorldLight, createWorldLightUniforms } from "../dist/code/browser/lighting/WorldLighting.js";
 import {
   CUBE_FACE_COLUMNS, MCLY_ENVIRONMENT, PREVIOUS_TERRAIN_SPLAT_GENERATION, TERRAIN_SPLAT_GENERATION, cubeFacesPng, isCubeStrip,
   publishTerrainSplat,

@@ -1,15 +1,15 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { TERRAIN_GRID_SIZE } from "../dist/code/browser/Terrain.js";
+import { TERRAIN_GRID_SIZE } from "../dist/code/browser/terrain/Terrain.js";
 import {
   CHUNK_SIZE, chunkRectTiles, detailChunkWindow, detailWindowReach, detailWindowTiles, detailWindowYards,
   detailedGroundReach, frustumCornerDistance, wowFrustumCornerDistance, worldChunk,
   TerrainDetailWindowState, TERRAIN_WINDOW_FULL_REACH,
-} from "../dist/code/browser/TerrainDetailWindow.js";
-import { TerrainStreamingWindow, terrainTileKey } from "../dist/code/browser/TerrainStreaming.js";
-import { horizonTiles } from "../dist/code/browser/Horizon.js";
-import { HorizonLodRing } from "../dist/code/browser/HorizonLodRing.js";
-import { shapedFogEnd } from "../dist/code/browser/DistanceFog.js";
+} from "../dist/code/browser/terrain/TerrainDetailWindow.js";
+import { TerrainStreamingWindow, terrainTileKey } from "../dist/code/browser/terrain/TerrainStreaming.js";
+import { horizonTiles } from "../dist/code/browser/terrain/Horizon.js";
+import { HorizonLodRing } from "../dist/code/browser/terrain/HorizonLodRing.js";
+import { shapedFogEnd } from "../dist/code/browser/sky/DistanceFog.js";
 import * as THREE from "three";
 
 function flatWorld(cells) {

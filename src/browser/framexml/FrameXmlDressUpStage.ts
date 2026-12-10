@@ -14,12 +14,12 @@
  * created on its first drawn view, not at boot.
  */
 import type { AttachedModel } from "../../gateway/CharacterAppearance.js";
-import { CreatureModelClient } from "../CreatureModelClient.js";
+import { CreatureModelClient } from "../data/CreatureModelClient.js";
 import { GlueModelStage, type GlueModelSource } from "../glue/GlueModelStage.js";
 import type { GlueWornPiece } from "../glue/GlueWornPieces.js"; // 15.11 6.18
-import { SHEATH_MELEE, attachmentPoint } from "../Attachment.js"; // 15.11 6.18
-import { sheatheOf, worldAttachmentPoint } from "../SheathPoints.js"; // 15.11 6.18
-import { ATTACHMENT_HAND_LEFT, ATTACHMENT_HAND_RIGHT, ATTACHMENT_SHIELD } from "../Wvm.js"; // 15.11 6.18
+import { SHEATH_MELEE, attachmentPoint } from "../models/Attachment.js"; // 15.11 6.18
+import { sheatheOf, worldAttachmentPoint } from "../units/SheathPoints.js"; // 15.11 6.18
+import { ATTACHMENT_HAND_LEFT, ATTACHMENT_HAND_RIGHT, ATTACHMENT_SHIELD } from "../models/Wvm.js"; // 15.11 6.18
 import type { FrameXmlFrame } from "../ui/framexml_compat/FrameXmlTypes.js";
 import type { FrameXmlDressUpModels, FrameXmlDressUpOutfit } from "./FrameXmlDressUp.js";
 import type { FrameXmlModelTurns, FrameXmlUnitModels } from "./FrameXmlUnitModel.js";

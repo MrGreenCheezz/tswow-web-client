@@ -7,8 +7,8 @@ import * as THREE from "three";
 
 import {
   encodeShapedFogFar, installShapedFogChunks, shapedFogDensity, shapedFogEnd, shapedFogMap, shapedZoneFog, WOW_FAR_CLIP,
-} from "../dist/code/browser/DistanceFog.js";
-import { mixZoneIntoRoomFog, shapeWmoRoomFog } from "../dist/code/browser/WmoRoomFog.js";
+} from "../dist/code/browser/sky/DistanceFog.js";
+import { mixZoneIntoRoomFog, shapeWmoRoomFog } from "../dist/code/browser/wmo/WmoRoomFog.js";
 
 const close = (actual, expected, label, eps = 0.01) => assert.ok(Math.abs(actual - expected) < eps, `${label}: ${actual} vs ${expected}`);
 const zoneOf = (end, share) => shapedZoneFog(end, share, WOW_FAR_CLIP, { near: 0, far: 0, density: 1 });

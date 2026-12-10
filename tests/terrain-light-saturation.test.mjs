@@ -8,11 +8,11 @@ import * as THREE from "three";
 
 import {
   TERRAIN_CHANNEL_SATURATION, TERRAIN_SUN_TERM, injectTerrainChannelSaturation, terrainClassicLight,
-} from "../dist/code/browser/TerrainLightSaturation.js";
-import { applyTerrainSplat } from "../dist/code/browser/TerrainSplat.js";
+} from "../dist/code/browser/terrain/TerrainLightSaturation.js";
+import { applyTerrainSplat } from "../dist/code/browser/terrain/TerrainSplat.js";
 import {
   WORLD_LIGHT_BODY, applyLightHeadroom, applyWorldLight, createWorldLightUniforms, setWorldLightUniforms, worldLightFactor,
-} from "../dist/code/browser/WorldLighting.js";
+} from "../dist/code/browser/lighting/WorldLighting.js";
 
 const C25 = { r: 0.447059, g: 0.360784, b: 0.447059 };
 const C26 = { r: 0.486275, g: 0.54902, b: 0.635294 };

@@ -65,7 +65,7 @@ test("served dispelType matches Spell.dbc on every row, debuffType follows it", 
 });
 
 test("the browser asks v=17 (L13; v=16 before), and a v=15 batch is asked once more past the cache", async () => {
-  const { SpellMetadataClient } = await import("../dist/code/browser/SpellMetadata.js");
+  const { SpellMetadataClient } = await import("../dist/code/browser/data/SpellMetadata.js");
   const row = (extra) => ({
     id: 172, name: "Порча", rank: "", description: "", iconId: 0, iconPath: "", passive: false, hidden: false,
     powerType: 0, powerCost: 0, powerCostPercent: 0, recoveryTime: 0, categoryRecoveryTime: 0,

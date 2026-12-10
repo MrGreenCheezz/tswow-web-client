@@ -3,7 +3,7 @@ import { closeSync, existsSync, openSync, readFileSync, readSync } from "node:fs
 import test from "node:test";
 import { game } from "../dist/code/browser/game/Context.js";
 import { pageMissileShotSource } from "../dist/code/browser/game/MissileShot.js";
-import { forgetSpellMissileClient, spellMissileClient } from "../dist/code/browser/SpellMissileClient.js";
+import { forgetSpellMissileClient, spellMissileClient } from "../dist/code/browser/effects/SpellMissileClient.js";
 import { OPCODES } from "../dist/code/generated/opcodes.js";
 import { PacketReader, PacketWriter } from "../dist/code/protocol/index.js";
 import { MissileTrajectoryTracker, SPELL_FAILED_ERROR, SPELL_FAILED_SPELL_IN_PROGRESS, missileCastPlan, setMissileShotSource } from "../dist/code/world/MissileCast.js";

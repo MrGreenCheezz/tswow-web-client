@@ -9,8 +9,8 @@ import {
 import { buildForLab, labAttachmentLines, labSummary, texturePathOf } from "../dist/code/browser/lab/LabReport.js";
 import {
   CHARACTER_APPEARANCE_VERSION, CHARACTER_OPTIONS_VERSION, isCharacterOptions,
-} from "../dist/code/browser/CharacterAtlas.js";
-import { characterSlots, geosetList } from "../dist/code/browser/ModelBuild.js";
+} from "../dist/code/browser/models/CharacterAtlas.js";
+import { characterSlots, geosetList } from "../dist/code/browser/models/ModelBuild.js";
 import { assertOrder, familyFunction, familySource, squeezed } from "./source-pins.mjs";
 
 /** 13.09 (w2-mount): the character lab page has no family yet; the orchestrator lists it (part `lab`). */
@@ -273,7 +273,7 @@ test("the lab reads a look out of the query string the way the client spells one
     `${version}&race=1&sex=0&skin=0&face=0&hair=0&hairColor=0&facialHair=0`);
   // And it really is the client's own question: 13.09 (w2-mount) asks the client and compares, instead of
   // reading its source for the shared constant.
-  const { CreatureModelClient } = await import("../dist/code/browser/CreatureModelClient.js");
+  const { CreatureModelClient } = await import("../dist/code/browser/data/CreatureModelClient.js");
   const originalFetch = globalThis.fetch;
   const asked = [];
   globalThis.fetch = async (url) => { asked.push(String(url)); return { ok: false, status: 503 }; };
@@ -347,8 +347,8 @@ test("the lab reaches the shipping modules and none of the login flow", async ()
   // The point of the page is that it exercises the client's own code. A second copy of any of
   // these would make every observation it produces evidence about the copy instead.
   for (const module of [
-    "../Wvm.js", "../ModelBuild.js", "../CharacterAtlas.js", "../AnimatedModel.js",
-    "../TextureLoad.js", "../Attachment.js",
+    "../models/Wvm.js", "../models/ModelBuild.js", "../models/CharacterAtlas.js", "../models/AnimatedModel.js",
+    "../data/TextureLoad.js", "../models/Attachment.js",
   ]) {
     assert.ok(all.includes(`from "${module}"`), `the lab must build with the real ${module}`);
   }

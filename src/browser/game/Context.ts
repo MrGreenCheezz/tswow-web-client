@@ -1,43 +1,43 @@
 import type { AuthSessionResult } from "../../auth/login.js";
 import type { WorldClient } from "../../world/WorldClient.js";
 import type { WorldStore } from "../../world/WorldStore.js";
-import type { EnvironmentClient, TerrainClient } from "../Terrain.js";
-import type { TerrainSplatClient } from "../TerrainSplat.js";
-import type { GroundCoverClient } from "../GroundCover.js";
-import type { LightClient } from "../LightClient.js";
-import type { LiquidTextureClient } from "../Water.js";
-import type { SpellMetadata, SpellMetadataClient } from "../SpellMetadata.js";
-import { SpellRows } from "../SpellRows.js"; // 22.10 ARC-2 S2a
-import type { SpellVisualClient } from "../SpellVisualClient.js";
-import type { SpellVisualCoordinator } from "../SpellVisualLifecycle.js";
+import type { EnvironmentClient, TerrainClient } from "../terrain/Terrain.js";
+import type { TerrainSplatClient } from "../terrain/TerrainSplat.js";
+import type { GroundCoverClient } from "../terrain/GroundCover.js";
+import type { LightClient } from "../lighting/LightClient.js";
+import type { LiquidTextureClient } from "../water/Water.js";
+import type { SpellMetadata, SpellMetadataClient } from "../data/SpellMetadata.js";
+import { SpellRows } from "../data/SpellRows.js"; // 22.10 ARC-2 S2a
+import type { SpellVisualClient } from "../effects/SpellVisualClient.js";
+import type { SpellVisualCoordinator } from "../effects/SpellVisualLifecycle.js";
 import type { SwingMeleeReactions } from "./SwingReactionHost.js"; // 22.10 ARC-2 S4a
-import type { CreatureMetadataClient } from "../CreatureMetadata.js";
-import type { GameObjectMetadataClient } from "../GameObjectMetadata.js";
-import type { TransportPathClient } from "../TransportPath.js";
-import type { HorizonClient } from "../Horizon.js";
-import type { CreatureModelClient } from "../CreatureModelClient.js";
-import type { LockClient } from "../LockClient.js";
-import type { FactionClient } from "../FactionClient.js";
-import type { TalentClient } from "../TalentClient.js";
-import type { BarberClient } from "../BarberClient.js";
-import type { SlotPriceClient } from "../SlotPriceClient.js";
-import type { VendorCostClient } from "../VendorCostClient.js";
-import type { AreaClient } from "../AreaClient.js";
-import type { MinimapTileClient } from "../MinimapTiles.js";
-import type { TextureBitmapCache } from "../TextureBitmaps.js";
+import type { CreatureMetadataClient } from "../data/CreatureMetadata.js";
+import type { GameObjectMetadataClient } from "../gameobjects/GameObjectMetadata.js";
+import type { TransportPathClient } from "../gameobjects/TransportPath.js";
+import type { HorizonClient } from "../terrain/Horizon.js";
+import type { CreatureModelClient } from "../data/CreatureModelClient.js";
+import type { LockClient } from "../data/LockClient.js";
+import type { FactionClient } from "../data/FactionClient.js";
+import type { TalentClient } from "../data/TalentClient.js";
+import type { BarberClient } from "../data/BarberClient.js";
+import type { SlotPriceClient } from "../data/SlotPriceClient.js";
+import type { VendorCostClient } from "../data/VendorCostClient.js";
+import type { AreaClient } from "../data/AreaClient.js";
+import type { MinimapTileClient } from "../minimap/MinimapTiles.js";
+import type { TextureBitmapCache } from "../data/TextureBitmaps.js";
 import type { CollisionSource } from "./CollisionSource.js";
-import type { ItemMetadataClient } from "../ItemMetadata.js";
-import type { ClientRenderer } from "../ClientRenderer.js"; // 22.10 ARC-2 S6b: in-page or the worker's proxy
-import type { SimpleScene } from "../SimpleScene.js";
+import type { ItemMetadataClient } from "../data/ItemMetadata.js";
+import type { ClientRenderer } from "../render/ClientRenderer.js"; // 22.10 ARC-2 S6b: in-page or the worker's proxy
+import type { SimpleScene } from "../ui/SimpleScene.js";
 import {
   CAMERA_DEFAULT_DISTANCE, CAMERA_DEFAULT_EYE_HEIGHT, CAMERA_DEFAULT_PITCH, CAMERA_DEFAULT_PIVOT_HEIGHT,
   CAMERA_FIRST_PERSON_DISTANCE,
-} from "../SceneCamera.js"; // 21.10 ARC-2 S1: the camera alone, not the DOM overlay
-import type { SoundClient } from "../SoundClient.js";
-import type { SoundPlayer } from "../Sound.js";
+} from "../render/SceneCamera.js"; // 21.10 ARC-2 S1: the camera alone, not the DOM overlay
+import type { SoundClient } from "../sound/SoundClient.js";
+import type { SoundPlayer } from "../sound/Sound.js";
 import type { ModuleLoader } from "../ui/ModuleLoader.js";
 import type { CameraRig } from "./CameraRig.js";
-import type { SessionAssetWarmup } from "../AssetWarmup.js";
+import type { SessionAssetWarmup } from "../data/AssetWarmup.js";
 
 /** A lazily loaded front door can register resources that must die with the world. */
 let worldContextCleanup: (() => void) | undefined;

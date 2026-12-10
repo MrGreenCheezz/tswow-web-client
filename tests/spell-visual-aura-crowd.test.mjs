@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { SpellVisualCoordinator } from "../dist/code/browser/SpellVisualLifecycle.js";
-import { planSpellAuraDone, planSpellAuraState } from "../dist/code/browser/SpellVisuals.js";
+import { SpellVisualCoordinator } from "../dist/code/browser/effects/SpellVisualLifecycle.js";
+import { planSpellAuraDone, planSpellAuraState } from "../dist/code/browser/effects/SpellVisuals.js";
 
 // Aura packets in a crowd. The coordinator reconciles only the unit a packet names and hands the
 // renderer one coalesced picture per frame; the reference below is the plain whole-world

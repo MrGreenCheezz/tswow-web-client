@@ -5,13 +5,13 @@ import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import test from "node:test";
 
-const { wmoMinimapMode, wmoMinimapKindMask, wmoMinimapKindValue } = await import("../dist/code/browser/WmoMinimapGate.js");
+const { wmoMinimapMode, wmoMinimapKindMask, wmoMinimapKindValue } = await import("../dist/code/browser/minimap/WmoMinimapGate.js");
 const {
   WMO_MINIMAP_TILE_LIMIT, WmoMinimapTileList, collectWmoMinimapTiles, orderWmoMinimapTiles, selectWmoMinimapTiles,
   wmoMinimapPictureCorners, wmoMinimapQueryBox, wmoMinimapTileCount, wmoMinimapTilePixels,
-} = await import("../dist/code/browser/WmoMinimapSelect.js");
-const { alignWmoMinimapGroups } = await import("../dist/code/browser/WmoMinimapAlign.js");
-const { drawWmoMinimap, wmoMinimapTileAffine } = await import("../dist/code/browser/WmoMinimapDraw.js");
+} = await import("../dist/code/browser/minimap/WmoMinimapSelect.js");
+const { alignWmoMinimapGroups } = await import("../dist/code/browser/minimap/WmoMinimapAlign.js");
+const { drawWmoMinimap, wmoMinimapTileAffine } = await import("../dist/code/browser/minimap/WmoMinimapDraw.js");
 
 // Stormwind's rows (dataset WMOAreaTable.dbc): root 61|0|-1 Flags 0x10; Valley of Heroes 2539 and the exterior
 // group 24611 Flags 0x20; Trade District groups 4 or 0. Dalaran 5164|0|-1 Flags 0x9; Trial of the Crusader 0x1.
@@ -282,8 +282,8 @@ test("MPQ vertical: bakes put the group's box where 0x0057E7F0's lay and 0x007AF
 // the collision model, so collision index 1 is file group 2 — the 05.10 slice drew file group 1's bake there.
 test("live: a lit street draws the whole-building set, a shop its rooms by file index, never the collision index's", async () => {
   const { game } = await import("../dist/code/browser/game/Context.js");
-  const live = await import("../dist/code/browser/AreaLocatorLive.js");
-  const { canonicalCollisionModelName } = await import("../dist/code/browser/CollisionClient.js");
+  const live = await import("../dist/code/browser/terrain/AreaLocatorLive.js");
+  const { canonicalCollisionModelName } = await import("../dist/code/browser/data/CollisionClient.js");
   const name = "World\\wmo\\Test\\Test.wmo";
   const street = { flags: 0x2a41, bounds: box(-100, -100, 100, 100, -10, 30), portalStart: 0, portalCount: 0 };
   const hidden = { flags: 0x22c1, bounds: box(200, 200, 210, 210), portalStart: 0, portalCount: 0 };

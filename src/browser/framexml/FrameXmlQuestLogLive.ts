@@ -6,7 +6,7 @@
 import type { QuestLogEntry } from "../../world/Fields.js";
 import type { WorldObjectState, WorldState } from "../../world/WorldState.js";
 import { UPDATE_FIELDS } from "../../generated/updateFields.js";
-import { entryOf, playerInventory } from "../Inventory.js";
+import { entryOf, playerInventory } from "../game/Inventory.js";
 import { itemUseSpellId, requestInventoryItemUse } from "../game/GroundTarget.js";
 import {
   FRAMEXML_DAILY_QUEST_WORDS, FrameXmlQuestLogModel,

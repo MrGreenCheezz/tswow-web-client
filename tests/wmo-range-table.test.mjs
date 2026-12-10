@@ -3,8 +3,8 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 import * as THREE from "three";
 
-import { WmoRangeTable, sameWmoSelection } from "../dist/code/browser/WmoGroupRange.js";
-import { wmoGroupsInRange, wmoShellRange } from "../dist/code/browser/WorldRenderer3D.js";
+import { WmoRangeTable, sameWmoSelection } from "../dist/code/browser/wmo/WmoGroupRange.js";
+import { wmoGroupsInRange, wmoShellRange } from "../dist/code/browser/render/WorldRenderer3D.js";
 import {
   assertOrder, callArguments, memberSource, readSource, rendererHarness, rendererMember, rendererSource, withInertFields,
 } from "./source-pins.mjs";

@@ -1,11 +1,11 @@
 import { game } from "../game/Context.js";
-import { gatewayOrigin as defaultGatewayOrigin } from "../Environment.js";
-import { bootPatchGeneration, describePatchState, patchChainChanged, readPatchStatus } from "../PatchChainChanged.js";
-import { STAND_IN_REASON_LABELS, standInSummary } from "../StandIn.js";
+import { gatewayOrigin as defaultGatewayOrigin } from "../data/Environment.js";
+import { bootPatchGeneration, describePatchState, patchChainChanged, readPatchStatus } from "../data/PatchChainChanged.js";
+import { STAND_IN_REASON_LABELS, standInSummary } from "../units/StandIn.js";
 import { // 05.10-A7b-9 (7.18)
   ENVIRONMENT_STAND_IN_REASON_LABELS, environmentStandInsFault, environmentStandInsWith,
-} from "../StandIn.js";
-import { ENVIRONMENT_STAND_IN_MARKER_LEASE_MS } from "../EnvironmentStandInMarkers.js"; // 05.10-A7b-9
+} from "../units/StandIn.js";
+import { ENVIRONMENT_STAND_IN_MARKER_LEASE_MS } from "../environment/EnvironmentStandInMarkers.js"; // 05.10-A7b-9
 import {
   capsuleReasons, capsuleStatus, customPacketList, customPacketModules, customPacketStatus, customPacketWarnings, diagnosticsPackets,
   diagnosticsDebug, diagnosticsState, diagnosticsTabs, diagnosticsWindow, diagnosticsWindows,
@@ -25,7 +25,7 @@ import {
 } from "./WindowsTab.js";
 import { registerWindowBuilderAction, toggleWindowBuilder } from "./WindowBuilder.js";
 import { drawDebugTab } from "./DebugTab.js";
-import { developerMode } from "../DeveloperMode.js";
+import { developerMode } from "../app/DeveloperMode.js";
 
 /** The diagnostics window: which opcodes the world loop dropped, which units are still pills, and what the modules are saying. */
 

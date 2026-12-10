@@ -10,8 +10,8 @@
 // (`setMeleeTargets`) before every draw, after every SMSG_ATTACK_START/STOP, and before a spell visual is played.
 
 import { UPDATE_FIELDS } from "../../generated/updateFields.js";
-import { allocateRenderId } from "../RenderCommandIds.js";
-import type { RenderResults } from "../RenderResults.js";
+import { allocateRenderId } from "../renderworker/RenderCommandIds.js";
+import type { RenderResults } from "../renderworker/RenderResults.js";
 import type { CombatReaction } from "./CombatAnimations.js";
 import {
   HITINFO_NO_ANIMATION, SWING_NOMINAL_MS, SwingReactionCues, type CuedSwing, type SwingCueHost,

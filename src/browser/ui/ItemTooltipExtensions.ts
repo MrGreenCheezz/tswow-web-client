@@ -1,4 +1,4 @@
-import type { ItemSlotState } from "../Inventory.js";
+import type { ItemSlotState } from "../game/Inventory.js";
 import type { TooltipContent } from "./TooltipTypes.js";
 
 export interface ItemTooltipExtension {

@@ -19,7 +19,7 @@ const {
   DurabilityTables, baseRepairCost, itemRepairCost, itemNeedsRepair, repairPriceFactor, roundHalfEven,
 } = await import("../dist/code/world/DurabilityCost.js");
 const { DURABILITY_ROUTE_VERSION, DURABILITY_ROUTE_PATH, durabilityTablesFrom } =
-  await import("../dist/code/browser/DurabilityClient.js");
+  await import("../dist/code/browser/data/DurabilityClient.js");
 const { buildRepairItem } = await import("../dist/code/world/RepairProtocol.js");
 
 const PLATE = { itemClass: 4, subClass: 4 };

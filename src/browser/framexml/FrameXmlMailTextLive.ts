@@ -1,6 +1,6 @@
 import { game } from "../game/Context.js";
 import { glueWorldNameFilters } from "../glue/GlueNameFilters.js";
-import { mailTemplateClient } from "../MailTemplateClient.js";
+import { mailTemplateClient } from "../data/MailTemplateClient.js";
 import type { FrameXmlMailTextSource } from "./FrameXmlMailText.js";
 import { frameXmlStockCVarValue } from "./FrameXmlStockCVarValues.js";
 

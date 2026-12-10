@@ -38,9 +38,9 @@ import { encodeCustom, type CustomMessage } from "../../world/CustomCodec.js";
 import { UPDATE_FIELDS } from "../../generated/updateFields.js";
 import type { WorldClient } from "../../world/WorldClient.js";
 import type { WorldObjectState } from "../../world/WorldState.js";
-import { playerInventory, slotAt } from "../Inventory.js";
+import { playerInventory, slotAt } from "../game/Inventory.js";
 import { game } from "../game/Context.js";
-import { spellCastAllowed } from "../SpellCastGuard.js";
+import { spellCastAllowed } from "../game/SpellCastGuard.js";
 import { requestInventoryItemUse, requestSpellCast } from "../game/GroundTarget.js";
 import { macroLines } from "./MacroModel.js";
 import {

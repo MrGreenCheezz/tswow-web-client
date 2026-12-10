@@ -6,8 +6,8 @@ import * as THREE from "three";
 import { callArguments, functionSource, initializerOf, readSource, rendererMember } from "./source-pins.mjs";
 import {
   BATCH_FLAG_PROJECTED, DECAL_BOX_GROWTH, decalHeightFade, meshFacets, planarMapping, sectionVertices, terrainFacets,
-} from "../dist/code/browser/ProjectedDecals.js";
-import { TERRAIN_GRID_SIZE } from "../dist/code/browser/Terrain.js";
+} from "../dist/code/browser/effects/ProjectedDecals.js";
+import { TERRAIN_GRID_SIZE } from "../dist/code/browser/terrain/Terrain.js";
 
 const near = (a, b, what, within = 1e-6) => assert.ok(Math.abs(a - b) < within, `${what}: ${a} against ${b}`);
 
@@ -115,12 +115,12 @@ test("a placed mesh gives the triangles touching the box, whole, in world axes",
 test("the batch leaves the mesh only for a world scene, and the artifact and the names carry it", async () => {
   // 13.09 (09.12, lane units): by function/member and local initializer; the count of `track(` calls became the rigs
   // that make them, by member.
-  const build = functionSource(await readSource("browser/ModelBuild.ts"), "buildModel");
+  const build = functionSource(await readSource("browser/models/ModelBuild.ts"), "buildModel");
   assert.equal(initializerOf(build, "projectedOrdered"),
     "options.projectedAsDecals === true ? ordered.filter(({ batch }) => batch.projected === true) : []");
   // Its bones must be posed though no group of the geometry draws them: Flamestrike's ring stood at the world's origin.
   assert.match(build, /geometry\.userData\["projectedSections"\]/);
-  assert.match(initializerOf(functionSource(await readSource("browser/AnimatedModel.ts"), "computeSkinDemand"), "ranges"),
+  assert.match(initializerOf(functionSource(await readSource("browser/models/AnimatedModel.ts"), "computeSkinDemand"), "ranges"),
     /\[\.\.\.geometry\.groups, \.\.\.projected\]/);
   const encoder = readFileSync(new URL("../tools/wvm.mjs", import.meta.url), "utf8");
   assert.match(encoder, /block\.writeUInt16LE\(\(batch\.flags \?\? 0\) & 0xff, offset \+ 2\)/);

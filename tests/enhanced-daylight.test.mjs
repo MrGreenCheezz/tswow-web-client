@@ -7,10 +7,10 @@ import * as THREE from "three";
 import {
   DAYLIGHT_KEY_WHITE, HIGH_SUN_KEY_NEUTRAL, WORLD_LIGHT_BODY, applyLightHeadroom, createWorldLightUniforms,
   highSunKeyPair, highSunKeyWeight, setWorldLightDaylight, setWorldLightIndoor, setWorldLightUniforms,
-} from "../dist/code/browser/WorldLighting.js";
+} from "../dist/code/browser/lighting/WorldLighting.js";
 import {
   CinematicPost, cinematicGrade, cinematicSunColour, highSunWeight,
-} from "../dist/code/browser/CinematicPost.js";
+} from "../dist/code/browser/sky/CinematicPost.js";
 
 const close = (actual, expected, epsilon = 1e-3) =>
   assert.ok(Math.abs(actual - expected) <= epsilon, `${actual} != ${expected}`);

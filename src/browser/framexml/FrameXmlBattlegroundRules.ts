@@ -15,8 +15,8 @@
  *   (the table at 0x00be8f58, the same lookup WorldStateUI's `$w` token and AreaPOI use) is non-zero; an id the
  *   server never sent reads 0.
  */
-import type { BattlegroundMetadata } from "../BattlegroundMetadata.js";
-import type { PvpDifficultyTable } from "../PvpDifficultyClient.js";
+import type { BattlegroundMetadata } from "../data/BattlegroundMetadata.js";
+import type { PvpDifficultyTable } from "../data/PvpDifficultyClient.js";
 
 /** BattlemasterList id of the random battleground (0x0054ba00 and 0x0054a650 compare with 0x20). */
 const RANDOM_BATTLEGROUND = 32;

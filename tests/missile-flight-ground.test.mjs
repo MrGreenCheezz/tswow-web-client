@@ -1,4 +1,4 @@
-// 13.10 (6.12): the rest of Missile_C (Wow.exe 0x007015d0 and its helpers; browser/MissileFlight.ts,
+// 13.10 (6.12): the rest of Missile_C (Wow.exe 0x007015d0 and its helpers; browser/effects/MissileFlight.ts,
 // SpellVisualAttach.ts, MissileGround.ts) — MissileDestinationAttachment, Impact offsets, the lead on a moving
 // unit, the target-motion carry, ground following, trajectories, facing along the travel; the GO's
 // CAST_FLAG_ADJUST_MISSILE words and the gateway's columns.
@@ -8,12 +8,12 @@ import { join } from "node:path";
 import test from "node:test";
 import {
   flyMissileInstance, foldElevation, launchMissile, leadAim, missileSample, missileStateOf, stepMissile, trajectoryLaunch,
-} from "../dist/code/browser/MissileFlight.js";
+} from "../dist/code/browser/effects/MissileFlight.js";
 import {
   MISSILE_DEFAULT_GRAVITY, MISSILE_DESTINATION_ATTACHMENTS, followGroundOf, missileDestinationAttachment, visualOffset,
-} from "../dist/code/browser/SpellVisualAttach.js";
-import { missileGroundHit } from "../dist/code/browser/MissileGround.js";
-import { MISSILE_TARGET_ATTACHMENT, planSpellVisual, setMissileGravitySource } from "../dist/code/browser/SpellVisuals.js";
+} from "../dist/code/browser/effects/SpellVisualAttach.js";
+import { missileGroundHit } from "../dist/code/browser/effects/MissileGround.js";
+import { MISSILE_TARGET_ATTACHMENT, planSpellVisual, setMissileGravitySource } from "../dist/code/browser/effects/SpellVisuals.js";
 import { parseSpellGo } from "../dist/code/world/SpellProtocol.js";
 import { PacketWriter } from "../dist/code/protocol/PacketWriter.js";
 

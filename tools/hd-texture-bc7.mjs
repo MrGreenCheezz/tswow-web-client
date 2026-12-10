@@ -4,7 +4,7 @@
 // would take four times the GPU memory; BC7 is one byte a texel, so the HD copy costs what the original costs now.
 // Chrome on D3D11 (ANGLE) exposes it as `EXT_texture_compression_bptc`, sRGB included
 // (COMPRESSED_SRGB_ALPHA_BPTC_UNORM_EXT); the browser asks for this form only where the extension is present and
-// keeps the original texture otherwise (src/browser/HdWorldTextures.ts). BC1/BC3 (S3TC) would be the same memory
+// keeps the original texture otherwise (src/browser/data/HdWorldTextures.ts). BC1/BC3 (S3TC) would be the same memory
 // for BC3 and half for BC1, but four colours a 4×4 block on a 5:6:5 line is visibly blotchy on smooth upscaled
 // stone and grass; BC7 mode 6 keeps 7-bit endpoints and sixteen steps between them.
 //
@@ -23,7 +23,7 @@
 // Container `WHT1` (little-endian), one file a texture, served as `application/x-webclient-hd-texture`:
 //   0  "WHT1"   4  format (1 = BC7, sRGB colour)   8  width   12  height   16  levels   20  flags (bit 0: opaque)
 //   24 levels × { u32 offset, u32 byteLength }, then the levels, largest first, each 16-byte aligned.
-// `src/browser/HdTextureContainer.ts` parses it (a test holds the two in agreement).
+// `src/browser/data/HdTextureContainer.ts` parses it (a test holds the two in agreement).
 
 export const CONTAINER_MAGIC = "WHT1";
 export const CONTAINER_FORMAT_BC7_SRGB = 1;

@@ -6,7 +6,7 @@ import test from "node:test";
 // command list, SetBinding's key1/key2 semantics, the Save/Cancel snapshot, CLICK bindings, RunBinding
 // and UPDATE_BINDINGS. The table is the real one, on an in-memory store.
 const bindings = await import("../dist/code/browser/input/Bindings.js");
-const developer = await import("../dist/code/browser/DeveloperMode.js");
+const developer = await import("../dist/code/browser/app/DeveloperMode.js");
 developer.useDeveloperMode(false);
 const {
   FrameXmlBindingModel, FRAMEXML_BINDING_BINDINGS, FRAMEXML_STOCK_BINDING_SECTIONS, FRAMEXML_WEBCLIENT_BINDING_ROWS,

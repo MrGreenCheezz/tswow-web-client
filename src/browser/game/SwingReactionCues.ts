@@ -101,7 +101,7 @@ export interface SwingCueHost {
   canReact(victim: bigint): boolean;
   /**
    * The reaction for the renderer. 5.05 (15.11, combat7): a parry goes as "parry"; `0x73b050` makes it ParryUnarmed
-   * by the sheath the victim shows (+0xb5c), which the renderer holds and applies (browser/ShownParry.ts) — was the
+   * by the sheath the victim shows (+0xb5c), which the renderer holds and applies (browser/units/ShownParry.ts) — was the
    * host's `sheathed`, which read the server's byte here.
    */
   react(victim: bigint, reaction: CombatReaction): void;

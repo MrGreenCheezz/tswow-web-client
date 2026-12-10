@@ -10,18 +10,18 @@ import {
   spellEffectPhaseOrigin,
   visualAnimationIsDue, visualFlightProgress, visualHasStarted, visualPlaybackOrigin, visualPlaybackWindow,
   spellVisualFlightQuaternion, unitContentVisible,
-} from "../dist/code/browser/WorldRenderer3D.js";
+} from "../dist/code/browser/render/WorldRenderer3D.js";
 import { UPDATE_FIELDS } from "../dist/code/generated/updateFields.js";
 import { UNIT_FLAG_UNINTERACTIBLE } from "../dist/code/world/FactionRules.js";
-import { expiredInstances } from "../dist/code/browser/SpellVisuals.js";
-import { animatesAsDoodad } from "../dist/code/browser/AnimatedModel.js";
-import { GameObjectMetadataClient } from "../dist/code/browser/GameObjectMetadata.js";
-import { modelOwnTexturePaths } from "../dist/code/browser/Wvm.js";
+import { expiredInstances } from "../dist/code/browser/effects/SpellVisuals.js";
+import { animatesAsDoodad } from "../dist/code/browser/models/AnimatedModel.js";
+import { GameObjectMetadataClient } from "../dist/code/browser/gameobjects/GameObjectMetadata.js";
+import { modelOwnTexturePaths } from "../dist/code/browser/models/Wvm.js";
 import * as THREE from "three";
-import { M2_TO_SCENE, clipMovingSpeed, gaitTimeScale, ACTION_SIDECAR_WAIT } from "../dist/code/browser/AnimatedModel.js";
-import { PLAYBACK_BACKWARD, PLAYBACK_FORWARD, PLAYBACK_HOLD_LAST, playbackHolds } from "../dist/code/browser/AnimationPlayback.js";
-import { spellKitPhaseAdmitted } from "../dist/code/browser/SpellKitAdmission.js";
-import { UnitActionQueue } from "../dist/code/browser/UnitActionArbiter.js";
+import { M2_TO_SCENE, clipMovingSpeed, gaitTimeScale, ACTION_SIDECAR_WAIT } from "../dist/code/browser/models/AnimatedModel.js";
+import { PLAYBACK_BACKWARD, PLAYBACK_FORWARD, PLAYBACK_HOLD_LAST, playbackHolds } from "../dist/code/browser/models/AnimationPlayback.js";
+import { spellKitPhaseAdmitted } from "../dist/code/browser/effects/SpellKitAdmission.js";
+import { UnitActionQueue } from "../dist/code/browser/units/UnitActionArbiter.js";
 import { kitWoundAnimation } from "../dist/code/browser/game/AnimationSplit.js";
 import {
   assertGuard, assertOrder, assignedExpression, assignedExpressions, callArguments, conditionTerms, methodHarness,
@@ -788,8 +788,8 @@ test("Ж4.2 frustum culling is asked only of things that have geometry", async (
  * on stand-in collaborators: play, retime, cancel and clear by main's numeric id, through the id map.
  */
 async function spellVisualIdHarness() {
-  const { SpellVisualIds } = await import("../dist/code/browser/SpellVisualIds.js");
-  const clock = await import("../dist/code/browser/RenderClock.js");
+  const { SpellVisualIds } = await import("../dist/code/browser/effects/SpellVisualIds.js");
+  const clock = await import("../dist/code/browser/render/RenderClock.js");
   // 13.09 (09.12): `methodHarness` + `withInertFields`, so a new collaborator of these members (a bank, a publisher)
   // needs no hand stub; a due pose goes through the renderer's own `#setUnitAnimation` and `#submitUnitAction` into
   // real `UnitActionQueue`s.

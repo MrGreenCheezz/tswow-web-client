@@ -11,14 +11,14 @@ import { BATTLEGROUND_AA, type BattlefieldList } from "../../world/PvpProtocol.j
 import type { TaxiMenu } from "../../world/TaxiProtocol.js";
 import {
   reachableTaxiRoutes, TaxiMetadataClient, type TaxiCatalog,
-} from "../TaxiMetadata.js";
+} from "../data/TaxiMetadata.js";
 import { game } from "../game/Context.js";
 import { gameObjectAction, gameObjectLockHint, gameObjectWithinReach } from "../game/Interaction.js";
 import { gatherPlan, performGather } from "../game/CreatureGather.js";
 import { rightClickAttacks } from "../game/Targeting.js";
 import { rightClickRefusesService } from "../game/Targeting.js"; // 11.02-tails
 import { notice } from "./Notices.js";
-import { BattlegroundClient, type BattlegroundCatalog } from "../BattlegroundMetadata.js";
+import { BattlegroundClient, type BattlegroundCatalog } from "../data/BattlegroundMetadata.js";
 import { setTip, attachTooltip, confirmPanel, quantityPanel } from "./Widgets.js";
 import { vendorMaxUnits, vendorTotal } from "./VendorQuantity.js";
 import {
@@ -26,7 +26,7 @@ import {
 } from "./NpcWait.js";
 import { beyondClientReach } from "./NpcWait.js"; // 4.15 (11.11)
 import { useTooFarText } from "./NpcWait.js"; // 4.15 (15.11)
-import { gameObjectType } from "../SimpleScene.js";
+import { gameObjectType } from "./SimpleScene.js";
 import { GO_FLAG_NOT_SELECTABLE, interactiveGameObjectType } from "../../world/GameObjectProtocol.js";
 import { renderVendorRepair } from "./VendorRepair.js";
 import { renderVendorRefunds } from "./VendorRefund.js"; // 2.10 (04.10, L4)
@@ -41,7 +41,7 @@ import {
   trainerSpells, trainerWindow, vendorItems, vendorWindow,
 } from "./Dom.js";
 import { settingOn } from "./Settings.js";
-import { playerInventory } from "../Inventory.js";
+import { playerInventory } from "../game/Inventory.js";
 import { setIconSource } from "./IconImage.js";
 import { formatNpcText as formatText, type NpcTextSubject } from "./NpcText.js";
 import { playUiSound } from "../game/GameSounds.js";

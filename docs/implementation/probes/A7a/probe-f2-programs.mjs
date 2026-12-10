@@ -1,11 +1,11 @@
 // A7a срез F2 (05.10): shader-program keys of M2 batch materials before and after 6.22/6.16е, over the
 // F:/Circle corpus, through the real parser (`tools/m2.mjs`) and the real key builder
-// (`src/browser/M2Combiners.ts`, via the test source hook). Also counts M2 lights (6.17).
+// (`src/browser/models/M2Combiners.ts`, via the test source hook). Also counts M2 lights (6.17).
 // Usage (from WebClient): .runtime/node/node.exe --import ./tools/register-test-sources.mjs \
 //   docs/implementation/probes/A7a/probe-f2-programs.mjs [sample=1]
 import { walkM2, family } from "./corpus.mjs";
 import { parseM2 } from "file:///F:/tswowRoot/WebClient/tools/m2.mjs";
-import { combinerStep, combinerProgram, decodeShaderId } from "file:///F:/tswowRoot/WebClient/dist/code/browser/M2Combiners.js";
+import { combinerStep, combinerProgram, decodeShaderId } from "file:///F:/tswowRoot/WebClient/dist/code/browser/models/M2Combiners.js";
 
 const sample = Number(process.argv[2] ?? 1);
 const before = new Map();

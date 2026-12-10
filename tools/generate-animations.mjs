@@ -64,7 +64,7 @@ lines.push("/**");
 lines.push(" * AnimationData.Bodyflags, for the rows that set any bit.");
 lines.push(" *");
 lines.push(" * Bit 0x8 marks a pose the renderer may play on the upper body over a moving, mounted or");
-lines.push(" * swimming base; see `BODY_FLAG_UPPER_BODY` in src/browser/UnitActionArbiter.ts.");
+lines.push(" * swimming base; see `BODY_FLAG_UPPER_BODY` in src/browser/units/UnitActionArbiter.ts.");
 lines.push(" */");
 lines.push("export const ANIMATION_BODY_FLAGS: Readonly<Record<number, number>> = {");
 for (const [id, flags] of bodyFlags) lines.push(`  ${id}: 0x${flags.toString(16)},`);

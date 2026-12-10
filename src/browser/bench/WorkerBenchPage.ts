@@ -12,19 +12,19 @@
  * capture A/B read the renderer on the page and are refused here.
  */
 
-import { CREATURE_MODEL_VERSION } from "../CharacterAtlas.js";
-import type { UnitModel } from "../CreatureModelClient.js";
-import { frameBudgetProbe } from "../FrameBudgetProbe.js";
-import { gatewayGenerationPush, noteGatewayAssetGenerations } from "../GatewayGeneration.js"; // 23.10 (7.48): note
-import { reportPatchChainSuspect } from "../PatchChainSuspect.js";
-import { drainPatchChainSuspects, mergeRendererBudget, replayGpuEvents } from "../RendererReports.js";
-import { NO_RENDER_INPUTS, type RenderInputs } from "../RenderInputs.js";
-import { TerrainClient } from "../Terrain.js";
-import { RenderFrameSender } from "../RenderWorkerBridge.js";
-import { summarizeInputStates } from "../RenderInputSmoothing.js";
-import type { RenderWorkerCall, RenderWorkerInit, RenderWorkerToPage } from "../RenderWorkerProtocol.js";
-import { pageHostValues } from "../RenderHost.js";
-import type { GpuTimerObserver, GpuTimerUnavailableReason } from "../GpuTimer.js";
+import { CREATURE_MODEL_VERSION } from "../models/CharacterAtlas.js";
+import type { UnitModel } from "../data/CreatureModelClient.js";
+import { frameBudgetProbe } from "../render/FrameBudgetProbe.js";
+import { gatewayGenerationPush, noteGatewayAssetGenerations } from "../data/GatewayGeneration.js"; // 23.10 (7.48): note
+import { reportPatchChainSuspect } from "../data/PatchChainSuspect.js";
+import { drainPatchChainSuspects, mergeRendererBudget, replayGpuEvents } from "../render/RendererReports.js";
+import { NO_RENDER_INPUTS, type RenderInputs } from "../renderworker/RenderInputs.js";
+import { TerrainClient } from "../terrain/Terrain.js";
+import { RenderFrameSender } from "../renderworker/RenderWorkerBridge.js";
+import { summarizeInputStates } from "../renderworker/RenderInputSmoothing.js";
+import type { RenderWorkerCall, RenderWorkerInit, RenderWorkerToPage } from "../renderworker/RenderWorkerProtocol.js";
+import { pageHostValues } from "../render/RenderHost.js";
+import type { GpuTimerObserver, GpuTimerUnavailableReason } from "../render/GpuTimer.js";
 import { errorsAreKnownMissingTextures } from "./KnownMissingTextures.js";
 import {
   BenchCrowd, BenchUnitModels, benchCamera, benchFrameTime, benchModelOf, benchPhaseNames, benchScenario,

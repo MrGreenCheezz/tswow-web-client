@@ -9,9 +9,9 @@ import {
   formalBenchmarkActivityStamp,
   formalBenchmarkResourceCheckpoint,
   isLiveFormalRenderBenchmarkHost,
-} from "../dist/code/browser/LiveFormalRenderBenchmarkHost.js";
-import { formalRenderBenchmarkExclusiveActive } from "../dist/code/browser/RenderBenchmarkExclusiveLease.js";
-import { EnvironmentClient } from "../dist/code/browser/Terrain.js";
+} from "../dist/code/browser/bench/LiveFormalRenderBenchmarkHost.js";
+import { formalRenderBenchmarkExclusiveActive } from "../dist/code/browser/bench/RenderBenchmarkExclusiveLease.js";
+import { EnvironmentClient } from "../dist/code/browser/terrain/Terrain.js";
 
 const clients = Object.freeze(Object.fromEntries([
   "light", "liquids", "groundCover", "horizon", "transportPaths", "creatureModels",

@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { flyMissileInstance, missileSample } from "../dist/code/browser/MissileFlight.js";
-import { missileLaunchEvent, missileLaunchSource } from "../dist/code/browser/MissileLaunchEvent.js";
-import { planSpellVisual } from "../dist/code/browser/SpellVisuals.js";
+import { flyMissileInstance, missileSample } from "../dist/code/browser/effects/MissileFlight.js";
+import { missileLaunchEvent, missileLaunchSource } from "../dist/code/browser/effects/MissileLaunchEvent.js";
+import { planSpellVisual } from "../dist/code/browser/effects/SpellVisuals.js";
 
 // 15.11 (6.12): a missile whose visual names no point leaves from 0x0071a720's "$CSL"/"$CSR"/"$CST" event when SPELL_GO
 // launches it (0x0080e1b0 → 0x0072e240: the CastKit plays no animation); the visual's own point wins (0x00720bf0).

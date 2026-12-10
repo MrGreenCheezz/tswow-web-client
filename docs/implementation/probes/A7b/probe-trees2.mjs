@@ -1,5 +1,5 @@
 // A7b probe (read-only): compare the tree stand-in regex with the token classifier VegetationWind.ts
-// already uses (replicated verbatim from src/browser/VegetationWind.ts isBotanicalModelPath).
+// already uses (replicated verbatim from src/browser/sky/VegetationWind.ts isBotanicalModelPath).
 import { readdir, readFile, stat } from "node:fs/promises";
 import { join } from "node:path";
 

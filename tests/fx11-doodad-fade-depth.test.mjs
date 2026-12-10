@@ -6,7 +6,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import * as THREE from "three";
-import { DoodadFadeInstances, doodadFadeDepthMaterial, doodadFadeMaterial } from "../dist/code/browser/DoodadFadeInstances.js";
+import { DoodadFadeInstances, doodadFadeDepthMaterial, doodadFadeMaterial } from "../dist/code/browser/wmo/DoodadFadeInstances.js";
 
 test("a fading copy draws a depth-only pass before its blended colour pass, over the same copies", () => {
   const pass = new DoodadFadeInstances({ register: () => {}, unregister: () => {}, warm: () => true });

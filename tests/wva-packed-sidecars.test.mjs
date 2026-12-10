@@ -5,13 +5,13 @@ import test from 'node:test';
 import v8 from 'node:v8';
 import * as THREE from 'three';
 import { encodeWvaAnimations } from '../tools/wvm.mjs';
-import { decodeWvaAnimations, decodeWvm9 } from '../dist/code/browser/Wvm.js';
-import { addSkinnedClips, buildSkinnedTemplateFrom, skinnedClipsBoneSpan } from '../dist/code/browser/AnimatedModel.js';
-import { decodedResidencyCost } from '../dist/code/browser/Terrain.js';
+import { decodeWvaAnimations, decodeWvm9 } from '../dist/code/browser/models/Wvm.js';
+import { addSkinnedClips, buildSkinnedTemplateFrom, skinnedClipsBoneSpan } from '../dist/code/browser/models/AnimatedModel.js';
+import { decodedResidencyCost } from '../dist/code/browser/terrain/Terrain.js';
 import {
   decodeWvaAnimationRequest, decodedAnimationResidencyCost, unpackWvaAnimations,
-} from '../dist/code/browser/WvaAnimationDecode.js';
-import { WvaAnimationDecodeClient } from '../dist/code/browser/WvaAnimationDecodeClient.js';
+} from '../dist/code/browser/models/WvaAnimationDecode.js';
+import { WvaAnimationDecodeClient } from '../dist/code/browser/models/WvaAnimationDecodeClient.js';
 
 // Real sidecars from the benchmark's content-addressed cache, decoded both ways: the synchronous
 // decoder the Node tools use, and the worker protocol the browser uses (flat transferred buffers,

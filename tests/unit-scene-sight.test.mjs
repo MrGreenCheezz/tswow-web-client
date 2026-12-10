@@ -6,7 +6,7 @@ import { game } from "../dist/code/browser/game/Context.js";
 import { cycleEnemyTarget } from "../dist/code/browser/game/Targeting.js";
 import {
   UnitSightPass, unitSeenByCamera, unitSightRadius, unitSphereInView,
-} from "../dist/code/browser/UnitSceneSight.js";
+} from "../dist/code/browser/units/UnitSceneSight.js";
 
 /*
  * 5.16 / 6.37 (15.11): Tab (0x00524440) and the name plates (0x0072B060, 0x00734390) take only units whose map entity

@@ -4,15 +4,15 @@ import v8 from 'node:v8';
 import vm from 'node:vm';
 import * as THREE from 'three';
 import { encodeWvaAnimations } from '../tools/wvm.mjs';
-import { decodeWvaAnimations } from '../dist/code/browser/Wvm.js';
+import { decodeWvaAnimations } from '../dist/code/browser/models/Wvm.js';
 import {
   addSkinnedClips, buildSkinnedTemplateFrom, mergeSkinnedClips, skinnedClipsBoneSpan,
-} from '../dist/code/browser/AnimatedModel.js';
-import { EnvironmentClient, decodedResidencyCost } from '../dist/code/browser/Terrain.js';
+} from '../dist/code/browser/models/AnimatedModel.js';
+import { EnvironmentClient, decodedResidencyCost } from '../dist/code/browser/terrain/Terrain.js';
 import {
   decodeWvaAnimationRequest, decodedAnimationResidencyCost, unpackWvaAnimations,
-} from '../dist/code/browser/WvaAnimationDecode.js';
-import { WvaAnimationDecodeClient, WvaAnimationPayloadError } from '../dist/code/browser/WvaAnimationDecodeClient.js';
+} from '../dist/code/browser/models/WvaAnimationDecode.js';
+import { WvaAnimationDecodeClient, WvaAnimationPayloadError } from '../dist/code/browser/models/WvaAnimationDecodeClient.js';
 
 // Worker-decoded sidecars (the packed protocol), the environment cache that keeps them, and the
 // compiled-clip cache behind it: nothing is built on arrival, a set a template compiled from is not

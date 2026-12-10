@@ -4,11 +4,11 @@
 // interface's rate as the world's.
 import assert from "node:assert/strict";
 import test from "node:test";
-import { RenderWorkerClient } from "../dist/code/browser/RenderWorkerClient.js";
-import { applyRenderCommand } from "../dist/code/browser/RenderWorkerCommands.js";
-import { applyRendererGraphicsSettings } from "../dist/code/browser/RendererGraphicsSettings.js";
-import { RenderWorkerSession } from "../dist/code/browser/RenderWorkerSession.js";
-import { WorkerRenderHost } from "../dist/code/browser/WorkerRenderHost.js";
+import { RenderWorkerClient } from "../dist/code/browser/renderworker/RenderWorkerClient.js";
+import { applyRenderCommand } from "../dist/code/browser/renderworker/RenderWorkerCommands.js";
+import { applyRendererGraphicsSettings } from "../dist/code/browser/render/RendererGraphicsSettings.js";
+import { RenderWorkerSession } from "../dist/code/browser/renderworker/RenderWorkerSession.js";
+import { WorkerRenderHost } from "../dist/code/browser/renderworker/WorkerRenderHost.js";
 import { fpsCounterText } from "../dist/code/browser/ui/FpsCounterText.js";
 
 /** The graphics half of the owner's settings in both recordings of 22.10 (identical there). */

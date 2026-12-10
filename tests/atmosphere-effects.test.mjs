@@ -3,31 +3,31 @@ import test from "node:test";
 import * as THREE from "three";
 import {
   WIND_FIELD_UNIFORM, WIND_GUST_UNIFORM, WIND_RAIN_SPEED, WindField, weatherWindTarget,
-} from "../dist/code/browser/WindField.js";
+} from "../dist/code/browser/sky/WindField.js";
 import {
   VEGETATION_WIND_MAX_AMPLITUDE, WIND_FIELD_MARKER, installVegetationWind, windFieldAmplitude,
-} from "../dist/code/browser/VegetationWind.js";
+} from "../dist/code/browser/sky/VegetationWind.js";
 import {
   PRECIPITATION_LAYER_CAPACITY, PRECIPITATION_SWAY_PERIOD, PrecipitationLayer, RAIN_FAR_LAYER, RAIN_MID_LAYER,
   SNOW_MID_LAYER, advancePrecipitationOffset, advancePrecipitationPhase, enhancedWeatherParams, rainBacklight,
-} from "../dist/code/browser/WeatherEnhanced.js";
+} from "../dist/code/browser/sky/WeatherEnhanced.js";
 import {
   WET_SURFACE_MARKER, WET_SURFACE_UNIFORMS, advanceWetness, setTerrainWetness, setWaterRainRipples,
-} from "../dist/code/browser/WetSurfaces.js";
+} from "../dist/code/browser/sky/WetSurfaces.js";
 import {
   LIGHTNING_FLASH_SECONDS, LIGHTNING_MAX_GAP_SECONDS, LIGHTNING_MIN_GAP_SECONDS, Lightning, lightningEnvelope,
   lightningGap,
-} from "../dist/code/browser/Lightning.js";
-import { MOTE_DUST_CAPACITY, moteAmounts, moteDustPatch } from "../dist/code/browser/AmbientMotes.js";
+} from "../dist/code/browser/sky/Lightning.js";
+import { MOTE_DUST_CAPACITY, moteAmounts, moteDustPatch } from "../dist/code/browser/sky/AmbientMotes.js";
 import {
   RAIN_SPLASH_CELL, RAIN_SPLASH_GRID, RAIN_SPLASH_RADIUS, RAIN_SPLASH_REGRID_YARDS, RAIN_SPLASH_ROWS_PER_FRAME,
   RainSplashes, fillSplashHeights,
-} from "../dist/code/browser/RainSplashes.js";
+} from "../dist/code/browser/sky/RainSplashes.js";
 import {
   AtmosphereEffects, DEFAULT_ATMOSPHERE_PROFILE, applyPrecipitationHaze, atmosphereProfileActive, atmosphereQuality,
   isThunderState, normaliseAtmosphereProfile, precipitationHazeTarget,
-} from "../dist/code/browser/AtmosphereEffects.js";
-import { WeatherEffect } from "../dist/code/browser/WeatherEffect.js";
+} from "../dist/code/browser/sky/AtmosphereEffects.js";
+import { WeatherEffect } from "../dist/code/browser/sky/WeatherEffect.js";
 import { ENHANCED_GRAPHICS_OVERRIDES } from "../dist/code/browser/ui/EnhancedGraphics.js";
 import { COMPARISON_GRAPHICS_OVERRIDES } from "../dist/code/browser/ui/ComparisonProfile.js";
 import { settingDefinition } from "../dist/code/browser/ui/SettingsModel.js";

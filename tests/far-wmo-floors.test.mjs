@@ -7,7 +7,7 @@ import test from "node:test";
 
 const {
   FAR_WMO_CASTS_PER_PASS, FAR_WMO_NEAR, FAR_WMO_RECHECK_MS, FarWmoFloors, castFarWmoFloor, segmentHitFraction,
-} = await import("../dist/code/browser/FarWmoFloors.js");
+} = await import("../dist/code/browser/wmo/FarWmoFloors.js");
 
 const IDENTITY = { elements: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1] };
 

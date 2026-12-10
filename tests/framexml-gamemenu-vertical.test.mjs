@@ -41,7 +41,7 @@ const { FRAMEXML_VERTICAL_TOC, FRAMEXML_TOC_PATH } = await import("../dist/code/
 const {
   FRAMEXML_GAME_MENU_EXTRAS, createFrameXmlGameMenuOwner, frameXmlGameMenuExtras, frameXmlGameMenuGate, installFrameXmlGameMenuButtons,
 } = await import("../dist/code/browser/framexml/FrameXmlGameMenuOwner.js");
-const { useDeveloperMode } = await import("../dist/code/browser/DeveloperMode.js");
+const { useDeveloperMode } = await import("../dist/code/browser/app/DeveloperMode.js");
 useDeveloperMode(false);
 const { frameXmlBagGate } = await import("../dist/code/browser/framexml/FrameXmlWorldMount.js");
 const { parseGlueToc } = await import("../dist/code/browser/glue/GlueLoader.js");

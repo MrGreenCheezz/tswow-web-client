@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import * as THREE from "three";
-import { buildWmoGroupGeometry, buildWmoGroupGeometrySteps } from "../dist/code/browser/WmoGeometry.js";
+import { buildWmoGroupGeometry, buildWmoGroupGeometrySteps } from "../dist/code/browser/wmo/WmoGeometry.js";
 import {
   WMO_GEOMETRY_STEP_VERTICES, WMO_LIGHT_EXTERIOR, WMO_LIGHT_INTERIOR, WMO_LIGHT_TRANSITION,
   wmoRunIsInterior, wmoVertexLight, wmoVertexLightSteps,
-} from "../dist/code/browser/WmoModel.js";
+} from "../dist/code/browser/wmo/WmoModel.js";
 
 // Independent pre-optimization formula, including the Float32 rounding after every lamp.
 function referenceLighting(mesh, normals, ambient, lights) {

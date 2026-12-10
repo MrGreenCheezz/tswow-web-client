@@ -97,7 +97,7 @@ test("the server-only Pursuit of Justice aura is served under its own id with it
 });
 
 test("the metadata key is past v=8, whose cached empty linked-aura answers must not be reused", async () => {
-  const { SpellMetadataClient } = await import("../dist/code/browser/SpellMetadata.js");
+  const { SpellMetadataClient } = await import("../dist/code/browser/data/SpellMetadata.js");
   const urls = [];
   const client = new SpellMetadataClient("ws://127.0.0.1:8090/", async (url) => {
     urls.push(String(url));

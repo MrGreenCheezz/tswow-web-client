@@ -32,7 +32,7 @@
    область не закрепляет модели сверх ограничений кеша; лимит очереди 256 и существующие
    ограничения размера/числа объектов продолжают действовать.
 
-Изменён код: src/browser/Terrain.ts, src/browser/WorldRenderer3D.ts, src/browser/game/Loop.ts.
+Изменён код: src/browser/terrain/Terrain.ts, src/browser/render/WorldRenderer3D.ts, src/browser/game/Loop.ts.
 Добавлен tests/environment-prefetch.test.mjs; дополнены существующие проверки обхода и
 допуска окружения. Другие оптимизации из PERFORMANCE_AUDIT.md сохранены.
 

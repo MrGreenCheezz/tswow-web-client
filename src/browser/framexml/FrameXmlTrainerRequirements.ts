@@ -24,8 +24,8 @@
  *   `frameXmlTradeskillServiceGroup` and `TRADESKILL_SERVICE_GROUP_NAMES`.
  */
 
-import type { SpellMetadata } from "../SpellMetadata.js";
-import type { SpellLearnEffect } from "../SpellLearnEffectsClient.js";
+import type { SpellMetadata } from "../data/SpellMetadata.js";
+import type { SpellLearnEffect } from "../data/SpellLearnEffectsClient.js";
 
 export const SPELL_EFFECT_LEARN_SPELL = 36;
 export const SPELL_EFFECT_SKILL_STEP = 44;

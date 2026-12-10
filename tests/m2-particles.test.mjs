@@ -9,7 +9,7 @@ import {
   scoreRibbonStride,
 } from "../tools/m2-particles.mjs";
 import { encodeParticleEmitter, encodeRibbonEmitter, encodeWvm9 } from "../tools/wvm.mjs";
-import { decodeWvm9 } from "../dist/code/browser/Wvm.js";
+import { decodeWvm9 } from "../dist/code/browser/models/Wvm.js";
 
 const array = (buffer, at) => ({ count: buffer.readUInt32LE(at), offset: buffer.readUInt32LE(at + 4) });
 const HEADER = { globalLoops: 0x14, ribbonEmitters: 0x120, particleEmitters: 0x128 };

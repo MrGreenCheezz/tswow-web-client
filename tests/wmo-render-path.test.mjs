@@ -9,13 +9,13 @@ import { WWM_CLASSIC_VERTEX_LIGHT, WWM_VERTEX_ALPHA_UNFIXED, encodeWwm } from ".
 import {
   classicStoredByte, classicWmoLight, decodeWwm, wmoDoodadInAperture, wmoDoodadRoomVisible, wmoFloorLight, wmoInteriorGroupAt,
   wmoInteriorOnly, wmoVertexLight,
-} from "../dist/code/browser/WmoModel.js";
-import { selectWmoPortalGroups } from "../dist/code/browser/WmoOcclusion.js";
-import { wmoGroupsInRange } from "../dist/code/browser/WorldRenderer3D.js";
+} from "../dist/code/browser/wmo/WmoModel.js";
+import { selectWmoPortalGroups } from "../dist/code/browser/wmo/WmoOcclusion.js";
+import { wmoGroupsInRange } from "../dist/code/browser/render/WorldRenderer3D.js";
 import {
   INDOOR_M2_AMBIENT_PEAK, INDOOR_M2_DIFFUSE_PEAK, createWorldLightUniforms, indoorM2Light,
   setWorldLightIndoor, setWorldLightShadowSuppressed,
-} from "../dist/code/browser/WorldLighting.js";
+} from "../dist/code/browser/lighting/WorldLighting.js";
 
 const srgbToLinear = (value) => (value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4);
 const f32 = (value) => Math.fround(value);
@@ -270,7 +270,7 @@ test("units in a building of rooms take the doodads' indoor equation and no sun"
 test("the renderer notes interior-only buildings, lights units by the room and hides the dome", async () => {
   // 13.09 (pins9): the rules under this wiring are the behaviour tests above (rooms, leashes, the indoor light); what
   // stays pinned is the wiring a whole renderer would be needed to show, by guard terms and order, not whole lines.
-  const source = await readSource("browser/WorldRenderer3D.ts");
+  const source = await readSource("browser/render/WorldRenderer3D.ts");
   const groups = memberSource(source, "#updateWmoGroups");
   // 22.10 (7.41): a building admitted for its shadow alone is not "viewed" and never enters its rooms.
   // 13.09 (09.12, lane look): the flags by their terms, not their lines.

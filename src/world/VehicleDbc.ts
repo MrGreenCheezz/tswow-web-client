@@ -1,6 +1,6 @@
 // 11.02-F1: the four vehicle tables of the client data — Vehicle.dbc, VehicleSeat.dbc,
 // VehicleUIIndicator.dbc and VehicleUIIndSeat.dbc — as `GET /dbc/vehicles?v=1` carries them
-// (gateway/VehicleMetadata.ts) and as the page holds them (browser/VehicleClient.ts).
+// (gateway/VehicleMetadata.ts) and as the page holds them (browser/data/VehicleClient.ts).
 //
 // Every column of every row travels, in the file's column order: the seat model (VehicleSeatModel.ts),
 // the stock vehicle UI's C API (slice F2), the vehicle camera (G) and the passenger poses (H) all read

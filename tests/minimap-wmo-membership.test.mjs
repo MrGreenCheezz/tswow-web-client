@@ -61,7 +61,7 @@ const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js")
 const { forgetMinimap, setMinimapHoverHost, updateMinimap } = await import("../dist/code/browser/ui/Minimap.js");
 const {
   MINIMAP_WMO_GREY, MINIMAP_WMO_RECHECK_MS, MinimapWmoMembership, minimapWmoBuildingAt, minimapWmoVerdict,
-} = await import("../dist/code/browser/MinimapWmoMembership.js");
+} = await import("../dist/code/browser/minimap/MinimapWmoMembership.js");
 
 // A building: an interior room over x ∈ [10, 40], its floor at z 0, the terrain far below; a courtyard group open to
 // the sky (MOGP 0x8) over x ∈ [-40, -10]. Everything else has no WMO floor.

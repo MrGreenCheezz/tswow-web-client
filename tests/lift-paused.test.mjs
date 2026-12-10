@@ -5,7 +5,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { UPDATE_FIELDS } from "../dist/code/generated/updateFields.js";
-import { liftPhaseMs, liftPoseAt } from "../dist/code/browser/LiftClock.js";
+import { liftPhaseMs, liftPoseAt } from "../dist/code/browser/gameobjects/LiftClock.js";
 
 const BYTES_1 = UPDATE_FIELDS.GAMEOBJECT_BYTES_1.offset;
 const LEVEL = UPDATE_FIELDS.GAMEOBJECT_LEVEL.offset;

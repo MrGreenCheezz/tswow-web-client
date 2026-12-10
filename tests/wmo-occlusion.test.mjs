@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFile } from "node:fs/promises";
-import { selectWmoPortalGroups } from "../dist/code/browser/WmoOcclusion.js";
+import { selectWmoPortalGroups } from "../dist/code/browser/wmo/WmoOcclusion.js";
 import {
   defaultSettings, parseSettings, settingDefinition,
 } from "../dist/code/browser/ui/SettingsModel.js";
@@ -174,7 +174,7 @@ function street({ doorOnScreen = true } = {}) {
 const OUTSIDE = { x: 20, y: 0, z: 0 };
 
 test("from open air the walk starts at the outside and reaches a room only through a door on screen", async () => {
-  const { createWmoPortalWalkScratch } = await import("../dist/code/browser/WmoOcclusion.js");
+  const { createWmoPortalWalkScratch } = await import("../dist/code/browser/wmo/WmoOcclusion.js");
   const { groups, portals } = street();
   const scratch = createWmoPortalWalkScratch();
   const apertures = new Float32Array(12).fill(7);
@@ -199,7 +199,7 @@ test("from open air the walk starts at the outside and reaches a room only throu
 });
 
 test("from open air: orphans and the viewer's room stay, a damaged graph falls back, nothing is allocated", async () => {
-  const { createWmoPortalWalkScratch } = await import("../dist/code/browser/WmoOcclusion.js");
+  const { createWmoPortalWalkScratch } = await import("../dist/code/browser/wmo/WmoOcclusion.js");
   const { groups, portals } = street();
   groups.push(group(8, 9, 4, 0));
   const scratch = createWmoPortalWalkScratch();
@@ -228,7 +228,7 @@ test("from open air: orphans and the viewer's room stay, a damaged graph falls b
 });
 
 test("with the option, a camera in a room walks from it as the old walk does", async () => {
-  const { createWmoPortalWalkScratch } = await import("../dist/code/browser/WmoOcclusion.js");
+  const { createWmoPortalWalkScratch } = await import("../dist/code/browser/wmo/WmoOcclusion.js");
   const { groups, portals } = corridor();
   for (const camera of [{ x: 0, y: 0, z: 0 }, { x: 2.5, y: 0, z: 0 }, { x: 4.5, y: 0, z: 0 }]) {
     const old = selectWmoPortalGroups(groups, portals, [0, 1, 2], camera, IDENTITY);
@@ -245,7 +245,7 @@ test("with the option, a camera in a room walks from it as the old walk does", a
 // sat in such a box and lost 2.6 rooms each behind doors on screen
 // (.runtime/re-2026-10-05/A7b-2-review/walk-probe.mjs).
 test("from open air a camera inside a room's box still sees through the street's doors", async () => {
-  const { createWmoPortalWalkScratch } = await import("../dist/code/browser/WmoOcclusion.js");
+  const { createWmoPortalWalkScratch } = await import("../dist/code/browser/wmo/WmoOcclusion.js");
   const { groups, portals } = street();
   // Room 3: a district-sized box around the camera, its own portal graph elsewhere (none here).
   groups.push(group(15, 25, 4, 0));

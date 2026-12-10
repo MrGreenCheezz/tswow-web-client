@@ -8,7 +8,7 @@ import * as THREE from "three";
 import {
   TERRAIN_SPLAT_CLIENT_VERSION, TerrainSplatClient, setTerrainBakedShadowStrength,
   terrainBakedShadowStrength, terrainBakedShadowStrengthValue, terrainSplatLayerSize,
-} from "../dist/code/browser/TerrainSplat.js";
+} from "../dist/code/browser/terrain/TerrainSplat.js";
 
 const layerId = (value) => value.repeat(40);
 const settle = async (turns = 8) => {

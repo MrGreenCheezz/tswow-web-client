@@ -11,7 +11,7 @@ import { itemRefundSecondsLeft, type ItemRefundInfo } from "../../world/ItemRefu
 import type { WorldObjectState } from "../../world/WorldState.js";
 import { UPDATE_FIELDS } from "../../generated/updateFields.js";
 import { frameXmlRefundBlockedByEnchant } from "../framexml/FrameXmlRefund.js";
-import { playerInventory } from "../Inventory.js";
+import { playerInventory } from "../game/Inventory.js";
 import type { WorldClient } from "../../world/WorldClient.js";
 
 /** One item the open merchant would take back. */

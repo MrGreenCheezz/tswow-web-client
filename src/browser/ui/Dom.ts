@@ -1,5 +1,5 @@
-import { GameWindowManager } from "../GameWindows.js";
-import { gatewayWebSocketUrl } from "../Environment.js";
+import { GameWindowManager } from "./GameWindows.js";
+import { gatewayWebSocketUrl } from "../data/Environment.js";
 
 /**
  * Every element the interface holds on to, resolved once at start-up.

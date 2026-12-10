@@ -3,9 +3,9 @@ import test from "node:test";
 import * as THREE from "three";
 import {
   createGroundCoverCellCache, hypot2, scatterGroundCover, writeGroundCoverInstanceMatrices,
-} from "../dist/code/browser/GroundCover.js";
-import { TERRAIN_GRID_SIZE } from "../dist/code/browser/Terrain.js";
-import { groundCoverMatrix } from "../dist/code/browser/WorldRenderer3D.js";
+} from "../dist/code/browser/terrain/GroundCover.js";
+import { TERRAIN_GRID_SIZE } from "../dist/code/browser/terrain/Terrain.js";
+import { groundCoverMatrix } from "../dist/code/browser/render/WorldRenderer3D.js";
 
 /**
  * `scatterGroundCover` as it stood before a rebuild reused anything (GroundCover.ts, 2026-09-27),

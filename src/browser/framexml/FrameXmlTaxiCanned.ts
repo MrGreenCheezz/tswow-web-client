@@ -12,8 +12,8 @@
  */
 import { EventBus } from "../../world/EventBus.js";
 import type { TaxiMenu } from "../../world/TaxiProtocol.js";
-import type { TaxiCatalog, TaxiNodeMetadata, TaxiPathMetadata } from "../TaxiMetadata.js";
-import type { MapAreaBounds } from "../MinimapGeometry.js";
+import type { TaxiCatalog, TaxiNodeMetadata, TaxiPathMetadata } from "../data/TaxiMetadata.js";
+import type { MapAreaBounds } from "../minimap/MinimapGeometry.js";
 import { FrameXmlTaxiModel, frameXmlTaxiMapBounds, type FrameXmlTaxiContext, type FrameXmlTaxiWorld } from "./FrameXmlTaxi.js";
 
 type NodeRow = readonly [id: number, x: number, y: number, z: number, name: string, horde: number, alliance: number];

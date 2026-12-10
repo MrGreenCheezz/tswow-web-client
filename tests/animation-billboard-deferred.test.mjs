@@ -3,13 +3,13 @@ import test from 'node:test';
 import { methodHarnessWith, rendererSource } from './source-pins.mjs';
 import ts from 'typescript';
 import * as THREE from 'three';
-import * as animation from '../dist/code/browser/AnimatedModel.js';
-import { boneOf } from '../dist/code/browser/Attachment.js';
+import * as animation from '../dist/code/browser/models/AnimatedModel.js';
+import { boneOf } from '../dist/code/browser/models/Attachment.js';
 import { BONE_SPHERICAL_BILLBOARD as SPHERE, BONE_CYLINDRICAL_BILLBOARD_X as X,
-  BONE_CYLINDRICAL_BILLBOARD_Y as Y, BONE_CYLINDRICAL_BILLBOARD_Z as Z } from '../dist/code/browser/Wvm.js';
-import { buildModelEffects, updateModelEffects, disposeModelEffects } from '../dist/code/browser/ParticleRender.js';
-import { placeOnAttachmentBone } from '../dist/code/browser/WorldRenderer3D.js';
-import { UnitSceneGroup } from '../dist/code/browser/UnitSceneGroup.js';
+  BONE_CYLINDRICAL_BILLBOARD_Y as Y, BONE_CYLINDRICAL_BILLBOARD_Z as Z } from '../dist/code/browser/models/Wvm.js';
+import { buildModelEffects, updateModelEffects, disposeModelEffects } from '../dist/code/browser/effects/ParticleRender.js';
+import { placeOnAttachmentBone } from '../dist/code/browser/render/WorldRenderer3D.js';
+import { UnitSceneGroup } from '../dist/code/browser/units/UnitSceneGroup.js';
 import { effectFixture, compareArrays } from './fixtures/billboard-effects.mjs';
 
 // Execute the actual private reader without constructing WebGL. This is the production seam

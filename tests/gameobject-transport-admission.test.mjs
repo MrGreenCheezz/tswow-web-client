@@ -10,7 +10,7 @@ import {
   gameObjectWithinAdmissionRange,
   selectGameObjectAdmissionWithTransports,
   transportWmoViewer,
-} from "../dist/code/browser/GameObjectTransportAdmission.js";
+} from "../dist/code/browser/gameobjects/GameObjectTransportAdmission.js";
 import {
   GAMEOBJECT_BUDGET,
   GAMEOBJECT_RANGE,
@@ -18,7 +18,7 @@ import {
   wmoGroupBoxes,
   wmoGroupsInRange,
   wmoShellRange,
-} from "../dist/code/browser/WorldRenderer3D.js";
+} from "../dist/code/browser/render/WorldRenderer3D.js";
 
 const candidate = (value, distance, transport, extra = {}) =>
   ({ value, distance, transport, pinned: false, visible: true, ...extra });
@@ -142,7 +142,7 @@ test("the renderer wires the transport range, quota and WMO viewer into #updateG
 // the yaw it happened to be built at (its rotated box reaches 128.5 yd at 45°). A moving transport's
 // shell holds its own admission range, as Wow.exe draws it to the far clip.
 test("a moving transport's hull holds the transport range whatever its size or build yaw", async () => {
-  const { GAMEOBJECT_TRANSPORT_SHELL_RANGE } = await import("../dist/code/browser/GameObjectTransportAdmission.js");
+  const { GAMEOBJECT_TRANSPORT_SHELL_RANGE } = await import("../dist/code/browser/gameobjects/GameObjectTransportAdmission.js");
   assert.equal(GAMEOBJECT_TRANSPORT_SHELL_RANGE, GAMEOBJECT_TRANSPORT_RANGE);
   const model = { groups: [
     { triangleCount: 12, boundsValid: true, exterior: false, indoor: true,
@@ -163,7 +163,7 @@ test("a moving transport's hull holds the transport range whatever its size or b
   assert.equal(assignedExpression(body, "const transportShell"), "gameObjectWireIsMovingTransport(object)");
   // P1-12a: the placement's range table answers with the hull leash (tests/wmo-range-table.test.mjs).
   assert.deepEqual(callArguments(await rendererMember("#updateWmoGroups"), "placed.ranges.select"), ["player.x", "player.y", "shellRange"]);
-  const { WmoRangeTable } = await import("../dist/code/browser/WmoGroupRange.js");
+  const { WmoRangeTable } = await import("../dist/code/browser/wmo/WmoGroupRange.js");
   const table = new WmoRangeTable(model, boxes, 60, wmoShellRange);
   assert.deepEqual(table.select(player.x, player.y), []);
   assert.deepEqual(table.select(player.x, player.y, GAMEOBJECT_TRANSPORT_SHELL_RANGE), [1]);

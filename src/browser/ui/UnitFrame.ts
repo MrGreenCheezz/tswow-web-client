@@ -1,5 +1,5 @@
 import { REACTION_FRIENDLY, REACTION_HOSTILE } from "../../world/FactionRules.js";
-import { setPortraitCanvasBackingStore, UNIT_FRAME_PORTRAIT_CSS_PIXELS } from "../PortraitCanvas.js";
+import { setPortraitCanvasBackingStore, UNIT_FRAME_PORTRAIT_CSS_PIXELS } from "../portrait/PortraitCanvas.js";
 import { setTip, Bar } from "./Widgets.js";
 import { classColor, healthFraction, raidMarkGlyph, type UnitSnapshot } from "./UnitSnapshot.js";
 

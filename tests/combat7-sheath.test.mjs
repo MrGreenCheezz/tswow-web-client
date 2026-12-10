@@ -7,7 +7,7 @@ import test from "node:test";
 //   player the server's new byte is taken only while the held state (+0xb5c) still equals the old byte; the own model
 //   hangs its pieces by the held state (world/SheathSetter.ts `shown`, pushed to the renderer as RenderInputs.ownSheath);
 // * 0x00756800 case 0x14a: a known attacker's swing draws its melee weapons (0x00736d30(1, 1, 0)), the packet for the player;
-// * 0x0073b050's ParryUnarmed by the shown sheath (browser/ShownParry.ts), not the byte;
+// * 0x0073b050's ParryUnarmed by the shown sheath (browser/units/ShownParry.ts), not the byte;
 // * 0x00714dd0, the melee stance selector of the attack-stance rung 0x0071e0d0;
 // * 0x0080cce0's OverrideSpellData refusal (0x007fe820), the route /dbc/override-spells?v=1;
 // * the cues hold while the attacker's swing waits for its clip (no nominal clock before the swing).
@@ -20,22 +20,22 @@ const { WorldClient } = await import("../dist/code/world/WorldClient.js");
 const { SheathSetter } = await import("../dist/code/world/SheathSetter.js");
 const { castPreflightRefusal, overrideSpellRefused, SPELL_FAILED_CANT_DO_THAT_RIGHT_NOW } =
   await import("../dist/code/world/CastPreflightRule.js");
-const { shownParryPayload } = await import("../dist/code/browser/ShownParry.js");
-const { UnitShownSheath, swungAt } = await import("../dist/code/browser/UnitShownSheath.js");
-const { readyStance, READY_UNARMED } = await import("../dist/code/browser/UnitStandingPose.js");
+const { shownParryPayload } = await import("../dist/code/browser/units/ShownParry.js");
+const { UnitShownSheath, swungAt } = await import("../dist/code/browser/units/UnitShownSheath.js");
+const { readyStance, READY_UNARMED } = await import("../dist/code/browser/units/UnitStandingPose.js");
 const { ownSheathRefused, pendingOwnSheathRequest, requestOwnSheath, resetOwnSheath, stepOwnSheath } =
-  await import("../dist/code/browser/SheathCeremony.js");
-const { setRenderClockOffset } = await import("../dist/code/browser/RenderClock.js");
+  await import("../dist/code/browser/units/SheathCeremony.js");
+const { setRenderClockOffset } = await import("../dist/code/browser/render/RenderClock.js");
 const { OwnAnimationSheath } = await import("../dist/code/browser/game/OwnAnimationSheath.js");
-const { RenderInputsReceiver, RenderInputsSender } = await import("../dist/code/browser/RenderTablesBridge.js");
-const { NO_RENDER_INPUTS } = await import("../dist/code/browser/RenderInputs.js");
+const { RenderInputsReceiver, RenderInputsSender } = await import("../dist/code/browser/renderworker/RenderTablesBridge.js");
+const { NO_RENDER_INPUTS } = await import("../dist/code/browser/renderworker/RenderInputs.js");
 const { SwingMeleeReactions } = await import("../dist/code/browser/game/SwingReactionHost.js");
 const { HITINFO_AFFECTS_VICTIM, VICTIMSTATE_HIT } = await import("../dist/code/world/CombatProtocol.js");
 const { overrideSpellCatalog, OVERRIDE_SPELLS_VERSION, OVERRIDE_SPELL_DATA_LAYOUT } =
   await import("../dist/code/gateway/OverrideSpellMetadata.js");
 const { parseFixed } = await import("../dist/code/gateway/DbcFixed.js");
 const { CATALOG_ROUTES } = await import("../dist/code/gateway/CatalogRoutes.js");
-const { overrideSpellRowsFrom, OVERRIDE_SPELLS_ROUTE_VERSION } = await import("../dist/code/browser/OverrideSpellClient.js");
+const { overrideSpellRowsFrom, OVERRIDE_SPELLS_ROUTE_VERSION } = await import("../dist/code/browser/data/OverrideSpellClient.js");
 import { fakeWorldConnection, loginVerifyWorldPacket, settle } from "./fixtures/world-packets.mjs";
 
 const withData = { skip: ANIMATION_DATA_AVAILABLE ? false : "no locally generated animation data" };

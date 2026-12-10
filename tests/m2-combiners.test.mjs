@@ -8,7 +8,7 @@ import test from "node:test";
 import { parseM2, readLights } from "../tools/m2.mjs";
 import { COMBINER_OPS, resolveShaderId, SHADER_LAST_UNIT_UV2 } from "../tools/m2-combiners.mjs";
 import { encodeWvm9, WVM9_EXTENDED } from "../tools/wvm.mjs";
-import { decodeWvm9 } from "../dist/code/browser/Wvm.js";
+import { decodeWvm9 } from "../dist/code/browser/models/Wvm.js";
 
 const OP = Object.fromEntries(COMBINER_OPS.map((name, index) => [name, index]));
 

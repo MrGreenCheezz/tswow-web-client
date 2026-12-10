@@ -1,5 +1,5 @@
-import type { SpellMetadata } from "../SpellMetadata.js";
-import type { TalentClient } from "../TalentClient.js";
+import type { SpellMetadata } from "../data/SpellMetadata.js";
+import type { TalentClient } from "../data/TalentClient.js";
 import type { WorldClient } from "../../world/WorldClient.js";
 import {
   SPELLBOOK_GENERAL_TAB, SPELLBOOK_OTHER_CLASS_TAB, spellbookActor, spellbookClassLines,

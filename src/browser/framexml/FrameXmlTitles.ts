@@ -22,7 +22,7 @@
  *
  * Anything not established — no player object yet, no catalog yet, a mask no row carries — is nil.
  */
-import type { CharTitleRow } from "../CharTitleClient.js";
+import type { CharTitleRow } from "../data/CharTitleClient.js";
 
 export const FRAMEXML_TITLE_EVENTS = Object.freeze({
   known: "KNOWN_TITLES_UPDATE",

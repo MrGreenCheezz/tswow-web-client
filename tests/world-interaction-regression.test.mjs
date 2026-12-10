@@ -7,7 +7,7 @@ import { PacketWriter } from "../dist/code/protocol/PacketWriter.js";
 import * as goProtocol from "../dist/code/world/GameObjectProtocol.js";
 import { NPC_FLAGS_INTERACTION_MASK, NPC_FLAGS_VENDOR_MASK } from "../dist/code/world/NpcProtocol.js";
 import { gameObjectAction } from "../dist/code/browser/game/Interaction.js";
-import { clickableGameObject } from "../dist/code/browser/GameObjectClickable.js";
+import { clickableGameObject } from "../dist/code/browser/gameobjects/GameObjectClickable.js";
 import { gameObjectMayHighlight } from "../dist/code/world/GameObjectHighlight.js";
 import { settle, travelClient } from "./fixtures/world-packets.mjs";
 import {
@@ -22,8 +22,8 @@ const read = (path) => readFile(new URL(`../${path}`, import.meta.url), "utf8");
 
 /** `world/WorldClient.ts`, by its name in SOURCE_FAMILIES. */
 const WORLD_CLIENT = "worldClient";
-/** `browser/SimpleScene.ts`, the canvas overlay's scene. */
-const SIMPLE_SCENE = ["browser/SimpleScene.ts"];
+/** `browser/ui/SimpleScene.ts`, the canvas overlay's scene. */
+const SIMPLE_SCENE = ["browser/ui/SimpleScene.ts"];
 
 /** The block a world-packet handler runs for `opcode` (`if (packet.opcode === OPCODES.X) { … }`). */
 async function opcodeBlock(opcode) {

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
-import { buildSkinnedTemplateFrom, instantiateSkinned } from '../dist/code/browser/AnimatedModel.js';
+import { buildSkinnedTemplateFrom, instantiateSkinned } from '../dist/code/browser/models/AnimatedModel.js';
 
 function template() {
   return buildSkinnedTemplateFrom(new THREE.BufferGeometry(), {

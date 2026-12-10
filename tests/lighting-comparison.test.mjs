@@ -5,11 +5,11 @@ import * as THREE from "three";
 
 import {
   LIGHTING_QUALITY_COMPARISON, lightingClassicLook, lightingProfile, normaliseLightingQuality,
-} from "../dist/code/browser/LightingQuality.js";
-import { terrainBakedShadowStrength, terrainSpecularStrength } from "../dist/code/browser/TerrainSplat.js";
-import { horizonColourWanted } from "../dist/code/browser/Horizon.js";
-import { HorizonMaterialSelector } from "../dist/code/browser/HorizonMaterial.js";
-import { createWorldLightUniforms } from "../dist/code/browser/WorldLighting.js";
+} from "../dist/code/browser/lighting/LightingQuality.js";
+import { terrainBakedShadowStrength, terrainSpecularStrength } from "../dist/code/browser/terrain/TerrainSplat.js";
+import { horizonColourWanted } from "../dist/code/browser/terrain/Horizon.js";
+import { HorizonMaterialSelector } from "../dist/code/browser/terrain/HorizonMaterial.js";
+import { createWorldLightUniforms } from "../dist/code/browser/lighting/WorldLighting.js";
 import { defaultSettings, parseSettings, settingDefinition } from "../dist/code/browser/ui/SettingsModel.js";
 import { assertOrder, callArguments, rendererMember, rendererSource } from "./source-pins.mjs";
 
@@ -117,8 +117,8 @@ test("7.20 lighting quality setting offers the comparison level; the default is 
 // (0.3 · lit + 0.7) and the specular, never to the vertex-lit sun. Wherever the baked term is drawn
 // (the classic look; with the shadow pass, level 3) the terrain does the same.
 async function terrainProgram(shadows) {
-  const { applyTerrainSplat } = await import("../dist/code/browser/TerrainSplat.js");
-  const { applyWorldLight } = await import("../dist/code/browser/WorldLighting.js");
+  const { applyTerrainSplat } = await import("../dist/code/browser/terrain/TerrainSplat.js");
+  const { applyWorldLight } = await import("../dist/code/browser/lighting/WorldLighting.js");
   const { preprocess, resolveIncludes } = await import("./glsl-static-check.mjs");
   const material = new THREE.MeshLambertMaterial();
   applyWorldLight(material, createWorldLightUniforms(), "terrain");

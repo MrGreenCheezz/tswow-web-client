@@ -5,7 +5,7 @@
  * (MiscHandler.cpp HandleSetTitleOpcode: a known mask is worn, anything else clears), so the stock
  * picker can be driven with no server.
  */
-import type { CharTitleRow } from "../CharTitleClient.js";
+import type { CharTitleRow } from "../data/CharTitleClient.js";
 import { FRAMEXML_KNOWN_TITLE_WORDS, FrameXmlTitleModel, frameXmlTitleCatalog } from "./FrameXmlTitles.js";
 
 /** Measured rows (ids 1, 15, 53, 63; masks 1, 15, 36, 38) with their declined female forms. */

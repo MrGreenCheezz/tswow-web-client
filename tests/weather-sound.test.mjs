@@ -4,8 +4,8 @@ import {
   SPEED_OF_SOUND_YARDS, THUNDER_KIT, THUNDER_ROLL_ONLY_YARDS, WEATHER_LOOP_KITS, WIND_GALE_KIT, WIND_STIFF_KIT,
   WeatherSoundDriver, thunderDelaySeconds, thunderFiles, thunderLevel, thunderLowpassHz, weatherLoopKit,
   weatherLoopLevel, weatherLoopTier, windKit, windLevel,
-} from "../dist/code/browser/WeatherSound.js";
-import { SoundPlayer } from "../dist/code/browser/Sound.js";
+} from "../dist/code/browser/sound/WeatherSound.js";
+import { SoundPlayer } from "../dist/code/browser/sound/Sound.js";
 
 /** The kits exactly as the gateway's /dbc/sounds answers them for this client (SoundEntries.dbc). */
 const THUNDER = {

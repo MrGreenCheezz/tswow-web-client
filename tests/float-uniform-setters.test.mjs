@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 import * as THREE from "three";
 import { WebGLUniforms } from "three/src/renderers/webgl/WebGLUniforms.js";
-import { specialiseFloatUniforms, useFloatUniformSetters } from "../dist/code/browser/FloatUniformSetters.js";
+import { specialiseFloatUniforms, useFloatUniformSetters } from "../dist/code/browser/render/FloatUniformSetters.js";
 
 const FLOAT = 0x1406, VEC2 = 0x8b50, VEC3 = 0x8b51, VEC4 = 0x8b52, MAT3 = 0x8b5b, MAT4 = 0x8b5c;
 const INT = 0x1404, BOOL = 0x8b56, SAMPLER_2D = 0x8b5e;

@@ -2,7 +2,7 @@ import { game } from "./Context.js";
 import { UPDATE_FIELDS } from "../../generated/updateFields.js";
 import { worldObject } from "../../world/Fields.js";
 import type { WorldObjectState } from "../../world/WorldState.js";
-import { itemEnchantments } from "../ItemEnchantments.js";
+import { itemEnchantments } from "../data/ItemEnchantments.js";
 import { itemRefundSecondsLeft, type ItemRefundInfo } from "../../world/ItemRefundProtocol.js";
 import { enchantEndsBoundTrade } from "./BoundTradeable.js"; // L1 (2.05/3.22)
 

@@ -79,8 +79,8 @@ reference client. For a conservative educational release, the Wowee-influenced p
 following files are excluded from this project's root MIT grant and retain the applicable upstream
 notice, including its restriction on use in a commercial game product:
 
-- `src/browser/AnimatedModel.ts`, `Attachment.ts`, `GroundCover.ts`, `LightingQuality.ts`,
-  `ModelBuild.ts`, `WorldLighting.ts`;
+- `src/browser/models/AnimatedModel.ts`, `models/Attachment.ts`, `models/ModelBuild.ts`,
+  `terrain/GroundCover.ts`, `lighting/LightingQuality.ts`, `lighting/WorldLighting.ts`;
 - `src/browser/game/CameraRig.ts`;
 - `src/browser/ui/ItemTooltip.ts`, `Minimap.ts`, `SettingsModel.ts`, `Widgets.ts`, and the related
   declarations in `src/browser/style.css`;

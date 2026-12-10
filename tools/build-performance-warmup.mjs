@@ -4,9 +4,9 @@ import { resolve } from 'node:path';
 
 // Optional source argument permits comparing an exact saved working-tree baseline, not git HEAD.
 const out = resolve(process.argv[2] ?? '.runtime/warmup-probe');
-const source = resolve(process.argv[3] ?? 'src/browser/ProgramWarmup.ts');
+const source = resolve(process.argv[3] ?? 'src/browser/render/ProgramWarmup.ts');
 const entry = (await readFile('tools/performance-warmup-scenario.ts', 'utf8'))
-  .replace("'../src/browser/ProgramWarmup.js'", JSON.stringify(source));
+  .replace("'../src/browser/render/ProgramWarmup.js'", JSON.stringify(source));
 await mkdir(out, { recursive: true });
 await build({ stdin: { contents: entry, loader: 'ts', resolveDir: process.cwd() },
   bundle: true, format: 'esm', platform: 'browser', target: 'es2022', minify: true,

@@ -1,7 +1,7 @@
 import { globalString } from "../../generated/globalStrings.js";
 import { UPDATE_FIELDS } from "../../generated/updateFields.js";
 import type { WorldObjectState } from "../../world/WorldState.js";
-import { fieldGuid } from "../Inventory.js";
+import { fieldGuid } from "./Inventory.js";
 import { itemStillBopTradeable } from "./BoundTradeable.js";
 import { game } from "./Context.js";
 import { cancelItemTarget, type ItemTargetSource } from "./SpellCursor.js";

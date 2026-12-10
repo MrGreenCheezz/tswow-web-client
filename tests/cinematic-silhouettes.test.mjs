@@ -7,13 +7,13 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { CinematicPost, VOLUME_FADE_YARDS, VOLUME_REACH_YARDS, VOLUME_STEPS } from "../dist/code/browser/CinematicPost.js";
-import { VOLUME_SOFTEN_SPACING, VOLUME_SOFTEN_TAPS } from "../dist/code/browser/CinematicVolumeSide.js";
-import { VOLUME_SOFTEN_PASSES } from "../dist/code/browser/CinematicVolumeWidth.js";
+import { CinematicPost, VOLUME_FADE_YARDS, VOLUME_REACH_YARDS, VOLUME_STEPS } from "../dist/code/browser/sky/CinematicPost.js";
+import { VOLUME_SOFTEN_SPACING, VOLUME_SOFTEN_TAPS } from "../dist/code/browser/sky/CinematicVolumeSide.js";
+import { VOLUME_SOFTEN_PASSES } from "../dist/code/browser/sky/CinematicVolumeWidth.js";
 import {
   CINEMATIC_EDGE_PURE, VOLUME_AIR_FLOOR, VOLUME_AIR_SIGMA, cinematicEdgeCover, cinematicEdgeLayers, volumeAirConfidence,
   volumeAirReference, volumeAirWeight, volumeRayAir,
-} from "../dist/code/browser/CinematicSilhouettes.js";
+} from "../dist/code/browser/sky/CinematicSilhouettes.js";
 
 const close = (actual, expected, epsilon = 1e-9) =>
   assert.ok(Math.abs(actual - expected) <= epsilon, `${actual} != ${expected}`);

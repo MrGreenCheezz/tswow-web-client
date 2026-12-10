@@ -26,7 +26,7 @@
 import type { SpellMetadata } from "../../gateway/SpellMetadata.js";
 import type { WorldObjectState } from "../../world/WorldState.js";
 import { UPDATE_FIELDS } from "../../generated/updateFields.js";
-import { spellPowerCost, spellPowerPool } from "../SpellCastGuard.js";
+import { spellPowerCost, spellPowerPool } from "../game/SpellCastGuard.js";
 import {
   actionRangeCanAssist, actionRangeCanAttack, actionRangeSameGroup, type ActionRangeHost,
 } from "./FrameXmlActionRange.js";

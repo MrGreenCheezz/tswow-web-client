@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { GpuTimer, MAX_PENDING_GPU_QUERIES } from "../dist/code/browser/GpuTimer.js";
+import { GpuTimer, MAX_PENDING_GPU_QUERIES } from "../dist/code/browser/render/GpuTimer.js";
 
 class FakeGpuTimerGl {
   QUERY_RESULT_AVAILABLE = 0x8867;

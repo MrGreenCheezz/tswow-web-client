@@ -1,7 +1,7 @@
 import { UPDATE_FIELDS } from "../../generated/updateFields.js";
 import { gameObjectWithinUseReach } from "../../world/GameObjectUseReach.js";
 import { fieldFloat, type WorldObjectState } from "../../world/WorldState.js";
-import { PICK_CORNER_VALUES, resultGameObjectCorners } from "../RenderResults.js";
+import { PICK_CORNER_VALUES, resultGameObjectCorners } from "../renderworker/RenderResults.js";
 import { game } from "./Context.js";
 
 /**

@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import * as THREE from "three";
-import { PARTICLE_ALPHA_KEY_REFERENCE, PARTICLE_ALPHA_REFERENCE, particleDepthState } from "../dist/code/browser/ParticleDepth.js";
-import { buildModelEffects, updateModelEffects } from "../dist/code/browser/ParticleRender.js";
+import { PARTICLE_ALPHA_KEY_REFERENCE, PARTICLE_ALPHA_REFERENCE, particleDepthState } from "../dist/code/browser/effects/ParticleDepth.js";
+import { buildModelEffects, updateModelEffects } from "../dist/code/browser/effects/ParticleRender.js";
 
 // 15.11 (6.15): depth write, alpha test and blending of a particle emitter by its blending type, as Wow.exe's model load
 // (0x00833c80: material bit 4 kept for blends 0 and 1), draw (0x008214e0: M2 flag 0x10 without it; 0x0081fe90: alpha

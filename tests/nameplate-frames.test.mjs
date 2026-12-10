@@ -403,7 +403,7 @@ test("WorldFrame's units per overlay pixel follow the interface scale", () => {
 });
 
 test("with a frame host registered the scene hands its plates over, paints none, and keeps their click boxes", async () => {
-  const { SimpleScene, createCamera, projectPoint } = await import("../dist/code/browser/SimpleScene.js");
+  const { SimpleScene, createCamera, projectPoint } = await import("../dist/code/browser/ui/SimpleScene.js");
   const { setNamePlateFrameHost } = await import("../dist/code/browser/ui/NamePlateFrameSlot.js");
   const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
   const unit = (guid, typeId, x) => ({

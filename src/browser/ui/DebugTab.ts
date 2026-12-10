@@ -4,11 +4,11 @@ import {
 } from "../game/DebugOverrides.js";
 import { formatGameTime } from "../../world/GameTimeProtocol.js";
 import { weatherKind } from "../../world/WorldMessageProtocol.js";
-import { renderSwitches, resetRenderSwitches, setRenderSwitches, type RenderSwitches } from "../RenderSwitches.js";
-import { terrainGrid } from "../Terrain.js";
+import { renderSwitches, resetRenderSwitches, setRenderSwitches, type RenderSwitches } from "../render/RenderSwitches.js";
+import { terrainGrid } from "../terrain/Terrain.js";
 import { currentAreaId } from "./Minimap.js";
 import { diagnosticsDebug, diagnosticsWindow } from "./Dom.js";
-import type { ResolvedColour } from "../LightTypes.js";
+import type { ResolvedColour } from "../lighting/LightTypes.js";
 
 /**
  * The diagnostics window's «Отладка» pane: the time of day and the weather forced on the picture,

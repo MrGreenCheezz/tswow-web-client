@@ -1,6 +1,6 @@
 import { gameObject } from "../../world/Fields.js";
 import type { WorldObjectState } from "../../world/WorldState.js";
-import { RetryingCatalogClient, type RetryingCatalogOptions } from "../CatalogClient.js";
+import { RetryingCatalogClient, type RetryingCatalogOptions } from "../data/CatalogClient.js";
 
 /**
  * 05.10-11.01: a transport model's convex volume — the WMO root's MCVP planes, or (11.01) an M2's

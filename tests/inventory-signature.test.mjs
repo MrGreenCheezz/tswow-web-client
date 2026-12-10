@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { UPDATE_FIELDS } from "../dist/code/generated/updateFields.js";
-import { inventorySignature } from "../dist/code/browser/Inventory.js";
+import { inventorySignature } from "../dist/code/browser/game/Inventory.js";
 
 /** One slot as the inventory model holds it, with only what the signature reads. */
 function slot(entry, count, options = {}) {

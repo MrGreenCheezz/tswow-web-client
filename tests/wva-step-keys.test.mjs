@@ -6,8 +6,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import * as THREE from "three";
 import { encodeWvaAnimations } from "../tools/wvm.mjs";
-import { decodeWvaAnimations, decodeWvaAnimationsPacked } from "../dist/code/browser/Wvm.js";
-import { unpackWvaAnimations } from "../dist/code/browser/WvaAnimationDecode.js";
+import { decodeWvaAnimations, decodeWvaAnimationsPacked } from "../dist/code/browser/models/Wvm.js";
+import { unpackWvaAnimations } from "../dist/code/browser/models/WvaAnimationDecode.js";
 
 function arrayBufferOf(buffer) {
   return buffer.buffer.slice(buffer.byteOffset, buffer.byteOffset + buffer.byteLength);

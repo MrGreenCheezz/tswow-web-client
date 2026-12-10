@@ -9,9 +9,9 @@ import {
   benchmarkResourceCheckpoint,
   renderBenchmarkGpuObserver,
   renderBenchmarkRuntime,
-} from "../dist/code/browser/RenderBenchmarkRuntime.js";
-import { GpuTimer } from "../dist/code/browser/GpuTimer.js";
-import { captureBenchmarkEnvironment } from "../dist/code/browser/BenchmarkManifest.js";
+} from "../dist/code/browser/bench/RenderBenchmarkRuntime.js";
+import { GpuTimer } from "../dist/code/browser/render/GpuTimer.js";
+import { captureBenchmarkEnvironment } from "../dist/code/browser/bench/BenchmarkManifest.js";
 
 const frame = Object.freeze({
   count: 1, average: 5, worst: 5, longFrames: 0, p50: 5, p95: 5, p99: 5,

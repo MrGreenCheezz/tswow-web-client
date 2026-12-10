@@ -1,7 +1,7 @@
 // 12.10 6.24 — «модели персонажей не держат оружие, рука расслабленная». Wow.exe closes a hand round
 // what hangs on attachment 1 or 2: 0x004eaa70 → 0x004e7700 → `CM2Model::SetBoneSequence(key bones
 // 8–12 / 13–17, HandsClosed)` (0x00832ab0); taking it off (0x004e79a0) or moving it to a sheath point
-// (0x007310a0 → 0x004e7750) hands the fingers back to the model's own sequence. See src/browser/HandsClosed.ts.
+// (0x007310a0 → 0x004e7750) hands the fingers back to the model's own sequence. See src/browser/models/HandsClosed.ts.
 import assert from "node:assert/strict";
 import test from "node:test";
 import { assertOrder, assignedExpression, callArgumentsAt, initializerOf, rendererMember } from "./source-pins.mjs";
@@ -9,15 +9,15 @@ import * as THREE from "three";
 import {
   applyGlobalSequenceBones, buildSkinnedTemplateFrom, fastPoseProgramFor, instantiateSkinned, skinDemandFor,
   writeGlobalSequenceLocals,
-} from "../dist/code/browser/AnimatedModel.js";
-import { PoseEngine, SharedPose } from "../dist/code/browser/PoseEngine.js";
+} from "../dist/code/browser/models/AnimatedModel.js";
+import { PoseEngine, SharedPose } from "../dist/code/browser/models/PoseEngine.js";
 import {
   HAND_LEFT, HAND_RIGHT, HANDS_CLOSED_ANIMATION, closedHandBones, closedHandsFor, handOfPoint, handsClosedMask,
   releaseClosedHands,
-} from "../dist/code/browser/HandsClosed.js";
-import { worldAttachmentPoint } from "../dist/code/browser/SheathPoints.js";
-import { SHEATH_MELEE, SHEATH_RANGED, SHEATH_UNARMED } from "../dist/code/browser/Attachment.js";
-import { decodeWvm9 } from "../dist/code/browser/Wvm.js";
+} from "../dist/code/browser/models/HandsClosed.js";
+import { worldAttachmentPoint } from "../dist/code/browser/units/SheathPoints.js";
+import { SHEATH_MELEE, SHEATH_RANGED, SHEATH_UNARMED } from "../dist/code/browser/models/Attachment.js";
+import { decodeWvm9 } from "../dist/code/browser/models/Wvm.js";
 import { ANIMATION_IDS } from "../dist/code/generated/animations.js";
 import { m2Animations, parseM2, parseM2Skeleton } from "../tools/m2.mjs";
 import { encodeWvm9 } from "../tools/wvm.mjs";
