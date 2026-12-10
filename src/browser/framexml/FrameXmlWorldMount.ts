@@ -78,6 +78,7 @@ import { compileFrameXmlMinimapHover } from "./FrameXmlMinimapHover.js"; // 3.13
 import { liveIndoorZoneTexts, liveWmoInterior } from "../AreaLocatorLive.js"; // 05.10-A7b-4 (+ review)
 import { FrameXmlDomRenderer, fontFamilyName } from "../ui/framexml_compat/FrameXmlDomRenderer.js";
 import { startFrameXmlInterfaceFonts } from "./FrameXmlInterfaceFonts.js";
+import { runFrameXmlIdleWork } from "./FrameXmlIdleWork.js"; // 12.25
 import { FrameXmlFontLoader } from "../ui/framexml_compat/FrameXmlFonts.js";
 import { FrameXmlTextureCache } from "../ui/framexml_compat/FrameXmlTextures.js";
 import { loadFrameXmlDeclensionDictionary } from "../ui/framexml_compat/FrameXmlDeclension.js";
@@ -2625,6 +2626,8 @@ interface FrameXmlMountResources {
   settingsCleanup?: () => void;
   /** 3.18: the listener that draws a late LoD add-on's XML roots (FrameXmlBoot.onAddonRoots). */
   addonRootsCleanup?: () => void;
+  /** 12.25: stops the idle work that fetches the art of windows not built yet (FrameXmlIdleWork.ts). */
+  pictureWarmupCleanup?: () => void;
   mirrorTimersCleanup?: () => void;
   diagnosticCleanup?: () => void;
   /** Removes `window.frameXmlWorldPerf` (FrameXmlWorldPerf.ts). */
@@ -2874,6 +2877,7 @@ function cleanupPendingMount(record: NonNullable<typeof pendingMount>): void {
 function cleanupPublishedMount(record: FrameXmlMountResources): void {
   bestEffortCleanup(() => record.settingsCleanup?.());
   bestEffortCleanup(() => record.addonRootsCleanup?.());
+  bestEffortCleanup(() => record.pictureWarmupCleanup?.());
   bestEffortCleanup(() => record.mirrorTimersCleanup?.());
   bestEffortCleanup(() => record.addonLayerCleanup?.());
   bestEffortCleanup(() => record.nativeTooltipCleanup?.());
@@ -3886,6 +3890,9 @@ export async function mountFrameXmlVertical(
       // 06.10-dropdown: an admitted root with no anchor (Blizzard_CombatLog.xml:6 `CombatLogDropDown`)
       // has no rectangle in Wow.exe and draws nothing; it is no longer laid out at the top-left corner.
       unanchoredRootsUndrawn: true,
+      // 12.25: of the 24,718 frames of the stock interface 234 are drawn after the mount; a hidden one
+      // is built when it is first shown or first asked for, not in the mount's first pass.
+      deferHidden: true,
       // A StaticPopup over a live game freezes nothing: #world-canvas, the native HUD and the other
       // windows keep their input and the chat box its focus (the login screens keep modal dialogs).
       dialogs: "modeless",
@@ -3904,6 +3911,9 @@ export async function mountFrameXmlVertical(
     renderer.registerFonts(boot.bridge.fontStyles);
     hideIdleQuestRequiredMoneyFrame(boot);
     renderer.mount(selectFrameXmlWorldRoots(boot.roots, boot.addonRootNames));
+    // 12.25: the windows that are not built yet (`deferHidden`) still get their art fetched ahead of their
+    // first opening, as the mount's first pass used to — in the page's idle time, not in the mount.
+    resources.pictureWarmupCleanup = runFrameXmlIdleWork(window, (hasTime) => renderer.warmDeferredPictures(hasTime));
     // 3.18: a LoD add-on that Lua loads after this (LoadAddOn runs it inside the call) has its parentless
     // XML roots drawn, as the mount above draws those of the add-ons loaded before it; parented ones draw
     // through their parent. The client's own LoD add-ons are left to their owners, which publish their

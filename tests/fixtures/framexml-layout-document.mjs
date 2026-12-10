@@ -110,6 +110,17 @@ export function layoutDocument() {
         node.parentElement = null;
         write();
       },
+      // 12.25: what `FrameXmlBuildOrder.place` reads to put an element built late among its siblings.
+      get lastElementChild() { return node.children[node.children.length - 1] ?? null; },
+      get previousElementSibling() {
+        const siblings = node.parentElement?.children ?? [];
+        return siblings[siblings.indexOf(node) - 1] ?? null;
+      },
+      get nextElementSibling() {
+        const siblings = node.parentElement?.children ?? [];
+        const at = siblings.indexOf(node);
+        return at < 0 ? null : siblings[at + 1] ?? null;
+      },
       get offsetParent() { read(); return node.container || hiddenUp(node) ? null : node.parentElement; },
       get offsetLeft() { read(); return hiddenUp(node) ? 0 : box(node, "left", "right", "width") ?? 0; },
       get offsetTop() { read(); return hiddenUp(node) ? 0 : box(node, "top", "bottom", "height") ?? 0; },

@@ -1930,6 +1930,55 @@ test("the world mount draws its dialogs modeless: the world, the native HUD and 
   }
 });
 
+test("12.25: the world mount builds hidden frames on demand, and its picture warm-up is idle work the unmount stops", async () => {
+  const previousMount = FrameXmlDomRenderer.prototype.mount;
+  const previousWarm = FrameXmlDomRenderer.prototype.warmDeferredPictures;
+  const previousObserver = globalThis.MutationObserver;
+  globalThis.MutationObserver = class { observe() {} disconnect() {} };
+  const renderers = [];
+  FrameXmlDomRenderer.prototype.mount = function captureRenderer(...args) {
+    renderers.push(this);
+    return previousMount.apply(this, args);
+  };
+  let warmed = 0;
+  FrameXmlDomRenderer.prototype.warmDeferredPictures = function countWarm(hasTime) {
+    warmed += 1;
+    previousWarm.call(this, hasTime);
+    return false; // never done: the work stays scheduled until the unmount
+  };
+  const idle = { next: 1, pending: new Map(), cancelled: [] };
+  window.requestIdleCallback = (callback, options) => {
+    const id = idle.next++;
+    idle.pending.set(id, { callback, options });
+    return id;
+  };
+  window.cancelIdleCallback = (id) => { idle.cancelled.push(id); idle.pending.delete(id); };
+  try {
+    assert.equal((await mountFrameXmlVertical({ viewport, seam: seam("deferred-build") })).ok, true);
+    assert.equal(renderers.length, 1);
+    assert.equal(renderers[0].deferHidden, true, "a hidden stock window is built when it is first needed");
+    assert.equal(warmed, 0, "the warm-up does not run inside the mount");
+    assert.equal(idle.pending.size, 1, "one idle callback is asked for");
+    const [[first, entry]] = idle.pending;
+    idle.pending.delete(first);
+    entry.callback({ timeRemaining: () => 0 });
+    assert.equal(warmed, 1, "an idle period runs a slice");
+    assert.equal(idle.pending.size, 1, "and asks for the next");
+    const [second] = idle.pending.keys();
+    unmountFrameXmlVertical();
+    assert.deepEqual(idle.cancelled, [second], "the unmount cancels what is pending");
+    assert.equal(idle.pending.size, 0);
+  } finally {
+    FrameXmlDomRenderer.prototype.mount = previousMount;
+    FrameXmlDomRenderer.prototype.warmDeferredPictures = previousWarm;
+    delete window.requestIdleCallback;
+    delete window.cancelIdleCallback;
+    unmountFrameXmlVertical();
+    if (previousObserver === undefined) delete globalThis.MutationObserver;
+    else globalThis.MutationObserver = previousObserver;
+  }
+});
+
 let escapeKeydown;
 /**
  * Controls' real keydown Escape over the fake DOM: the key is wired once (wireControls), and what the

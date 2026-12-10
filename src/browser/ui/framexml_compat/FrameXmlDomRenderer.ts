@@ -12,6 +12,8 @@ import { FRAME_XML_EDGE_PIECES, frameXmlTexturePath, type FrameXmlTextureSource,
 import { hasFrameXmlEscapes, parseFrameXmlText } from "./FrameXmlText.js";
 import { paintFrameXmlAlphaGradient } from "./FrameXmlAlphaGradient.js"; // 05.10-3.21
 import { FrameXmlAccessibility, frameXmlAccessibilityCares } from "./FrameXmlAccessibility.js";
+import { FrameXmlBuildOrder } from "./FrameXmlBuildOrder.js"; // 12.25
+import { FrameXmlPictureWarmup } from "./FrameXmlPictureWarmup.js"; // 12.25
 import { frameXmlPaintLineFade, frameXmlPaintLineFades } from "./FrameXmlMessageFade.js";
 import { frameXmlMessageAlphaReplaced, frameXmlNoteMessageLayout } from "./FrameXmlMessageFade.js"; // L5 3.34
 import { lendMessageLayer, noteMessageLineElement } from "./FrameXmlMessageLayerGeometry.js"; // 3.34 (13.10)
@@ -84,6 +86,20 @@ export interface FrameXmlDomRendererOptions {
   readonly frameFilter?: (frame: FrameXmlFrame) => boolean;
   /** Keep a stock ancestor's geometry/visibility without painting its native UI twice. */
   readonly layoutOnly?: (frame: FrameXmlFrame) => boolean;
+  /**
+   * 12.25: build a hidden frame only when something first needs its element — its first show, a
+   * host asking for it (`elementFor`), a drawn frame measured against it, a built frame Lua moved
+   * inside it. Without this the first walk builds every frame of the tree, hidden or not.
+   *
+   * Measured on the world mount (the stock interface with its add-ons): 24,718 frames built in the
+   * first pass, 234 of them drawn, 1.0–1.2 s of one uninterrupted task. What a hidden frame is on
+   * the page — its box as authored inline CSS for the frames anchored to it, its pictures — is the
+   * same once it is built; its place among its siblings is kept by `FrameXmlBuildOrder`. Lua sees no
+   * difference: visibility and geometry answers are the bridge's, and a frame that is not drawn
+   * measured nothing before either. Opt-in: the glue screens and the fixture suites read the
+   * elements of hidden frames straight from the document.
+   */
+  readonly deferHidden?: boolean;
   /** Subscribe to bridge mutations so sync() is automatic after UI API calls. */
   readonly bridge?: FrameXmlUiBridge;
   /**
@@ -616,6 +632,13 @@ export class FrameXmlDomRenderer {
   readonly #unanchoredRootsUndrawn: boolean; // 06.10-dropdown
   readonly #frameFilter: ((frame: FrameXmlFrame) => boolean) | undefined;
   readonly #layoutOnly: ((frame: FrameXmlFrame) => boolean) | undefined;
+  /** 12.25 (`deferHidden`): the place of every frame the walks met, built or not; absent when off. */
+  #buildOrder: FrameXmlBuildOrder<FrameXmlFrame> | undefined;
+  /** 12.25: the live-frame set of the structural walk in progress, for a frame built inside it (`buildDeferred`). */
+  #passActive: Set<FrameXmlFrame> | undefined;
+  /** 12.25: pictures held for frames not built yet, and where the walk that takes them got to (`warmDeferredPictures`). */
+  #warmup: FrameXmlPictureWarmup | undefined;
+  #warmWalk: Iterator<FrameXmlFrame> | undefined;
   /** Every mounted `Cooldown` widget, so the sweep is advanced without walking the whole tree. */
   readonly #cooldowns = new Set<RenderedFrame>();
   /**
@@ -751,6 +774,7 @@ export class FrameXmlDomRenderer {
     this.#unanchoredRootsUndrawn = options.unanchoredRootsUndrawn ?? false; // 06.10-dropdown
     this.#frameFilter = options.frameFilter;
     this.#layoutOnly = options.layoutOnly;
+    if (options.deferHidden) this.#buildOrder = new FrameXmlBuildOrder();
     this.#clock = options.clock ?? ((): number => Date.now() / 1000);
     this.#perf = options.perf;
     this.#boxClock = options.boxClock ?? ((): number => performance.now());
@@ -965,6 +989,9 @@ export class FrameXmlDomRenderer {
     this.#accessibility.destroy();
     for (const rendered of this.#rendered.values()) this.dropRendered(rendered);
     this.#rendered.clear();
+    if (this.#buildOrder) this.#buildOrder = new FrameXmlBuildOrder();
+    this.#warmup?.clear();
+    this.#warmWalk = undefined;
     this.#roots.splice(0, this.#roots.length, ...roots);
     this.invalidateContainerBox();
     this.#lastMutationVersion = -1;
@@ -1081,6 +1108,7 @@ export class FrameXmlDomRenderer {
     this.#deferredPlacements = deferred;
     const messageScrolls: RenderedFrame[] = [];
     this.#messageScrolls = messageScrolls;
+    this.#passActive = active;
     let hiddenMoved: readonly FrameXmlFrame[] = [];
     try {
       const walked = structural ? undefined : this.dirtyWalk(dirty);
@@ -1121,6 +1149,7 @@ export class FrameXmlDomRenderer {
       this.#passDirty = undefined;
       this.#deferredPlacements = undefined;
       this.#messageScrolls = undefined;
+      this.#passActive = undefined;
     }
     if (active) {
       for (const [frame, rendered] of this.#rendered) {
@@ -1230,18 +1259,24 @@ export class FrameXmlDomRenderer {
    */
   private dirtyWalk(dirty: ReadonlyMap<FrameXmlFrame, number>): { readonly hiddenMoved: readonly FrameXmlFrame[] } | undefined {
     if (!this.#bridge || this.#frameFilter || this.#layoutOnly || dirty.size > DIRTY_WALK_LIMIT) return undefined;
-    const entries: { frame: FrameXmlFrame; rendered: RenderedFrame; depth: number; kinds: number; wasHidden: boolean }[] = [];
+    const entries: { frame: FrameXmlFrame; rendered: RenderedFrame | undefined; depth: number; kinds: number; wasHidden: boolean }[] = [];
     for (const [frame, kinds] of dirty) {
       const rendered = this.#rendered.get(frame);
       // Not drawn by this renderer (an unmounted root's subtree): the walk would not reach it either.
-      if (!rendered) continue;
-      if (rendered.effectiveHidden === undefined || !this.syncContext(frame, rendered, false)) return undefined;
+      // 12.25: or a hidden frame not built yet (`deferHidden`), which may have been shown; decided
+      // in its turn below, after the frames above it.
+      if (!rendered && !this.#buildOrder) continue;
+      if (rendered && (rendered.effectiveHidden === undefined || !this.syncContext(frame, rendered, false))) return undefined;
       let depth = 0;
       for (let at = frame.parent; at && depth < 64; at = at.parent) depth += 1;
-      entries.push({ frame, rendered, depth, kinds, wasHidden: rendered.effectiveHidden });
+      entries.push({ frame, rendered, depth, kinds, wasHidden: rendered?.effectiveHidden ?? true });
     }
     entries.sort((left, right) => left.depth - right.depth);
     for (const entry of entries) {
+      if (!entry.rendered) {
+        this.buildShown(entry.frame);
+        continue;
+      }
       if (entry.rendered.syncedPass === this.#pass) continue;
       const context = this.syncContext(entry.frame, entry.rendered, true);
       if (!context) continue;
@@ -1249,6 +1284,9 @@ export class FrameXmlDomRenderer {
     }
     const hiddenMoved: FrameXmlFrame[] = [];
     for (const entry of entries) {
+      // A frame that was not built: shown, `buildShown` made this a layout pass; still hidden,
+      // nothing drawn is measured against it (a measured target is built, `measureSibling`).
+      if (!entry.rendered) continue;
       if ((entry.kinds & ~CHANGE_PAINT) === 0) continue;
       if (entry.wasHidden && entry.rendered.effectiveHidden) hiddenMoved.push(entry.frame);
       else this.#passLayout = true;
@@ -1298,7 +1336,7 @@ export class FrameXmlDomRenderer {
    * parent's walk does (`childElementHost`, which places a strata layer that was never placed);
    * without it this only answers whether the frame can be located.
    */
-  private syncContext(frame: FrameXmlFrame, rendered: RenderedFrame, place: boolean):
+  private syncContext(frame: FrameXmlFrame, rendered: RenderedFrame | undefined, place: boolean):
   { readonly parent: HTMLElement; readonly ancestorHidden: boolean; readonly trap: number } | undefined {
     const parent = frame.parent;
     const parentRendered = parent ? this.#rendered.get(parent) : undefined;
@@ -1316,6 +1354,122 @@ export class FrameXmlDomRenderer {
       return { parent: place ? this.createdRootHost() : this.#container, ancestorHidden: false, trap: -1 };
     }
     return undefined;
+  }
+
+  /**
+   * 12.25 (`deferHidden`): a frame the walk left unbuilt was named by a change. Shown inside a drawn
+   * parent, it is built now where that parent draws it — one `syncFrame`, which is its reveal: applied
+   * in full, its shown children built with it. Anything else stays unbuilt: still hidden, or inside
+   * a hidden frame whose own reveal builds it.
+   */
+  private buildShown(frame: FrameXmlFrame): void {
+    // Built already: an ancestor's reveal earlier in this pass reached it.
+    if (this.#rendered.has(frame) || !frame.visible) return;
+    const owner = frame.parent ? this.#rendered.get(frame.parent) : undefined;
+    if (!owner || owner.effectiveHidden !== false) return;
+    const context = this.syncContext(frame, undefined, true);
+    if (!context) return;
+    owner.children.set(frame, this.syncFrame(frame, context.parent, undefined, false, false, APPLY_NONE, context.trap, true));
+    // A first sync does not count itself as a reveal (the first walk draws a whole screen).
+    this.#passLayout = true;
+  }
+
+  /**
+   * 12.25 (`deferHidden`): build a frame the walks left unbuilt, and the frames above it, because
+   * something needs its element now: a host (`elementFor`), a frame measured against it
+   * (`measureSibling`), or a built frame Lua moved inside it (`walkDeferred`). Built as the first
+   * walk used to build a hidden frame — applied in full, hidden, its own hidden children left for
+   * their turn — whatever its state: one that was shown since the last pass is revealed by that pass,
+   * which then measures what depends on it. `undefined` for a frame this renderer does not draw: no
+   * mounted root above it, or filtered out.
+   */
+  private buildDeferred(frame: FrameXmlFrame, depth = 0): RenderedFrame | undefined {
+    const parent = frame.parent;
+    if (!this.#buildOrder || !parent || depth > 64) return undefined;
+    if (this.#frameFilter && !this.#frameFilter(frame)) return undefined;
+    const owner = this.#rendered.get(parent) ?? this.buildDeferred(parent, depth + 1);
+    if (!owner || owner.effectiveHidden === undefined) return undefined;
+    // Building the frames above can reach this one (a built frame moved inside is adopted there).
+    const known = this.#rendered.get(frame);
+    if (known) return known;
+    const inner = Math.max(owner.trap, strataRank(parent));
+    const host = this.childElementHost(owner, frame, true, false, inner);
+    const escaped = host !== owner.element && host !== owner.scrollViewport;
+    const built = this.syncFrame(frame, host, this.#passActive, true, false, APPLY_NONE, escaped ? -1 : inner, true);
+    owner.children.set(frame, built);
+    return built;
+  }
+
+  /**
+   * 12.25 (`deferHidden`): take the pictures of the frames that are not built, ahead of their first
+   * show (`FrameXmlPictureWarmup`): the first walk used to fetch them by building every hidden
+   * frame, so a window opened for the first time already had its art. A host calls this in its idle
+   * time until it answers true (every frame visited); `hasTime` is asked after each frame and ends
+   * the slice. Nothing to do without `deferHidden` or a texture source.
+   */
+  warmDeferredPictures(hasTime: () => boolean): boolean {
+    const source = this.#textures;
+    if (!this.#buildOrder || !source || this.#destroyed) return true;
+    const warmup = (this.#warmup ??= new FrameXmlPictureWarmup(source));
+    const walk = (this.#warmWalk ??= this.unbuiltFrames());
+    for (;;) {
+      const next = walk.next();
+      if (next.done) {
+        this.#warmWalk = undefined;
+        return true;
+      }
+      warmup.warm(next.value);
+      if (!hasTime()) return false;
+    }
+  }
+
+  /** Every frame below the mounted roots that is not built, in the walk's order; the tree may change under it. */
+  private *unbuiltFrames(): Generator<FrameXmlFrame, void, undefined> {
+    const stack = [...this.topLevel()].reverse();
+    for (let frame = stack.pop(); frame; frame = stack.pop()) {
+      if (this.#frameFilter && !this.#frameFilter(frame)) continue;
+      if (!this.#rendered.has(frame)) yield frame;
+      for (let index = frame.children.length - 1; index >= 0; index -= 1) stack.push(frame.children[index]!);
+    }
+  }
+
+  /**
+   * `buildDeferred` from outside a pass: a render pass of its own (a geometry read in it must not
+   * start the renderer's next pass inside it) with the per-pass memo of hidden boxes.
+   */
+  private buildOutsidePass(frame: FrameXmlFrame): RenderedFrame | undefined {
+    const outer = this.#hiddenRefreshed;
+    this.#hiddenRefreshed ??= new Set();
+    try {
+      return this.#bridge ? this.#bridge.runInRenderPass(() => this.buildDeferred(frame)) : this.buildDeferred(frame);
+    } finally {
+      this.#hiddenRefreshed = outer;
+    }
+  }
+
+  /**
+   * 12.25 (`deferHidden`): a structural walk below a frame that is not built. Every frame there is
+   * met (`FrameXmlBuildOrder.see`: its place among its siblings is this walk's, whenever it is
+   * built), and a built frame Lua moved in here (`SetParent`) keeps its element: the frames above it
+   * are built, hidden, to hold it — dropped and built again at the next show, it would lose what a
+   * host put inside it (a portrait's canvas).
+   */
+  private walkDeferred(frame: FrameXmlFrame, active: Set<FrameXmlFrame>): void {
+    this.#buildOrder?.see(frame);
+    for (const child of frame.children) {
+      if (this.#frameFilter && !this.#frameFilter(child)) continue;
+      if (!this.#rendered.has(child)) {
+        this.walkDeferred(child, active);
+        continue;
+      }
+      const owner = this.buildDeferred(frame);
+      // Not drawable (no mounted root above): the sweep drops the child, as it always did.
+      if (!owner) continue;
+      // Built now: the rest is a hidden built frame's walk.
+      this.reparentExistingSubtree(frame, owner, owner.trap);
+      this.markActiveSubtree(frame, active);
+      return;
+    }
   }
 
   /** The kinds of change announced for one frame, including any made while this pass runs. */
@@ -1380,6 +1534,8 @@ export class FrameXmlDomRenderer {
     this.#bridge?.setMousePosition(0, 0);
     for (const rendered of this.#rendered.values()) this.dropRendered(rendered);
     this.#rendered.clear();
+    this.#warmup?.clear();
+    this.#warmWalk = undefined;
     this.#roots.splice(0, this.#roots.length);
     this.#lastMutationVersion = -1;
     this.#lastStructureVersion = -1;
@@ -1523,6 +1679,11 @@ export class FrameXmlDomRenderer {
     return this.#dialogs;
   }
 
+  /** 12.25: whether this renderer was built with `deferHidden`. */
+  get deferHidden(): boolean {
+    return this.#buildOrder !== undefined;
+  }
+
   /**
    * The element one widget is currently drawn as, if it is drawn at all.
    *
@@ -1534,7 +1695,10 @@ export class FrameXmlDomRenderer {
     // that asks the host for a portrait box), and outside one the paint held for the frame step.
     this.#bridge?.settleDeferredLayout();
     if (this.#bridge?.paintDeferred) this.#bridge.flushDeferredPaint();
-    return this.#rendered.get(frame)?.element;
+    const drawn = this.#rendered.get(frame);
+    // 12.25 (`deferHidden`): a hidden frame is built when a host first asks for its box.
+    if (drawn || !this.#buildOrder) return drawn?.element;
+    return this.buildOutsidePass(frame)?.element;
   }
 
   /**
@@ -1738,9 +1902,12 @@ export class FrameXmlDomRenderer {
     dirtyWalk = false,
   ): RenderedFrame {
     active?.add(frame);
+    const order = this.#buildOrder;
     let rendered = this.#rendered.get(frame);
+    let built = false;
     if (!rendered) {
       rendered = this.createFrame(frame);
+      built = true;
       this.#rendered.set(frame, rendered);
       if (frame.type === "GameTooltip") this.#tooltips.add(rendered);
       else if (frame.type === "ScrollFrame") this.#scrollFrames.add(rendered);
@@ -1749,7 +1916,11 @@ export class FrameXmlDomRenderer {
     }
     rendered.trap = trap;
     rendered.syncedPass = this.#pass;
-    if (rendered.element.parentElement !== parent) parent.append(rendered.element);
+    if (rendered.element.parentElement !== parent) {
+      // 12.25: a frame built later than its siblings takes the place it was first met at.
+      if (order) order.place(parent, rendered.element, built ? order.see(frame) : order.moved(frame));
+      else parent.append(rendered.element);
+    }
     // 06.10-dropdown: an unanchored root has no rectangle (see `unanchoredRootsUndrawn`).
     const hidden = ancestorHidden || !frame.visible
       || (this.#unanchoredRootsUndrawn && unanchoredRoot(frame));
@@ -1815,6 +1986,8 @@ export class FrameXmlDomRenderer {
       }
       rendered.appliedVersion = frame.renderVersion;
       this.#appliedThisPass?.push(rendered);
+      // 12.25: the frame holds its own pictures now; the ones taken ahead for it go back.
+      if (built) this.#warmup?.release(frame);
       // A strata, toplevel or attribute change can make a frame a modal dialog, or stop it being one.
       if (changed) {
         if (frameXmlAccessibilityCares(frame)) {
@@ -1848,6 +2021,12 @@ export class FrameXmlDomRenderer {
     const moved = childCascade === APPLY_FULL;
     for (const child of frame.children) {
       if (this.#frameFilter && !this.#frameFilter(child)) continue;
+      // 12.25 (`deferHidden`): a hidden frame nothing has needed yet is not built; its reveal
+      // (here, or `buildShown`) or `buildDeferred` builds it.
+      if (order && (hidden || !child.visible) && !this.#rendered.has(child)) {
+        if (active) this.walkDeferred(child, active);
+        continue;
+      }
       const parentElement = this.childElementHost(rendered, child, hidden, moved, inner);
       const escaped = parentElement !== rendered.element && parentElement !== rendered.scrollViewport;
       const childRendered = this.syncFrame(child, parentElement, active, hidden, structural, childCascade,
@@ -1910,7 +2089,10 @@ export class FrameXmlDomRenderer {
       layer = { element };
       hideStrataLayer(layer);
       this.#strataLayers.set(child, layer);
-      this.#container.append(element);
+      // 12.25: among the container's boxes a layer made late takes its frame's place too.
+      const order = this.#buildOrder;
+      if (order) order.place(this.#container, element, order.see(child));
+      else this.#container.append(element);
     }
     const zIndex = String(1000 + (STRATA_Z[child.frameStrata] ?? 2) * 1000 + child.frameLevel);
     if (layer.element.style.zIndex !== zIndex) layer.element.style.zIndex = zIndex;
@@ -1991,7 +2173,9 @@ export class FrameXmlDomRenderer {
       if (!childRendered) continue;
       const parentElement = this.childElementHost(rendered, child, true, false, inner);
       if (childRendered.element.parentElement !== parentElement) {
-        parentElement.append(childRendered.element);
+        const order = this.#buildOrder;
+        if (order) order.place(parentElement, childRendered.element, order.moved(child));
+        else parentElement.append(childRendered.element);
       }
       rendered.children.set(child, childRendered);
       const escaped = parentElement !== rendered.element && parentElement !== rendered.scrollViewport;
@@ -2035,8 +2219,14 @@ export class FrameXmlDomRenderer {
   /** Mark a skipped subtree as live without touching its DOM, styles, or texture leases. */
   private markActiveSubtree(frame: FrameXmlFrame, active: Set<FrameXmlFrame> | undefined): void {
     if (this.#frameFilter && !this.#frameFilter(frame)) return;
-    active?.add(frame);
     const rendered = this.#rendered.get(frame);
+    // 12.25 (`deferHidden`): nothing is built below a frame that is not (a structural walk makes it
+    // so, `walkDeferred`), so there is nothing to mark or to hide there.
+    if (!rendered && this.#buildOrder) {
+      if (active) this.walkDeferred(frame, active);
+      return;
+    }
+    active?.add(frame);
     if (rendered) rendered.effectiveHidden = true;
     // A strata layer is not inside its parent's element, so the parked ancestor does not hide it.
     const layer = this.#strataLayers.get(frame);
@@ -5073,7 +5263,8 @@ export class FrameXmlDomRenderer {
       if (!target || target === frame.parent) continue;
       if (!targets) targets = [target];
       else if (!targets.includes(target)) targets.push(target);
-      if (this.#rendered.get(target)?.effectiveHidden) hiddenTarget = true;
+      // 12.25: a target not built yet is built here, hidden (the placement about to measure it would).
+      if ((this.#rendered.get(target) ?? this.buildDeferred(target))?.effectiveHidden) hiddenTarget = true;
     }
     this.indexAnchors(frame, targets);
     // Only a drawn frame: a hidden one is placed again when it is revealed, which re-applies it.
@@ -5302,6 +5493,8 @@ export class FrameXmlDomRenderer {
     readonly x: Readonly<Record<"LEFT" | "RIGHT" | "CENTER", number>>;
     readonly y: Readonly<Record<"TOP" | "BOTTOM" | "CENTER", number>>;
   } | undefined {
+    // 12.25 (`deferHidden`): a hidden target is built when a frame is first measured against it.
+    if (this.#buildOrder && !this.#rendered.has(target)) this.buildDeferred(target);
     this.refreshHiddenGeometry(target);
     const targetElement = this.#rendered.get(target)?.element;
     const parent = element.parentElement ?? this.#container;
