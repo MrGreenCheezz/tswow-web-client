@@ -1557,7 +1557,7 @@ test("a creature whose create block caught it walking is drawn standing", () => 
   assert.equal(poseAnimation(unitPose(airborne.objects.get(guid))).wanted[0], ANIMATION_IDS.Stand);
 
   // Players are exempt, and that is the whole reason the scrub asks for TYPEID_UNIT: a character's
-  // own word is what `WorldClient.#currentMovement()` sends back to the server.
+  // own word is what `WorldClient.currentMovement()` sends back to the server.
   const player = new WorldState();
   player.applyUpdate(livingCreateBlock(guid, 4, MOVEMENT_FLAGS.forward));
   const self = player.objects.get(guid);

@@ -975,7 +975,7 @@ export class WorldState {
    * The removal `Unit::DisableSpline` performs and never announces.
    *
    * Creatures only, and that limit is the point. A player's own word is authoritative — the client
-   * writes it as it sends it, and `WorldClient.#currentMovement()` and `faceTarget()` send it
+   * writes it as it sends it, and `WorldClient.currentMovement()` and `faceTarget()` send it
    * straight back to the server — so scrubbing it would lie to the core about what the character
    * is doing. And a player is not exempt from splines: a taxi flight builds a `MoveSplineInit` on
    * the player themselves (`FlightPathMovementGenerator.cpp:86-97`) and `Launch` broadcasts

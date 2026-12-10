@@ -356,21 +356,11 @@ import {
 /** The part of a MovementInfo that is not the flags, the time or the position. */
 export type MovementExtra = Omit<MovementInfo, "flags" | "flags2" | "time" | "position">;
 import {
-  ackOpcodeForSpeed, buildForcedSpeedAck, buildKnockBackAck, buildMovementToggleAck, buildNotActiveMover,
-  buildSplineDone, buildTeleportAck,
-  buildWorldportAck, isForcedSpeed, isMovementToggle, movementToggleFor, parseClientControlUpdate,
-  knockBackMovement, parseForcedSpeed, parseKnockBack, parseMovementToggle, parseMultipleMoves, parseNewWorld,
-  parseTeleportRequest, parseTransferAborted, parseTransferPending,
-  type ForcedSpeedName, type KnockBack, type TransferPending,
+  buildSplineDone, type ForcedSpeedName, type KnockBack, type TransferPending,
 } from "./MovementAckProtocol.js";
-import {
-  applyMovementToggle, moverStateOf, refusalTakesControl, type MoverMovementState, type MoverState,
-} from "./MoverStates.js";
+import { moverStateOf, type MoverMovementState, type MoverState } from "./MoverStates.js";
 import { seatedMovementInfo, unitSeat } from "./UnitSeat.js";
 import { writeMovementInfo } from "./MovementProtocol.js"; // 11.02-input
-import {
-  isSplineMoveState, isSplineSpeed, parseFlightSplineSync, parseSplineMoveState, parseSplineSpeed,
-} from "./SplineStateProtocol.js";
 import { LightOverrideList } from "./LightOverrideList.js"; // 15.11 (sky8, 7.67)
 import { buildSummonResponse, type SummonRequest, type Weather } from "./WorldMessageProtocol.js";
 import {
@@ -466,6 +456,7 @@ import { handleCombat } from "./CombatHandlers.js";
 import { handleQuestLog } from "./QuestLogHandlers.js";
 import { handleCharacterProgress } from "./CharacterProgressHandlers.js";
 import { handleSpellLog } from "./SpellLogHandlers.js";
+import { handleMovementControl } from "./MovementControlHandlers.js";
 
 const encoder = new TextEncoder();
 const AUTH_OK = 12;
@@ -672,7 +663,7 @@ export class WorldClient {
   readonly moverStates = new Map<bigint, MoverState>();
   /**
    * M7-0: the live MovementInfo of a mover, registered by the browser's movement layer. Every
-   * acknowledgement is built from the state of the unit it names (`#currentMovement(guid)`); without
+   * acknowledgement is built from the state of the unit it names (`currentMovement(guid)`); without
    * a provider (or for a unit it does not know) the object's own position and flags are used.
    */
   movementSnapshot: ((guid: bigint) => MovementInfo | undefined) | undefined;
@@ -682,12 +673,12 @@ export class WorldClient {
   speedsOf(guid: bigint): Map<ForcedSpeedName, number> {
     return moverStateOf(this.moverStates, guid, this.state.selfGuid, this.speeds, this.movementState).speeds;
   }
-  /** The last fall clock, jump block and pitch sent, so an acknowledgement echoes the same state. */
-  #movementExtra: MovementExtra = {};
-  /** TRANSFER_PENDING is the only indication that NEW_WORLD XYZ is transport-local. */
-  #pendingTransfer: TransferPending | undefined;
-  /** The destination self CREATE supplies world XYZ after a transport worldport ACK. */
-  #awaitingTransportArrivalMapId: number | undefined;
+  /** The last fall clock, jump block and pitch sent, so an acknowledgement echoes the same state. @internal */
+  movementExtra: MovementExtra = {};
+  /** TRANSFER_PENDING is the only indication that NEW_WORLD XYZ is transport-local. @internal */
+  pendingTransfer: TransferPending | undefined;
+  /** The destination self CREATE supplies world XYZ after a transport worldport ACK. @internal */
+  awaitingTransportArrivalMapId: number | undefined;
   /** The mirror timers the server is running: breath, fatigue and fire, by type. */
   readonly mirrorTimers = new Map<number, { timer: MirrorTimer; receivedAt: number }>();
   onMirrorTimersChanged: (() => void) | undefined;
@@ -844,8 +835,8 @@ export class WorldClient {
   controlledGuid: bigint | undefined;
   /** The unit the last `SMSG_CLIENT_CONTROL_UPDATE` refused (allowed = 0) — the character under a fear, or a vehicle left. */
   controlRefusedGuid: bigint | undefined;
-  /** Whether `SMSG_CLIENT_CONTROL_UPDATE` has spoken; until it does, the client claims its own. */
-  #controlAnnounced = false;
+  /** Whether `SMSG_CLIENT_CONTROL_UPDATE` has spoken; until it does, the client claims its own. @internal */
+  controlAnnounced = false;
   /** `SMSG_MOVE_KNOCK_BACK`: the character has been thrown, and the physics has to follow. */
   onKnockBack: ((knockBack: KnockBack) => void) | undefined;
   /** The weather where the character is standing, or undefined until the server says. */
@@ -1012,8 +1003,8 @@ export class WorldClient {
   readonly questTemplates = new Map<number, QuestTemplate>();
   /** The mark to draw over a head, by guid, as the server last reported it. */
   readonly questGiverStatus = new Map<bigint, number>();
-  /** When to ask for those marks, and for flight masters' discovery (5.23, `QuestGiverStatusQueue`). */
-  readonly #questGiverQueue = new QuestGiverStatusQueue({
+  /** When to ask for those marks, and for flight masters' discovery (5.23, `QuestGiverStatusQueue`). @internal */
+  readonly questGiverQueue = new QuestGiverStatusQueue({
     queryOne: (guid) => {
       if (!this.#closed) this.connection.send(OPCODES.CMSG_QUESTGIVER_STATUS_QUERY, buildQuestGiverStatusQuery(guid));
     },
@@ -1509,7 +1500,8 @@ export class WorldClient {
   /** 11.02-E: the note between a trajectory cast and its re-aim (Wow.exe unit+0xf68…0xf74, MissileCast.ts). @internal */
   readonly missiles = new MissileTrajectoryTracker((guid, spellId) => this.#reaimMissile(guid, spellId)); // 11.02-E
   // 11.02 (11.11): an own collision missile meeting a unit — CMSG_UPDATE_PROJECTILE_POSITION (MissileCollision.ts)
-  readonly #missileCollisions = new MissileCollisionTracker((payload) => this.connection.send(OPCODES.CMSG_UPDATE_PROJECTILE_POSITION, payload));
+  /** @internal */
+  readonly missileCollisions = new MissileCollisionTracker((payload) => this.connection.send(OPCODES.CMSG_UPDATE_PROJECTILE_POSITION, payload));
   /** Requests waiting for the server's outcome. A request is not a cooldown. */
   readonly #pendingCasts: PendingSpellCast[] = [];
   /** GO can confirm a locally timed cast before the separate cooldown-event packet arrives. */
@@ -1583,13 +1575,13 @@ export class WorldClient {
       // TaxiHandler.cpp reads this entire echo before completing the flight segment or changing
       // maps. A stopped or teleported spline never reaches this callback.
       this.connection.send(OPCODES.CMSG_MOVE_SPLINE_DONE,
-        buildSplineDone(guid, this.#currentMovement(), splineId));
-      this.#moverPacketSent(guid); // NET-21
+        buildSplineDone(guid, this.currentMovement(), splineId));
+      this.moverPacketSent(guid); // NET-21
     };
   }
 
-  /** NET-21: stamps {@link moverPacketAt} for a packet with the MovementInfo of `guid`, when it is the active mover. */
-  #moverPacketSent(guid: bigint | undefined): void {
+  /** NET-21: stamps {@link moverPacketAt} for a packet with the MovementInfo of `guid`, when it is the active mover. @internal */
+  moverPacketSent(guid: bigint | undefined): void {
     if (guid !== undefined && guid === (this.controlledGuid ?? this.state.selfGuid)) this.moverPacketAt = performance.now();
   }
 
@@ -1725,8 +1717,9 @@ export class WorldClient {
    *
    * Every ack carries the full MovementInfo, and the server compares what comes back against
    * what it sent. Sending the player's current position and flags is what the real client does.
+   * @internal
    */
-  #currentMovement(guid: bigint | undefined = this.state.selfGuid): MovementInfo {
+  currentMovement(guid: bigint | undefined = this.state.selfGuid): MovementInfo {
     // M7-0: the state of the unit the packet names — a vehicle's ACK echoing the character's
     // position would teleport the vehicle onto it (`m_movementInfo = movementInfo`, MovementHandler.cpp:549-550).
     const live = guid === undefined ? undefined : this.movementSnapshot?.(guid);
@@ -1742,7 +1735,7 @@ export class WorldClient {
     // 11.02-A: a character in a vehicle seat answers with the seat the server holds (UnitSeat.ts).
     const vehicleSeat = guid === this.state.selfGuid ? unitSeat(this.state.objects, object) : undefined;
     if (object && vehicleSeat) return seatedMovementInfo(object, vehicleSeat, this.movementState.rooted, info.time);
-    if (guid === this.state.selfGuid) return { ...info, ...this.#movementExtra };
+    if (guid === this.state.selfGuid) return { ...info, ...this.movementExtra };
     const seat = object?.transport;
     if (seat) {
       info.flags |= MOVEMENT_FLAGS.onTransport;
@@ -1753,11 +1746,11 @@ export class WorldClient {
 
   /** Complete a transport worldport only when the destination self update names world XYZ. */
   #finishTransportArrival(): void {
-    const mapId = this.#awaitingTransportArrivalMapId;
+    const mapId = this.awaitingTransportArrivalMapId;
     if (mapId === undefined || this.mapId !== mapId || this.state.selfGuid === undefined) return;
     const position = this.state.objects.get(this.state.selfGuid)?.position;
     if (!position) return;
-    this.#awaitingTransportArrivalMapId = undefined;
+    this.awaitingTransportArrivalMapId = undefined;
     this.onWorldChanged?.(mapId, { ...position });
   }
 
@@ -1769,14 +1762,15 @@ export class WorldClient {
    * MovementHandler.cpp:243), so the next acknowledgement must not report the old arc. Wow.exe
    * releases an open loot window on the same packet (0x0072D2D0 → 0x0072AEC0 → 0x00523640 sends
    * CMSG_LOOT_RELEASE). The browser decides what else the move costs (`onSameMapTeleport`).
+   * @internal
    */
-  #selfTeleported(movement: MovementInfo, reply?: () => void): void {
+  selfTeleported(movement: MovementInfo, reply?: () => void): void {
     const guid = this.state.selfGuid;
     if (guid === undefined) return;
     const before = this.state.objects.get(guid)?.position;
     const origin = before ? { ...before } : undefined;
     this.state.teleport(guid, movement);
-    this.#movementExtra = {};
+    this.movementExtra = {};
     if (this.loot) this.closeLoot();
     // The reply precedes whatever the browser does about the move: Wow.exe sends it from its move
     // queue (0x006EF860, event 0x2C → 0x007413F0 → 0x0071F0C0) and only then re-issues held keys
@@ -1786,259 +1780,6 @@ export class WorldClient {
     const destination = { ...movement.position };
     if (this.onSameMapTeleport) this.onSameMapTeleport(this.mapId, destination, origin);
     else this.onWorldChanged?.(this.mapId, destination);
-  }
-
-  /**
-   * The changes the server pushes and waits to have acknowledged.
-   *
-   * Until the ack arrives the server discards the player's movement entirely, so a portal, a
-   * hearthstone or a spirit-healer revive used to leave the character frozen until relog; and a
-   * speed change is only applied when its ack comes back, so mounts and sprints did nothing.
-   */
-  async #handleMovementControl(packet: WorldPacket): Promise<boolean> {
-    if (packet.opcode === OPCODES.SMSG_TRANSFER_PENDING) {
-      this.#pendingTransfer = parseTransferPending(packet.payload);
-      this.onCombatStatus?.(`переход на карту ${this.#pendingTransfer.mapId}`, this.attacking, false);
-      return true;
-    }
-
-    if (packet.opcode === OPCODES.SMSG_NEW_WORLD) {
-      const world = parseNewWorld(packet.payload);
-      const transportTransfer = this.#pendingTransfer?.mapId === world.mapId
-        && this.#pendingTransfer.transportEntry !== undefined;
-      this.#pendingTransfer = undefined;
-      this.#awaitingTransportArrivalMapId = transportTransfer ? world.mapId : undefined;
-      // A template answer from the old map cannot authorize an interaction in the new one.
-      this.#settleAllGameObjectTemplateWaiters();
-      // Nor can a question asked there: the innkeeper and the trainer stayed behind, and the core
-      // binds a player to the instance left only while still inside it (Player::Update).
-      this.binderConfirm = undefined;
-      this.talentWipeConfirm = undefined;
-      this.#endInstanceLock();
-      this.missiles.dispose(); // 11.02-E: the note lived on a unit of the old map (Wow.exe unit+0xf68)
-      this.#missileCollisions.dispose(); // 11.02 (11.11)
-      this.targetHistory.reset(); // L2 1.10: 0x6e6020 → 0x528c30 clears last target, enemy and friend
-      // TrinityCore removes the player from the old map, sends NEW_WORLD, then recreates self,
-      // transport and visibility after WORLDPORT_ACK (Player.cpp:1887-1907; Map.cpp:3045-3080).
-      // It therefore has no old-map OUT_OF_RANGE packet to retire these client objects. Keep the
-      // controlled player through that small gap so the mover and its live auras remain valid,
-      // but retire every neighbour, pet, transport and game object before the next animation frame.
-      const selfGuid = this.state.selfGuid;
-      const self = selfGuid === undefined ? undefined : this.state.objects.get(selfGuid);
-      const ghostWorldport = self !== undefined && isPlayerGhost(self);
-      if (ghostWorldport) {
-        // MSG_CORPSE_QUERY projects an instance corpse onto its entrance map while the ghost is
-        // outside. After WORLDPORT_ACK the core has placed the character on the new map (and may
-        // auto-resurrect it in the corpse's dungeon), so that old projection is now stale.
-        this.corpse = undefined;
-        this.onDeathChanged?.();
-      }
-      const retired = new Set(this.state.clearExcept(selfGuid));
-      // Packet-owned data can arrive without an object CREATE. No old-map visibility update
-      // will retire those GUIDs after transfer, so include them even when no scene object exists.
-      for (const cache of [this.auras, this.casts, this.taxiNodeStatus, this.spiritHealerTimers, this.questGiverStatus]) {
-        for (const guid of cache.keys()) if (guid !== selfGuid) retired.add(guid);
-      }
-      for (const guid of retired) this.#retireWorldObject(guid);
-      // 5.23: what was asked on the old map is about objects that are gone.
-      this.#questGiverQueue.reset(performance.now());
-      this.mapId = world.mapId;
-      // The new map's own SMSG_INSTANCE_DIFFICULTY follows the WORLDPORT_ACK (5.28).
-      this.instanceDifficulty = undefined;
-      // Zone weather and scripted light are scoped to the map. A server that does not send an
-      // explicit clear packet on transfer must not leave the previous zone's Dalaran/raid sky in
-      // the new map while its first world packets are arriving.
-      this.weather = undefined;
-      this.lightOverrides.clear(); // 15.11 (sky8, 7.67): Wow.exe empties its list with the world (0x007f1d30)
-      // With a transport, NEW_WORLD writes transport.pos (deck-local), not the player's world
-      // location. The core relocates the player after WORLDPORT_ACK and sends absolute XYZ in the
-      // destination self CREATE. Until then the renderer/terrain must have no false position.
-      const position = transportTransfer
-        ? undefined : { x: world.x, y: world.y, z: world.z, orientation: world.orientation };
-      if (selfGuid !== undefined) {
-        if (position) this.state.move(selfGuid, { flags: 0, position });
-        else this.state.invalidatePosition(selfGuid);
-      }
-      // An old selected unit is gone after a map transfer. This also stops local melee/repeat
-      // state without sending a speculative selection packet while WORLDPORT_ACK is in flight.
-      this.checkTarget();
-      // A battleground's end refuses the character's mover and leaves it to the client to drop that
-      // at the teleport (Battleground.cpp BlockMovement: «no need to send with uint8(1)»); the core
-      // allows the mover again on arrival without a packet (Player::SendInitialPacketsBeforeAddToMap).
-      // Start over as at login: `#activateMover` claims the character after this packet, behind the ACK.
-      this.movementReady = false;
-      this.controlledGuid = undefined;
-      // 11.02-A review: nor is any unit of the old map predicted any more.
-      this.state.predictedGuid = undefined;
-      this.controlRefusedGuid = undefined;
-      this.#controlAnnounced = false;
-      // Nothing the player does counts until this is sent.
-      this.connection.send(OPCODES.MSG_MOVE_WORLDPORT_ACK, buildWorldportAck());
-      // The handler for ACK changes the player's map synchronously. Query only afterwards, so
-      // QueryHandler resolves either the actual destination-map corpse or its removal on revive.
-      if (ghostWorldport) this.queryCorpse();
-      this.onWorldChanged?.(world.mapId, position);
-      // The stock UI's PLAYER_LEAVING_WORLD/PLAYER_ENTERING_WORLD pair (FrameXmlWorldEntry.ts).
-      this.events.emit("WORLD_TRANSFER", { mapId: world.mapId });
-      this.onStateChange?.(this.state);
-      return true;
-    }
-
-    if (packet.opcode === OPCODES.MSG_MOVE_TELEPORT_ACK) {
-      const request = parseTeleportRequest(packet.payload);
-      // Same-map teleports use this path rather than SMSG_NEW_WORLD. The reply goes out at once:
-      // HandleMoveTeleportAck reads only `packedGuid, u32 counter, u32 time` (MovementHandler.cpp
-      // :213-266, neither checked), and until it arrives HandleMovementOpcodes drops every movement
-      // packet (:285-290) — so nothing sent after this can land at the old point.
-      const reply = () => {
-        this.connection.send(OPCODES.MSG_MOVE_TELEPORT_ACK,
-          buildTeleportAck(request.guid, request.counter, Math.trunc(performance.now()) >>> 0));
-        this.#moverPacketSent(request.guid); // NET-21: Wow.exe 0x007413f0 case 199 → 0x0071f0c0
-      };
-      if (this.state.selfGuid !== undefined && request.guid === this.state.selfGuid) this.#selfTeleported(request.movement, reply);
-      else {
-        // A client-moved creature (a vehicle, a charmed mob): Unit::NearTeleportTo has already
-        // relocated it server-side (Unit.cpp:14054-14058), so it is snapped here too — or the next
-        // movement packet this client sends for it would carry the old position back.
-        this.state.teleport(request.guid, request.movement);
-        reply();
-      }
-      this.onStateChange?.(this.state);
-      return true;
-    }
-
-    // Everybody else's movement state. No acknowledgement exists for any of these — they are the
-    // server-controlled twin of the FORCE family below, and they never name the player's own
-    // mover, so applying them on receipt is the whole of the handling.
-    if (isSplineMoveState(packet.opcode)) {
-      const state = parseSplineMoveState(packet.opcode, packet.payload);
-      this.state.applyMovementFlag(state.guid, state.flag, state.set);
-      // 11.02-A: except a creature this client drives: `Unit::SetRooted` roots a non-player with the
-      // spline opcode even while a client moves it (Unit.cpp:12306-12318), and its own next packet
-      // would write the bit away — so the root is kept as its toggle as well.
-      if (state.flag === MOVEMENT_FLAGS.root && state.guid === this.controlledGuid && state.guid !== this.state.selfGuid) {
-        this.movementStateOf(state.guid).rooted = state.set;
-      }
-      return true;
-    }
-
-    if (isSplineSpeed(packet.opcode)) {
-      const speed = parseSplineSpeed(packet.opcode, packet.payload);
-      this.state.setSpeed(speed.guid, speed.name, speed.value);
-      return true;
-    }
-
-    if (packet.opcode === OPCODES.SMSG_FLIGHT_SPLINE_SYNC) {
-      const sync = parseFlightSplineSync(packet.payload);
-      this.state.resyncSpline(sync.guid, sync.progress, performance.now());
-      return true;
-    }
-
-    if (packet.opcode === OPCODES.SMSG_MOVE_KNOCK_BACK) {
-      const knockBack = parseKnockBack(packet.payload);
-      // Nothing moves until this goes back: `HandleMoveKnockBackAck` is what commits the position,
-      // so a client that stays silent is one the server never launched. 5.01: and what it says is
-      // what everybody else is shown (the core relays it as MSG_MOVE_KNOCK_BACK), so it already
-      // says falling, from a fall clock of 0, along the server's jump — not the standing state
-      // the character was in a moment before.
-      const after = knockBackMovement(knockBack, this.#currentMovement(knockBack.guid));
-      this.connection.send(OPCODES.CMSG_MOVE_KNOCK_BACK_ACK, buildKnockBackAck(knockBack, after));
-      this.#moverPacketSent(knockBack.guid); // NET-21: the heartbeats of the arc start 500 ms after it
-      if (knockBack.guid === this.state.selfGuid) {
-        // Echoed by every acknowledgement until the physics reports its own fall.
-        this.#movementExtra = { fallTime: 0, jump: after.jump };
-        // Wow.exe drops an open loot window on a knock back of the player (0x0072D1B0: 0x0071B6B0
-        // → 0x00523640, the CMSG_LOOT_RELEASE sender), as it does on a near teleport.
-        if (this.loot) this.closeLoot();
-        // The flags only: the character is predicted locally, so `move` puts it where it is.
-        this.state.move(knockBack.guid, after);
-      }
-      this.onKnockBack?.(knockBack);
-      return true;
-    }
-
-    if (packet.opcode === OPCODES.SMSG_MULTIPLE_MOVES) {
-      // The state a character logs in already holding: rooted, feather-falling, walking on water,
-      // hovering. Each block is one of those packets in its own right and wants its own reply.
-      for (const move of parseMultipleMoves(packet.payload)) {
-        const toggle = movementToggleFor(move.opcode);
-        if (!toggle) continue;
-        this.connection.send(toggle.ackOpcode, buildMovementToggleAck(
-          { guid: move.guid, counter: move.counter, name: toggle.name, value: undefined, ackOpcode: toggle.ackOpcode },
-          this.#currentMovement(move.guid)));
-        this.#moverPacketSent(move.guid); // NET-21
-        applyMovementToggle(this.movementStateOf(move.guid), toggle.name, undefined);
-      }
-      return true;
-    }
-
-    if (packet.opcode === OPCODES.SMSG_CLIENT_CONTROL_UPDATE) {
-      const control = parseClientControlUpdate(packet.payload);
-      // Who the client may move. The server drops every movement packet from a client that has
-      // not named its mover, and says nothing about it — so this reply is what keeps the character
-      // moving at all. The claim spells the guid in full; the release is read packed by the core.
-      if (control.allowed) this.connection.send(OPCODES.CMSG_SET_ACTIVE_MOVER, buildCharacterGuid(control.guid));
-      else this.connection.send(OPCODES.CMSG_MOVE_NOT_ACTIVE_MOVER, buildNotActiveMover(control.guid));
-      // M7-0: a refusal takes control away only from the unit it names. A late (vehicle, 0) after
-      // (character, 1) must not leave the character unable to move. Before any allowance the
-      // implicit mover is the character claimed at login (`#activateMover`).
-      if (control.allowed) {
-        this.movementReady = true;
-        this.controlledGuid = control.guid;
-      } else if (refusalTakesControl(this.controlledGuid, this.movementReady, this.state.selfGuid, control.guid)) {
-        this.movementReady = false;
-        this.controlledGuid = undefined;
-      }
-      // 11.02-A: a unit other than the character is now moved from here (Mover.ts): its positions are
-      // this client's own, and a spline root kept from an earlier drive no longer says anything.
-      const other = this.controlledGuid !== this.state.selfGuid ? this.controlledGuid : undefined;
-      if (control.allowed && other !== undefined) this.movementStateOf(other).rooted = false;
-      this.state.predictedGuid = other;
-      // 11.02-A review: and nobody else's last packet carries it on any more (WorldState.settlePredicted).
-      if (other !== undefined) this.state.settlePredicted(other);
-      this.controlRefusedGuid = control.allowed ? undefined : control.guid;
-      // From here on the server decides who moves what. Without this the claim made at login
-      // would be re-made on the very next packet and take back control the server just revoked.
-      this.#controlAnnounced = true;
-      this.onMovementStatus?.(this.movementReady, this.movementPacketsSent);
-      return true;
-    }
-
-    if (packet.opcode === OPCODES.SMSG_TRANSFER_ABORTED) {
-      this.#pendingTransfer = undefined;
-      const aborted = parseTransferAborted(packet.payload);
-      this.onCombatStatus?.(`${aborted.text} (карта ${aborted.mapId})`, this.attacking, true);
-      return true;
-    }
-
-    if (isForcedSpeed(packet.opcode)) {
-      const speed = parseForcedSpeed(packet.opcode, packet.payload);
-      this.connection.send(ackOpcodeForSpeed(speed.name), buildForcedSpeedAck(speed, this.#currentMovement(speed.guid)));
-      this.#moverPacketSent(speed.guid); // NET-21
-      // M7-0: the rate belongs to the unit the packet names (the character's map is `speeds`).
-      this.speedsOf(speed.guid).set(speed.name, speed.speed);
-      if (speed.guid === this.state.selfGuid) {
-        // The state object too, and not only the physics map above: every OTHER rider's speed
-        // reaches `state.setSpeed` through the MSG_MOVE_SET_* relay, so the renderer's mount gait
-        // (A2's `unitTravelSpeed`) could pace a stranger's horse and not the owner's — the one
-        // mount that is on screen in every session. Same store, same drop-on-default semantics.
-        this.state.setSpeed(speed.guid, speed.name, speed.speed);
-      }
-      return true;
-    }
-
-    if (isMovementToggle(packet.opcode)) {
-      const toggle = parseMovementToggle(packet.opcode, packet.payload);
-      this.connection.send(toggle.ackOpcode, buildMovementToggleAck(toggle, this.#currentMovement(toggle.guid)));
-      this.#moverPacketSent(toggle.guid); // NET-21
-      // Acknowledged and then remembered. Acknowledging alone is what the client used to do, and
-      // it is why a levitate, a water-walking buff and a root were all agreed to and then walked
-      // straight through. M7-0: remembered for the unit named, the character's own being `movementState`.
-      applyMovementToggle(this.movementStateOf(toggle.guid), toggle.name, toggle.value);
-      return true;
-    }
-
-    return false;
   }
 
   /**
@@ -2070,12 +1811,12 @@ export class WorldClient {
     // The seat goes with the packet into the state: without it `state.move` would take the
     // character off the ship it just said it stands on (spec 11.01, point 1).
     const movement = extra.transport ? { flags, position, transport: extra.transport } : { flags, position };
-    this.#movementExtra = extra;
+    this.movementExtra = extra;
     this.connection.send(
       opcode,
       buildMovementPacket(this.state.selfGuid, flags, position, Math.trunc(performance.now()) >>> 0, extra),
     );
-    this.#moverPacketSent(this.state.selfGuid); // NET-21
+    this.moverPacketSent(this.state.selfGuid); // NET-21
     this.state.move(this.state.selfGuid, movement);
     this.movementPacketsSent++;
     this.onMovementStatus?.(true, this.movementPacketsSent);
@@ -2099,7 +1840,7 @@ export class WorldClient {
     // the seat its base places it from (MovementHandler.cpp:378, Vehicle.cpp:633-636) — as for the character.
     if (unitSeat(this.state.objects, this.state.objects.get(guid))) return;
     this.connection.send(opcode, buildMovementPacket(guid, flags, position, Math.trunc(performance.now()) >>> 0, extra));
-    this.#moverPacketSent(guid); // NET-21
+    this.moverPacketSent(guid); // NET-21
     this.state.move(guid, extra.transport ? { flags, position, transport: extra.transport } : { flags, position });
     this.movementPacketsSent++;
     this.onMovementStatus?.(true, this.movementPacketsSent);
@@ -2124,7 +1865,7 @@ export class WorldClient {
     if (seat === undefined || block === undefined || (info.flags & MOVEMENT_FLAGS.onTransport) === 0
       || block.guid !== seat.guid || block.seat !== seat.seat) return false;
     this.connection.send(opcode, writeMovementInfo(new PacketWriter(), guid, info).toUint8Array());
-    this.#moverPacketSent(guid); // NET-21
+    this.moverPacketSent(guid); // NET-21
     this.movementPacketsSent++;
     this.onMovementStatus?.(true, this.movementPacketsSent);
     return true;
@@ -3308,7 +3049,8 @@ export class WorldClient {
     waiter.resolve(undefined);
   }
 
-  #settleAllGameObjectTemplateWaiters(): void {
+  /** @internal */
+  settleAllGameObjectTemplateWaiters(): void {
     for (const guid of [...this.#gameObjectTemplateWaiters.keys()]) this.#cancelGameObjectTemplateWaiters(guid);
   }
 
@@ -3319,8 +3061,8 @@ export class WorldClient {
     }
   }
 
-  /** Retires aura/cast and transient NPC state belonging to the previous object incarnation. */
-  #retireWorldObject(guid: bigint): void {
+  /** Retires aura/cast and transient NPC state belonging to the previous object incarnation. @internal */
+  retireWorldObject(guid: bigint): void {
     this.targetHistory.unitLeft(guid, this); // L2 1.10: 0x734fd0 → 0x524350 (a group member is kept)
     this.#cancelGameObjectTemplateWaiters(guid);
     const previousAuras = this.auras.get(guid);
@@ -3339,14 +3081,14 @@ export class WorldClient {
     this.lootOwnersByUnit.delete(guid); // 5.28 (L6)
     this.spiritHealerTimers.delete(guid);
     this.questGiverStatus.delete(guid);
-    this.#questGiverQueue.forget(guid);
+    this.questGiverQueue.forget(guid);
     // 2.10: the client keeps a refund record on the item object (+0x3d4); it goes with the item.
     this.itemRefunds.forget(guid);
     this.mirrorImages.forget(guid); // 05.10-A7a-H review: a unit's look goes with it (6.11б)
   }
 
   #retireWorldObjects(guids: readonly bigint[]): void {
-    for (const guid of guids) this.#retireWorldObject(guid);
+    for (const guid of guids) this.retireWorldObject(guid);
   }
 
   /**
@@ -4506,7 +4248,7 @@ export class WorldClient {
     if (!ownsMissileCollision(cast.casterUnit, this.state.selfGuid, this.controlledGuid, this.state.objects)) return;
     const launch = missileCollisionLaunch(cast, source.missileRow(cast.spellId), this.state.objects);
     if (launch === undefined) return;
-    this.#missileCollisions.launch(launch, missileCollisionWorld({
+    this.missileCollisions.launch(launch, missileCollisionWorld({
       objects: this.state.objects,
       creatureTypeFlags: (entry) => {
         const template = this.creatureTemplates.get(entry);
@@ -4548,7 +4290,7 @@ export class WorldClient {
    */
   #missileMovementTail(guid: bigint): MissileMovementTail | undefined {
     if (guid !== (this.controlledGuid ?? this.state.selfGuid)) return undefined;
-    return { opcode: OPCODES.MSG_MOVE_STOP, guid, info: this.#currentMovement(guid) };
+    return { opcode: OPCODES.MSG_MOVE_STOP, guid, info: this.currentMovement(guid) };
   }
 
   /** 11.02-E: the character's trajectory cast — `CMSG_CAST_SPELL` with flag 2 (0x0080ac90, MissileTrajectory.ts). */
@@ -4823,14 +4565,14 @@ export class WorldClient {
 
   /**
    * 11.02-BCD (slice C): one of the driver's own packets, built from the driven vehicle's movement as
-   * every ACK of it is (`#currentMovement`); false when the character is not driving (`drivenVehicle`).
+   * every ACK of it is (`currentMovement`); false when the character is not driving (`drivenVehicle`).
    */
   #asDriver(opcode: number, build: (vehicle: bigint, movement: MovementInfo) => Uint8Array): boolean {
     if (this.#closed) return false;
     const vehicle = drivenVehicle(this.state.objects, this.state.selfGuid, this.controlledGuid);
     if (vehicle === undefined) return false;
-    this.connection.send(opcode, build(vehicle, this.#currentMovement(vehicle)));
-    this.#moverPacketSent(vehicle); // NET-21
+    this.connection.send(opcode, build(vehicle, this.currentMovement(vehicle)));
+    this.moverPacketSent(vehicle); // NET-21
     return true;
   }
 
@@ -6106,7 +5848,7 @@ export class WorldClient {
     this.battlefieldBattleId = 0;
     this.lfgRoleCheck = undefined;
     this.lfgBoot = undefined;
-    this.#settleAllGameObjectTemplateWaiters();
+    this.settleAllGameObjectTemplateWaiters();
     const hadTrainer = this.trainer !== undefined;
     this.#pendingTrainerGuid = undefined;
     if (hadTrainer) {
@@ -6117,7 +5859,7 @@ export class WorldClient {
     this.stopAutoRepeat(false);
     this.autoRanged.end(); // L15 5.05: the controller's tick goes with the session
     this.missiles.dispose(); // 11.02-E
-    this.#missileCollisions.dispose(); // 11.02 (11.11)
+    this.missileCollisions.dispose(); // 11.02 (11.11)
     this.#pendingCasts.length = 0;
     this.ownCastMark.clear(); // 5.05 (15.11, sheath6)
     this.#locallyStartedCooldowns.clear();
@@ -6286,7 +6028,7 @@ export class WorldClient {
         return;
       }
       if (this.#handleUtilityPacket(packet)) return;
-      if (await this.#handleMovementControl(packet)) return;
+      if (await handleMovementControl(this, packet)) return;
 
       if (packet.opcode === OPCODES.SMSG_UPDATE_OBJECT) {
         this.#applyObjectUpdate(packet.payload);
@@ -6300,7 +6042,7 @@ export class WorldClient {
         const reader = new PacketReader(packet.payload);
         const guid = reader.u64();
         this.state.destroy(guid);
-        this.#retireWorldObject(guid);
+        this.retireWorldObject(guid);
         reader.u8();
         reader.assertFinished();
       } else if (MOVEMENT_OPCODES.has(packet.opcode)) {
@@ -6315,7 +6057,7 @@ export class WorldClient {
         // Unit.cpp:14100-14102, `SendMessageToSet(…, false)`); should it name the player, it is the
         // same same-map move as the ACK above, without a reply.
         const movement = parseMovementPacket(packet.payload);
-        if (movement.guid === this.state.selfGuid) this.#selfTeleported(movement);
+        if (movement.guid === this.state.selfGuid) this.selfTeleported(movement);
         else this.state.teleport(movement.guid, movement);
       } else if (isMovementRelaySpeed(packet.opcode)) {
         // A neighbour's speed changed. The same nine speeds the SMSG_SPLINE_SET_* family carries
@@ -6474,7 +6216,7 @@ export class WorldClient {
     if (this.talentWipeConfirm && !withinInteractionDistance(this.state, this.talentWipeConfirm.guid)) {
       this.talentWipeConfirm = undefined;
     }
-    if (this.instanceLock && this.instanceLock.expiresAt <= now) this.#endInstanceLock();
+    if (this.instanceLock && this.instanceLock.expiresAt <= now) this.endInstanceLock();
   }
 
   /**
@@ -6514,12 +6256,13 @@ export class WorldClient {
   respondInstanceLock(accept: boolean): boolean {
     this.expireInteractionRequests();
     if (this.#closed || !this.instanceLock) return false;
-    this.#endInstanceLock();
+    this.endInstanceLock();
     this.connection.send(OPCODES.CMSG_INSTANCE_LOCK_RESPONSE, buildInstanceLockResponse(accept));
     return true;
   }
 
-  #endInstanceLock(): void {
+  /** @internal */
+  endInstanceLock(): void {
     if (!this.instanceLock) return;
     this.instanceLock = undefined;
     this.events.emit("INSTANCE_LOCK_STOP", {});
@@ -7530,7 +7273,7 @@ export class WorldClient {
   }
 
   #activateMover(): void {
-    if (this.movementReady || this.#controlAnnounced || this.state.selfGuid === undefined) return;
+    if (this.movementReady || this.controlAnnounced || this.state.selfGuid === undefined) return;
     this.connection.send(OPCODES.CMSG_SET_ACTIVE_MOVER, buildCharacterGuid(this.state.selfGuid));
     this.movementReady = true;
     this.onMovementStatus?.(true, this.movementPacketsSent);
@@ -7641,7 +7384,7 @@ export class WorldClient {
   requestQuestGiverStatus(): void {
     this.connection.send(OPCODES.CMSG_QUESTGIVER_STATUS_MULTIPLE_QUERY, new Uint8Array());
     // 5.23: it answers for every quest giver in view, so the batch's waiting singles are covered.
-    this.#questGiverQueue.swept(performance.now());
+    this.questGiverQueue.swept(performance.now());
   }
 
   /**
@@ -7665,7 +7408,7 @@ export class WorldClient {
     } else if (object.typeId === 5) {
       questGiver = (((object.fields.get(UPDATE_FIELDS.GAMEOBJECT_BYTES_1.offset) ?? 0) >>> 8) & 0xff) === 2;
     }
-    if (questGiver || flightMaster) this.#questGiverQueue.noticed(guid, { questGiver, flightMaster }, performance.now());
+    if (questGiver || flightMaster) this.questGiverQueue.noticed(guid, { questGiver, flightMaster }, performance.now());
   }
 
   /**
@@ -7673,12 +7416,12 @@ export class WorldClient {
    * moment later however many words moved, where Wow.exe 0x6df370 asks on each slot's change.
    */
   questLogChanged(): void {
-    if (!this.#closed) this.#questGiverQueue.sweepSoon(performance.now());
+    if (!this.#closed) this.questGiverQueue.sweepSoon(performance.now());
   }
 
   /** 5.23: once per frame, from the game loop — sends what the queue has due. */
   pumpQuestGiverStatus(now: number): void {
-    if (!this.#closed) this.#questGiverQueue.pump(now);
+    if (!this.#closed) this.questGiverQueue.pump(now);
   }
 
   /**
