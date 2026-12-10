@@ -437,7 +437,7 @@ test("Ж0 a corpse keeps the selection, and only leaving the world loses it", as
   // `SMSG_UPDATE_OBJECT` is applied in the same call — so the frame that carries the «Обыскать»
   // button emptied in the same breath that reported the kill, and the button had never once been
   // on the screen. Looting worked only by right click, because `SMSG_LOOT_RESPONSE` is handled in
-  // `#handleUtilityPacket`, which returns early and never reaches this check.
+  // `#handleUtilityPacket` (the handlers asked first), which returns early and never reaches this check.
   //
   // What death still means is the swing: the reference client keeps a corpse selectable
   // (`wowee/src/game/combat_handler.cpp:1304-1307`, `setTarget` takes one) and has no path that

@@ -467,7 +467,7 @@ test("NPC service replies belong to the current request and Escape retires the s
     "a reply to a closed flight request must not close a later flight map");
   assert.match(windows, /export function closeGameWindows\(\)[\s\S]{0,180}?closeNpcServiceWindow\(\)/,
     "Escape must cancel the same shared NPC lifecycle as its close button");
-  assertOrder(await familyMember(WORLD_CLIENT, "closeNpcServices"), ["this.closeGossip()", "this.#pendingTrainerGuid = undefined"],
+  assertOrder(await familyMember(WORLD_CLIENT, "closeNpcServices"), ["this.closeGossip()", "this.pendingTrainerGuid = undefined"],
     "switching NPCs must retire both the current gossip page and an in-flight trainer response");
 });
 
@@ -514,7 +514,7 @@ test("a selected gossip option may open any server-authored NPC service for that
     assertOrder(block, [".pendingGossipServiceGuid", ".consumeGossipService("], `${opcode} consumes the gossip service it accepted`);
   }
   const textUpdate = await opcodeBlock("SMSG_NPC_TEXT_UPDATE");
-  assert.deepEqual(guardOf(textUpdate, "this.onGossipChanged?.()"), ["this.gossip?.textId === text.id"],
+  assert.deepEqual(guardOf(textUpdate, "client.onGossipChanged?.()"), ["client.gossip?.textId === text.id"],
     "late text from the replaced gossip page must not hide the shared service that followed it");
 });
 

@@ -68,3 +68,35 @@ export function applyAuraUpdate(current: ReadonlyMap<number, ActiveAura> | undef
   }
   return result;
 }
+
+function auraEqual(before: ActiveAura, after: ActiveAura): boolean {
+  return before.spellId === after.spellId
+    && before.flags === after.flags
+    && before.casterLevel === after.casterLevel
+    && before.applications === after.applications
+    && before.casterGuid === after.casterGuid
+    && before.maxDuration === after.maxDuration
+    && before.duration === after.duration
+    && before.expiresAt === after.expiresAt;
+}
+
+/** What changed between two readings of a unit's auras, slot by slot: the auras that appeared, went, or differ. */
+export function auraDiff(previous: ReadonlyMap<number, ActiveAura>, current: ReadonlyMap<number, ActiveAura>): {
+  added: ActiveAura[];
+  removed: ActiveAura[];
+  updated: { before: ActiveAura; after: ActiveAura }[];
+} {
+  const added: ActiveAura[] = [];
+  const removed: ActiveAura[] = [];
+  const updated: { before: ActiveAura; after: ActiveAura }[] = [];
+  for (const [slot, before] of previous) {
+    const after = current.get(slot);
+    if (!after) removed.push(before);
+    else if (after.spellId !== before.spellId) {
+      removed.push(before);
+      added.push(after);
+    } else if (!auraEqual(before, after)) updated.push({ before, after });
+  }
+  for (const [slot, after] of current) if (!previous.has(slot)) added.push(after);
+  return { added, removed, updated };
+}

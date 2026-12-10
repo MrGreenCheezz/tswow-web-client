@@ -218,7 +218,7 @@ export function handlePvp(client: WorldClient, packet: WorldPacket): boolean {
     client.battlefieldQueuedId = response.queued ? response.battleId : 0;
     client.battlefieldQueuedZoneId = response.queued ? response.zoneId : 0; // 3.24
     if (response.queued) client.battlefieldQueueInvite = undefined;
-    recordPvpMessage(client, 
+    recordPvpMessage(client,
       response.queued ? "Вы в очереди на битву" : response.hasRoom ? "В очередь встать не удалось" : "Битва заполнена",
       !response.queued,
     );

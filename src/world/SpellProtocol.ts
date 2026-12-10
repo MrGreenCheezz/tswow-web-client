@@ -338,6 +338,8 @@ const SPELL_FAILED_PREVENTED_BY_MECHANIC = 147;
 const SPELL_FAILED_MIN_SKILL = 150;
 /** 3.02 (13.10): exported for the error frame's own path (WorldClient SMSG_CAST_FAILED, Wow.exe 0x00808200 case 0xac). */
 export const SPELL_FAILED_CUSTOM_ERROR = 172;
+/** Wow.exe 0x007fecc0's «success» (187, SPELL_FAILED_UNKNOWN in SharedDefines.h): UNIT_SPELLCAST_SUCCEEDED. */
+export const SPELL_CAST_RESULT_SUCCESS = 187;
 const SPELL_FAILED_FISHING_TOO_LOW = 181;
 /** `ITEM_CLASS_WEAPON`: the class an exotic-ammo refusal's subclass mask belongs to. */
 const ITEM_CLASS_WEAPON = 2;

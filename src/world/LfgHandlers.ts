@@ -1,7 +1,7 @@
 /**
  * The dungeon finder, the part that is not the queue itself: what the player and the party may queue for, the role
- * check, the vote to kick, the reward, and the smaller notices. The queue, the proposal and the join result are
- * still in `WorldClient.ts` (`#handleUtilityPacket`).
+ * check, the vote to kick, the reward, and the smaller notices. The queue, the proposal and the join result are in
+ * `LfgQueueHandlers.ts`.
  *
  * One of `WorldClient`'s packet handlers: `#dispatch` there offers a packet to each in turn, and a handler answers
  * `true` when the packet is its own. The state it fills and the commands that ask for these packets are in
