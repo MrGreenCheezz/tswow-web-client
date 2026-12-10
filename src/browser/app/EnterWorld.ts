@@ -405,7 +405,7 @@ export async function enterWorld(character: CharacterSummary): Promise<void> {
     worldStatus.className = "error";
     worldStatus.textContent = lost.text ?? "";
     // This callback is not "a packet went wrong" — `#deliver` swallows those and reports them
-    // through `onPacketError`. It fires when `#connection.read()` itself threw, which means the
+    // through `onPacketError`. It fires when `connection.read()` itself threw, which means the
     // socket is gone, and a frozen world nobody can leave is worse than a screen that says so.
     // The login screen rather than the character list: without a connection there is no list.
     clearQuestLog();

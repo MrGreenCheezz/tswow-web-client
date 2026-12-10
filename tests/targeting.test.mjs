@@ -393,7 +393,7 @@ test("Н3 the focus lets go of a unit that has broken away, and holds on to anyo
 });
 
 test("Н3 one's own body stays selected through one's own death", async () => {
-  // `#checkTarget` drops a target whose `UNIT_FIELD_HEALTH` has reached zero, and the player is
+  // `checkTarget` drops a target whose `UNIT_FIELD_HEALTH` has reached zero, and the player is
   // always in their own object list — so a character who had selected themselves lost that
   // selection at the instant of their own death, silently, with the status line saying «Цель вышла
   // из видимости» about someone standing right there. The original client keeps it, and the target
@@ -408,7 +408,7 @@ test("Н3 one's own body stays selected through one's own death", async () => {
 
   client.selectTarget(SELF);
   self.fields.set(UPDATE_FIELDS.UNIT_FIELD_HEALTH.offset, 0);
-  // Any handled packet at all runs `#checkTarget`; this one is chosen for being inert.
+  // Any handled packet at all runs `checkTarget`; this one is chosen for being inert.
   connection.push(OPCODES.SMSG_AI_REACTION, new PacketWriter().u64(0x9abcn).u32(0).toUint8Array());
   await settle();
   assert.equal(client.targetGuid, SELF, "the player's own corpse is still a legitimate selection");
@@ -433,7 +433,7 @@ test("Н3 one's own body stays selected through one's own death", async () => {
 
 test("Ж0 a corpse keeps the selection, and only leaving the world loses it", async () => {
   // The player's report was «лут не реализован: не видно, что можно полутать», and this is the
-  // whole of it: `#checkTarget` runs from `#dispatch` after every packet of the main chain, and
+  // whole of it: `checkTarget` runs from `#dispatch` after every packet of the main chain, and
   // `SMSG_UPDATE_OBJECT` is applied in the same call — so the frame that carries the «Обыскать»
   // button emptied in the same breath that reported the kill, and the button had never once been
   // on the screen. Looting worked only by right click, because `SMSG_LOOT_RESPONSE` is handled in
@@ -454,7 +454,7 @@ test("Ж0 a corpse keeps the selection, and only leaving the world loses it", as
   const sentBeforeDeath = connection.sent.length;
 
   boar.fields.set(UPDATE_FIELDS.UNIT_FIELD_HEALTH.offset, 0);
-  // Any handled packet at all runs `#checkTarget`; this one is chosen for being inert.
+  // Any handled packet at all runs `checkTarget`; this one is chosen for being inert.
   connection.push(OPCODES.SMSG_AI_REACTION, new PacketWriter().u64(0x9abcn).u32(0).toUint8Array());
   await settle();
   assert.equal(client.targetGuid, 0x5678n, "a corpse is a legitimate selection — it is the loot");

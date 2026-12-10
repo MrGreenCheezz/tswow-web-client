@@ -1769,7 +1769,7 @@ test("Н1б the player's own death is an edge on their own health, because no pa
     updateCombatSounds();
     assert.deepEqual(world.played, []);
 
-    // Nor does one whose body left the client's sight and came back. `#checkTarget` aside, an
+    // Nor does one whose body left the client's sight and came back. `checkTarget` aside, an
     // object can be destroyed and recreated by a phase change with the same guid.
     world.fresh();
     health(120);

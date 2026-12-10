@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import {
-  assertGuard, assertOrder, assertSomeGuard, callArguments, functionSource, memberSource, readSource, rendererMember,
-  rendererSource,
+  assertGuard, assertOrder, assertSomeGuard, callArguments, familyFunction, functionSource, memberSource, readSource,
+  rendererMember, rendererSource,
 } from "./source-pins.mjs";
 
 // 6.06 (line A7a, slice D, 05.10): what a melee swing looks like on both ends — the off-hand swing
@@ -264,9 +264,9 @@ test("hook lines: onSwing, the renderer's reaction entry and the variant roll", 
   // 22.10 ARC-2 S4a: the swing is queued under an id this side allocates; nothing is handed to the renderer to call.
   assert.deepEqual(callArguments(host, "this.#renderer()?.playUnitAction"), ["swing.attacker", "action", "0", "id"]);
   assert.doesNotMatch(host, /afterUnits\s*=|kitWoundCombat\s*=/);
-  const combat = memberSource(await readSource("world/WorldClient.ts"), "#handleCombat");
-  assertOrder(combat, ["parseAttackStart(packet.payload)", "this.onMeleeAttack?.(attack.attacker, attack.victim)",
-    "parseAttackStop(packet.payload)", "this.onMeleeAttack?.(attack.attacker, undefined)"], "attack start/stop");
+  const combat = await familyFunction("worldClient", "handleCombat");
+  assertOrder(combat, ["parseAttackStart(packet.payload)", "client.onMeleeAttack?.(attack.attacker, attack.victim)",
+    "parseAttackStop(packet.payload)", "client.onMeleeAttack?.(attack.attacker, undefined)"], "attack start/stop");
   const play = await rendererMember("playUnitAction");
   assert.match(play, /roll: Math\.random\(\)/);
   assert.match(await rendererMember("playUnitReaction"), /layer: "reaction"/);

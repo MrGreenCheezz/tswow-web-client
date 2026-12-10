@@ -67,7 +67,7 @@ export function frameXmlObserveOwnCastChanges(world: FrameXmlOwnCastWorld, pump:
     for (const event of FRAMEXML_PENDING_SPELL_EVENTS) target.fire(event);
   };
   // The end's pair waits for the rest of its packet: 0x008054f0 runs after 0x007fecc0's outcome AND its STOP, and the
-  // world client ends the cast (WorldClient `#endCast` → SPELL_CAST_STOP) after SPELL_CAST_RESULT in the same handler —
+  // world client ends the cast (WorldClient `endCast` → SPELL_CAST_STOP) after SPELL_CAST_RESULT in the same handler —
   // raised at once, ActionButton_UpdateState would still read the ended cast as current (IsCurrentAction).
   let detached = false;
   const raiseAfterPacket = (): void => { queueMicrotask(() => { if (!detached) raise(); }); };

@@ -2,7 +2,6 @@ import { OPCODES } from "../generated/opcodes.js";
 import { MirrorImages, buildGetMirrorImageData } from "./MirrorImages.js"; // 05.10-A7a-H 6.11б
 import { playerInventory, slotAt, stackCount } from "../browser/game/Inventory.js";
 import { carriedOutsideBags } from "../browser/units/CarriedItems.js"; // L1 (2.05)
-import { GO_DESPAWN_ANIM_INDEX } from "./GameObjectDespawn.js"; // 11.11 (6.03)
 import { buildBuyItemInSlot } from "./VendorSlotProtocol.js"; // L1 (3.23)
 import { PacketReader } from "../protocol/PacketReader.js";
 import { PacketWriter } from "../protocol/PacketWriter.js";
@@ -35,27 +34,16 @@ import { PendingRequests } from "./PendingRequests.js";
 import { buildShowingToggle } from "./CharacterStatFields.js";
 import { captureProbe, captureProbeActive } from "./CaptureProbe.js";
 import {
-  buildBuyBankSlot, buildEquipmentSetDelete, buildEquipmentSetSave, buildEquipmentSetUse,
-  buildInspect, buildLearnPetTalents, buildLearnPreviewTalents, buildLearnTalent, buildPlayedTimeQuery,
-  buildRemoveGlyph, buildSetTitle, buildStandStateChange, buildUnlearnSkill, MAX_EQUIPMENT_SETS, MAX_GLYPH_SLOTS,
-  parseAchievementData, parseAchievementEarned, parseBindPoint, parseCriteriaUpdate,
-  parseEnchantTimeUpdate, parseEquipmentSetList, parseEquipmentSetSaved, parseEquipmentSetUseResult,
-  parseExplorationExperience,
-  buildSetFactionAtWar, buildQueryInspectAchievements,
-  buildSetFactionInactive, buildSetWatchedFaction, NO_WATCHED_FACTION,
-  parseFactionStanding, parseFactionVisible, parseForcedReactions, parseGuidOnly, parseInebriation,
-  parseInitialFactions, parseItemTimeUpdate, parseLearnedSpell, parseLevelUpInfo, parsePlayedTime,
-  parsePlayerBound, parseProficiency, parseReferAFriendFailure, parseRemovedSpell,
-  parseServerFirstAchievement, parseSocketGems, parseStandState, parseSupercededSpell,
-  parseTalentsInfo, parseTitleEarned, parseUnlearnSpells,
-  buildBinderActivate, parseTalentWipeConfirm,
-  type BindPoint, type EquipmentSet, type FactionState, type TalentsInfo,
+  buildBuyBankSlot, buildEquipmentSetDelete, buildEquipmentSetSave, buildEquipmentSetUse, buildInspect,
+  buildLearnPetTalents, buildLearnPreviewTalents, buildLearnTalent, buildPlayedTimeQuery, buildRemoveGlyph,
+  buildSetTitle, buildStandStateChange, buildUnlearnSkill, MAX_EQUIPMENT_SETS, MAX_GLYPH_SLOTS,
+  buildSetFactionAtWar, buildQueryInspectAchievements, buildSetFactionInactive, buildSetWatchedFaction,
+  NO_WATCHED_FACTION, buildBinderActivate, type BindPoint, type EquipmentSet, type FactionState, type TalentsInfo,
 } from "./CharacterProgressProtocol.js";
-import { parseInspectTalent, type InspectResult } from "./InspectProtocol.js";
+import { type InspectResult } from "./InspectProtocol.js";
 import { UnitFixedFacings } from "./UnitFixedFacing.js"; // 15.11 (5.32)
 import {
-  buildItemRefund, buildItemRefundInfo, ITEM_FLAG_ITEM_PURCHASE_RECORD, ItemRefunds, itemRefundMessages,
-  parseItemRefundInfo, parseItemRefundResult,
+  buildItemRefund, buildItemRefundInfo, ITEM_FLAG_ITEM_PURCHASE_RECORD, ItemRefunds,
 } from "./ItemRefundProtocol.js";
 import { buildWrapItem } from "./GiftWrapProtocol.js";
 import { buildFarSight } from "./FarSight.js"; // 11.02-I
@@ -64,31 +52,13 @@ import { TargetHistory, targetHistoryKind } from "./TargetHistory.js"; // L2 1.1
 
 import {
   buildAbandonQuest, buildCompletedQuestsQuery, buildPushQuestToParty, buildQuestConfirmAccept, buildQuestInfoQuery,
-  buildQuestPoiQuery, buildQuestPushResult, parseCompletedQuests, parseGossipPoi, parseQuestConfirmAccept,
-  parseQuestGiverFailed, parseQuestGiverStatus, parseQuestGiverStatusMultiple, parseQuestIdUpdate, parseQuestKillUpdate,
-  parseQuestPoi, parseQuestPushResult, parseQuestQueryResponse, QUEST_PARTY_MSG_DECLINE_QUEST,
-  type PointOfInterest, type QuestConfirmAccept, type QuestPoiBlob,
-  type QuestTemplate,
+  buildQuestPoiQuery, buildQuestPushResult, parseQuestGiverFailed, QUEST_PARTY_MSG_DECLINE_QUEST,
+  type PointOfInterest, type QuestConfirmAccept, type QuestPoiBlob, type QuestTemplate,
 } from "./QuestProtocol.js";
 
 import { EventBus, type SpellCastStopReason, type WorldPacketEvents } from "./EventBus.js";
-import {
-  parseActionButtons, type ActionButton, buildSetActionButton, ACTION_BUTTON_STATE_CLEAR, buildSetActionBarToggles,
-} from "./ActionBarProtocol.js";
-import {
-  ThreatTables, parseThreatClear, parseThreatRemove, parseThreatUpdate,
-} from "./ThreatProtocol.js";
-import {
-  parseAiReaction, parseBreakTarget, parseClearTarget, parseComboPoints, parseDismount,
-  parseFeignDeathResisted, parseMountSpecial, parsePartyKill,
-} from "./UnitEventProtocol.js";
-import {
-  parseDamageShieldLog, parseDispelLog, parseEnchantmentLog, parseInstantKillLog,
-  parseMirrorImageData, parsePeriodicAuraLog, parseSpellDamageLog, parseSpellEnergizeLog,
-  parseSpellHealLog, parseSpellLogPair, parseSpellMissLog, parseSpellVisualKit,
-  AURA_PERIODIC_ENERGIZE, AURA_PERIODIC_HEAL, AURA_OBS_MOD_HEALTH, AURA_OBS_MOD_POWER,
-} from "./SpellLogProtocol.js";
-import { parseDispelFailed, parseExecuteLogDetail } from "./CombatFacts.js";
+import { type ActionButton, buildSetActionButton, buildSetActionBarToggles } from "./ActionBarProtocol.js";
+import { ThreatTables } from "./ThreatProtocol.js";
 
 import { advanceGameTime, parseLoginSetTimeSpeed, type GameTime } from "./GameTimeProtocol.js";
 import {
@@ -122,26 +92,10 @@ import {
 import { emoteById, emoteSentence, type EmoteData, type EmoteName } from "./EmoteRules.js";
 import { NameCache, buildNameQuery, parseNameQueryResponse } from "./NameQueryProtocol.js";
 import {
-  AUCTION_CANCEL,
-  AUCTION_PLACE_BID,
-  AUCTION_SELL_ITEM,
-  auctionErrorText,
-  buildAuctionHello,
-  buildAuctionListBidderItems,
-  buildAuctionListItems,
-  buildAuctionListOwnerItems,
-  buildAuctionPlaceBid,
-  buildAuctionRemoveItem,
-  buildAuctionSellItem,
-  buildAuctionListPendingSales,
-  parseAuctionBidderNotification,
-  parseAuctionCommandResult,
-  parseAuctionHello,
-  parseAuctionListResult,
-  parseAuctionListPendingSales,
-  parseAuctionOwnerNotification,
-  type AuctionList,
-  type AuctionSearch,
+  AUCTION_CANCEL, AUCTION_PLACE_BID, AUCTION_SELL_ITEM, auctionErrorText, buildAuctionHello,
+  buildAuctionListBidderItems, buildAuctionListItems, buildAuctionListOwnerItems, buildAuctionPlaceBid,
+  buildAuctionRemoveItem, buildAuctionSellItem, buildAuctionListPendingSales, parseAuctionCommandResult,
+  parseAuctionHello, parseAuctionListResult, type AuctionList, type AuctionSearch,
 } from "./AuctionProtocol.js";
 import {
   buildLfgJoin, buildLfgLeave, buildSearchLfg, buildSetLfgComment, buildLfgProposalResult, buildLfgSetRoles,
@@ -176,29 +130,10 @@ import {
   type GuildRoster,
 } from "./GuildProtocol.js";
 import {
-  MAIL_DELETED,
-  MAIL_ITEM_TAKEN,
-  MAIL_MADE_PERMANENT,
-  MAIL_MONEY_TAKEN,
-  MAIL_OK,
-  MAIL_RETURNED_TO_SENDER,
-  buildGetMailList,
-  buildMailCreateTextItem,
-  buildMailDelete,
-  buildMailMarkAsRead,
-  buildMailReturnToSender,
-  buildMailTakeItem,
-  buildMailTakeMoney,
-  buildSendMail,
-  isMailReturnable,
-  mailErrorText,
-  parseMailCommandResult,
-  parseMailListResult,
-  parseReceivedMail,
-  parseShowMailbox,
-  type MailDraft,
-  type MailCommandResult,
-  type MailList,
+  MAIL_DELETED, MAIL_ITEM_TAKEN, MAIL_MADE_PERMANENT, MAIL_MONEY_TAKEN, MAIL_OK, MAIL_RETURNED_TO_SENDER,
+  buildGetMailList, buildMailCreateTextItem, buildMailDelete, buildMailMarkAsRead, buildMailReturnToSender,
+  buildMailTakeItem, buildMailTakeMoney, buildSendMail, isMailReturnable, mailErrorText, parseMailCommandResult,
+  parseMailListResult, parseReceivedMail, type MailDraft, type MailCommandResult, type MailList,
 } from "./MailProtocol.js";
 import {
   TRADE_STATUS_BEGIN_TRADE,
@@ -286,25 +221,17 @@ import {
   type PetitionSignatures, type PetitionVendor,
 } from "./PetitionProtocol.js";
 import {
-  buildDismissCritter, buildPetAbandon, buildPetAction, buildPetCancelAura, buildPetNameQuery,
-  buildPetRename, buildPetSetAction, buildPetSpellAutocast, buildPetStopAttack, buildPetSwapAction,
-  buildRequestPetInfo, packPetAction, parsePetActionFeedback, parsePetActionSound,
-  parsePetCastFailed, parsePetComboPoints, parsePetLearnedSpell, parsePetNameInvalid,
-  parsePetNameQueryResponse, parsePetSpells, parsePetTameFailure, parsePetUnlearnedSpell,
-  petCooldownRemaining, petFeedbackText, petNameErrorText, petTameFailureText,
-  ACT_COMMAND, ACT_DISABLED, ACT_ENABLED, ACT_REACTION, COMMAND_FOLLOW, COMMAND_STAY,
-  petActionOf, petActionTypeOf,
-  type PetName, type PetSpells,
+  buildDismissCritter, buildPetAbandon, buildPetAction, buildPetCancelAura, buildPetNameQuery, buildPetRename,
+  buildPetSetAction, buildPetSpellAutocast, buildPetStopAttack, buildPetSwapAction, buildRequestPetInfo,
+  packPetAction, parsePetNameInvalid, petCooldownRemaining, ACT_COMMAND, ACT_DISABLED, ACT_ENABLED, ACT_REACTION,
+  COMMAND_FOLLOW, COMMAND_STAY, petActionOf, petActionTypeOf, type PetName, type PetSpells,
 } from "./PetProtocol.js";
 import {
-  buildBuyStableSlot, buildStableListQuery, buildStablePet, buildStableSwapPet, buildUnstablePet,
-  isStableSuccess, parseStableList, parseStableResult, stableResultText,
-  type StableList,
+  buildBuyStableSlot, buildStableListQuery, buildStablePet, buildStableSwapPet, buildUnstablePet, type StableList,
 } from "./StableProtocol.js";
 import {
-  buildEjectPassenger, buildPlayerVehicleEnter, buildRequestVehicleExit,
-  buildRequestVehicleNextSeat, buildRequestVehiclePrevSeat, buildRequestVehicleSwitchSeat,
-  parseCancelExpectedRideVehicleAura, parsePlayerVehicleData,
+  buildEjectPassenger, buildPlayerVehicleEnter, buildRequestVehicleExit, buildRequestVehicleNextSeat,
+  buildRequestVehiclePrevSeat, buildRequestVehicleSwitchSeat,
 } from "./VehicleProtocol.js";
 // 11.02-BCD: a seat by click, the driver's exit and seats, the controlled unit's own casts.
 import {
@@ -329,11 +256,9 @@ import { // 5.05 (11.11): 0x0080cce0 / 0x0080ac90
   type CastPreflightSeat, // 11.02 (15.11, vehicle8)
 } from "./CastPreflightRule.js";
 import { isVehicleCarrierGuid } from "./VehicleSeatModel.js"; // 11.02 (15.11, vehicle8)
-import { castFailureErrorRowIsInfo, castFailureErrorText, petCastFailureErrorText, powerTokenName, SPELL_FAILED_ALREADY_AT_FULL_POWER } from "./CastFailureErrorRow.js"; // 3.47 (11.11)
+import { castFailureErrorRowIsInfo, castFailureErrorText, powerTokenName, SPELL_FAILED_ALREADY_AT_FULL_POWER } from "./CastFailureErrorRow.js"; // 3.47 (11.11)
 // 11.02-E: missile trajectories — the cast's flag 2 tail, the one re-aim, the page's solver.
-import {
-  MissileTrajectoryTracker, isVehicleSpellBar, missileCastPlan, missileShotSource, type MissileCastPlan,
-} from "./MissileCast.js"; // 11.02-E
+import { MissileTrajectoryTracker, missileCastPlan, missileShotSource, type MissileCastPlan } from "./MissileCast.js"; // 11.02-E
 import { MissileCollisionTracker } from "./MissileCollision.js"; // 11.02 (11.11)
 import { missileCollisionLaunch, missileCollisionWorld, ownsMissileCollision } from "./MissileCollisionWorld.js"; // 11.02 (11.11)
 import type { SpellGo as MissileCollisionGo } from "./SpellProtocol.js"; // 11.02 (11.11)
@@ -342,92 +267,48 @@ import {
   type MissileMovementTail, type MissileShot,
 } from "./MissileTrajectory.js"; // 11.02-E
 import {
-  battlegroundJoinResultText, buildBattlefieldList, buildBattlefieldPort,
-  buildBattlefieldStatusQuery, buildBattlegroundPlayerPositionsQuery, buildBattlemasterHello,
-  buildBattlemasterJoin, buildBattlemasterJoinArena, buildLeaveBattlefield, buildPvpLogDataQuery,
-  buildReportPvpAfk, buildTogglePvp, isBattlegroundJoinFailure, parseArenaUnitDestroyed,
-  parseBattlefieldList, parseBattlefieldStatus, parseBattlegroundPlayer,
-  parseBattlegroundPlayerPositions, parseGroupJoinedBattleground, parsePvpCredit, parsePvpLogData,
-  STATUS_IN_PROGRESS, STATUS_WAIT_JOIN, STATUS_WAIT_QUEUE,
+  buildBattlefieldList, buildBattlefieldPort, buildBattlefieldStatusQuery, buildBattlegroundPlayerPositionsQuery,
+  buildBattlemasterHello, buildBattlemasterJoin, buildBattlemasterJoinArena, buildLeaveBattlefield,
+  buildPvpLogDataQuery, buildReportPvpAfk, buildTogglePvp, STATUS_IN_PROGRESS, STATUS_WAIT_JOIN, STATUS_WAIT_QUEUE,
   type BattlefieldList, type BattlefieldStatus, type FlagCarrier, type PvpCredit, type PvpLogData,
 } from "./PvpProtocol.js";
 import {
-  arenaErrorText, arenaTeamCommandResultText, arenaTeamEventText, buildArenaTeamAccept,
-  buildArenaTeamDecline, buildArenaTeamDisband, buildArenaTeamInvite, buildArenaTeamLeader,
-  buildArenaTeamLeave, buildArenaTeamQuery, buildArenaTeamRemove, buildArenaTeamRosterQuery,
-  buildInspectArenaTeams, buildInspectHonorStats, parseArenaError, parseArenaTeamCommandResult,
-  parseArenaTeamEvent, parseArenaTeamInvite, parseArenaTeamQueryResponse, parseArenaTeamRoster,
-  parseArenaTeamStats, parseInspectArenaTeams, parseInspectHonorStats,
-  ARENA_TEAM_EVENT_DISBANDED,
-  type ArenaTeamInfo, type ArenaTeamInvite, type ArenaTeamRoster, type ArenaTeamStats,
+  buildArenaTeamAccept, buildArenaTeamDecline, buildArenaTeamDisband, buildArenaTeamInvite, buildArenaTeamLeader,
+  buildArenaTeamLeave, buildArenaTeamQuery, buildArenaTeamRemove, buildArenaTeamRosterQuery, buildInspectArenaTeams,
+  buildInspectHonorStats, type ArenaTeamInfo, type ArenaTeamInvite, type ArenaTeamRoster, type ArenaTeamStats,
   type HonorStats, type InspectedArenaTeam,
 } from "./ArenaProtocol.js";
 import {
-  battlefieldLeaveReasonText, buildBattlefieldEntryInviteResponse,
-  buildBattlefieldQueueInviteResponse, buildBattlefieldExitRequest, parseBattlefieldEjected,
-  parseBattlefieldEntered, parseBattlefieldEntryInvite, parseBattlefieldQueueInvite,
-  parseBattlefieldQueueResponse,
+  buildBattlefieldEntryInviteResponse, buildBattlefieldQueueInviteResponse, buildBattlefieldExitRequest,
   type BattlefieldQueueInvite, type BattlefieldWarInvite,
 } from "./BattlefieldProtocol.js";
+import { buildWorldStateUiTimerQuery } from "./WorldStateProtocol.js";
 import {
-  buildWorldStateUiTimerQuery, parseInitWorldStates, parseUpdateWorldState, parseWorldStateUiTimer,
-} from "./WorldStateProtocol.js";
-import {
-  buildAddonBlock, buildAddonMessageBody, buildLogoutCancel, buildLogoutRequest,
-  buildPlayerLogout, buildQueryTime, buildRealmSplit, buildReadyForAccountDataTimes,
-  buildRequestAccountData, buildTutorialClear, buildTutorialFlag, buildTutorialReset,
-  buildUpdateAccountData, chatServerMessageText, deflate, inflateAccountData, parseAccountDataTimes,
-  parseAddonInfo, parseAddonMessageBody, parseChatServerMessage, parseClientCacheVersion,
-  parseDeclinedNamesResult, parseEmptySessionPacket, parseFeatureSystemStatus, parseMotd,
-  parseLogoutResponse, parseNotification, parseQueryTimeResponse, parseRealmSplit,
-  parseTutorialFlags,
-  parseUpdateAccountData, parseUpdateAccountDataComplete, parseWardenData,
-  CHAT_MSG_ADDON, LANG_ADDON, MAX_ACCOUNT_TUTORIAL_VALUES, MAX_SECURE_ADDONS,
-  type AccountDataTimes, type AddonInfo, type DeclaredAddon, type FeatureSystemStatus,
-  type LogoutResponse, type RealmSplit, type ServerTime,
+  buildAddonBlock, buildAddonMessageBody, buildLogoutCancel, buildLogoutRequest, buildPlayerLogout, buildQueryTime,
+  buildRealmSplit, buildReadyForAccountDataTimes, buildRequestAccountData, buildTutorialClear, buildTutorialFlag,
+  buildTutorialReset, buildUpdateAccountData, deflate, parseAddonMessageBody, parseDeclinedNamesResult,
+  CHAT_MSG_ADDON, LANG_ADDON, MAX_ACCOUNT_TUTORIAL_VALUES, MAX_SECURE_ADDONS, type AccountDataTimes, type AddonInfo,
+  type DeclaredAddon, type FeatureSystemStatus, type LogoutResponse, type RealmSplit, type ServerTime,
 } from "./SessionProtocol.js";
 import {
   buildCreatureQuery, buildItemNameQuery, buildItemQuery, buildItemTextQuery, buildPageTextQuery,
-  parseCreatureQueryResponse, parseItemNameQueryResponse, parseItemQueryResponse,
-  parseItemTextQueryResponse, parsePageTextQueryResponse,
   type CreatureTemplate, type ItemSetName, type ItemTemplate, type PageText,
 } from "./QueryCacheProtocol.js";
 import {
   buildComplainMail, buildGmResponseResolve, buildReportLag, buildTicketCreate, buildTicketDelete, buildTicketGet,
-  buildTicketSystemStatus, buildTicketUpdate, isTicketSuccess, parseGmResponse,
-  parseGmResponseStatusUpdate, parseGmTicket, parseTicketResponse, parseTicketSystemStatus,
-  parseGmTicketStatusUpdate, ticketResponseText, GMTICKET_QUEUE_STATUS_ENABLED, GMTICKET_STATUS_HASTEXT,
-  type GmResponse, type GmTicket, type TicketRequest,
+  buildTicketSystemStatus, buildTicketUpdate, type GmResponse, type GmTicket, type TicketRequest,
 } from "./TicketProtocol.js";
 import {
-  barberShopResultText, buildAlterAppearance, parseBarberShopResult, parseCharacterServiceResult,
-  BARBER_SHOP_RESULT_SUCCESS,
-  type CharacterServiceResult,
-  buildCustomizeCharacter, buildFactionOrRaceChange, type CharacterServiceRequest,
+  buildAlterAppearance, parseCharacterServiceResult, type CharacterServiceResult, buildCustomizeCharacter,
+  buildFactionOrRaceChange, type CharacterServiceRequest,
 } from "./CharacterServiceProtocol.js";
-import { parsePlayObjectSound, parsePlaySound, type SoundRequest } from "./SoundProtocol.js";
+import { type SoundRequest } from "./SoundProtocol.js";
 import {
-  buildAutoEquipItem,
-  buildAutoStoreBagItem,
-  buildDestroyItem,
-  buildOpenItem,
-  buildSetAmmo,
-  buildSocketGems,
-  buildSplitItem,
-  buildSwapInvItem,
-  buildSwapItem,
-  buildUseItem,
-  itemOpensForLoot,
-  equipErrorText,
-  parseInventoryChangeFailure,
-  parseItemPushResult,
-  ITEM_EQUIP_COOLDOWN_MS,
-  INVENTORY_SLOT_BAG_0,
+  buildAutoEquipItem, buildAutoStoreBagItem, buildDestroyItem, buildOpenItem, buildSetAmmo, buildSocketGems,
+  buildSplitItem, buildSwapInvItem, buildSwapItem, buildUseItem, itemOpensForLoot, equipErrorText,
+  parseInventoryChangeFailure, parseItemPushResult, INVENTORY_SLOT_BAG_0,
 } from "./ItemProtocol.js";
-import {
-  BANK_SLOT_OK, bankSlotResultText, buildAutoBankItem, buildAutoStoreBankItem, buildBankerActivate,
-  parseBuyBankSlotResult,
-} from "./BankProtocol.js";
+import { buildAutoBankItem, buildAutoStoreBankItem, buildBankerActivate } from "./BankProtocol.js";
 import {
   buildBuyItem,
   buildBuybackItem,
@@ -452,7 +333,10 @@ import {
   type TrainerList,
 } from "./TrainerProtocol.js";
 import {
-  buildAreaSpiritHealerRequest, buildCorpseMapPositionQuery, buildCorpseQuery, buildReclaimCorpse, buildRepopRequest, buildResurrectResponse, buildSpiritHealerActivate, parseAreaSpiritHealerTime, parseCorpseMapPosition, parseCorpseQuery, parseCorpseReclaimDelay, parseDeathReleaseLoc, parseResurrectRequest, parseSpiritHealerConfirm, type CorpseLocation, type DeathReleaseLocation, type ResurrectRequest,
+  buildAreaSpiritHealerRequest, buildCorpseMapPositionQuery, buildCorpseQuery, buildReclaimCorpse,
+  buildRepopRequest, buildResurrectResponse, buildSpiritHealerActivate, parseCorpseQuery, parseCorpseReclaimDelay,
+  parseDeathReleaseLoc, parseResurrectRequest, type CorpseLocation, type DeathReleaseLocation,
+  type ResurrectRequest,
 } from "./DeathProtocol.js";
 import { decompressObjectUpdate, isWorldObjectDead, serverControlsMovement, UpdateBlockError, WorldState, type WorldObjectState, type WorldPosition } from "./WorldState.js";
 import { isPlayerGhost, unit as unitFields } from "./Fields.js";
@@ -461,8 +345,6 @@ import { buildQuestGiverStatusQuery, QuestGiverStatusQueue } from "./QuestGiverS
 import { buildMovementPacket, MOVEMENT_FLAGS, parseMovementPacket, type MovementInfo } from "./MovementProtocol.js";
 import { normalizeOrientation } from "./TransportMath.js";
 import { isAttackableUnit } from "./TargetSearch.js";
-import { factionFlagsAfterAtWar, factionFlagsAfterStanding, parseSetFactionAtWar, reputationBaseOf } from "./ReputationReaction.js"; // L15 5.05
-import { factionStandingReport, type FactionStandingReport } from "./FactionStandingReport.js";
 import { AutoRangedCombat, type AutoRangedLimits } from "./AutoRangedCombat.js"; // L15 5.05
 import { castFailureWords } from "./CastFailureWords.js"; // 05.10-3.01
 import { RefusalQuietRules, autoRepeatRefusalAction, autoRepeatWaitsForCast, refusalLimitCategoryText, type RefusalLimitCategory } from "./AutoRepeatRefusal.js"; // 05.10-5.05
@@ -490,21 +372,12 @@ import {
   isSplineMoveState, isSplineSpeed, parseFlightSplineSync, parseSplineMoveState, parseSplineSpeed,
 } from "./SplineStateProtocol.js";
 import { LightOverrideList } from "./LightOverrideList.js"; // 15.11 (sky8, 7.67)
+import { buildSummonResponse, type SummonRequest, type Weather } from "./WorldMessageProtocol.js";
 import {
-  buildCinematicAck, buildSummonResponse, parseAreaTriggerMessage, parseBuildingDamage,
-  parseCinematicId, parseDefenseMessage, parseOverrideLight, parsePhaseShift, parseSummonRequest,
-  parseWeather, parseZoneUnderAttack, type SummonRequest, type Weather,
-} from "./WorldMessageProtocol.js";
-import {
-  activateTaxiReplyText, buildActivateTaxi, buildActivateTaxiExpress, buildTaxiNodeStatusQuery,
-  buildTaxiQuery, parseActivateTaxiReply, parseShowTaxiNodes, parseTaxiNodeStatus, TAXI_REPLY_OK,
-  type TaxiMenu,
+  buildActivateTaxi, buildActivateTaxiExpress, buildTaxiNodeStatusQuery, buildTaxiQuery, type TaxiMenu,
 } from "./TaxiProtocol.js";
 import {
-  buildSetDifficulty, parseDungeonDifficulty, parseEncounterFrame, parseInstanceDifficulty,
-  parseInstanceLockWarning, parseInstanceMapId, parseInstanceResetFailed, parseRaidGroupOnly,
-  parseRaidInstanceInfo, parseRaidInstanceMessage, type InstanceLockout,
-  buildInstanceLockResponse, buildAreaTrigger,
+  buildSetDifficulty, type InstanceLockout, buildInstanceLockResponse, buildAreaTrigger,
 } from "./InstanceProtocol.js";
 import {
   canAfford, playerAlive, withinInteractionDistance,
@@ -530,16 +403,11 @@ export const MELEE_AUTO_ATTACK_SPELL_ID = 6603;
 /** How long CMSG_ATTACK_SWING waits for an answer before counting as lost (5.21). */
 const ATTACK_REQUEST_TTL_MS = 1_500;
 import {
-  SHEATH_MELEE, SHEATH_RANGED, SHEATH_UNARMED,
-  buildCombatGuid, buildSetSheathed, parseAttackStart, parseAttackStop, parseAttackerStateUpdate,
-  parseEnvironmentalDamage, parseExperienceGain, parseHealthUpdate,
-  withinMeleeRange,
+  SHEATH_MELEE, SHEATH_RANGED, SHEATH_UNARMED, buildCombatGuid, buildSetSheathed, withinMeleeRange,
   type AttackerState, type EnvironmentalDamage, type ExperienceGain,
 } from "./CombatProtocol.js";
 import {
-  buildGameObjectQuery, buildGameObjectReportUse, buildGameObjectUse, parseEnableBarberShop,
-  parseFishingFailure, parseGameObjectCustomAnim, parseGameObjectDespawnAnim,
-  parseGameObjectPageText, parseGameObjectQueryResponse, type GameObjectTemplate,
+  buildGameObjectQuery, buildGameObjectReportUse, buildGameObjectUse, type GameObjectTemplate,
 } from "./GameObjectProtocol.js";
 import { parseMonsterMove } from "./MonsterMoveProtocol.js";
 import {
@@ -547,17 +415,9 @@ import {
   parseMovementTimeSkipped, RELAY_STATE_OPCODES,
 } from "./MovementRelayProtocol.js";
 import {
-  buildAutoRepeatCastSpell, buildCastSpell, buildCastSpellOnGameObject, buildCastSpellOnItem,
-  buildCastSpellOnUnit,
-  parseCastFailure,
-  spellFailureText, SPELL_FAILED_CUSTOM_ERROR, // 3.02 (13.10): SPELL_FAILED_CUSTOM_ERROR
-  parseClearCooldown,
-  parseCooldownEvent,
-  parseInitialSpells,
-  isCooldownOnHold,
-  parseSpellStart, parseSpellGo, CAST_FLAG_PENDING,
-  parseSpellCooldown,
-  type KnownSpell,
+  buildAutoRepeatCastSpell, buildCastSpell, buildCastSpellOnGameObject, buildCastSpellOnItem, buildCastSpellOnUnit,
+  parseCastFailure, spellFailureText, SPELL_FAILED_CUSTOM_ERROR, parseClearCooldown, parseCooldownEvent,
+  parseInitialSpells, isCooldownOnHold, parseSpellGo, CAST_FLAG_PENDING, parseSpellCooldown, type KnownSpell,
 } from "./SpellProtocol.js";
 import { buildCastSpellTargeted, buildUseItemTargeted, TRADE_SLOT_NONTRADED } from "./SpellTargets.js";
 import { applyAuraUpdate, parseAuraUpdate, type ActiveAura } from "./AuraProtocol.js";
@@ -565,8 +425,8 @@ import { missReasonText } from "./MissReasons.js";
 import { formatGlobalStringByName } from "./GlobalStringFormat.js";
 import { nameOr, WORLD_NAME_FALLBACKS, type WorldNameKind, type WorldNameSources } from "./WorldNames.js";
 import {
-  guildEventText, instanceResetFailedText, instanceResetText, itemPushText, learnedSpellText, questCompleteText,
-  questFailedText, questInvalidText, questLogFullText, raidInstanceText, spellSubject, zoneUnderAttackText,
+  guildEventText, itemPushText, learnedSpellText, questCompleteText, questFailedText, questInvalidText,
+  questLogFullText, spellSubject,
 } from "./WorldMessageTexts.js";
 import {
   buildGossipHello,
@@ -588,8 +448,6 @@ import {
   type QuestDialog,
   type QuestList,
 } from "./NpcProtocol.js";
-import { parseMountResult, parseSpellModifier, parseTotemCreated, parseAddRunePower, parseChannelStart, parseChannelUpdate, parseConvertRune, parseItemCooldown, parseModifyCooldown, parseProjectilePosition, parseResyncRunes, parseSpellDelayed, parseSpellFailure } from "./SpellProtocol.js";
-import { parseCancelAutoRepeat, parsePowerUpdate } from "./UnitEventProtocol.js";
 import { itemUseSpellId, spellCooldownParts, type SpellCooldownParts, type SpellCooldownRow } from "./SpellCooldownParts.js"; // 3.39, 5.30
 import { handleParty } from "./PartyHandlers.js";
 import { handleLootRolls } from "./LootRollHandlers.js";
@@ -599,17 +457,21 @@ import { handleChannels } from "./ChannelHandlers.js";
 import { handleContacts } from "./ContactHandlers.js";
 import { handlePetitions } from "./PetitionHandlers.js";
 import { handleDungeonFinder } from "./LfgHandlers.js";
+import { handlePvp } from "./PvpHandlers.js";
+import { handlePets } from "./PetHandlers.js";
+import { handleSession } from "./SessionHandlers.js";
+import { handleWorld } from "./WorldHandlers.js";
+import { handleGameObject } from "./GameObjectHandlers.js";
+import { handleCombat } from "./CombatHandlers.js";
+import { handleQuestLog } from "./QuestLogHandlers.js";
+import { handleCharacterProgress } from "./CharacterProgressHandlers.js";
+import { handleSpellLog } from "./SpellLogHandlers.js";
 
 const encoder = new TextEncoder();
-/** Account blobs are stored as C strings, so what comes back has to be decoded, not sliced. */
-const TEXT_DECODER = new TextDecoder();
 const AUTH_OK = 12;
 const AUTH_WAIT_QUEUE = 27;
 const CHAR_CREATE_SUCCESS = 47;
 const CHAR_DELETE_SUCCESS = 71;
-/** TrinityCore/AzerothCore WotLK SpellCastResult values for a true cancel/interruption. */
-const SPELL_FAILED_INTERRUPTED = 40;
-const SPELL_FAILED_INTERRUPTED_COMBAT = 41;
 /** Wow.exe 0x007fecc0's «success» (187, SPELL_FAILED_UNKNOWN in SharedDefines.h): UNIT_SPELLCAST_SUCCEEDED. */
 export const SPELL_CAST_RESULT_SUCCESS = 187;
 const MOVEMENT_OPCODES = new Set<number>([
@@ -755,7 +617,8 @@ function hasAuraSpell(auras: ReadonlyMap<number, ActiveAura> | undefined, spellI
 }
 
 export class WorldClient {
-  readonly #connection: WorldConnection;
+  /** @internal */
+  readonly connection: WorldConnection;
   readonly state = new WorldState();
   onStateChange: ((state: WorldState) => void) | undefined;
   onWorldError: ((error: Error) => void) | undefined;
@@ -906,8 +769,8 @@ export class WorldClient {
     canAttack: (target) => this.#autoRangedCanAttack(target), // L15 5.05
     limits: (spellId, player, target) => this.autoRangedLimits(spellId, player, target), // L15 5.05
     swing: () => this.startAttack(true), // L15 5.05: 0x006e2610
-    stopSwing: () => this.#cancelMeleeAttack(false), // L15 5.05: 0x006d5f70
-    stopAttack: () => { this.autoRanged.stop(); this.#cancelMeleeAttack(false); }, // L15 5.05: 0x006e1660; L18 5.05: no sheath — its one packet is 0x007559e0's CMSG_ATTACKSTOP
+    stopSwing: () => this.cancelMeleeAttack(false), // L15 5.05: 0x006d5f70
+    stopAttack: () => { this.autoRanged.stop(); this.cancelMeleeAttack(false); }, // L15 5.05: 0x006e1660; L18 5.05: no sheath — its one packet is 0x007559e0's CMSG_ATTACKSTOP
     shoot: (spellId, target) => { // L15 5.05: 0x0080da40; L18-review: no facing — 0x0080cce0 never turns the character
       // 05.10-5.05: held while the player's cast bar runs (AutoRepeatRefusal.ts) — the realm would refuse it with
       // SPELL_IN_PROGRESS; false, as 0x0080da40's, when nothing went out. 5.05 (12.10): not for Auto Shot during a
@@ -917,7 +780,7 @@ export class WorldClient {
       this.#startAutoRepeat(spellId, 0, false, target.guid);
       return this.autoRepeatSpellId === spellId; // 05.10-5.05
     },
-    cancelRepeat: () => this.#stopAutoRepeat(true), // L15 5.05: 0x00807560(1); L18 5.05: 0x26d alone — 0x00715ac0(0) is a local flag, no sheath
+    cancelRepeat: () => this.stopAutoRepeat(true), // L15 5.05: 0x00807560(1); L18 5.05: 0x26d alone — 0x00715ac0(0) is a local flag, no sheath
   }); // L15 5.05
   /** Selections cleared so far; Tab drops its list on each (0x524bf0 zeroes 0x00bd08cc). */
   selectionClears = 0;
@@ -929,8 +792,8 @@ export class WorldClient {
    * @internal
    */
   readonly pendingRequests = new PendingRequests<"attack" | "boot-vote">();
-  /** New equipment sets waiting for `SMSG_EQUIPMENT_SET_SAVED` to name them (Wow.exe +0x230). */
-  readonly #pendingEquipmentSets = new PendingRequests<number>();
+  /** New equipment sets waiting for `SMSG_EQUIPMENT_SET_SAVED` to name them (Wow.exe +0x230). @internal */
+  readonly pendingEquipmentSets = new PendingRequests<number>();
 
   /**
    * CMSG_ATTACK_SWING went out and neither SMSG_ATTACK_START nor a refusal has come back. Wow.exe
@@ -953,7 +816,7 @@ export class WorldClient {
 
   /** A new set saved and not yet named by `SMSG_EQUIPMENT_SET_SAVED`; re-saving it sends nothing. */
   equipmentSetPending(setId: number): boolean {
-    return this.#pendingEquipmentSets.has(setId, performance.now());
+    return this.pendingEquipmentSets.has(setId, performance.now());
   }
   /**
    * The last swing complaint, still standing. Present while the server is swinging and missing
@@ -995,12 +858,12 @@ export class WorldClient {
   taxiMenu: TaxiMenu | undefined;
   /** The last selected flight's server-authored result. */
   taxiMessage: { text: string; error: boolean } | undefined;
-  /** Only the flight master whose query is still outstanding may open a map. */
-  #pendingTaxiGuid = 0n;
-  /** The exact visible map that owns the next activation reply. */
-  #pendingTaxiActivationMenu: TaxiMenu | undefined;
-  /** A newly discovered node makes the core omit SHOWTAXINODES; retry that query exactly once. */
-  #retriedNewTaxiPath = false;
+  /** Only the flight master whose query is still outstanding may open a map. @internal */
+  pendingTaxiGuid = 0n;
+  /** The exact visible map that owns the next activation reply. @internal */
+  pendingTaxiActivationMenu: TaxiMenu | undefined;
+  /** A newly discovered node makes the core omit SHOWTAXINODES; retry that query exactly once. @internal */
+  retriedNewTaxiPath = false;
   /** Whether each flight master in view has a node this character already knows. */
   readonly taxiNodeStatus = new Map<bigint, boolean>();
   /** A summon waiting to be answered, until its timeout runs out. */
@@ -1152,11 +1015,11 @@ export class WorldClient {
   /** When to ask for those marks, and for flight masters' discovery (5.23, `QuestGiverStatusQueue`). */
   readonly #questGiverQueue = new QuestGiverStatusQueue({
     queryOne: (guid) => {
-      if (!this.#closed) this.#connection.send(OPCODES.CMSG_QUESTGIVER_STATUS_QUERY, buildQuestGiverStatusQuery(guid));
+      if (!this.#closed) this.connection.send(OPCODES.CMSG_QUESTGIVER_STATUS_QUERY, buildQuestGiverStatusQuery(guid));
     },
     queryTaxi: (guid) => this.requestTaxiNodeStatus(guid),
     queryAll: () => {
-      if (!this.#closed) this.#connection.send(OPCODES.CMSG_QUESTGIVER_STATUS_MULTIPLE_QUERY, new Uint8Array());
+      if (!this.#closed) this.connection.send(OPCODES.CMSG_QUESTGIVER_STATUS_MULTIPLE_QUERY, new Uint8Array());
     },
   });
   /** Every quest this character has ever finished, once it has been asked for. */
@@ -1206,7 +1069,8 @@ export class WorldClient {
   }
   /** Set while a bank window is open, which needs the banker's guid to move anything. */
   bankerGuid: bigint | undefined;
-  #pendingBankerGuid: bigint | undefined;
+  /** @internal */
+  pendingBankerGuid: bigint | undefined;
   /** What the bank last said: a slot bought, or why one was refused. */
   bankMessage: { text: string; error: boolean } | undefined;
   /** Title mask bits the character has earned. */
@@ -1268,7 +1132,7 @@ export class WorldClient {
   readonly names = new NameCache();
   /** 05.10-A7a-H 6.11б: SMSG_MIRRORIMAGE_DATA replies, asked for by `ui/UnitModels.ts unitModelFor` (MirrorImages.ts). */
   readonly mirrorImages = new MirrorImages((guid) => {
-    if (!this.#closed) this.#connection.send(OPCODES.CMSG_GET_MIRRORIMAGE_DATA, buildGetMirrorImageData(guid));
+    if (!this.#closed) this.connection.send(OPCODES.CMSG_GET_MIRRORIMAGE_DATA, buildGetMirrorImageData(guid));
   }, () => performance.now());
   /**
    * М-A4-4: the browser's lookups for the ids this client prints — spells, zones, maps, items. Filled
@@ -1447,7 +1311,8 @@ export class WorldClient {
   stableMessage: { text: string; error: boolean } | undefined;
   /** The stable master being talked to; every stable opcode needs it. */
   stableMasterGuid = 0n;
-  #pendingStableMasterGuid = 0n;
+  /** @internal */
+  pendingStableMasterGuid = 0n;
   /** Units the server has told us are vehicles, and which `Vehicle.dbc` row they use. */
   readonly vehicleKits = new Map<bigint, number>();
   /**
@@ -1459,15 +1324,16 @@ export class WorldClient {
   readonly battlefieldInviteDeadlines = new Map<number, number>();
   /** The last battlemaster list, which is what a queue window is built from. */
   battlefieldList: BattlefieldList | undefined;
-  #pendingBattlemasterGuid = 0n;
+  /** @internal */
+  pendingBattlemasterGuid = 0n;
   /** The scoreboard, whether asked for mid-match or sent unasked when the match ended. */
   pvpScores: PvpLogData | undefined;
   /** Who is in the battleground the player is standing in, as joins and leaves report it. */
   readonly battlegroundPlayers = new Set<bigint>();
   /** Where the flags are. Only ever as fresh as the last request: nothing pushes this. */
   flagCarriers: FlagCarrier[] = [];
-  /** When `requestFlagCarriers` last put a request on the wire; a new or ended match resets it. */
-  #flagCarriersRequestedAt = Number.NEGATIVE_INFINITY;
+  /** When `requestFlagCarriers` last put a request on the wire; a new or ended match resets it. @internal */
+  flagCarriersRequestedAt = Number.NEGATIVE_INFINITY;
   /** The last kill that paid honor, for the floating credit line. */
   lastHonorKill: PvpCredit | undefined;
   /** Honor earned this session, which the wire never states: it only ever sends deltas. */
@@ -1483,7 +1349,8 @@ export class WorldClient {
   worldStateContext: { mapId: number; zoneId: number; areaId: number } | undefined;
   /** The server's own clock in unix seconds, as last answered, and when that answer arrived. */
   worldStateTime: number | undefined;
-  #worldStateTimeReceived = 0;
+  /** @internal */
+  worldStateTimeReceived = 0;
   /** Arena teams by id: the tabard, the record and the roster arrive on three separate opcodes. */
   readonly arenaTeams = new Map<number, ArenaTeamInfo>();
   readonly arenaTeamStats = new Map<number, ArenaTeamStats>();
@@ -1521,7 +1388,8 @@ export class WorldClient {
   realmSplit: RealmSplit | undefined;
   /** The server's clock and daily reset, as `SMSG_QUERY_TIME_RESPONSE` last reported them. */
   serverTime: ServerTime | undefined;
-  #serverTimeReceived = 0;
+  /** @internal */
+  serverTimeReceived = 0;
   /** The message of the day, one string per line. */
   motd: string[] = [];
   /** The last line the server flashed across the middle of the screen. */
@@ -1532,8 +1400,8 @@ export class WorldClient {
   loggedOut = false;
   /** What the server made of the addons this client declared at authentication. */
   addonInfo: AddonInfo | undefined;
-  /** How many addons were declared, which is the only thing that makes `SMSG_ADDON_INFO` readable. */
-  #declaredAddons = 0;
+  /** How many addons were declared, which is the only thing that makes `SMSG_ADDON_INFO` readable. @internal */
+  declaredAddons = 0;
   /** Warden packets seen. This realm has Warden off, so this should stay at zero. */
   wardenPackets = 0;
   /** The query cache, which is this client's replacement for the original's `WDB` files. */
@@ -1547,7 +1415,8 @@ export class WorldClient {
   #creaturesAsked = new Set<number>();
   #itemsAsked = new Set<number>();
   #itemSetsAsked = new Set<number>();
-  #pagesAsked = new Set<number>();
+  /** @internal */
+  pagesAsked = new Set<number>();
   /** The player's own open ticket, and a game master's answer to it. */
   gmTicket: GmTicket | undefined;
   gmResponse: GmResponse | undefined;
@@ -1628,19 +1497,19 @@ export class WorldClient {
   lfgMessage: string | undefined;
   onLfgChanged: (() => void) | undefined;
   #useCount = 0;
-  /** An uncached item needs its template before we can choose USE_ITEM or OPEN_ITEM. */
-  readonly #pendingItemUses = new Map<bigint, { bag: number; slot: number; entry: number }>();
+  /** An uncached item needs its template before we can choose USE_ITEM or OPEN_ITEM. @internal */
+  readonly pendingItemUses = new Map<bigint, { bag: number; slot: number; entry: number }>();
   #castCount = 0;
   /** 5.05 (11.11): the sheath setter's held state (Wow.exe 0x00736d30, SheathSetter.ts). */
   readonly #sheathSetter = new SheathSetter(); // 5.05 (11.11)
-  /** 5.05 (15.11, sheath6): +0xa5c/+0xa60 from the own request to its answer (OwnCastMark.ts). */
-  readonly #ownCastMark = new OwnCastMark(); // 5.05 (15.11, sheath6)
+  /** 5.05 (15.11, sheath6): +0xa5c/+0xa60 from the own request to its answer (OwnCastMark.ts). @internal */
+  readonly ownCastMark = new OwnCastMark(); // 5.05 (15.11, sheath6)
   /** 5.05 (15.11, bow9): the units with Wow.exe's auto-repeat mark (+0xa38 0x200) and their ammo, for the bow draw. */
   readonly rangedRepeat = new RangedRepeatMarks(spellAttributeWords); // 5.05 (15.11, bow9)
-  /** 11.02-E: the note between a trajectory cast and its re-aim (Wow.exe unit+0xf68…0xf74, MissileCast.ts). */
-  readonly #missiles = new MissileTrajectoryTracker((guid, spellId) => this.#reaimMissile(guid, spellId)); // 11.02-E
+  /** 11.02-E: the note between a trajectory cast and its re-aim (Wow.exe unit+0xf68…0xf74, MissileCast.ts). @internal */
+  readonly missiles = new MissileTrajectoryTracker((guid, spellId) => this.#reaimMissile(guid, spellId)); // 11.02-E
   // 11.02 (11.11): an own collision missile meeting a unit — CMSG_UPDATE_PROJECTILE_POSITION (MissileCollision.ts)
-  readonly #missileCollisions = new MissileCollisionTracker((payload) => this.#connection.send(OPCODES.CMSG_UPDATE_PROJECTILE_POSITION, payload));
+  readonly #missileCollisions = new MissileCollisionTracker((payload) => this.connection.send(OPCODES.CMSG_UPDATE_PROJECTILE_POSITION, payload));
   /** Requests waiting for the server's outcome. A request is not a cooldown. */
   readonly #pendingCasts: PendingSpellCast[] = [];
   /** GO can confirm a locally timed cast before the separate cooldown-event packet arrives. */
@@ -1706,14 +1575,14 @@ export class WorldClient {
   readonly realmType: number | undefined;
 
   private constructor(connection: WorldConnection, realmName?: string, realmType?: number) {
-    this.#connection = connection;
+    this.connection = connection;
     this.realmName = realmName;
     this.realmType = realmType;
     this.state.onSplineFinished = (guid, splineId) => {
       if (this.#closed || guid !== this.state.selfGuid) return;
       // TaxiHandler.cpp reads this entire echo before completing the flight segment or changing
       // maps. A stopped or teleported spline never reaches this callback.
-      this.#connection.send(OPCODES.CMSG_MOVE_SPLINE_DONE,
+      this.connection.send(OPCODES.CMSG_MOVE_SPLINE_DONE,
         buildSplineDone(guid, this.#currentMovement(), splineId));
       this.#moverPacketSent(guid); // NET-21
     };
@@ -1779,7 +1648,7 @@ export class WorldClient {
     // server clamps: `ReadAddonsInfo` truncates the declared list to `MaxSecureAddons` and answers
     // for that many, so a longer declaration would leave this reader expecting entries that the
     // server never wrote.
-    client.#declaredAddons = Math.min(addons.length, MAX_SECURE_ADDONS);
+    client.declaredAddons = Math.min(addons.length, MAX_SECURE_ADDONS);
 
     while (true) {
       const response = await client.#waitFor(OPCODES.SMSG_AUTH_RESPONSE);
@@ -1800,28 +1669,28 @@ export class WorldClient {
   }
 
   async characters(): Promise<CharacterSummary[]> {
-    this.#connection.send(OPCODES.CMSG_CHAR_ENUM);
+    this.connection.send(OPCODES.CMSG_CHAR_ENUM);
     return parseCharacterList((await this.#waitFor(OPCODES.SMSG_CHAR_ENUM)).payload);
   }
 
   async createCharacter(request: CreateCharacterRequest): Promise<number> {
-    this.#connection.send(OPCODES.CMSG_CHAR_CREATE, buildCreateCharacter(request));
+    this.connection.send(OPCODES.CMSG_CHAR_CREATE, buildCreateCharacter(request));
     return parseCharacterResult((await this.#waitFor(OPCODES.SMSG_CHAR_CREATE)).payload);
   }
 
   async deleteCharacter(guid: bigint): Promise<number> {
-    this.#connection.send(OPCODES.CMSG_CHAR_DELETE, buildCharacterGuid(guid));
+    this.connection.send(OPCODES.CMSG_CHAR_DELETE, buildCharacterGuid(guid));
     return parseCharacterResult((await this.#waitFor(OPCODES.SMSG_CHAR_DELETE)).payload);
   }
 
   async renameCharacter(guid: bigint, name: string): Promise<RenameResult> {
-    this.#connection.send(OPCODES.CMSG_CHAR_RENAME, buildRenameCharacter(guid, name));
+    this.connection.send(OPCODES.CMSG_CHAR_RENAME, buildRenameCharacter(guid, name));
     return parseRenameResult((await this.#waitFor(OPCODES.SMSG_CHAR_RENAME)).payload);
   }
 
   /** `CMSG_CHAR_CUSTOMIZE` from the creation screen's paid mode (2.08); answered by SMSG_CHAR_CUSTOMIZE. */
   async customizeCharacter(request: CharacterServiceRequest): Promise<CharacterServiceResult> {
-    this.#connection.send(OPCODES.CMSG_CHAR_CUSTOMIZE, buildCustomizeCharacter(request));
+    this.connection.send(OPCODES.CMSG_CHAR_CUSTOMIZE, buildCustomizeCharacter(request));
     return parseCharacterServiceResult((await this.#waitFor(OPCODES.SMSG_CHAR_CUSTOMIZE)).payload, "customize");
   }
 
@@ -1830,19 +1699,19 @@ export class WorldClient {
    * core answers both with SMSG_CHAR_FACTION_CHANGE (CharacterHandler.cpp:2236-2253).
    */
   async changeRaceOrFaction(request: CharacterServiceRequest & { race: number }, faction: boolean): Promise<CharacterServiceResult> {
-    this.#connection.send(faction ? OPCODES.CMSG_CHAR_FACTION_CHANGE : OPCODES.CMSG_CHAR_RACE_CHANGE,
+    this.connection.send(faction ? OPCODES.CMSG_CHAR_FACTION_CHANGE : OPCODES.CMSG_CHAR_RACE_CHANGE,
       buildFactionOrRaceChange(request));
     return parseCharacterServiceResult((await this.#waitFor(OPCODES.SMSG_CHAR_FACTION_CHANGE)).payload, "factionChange");
   }
 
   /** `CMSG_SET_PLAYER_DECLINED_NAMES` from character select (10.09); the core answers with a result. */
   async declineCharacterNames(guid: bigint, name: string, cases: readonly string[]): Promise<{ result: number; guid: bigint }> {
-    this.#connection.send(OPCODES.CMSG_SET_PLAYER_DECLINED_NAMES, buildDeclinedNames(guid, name, cases));
+    this.connection.send(OPCODES.CMSG_SET_PLAYER_DECLINED_NAMES, buildDeclinedNames(guid, name, cases));
     return parseDeclinedNamesResult((await this.#waitFor(OPCODES.SMSG_SET_PLAYER_DECLINED_NAMES_RESULT)).payload);
   }
 
   async loginCharacter(guid: bigint): Promise<LoginLocation> {
-    this.#connection.send(OPCODES.CMSG_PLAYER_LOGIN, buildCharacterGuid(guid));
+    this.connection.send(OPCODES.CMSG_PLAYER_LOGIN, buildCharacterGuid(guid));
     const location = parseLoginVerifyWorld((await this.#waitFor(OPCODES.SMSG_LOGIN_VERIFY_WORLD)).payload);
     this.mapId = location.map;
     void this.#readWorld().catch((error: unknown) => {
@@ -1946,7 +1815,7 @@ export class WorldClient {
       this.binderConfirm = undefined;
       this.talentWipeConfirm = undefined;
       this.#endInstanceLock();
-      this.#missiles.dispose(); // 11.02-E: the note lived on a unit of the old map (Wow.exe unit+0xf68)
+      this.missiles.dispose(); // 11.02-E: the note lived on a unit of the old map (Wow.exe unit+0xf68)
       this.#missileCollisions.dispose(); // 11.02 (11.11)
       this.targetHistory.reset(); // L2 1.10: 0x6e6020 → 0x528c30 clears last target, enemy and friend
       // TrinityCore removes the player from the old map, sends NEW_WORLD, then recreates self,
@@ -1992,7 +1861,7 @@ export class WorldClient {
       }
       // An old selected unit is gone after a map transfer. This also stops local melee/repeat
       // state without sending a speculative selection packet while WORLDPORT_ACK is in flight.
-      this.#checkTarget();
+      this.checkTarget();
       // A battleground's end refuses the character's mover and leaves it to the client to drop that
       // at the teleport (Battleground.cpp BlockMovement: «no need to send with uint8(1)»); the core
       // allows the mover again on arrival without a packet (Player::SendInitialPacketsBeforeAddToMap).
@@ -2004,7 +1873,7 @@ export class WorldClient {
       this.controlRefusedGuid = undefined;
       this.#controlAnnounced = false;
       // Nothing the player does counts until this is sent.
-      this.#connection.send(OPCODES.MSG_MOVE_WORLDPORT_ACK, buildWorldportAck());
+      this.connection.send(OPCODES.MSG_MOVE_WORLDPORT_ACK, buildWorldportAck());
       // The handler for ACK changes the player's map synchronously. Query only afterwards, so
       // QueryHandler resolves either the actual destination-map corpse or its removal on revive.
       if (ghostWorldport) this.queryCorpse();
@@ -2022,7 +1891,7 @@ export class WorldClient {
       // :213-266, neither checked), and until it arrives HandleMovementOpcodes drops every movement
       // packet (:285-290) — so nothing sent after this can land at the old point.
       const reply = () => {
-        this.#connection.send(OPCODES.MSG_MOVE_TELEPORT_ACK,
+        this.connection.send(OPCODES.MSG_MOVE_TELEPORT_ACK,
           buildTeleportAck(request.guid, request.counter, Math.trunc(performance.now()) >>> 0));
         this.#moverPacketSent(request.guid); // NET-21: Wow.exe 0x007413f0 case 199 → 0x0071f0c0
       };
@@ -2073,7 +1942,7 @@ export class WorldClient {
       // says falling, from a fall clock of 0, along the server's jump — not the standing state
       // the character was in a moment before.
       const after = knockBackMovement(knockBack, this.#currentMovement(knockBack.guid));
-      this.#connection.send(OPCODES.CMSG_MOVE_KNOCK_BACK_ACK, buildKnockBackAck(knockBack, after));
+      this.connection.send(OPCODES.CMSG_MOVE_KNOCK_BACK_ACK, buildKnockBackAck(knockBack, after));
       this.#moverPacketSent(knockBack.guid); // NET-21: the heartbeats of the arc start 500 ms after it
       if (knockBack.guid === this.state.selfGuid) {
         // Echoed by every acknowledgement until the physics reports its own fall.
@@ -2094,7 +1963,7 @@ export class WorldClient {
       for (const move of parseMultipleMoves(packet.payload)) {
         const toggle = movementToggleFor(move.opcode);
         if (!toggle) continue;
-        this.#connection.send(toggle.ackOpcode, buildMovementToggleAck(
+        this.connection.send(toggle.ackOpcode, buildMovementToggleAck(
           { guid: move.guid, counter: move.counter, name: toggle.name, value: undefined, ackOpcode: toggle.ackOpcode },
           this.#currentMovement(move.guid)));
         this.#moverPacketSent(move.guid); // NET-21
@@ -2108,8 +1977,8 @@ export class WorldClient {
       // Who the client may move. The server drops every movement packet from a client that has
       // not named its mover, and says nothing about it — so this reply is what keeps the character
       // moving at all. The claim spells the guid in full; the release is read packed by the core.
-      if (control.allowed) this.#connection.send(OPCODES.CMSG_SET_ACTIVE_MOVER, buildCharacterGuid(control.guid));
-      else this.#connection.send(OPCODES.CMSG_MOVE_NOT_ACTIVE_MOVER, buildNotActiveMover(control.guid));
+      if (control.allowed) this.connection.send(OPCODES.CMSG_SET_ACTIVE_MOVER, buildCharacterGuid(control.guid));
+      else this.connection.send(OPCODES.CMSG_MOVE_NOT_ACTIVE_MOVER, buildNotActiveMover(control.guid));
       // M7-0: a refusal takes control away only from the unit it names. A late (vehicle, 0) after
       // (character, 1) must not leave the character unable to move. Before any allowance the
       // implicit mover is the character claimed at login (`#activateMover`).
@@ -2144,7 +2013,7 @@ export class WorldClient {
 
     if (isForcedSpeed(packet.opcode)) {
       const speed = parseForcedSpeed(packet.opcode, packet.payload);
-      this.#connection.send(ackOpcodeForSpeed(speed.name), buildForcedSpeedAck(speed, this.#currentMovement(speed.guid)));
+      this.connection.send(ackOpcodeForSpeed(speed.name), buildForcedSpeedAck(speed, this.#currentMovement(speed.guid)));
       this.#moverPacketSent(speed.guid); // NET-21
       // M7-0: the rate belongs to the unit the packet names (the character's map is `speeds`).
       this.speedsOf(speed.guid).set(speed.name, speed.speed);
@@ -2160,7 +2029,7 @@ export class WorldClient {
 
     if (isMovementToggle(packet.opcode)) {
       const toggle = parseMovementToggle(packet.opcode, packet.payload);
-      this.#connection.send(toggle.ackOpcode, buildMovementToggleAck(toggle, this.#currentMovement(toggle.guid)));
+      this.connection.send(toggle.ackOpcode, buildMovementToggleAck(toggle, this.#currentMovement(toggle.guid)));
       this.#moverPacketSent(toggle.guid); // NET-21
       // Acknowledged and then remembered. Acknowledging alone is what the client used to do, and
       // it is why a levitate, a water-walking buff and a root were all agreed to and then walked
@@ -2202,7 +2071,7 @@ export class WorldClient {
     // character off the ship it just said it stands on (spec 11.01, point 1).
     const movement = extra.transport ? { flags, position, transport: extra.transport } : { flags, position };
     this.#movementExtra = extra;
-    this.#connection.send(
+    this.connection.send(
       opcode,
       buildMovementPacket(this.state.selfGuid, flags, position, Math.trunc(performance.now()) >>> 0, extra),
     );
@@ -2229,7 +2098,7 @@ export class WorldClient {
     // 11.02-A review: a controlled unit that is itself a passenger (a turret accessory) would overwrite
     // the seat its base places it from (MovementHandler.cpp:378, Vehicle.cpp:633-636) — as for the character.
     if (unitSeat(this.state.objects, this.state.objects.get(guid))) return;
-    this.#connection.send(opcode, buildMovementPacket(guid, flags, position, Math.trunc(performance.now()) >>> 0, extra));
+    this.connection.send(opcode, buildMovementPacket(guid, flags, position, Math.trunc(performance.now()) >>> 0, extra));
     this.#moverPacketSent(guid); // NET-21
     this.state.move(guid, extra.transport ? { flags, position, transport: extra.transport } : { flags, position });
     this.movementPacketsSent++;
@@ -2254,7 +2123,7 @@ export class WorldClient {
     const block = info.transport;
     if (seat === undefined || block === undefined || (info.flags & MOVEMENT_FLAGS.onTransport) === 0
       || block.guid !== seat.guid || block.seat !== seat.seat) return false;
-    this.#connection.send(opcode, writeMovementInfo(new PacketWriter(), guid, info).toUint8Array());
+    this.connection.send(opcode, writeMovementInfo(new PacketWriter(), guid, info).toUint8Array());
     this.#moverPacketSent(guid); // NET-21
     this.movementPacketsSent++;
     this.onMovementStatus?.(true, this.movementPacketsSent);
@@ -2282,14 +2151,14 @@ export class WorldClient {
     const repeat = this.autoRepeatSpellId;
     // 0x5241b0 → 0x6e1660: the old swing ends before the selection moves, either way.
     if (melee) {
-      if (follows) this.#cancelMeleeAttack(false);
+      if (follows) this.cancelMeleeAttack(false);
       else this.stopAttack();
     }
-    if (repeat !== undefined) this.#stopAutoRepeat(!follows);
+    if (repeat !== undefined) this.stopAutoRepeat(!follows);
     // L2 1.10: 0x524bf0 — the selection replaced becomes the last target; the new unit is judged now.
     this.targetHistory.selected(this.targetGuid, guid, next === undefined ? undefined : targetHistoryKind(next, this.canAttackUnit));
     this.targetGuid = guid;
-    this.#connection.send(OPCODES.CMSG_SET_SELECTION, buildCombatGuid(guid ?? 0n));
+    this.connection.send(OPCODES.CMSG_SET_SELECTION, buildCombatGuid(guid ?? 0n));
     this.onCombatStatus?.(guid === undefined ? "Цель сброшена" : "Цель выбрана", false, false);
     if (!follows) return;
     // 5.05 (12.10): the carried fight turns nobody — 0x00524bf0 → 0x006e4950 → 0x006e2610 has no movement packet
@@ -2336,22 +2205,22 @@ export class WorldClient {
         this.onCombatStatus?.("Цель слишком далеко", false, true);
         return;
       }
-      this.#connection.send(OPCODES.CMSG_CANCEL_MOUNT_AURA);
+      this.connection.send(OPCODES.CMSG_CANCEL_MOUNT_AURA);
     }
     // The realm keeps melee and CURRENT_AUTOREPEAT_SPELL independently. The UI exposes them as
     // alternative combat modes, so switching must cancel the old wire state before drawing steel.
     // 5.05 (12.10): 0x006e2610's 0x00807560(1) — CMSG_CANCEL_AUTO_REPEAT_SPELL alone; the one sheath packet of the
     // shot turning into a swing is the SHEATH 1 below (0x00736d30(1, 1, 0)). Was (true): SHEATH 0 first, the bow
     // put away and the blade drawn in two packets.
-    if (this.autoRepeatSpellId !== undefined) this.#stopAutoRepeat(true); // 5.05 (12.10)
+    if (this.autoRepeatSpellId !== undefined) this.stopAutoRepeat(true); // 5.05 (12.10)
     // 0x6e2610 stands a seated player up (0x6dcb40(0)) before the swing.
     if (self && !isWorldObjectDead(self) && (unitFields.standState(self) ?? 0) !== 0) this.setStandState(0);
     // Draw the weapon first. The server publishes the sheath state in UNIT_FIELD_BYTES_2 and the
     // renderer hangs a weapon off a hand only while it is out, so a character who never says it
     // has drawn anything fights bare-handed however much steel is equipped.
     // 5.05 (11.11): through the setter 0x00736d30 — nothing when the blade is already out (SheathSetter.ts).
-    this.#sendSheath(SHEATH_MELEE, self); // 5.05 (11.11)
-    this.#connection.send(OPCODES.CMSG_ATTACK_SWING, buildCombatGuid(this.targetGuid));
+    this.sendSheath(SHEATH_MELEE, self); // 5.05 (11.11)
+    this.connection.send(OPCODES.CMSG_ATTACK_SWING, buildCombatGuid(this.targetGuid));
     this.autoRanged.noteFailureReset(); // 05.10-3.01: 0x006e2610 → 0x007fe190 (0x006e2862), after its swing
     this.attackVictim = this.targetGuid;
     // A request, not a swing (5.21): `attacking` waits for SMSG_ATTACK_START, as Wow.exe's
@@ -2367,7 +2236,7 @@ export class WorldClient {
 
   stopAttack(): void {
     this.autoRanged.stop(); // L15 5.05: 0x006e1660 ends the autoRangedCombat mode too
-    this.#cancelMeleeAttack(true); // 5.05 (11.11): CMSG_ATTACK_STOP alone — 0x006e1660 never calls the sheath setter
+    this.cancelMeleeAttack(true); // 5.05 (11.11): CMSG_ATTACK_STOP alone — 0x006e1660 never calls the sheath setter
   }
 
   /**
@@ -2394,10 +2263,10 @@ export class WorldClient {
       animation, keep, // 5.05 (11.11)
       held: this.#sheathSetter.held ?? published ?? SHEATH_UNARMED,
       // 5.05 (15.11, sheath6): or the mark of an unanswered request, an instant's too (OwnCastMark.ts).
-      casting: ownSheathCasting(cast, this.#ownCastMark.spellId, (spellId) => spellAttributeWords(spellId)?.[0]),
+      casting: ownSheathCasting(cast, this.ownCastMark.spellId, (spellId) => spellAttributeWords(spellId)?.[0]),
       attacking: this.#meleeEngaged(), activePlayer: true, published,
     });
-    if (state !== undefined) this.#sendSheath(state, self);
+    if (state !== undefined) this.sendSheath(state, self);
   }
 
   /**
@@ -2418,11 +2287,11 @@ export class WorldClient {
     if (self !== undefined && self !== before) this.#sheathSetter.reset(unitFields.sheathState(self) ?? 0);
   }
 
-  /** 5.05 (11.11): Wow.exe's sheath setter 0x00736d30 for the player — CMSG_SET_SHEATHED only on a change. */
-  #sendSheath(state: number, self?: WorldObjectState): void {
+  /** 5.05 (11.11): Wow.exe's sheath setter 0x00736d30 for the player — CMSG_SET_SHEATHED only on a change. @internal */
+  sendSheath(state: number, self?: WorldObjectState): void {
     const unit = self ?? (this.state.selfGuid === undefined ? undefined : this.state.objects.get(this.state.selfGuid));
     if (!this.#sheathSetter.request(state, unit ? unitFields.sheathState(unit) : undefined)) return;
-    this.#connection.send(OPCODES.CMSG_SET_SHEATHED, buildSetSheathed(state));
+    this.connection.send(OPCODES.CMSG_SET_SHEATHED, buildSetSheathed(state));
   }
 
   /**
@@ -2449,7 +2318,7 @@ export class WorldClient {
         this.onCombatStatus?.("Цель слишком далеко", false, true);
         return true;
       }
-      this.#connection.send(OPCODES.CMSG_CANCEL_MOUNT_AURA);
+      this.connection.send(OPCODES.CMSG_CANCEL_MOUNT_AURA);
     }
     // 5.35 (26.10): nothing turns to the unit (startAttack); 0x006e2610 and 0x0080cce0 turn nobody.
     this.autoRanged.begin(target);
@@ -2494,10 +2363,11 @@ export class WorldClient {
   /**
    * The swing's stop: CMSG_ATTACK_STOP alone. 5.05 (11.11): no sheath on any stop — StopAttack 0x006e1660 and the
    * swing stop 0x006d5f70 never call the sheath setter 0x00736d30; the weapon stays out (was SHEATH 0 here).
+   * @internal
    */
-  #cancelMeleeAttack(announce: boolean): void {
+  cancelMeleeAttack(announce: boolean): void {
     if (this.#closed || !this.#meleeEngaged()) return;
-    this.#connection.send(OPCODES.CMSG_ATTACK_STOP);
+    this.connection.send(OPCODES.CMSG_ATTACK_STOP);
     this.attacking = false;
     this.attackVictim = undefined;
     this.pendingRequests.confirm("attack");
@@ -2533,12 +2403,12 @@ export class WorldClient {
     // autoRangedCombat mode too — a shot the mode or the player starts keeps the mode).
     // 5.05 (12.10): 0x006d5f70 is CMSG_ATTACKSTOP alone — the sheath packet of a swing turning into a shot is the
     // SHEATH 2 below (was SHEATH 0 first: the blade put away, then the bow drawn).
-    this.#cancelMeleeAttack(true); // L15 5.05; 5.05 (12.10): no sheath
-    if (this.autoRepeatSpellId !== undefined) this.#stopAutoRepeat(true);
+    this.cancelMeleeAttack(true); // L15 5.05; 5.05 (12.10): no sheath
+    if (this.autoRepeatSpellId !== undefined) this.stopAutoRepeat(true);
     // 5.35 (26.10): the shot turns nobody either (0x0080cce0, startAttack). 5.05 (11.11): its SHEATH 2 follows the
     // packet (`#trackPendingCast`, 0x00805330 → 0x007fa2e0).
     this.#castCount = (this.#castCount + 1) & 0xff;
-    this.#connection.send(
+    this.connection.send(
       OPCODES.CMSG_CAST_SPELL,
       buildAutoRepeatCastSpell(spellId, this.#castCount, targetGuid),
     );
@@ -2574,7 +2444,7 @@ export class WorldClient {
     else castCount = this.#castCount = (this.#castCount + 1) & 0xff;
     const casterGuid = this.state.selfGuid;
     this.events.emit("SPELL_CAST_REFUSED_LOCAL", {
-      spellId, result, ...castFailureWords({}, () => spellFailureText(result, this.#castFailureNames())),
+      spellId, result, ...castFailureWords({}, () => spellFailureText(result, this.castFailureNames())),
       ...(casterGuid === undefined ? {} : { casterGuid, castCount }),
     });
   }
@@ -2593,35 +2463,23 @@ export class WorldClient {
       sentence, result === SPELL_FAILED_ALREADY_AT_FULL_POWER ? powerTokenName(self ? unitFields.powerType(self) : undefined) : undefined);
   }
 
-  /** 3.47 (11.11): 0x00806c30's caster — the player's UNIT_FIELD_CHARM, else UNIT_FIELD_SUMMON; undefined for neither. */
-  #charmOrSummon(): bigint | undefined {
-    const selfGuid = this.state.selfGuid;
-    const fields = selfGuid === undefined ? undefined : this.state.objects.get(selfGuid)?.fields;
-    if (!fields) return undefined;
-    for (const at of [UPDATE_FIELDS.UNIT_FIELD_CHARM.offset, UPDATE_FIELDS.UNIT_FIELD_SUMMON.offset]) {
-      const low = fields.get(at) ?? 0;
-      const high = fields.get(at + 1) ?? 0;
-      if (low !== 0 || high !== 0) return (BigInt(high >>> 0) << 32n) | BigInt(low >>> 0);
-    }
-    return undefined;
-  }
-
   /** 5.05 (11.10): 0x00808200's first rule (AutoRepeatRefusal `wandRepeatCancels`): CMSG_CANCEL_CAST, then 0x00807560(1). */
   #wandRepeatRule(result: number): void {
     const repeat = this.autoRepeatSpellId;
     if (!wandRepeatCancels(repeat, result, repeat === undefined ? undefined : spellAttributeWords(repeat))) return;
-    if (!this.#closed) this.#connection.send(OPCODES.CMSG_CANCEL_CAST, new PacketWriter().u8(0).u32(repeat!).toUint8Array());
-    this.#stopAutoRepeat(true); // 0x00807560(1): CANCEL_AUTO_REPEAT alone (0x26d), no sheath
+    if (!this.#closed) this.connection.send(OPCODES.CMSG_CANCEL_CAST, new PacketWriter().u8(0).u32(repeat!).toUint8Array());
+    this.stopAutoRepeat(true); // 0x00807560(1): CANCEL_AUTO_REPEAT alone (0x26d), no sheath
   }
 
   /**
    * The repeat's stop, Wow.exe 0x00807560: CMSG_CANCEL_AUTO_REPEAT_SPELL (0x26d) when `sendCancel`, and nothing
    * else on the wire. 5.05 (11.11): never a sheath — 0x00807560 does not call the setter 0x00736d30 (was SHEATH 1
    * or 0 after a cancel of the client's own: the bow put away by the stop, drawn again by the next shot).
+   * @internal
    */
-  #stopAutoRepeat(sendCancel: boolean): void {
+  stopAutoRepeat(sendCancel: boolean): void {
     if (this.autoRepeatSpellId === undefined) return;
-    if (!this.#closed && sendCancel) this.#connection.send(OPCODES.CMSG_CANCEL_AUTO_REPEAT_SPELL);
+    if (!this.#closed && sendCancel) this.connection.send(OPCODES.CMSG_CANCEL_AUTO_REPEAT_SPELL);
     this.autoRepeatSpellId = undefined;
     if (this.state.selfGuid !== undefined) this.rangedRepeat.cancel(this.state.selfGuid); // 5.05 (15.11, bow9): 0x00715ac0(0)
   }
@@ -2661,7 +2519,7 @@ export class WorldClient {
     }
     if (refusal === undefined) return false;
     this.spellRefusedLocally(spellId, refusal,
-      this.#refusalErrorText(spellId, refusal, spellFailureText(refusal, this.#castFailureNames())) ?? "");
+      this.#refusalErrorText(spellId, refusal, spellFailureText(refusal, this.castFailureNames())) ?? "");
     return true;
   }
 
@@ -2704,13 +2562,13 @@ export class WorldClient {
       if (rule === "keep") return false; // 5.05 (11.11)
       if (rule === "refuse") { // 5.05 (11.11)
         this.spellRefusedLocally(spellId, SPELL_FAILED_NOT_MOUNTED, // 5.05 (11.11)
-          this.#refusalErrorText(spellId, SPELL_FAILED_NOT_MOUNTED, spellFailureText(SPELL_FAILED_NOT_MOUNTED, this.#castFailureNames())) ?? ""); // 5.05 (11.11)
+          this.#refusalErrorText(spellId, SPELL_FAILED_NOT_MOUNTED, spellFailureText(SPELL_FAILED_NOT_MOUNTED, this.castFailureNames())) ?? ""); // 5.05 (11.11)
         return true; // 5.05 (11.11)
       } // 5.05 (11.11)
     } // 5.05 (11.11)
     // `CMSG_CANCEL_MOUNT_AURA` has an empty body. Keep it immediately before the cast so the
     // server processes the dismount first, while fields and auras remain server-authoritative.
-    this.#connection.send(OPCODES.CMSG_CANCEL_MOUNT_AURA);
+    this.connection.send(OPCODES.CMSG_CANCEL_MOUNT_AURA);
     return activeMount;
   }
 
@@ -2718,7 +2576,7 @@ export class WorldClient {
   dismount(): void {
     const selfGuid = this.state.selfGuid;
     if (this.#closed || selfGuid === undefined || !isMounted(this.state.objects.get(selfGuid))) return;
-    this.#connection.send(OPCODES.CMSG_CANCEL_MOUNT_AURA);
+    this.connection.send(OPCODES.CMSG_CANCEL_MOUNT_AURA);
   }
 
   /**
@@ -2728,7 +2586,7 @@ export class WorldClient {
    */
   setSheathed(state: number): void {
     if (this.#closed || this.state.selfGuid === undefined) return;
-    this.#sendSheath(state); // 5.05 (11.11): ToggleSheath 0x006e23a0 → the setter 0x00736d30, which holds the state
+    this.sendSheath(state); // 5.05 (11.11): ToggleSheath 0x006e23a0 → the setter 0x00736d30, which holds the state
   }
 
   castSpell(spellId: number, cooldownDuration = 0, cooldownStartedOnEvent = false,
@@ -2750,7 +2608,7 @@ export class WorldClient {
       return;
     }
     if (!this.knownSpells.some((spell) => spell.id === spellId)) {
-      this.onSpellStatus?.(`${spellSubject(this.#knownName("spell", spellId))} отсутствует в книге`, true);
+      this.onSpellStatus?.(`${spellSubject(this.knownName("spell", spellId))} отсутствует в книге`, true);
       return;
     }
 
@@ -2758,7 +2616,7 @@ export class WorldClient {
     if (this.#cancelMountBeforeCast(spellId)) return;
 
     if (this.#autoRepeatSpellIds.has(spellId)) {
-      if (this.autoRepeatSpellId === spellId) this.#stopAutoRepeat(true);
+      if (this.autoRepeatSpellId === spellId) this.stopAutoRepeat(true);
       else {
         const fighting = this.#meleeEngaged() || this.autoRanged.active; // L15 5.05: 0x005140e0, before the shot stops the swing
         this.#startAutoRepeat(spellId, cooldownDuration, cooldownStartedOnEvent, explicitUnitTarget);
@@ -2781,12 +2639,12 @@ export class WorldClient {
     const caster = casterGuid === undefined ? undefined : this.state.objects.get(casterGuid);
     const destination = explicitUnit?.position ?? selected?.position ?? caster?.position;
     if (missilePlan !== undefined) this.#sendCastSpellTrajectory(spellId, explicitUnitTarget, missilePlan.shot); // 11.02-E
-    else this.#connection.send(OPCODES.CMSG_CAST_SPELL, buildCastSpell(spellId, this.#castCount, destination,
+    else this.connection.send(OPCODES.CMSG_CAST_SPELL, buildCastSpell(spellId, this.#castCount, destination,
       explicitUnitTarget === undefined ? undefined : { unitTarget: explicitUnitTarget }));
     this.#trackPendingCast(spellId, this.#castCount, cooldownDuration, cooldownStartedOnEvent, explicitUnitTarget);
     // With no explicit unit, the selection is only a likely target; SMSG_SPELL_GO is the answer.
     this.onSpellStatus?.(
-      `${spellSubject(this.#knownName("spell", spellId))} отправлено на ${explicitUnitTarget !== undefined ? "указанную цель"
+      `${spellSubject(this.knownName("spell", spellId))} отправлено на ${explicitUnitTarget !== undefined ? "указанную цель"
         : this.targetGuid === undefined ? "себя" : "выбранную цель"}`,
       false,
     );
@@ -2815,7 +2673,7 @@ export class WorldClient {
       return;
     }
     if (!this.knownSpells.some((spell) => spell.id === spellId)) {
-      this.onSpellStatus?.(`${spellSubject(this.#knownName("spell", spellId))} отсутствует в книге`, true);
+      this.onSpellStatus?.(`${spellSubject(this.knownName("spell", spellId))} отсутствует в книге`, true);
       return;
     }
 
@@ -2823,7 +2681,7 @@ export class WorldClient {
     if (this.#cancelMountBeforeCast(spellId)) return;
 
     if (this.#autoRepeatSpellIds.has(spellId)) {
-      if (this.autoRepeatSpellId === spellId) this.#stopAutoRepeat(true);
+      if (this.autoRepeatSpellId === spellId) this.stopAutoRepeat(true);
       else this.#startAutoRepeat(spellId, cooldownDuration, cooldownStartedOnEvent);
       return;
     }
@@ -2839,11 +2697,11 @@ export class WorldClient {
     // transport GUID would tell TrinityCore these floats are transport-relative offsets. Name a
     // unit when the caller has one, so Unit+Ground spells no longer collapse to Unknown.
     if (missilePlan !== undefined) this.#sendCastSpellTrajectory(spellId, unitTarget, missilePlan.shot); // 11.02-E
-    else this.#connection.send(OPCODES.CMSG_CAST_SPELL, buildCastSpell(spellId, this.#castCount, destination,
+    else this.connection.send(OPCODES.CMSG_CAST_SPELL, buildCastSpell(spellId, this.#castCount, destination,
       unitTarget !== undefined && unitTarget !== 0n ? { unitTarget } : undefined));
     this.#trackPendingCast(spellId, this.#castCount, cooldownDuration, cooldownStartedOnEvent,
       unitTarget !== undefined && unitTarget !== 0n ? unitTarget : undefined);
-    this.onSpellStatus?.(`${spellSubject(this.#knownName("spell", spellId))} отправлено в выбранную точку`, false);
+    this.onSpellStatus?.(`${spellSubject(this.knownName("spell", spellId))} отправлено в выбранную точку`, false);
   }
 
   /** Crafting item targets are validated again by the realm; never mutate the item locally. */
@@ -2856,7 +2714,7 @@ export class WorldClient {
       && !carriedOutsideBags(this.state, inventory, itemGuid))) return; // L1 (2.05): a bag, the keyring, currency 118–149
     this.#cancelMountBeforeCast();
     this.#castCount = (this.#castCount + 1) & 0xff;
-    this.#connection.send(OPCODES.CMSG_CAST_SPELL, buildCastSpellOnItem(spellId, this.#castCount, itemGuid));
+    this.connection.send(OPCODES.CMSG_CAST_SPELL, buildCastSpellOnItem(spellId, this.#castCount, itemGuid));
     this.#trackPendingCast(spellId, this.#castCount, cooldownDuration, cooldownStartedOnEvent);
   }
 
@@ -2864,15 +2722,15 @@ export class WorldClient {
   castSpellOnUnit(spellId: number, targetGuid: bigint, cooldownDuration = 0, cooldownStartedOnEvent = false): void {
     if (this.#closed || this.state.selfGuid === undefined || targetGuid === 0n) return;
     if (!this.knownSpells.some((spell) => spell.id === spellId) && spellId !== DUEL_SPELL_ID) {
-      this.onSpellStatus?.(`${spellSubject(this.#knownName("spell", spellId))} отсутствует в книге`, true);
+      this.onSpellStatus?.(`${spellSubject(this.knownName("spell", spellId))} отсутствует в книге`, true);
       return;
     }
     if (this.#castPreflightRefused(spellId)) return; // 5.05 (11.11): 0x0080cce0 / 0x0080ac90 (CastPreflightRule.ts)
     if (this.#cancelMountBeforeCast(spellId)) return;
     this.#castCount = (this.#castCount + 1) & 0xff;
-    this.#connection.send(OPCODES.CMSG_CAST_SPELL, buildCastSpellOnUnit(spellId, this.#castCount, targetGuid));
+    this.connection.send(OPCODES.CMSG_CAST_SPELL, buildCastSpellOnUnit(spellId, this.#castCount, targetGuid));
     this.#trackPendingCast(spellId, this.#castCount, cooldownDuration, cooldownStartedOnEvent, targetGuid);
-    this.onSpellStatus?.(`${spellSubject(this.#knownName("spell", spellId))} отправлено на выбранную цель`, false);
+    this.onSpellStatus?.(`${spellSubject(this.knownName("spell", spellId))} отправлено на выбранную цель`, false);
   }
 
   /**
@@ -2888,7 +2746,7 @@ export class WorldClient {
     if (!payload) return false;
     this.#cancelMountBeforeCast();
     this.#castCount = (this.#castCount + 1) & 0xff;
-    this.#connection.send(OPCODES.CMSG_CAST_SPELL, payload);
+    this.connection.send(OPCODES.CMSG_CAST_SPELL, payload);
     this.#trackPendingCast(spellId, this.#castCount, cooldownDuration, cooldownStartedOnEvent);
     return true;
   }
@@ -2907,7 +2765,7 @@ export class WorldClient {
     if (!payload) return false;
     this.#cancelMountBeforeCast();
     this.#castCount = (this.#castCount + 1) & 0xff;
-    this.#connection.send(OPCODES.CMSG_CAST_SPELL, payload);
+    this.connection.send(OPCODES.CMSG_CAST_SPELL, payload);
     this.#trackPendingCast(spellId, this.#castCount, cooldownDuration, cooldownStartedOnEvent, objectGuid);
     return true;
   }
@@ -2924,7 +2782,7 @@ export class WorldClient {
     const payload = buildUseItemTargeted(bag, slot, (this.#useCount + 1) & 0xff, spellId, itemGuid, { gameObject: objectGuid });
     if (!payload) return false;
     this.#useCount += 1;
-    this.#connection.send(OPCODES.CMSG_USE_ITEM, payload);
+    this.connection.send(OPCODES.CMSG_USE_ITEM, payload);
     this.#trackItemUse(spellId, this.#useCount & 0xff, this.#carriedEntry(bag, slot, itemGuid), objectGuid); // 5.30
     return true;
   }
@@ -2946,7 +2804,7 @@ export class WorldClient {
     const payload = buildUseItemTargeted(bag, slot, (this.#useCount + 1) & 0xff, spellId, itemGuid, { item: targetGuid });
     if (!payload) return false;
     this.#useCount += 1;
-    this.#connection.send(OPCODES.CMSG_USE_ITEM, payload);
+    this.connection.send(OPCODES.CMSG_USE_ITEM, payload);
     this.#trackItemUse(spellId, this.#useCount & 0xff, this.#carriedEntry(bag, slot, itemGuid)); // 5.30
     return true;
   }
@@ -2978,7 +2836,7 @@ export class WorldClient {
     if (this.#closed || this.state.selfGuid === undefined) return;
     const active = this.casts.get(this.state.selfGuid);
     if (!active) return;
-    this.#connection.send(OPCODES.CMSG_CANCEL_CAST,
+    this.connection.send(OPCODES.CMSG_CANCEL_CAST,
       new PacketWriter().u8(active.castCount ?? 0).u32(active.spellId).toUint8Array());
   }
 
@@ -3038,7 +2896,7 @@ export class WorldClient {
    * 3.39: files a cast's category part — every spell asked under `parts.category` is held to `startedAt` +
    * its length (0x00807980; the realm's `_categoryCooldowns`, SpellHistory.cpp:405-406, :473-487). The later end
    * of a category stands. True when an end moved. The spell's entry is filed under the category (`spellCategories`)
-   * either way, so a reset of it takes the lockout with it (`#eraseCooldown`).
+   * either way, so a reset of it takes the lockout with it (`eraseCooldown`).
    */
   #startCategoryCooldown(spellId: number, parts: SpellCooldownParts, startedAt: number): boolean {
     if (!(parts.category > 0)) return false;
@@ -3096,13 +2954,13 @@ export class WorldClient {
     // auto-repeat row of the dataset (75, 5019) carries the bit.
     const attributes0 = spellAttributeWords(spellId)?.[0]; // 5.05 (11.11)
     if (attributes0 !== undefined ? (attributes0 & SPELL_ATTR0_RANGED) !== 0 : this.#autoRepeatSpellIds.has(spellId)) { // 5.05 (11.11)
-      this.#sendSheath(SHEATH_RANGED); // 5.05 (11.11)
+      this.sendSheath(SHEATH_RANGED); // 5.05 (11.11)
     } // 5.05 (11.11)
     // 5.05 (15.11, sheath6): 0x00805330 → 0x00715a80 marks the request until its answer (OwnCastMark.ts).
     // The mark is the caster's: a vehicle's request (its GO names the vehicle) leaves the character's alone.
     const ownCast = this.state.selfGuid === undefined ? undefined : this.casts.get(this.state.selfGuid); // 5.05 (15.11, sheath6)
     if (this.controlledGuid === undefined || this.controlledGuid === this.state.selfGuid) { // 5.05 (15.11, sheath6)
-      this.#ownCastMark.send(spellId, castCount, ownCast !== undefined && !ownCast.channel); // 5.05 (15.11, sheath6)
+      this.ownCastMark.send(spellId, castCount, ownCast !== undefined && !ownCast.channel); // 5.05 (15.11, sheath6)
     } // 5.05 (15.11, sheath6)
     this.#prunePendingCasts();
     this.#pendingCasts.push({
@@ -3168,7 +3026,8 @@ export class WorldClient {
     });
   }
 
-  #acceptPendingCast(spellId: number, castCount: number, source: "start" | "go"): void {
+  /** @internal */
+  acceptPendingCast(spellId: number, castCount: number, source: "start" | "go"): void {
     this.#prunePendingCasts();
     let pending: PendingSpellCast | undefined;
     for (let index = this.#pendingCasts.length - 1; index >= 0; index--) {
@@ -3184,7 +3043,8 @@ export class WorldClient {
     this.#emitCastAccepted(pending, source);
   }
 
-  #rejectPendingCast(spellId: number, castCount?: number): boolean {
+  /** @internal */
+  rejectPendingCast(spellId: number, castCount?: number): boolean {
     const pending = this.#takePendingCast(spellId, castCount);
     return pending !== undefined;
   }
@@ -3231,8 +3091,9 @@ export class WorldClient {
    * 3.37(б): the core's `SpellHistory::EraseCooldown` (SpellHistory.h:142-146), behind a reset
    * (`SMSG_CLEAR_COOLDOWN`) and a modification past now (`SMSG_MODIFY_COOLDOWN`): the spell's entry
    * goes, and its category's shared lockout with it, whichever spell of the category set that.
+   * @internal
    */
-  #eraseCooldown(spellId: number): void {
+  eraseCooldown(spellId: number): void {
     this.#clearCooldown(spellId);
     const categoryId = this.spellCategories.get(spellId);
     if (categoryId !== undefined && categoryId !== 0) {
@@ -3312,7 +3173,7 @@ export class WorldClient {
     if (this.#closed || !this.state.objects.has(guid)) return;
     this.#pendingGossipGuid = guid;
     this.pendingGossipServiceGuid = 0n;
-    this.#connection.send(OPCODES.CMSG_GOSSIP_HELLO, buildGossipHello(guid));
+    this.connection.send(OPCODES.CMSG_GOSSIP_HELLO, buildGossipHello(guid));
   }
 
   selectGossipOption(optionId: number, code?: string): void {
@@ -3321,7 +3182,7 @@ export class WorldClient {
     if (this.#closed || !gossip || !option) return;
     this.#pendingGossipGuid = gossip.guid;
     this.pendingGossipServiceGuid = gossip.guid;
-    this.#connection.send(OPCODES.CMSG_GOSSIP_SELECT_OPTION, buildGossipSelect(gossip.guid, gossip.menuId, optionId, option.coded ? code ?? "" : undefined));
+    this.connection.send(OPCODES.CMSG_GOSSIP_SELECT_OPTION, buildGossipSelect(gossip.guid, gossip.menuId, optionId, option.coded ? code ?? "" : undefined));
   }
 
   closeGossip(): void {
@@ -3349,13 +3210,13 @@ export class WorldClient {
     this.#pendingGossipGuid = 0n;
     this.pendingGossipServiceGuid = 0n;
     this.#pendingQuestGiverGuid = guid;
-    this.#connection.send(OPCODES.CMSG_QUESTGIVER_HELLO, buildQuestGiverHello(guid));
+    this.connection.send(OPCODES.CMSG_QUESTGIVER_HELLO, buildQuestGiverHello(guid));
   }
 
   openQuest(guid: bigint, questId: number, completion: boolean): void {
     if (this.#closed) return;
     this.questMessage = undefined;
-    this.#connection.send(
+    this.connection.send(
       completion ? OPCODES.CMSG_QUESTGIVER_COMPLETE_QUEST : OPCODES.CMSG_QUESTGIVER_QUERY_QUEST,
       completion ? buildQuestAction(guid, questId) : buildQuestQuery(guid, questId),
     );
@@ -3363,21 +3224,21 @@ export class WorldClient {
 
   acceptQuest(): void {
     if (this.#closed || this.questDialog?.kind !== "details") return;
-    this.#connection.send(OPCODES.CMSG_QUESTGIVER_ACCEPT_QUEST, buildQuestAccept(this.questDialog.guid, this.questDialog.questId));
+    this.connection.send(OPCODES.CMSG_QUESTGIVER_ACCEPT_QUEST, buildQuestAccept(this.questDialog.guid, this.questDialog.questId));
   }
 
   requestQuestReward(): void {
     if (this.#closed || this.questDialog?.kind !== "request-items" || !this.questDialog.canComplete) return;
-    this.#connection.send(OPCODES.CMSG_QUESTGIVER_REQUEST_REWARD, buildQuestAction(this.questDialog.guid, this.questDialog.questId));
+    this.connection.send(OPCODES.CMSG_QUESTGIVER_REQUEST_REWARD, buildQuestAction(this.questDialog.guid, this.questDialog.questId));
   }
 
   chooseQuestReward(choice: number): void {
     if (this.#closed || this.questDialog?.kind !== "reward") return;
-    this.#connection.send(OPCODES.CMSG_QUESTGIVER_CHOOSE_REWARD, buildQuestChooseReward(this.questDialog.guid, this.questDialog.questId, choice));
+    this.connection.send(OPCODES.CMSG_QUESTGIVER_CHOOSE_REWARD, buildQuestChooseReward(this.questDialog.guid, this.questDialog.questId, choice));
   }
 
   closeQuest(): void {
-    if (!this.#closed) this.#connection.send(OPCODES.CMSG_QUESTGIVER_CANCEL);
+    if (!this.#closed) this.connection.send(OPCODES.CMSG_QUESTGIVER_CANCEL);
     this.#pendingQuestGiverGuid = 0n;
     this.questList = undefined;
     this.questDialog = undefined;
@@ -3397,7 +3258,7 @@ export class WorldClient {
     if (known !== undefined) return known ?? undefined;
     if (this.#closed || this.#requestedGameObjects.has(entry)) return undefined;
     this.#requestedGameObjects.add(entry);
-    this.#connection.send(OPCODES.CMSG_GAMEOBJECT_QUERY, buildGameObjectQuery(entry, guid));
+    this.connection.send(OPCODES.CMSG_GAMEOBJECT_QUERY, buildGameObjectQuery(entry, guid));
     return undefined;
   }
 
@@ -3429,7 +3290,8 @@ export class WorldClient {
     return promise;
   }
 
-  #settleGameObjectTemplateWaiters(entry: number, template: GameObjectTemplate | undefined): void {
+  /** @internal */
+  settleGameObjectTemplateWaiters(entry: number, template: GameObjectTemplate | undefined): void {
     for (const [guid, waiter] of this.#gameObjectTemplateWaiters) {
       if (waiter.entry !== entry) continue;
       this.#gameObjectTemplateWaiters.delete(guid);
@@ -3472,7 +3334,7 @@ export class WorldClient {
       this.onAurasChanged?.();
     }
     const cast = this.casts.get(guid);
-    if (cast) this.#endCast(guid, cast.spellId, "interrupted", cast.castCount);
+    if (cast) this.endCast(guid, cast.spellId, "interrupted", cast.castCount);
     this.taxiNodeStatus.delete(guid);
     this.lootOwnersByUnit.delete(guid); // 5.28 (L6)
     this.spiritHealerTimers.delete(guid);
@@ -3521,8 +3383,8 @@ export class WorldClient {
   useGameObject(guid: bigint): void {
     const object = this.state.objects.get(guid);
     if (this.#closed || !object || object.typeId !== 5) return;
-    this.#connection.send(OPCODES.CMSG_GAMEOBJ_USE, buildGameObjectUse(guid));
-    this.#connection.send(OPCODES.CMSG_GAMEOBJ_REPORT_USE, buildGameObjectReportUse(guid));
+    this.connection.send(OPCODES.CMSG_GAMEOBJ_USE, buildGameObjectUse(guid));
+    this.connection.send(OPCODES.CMSG_GAMEOBJ_REPORT_USE, buildGameObjectReportUse(guid));
   }
 
   /**
@@ -3541,7 +3403,7 @@ export class WorldClient {
     const entry = object.fields.get(UPDATE_FIELDS.OBJECT_FIELD_ENTRY.offset) ?? 0;
     if (entry !== 0) this.gameObjectTemplate(entry, guid);
     this.events.emit("ITEM_TEXT_OPENED", { kind: "object", guid });
-    this.#connection.send(OPCODES.CMSG_GAMEOBJ_REPORT_USE, buildGameObjectReportUse(guid));
+    this.connection.send(OPCODES.CMSG_GAMEOBJ_REPORT_USE, buildGameObjectReportUse(guid));
   }
 
   /**
@@ -3556,37 +3418,8 @@ export class WorldClient {
     if (this.#closed || !object || object.typeId !== 5 || spellId <= 0) return;
     this.#cancelMountBeforeCast();
     this.#castCount = (this.#castCount + 1) & 0xff;
-    this.#connection.send(OPCODES.CMSG_CAST_SPELL, buildCastSpellOnGameObject(spellId, this.#castCount, guid));
+    this.connection.send(OPCODES.CMSG_CAST_SPELL, buildCastSpellOnGameObject(spellId, this.#castCount, guid));
     this.#trackPendingCast(spellId, this.#castCount, 0, false, guid);
-  }
-
-  #handleGameObject(packet: WorldPacket): boolean {
-    if (packet.opcode === OPCODES.SMSG_GAMEOBJECT_QUERY_RESPONSE) {
-      const template = parseGameObjectQueryResponse(packet.payload);
-      // A miss is stored as null so the entry is never asked for twice.
-      const reader = new PacketReader(packet.payload);
-      const entry = template?.entry ?? (reader.u32() & 0x7fffffff);
-      this.gameObjectTemplates.set(entry, template ?? null);
-      this.#settleGameObjectTemplateWaiters(entry, template);
-      this.onGameObjectsChanged?.();
-      this.events.emit("QUERY_CACHE_CHANGED", { kind: "gameObject", id: entry });
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_GAMEOBJECT_CUSTOM_ANIM) {
-      const custom = parseGameObjectCustomAnim(packet.payload);
-      this.onGameObjectAnimation?.(custom.guid, custom.animation);
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_GAMEOBJECT_DESPAWN_ANIM) {
-      // The only warning a mined vein gives that it is going; the destroy update comes later.
-      // 11.11 (6.03): and only that removes it. Wow.exe's handler (0x0070bef0) plays the model's Despawn and nothing
-      // more (GameObjectAnimation.ts, GO_DESPAWN_ANIM_INDEX); the clip pins the object past its destroy until it ends.
-      // GameObject::Delete sends this, then the object leaves the map and its destroy follows (GameObject.cpp:1001).
-      const guid = parseGameObjectDespawnAnim(packet.payload);
-      this.onGameObjectAnimation?.(guid, GO_DESPAWN_ANIM_INDEX);
-      return true;
-    }
-    return false;
   }
 
   openLoot(guid: bigint): void {
@@ -3595,18 +3428,18 @@ export class WorldClient {
     // finished. Sending it anyway was a silent no-op.
     const object = this.state.objects.get(guid);
     if (this.#closed || !object || object.typeId === 5) return;
-    this.#connection.send(OPCODES.CMSG_LOOT, buildLootRequest(guid));
+    this.connection.send(OPCODES.CMSG_LOOT, buildLootRequest(guid));
   }
 
   takeLootSlot(index: number): void {
     const slot = this.loot?.slots.find((candidate) => candidate.index === index);
     if (this.#closed || !slot || !isLootSlotTakeable(slot)) return;
-    this.#connection.send(OPCODES.CMSG_AUTOSTORE_LOOT_ITEM, buildAutostoreLootItem(index));
+    this.connection.send(OPCODES.CMSG_AUTOSTORE_LOOT_ITEM, buildAutostoreLootItem(index));
   }
 
   takeLootMoney(): void {
     if (this.#closed || !this.loot || this.loot.gold <= 0) return;
-    this.#connection.send(OPCODES.CMSG_LOOT_MONEY, buildLootMoney());
+    this.connection.send(OPCODES.CMSG_LOOT_MONEY, buildLootMoney());
   }
 
   /**
@@ -3625,7 +3458,7 @@ export class WorldClient {
     const guid = this.loot?.guid;
     this.loot = undefined;
     this.onLootChanged?.();
-    if (!this.#closed && guid !== undefined) this.#connection.send(OPCODES.CMSG_LOOT_RELEASE, buildLootRelease(guid));
+    if (!this.#closed && guid !== undefined) this.connection.send(OPCODES.CMSG_LOOT_RELEASE, buildLootRelease(guid));
   }
 
   /** Releases the spirit after death, which turns the character into a ghost at the graveyard. */
@@ -3636,17 +3469,17 @@ export class WorldClient {
     this.corpse = undefined;
     this.corpseReclaimDelay = 0;
     this.onDeathChanged?.();
-    this.#connection.send(OPCODES.CMSG_REPOP_REQUEST, buildRepopRequest());
+    this.connection.send(OPCODES.CMSG_REPOP_REQUEST, buildRepopRequest());
     this.queryCorpse();
   }
 
   queryCorpse(): void {
-    if (!this.#closed) this.#connection.send(OPCODES.MSG_CORPSE_QUERY, buildCorpseQuery());
+    if (!this.#closed) this.connection.send(OPCODES.MSG_CORPSE_QUERY, buildCorpseQuery());
   }
 
   /** Runs back to the body and revives. The server resolves the corpse itself and ignores the GUID. */
   reclaimCorpse(corpseGuid = 0n): void {
-    if (!this.#closed) this.#connection.send(OPCODES.CMSG_RECLAIM_CORPSE, buildReclaimCorpse(corpseGuid));
+    if (!this.#closed) this.connection.send(OPCODES.CMSG_RECLAIM_CORPSE, buildReclaimCorpse(corpseGuid));
   }
 
   /**
@@ -3655,20 +3488,20 @@ export class WorldClient {
    * (SpellHandler.cpp:575-587) casts that spell and clears the field itself.
    */
   useSelfResurrection(): void {
-    if (!this.#closed) this.#connection.send(OPCODES.CMSG_SELF_RES);
+    if (!this.#closed) this.connection.send(OPCODES.CMSG_SELF_RES);
   }
 
   answerResurrect(accept: boolean): void {
     const request = this.resurrectRequest;
     if (this.#closed || !request) return;
     this.resurrectRequest = undefined;
-    this.#connection.send(OPCODES.CMSG_RESURRECT_RESPONSE, buildResurrectResponse(request.casterGuid, accept));
+    this.connection.send(OPCODES.CMSG_RESURRECT_RESPONSE, buildResurrectResponse(request.casterGuid, accept));
     this.onDeathChanged?.();
   }
 
   /** Revives at a spirit healer, which costs durability and applies resurrection sickness. */
   activateSpiritHealer(guid: bigint): void {
-    if (!this.#closed) this.#connection.send(OPCODES.CMSG_SPIRIT_HEALER_ACTIVATE, buildSpiritHealerActivate(guid));
+    if (!this.#closed) this.connection.send(OPCODES.CMSG_SPIRIT_HEALER_ACTIVATE, buildSpiritHealerActivate(guid));
   }
 
   /** Milliseconds still to wait before the corpse can be reclaimed, counted down locally. */
@@ -3683,7 +3516,7 @@ export class WorldClient {
     this.#pendingGossipGuid = 0n;
     this.pendingGossipServiceGuid = 0n;
     this.#pendingVendorGuid = guid;
-    this.#connection.send(OPCODES.CMSG_LIST_INVENTORY, buildListInventory(guid));
+    this.connection.send(OPCODES.CMSG_LIST_INVENTORY, buildListInventory(guid));
   }
 
   /** `slot` is the one based number from the vendor list; `count` is in purchase units. */
@@ -3691,7 +3524,7 @@ export class WorldClient {
     const vendor = this.vendor;
     const item = vendor?.items.find((candidate) => candidate.slot === slot);
     if (this.#closed || !vendor || !item || count < 1) return;
-    this.#connection.send(OPCODES.CMSG_BUY_ITEM, buildBuyItem(vendor.guid, item.itemId, slot, count));
+    this.connection.send(OPCODES.CMSG_BUY_ITEM, buildBuyItem(vendor.guid, item.itemId, slot, count));
   }
 
   /**
@@ -3702,20 +3535,20 @@ export class WorldClient {
   buyFromVendorInSlot(slot: number, itemId: number, bagGuid: bigint, bagSlot: number, count = 1): boolean {
     const vendor = this.vendor;
     if (this.#closed || !vendor || bagGuid === 0n || !Number.isInteger(bagSlot) || bagSlot < 0 || bagSlot > 0xff) return false;
-    this.#connection.send(OPCODES.CMSG_BUY_ITEM_IN_SLOT, buildBuyItemInSlot(vendor.guid, itemId, slot, bagGuid, bagSlot, count));
+    this.connection.send(OPCODES.CMSG_BUY_ITEM_IN_SLOT, buildBuyItemInSlot(vendor.guid, itemId, slot, bagGuid, bagSlot, count));
     return true;
   }
 
   sellToVendor(itemGuid: bigint, count = 0): void {
     const vendor = this.vendor;
     if (this.#closed || !vendor || itemGuid === 0n) return;
-    this.#connection.send(OPCODES.CMSG_SELL_ITEM, buildSellItem(vendor.guid, itemGuid, count));
+    this.connection.send(OPCODES.CMSG_SELL_ITEM, buildSellItem(vendor.guid, itemGuid, count));
   }
 
   buybackFromVendor(slot: number): void {
     const vendor = this.vendor;
     if (this.#closed || !vendor) return;
-    this.#connection.send(OPCODES.CMSG_BUYBACK_ITEM, buildBuybackItem(vendor.guid, slot));
+    this.connection.send(OPCODES.CMSG_BUYBACK_ITEM, buildBuybackItem(vendor.guid, slot));
   }
 
   /**
@@ -3726,7 +3559,7 @@ export class WorldClient {
   repairAtVendor(itemGuid: bigint, guildBank: boolean): void {
     const vendor = this.vendor;
     if (this.#closed || !vendor) return;
-    this.#connection.send(OPCODES.CMSG_REPAIR_ITEM, buildRepairItem(vendor.guid, itemGuid, guildBank));
+    this.connection.send(OPCODES.CMSG_REPAIR_ITEM, buildRepairItem(vendor.guid, itemGuid, guildBank));
   }
 
   closeVendor(): void {
@@ -3751,7 +3584,7 @@ export class WorldClient {
     const template = this.itemTemplate(item.fields.get(UPDATE_FIELDS.OBJECT_FIELD_ENTRY.offset) ?? 0);
     if (!template || ((template.flags ?? 0) & ITEM_FLAG_ITEM_PURCHASE_RECORD) === 0) return false;
     if (!this.itemRefunds.shouldAsk(guid)) return false;
-    this.#connection.send(OPCODES.CMSG_ITEM_REFUND_INFO, buildItemRefundInfo(guid));
+    this.connection.send(OPCODES.CMSG_ITEM_REFUND_INFO, buildItemRefundInfo(guid));
     return true;
   }
 
@@ -3780,37 +3613,8 @@ export class WorldClient {
   refundItem(guid: bigint): "ERR_INTERNAL_BAG_ERROR" | undefined {
     if (this.#closed) return undefined;
     if (!this.state.objects.has(guid) || !this.itemRefunds.info.has(guid) || !this.vendor) return "ERR_INTERNAL_BAG_ERROR";
-    this.#connection.send(OPCODES.CMSG_ITEM_REFUND, buildItemRefund(guid));
+    this.connection.send(OPCODES.CMSG_ITEM_REFUND, buildItemRefund(guid));
     return undefined;
-  }
-
-  /** The refund packets (Wow.exe 0x006d1650, 0x006d9b40). */
-  #handleItemRefund(packet: WorldPacket): void {
-    if (packet.opcode === OPCODES.SMSG_ITEM_REFUND_INFO_RESPONSE) {
-      const { guid, info } = parseItemRefundInfo(packet.payload);
-      if (!this.itemRefunds.accept(guid, info, this.state.objects.has(guid))) return;
-      // The client asks its item cache for each cost item as the record lands (0x0067ca30 with
-      // the query flag), so GetContainerItemPurchaseItem can link them.
-      for (const cost of info.items) if (cost.itemId > 0 && cost.count > 0) this.itemTemplate(cost.itemId);
-      this.onVendorChanged?.();
-      return;
-    }
-    const result = parseItemRefundResult(packet.payload);
-    const self = this.state.objects.get(this.state.selfGuid ?? 0n);
-    const messages = itemRefundMessages(result, {
-      honor: self?.fields.get(UPDATE_FIELDS.PLAYER_FIELD_HONOR_CURRENCY.offset) ?? 0,
-      arena: self?.fields.get(UPDATE_FIELDS.PLAYER_FIELD_ARENA_CURRENCY.offset) ?? 0,
-      itemName: (itemId) => {
-        const template = this.itemTemplates.get(itemId);
-        return template?.name ? template.name : undefined;
-      },
-    });
-    for (const line of messages.lines) this.systemChat(line);
-    if (messages.error) {
-      this.itemMessage = { text: formatGlobalStringByName(messages.error, [], messages.error), error: true };
-      this.onItemMessage?.();
-      this.events.emit("ITEM_REFUND_ERROR", { error: messages.error });
-    }
   }
 
   openTrainer(guid: bigint): void {
@@ -3819,14 +3623,14 @@ export class WorldClient {
     this.#pendingGossipGuid = 0n;
     this.pendingGossipServiceGuid = 0n;
     this.#pendingTrainerGuid = guid;
-    this.#connection.send(OPCODES.CMSG_TRAINER_LIST, buildTrainerList(guid));
+    this.connection.send(OPCODES.CMSG_TRAINER_LIST, buildTrainerList(guid));
   }
 
   learnFromTrainer(spellId: number): void {
     const trainer = this.trainer;
     const spell = trainer?.spells.find((candidate) => candidate.spellId === spellId && candidate.usable === TRAINER_SPELL_AVAILABLE);
     if (this.#closed || !trainer || !spell) return;
-    this.#connection.send(OPCODES.CMSG_TRAINER_BUY_SPELL, buildTrainerBuySpell(trainer.guid, spellId));
+    this.connection.send(OPCODES.CMSG_TRAINER_BUY_SPELL, buildTrainerBuySpell(trainer.guid, spellId));
   }
 
   closeTrainer(): void {
@@ -3840,7 +3644,7 @@ export class WorldClient {
 
   /** Equips the item in the given container slot into whatever slot fits. */
   equipItem(bag: number, slot: number): void {
-    if (!this.#closed) this.#connection.send(OPCODES.CMSG_AUTOEQUIP_ITEM, buildAutoEquipItem(bag, slot));
+    if (!this.#closed) this.connection.send(OPCODES.CMSG_AUTOEQUIP_ITEM, buildAutoEquipItem(bag, slot));
   }
 
   /**
@@ -3852,7 +3656,7 @@ export class WorldClient {
     if (this.#closed) return false;
     const inventory = playerInventory(this.state);
     if (!inventory || !slotAt(inventory, giftBag, giftSlot)?.item) return false;
-    this.#connection.send(OPCODES.CMSG_WRAP_ITEM, buildWrapItem(giftBag, giftSlot, itemBag, itemSlot));
+    this.connection.send(OPCODES.CMSG_WRAP_ITEM, buildWrapItem(giftBag, giftSlot, itemBag, itemSlot));
     return true;
   }
 
@@ -3863,7 +3667,7 @@ export class WorldClient {
    */
   setAmmo(entry: number): void {
     if (this.#closed || !Number.isInteger(entry) || entry < 0 || entry > 0xffff_ffff) return;
-    this.#connection.send(OPCODES.CMSG_SET_AMMO, buildSetAmmo(entry));
+    this.connection.send(OPCODES.CMSG_SET_AMMO, buildSetAmmo(entry));
   }
 
   /** Chooses the server's open-item path for loot containers and wrapped gifts. */
@@ -3877,22 +3681,22 @@ export class WorldClient {
       const instanceFlags = item.fields.get(UPDATE_FIELDS.ITEM_FIELD_FLAGS.offset);
       const template = this.itemTemplates.get(entry);
       if (itemOpensForLoot(instanceFlags, template?.flags)) {
-        this.#pendingItemUses.delete(itemGuid);
-        this.#connection.send(OPCODES.CMSG_OPEN_ITEM, buildOpenItem(bag, slot));
+        this.pendingItemUses.delete(itemGuid);
+        this.connection.send(OPCODES.CMSG_OPEN_ITEM, buildOpenItem(bag, slot));
         return;
       }
       if (entry !== 0 && template === undefined) {
         // The same right click can mean a consumable or a container. Ask the realm instead of
         // guessing; the reply resumes only if the very same item still occupies this slot.
-        this.#pendingItemUses.set(itemGuid, { bag, slot, entry });
+        this.pendingItemUses.set(itemGuid, { bag, slot, entry });
         this.itemTemplate(entry);
         return;
       }
     }
-    this.#pendingItemUses.delete(itemGuid);
+    this.pendingItemUses.delete(itemGuid);
     // The realm chooses the item's spell; zero is the logged spell id, with a no-target cast.
     const castCount = ++this.#useCount & 0xff;
-    this.#connection.send(OPCODES.CMSG_USE_ITEM, buildUseItem(bag, slot, castCount, 0, itemGuid));
+    this.connection.send(OPCODES.CMSG_USE_ITEM, buildUseItem(bag, slot, castCount, 0, itemGuid));
     this.#trackCarriedItemUse(bag, slot, itemGuid, castCount); // 5.30
   }
 
@@ -3916,7 +3720,7 @@ export class WorldClient {
       return;
     }
     const castCount = ++this.#useCount & 0xff;
-    this.#connection.send(OPCODES.CMSG_USE_ITEM, buildUseItem(bag, slot, castCount, 0, itemGuid, destination));
+    this.connection.send(OPCODES.CMSG_USE_ITEM, buildUseItem(bag, slot, castCount, 0, itemGuid, destination));
     this.#trackCarriedItemUse(bag, slot, itemGuid, castCount); // 5.30
   }
 
@@ -3928,38 +3732,38 @@ export class WorldClient {
   useGlyphItem(bag: number, slot: number, itemGuid: bigint, glyphIndex: number): void {
     if (this.#closed || !Number.isInteger(glyphIndex) || glyphIndex < 0 || glyphIndex >= MAX_GLYPH_SLOTS) return;
     const castCount = ++this.#useCount & 0xff;
-    this.#connection.send(OPCODES.CMSG_USE_ITEM, buildUseItem(bag, slot, castCount, 0, itemGuid, undefined, glyphIndex));
+    this.connection.send(OPCODES.CMSG_USE_ITEM, buildUseItem(bag, slot, castCount, 0, itemGuid, undefined, glyphIndex));
     this.#trackCarriedItemUse(bag, slot, itemGuid, castCount); // 5.30
   }
 
   /** A count of zero destroys the whole stack, which is what the original client sends. */
   destroyItem(bag: number, slot: number, count = 0): void {
-    if (!this.#closed) this.#connection.send(OPCODES.CMSG_DESTROYITEM, buildDestroyItem(bag, slot, count));
+    if (!this.#closed) this.connection.send(OPCODES.CMSG_DESTROYITEM, buildDestroyItem(bag, slot, count));
   }
 
   /** Only stages a request; the realm consumes gems and supplies the resulting enchantments. */
   socketGems(itemGuid: bigint, gems: readonly [bigint, bigint, bigint]): void {
-    if (!this.#closed) this.#connection.send(OPCODES.CMSG_SOCKET_GEMS, buildSocketGems(itemGuid, gems));
+    if (!this.#closed) this.connection.send(OPCODES.CMSG_SOCKET_GEMS, buildSocketGems(itemGuid, gems));
   }
 
   /** Moves an item, choosing the right opcode for whether either end is the player inventory. */
   moveItem(sourceBag: number, sourceSlot: number, destinationBag: number, destinationSlot: number): void {
     if (this.#closed) return;
     if (sourceBag === INVENTORY_SLOT_BAG_0 && destinationBag === INVENTORY_SLOT_BAG_0) {
-      this.#connection.send(OPCODES.CMSG_SWAP_INV_ITEM, buildSwapInvItem(sourceSlot, destinationSlot));
+      this.connection.send(OPCODES.CMSG_SWAP_INV_ITEM, buildSwapInvItem(sourceSlot, destinationSlot));
       return;
     }
-    this.#connection.send(OPCODES.CMSG_SWAP_ITEM, buildSwapItem(sourceBag, sourceSlot, destinationBag, destinationSlot));
+    this.connection.send(OPCODES.CMSG_SWAP_ITEM, buildSwapItem(sourceBag, sourceSlot, destinationBag, destinationSlot));
   }
 
   /** Moves an item into the first free slot of a bag. */
   storeItemInBag(sourceBag: number, sourceSlot: number, destinationBag: number): void {
-    if (!this.#closed) this.#connection.send(OPCODES.CMSG_AUTOSTORE_BAG_ITEM, buildAutoStoreBagItem(sourceBag, sourceSlot, destinationBag));
+    if (!this.#closed) this.connection.send(OPCODES.CMSG_AUTOSTORE_BAG_ITEM, buildAutoStoreBagItem(sourceBag, sourceSlot, destinationBag));
   }
 
   splitItem(sourceBag: number, sourceSlot: number, destinationBag: number, destinationSlot: number, count: number): void {
     if (this.#closed || count < 1) return;
-    this.#connection.send(OPCODES.CMSG_SPLIT_ITEM, buildSplitItem(sourceBag, sourceSlot, destinationBag, destinationSlot, count));
+    this.connection.send(OPCODES.CMSG_SPLIT_ITEM, buildSplitItem(sourceBag, sourceSlot, destinationBag, destinationSlot, count));
   }
 
   /** The racial language of the logged in character; the server rejects the universal one. */
@@ -3987,7 +3791,7 @@ export class WorldClient {
     if (this.#closed || (!text && type !== CHAT_MSG_AFK && type !== CHAT_MSG_DND)) return;
     const lang = language !== undefined && Number.isInteger(language) && language > 0 && language < 0xffff_ffff
       ? language : this.chatLanguage;
-    this.#connection.send(OPCODES.CMSG_MESSAGECHAT, buildChatMessage(type, lang, text, target));
+    this.connection.send(OPCODES.CMSG_MESSAGECHAT, buildChatMessage(type, lang, text, target));
   }
 
   /**
@@ -3999,69 +3803,69 @@ export class WorldClient {
    */
   sendTextEmote(textEmoteId: number, target = 0n): void {
     if (this.#closed) return;
-    this.#connection.send(OPCODES.CMSG_TEXT_EMOTE, buildTextEmote(textEmoteId, 0, target));
+    this.connection.send(OPCODES.CMSG_TEXT_EMOTE, buildTextEmote(textEmoteId, 0, target));
   }
 
   joinChannel(name: string, password = ""): void {
-    if (!this.#closed && name) this.#connection.send(OPCODES.CMSG_JOIN_CHANNEL, buildJoinChannel(0, name, password));
+    if (!this.#closed && name) this.connection.send(OPCODES.CMSG_JOIN_CHANNEL, buildJoinChannel(0, name, password));
   }
 
   leaveChannel(name: string): void {
-    if (!this.#closed && name) this.#connection.send(OPCODES.CMSG_LEAVE_CHANNEL, buildLeaveChannel(0, name));
+    if (!this.#closed && name) this.connection.send(OPCODES.CMSG_LEAVE_CHANNEL, buildLeaveChannel(0, name));
   }
 
   kickChannelMember(channel: string, name: string): void {
-    if (!this.#closed && channel && name) this.#connection.send(OPCODES.CMSG_CHANNEL_KICK, buildChannelKick(channel, name));
+    if (!this.#closed && channel && name) this.connection.send(OPCODES.CMSG_CHANNEL_KICK, buildChannelKick(channel, name));
   }
 
   banChannelMember(channel: string, name: string): void {
-    if (!this.#closed && channel && name) this.#connection.send(OPCODES.CMSG_CHANNEL_BAN, buildChannelBan(channel, name));
+    if (!this.#closed && channel && name) this.connection.send(OPCODES.CMSG_CHANNEL_BAN, buildChannelBan(channel, name));
   }
 
   unbanChannelMember(channel: string, name: string): void {
-    if (!this.#closed && channel && name) this.#connection.send(OPCODES.CMSG_CHANNEL_UNBAN, buildChannelUnban(channel, name));
+    if (!this.#closed && channel && name) this.connection.send(OPCODES.CMSG_CHANNEL_UNBAN, buildChannelUnban(channel, name));
   }
 
   inviteChannelMember(channel: string, name: string): void {
-    if (!this.#closed && channel && name) this.#connection.send(OPCODES.CMSG_CHANNEL_INVITE, buildChannelInvite(channel, name));
+    if (!this.#closed && channel && name) this.connection.send(OPCODES.CMSG_CHANNEL_INVITE, buildChannelInvite(channel, name));
   }
 
   setChannelOwner(channel: string, name: string): void {
-    if (!this.#closed && channel && name) this.#connection.send(OPCODES.CMSG_CHANNEL_SET_OWNER, buildChannelSetOwner(channel, name));
+    if (!this.#closed && channel && name) this.connection.send(OPCODES.CMSG_CHANNEL_SET_OWNER, buildChannelSetOwner(channel, name));
   }
 
   setChannelPassword(channel: string, password: string): void {
-    if (!this.#closed && channel) this.#connection.send(OPCODES.CMSG_CHANNEL_PASSWORD, buildChannelPassword(channel, password));
+    if (!this.#closed && channel) this.connection.send(OPCODES.CMSG_CHANNEL_PASSWORD, buildChannelPassword(channel, password));
   }
 
   setChannelModerator(channel: string, name: string): void {
-    if (!this.#closed && channel && name) this.#connection.send(OPCODES.CMSG_CHANNEL_MODERATOR, buildChannelSetModerator(channel, name));
+    if (!this.#closed && channel && name) this.connection.send(OPCODES.CMSG_CHANNEL_MODERATOR, buildChannelSetModerator(channel, name));
   }
 
   unsetChannelModerator(channel: string, name: string): void {
-    if (!this.#closed && channel && name) this.#connection.send(OPCODES.CMSG_CHANNEL_UNMODERATOR, buildChannelUnmoderator(channel, name));
+    if (!this.#closed && channel && name) this.connection.send(OPCODES.CMSG_CHANNEL_UNMODERATOR, buildChannelUnmoderator(channel, name));
   }
 
   muteChannelMember(channel: string, name: string): void {
-    if (!this.#closed && channel && name) this.#connection.send(OPCODES.CMSG_CHANNEL_MUTE, buildChannelMute(channel, name));
+    if (!this.#closed && channel && name) this.connection.send(OPCODES.CMSG_CHANNEL_MUTE, buildChannelMute(channel, name));
   }
 
   unmuteChannelMember(channel: string, name: string): void {
-    if (!this.#closed && channel && name) this.#connection.send(OPCODES.CMSG_CHANNEL_UNMUTE, buildChannelUnmute(channel, name));
+    if (!this.#closed && channel && name) this.connection.send(OPCODES.CMSG_CHANNEL_UNMUTE, buildChannelUnmute(channel, name));
   }
 
   toggleChannelAnnounce(channel: string): void {
-    if (!this.#closed && channel) this.#connection.send(OPCODES.CMSG_CHANNEL_ANNOUNCEMENTS, buildChannelAnnounce(channel));
+    if (!this.#closed && channel) this.connection.send(OPCODES.CMSG_CHANNEL_ANNOUNCEMENTS, buildChannelAnnounce(channel));
   }
 
   requestChannelList(channel: string): void {
-    if (!this.#closed && channel) this.#connection.send(OPCODES.CMSG_CHANNEL_LIST, buildChannelList(channel));
+    if (!this.#closed && channel) this.connection.send(OPCODES.CMSG_CHANNEL_LIST, buildChannelList(channel));
   }
 
   /** Asks the server for a player name, at most once per GUID. */
   requestName(guid: bigint): void {
     if (this.#closed || !this.names.shouldQuery(guid)) return;
-    this.#connection.send(OPCODES.CMSG_NAME_QUERY, buildNameQuery(guid));
+    this.connection.send(OPCODES.CMSG_NAME_QUERY, buildNameQuery(guid));
   }
 
   /**
@@ -4092,24 +3896,24 @@ export class WorldClient {
   }
 
   inviteToGroup(name: string): void {
-    if (!this.#closed && name) this.#connection.send(OPCODES.CMSG_GROUP_INVITE, buildGroupInvite(name));
+    if (!this.#closed && name) this.connection.send(OPCODES.CMSG_GROUP_INVITE, buildGroupInvite(name));
   }
 
   answerGroupInvite(accept: boolean): void {
     if (this.#closed || !this.groupInvite) return;
     this.groupInvite = undefined;
-    if (accept) this.#connection.send(OPCODES.CMSG_GROUP_ACCEPT, buildGroupAccept());
-    else this.#connection.send(OPCODES.CMSG_GROUP_DECLINE);
+    if (accept) this.connection.send(OPCODES.CMSG_GROUP_ACCEPT, buildGroupAccept());
+    else this.connection.send(OPCODES.CMSG_GROUP_DECLINE);
     this.onGroupChanged?.();
   }
 
   removeFromGroup(guid: bigint, reason = ""): void {
-    if (!this.#closed) this.#connection.send(OPCODES.CMSG_GROUP_UNINVITE_GUID, buildGroupUninvite(guid, reason));
+    if (!this.#closed) this.connection.send(OPCODES.CMSG_GROUP_UNINVITE_GUID, buildGroupUninvite(guid, reason));
   }
 
   /** Leaving and disbanding are the same opcode; the server decides by who sent it. */
   leaveGroup(): void {
-    if (!this.#closed) this.#connection.send(OPCODES.CMSG_GROUP_DISBAND);
+    if (!this.#closed) this.connection.send(OPCODES.CMSG_GROUP_DISBAND);
   }
 
   /**
@@ -4118,7 +3922,7 @@ export class WorldClient {
    * `SMSG_INSTANCE_RESET`; in a group, one that cannot answers `SMSG_INSTANCE_RESET_FAILED`.
    */
   resetInstances(): void {
-    if (!this.#closed) this.#connection.send(OPCODES.CMSG_RESET_INSTANCES);
+    if (!this.#closed) this.connection.send(OPCODES.CMSG_RESET_INSTANCES);
   }
 
   /**
@@ -4127,40 +3931,40 @@ export class WorldClient {
    * (browser/game/AreaTriggers.ts) sends the heartbeat that puts the character inside it first.
    */
   enterAreaTrigger(id: number): void {
-    if (!this.#closed) this.#connection.send(OPCODES.CMSG_AREATRIGGER, buildAreaTrigger(id));
+    if (!this.#closed) this.connection.send(OPCODES.CMSG_AREATRIGGER, buildAreaTrigger(id));
   }
 
   // --- Slice P5: the raid, the rolls, the guild bank, the calendar, contacts and charters. ---
 
   /** Only a leader or an assistant may ask; the server drops it silently from anyone else. */
   startReadyCheck(): void {
-    if (!this.#closed) this.#connection.send(OPCODES.MSG_RAID_READY_CHECK, buildReadyCheckRequest());
+    if (!this.#closed) this.connection.send(OPCODES.MSG_RAID_READY_CHECK, buildReadyCheckRequest());
   }
 
   /** One byte is an answer to a running check, where an empty body would start a new one. */
   answerReadyCheck(ready: boolean): void {
-    if (!this.#closed) this.#connection.send(OPCODES.MSG_RAID_READY_CHECK, buildReadyCheckAnswer(ready));
+    if (!this.#closed) this.connection.send(OPCODES.MSG_RAID_READY_CHECK, buildReadyCheckAnswer(ready));
   }
 
   finishReadyCheck(): void {
     if (this.#closed) return;
-    this.#connection.send(OPCODES.MSG_RAID_READY_CHECK_FINISHED, buildReadyCheckFinished());
+    this.connection.send(OPCODES.MSG_RAID_READY_CHECK_FINISHED, buildReadyCheckFinished());
   }
 
   /** Hands the group over. Only the current leader may ask, and only for a member. */
   setGroupLeader(guid: bigint): void {
-    if (!this.#closed && guid !== 0n) this.#connection.send(OPCODES.CMSG_GROUP_SET_LEADER, buildGroupSetLeader(guid));
+    if (!this.#closed && guid !== 0n) this.connection.send(OPCODES.CMSG_GROUP_SET_LEADER, buildGroupSetLeader(guid));
   }
 
   /** Turns a party into a raid. The server refuses below two members and inside a battleground. */
   convertToRaid(): void {
-    if (!this.#closed) this.#connection.send(OPCODES.CMSG_GROUP_RAID_CONVERT, buildGroupRaidConvert());
+    if (!this.#closed) this.connection.send(OPCODES.CMSG_GROUP_RAID_CONVERT, buildGroupRaidConvert());
   }
 
   /** The assistant flag, which is what lets somebody else mark targets and start a ready check. */
   setPartyAssistant(guid: bigint, apply: boolean): void {
     if (!this.#closed && guid !== 0n) {
-      this.#connection.send(OPCODES.CMSG_GROUP_ASSISTANT_LEADER, buildGroupAssistantLeader(guid, apply));
+      this.connection.send(OPCODES.CMSG_GROUP_ASSISTANT_LEADER, buildGroupAssistantLeader(guid, apply));
     }
   }
 
@@ -4172,42 +3976,42 @@ export class WorldClient {
    */
   setLootMethod(method: number, masterGuid: bigint, threshold: number): void {
     if (this.#closed || method < 0 || method > 4) return;
-    this.#connection.send(OPCODES.CMSG_LOOT_METHOD, buildLootMethod(method, masterGuid, threshold));
+    this.connection.send(OPCODES.CMSG_LOOT_METHOD, buildLootMethod(method, masterGuid, threshold));
   }
 
   /** Moving a raid member between subgroups, which the server does by name rather than by guid. */
   changeSubGroup(name: string, subGroup: number): void {
     if (this.#closed || !name || subGroup < 0 || subGroup >= RAID_SUBGROUPS) return;
-    this.#connection.send(OPCODES.CMSG_GROUP_CHANGE_SUB_GROUP, buildGroupChangeSubGroup(name, subGroup));
+    this.connection.send(OPCODES.CMSG_GROUP_CHANGE_SUB_GROUP, buildGroupChangeSubGroup(name, subGroup));
   }
 
   /** Asks for one member's full stats, for a frame that has only ever seen the summary. */
   requestPartyMemberStats(guid: bigint): void {
     if (!this.#closed && guid !== 0n) {
-      this.#connection.send(OPCODES.CMSG_REQUEST_PARTY_MEMBER_STATS, buildRequestPartyMemberStats(guid));
+      this.connection.send(OPCODES.CMSG_REQUEST_PARTY_MEMBER_STATS, buildRequestPartyMemberStats(guid));
     }
   }
 
   /** Main tank and main assist. The answer comes back as a group list, not as an echo. */
   assignPartyRole(assignment: number, apply: boolean, guid: bigint): void {
-    if (!this.#closed) this.#connection.send(OPCODES.MSG_PARTY_ASSIGNMENT, buildPartyAssignment(assignment, apply, guid));
+    if (!this.#closed) this.connection.send(OPCODES.MSG_PARTY_ASSIGNMENT, buildPartyAssignment(assignment, apply, guid));
   }
 
   requestRaidTargets(): void {
-    if (!this.#closed) this.#connection.send(OPCODES.MSG_RAID_TARGET_UPDATE, buildRaidTargetQuery());
+    if (!this.#closed) this.connection.send(OPCODES.MSG_RAID_TARGET_UPDATE, buildRaidTargetQuery());
   }
 
   /** A zero guid clears the marker. Icons run 0 to 7; `raidTargetName` words them. */
   setRaidTarget(icon: number, guid: bigint): void {
     if (this.#closed || icon < 0 || icon > 7) return;
-    this.#connection.send(OPCODES.MSG_RAID_TARGET_UPDATE, buildSetRaidTarget(icon, guid));
+    this.connection.send(OPCODES.MSG_RAID_TARGET_UPDATE, buildSetRaidTarget(icon, guid));
   }
 
   /** `SetOptOutOfLoot`: pass on every group roll, or take part again. Unchanged is not resent. */
   setOptOutOfLoot(passOnLoot: boolean): void {
     if (this.#closed || this.optOutOfLoot === passOnLoot) return;
     this.optOutOfLoot = passOnLoot;
-    this.#connection.send(OPCODES.CMSG_OPT_OUT_OF_LOOT, buildOptOutOfLoot(passOnLoot));
+    this.connection.send(OPCODES.CMSG_OPT_OUT_OF_LOOT, buildOptOutOfLoot(passOnLoot));
   }
 
   /**
@@ -4216,7 +4020,7 @@ export class WorldClient {
    */
   pingMinimap(x: number, y: number): void {
     if (this.#closed) return;
-    if (this.group) this.#connection.send(OPCODES.MSG_MINIMAP_PING, buildMinimapPing(x, y));
+    if (this.group) this.connection.send(OPCODES.MSG_MINIMAP_PING, buildMinimapPing(x, y));
     const guid = this.state.selfGuid;
     if (guid !== undefined) this.events.emit("MINIMAP_PING", { guid, x: Math.fround(x), y: Math.fround(y) });
   }
@@ -4224,43 +4028,43 @@ export class WorldClient {
   /** The server refuses a backwards range or a maximum above ten thousand, without answering. */
   rollDice(minimum = 1, maximum = 100): void {
     if (this.#closed || minimum > maximum || maximum > 10000) return;
-    this.#connection.send(OPCODES.MSG_RANDOM_ROLL, buildRandomRoll(minimum, maximum));
+    this.connection.send(OPCODES.MSG_RANDOM_ROLL, buildRandomRoll(minimum, maximum));
   }
 
   /** The item guid is the synthetic one the roll was announced with. */
   rollForLoot(itemGuid: bigint, rollType: number): void {
     const roll = this.lootRolls.get(itemGuid);
     if (this.#closed || !roll) return;
-    this.#connection.send(OPCODES.CMSG_LOOT_ROLL, buildLootRoll(itemGuid, roll.start.itemSlot, rollType));
+    this.connection.send(OPCODES.CMSG_LOOT_ROLL, buildLootRoll(itemGuid, roll.start.itemSlot, rollType));
   }
 
   giveMasterLoot(slot: number, targetGuid: bigint): void {
     if (this.#closed || !this.loot) return;
-    this.#connection.send(OPCODES.CMSG_LOOT_MASTER_GIVE, buildLootMasterGive(this.loot.guid, slot, targetGuid));
+    this.connection.send(OPCODES.CMSG_LOOT_MASTER_GIVE, buildLootMasterGive(this.loot.guid, slot, targetGuid));
   }
 
   /** Opens the guild bank at the chest or banker the player is standing at. */
   openGuildBank(bankerGuid: bigint): void {
     if (this.#closed || bankerGuid === 0n) return;
     this.guildBankerGuid = bankerGuid;
-    this.#connection.send(OPCODES.CMSG_GUILD_BANKER_ACTIVATE, buildGuildBankerActivate(bankerGuid, true));
-    this.#connection.send(OPCODES.MSG_GUILD_PERMISSIONS, buildGuildPermissionsQuery());
-    this.#connection.send(OPCODES.MSG_GUILD_BANK_MONEY_WITHDRAWN, buildGuildBankMoneyWithdrawnQuery());
+    this.connection.send(OPCODES.CMSG_GUILD_BANKER_ACTIVATE, buildGuildBankerActivate(bankerGuid, true));
+    this.connection.send(OPCODES.MSG_GUILD_PERMISSIONS, buildGuildPermissionsQuery());
+    this.connection.send(OPCODES.MSG_GUILD_BANK_MONEY_WITHDRAWN, buildGuildBankMoneyWithdrawnQuery());
   }
 
   requestGuildBankTab(tabId: number): void {
     if (this.#closed || this.guildBankerGuid === 0n) return;
-    this.#connection.send(OPCODES.CMSG_GUILD_BANK_QUERY_TAB, buildGuildBankQueryTab(this.guildBankerGuid, tabId, true));
-    this.#connection.send(OPCODES.MSG_QUERY_GUILD_BANK_TEXT, buildGuildBankTextQuery(tabId));
+    this.connection.send(OPCODES.CMSG_GUILD_BANK_QUERY_TAB, buildGuildBankQueryTab(this.guildBankerGuid, tabId, true));
+    this.connection.send(OPCODES.MSG_QUERY_GUILD_BANK_TEXT, buildGuildBankTextQuery(tabId));
   }
 
   /** Tab six is the money log rather than a real tab. */
   requestGuildBankLog(tabId: number): void {
-    if (!this.#closed) this.#connection.send(OPCODES.MSG_GUILD_BANK_LOG_QUERY, buildGuildBankLogQuery(tabId));
+    if (!this.#closed) this.connection.send(OPCODES.MSG_GUILD_BANK_LOG_QUERY, buildGuildBankLogQuery(tabId));
   }
 
   requestGuildEventLog(): void {
-    if (!this.#closed) this.#connection.send(OPCODES.MSG_GUILD_EVENT_LOG_QUERY, buildGuildEventLogQuery());
+    if (!this.#closed) this.connection.send(OPCODES.MSG_GUILD_EVENT_LOG_QUERY, buildGuildEventLogQuery());
   }
 
   /**
@@ -4277,36 +4081,36 @@ export class WorldClient {
   /** Unlocking the next tab. The price climbs steeply and the server checks it, not the client. */
   buyGuildBankTab(tabId: number): void {
     if (this.#closed || this.guildBankerGuid === 0n) return;
-    this.#connection.send(OPCODES.CMSG_GUILD_BANK_BUY_TAB, buildGuildBankBuyTab(this.guildBankerGuid, tabId));
+    this.connection.send(OPCODES.CMSG_GUILD_BANK_BUY_TAB, buildGuildBankBuyTab(this.guildBankerGuid, tabId));
   }
 
   renameGuildBankTab(tabId: number, name: string, icon: string): void {
     if (this.#closed || this.guildBankerGuid === 0n) return;
-    this.#connection.send(
+    this.connection.send(
       OPCODES.CMSG_GUILD_BANK_UPDATE_TAB, buildGuildBankUpdateTab(this.guildBankerGuid, tabId, name, icon));
   }
 
   /** Copper in, copper out. Both are a u32, so one transfer cannot exceed about 429 000 gold. */
   depositGuildBankMoney(copper: number): void {
     if (this.#closed || this.guildBankerGuid === 0n || copper <= 0) return;
-    this.#connection.send(OPCODES.CMSG_GUILD_BANK_DEPOSIT_MONEY, buildGuildBankMoney(this.guildBankerGuid, copper));
+    this.connection.send(OPCODES.CMSG_GUILD_BANK_DEPOSIT_MONEY, buildGuildBankMoney(this.guildBankerGuid, copper));
   }
 
   withdrawGuildBankMoney(copper: number): void {
     if (this.#closed || this.guildBankerGuid === 0n || copper <= 0) return;
-    this.#connection.send(OPCODES.CMSG_GUILD_BANK_WITHDRAW_MONEY, buildGuildBankMoney(this.guildBankerGuid, copper));
+    this.connection.send(OPCODES.CMSG_GUILD_BANK_WITHDRAW_MONEY, buildGuildBankMoney(this.guildBankerGuid, copper));
   }
 
   withdrawGuildBankItem(tabId: number, slotId: number, itemId: number): void {
     if (this.#closed || this.guildBankerGuid === 0n) return;
-    this.#connection.send(
+    this.connection.send(
       OPCODES.CMSG_GUILD_BANK_SWAP_ITEMS,
       buildGuildBankWithdrawItem(this.guildBankerGuid, tabId, slotId, itemId));
   }
 
   depositGuildBankItem(tabId: number, slotId: number, itemId: number, bag: number, bagSlot: number, split = 0): void {
     if (this.#closed || this.guildBankerGuid === 0n) return;
-    this.#connection.send(
+    this.connection.send(
       OPCODES.CMSG_GUILD_BANK_SWAP_ITEMS,
       buildGuildBankDepositItem(this.guildBankerGuid, tabId, slotId, itemId, bag, bagSlot, split));
   }
@@ -4316,7 +4120,7 @@ export class WorldClient {
   /** A vault item into one named bag slot (stock PickupContainerItem with a vault item held). */
   withdrawGuildBankItemTo(tabId: number, slotId: number, itemId: number, bag: number, bagSlot: number, split = 0): void {
     if (this.#closed || this.guildBankerGuid === 0n) return;
-    this.#connection.send(
+    this.connection.send(
       OPCODES.CMSG_GUILD_BANK_SWAP_ITEMS,
       buildGuildBankWithdrawItemTo(this.guildBankerGuid, tabId, slotId, itemId, bag, bagSlot, split));
   }
@@ -4326,7 +4130,7 @@ export class WorldClient {
     fromTab: number, fromSlot: number, fromItemId: number, toTab: number, toSlot: number, toItemId: number, split = 0,
   ): void {
     if (this.#closed || this.guildBankerGuid === 0n) return;
-    this.#connection.send(
+    this.connection.send(
       OPCODES.CMSG_GUILD_BANK_SWAP_ITEMS,
       buildGuildBankMoveItem(this.guildBankerGuid, fromTab, fromSlot, fromItemId, toTab, toSlot, toItemId, split));
   }
@@ -4334,19 +4138,19 @@ export class WorldClient {
   /** CMSG_GUILD_BANK_QUERY_TAB alone: stock asks for a tab's text separately (QueryGuildBankText). */
   queryGuildBankTab(tabId: number): void {
     if (this.#closed || this.guildBankerGuid === 0n) return;
-    this.#connection.send(OPCODES.CMSG_GUILD_BANK_QUERY_TAB, buildGuildBankQueryTab(this.guildBankerGuid, tabId, true));
+    this.connection.send(OPCODES.CMSG_GUILD_BANK_QUERY_TAB, buildGuildBankQueryTab(this.guildBankerGuid, tabId, true));
   }
 
   requestGuildBankText(tabId: number): void {
-    if (!this.#closed) this.#connection.send(OPCODES.MSG_QUERY_GUILD_BANK_TEXT, buildGuildBankTextQuery(tabId));
+    if (!this.#closed) this.connection.send(OPCODES.MSG_QUERY_GUILD_BANK_TEXT, buildGuildBankTextQuery(tabId));
   }
 
   setGuildBankText(tabId: number, text: string): void {
-    if (!this.#closed) this.#connection.send(OPCODES.CMSG_SET_GUILD_BANK_TEXT, buildSetGuildBankText(tabId, text));
+    if (!this.#closed) this.connection.send(OPCODES.CMSG_SET_GUILD_BANK_TEXT, buildSetGuildBankText(tabId, text));
   }
 
   requestGuildBankMoneyWithdrawn(): void {
-    if (!this.#closed) this.#connection.send(OPCODES.MSG_GUILD_BANK_MONEY_WITHDRAWN, buildGuildBankMoneyWithdrawnQuery());
+    if (!this.#closed) this.connection.send(OPCODES.MSG_GUILD_BANK_MONEY_WITHDRAWN, buildGuildBankMoneyWithdrawnQuery());
   }
 
   openTabardVendor(guid: bigint): void {
@@ -4357,13 +4161,13 @@ export class WorldClient {
     this.tabardMessage = undefined;
     this.pendingTabardSaveGuid = 0n;
     this.pendingTabardVendorGuid = guid;
-    this.#connection.send(OPCODES.MSG_TABARDVENDOR_ACTIVATE, buildTabardVendorActivate(guid));
+    this.connection.send(OPCODES.MSG_TABARDVENDOR_ACTIVATE, buildTabardVendorActivate(guid));
   }
 
   saveGuildEmblem(style: number, color: number, borderStyle: number, borderColor: number, background: number): void {
     if (this.#closed || this.tabardVendorGuid === 0n) return;
     this.pendingTabardSaveGuid = this.tabardVendorGuid;
-    this.#connection.send(
+    this.connection.send(
       OPCODES.MSG_SAVE_GUILD_EMBLEM,
       buildSaveGuildEmblem(this.tabardVendorGuid, style, color, borderStyle, borderColor, background),
     );
@@ -4371,67 +4175,67 @@ export class WorldClient {
 
   requestCalendar(): void {
     if (this.#closed) return;
-    this.#connection.send(OPCODES.CMSG_CALENDAR_GET_CALENDAR, buildCalendarQuery());
-    this.#connection.send(OPCODES.CMSG_CALENDAR_GET_NUM_PENDING, buildCalendarPendingCountQuery());
+    this.connection.send(OPCODES.CMSG_CALENDAR_GET_CALENDAR, buildCalendarQuery());
+    this.connection.send(OPCODES.CMSG_CALENDAR_GET_NUM_PENDING, buildCalendarPendingCountQuery());
   }
 
   requestCalendarEvent(eventId: bigint): void {
-    if (!this.#closed) this.#connection.send(OPCODES.CMSG_CALENDAR_GET_EVENT, buildCalendarEventQuery(eventId));
+    if (!this.#closed) this.connection.send(OPCODES.CMSG_CALENDAR_GET_EVENT, buildCalendarEventQuery(eventId));
   }
 
   addCalendarEvent(event: CalendarEventFields, invites: readonly CalendarNewInvite[] = []): void {
     if (this.#closed || !event.title) return;
-    this.#connection.send(OPCODES.CMSG_CALENDAR_ADD_EVENT, buildCalendarAddEvent(event, invites));
+    this.connection.send(OPCODES.CMSG_CALENDAR_ADD_EVENT, buildCalendarAddEvent(event, invites));
   }
 
   updateCalendarEvent(eventId: bigint, moderatorId: bigint, event: CalendarEventFields): void {
     if (this.#closed) return;
-    this.#connection.send(OPCODES.CMSG_CALENDAR_UPDATE_EVENT, buildCalendarUpdateEvent(eventId, moderatorId, event));
+    this.connection.send(OPCODES.CMSG_CALENDAR_UPDATE_EVENT, buildCalendarUpdateEvent(eventId, moderatorId, event));
   }
 
   removeCalendarEvent(eventId: bigint, moderatorId = 0n, isSignUp = false): void {
     if (this.#closed) return;
-    this.#connection.send(OPCODES.CMSG_CALENDAR_REMOVE_EVENT, buildCalendarRemoveEvent(eventId, moderatorId, isSignUp));
+    this.connection.send(OPCODES.CMSG_CALENDAR_REMOVE_EVENT, buildCalendarRemoveEvent(eventId, moderatorId, isSignUp));
   }
 
   copyCalendarEvent(eventId: bigint, moderatorId: bigint, packedDate: number): void {
     if (this.#closed) return;
-    this.#connection.send(OPCODES.CMSG_CALENDAR_COPY_EVENT, buildCalendarCopyEvent(eventId, moderatorId, packedDate));
+    this.connection.send(OPCODES.CMSG_CALENDAR_COPY_EVENT, buildCalendarCopyEvent(eventId, moderatorId, packedDate));
   }
 
   /** Answering an invitation addressed to this character. */
   answerCalendarInvite(eventId: bigint, inviteId: bigint, status: number): void {
     if (this.#closed) return;
-    this.#connection.send(OPCODES.CMSG_CALENDAR_EVENT_RSVP, buildCalendarRsvp(eventId, inviteId, status));
+    this.connection.send(OPCODES.CMSG_CALENDAR_EVENT_RSVP, buildCalendarRsvp(eventId, inviteId, status));
   }
 
   inviteToCalendarEvent(eventId: bigint, name: string, moderatorId = 0n, creating = false, isSignUp = false): void {
     if (this.#closed || !name) return;
-    this.#connection.send(
+    this.connection.send(
       OPCODES.CMSG_CALENDAR_EVENT_INVITE, buildCalendarInvite(eventId, moderatorId, name, creating, isSignUp));
   }
 
   /** Putting yourself down for a guild event nobody invited you to. */
   signUpForCalendarEvent(eventId: bigint, tentative = false): void {
     if (this.#closed) return;
-    this.#connection.send(OPCODES.CMSG_CALENDAR_EVENT_SIGNUP, buildCalendarSignUp(eventId, tentative));
+    this.connection.send(OPCODES.CMSG_CALENDAR_EVENT_SIGNUP, buildCalendarSignUp(eventId, tentative));
   }
 
   removeCalendarInvite(guid: bigint, inviteId: bigint, eventId: bigint, moderatorId = 0n): void {
     if (this.#closed) return;
-    this.#connection.send(
+    this.connection.send(
       OPCODES.CMSG_CALENDAR_EVENT_REMOVE_INVITE, buildCalendarRemoveInvite(guid, inviteId, moderatorId, eventId));
   }
 
   setCalendarInviteStatus(guid: bigint, eventId: bigint, inviteId: bigint, status: number, moderatorId = 0n): void {
     if (this.#closed) return;
-    this.#connection.send(
+    this.connection.send(
       OPCODES.CMSG_CALENDAR_EVENT_STATUS, buildCalendarEventStatus(guid, eventId, inviteId, moderatorId, status));
   }
 
   setCalendarModerator(guid: bigint, eventId: bigint, inviteId: bigint, status: number, moderatorId = 0n): void {
     if (this.#closed) return;
-    this.#connection.send(
+    this.connection.send(
       OPCODES.CMSG_CALENDAR_EVENT_MODERATOR_STATUS,
       buildCalendarModeratorStatus(guid, eventId, inviteId, moderatorId, status));
   }
@@ -4440,40 +4244,40 @@ export class WorldClient {
   requestCalendarGuildFilter(minLevel: number, maxLevel: number, maxRankOrder: number, forEvent?: bigint): void {
     if (this.#closed) return;
     this.pendingCandidatesEvent = forEvent;
-    this.#connection.send(
+    this.connection.send(
       OPCODES.CMSG_CALENDAR_GUILD_FILTER, buildCalendarGuildFilter(minLevel, maxLevel, maxRankOrder));
   }
 
   requestCalendarArenaTeam(arenaTeamId: number, forEvent?: bigint): void {
     if (this.#closed) return;
     this.pendingCandidatesEvent = forEvent;
-    this.#connection.send(OPCODES.CMSG_CALENDAR_ARENA_TEAM, buildCalendarArenaTeam(arenaTeamId));
+    this.connection.send(OPCODES.CMSG_CALENDAR_ARENA_TEAM, buildCalendarArenaTeam(arenaTeamId));
   }
 
   complainAboutCalendarInvite(invitedByGuid: bigint, eventId: bigint, inviteId: bigint): void {
     if (this.#closed) return;
-    this.#connection.send(
+    this.connection.send(
       OPCODES.CMSG_CALENDAR_COMPLAIN, buildCalendarComplain(invitedByGuid, eventId, inviteId));
   }
 
   requestContacts(flags?: number): void {
-    if (!this.#closed) this.#connection.send(OPCODES.CMSG_CONTACT_LIST, buildContactListQuery(flags));
+    if (!this.#closed) this.connection.send(OPCODES.CMSG_CONTACT_LIST, buildContactListQuery(flags));
   }
 
   addFriend(name: string, note = ""): void {
-    if (!this.#closed && name) this.#connection.send(OPCODES.CMSG_ADD_FRIEND, buildAddFriend(name, note));
+    if (!this.#closed && name) this.connection.send(OPCODES.CMSG_ADD_FRIEND, buildAddFriend(name, note));
   }
 
   removeFriend(guid: bigint): void {
-    if (!this.#closed) this.#connection.send(OPCODES.CMSG_DEL_FRIEND, buildDeleteFriend(guid));
+    if (!this.#closed) this.connection.send(OPCODES.CMSG_DEL_FRIEND, buildDeleteFriend(guid));
   }
 
   addIgnore(name: string): void {
-    if (!this.#closed && name) this.#connection.send(OPCODES.CMSG_ADD_IGNORE, buildAddIgnore(name));
+    if (!this.#closed && name) this.connection.send(OPCODES.CMSG_ADD_IGNORE, buildAddIgnore(name));
   }
 
   removeIgnore(guid: bigint): void {
-    if (!this.#closed) this.#connection.send(OPCODES.CMSG_DEL_IGNORE, buildDeleteIgnore(guid));
+    if (!this.#closed) this.connection.send(OPCODES.CMSG_DEL_IGNORE, buildDeleteIgnore(guid));
   }
 
   /**
@@ -4483,14 +4287,14 @@ export class WorldClient {
    */
   setFriendNote(guid: bigint, note: string): void {
     if (this.#closed || guid === 0n) return;
-    this.#connection.send(OPCODES.CMSG_SET_CONTACT_NOTES, new PacketWriter().u64(guid).cString(note).toUint8Array());
+    this.connection.send(OPCODES.CMSG_SET_CONTACT_NOTES, new PacketWriter().u64(guid).cString(note).toUint8Array());
     const held = this.contacts?.contacts.find((contact) => contact.guid === guid);
     if (held) held.note = note;
   }
 
   /** CMSG_REQUEST_RAID_INFO has no body; `HandleRequestRaidInfoOpcode` answers SMSG_RAID_INSTANCE_INFO. */
   requestRaidInfo(): void {
-    if (!this.#closed) this.#connection.send(OPCODES.CMSG_REQUEST_RAID_INFO);
+    if (!this.#closed) this.connection.send(OPCODES.CMSG_REQUEST_RAID_INFO);
   }
 
   /**
@@ -4499,43 +4303,43 @@ export class WorldClient {
    */
   setSavedInstanceExtend(mapId: number, difficulty: number, extend: boolean): void {
     if (this.#closed) return;
-    this.#connection.send(OPCODES.CMSG_SET_SAVED_INSTANCE_EXTEND,
+    this.connection.send(OPCODES.CMSG_SET_SAVED_INSTANCE_EXTEND,
       new PacketWriter().i32(mapId).u32(difficulty).u8(extend ? 1 : 0).toUint8Array());
   }
 
   /** `/who`. The server caps the rows it returns but still reports how many matched. */
   requestWho(request: WhoRequest = {}): void {
-    if (!this.#closed) this.#connection.send(OPCODES.CMSG_WHO, buildWhoQuery(request));
+    if (!this.#closed) this.connection.send(OPCODES.CMSG_WHO, buildWhoQuery(request));
   }
 
   requestWhois(name: string): void {
-    if (!this.#closed && name) this.#connection.send(OPCODES.CMSG_WHOIS, buildWhoIs(name));
+    if (!this.#closed && name) this.connection.send(OPCODES.CMSG_WHOIS, buildWhoIs(name));
   }
 
   requestNextMailTime(): void {
-    if (!this.#closed) this.#connection.send(OPCODES.MSG_QUERY_NEXT_MAIL_TIME, buildNextMailTimeQuery());
+    if (!this.#closed) this.connection.send(OPCODES.MSG_QUERY_NEXT_MAIL_TIME, buildNextMailTimeQuery());
   }
 
   requestPetition(petitionGuid: bigint): void {
     if (this.#closed) return;
-    this.#connection.send(OPCODES.CMSG_PETITION_QUERY, buildPetitionQuery(petitionGuid));
-    this.#connection.send(OPCODES.CMSG_PETITION_SHOW_SIGNATURES, buildPetitionShowSignatures(petitionGuid));
+    this.connection.send(OPCODES.CMSG_PETITION_QUERY, buildPetitionQuery(petitionGuid));
+    this.connection.send(OPCODES.CMSG_PETITION_SHOW_SIGNATURES, buildPetitionShowSignatures(petitionGuid));
   }
 
   /** The petition query alone, for a charter whose signatures were shown without it (an offer). */
   queryPetition(petitionGuid: bigint): void {
-    if (!this.#closed && petitionGuid !== 0n) this.#connection.send(OPCODES.CMSG_PETITION_QUERY, buildPetitionQuery(petitionGuid));
+    if (!this.#closed && petitionGuid !== 0n) this.connection.send(OPCODES.CMSG_PETITION_QUERY, buildPetitionQuery(petitionGuid));
   }
 
   /** Asks `playerGuid` to sign; the server shows them the signatures (HandleOfferPetitionOpcode). */
   offerPetition(petitionGuid: bigint, playerGuid: bigint): void {
     if (!this.#closed && petitionGuid !== 0n && playerGuid !== 0n) {
-      this.#connection.send(OPCODES.CMSG_OFFER_PETITION, buildOfferPetition(petitionGuid, playerGuid));
+      this.connection.send(OPCODES.CMSG_OFFER_PETITION, buildOfferPetition(petitionGuid, playerGuid));
     }
   }
 
   requestPetitionVendor(vendorGuid: bigint): void {
-    if (!this.#closed && vendorGuid !== 0n) this.#connection.send(OPCODES.CMSG_PETITION_SHOWLIST, buildPetitionShowList(vendorGuid));
+    if (!this.#closed && vendorGuid !== 0n) this.connection.send(OPCODES.CMSG_PETITION_SHOWLIST, buildPetitionShowList(vendorGuid));
   }
 
   /**
@@ -4544,19 +4348,19 @@ export class WorldClient {
    */
   buyPetition(vendorGuid: bigint, name: string, clientIndex: number): void {
     if (this.#closed || vendorGuid === 0n || !name || !Number.isInteger(clientIndex)) return;
-    this.#connection.send(OPCODES.CMSG_PETITION_BUY, buildPetitionBuy(vendorGuid, name, clientIndex));
+    this.connection.send(OPCODES.CMSG_PETITION_BUY, buildPetitionBuy(vendorGuid, name, clientIndex));
   }
 
   signPetition(petitionGuid: bigint): void {
-    if (!this.#closed) this.#connection.send(OPCODES.CMSG_PETITION_SIGN, buildPetitionSign(petitionGuid));
+    if (!this.#closed) this.connection.send(OPCODES.CMSG_PETITION_SIGN, buildPetitionSign(petitionGuid));
   }
 
   declinePetition(petitionGuid: bigint): void {
-    if (!this.#closed) this.#connection.send(OPCODES.MSG_PETITION_DECLINE, buildPetitionDecline(petitionGuid));
+    if (!this.#closed) this.connection.send(OPCODES.MSG_PETITION_DECLINE, buildPetitionDecline(petitionGuid));
   }
 
   renamePetition(petitionGuid: bigint, name: string): void {
-    if (!this.#closed && name) this.#connection.send(OPCODES.MSG_PETITION_RENAME, buildPetitionRename(petitionGuid, name));
+    if (!this.#closed && name) this.connection.send(OPCODES.MSG_PETITION_RENAME, buildPetitionRename(petitionGuid, name));
   }
 
   /**
@@ -4566,21 +4370,21 @@ export class WorldClient {
   turnInPetition(petitionGuid: bigint, emblem?: {
     background: number; icon: number; iconColor: number; border: number; borderColor: number;
   }): void {
-    if (!this.#closed) this.#connection.send(OPCODES.CMSG_TURN_IN_PETITION, buildTurnInPetition(petitionGuid, emblem));
+    if (!this.#closed) this.connection.send(OPCODES.CMSG_TURN_IN_PETITION, buildTurnInPetition(petitionGuid, emblem));
   }
 
   /** What this character, and then the rest of the party, may not enter and why. */
   requestDungeonLocks(): void {
     if (this.#closed) return;
-    this.#connection.send(OPCODES.CMSG_LFD_PLAYER_LOCK_INFO_REQUEST, buildLfgPlayerLockInfoRequest());
-    if (this.group) this.#connection.send(OPCODES.CMSG_LFD_PARTY_LOCK_INFO_REQUEST, buildLfgPartyLockInfoRequest());
+    this.connection.send(OPCODES.CMSG_LFD_PLAYER_LOCK_INFO_REQUEST, buildLfgPlayerLockInfoRequest());
+    if (this.group) this.connection.send(OPCODES.CMSG_LFD_PARTY_LOCK_INFO_REQUEST, buildLfgPartyLockInfoRequest());
   }
 
   voteToRemove(agree: boolean): void {
     this.expireInteractionRequests();
     const now = performance.now();
     if (this.#closed || !this.lfgBoot?.inProgress || this.lfgBoot.voted || this.pendingRequests.has("boot-vote", now)) return;
-    this.#connection.send(OPCODES.CMSG_LFG_SET_BOOT_VOTE, buildLfgBootVote(agree));
+    this.connection.send(OPCODES.CMSG_LFG_SET_BOOT_VOTE, buildLfgBootVote(agree));
     // Wow.exe SetLFGBootVote (0x554960) keeps "my vote" (0x00bea860) and leaves "I voted"
     // (0x00bea85c) to the next SMSG_LFG_BOOT_PROPOSAL_UPDATE, which carries the receiver's own vote.
     // The vote stays out until the boot ends: LFGMgr::UpdateBoot answers only a deciding vote
@@ -4594,7 +4398,7 @@ export class WorldClient {
 
   /** Asks for the pet bar again. The server answers with a full one, or with nothing if no pet. */
   requestPetInfo(): void {
-    if (!this.#closed) this.#connection.send(OPCODES.CMSG_REQUEST_PET_INFO, buildRequestPetInfo());
+    if (!this.#closed) this.connection.send(OPCODES.CMSG_REQUEST_PET_INFO, buildRequestPetInfo());
   }
 
   /**
@@ -4617,7 +4421,7 @@ export class WorldClient {
     const payload = buildPetCastSpell(casterGuid, castCount, spellId, 0, { destination });
     if (!payload) return;
     this.#castCount = castCount;
-    this.#connection.send(OPCODES.CMSG_PET_CAST_SPELL, payload);
+    this.connection.send(OPCODES.CMSG_PET_CAST_SPELL, payload);
   }
 
   /** Presses a slot on the pet bar, sending back the word the server put in it. */
@@ -4627,7 +4431,7 @@ export class WorldClient {
     const target = targetGuid ?? this.targetGuid ?? 0n;
     // 11.02-BCD: a spell on the bar of the unit this client steers (vehicle, possessed) is its own cast.
     if (this.#castAsControlledUnit(petActionTypeOf(button.packed), petActionOf(button.packed), target)) return;
-    this.#connection.send(OPCODES.CMSG_PET_ACTION, buildPetAction(this.petSpells.guid, button.packed, target));
+    this.connection.send(OPCODES.CMSG_PET_ACTION, buildPetAction(this.petSpells.guid, button.packed, target));
     this.#notePetOrder(button.packed);
   }
 
@@ -4640,7 +4444,7 @@ export class WorldClient {
     if (this.#closed || !this.petSpells || !Number.isSafeInteger(spellId) || spellId <= 0) return;
     const target = targetGuid ?? this.targetGuid ?? 0n;
     if (this.#castAsControlledUnit(state, spellId, target)) return; // 11.02-BCD
-    this.#connection.send(OPCODES.CMSG_PET_ACTION, buildPetAction(this.petSpells.guid, packPetAction(spellId, state), target));
+    this.connection.send(OPCODES.CMSG_PET_ACTION, buildPetAction(this.petSpells.guid, packPetAction(spellId, state), target));
   }
 
   /**
@@ -4676,7 +4480,7 @@ export class WorldClient {
     const payload = buildPetCastSpell(casterGuid, castCount, spellId, 0, target);
     if (!payload) return false;
     this.#castCount = castCount;
-    this.#connection.send(OPCODES.CMSG_PET_CAST_SPELL, payload);
+    this.connection.send(OPCODES.CMSG_PET_CAST_SPELL, payload);
     return true;
   }
 
@@ -4691,8 +4495,8 @@ export class WorldClient {
       : buildPetCastSpell(casterGuid, castCount, spellId, 0, { unit: target === 0n ? undefined : target });
     if (!payload) return;
     this.#castCount = castCount;
-    this.#connection.send(OPCODES.CMSG_PET_CAST_SPELL, payload);
-    if (missilePlan !== undefined) this.#missiles.cast(casterGuid, spellId, performance.now()); // 11.02-E
+    this.connection.send(OPCODES.CMSG_PET_CAST_SPELL, payload);
+    if (missilePlan !== undefined) this.missiles.cast(casterGuid, spellId, performance.now()); // 11.02-E
   }
 
   /** 11.02 (11.11): an own trajectory missile of a colliding SpellMissile row is tested on its way (MissileCollisionWorld.ts). */
@@ -4718,10 +4522,10 @@ export class WorldClient {
    */
   #missilePlan(spellId: number, casterGuid: bigint | undefined): MissileCastPlan {
     if (casterGuid === undefined) return undefined;
-    const plan = missileCastPlan(missileShotSource(), this.#missiles, spellId, casterGuid, this.controlledGuid ?? this.state.selfGuid);
+    const plan = missileCastPlan(missileShotSource(), this.missiles, spellId, casterGuid, this.controlledGuid ?? this.state.selfGuid);
     if (plan !== undefined && "refused" in plan && plan.refused !== 0) {
       this.#wandRepeatRule(plan.refused); // 5.05 (11.10): the client's own refusal takes the same first rule
-      const text = spellFailureText(plan.refused, this.#castFailureNames());
+      const text = spellFailureText(plan.refused, this.castFailureNames());
       const quiet = this.#refusalQuiet.quiet(spellId, plan.refused, performance.now(), // 05.10-5.05: 0x00808200's local_14
         this.autoRanged.wantedSpellId, this.autoRanged.failureResets); // 05.10-5.05
       const words = this.#refusalErrorText(spellId, plan.refused, text); // 3.47 (11.11): 0x00807f10's row
@@ -4753,8 +4557,8 @@ export class WorldClient {
     if (self === undefined) return;
     const payload = buildCastSpellTrajectory(spellId, this.#castCount, trajectoryTargets(shot, unit), shot, this.#missileMovementTail(self));
     if (!payload) return;
-    this.#connection.send(OPCODES.CMSG_CAST_SPELL, payload);
-    this.#missiles.cast(self, spellId, performance.now());
+    this.connection.send(OPCODES.CMSG_CAST_SPELL, payload);
+    this.missiles.cast(self, spellId, performance.now());
   }
 
   /**
@@ -4768,7 +4572,7 @@ export class WorldClient {
     if (guid !== (this.controlledGuid ?? this.state.selfGuid)) return; // 11.02-E-review
     const shot = missileShotSource()?.shot(guid, spellId);
     if (shot === undefined) return;
-    this.#connection.send(OPCODES.CMSG_UPDATE_MISSILE_TRAJECTORY,
+    this.connection.send(OPCODES.CMSG_UPDATE_MISSILE_TRAJECTORY,
       buildUpdateMissileTrajectory(guid, spellId, shot, this.#missileMovementTail(guid)));
   }
 
@@ -4777,7 +4581,7 @@ export class WorldClient {
     if (this.#closed || !this.petSpells) return;
     const target = targetGuid ?? this.targetGuid ?? 0n;
     const packed = packPetAction(command, ACT_COMMAND);
-    this.#connection.send(OPCODES.CMSG_PET_ACTION, buildPetAction(this.petSpells.guid, packed, target));
+    this.connection.send(OPCODES.CMSG_PET_ACTION, buildPetAction(this.petSpells.guid, packed, target));
     this.#notePetOrder(packed);
   }
 
@@ -4785,7 +4589,7 @@ export class WorldClient {
   setPetReaction(react: number): void {
     if (this.#closed || !this.petSpells) return;
     const packed = packPetAction(react, ACT_REACTION);
-    this.#connection.send(OPCODES.CMSG_PET_ACTION, buildPetAction(this.petSpells.guid, packed, 0n));
+    this.connection.send(OPCODES.CMSG_PET_ACTION, buildPetAction(this.petSpells.guid, packed, 0n));
     this.#notePetOrder(packed);
   }
 
@@ -4819,7 +4623,7 @@ export class WorldClient {
   setPetActionSlot(slot: number, packed: number): void {
     const bar = this.petSpells?.bar;
     if (this.#closed || !this.petSpells || !bar?.[slot]) return;
-    this.#connection.send(OPCODES.CMSG_PET_SET_ACTION, buildPetSetAction(this.petSpells.guid, slot, packed));
+    this.connection.send(OPCODES.CMSG_PET_SET_ACTION, buildPetSetAction(this.petSpells.guid, slot, packed));
     this.#placePetButton(slot, packed);
     this.events.emit("PET_BAR_CHANGED", { guid: this.petSpells.guid });
   }
@@ -4829,7 +4633,7 @@ export class WorldClient {
     if (this.#closed || !this.petSpells || !bar?.[first] || !bar[second]) return;
     const wasFirst = bar[first]!.packed;
     const wasSecond = bar[second]!.packed;
-    this.#connection.send(
+    this.connection.send(
       OPCODES.CMSG_PET_SET_ACTION,
       buildPetSwapAction(this.petSpells.guid, first, wasSecond, second, wasFirst),
     );
@@ -4860,7 +4664,7 @@ export class WorldClient {
   togglePetAutocast(spellId: number, enabled: boolean): void {
     const spells = this.petSpells;
     if (this.#closed || !spells) return;
-    this.#connection.send(OPCODES.CMSG_PET_SPELL_AUTOCAST, buildPetSpellAutocast(spells.guid, spellId, enabled));
+    this.connection.send(OPCODES.CMSG_PET_SPELL_AUTOCAST, buildPetSpellAutocast(spells.guid, spellId, enabled));
     const state = enabled ? ACT_ENABLED : ACT_DISABLED;
     const slot = spells.bar.find((button) => button.action === spellId
       && (button.type === ACT_ENABLED || button.type === ACT_DISABLED));
@@ -4873,29 +4677,29 @@ export class WorldClient {
 
   cancelPetAura(spellId: number): void {
     if (this.#closed || !this.petSpells) return;
-    this.#connection.send(OPCODES.CMSG_PET_CANCEL_AURA, buildPetCancelAura(this.petSpells.guid, spellId));
+    this.connection.send(OPCODES.CMSG_PET_CANCEL_AURA, buildPetCancelAura(this.petSpells.guid, spellId));
   }
 
   stopPetAttack(): void {
     if (this.#closed || !this.petSpells) return;
-    this.#connection.send(OPCODES.CMSG_PET_STOP_ATTACK, buildPetStopAttack(this.petSpells.guid));
+    this.connection.send(OPCODES.CMSG_PET_STOP_ATTACK, buildPetStopAttack(this.petSpells.guid));
   }
 
   /** Only a hunter pet can be abandoned; the bar is taken down by the packet that follows. */
   abandonPet(): void {
     if (this.#closed || !this.petSpells) return;
-    this.#connection.send(OPCODES.CMSG_PET_ABANDON, buildPetAbandon(this.petSpells.guid));
+    this.connection.send(OPCODES.CMSG_PET_ABANDON, buildPetAbandon(this.petSpells.guid));
   }
 
   dismissCritter(guid: bigint): void {
-    if (!this.#closed && guid !== 0n) this.#connection.send(OPCODES.CMSG_DISMISS_CRITTER, buildDismissCritter(guid));
+    if (!this.#closed && guid !== 0n) this.connection.send(OPCODES.CMSG_DISMISS_CRITTER, buildDismissCritter(guid));
   }
 
   /** The pet number comes first here, which is the reverse of every other query. */
   requestPetName(petNumber: number, petGuid: bigint): void {
-    if (this.#closed || petNumber === 0 || this.petNames.has(petNumber) || this.#petNamesAsked.has(petNumber)) return;
-    this.#petNamesAsked.add(petNumber);
-    this.#connection.send(OPCODES.CMSG_PET_NAME_QUERY, buildPetNameQuery(petNumber, petGuid));
+    if (this.#closed || petNumber === 0 || this.petNames.has(petNumber) || this.petNamesAsked.has(petNumber)) return;
+    this.petNamesAsked.add(petNumber);
+    this.connection.send(OPCODES.CMSG_PET_NAME_QUERY, buildPetNameQuery(petNumber, petGuid));
   }
 
   /**
@@ -4908,8 +4712,8 @@ export class WorldClient {
     return petNumber === 0 ? undefined : this.petNames.get(petNumber)?.name || undefined;
   }
 
-  /** Pet numbers asked about and not yet answered: a pet in view is asked for once. */
-  readonly #petNamesAsked = new Set<number>();
+  /** Pet numbers asked about and not yet answered: a pet in view is asked for once. @internal */
+  readonly petNamesAsked = new Set<number>();
   /** The own pet's guid words and rename flag as last seen, so the per-update check builds nothing. */
   #ownPetLow = 0;
   #ownPetHigh = 0;
@@ -4946,7 +4750,7 @@ export class WorldClient {
     const petNumber = pet.fields.get(UPDATE_FIELDS.UNIT_FIELD_PETNUMBER.offset) ?? 0;
     if (this.#ownPetRenameable === true && !renameable && petNumber !== 0) {
       this.petNames.delete(petNumber);
-      this.#petNamesAsked.delete(petNumber);
+      this.petNamesAsked.delete(petNumber);
     }
     this.#ownPetRenameable = renameable;
     this.#askPetName(pet);
@@ -4958,7 +4762,7 @@ export class WorldClient {
    */
   renamePet(name: string, declined?: readonly string[]): void {
     if (this.#closed || !this.petSpells || !name) return;
-    this.#connection.send(OPCODES.CMSG_PET_RENAME, buildPetRename(this.petSpells.guid, name, declined));
+    this.connection.send(OPCODES.CMSG_PET_RENAME, buildPetRename(this.petSpells.guid, name, declined));
   }
 
   requestStable(npcGuid: bigint): void {
@@ -4966,37 +4770,37 @@ export class WorldClient {
     this.#pendingGossipGuid = 0n;
     this.pendingGossipServiceGuid = 0n;
     this.stableMasterGuid = npcGuid;
-    this.#pendingStableMasterGuid = npcGuid;
-    this.#connection.send(OPCODES.MSG_LIST_STABLED_PETS, buildStableListQuery(npcGuid));
+    this.pendingStableMasterGuid = npcGuid;
+    this.connection.send(OPCODES.MSG_LIST_STABLED_PETS, buildStableListQuery(npcGuid));
   }
 
   /** Nothing names the pet: the server stables whichever one is out and picks the slot itself. */
   stablePet(): void {
     if (this.#closed || this.stableMasterGuid === 0n) return;
-    this.#connection.send(OPCODES.CMSG_STABLE_PET, buildStablePet(this.stableMasterGuid));
+    this.connection.send(OPCODES.CMSG_STABLE_PET, buildStablePet(this.stableMasterGuid));
   }
 
   /** The number is the pet's own, not the slot it sits in. */
   unstablePet(petNumber: number): void {
     if (this.#closed || this.stableMasterGuid === 0n) return;
-    this.#connection.send(OPCODES.CMSG_UNSTABLE_PET, buildUnstablePet(this.stableMasterGuid, petNumber));
+    this.connection.send(OPCODES.CMSG_UNSTABLE_PET, buildUnstablePet(this.stableMasterGuid, petNumber));
   }
 
   swapStabledPet(petNumber: number): void {
     if (this.#closed || this.stableMasterGuid === 0n) return;
-    this.#connection.send(OPCODES.CMSG_STABLE_SWAP_PET, buildStableSwapPet(this.stableMasterGuid, petNumber));
+    this.connection.send(OPCODES.CMSG_STABLE_SWAP_PET, buildStableSwapPet(this.stableMasterGuid, petNumber));
   }
 
   buyStableSlot(): void {
     if (this.#closed || this.stableMasterGuid === 0n) return;
-    this.#connection.send(OPCODES.CMSG_BUY_STABLE_SLOT, buildBuyStableSlot(this.stableMasterGuid));
+    this.connection.send(OPCODES.CMSG_BUY_STABLE_SLOT, buildBuyStableSlot(this.stableMasterGuid));
   }
 
   /** A seat the server considers non-exitable ignores this in silence. */
   leaveVehicle(): void {
     // 11.02-BCD: the driver dismisses the vehicle (Wow.exe 0x0074c7f0 → 0x005d46f0, VehicleHandler.cpp:27-50).
     if (this.#asDriver(OPCODES.CMSG_DISMISS_CONTROLLED_VEHICLE, (vehicle, movement) => buildDismissControlledVehicle(vehicle, movement))) return;
-    if (!this.#closed) this.#connection.send(OPCODES.CMSG_REQUEST_VEHICLE_EXIT, buildRequestVehicleExit());
+    if (!this.#closed) this.connection.send(OPCODES.CMSG_REQUEST_VEHICLE_EXIT, buildRequestVehicleExit());
   }
 
   /** Stepping through seats: the opcode is the direction, and neither carries a body. */
@@ -5005,8 +4809,8 @@ export class WorldClient {
     // 11.02-BCD: the driver's step is seat ±1 with no accessory (Wow.exe 0x0074c8b0/0x0074c9a0, :99-100).
     if (this.#asDriver(OPCODES.CMSG_CHANGE_SEATS_ON_CONTROLLED_VEHICLE,
       (vehicle, movement) => buildChangeSeatsOnControlledVehicle(vehicle, movement, 0n, next ? 1 : -1))) return;
-    if (next) this.#connection.send(OPCODES.CMSG_REQUEST_VEHICLE_NEXT_SEAT, buildRequestVehicleNextSeat());
-    else this.#connection.send(OPCODES.CMSG_REQUEST_VEHICLE_PREV_SEAT, buildRequestVehiclePrevSeat());
+    if (next) this.connection.send(OPCODES.CMSG_REQUEST_VEHICLE_NEXT_SEAT, buildRequestVehicleNextSeat());
+    else this.connection.send(OPCODES.CMSG_REQUEST_VEHICLE_PREV_SEAT, buildRequestVehiclePrevSeat());
   }
 
   /** The seat index is signed, and a negative one is meaningful. */
@@ -5014,7 +4818,7 @@ export class WorldClient {
     // 11.02-BCD: the driver names the seat's vehicle as the accessory (Wow.exe 0x0074ca90, :101-105).
     if (this.#asDriver(OPCODES.CMSG_CHANGE_SEATS_ON_CONTROLLED_VEHICLE,
       (vehicle, movement) => buildChangeSeatsOnControlledVehicle(vehicle, movement, vehicleGuid, seat))) return;
-    if (!this.#closed) this.#connection.send(OPCODES.CMSG_REQUEST_VEHICLE_SWITCH_SEAT, buildRequestVehicleSwitchSeat(vehicleGuid, seat));
+    if (!this.#closed) this.connection.send(OPCODES.CMSG_REQUEST_VEHICLE_SWITCH_SEAT, buildRequestVehicleSwitchSeat(vehicleGuid, seat));
   }
 
   /**
@@ -5025,7 +4829,7 @@ export class WorldClient {
     if (this.#closed) return false;
     const vehicle = drivenVehicle(this.state.objects, this.state.selfGuid, this.controlledGuid);
     if (vehicle === undefined) return false;
-    this.#connection.send(opcode, build(vehicle, this.#currentMovement(vehicle)));
+    this.connection.send(opcode, build(vehicle, this.#currentMovement(vehicle)));
     this.#moverPacketSent(vehicle); // NET-21
     return true;
   }
@@ -5036,7 +4840,7 @@ export class WorldClient {
    */
   spellClick(guid: bigint, now = performance.now()): void {
     if (this.#closed || guid === 0n || !this.#spellClicks.allow(guid, now)) return;
-    this.#connection.send(OPCODES.CMSG_SPELLCLICK, buildSpellClick(guid));
+    this.connection.send(OPCODES.CMSG_SPELLCLICK, buildSpellClick(guid));
   }
 
   /** 11.02-BCD: the one-click-a-second guard per vehicle. */
@@ -5044,12 +4848,12 @@ export class WorldClient {
 
   /** Climbing onto another player's vehicle. Both must be in the same raid and standing close. */
   enterPlayerVehicle(targetGuid: bigint): void {
-    if (!this.#closed && targetGuid !== 0n) this.#connection.send(OPCODES.CMSG_PLAYER_VEHICLE_ENTER, buildPlayerVehicleEnter(targetGuid));
+    if (!this.#closed && targetGuid !== 0n) this.connection.send(OPCODES.CMSG_PLAYER_VEHICLE_ENTER, buildPlayerVehicleEnter(targetGuid));
   }
 
   /** Only ever for somebody really seated: the server asserts on a passenger without a seat. */
   ejectPassenger(passengerGuid: bigint): void {
-    if (!this.#closed && passengerGuid !== 0n) this.#connection.send(OPCODES.CMSG_CONTROLLER_EJECT_PASSENGER, buildEjectPassenger(passengerGuid));
+    if (!this.#closed && passengerGuid !== 0n) this.connection.send(OPCODES.CMSG_CONTROLLER_EJECT_PASSENGER, buildEjectPassenger(passengerGuid));
   }
 
   /** Milliseconds left on a pet spell, or zero. */
@@ -5063,8 +4867,8 @@ export class WorldClient {
     this.#pendingGossipGuid = 0n;
     this.pendingGossipServiceGuid = 0n;
     this.battlefieldList = undefined;
-    this.#pendingBattlemasterGuid = guid;
-    this.#connection.send(OPCODES.CMSG_BATTLEMASTER_HELLO, buildBattlemasterHello(guid));
+    this.pendingBattlemasterGuid = guid;
+    this.connection.send(OPCODES.CMSG_BATTLEMASTER_HELLO, buildBattlemasterHello(guid));
   }
 
   /** Makes delayed NPC-service replies stale when their shared native window is closed. */
@@ -5074,16 +4878,16 @@ export class WorldClient {
     this.#pendingQuestGiverGuid = 0n;
     this.#pendingVendorGuid = 0n;
     this.#pendingTrainerGuid = undefined;
-    this.#pendingBankerGuid = undefined;
+    this.pendingBankerGuid = undefined;
     this.#pendingAuctioneerGuid = 0n;
-    this.#pendingStableMasterGuid = 0n;
+    this.pendingStableMasterGuid = 0n;
     this.stableMasterGuid = 0n;
     if (this.questList) {
       this.questList = undefined;
       this.onQuestChanged?.();
     }
     if (this.battlefieldList?.fromWhere === 0) this.battlefieldList = undefined;
-    this.#pendingBattlemasterGuid = 0n;
+    this.pendingBattlemasterGuid = 0n;
     this.tabardVendorGuid = 0n;
     this.tabardMessage = undefined;
     this.pendingTabardVendorGuid = 0n;
@@ -5092,24 +4896,24 @@ export class WorldClient {
 
   /** Asking for the instance list from the queue window rather than from a battlemaster. */
   requestBattlefieldList(bgTypeId: number, fromWhere = 1): void {
-    if (!this.#closed) this.#connection.send(OPCODES.CMSG_BATTLEFIELD_LIST, buildBattlefieldList(bgTypeId, fromWhere));
+    if (!this.#closed) this.connection.send(OPCODES.CMSG_BATTLEFIELD_LIST, buildBattlefieldList(bgTypeId, fromWhere));
   }
 
   /** A zero instance id is "first available"; anything else is a `clientInstanceId` from the list. */
   joinBattleground(battlemasterGuid: bigint, bgTypeId: number, instanceId = 0, asGroup = false): void {
     if (this.#closed) return;
-    this.#connection.send(OPCODES.CMSG_BATTLEMASTER_JOIN, buildBattlemasterJoin(battlemasterGuid, bgTypeId, instanceId, asGroup));
+    this.connection.send(OPCODES.CMSG_BATTLEMASTER_JOIN, buildBattlemasterJoin(battlemasterGuid, bgTypeId, instanceId, asGroup));
   }
 
   /** The slot is 0, 1 or 2 for 2v2, 3v3 and 5v5. A rated match must be queued as a group. */
   joinArena(battlemasterGuid: bigint, arenaSlot: number, asGroup = false, rated = false): void {
     if (this.#closed) return;
-    this.#connection.send(OPCODES.CMSG_BATTLEMASTER_JOIN_ARENA, buildBattlemasterJoinArena(battlemasterGuid, arenaSlot, asGroup, rated));
+    this.connection.send(OPCODES.CMSG_BATTLEMASTER_JOIN_ARENA, buildBattlemasterJoinArena(battlemasterGuid, arenaSlot, asGroup, rated));
   }
 
   /** Empty request; the server answers with one status packet per occupied queue slot. */
   requestBattlefieldStatus(): void {
-    if (!this.#closed) this.#connection.send(OPCODES.CMSG_BATTLEFIELD_STATUS, buildBattlefieldStatusQuery());
+    if (!this.#closed) this.connection.send(OPCODES.CMSG_BATTLEFIELD_STATUS, buildBattlefieldStatusQuery());
   }
 
   /**
@@ -5126,19 +4930,19 @@ export class WorldClient {
     if (enter && (queued.status !== STATUS_WAIT_JOIN
       || (this.battlefieldInviteDeadlines.get(queueSlot) ?? 0) <= performance.now())) return;
     if (!enter && queued.status !== STATUS_WAIT_JOIN && queued.status !== STATUS_WAIT_QUEUE) return;
-    this.#connection.send(OPCODES.CMSG_BATTLEFIELD_PORT, buildBattlefieldPort(queued.arenaType, queued.bgTypeId, enter));
+    this.connection.send(OPCODES.CMSG_BATTLEFIELD_PORT, buildBattlefieldPort(queued.arenaType, queued.bgTypeId, enter));
   }
 
   /** Leaving the match the player is standing in. Refused by the server while in combat. */
   leaveBattleground(): void {
     if (this.#closed) return;
     const playing = [...this.battlefieldQueues.values()].find((queued) => queued.status === STATUS_IN_PROGRESS);
-    if (playing) this.#connection.send(OPCODES.CMSG_LEAVE_BATTLEFIELD, buildLeaveBattlefield(playing.arenaType, playing.bgTypeId));
+    if (playing) this.connection.send(OPCODES.CMSG_LEAVE_BATTLEFIELD, buildLeaveBattlefield(playing.arenaType, playing.bgTypeId));
   }
 
   /** The scoreboard. Refused inside an arena until the match ends and the server sends it unasked. */
   requestPvpScores(): void {
-    if (!this.#closed) this.#connection.send(OPCODES.MSG_PVP_LOG_DATA, buildPvpLogDataQuery());
+    if (!this.#closed) this.connection.send(OPCODES.MSG_PVP_LOG_DATA, buildPvpLogDataQuery());
   }
 
   /**
@@ -5154,7 +4958,7 @@ export class WorldClient {
    * has no flags, so anything else is dropped here. WoWee polls the same way (social_handler.cpp).
    */
   requestFlagCarriers(now = performance.now()): void {
-    if (this.#closed || now - this.#flagCarriersRequestedAt < FLAG_CARRIER_POLL_MS) return;
+    if (this.#closed || now - this.flagCarriersRequestedAt < FLAG_CARRIER_POLL_MS) return;
     let inMatch = false;
     for (const queued of this.battlefieldQueues.values()) {
       if (queued.status !== STATUS_IN_PROGRESS || queued.isArena) continue;
@@ -5162,23 +4966,23 @@ export class WorldClient {
       break;
     }
     if (!inMatch) return;
-    this.#flagCarriersRequestedAt = now;
-    this.#connection.send(OPCODES.MSG_BATTLEGROUND_PLAYER_POSITIONS, buildBattlegroundPlayerPositionsQuery());
+    this.flagCarriersRequestedAt = now;
+    this.connection.send(OPCODES.MSG_BATTLEGROUND_PLAYER_POSITIONS, buildBattlegroundPlayerPositionsQuery());
   }
 
   /** Reporting somebody as away. There is no answer: the server just counts the reports. */
   reportPvpAfk(guid: bigint): void {
-    if (!this.#closed && guid !== 0n) this.#connection.send(OPCODES.CMSG_REPORT_PVP_AFK, buildReportPvpAfk(guid));
+    if (!this.#closed && guid !== 0n) this.connection.send(OPCODES.CMSG_REPORT_PVP_AFK, buildReportPvpAfk(guid));
   }
 
   /** Leaving it undefined toggles the flag; passing one sets it. The length is what says which. */
   togglePvp(enable?: boolean): void {
-    if (!this.#closed) this.#connection.send(OPCODES.CMSG_TOGGLE_PVP, buildTogglePvp(enable));
+    if (!this.#closed) this.connection.send(OPCODES.CMSG_TOGGLE_PVP, buildTogglePvp(enable));
   }
 
   /** The server's clock, which every world-state countdown is measured against. */
   requestWorldStateTime(): void {
-    if (!this.#closed) this.#connection.send(OPCODES.CMSG_WORLD_STATE_UI_TIMER_UPDATE, buildWorldStateUiTimerQuery());
+    if (!this.#closed) this.connection.send(OPCODES.CMSG_WORLD_STATE_UI_TIMER_UPDATE, buildWorldStateUiTimerQuery());
   }
 
   /**
@@ -5190,53 +4994,53 @@ export class WorldClient {
    */
   currentServerTime(now = performance.now()): number | undefined {
     if (this.worldStateTime === undefined) return undefined;
-    return this.worldStateTime + Math.floor((now - this.#worldStateTimeReceived) / 1000);
+    return this.worldStateTime + Math.floor((now - this.worldStateTimeReceived) / 1000);
   }
 
   /** Asking for a team's tabard and record. Two packets come back for this one request. */
   requestArenaTeam(teamId: number): void {
-    if (!this.#closed && teamId !== 0) this.#connection.send(OPCODES.CMSG_ARENA_TEAM_QUERY, buildArenaTeamQuery(teamId));
+    if (!this.#closed && teamId !== 0) this.connection.send(OPCODES.CMSG_ARENA_TEAM_QUERY, buildArenaTeamQuery(teamId));
   }
 
   requestArenaTeamRoster(teamId: number): void {
-    if (!this.#closed && teamId !== 0) this.#connection.send(OPCODES.CMSG_ARENA_TEAM_ROSTER, buildArenaTeamRosterQuery(teamId));
+    if (!this.#closed && teamId !== 0) this.connection.send(OPCODES.CMSG_ARENA_TEAM_ROSTER, buildArenaTeamRosterQuery(teamId));
   }
 
   inviteToArenaTeam(teamId: number, name: string): void {
-    if (!this.#closed && teamId !== 0 && name) this.#connection.send(OPCODES.CMSG_ARENA_TEAM_INVITE, buildArenaTeamInvite(teamId, name));
+    if (!this.#closed && teamId !== 0 && name) this.connection.send(OPCODES.CMSG_ARENA_TEAM_INVITE, buildArenaTeamInvite(teamId, name));
   }
 
   /** Both answers are empty: the server remembers which team the invitation was for. */
   answerArenaTeamInvite(accept: boolean): void {
     if (this.#closed) return;
     this.arenaTeamInvite = undefined;
-    if (accept) this.#connection.send(OPCODES.CMSG_ARENA_TEAM_ACCEPT, buildArenaTeamAccept());
-    else this.#connection.send(OPCODES.CMSG_ARENA_TEAM_DECLINE, buildArenaTeamDecline());
+    if (accept) this.connection.send(OPCODES.CMSG_ARENA_TEAM_ACCEPT, buildArenaTeamAccept());
+    else this.connection.send(OPCODES.CMSG_ARENA_TEAM_DECLINE, buildArenaTeamDecline());
   }
 
   leaveArenaTeam(teamId: number): void {
-    if (!this.#closed && teamId !== 0) this.#connection.send(OPCODES.CMSG_ARENA_TEAM_LEAVE, buildArenaTeamLeave(teamId));
+    if (!this.#closed && teamId !== 0) this.connection.send(OPCODES.CMSG_ARENA_TEAM_LEAVE, buildArenaTeamLeave(teamId));
   }
 
   removeFromArenaTeam(teamId: number, name: string): void {
-    if (!this.#closed && teamId !== 0 && name) this.#connection.send(OPCODES.CMSG_ARENA_TEAM_REMOVE, buildArenaTeamRemove(teamId, name));
+    if (!this.#closed && teamId !== 0 && name) this.connection.send(OPCODES.CMSG_ARENA_TEAM_REMOVE, buildArenaTeamRemove(teamId, name));
   }
 
   disbandArenaTeam(teamId: number): void {
-    if (!this.#closed && teamId !== 0) this.#connection.send(OPCODES.CMSG_ARENA_TEAM_DISBAND, buildArenaTeamDisband(teamId));
+    if (!this.#closed && teamId !== 0) this.connection.send(OPCODES.CMSG_ARENA_TEAM_DISBAND, buildArenaTeamDisband(teamId));
   }
 
   promoteArenaTeamCaptain(teamId: number, name: string): void {
-    if (!this.#closed && teamId !== 0 && name) this.#connection.send(OPCODES.CMSG_ARENA_TEAM_LEADER, buildArenaTeamLeader(teamId, name));
+    if (!this.#closed && teamId !== 0 && name) this.connection.send(OPCODES.CMSG_ARENA_TEAM_LEADER, buildArenaTeamLeader(teamId, name));
   }
 
   /** Both inspections need the target within interaction range and not attackable. */
   inspectArenaTeams(guid: bigint): void {
-    if (!this.#closed && guid !== 0n) this.#connection.send(OPCODES.MSG_INSPECT_ARENA_TEAMS, buildInspectArenaTeams(guid));
+    if (!this.#closed && guid !== 0n) this.connection.send(OPCODES.MSG_INSPECT_ARENA_TEAMS, buildInspectArenaTeams(guid));
   }
 
   inspectHonor(guid: bigint): void {
-    if (!this.#closed && guid !== 0n) this.#connection.send(OPCODES.MSG_INSPECT_HONOR_STATS, buildInspectHonorStats(guid));
+    if (!this.#closed && guid !== 0n) this.connection.send(OPCODES.MSG_INSPECT_HONOR_STATS, buildInspectHonorStats(guid));
   }
 
   /**
@@ -5245,14 +5049,14 @@ export class WorldClient {
    * otherwise nothing comes back.
    */
   queryInspectAchievements(guid: bigint): void {
-    if (!this.#closed && guid !== 0n) this.#connection.send(OPCODES.CMSG_QUERY_INSPECT_ACHIEVEMENTS, buildQueryInspectAchievements(guid));
+    if (!this.#closed && guid !== 0n) this.connection.send(OPCODES.CMSG_QUERY_INSPECT_ACHIEVEMENTS, buildQueryInspectAchievements(guid));
   }
 
   /** Wintergrasp: answering the offer to queue for the battle. */
   answerBattlefieldQueueInvite(battleId: number, accept: boolean): void {
     if (this.#closed || this.battlefieldQueueInvite?.battleId !== battleId) return;
     this.battlefieldQueueInvite = undefined;
-    this.#connection.send(OPCODES.CMSG_BATTLEFIELD_MGR_QUEUE_INVITE_RESPONSE, buildBattlefieldQueueInviteResponse(battleId, accept));
+    this.connection.send(OPCODES.CMSG_BATTLEFIELD_MGR_QUEUE_INVITE_RESPONSE, buildBattlefieldQueueInviteResponse(battleId, accept));
     this.events.emit("BATTLEFIELD_CHANGED", { battleId });
   }
 
@@ -5267,7 +5071,7 @@ export class WorldClient {
     if (this.#closed || this.battlefieldWarInvite?.battleId !== battleId) return;
     if (accept && this.currentServerTime() === undefined) return;
     this.battlefieldWarInvite = undefined;
-    this.#connection.send(OPCODES.CMSG_BATTLEFIELD_MGR_ENTRY_INVITE_RESPONSE, buildBattlefieldEntryInviteResponse(battleId, accept));
+    this.connection.send(OPCODES.CMSG_BATTLEFIELD_MGR_ENTRY_INVITE_RESPONSE, buildBattlefieldEntryInviteResponse(battleId, accept));
     this.events.emit("BATTLEFIELD_CHANGED", { battleId });
   }
 
@@ -5278,7 +5082,7 @@ export class WorldClient {
    */
   leaveBattlefieldQueue(battleId: number): void {
     if (this.#closed || this.battlefieldQueuedId !== battleId) return;
-    this.#connection.send(OPCODES.CMSG_BATTLEFIELD_MGR_EXIT_REQUEST, buildBattlefieldExitRequest(battleId));
+    this.connection.send(OPCODES.CMSG_BATTLEFIELD_MGR_EXIT_REQUEST, buildBattlefieldExitRequest(battleId));
     // Battlefield::AskToLeaveQueue erases the membership and sends no acknowledgement. Optimistic by
     // design (5.21): Wow.exe (0x54d6d0) only sends and waits for SMSG_BATTLEFIELD_MGR_EJECTED, which
     // this core never sends for a queue exit, so waiting would leave the queue shown forever.
@@ -5289,7 +5093,7 @@ export class WorldClient {
   /** HandleHearthAndResurrect calls Battlefield::PlayerAskToLeave for the player's current zone. */
   leaveBattlefield(): void {
     if (!this.#closed && this.battlefieldBattleId !== 0) {
-      this.#connection.send(OPCODES.CMSG_HEARTH_AND_RESURRECT, new Uint8Array());
+      this.connection.send(OPCODES.CMSG_HEARTH_AND_RESURRECT, new Uint8Array());
     }
   }
 
@@ -5306,7 +5110,7 @@ export class WorldClient {
     if (known) return known;
     if (this.#closed || entry === 0 || this.#creaturesAsked.has(entry)) return undefined;
     this.#creaturesAsked.add(entry);
-    this.#connection.send(OPCODES.CMSG_CREATURE_QUERY, buildCreatureQuery(entry, guid));
+    this.connection.send(OPCODES.CMSG_CREATURE_QUERY, buildCreatureQuery(entry, guid));
     return undefined;
   }
 
@@ -5316,7 +5120,7 @@ export class WorldClient {
     if (known) return known;
     if (this.#closed || entry === 0 || this.#itemsAsked.has(entry)) return undefined;
     this.#itemsAsked.add(entry);
-    this.#connection.send(OPCODES.CMSG_ITEM_QUERY_SINGLE, buildItemQuery(entry));
+    this.connection.send(OPCODES.CMSG_ITEM_QUERY_SINGLE, buildItemQuery(entry));
     return undefined;
   }
 
@@ -5324,8 +5128,9 @@ export class WorldClient {
    * A name for an id a text is about to print (М-A4-4): the browser's lookup first, then — for an
    * item — this client's own query cache, which asks the realm on a miss so that a later text has
    * it; otherwise the neutral word for the thing. Never the number.
+   * @internal
    */
-  #nameOf(kind: WorldNameKind, id: number): string {
+  nameOf(kind: WorldNameKind, id: number): string {
     if (kind === "item") return nameOr((entry) => this.#itemName(entry), id, WORLD_NAME_FALLBACKS.item);
     return nameOr((entry) => this.worldNames[kind]?.(entry), id, WORLD_NAME_FALLBACKS[kind]);
   }
@@ -5334,8 +5139,9 @@ export class WorldClient {
    * 1.32: a name only when there is one — for texts that reword themselves around a missing name
    * instead of splicing in the neutral word. Items and quests ask the realm on a miss (the query
    * caches), so a later text has the answer.
+   * @internal
    */
-  #knownName(kind: WorldNameKind, id: number): string | undefined {
+  knownName(kind: WorldNameKind, id: number): string | undefined {
     let name: string | undefined;
     if (kind === "item") name = this.#itemName(id);
     else if (kind === "quest") {
@@ -5353,8 +5159,8 @@ export class WorldClient {
     return template?.found ? template.name : undefined;
   }
 
-  /** The names a cast refusal's tail may need; `spellFailureText` supplies the words for a miss. */
-  #castFailureNames(): WorldNameSources {
+  /** The names a cast refusal's tail may need; `spellFailureText` supplies the words for a miss. @internal */
+  castFailureNames(): WorldNameSources {
     return {
       area: (id) => this.worldNames.area?.(id),
       item: (entry) => this.#itemName(entry),
@@ -5373,7 +5179,7 @@ export class WorldClient {
     if (known) return known;
     if (this.#closed || entry === 0 || this.#itemSetsAsked.has(entry)) return undefined;
     this.#itemSetsAsked.add(entry);
-    this.#connection.send(OPCODES.CMSG_ITEM_NAME_QUERY, buildItemNameQuery(entry, guid));
+    this.connection.send(OPCODES.CMSG_ITEM_NAME_QUERY, buildItemNameQuery(entry, guid));
     return undefined;
   }
 
@@ -5386,15 +5192,15 @@ export class WorldClient {
   pageText(pageId: number, guid = 0n): PageText | undefined {
     const known = this.pageTexts.get(pageId);
     if (known) return known;
-    if (this.#closed || pageId === 0 || this.#pagesAsked.has(pageId)) return undefined;
-    this.#pagesAsked.add(pageId);
-    this.#connection.send(OPCODES.CMSG_PAGE_TEXT_QUERY, buildPageTextQuery(pageId, guid));
+    if (this.#closed || pageId === 0 || this.pagesAsked.has(pageId)) return undefined;
+    this.pagesAsked.add(pageId);
+    this.connection.send(OPCODES.CMSG_PAGE_TEXT_QUERY, buildPageTextQuery(pageId, guid));
     return undefined;
   }
 
   /** The text written inside one particular item — a letter, a scroll. Keyed by guid, not entry. */
   requestItemText(itemGuid: bigint): void {
-    if (!this.#closed && itemGuid !== 0n) this.#connection.send(OPCODES.CMSG_ITEM_TEXT_QUERY, buildItemTextQuery(itemGuid));
+    if (!this.#closed && itemGuid !== 0n) this.connection.send(OPCODES.CMSG_ITEM_TEXT_QUERY, buildItemTextQuery(itemGuid));
   }
 
   /** The answer to `requestItemText`, once `ITEM_TEXT_RECEIVED` has named this guid (5.28). */
@@ -5413,12 +5219,12 @@ export class WorldClient {
    */
   readItem(bag: number, slot: number): void {
     if (this.#closed) return;
-    this.#connection.send(OPCODES.CMSG_READ_ITEM, new PacketWriter().u8(bag).u8(slot).toUint8Array());
+    this.connection.send(OPCODES.CMSG_READ_ITEM, new PacketWriter().u8(bag).u8(slot).toUint8Array());
   }
 
   /** Asking for one of the eight saved blobs: macros, bindings, the interface layout. */
   requestAccountData(type: number): void {
-    if (!this.#closed) this.#connection.send(OPCODES.CMSG_REQUEST_ACCOUNT_DATA, buildRequestAccountData(type));
+    if (!this.#closed) this.connection.send(OPCODES.CMSG_REQUEST_ACCOUNT_DATA, buildRequestAccountData(type));
   }
 
   /**
@@ -5440,7 +5246,7 @@ export class WorldClient {
     const send = previous.then(async () => {
       if (this.#closed) return;
       if (!text) {
-        this.#connection.send(OPCODES.CMSG_UPDATE_ACCOUNT_DATA, buildUpdateAccountData(type, timestamp, 0, new Uint8Array(0)));
+        this.connection.send(OPCODES.CMSG_UPDATE_ACCOUNT_DATA, buildUpdateAccountData(type, timestamp, 0, new Uint8Array(0)));
         return;
       }
       // The server reads a std::string out of the inflated buffer, so the terminator is part of both
@@ -5448,7 +5254,7 @@ export class WorldClient {
       const plain = new PacketWriter().cString(text).toUint8Array();
       const compressed = await deflate(plain);
       if (this.#closed) return;
-      this.#connection.send(OPCODES.CMSG_UPDATE_ACCOUNT_DATA, buildUpdateAccountData(type, timestamp, plain.byteLength, compressed));
+      this.connection.send(OPCODES.CMSG_UPDATE_ACCOUNT_DATA, buildUpdateAccountData(type, timestamp, plain.byteLength, compressed));
     });
     this.#accountDataSends.set(type, send.catch(() => {}));
     return send;
@@ -5458,7 +5264,7 @@ export class WorldClient {
 
   /** Empty. The server answers with the per-character mask once the character is in the world. */
   requestAccountDataTimes(): void {
-    if (!this.#closed) this.#connection.send(OPCODES.CMSG_READY_FOR_ACCOUNT_DATA_TIMES, buildReadyForAccountDataTimes());
+    if (!this.#closed) this.connection.send(OPCODES.CMSG_READY_FOR_ACCOUNT_DATA_TIMES, buildReadyForAccountDataTimes());
   }
 
   /**
@@ -5472,7 +5278,7 @@ export class WorldClient {
     if (((this.tutorialFlags[word] ?? 0) & bit) !== 0) return;
     while (this.tutorialFlags.length < MAX_ACCOUNT_TUTORIAL_VALUES) this.tutorialFlags.push(0);
     this.tutorialFlags[word] = (this.tutorialFlags[word]! | bit) >>> 0;
-    this.#connection.send(OPCODES.CMSG_TUTORIAL_FLAG, buildTutorialFlag(index));
+    this.connection.send(OPCODES.CMSG_TUTORIAL_FLAG, buildTutorialFlag(index));
   }
 
   /**
@@ -5487,18 +5293,18 @@ export class WorldClient {
   /** Sets every tutorial bit, or clears them all. Neither is answered. */
   setAllTutorials(seen: boolean): void {
     if (this.#closed) return;
-    if (seen) this.#connection.send(OPCODES.CMSG_TUTORIAL_CLEAR, buildTutorialClear());
-    else this.#connection.send(OPCODES.CMSG_TUTORIAL_RESET, buildTutorialReset());
+    if (seen) this.connection.send(OPCODES.CMSG_TUTORIAL_CLEAR, buildTutorialClear());
+    else this.connection.send(OPCODES.CMSG_TUTORIAL_RESET, buildTutorialReset());
   }
 
   /** The word is echoed straight back, so it can be anything a caller wants to match on. */
   requestRealmSplit(requestId = 0): void {
-    if (!this.#closed) this.#connection.send(OPCODES.CMSG_REALM_SPLIT, buildRealmSplit(requestId));
+    if (!this.#closed) this.connection.send(OPCODES.CMSG_REALM_SPLIT, buildRealmSplit(requestId));
   }
 
   /** The server's clock and the next daily reset. */
   requestServerTime(): void {
-    if (!this.#closed) this.#connection.send(OPCODES.CMSG_QUERY_TIME, buildQueryTime());
+    if (!this.#closed) this.connection.send(OPCODES.CMSG_QUERY_TIME, buildQueryTime());
   }
 
   /**
@@ -5510,7 +5316,7 @@ export class WorldClient {
    */
   currentQueryTime(now = performance.now()): number | undefined {
     if (!this.serverTime) return undefined;
-    return this.serverTime.time + Math.floor((now - this.#serverTimeReceived) / 1000);
+    return this.serverTime.time + Math.floor((now - this.serverTimeReceived) / 1000);
   }
 
   /**
@@ -5520,16 +5326,16 @@ export class WorldClient {
    * then sends `SMSG_LOGOUT_COMPLETE`. `finishLogout` skips what is left of that.
    */
   requestLogout(): void {
-    if (!this.#closed) this.#connection.send(OPCODES.CMSG_LOGOUT_REQUEST, buildLogoutRequest());
+    if (!this.#closed) this.connection.send(OPCODES.CMSG_LOGOUT_REQUEST, buildLogoutRequest());
   }
 
   cancelLogout(): void {
-    if (!this.#closed) this.#connection.send(OPCODES.CMSG_LOGOUT_CANCEL, buildLogoutCancel());
+    if (!this.#closed) this.connection.send(OPCODES.CMSG_LOGOUT_CANCEL, buildLogoutCancel());
   }
 
   /** Only legal after a granted request: the core reads it as "the animation is done", not as one. */
   finishLogout(): void {
-    if (!this.#closed) this.#connection.send(OPCODES.CMSG_PLAYER_LOGOUT, buildPlayerLogout());
+    if (!this.#closed) this.connection.send(OPCODES.CMSG_PLAYER_LOGOUT, buildPlayerLogout());
   }
 
   /**
@@ -5557,7 +5363,7 @@ export class WorldClient {
       const flags = atWar && (faction.flags & 0x10) === 0 ? faction.flags | 0x02 : faction.flags & ~0x02;
       this.factions.set(listId, { ...faction, flags });
     }
-    this.#connection.send(OPCODES.CMSG_SET_FACTION_ATWAR, buildSetFactionAtWar(listId, atWar));
+    this.connection.send(OPCODES.CMSG_SET_FACTION_ATWAR, buildSetFactionAtWar(listId, atWar));
     this.events.emit("REPUTATION_CHANGED", {});
     return undefined;
   }
@@ -5573,7 +5379,7 @@ export class WorldClient {
     if (faction) {
       this.factions.set(listId, { ...faction, flags: inactive ? faction.flags | 0x20 : faction.flags & ~0x20 });
     }
-    this.#connection.send(OPCODES.CMSG_SET_FACTION_INACTIVE, buildSetFactionInactive(listId, inactive));
+    this.connection.send(OPCODES.CMSG_SET_FACTION_INACTIVE, buildSetFactionInactive(listId, inactive));
     this.events.emit("REPUTATION_CHANGED", {});
   }
 
@@ -5600,7 +5406,7 @@ export class WorldClient {
     if (!self) return;
     const current = self.fields.get(UPDATE_FIELDS.PLAYER_FIELD_WATCHED_FACTION_INDEX.offset);
     if (current !== undefined && (current >>> 0) === value) return;
-    this.#connection.send(OPCODES.CMSG_SET_WATCHED_FACTION, buildSetWatchedFaction(value));
+    this.connection.send(OPCODES.CMSG_SET_WATCHED_FACTION, buildSetWatchedFaction(value));
   }
 
   #selfInCombat(): boolean {
@@ -5612,32 +5418,32 @@ export class WorldClient {
   async createTicket(request: TicketRequest): Promise<void> {
     if (this.#closed) return;
     const payload = await buildTicketCreate(request);
-    if (!this.#closed) this.#connection.send(OPCODES.CMSG_GMTICKET_CREATE, payload);
+    if (!this.#closed) this.connection.send(OPCODES.CMSG_GMTICKET_CREATE, payload);
   }
 
   /** Rewriting the open ticket. The message is replaced whole; there is no append. */
   updateTicket(message: string): void {
-    if (!this.#closed && message) this.#connection.send(OPCODES.CMSG_GMTICKET_UPDATETEXT, buildTicketUpdate(message));
+    if (!this.#closed && message) this.connection.send(OPCODES.CMSG_GMTICKET_UPDATETEXT, buildTicketUpdate(message));
   }
 
   abandonTicket(): void {
-    if (!this.#closed) this.#connection.send(OPCODES.CMSG_GMTICKET_DELETETICKET, buildTicketDelete());
+    if (!this.#closed) this.connection.send(OPCODES.CMSG_GMTICKET_DELETETICKET, buildTicketDelete());
   }
 
   /** The server answers this with the server clock first and the ticket second. */
   requestTicket(): void {
-    if (!this.#closed) this.#connection.send(OPCODES.CMSG_GMTICKET_GETTICKET, buildTicketGet());
+    if (!this.#closed) this.connection.send(OPCODES.CMSG_GMTICKET_GETTICKET, buildTicketGet());
   }
 
   requestTicketSystemStatus(): void {
-    if (!this.#closed) this.#connection.send(OPCODES.CMSG_GMTICKET_SYSTEMSTATUS, buildTicketSystemStatus());
+    if (!this.#closed) this.connection.send(OPCODES.CMSG_GMTICKET_SYSTEMSTATUS, buildTicketSystemStatus());
   }
 
   /** Acknowledging a game master's answer, which closes the ticket. */
   resolveGmResponse(): void {
     if (this.#closed) return;
     this.gmResponse = undefined;
-    this.#connection.send(OPCODES.CMSG_GMRESPONSE_RESOLVE, buildGmResponseResolve());
+    this.connection.send(OPCODES.CMSG_GMRESPONSE_RESOLVE, buildGmResponseResolve());
   }
 
   /**
@@ -5649,7 +5455,7 @@ export class WorldClient {
     const selfGuid = this.state.selfGuid;
     const position = selfGuid === undefined ? undefined : this.state.objects.get(selfGuid)?.position;
     if (this.#closed || !position || !Number.isInteger(kind)) return false;
-    this.#connection.send(OPCODES.CMSG_GM_REPORT_LAG, buildReportLag(kind - 1, this.mapId ?? 0, position.x, position.y, position.z));
+    this.connection.send(OPCODES.CMSG_GM_REPORT_LAG, buildReportLag(kind - 1, this.mapId ?? 0, position.x, position.y, position.z));
     return true;
   }
 
@@ -5679,7 +5485,7 @@ export class WorldClient {
     }
     this.#complainedSenders.unshift(senderGuid);
     if (this.#complainedSenders.length > 32) this.#complainedSenders.length = 32;
-    this.#connection.send(OPCODES.CMSG_COMPLAIN, buildComplainMail(senderGuid, mailId));
+    this.connection.send(OPCODES.CMSG_COMPLAIN, buildComplainMail(senderGuid, mailId));
     this.requestMailList();
     return true;
   }
@@ -5693,13 +5499,13 @@ export class WorldClient {
    */
   alterAppearance(hairStyleId: number, hairColor: number, facialHairId: number, skinColorId = 0): void {
     if (this.#closed) return;
-    this.#connection.send(OPCODES.CMSG_ALTER_APPEARANCE, buildAlterAppearance(hairStyleId, hairColor, facialHairId, skinColorId));
+    this.connection.send(OPCODES.CMSG_ALTER_APPEARANCE, buildAlterAppearance(hairStyleId, hairColor, facialHairId, skinColorId));
   }
 
   /** Sales waiting at the auction house. Always an empty list in this core. */
   requestPendingSales(): void {
     if (this.#closed || this.auctioneerGuid === 0n) return;
-    this.#connection.send(OPCODES.CMSG_AUCTION_LIST_PENDING_SALES, buildAuctionListPendingSales(this.auctioneerGuid));
+    this.connection.send(OPCODES.CMSG_AUCTION_LIST_PENDING_SALES, buildAuctionListPendingSales(this.auctioneerGuid));
   }
 
   /**
@@ -5711,7 +5517,7 @@ export class WorldClient {
    */
   sendAddonMessage(type: number, prefix: string, message: string, target = ""): void {
     if (this.#closed || !prefix) return;
-    this.#connection.send(
+    this.connection.send(
       OPCODES.CMSG_MESSAGECHAT,
       buildChatMessage(type, LANG_ADDON, buildAddonMessageBody(prefix, message), target),
     );
@@ -5721,7 +5527,7 @@ export class WorldClient {
   startTrade(guid: bigint): void {
     if (!this.#closed && guid !== 0n) {
       this.tradePartnerGuid = guid;
-      this.#connection.send(OPCODES.CMSG_INITIATE_TRADE, buildInitiateTrade(guid));
+      this.connection.send(OPCODES.CMSG_INITIATE_TRADE, buildInitiateTrade(guid));
     }
   }
 
@@ -5729,7 +5535,7 @@ export class WorldClient {
   beginTrade(): void {
     if (this.#closed || !this.tradePending || this.tradeBeginRequested) return;
     this.tradeBeginRequested = true;
-    this.#connection.send(OPCODES.CMSG_BEGIN_TRADE);
+    this.connection.send(OPCODES.CMSG_BEGIN_TRADE);
     this.onTradeChanged?.();
   }
 
@@ -5753,7 +5559,7 @@ export class WorldClient {
       this.onTradeChanged?.();
       return false;
     }
-    this.#connection.send(OPCODES.CMSG_SET_TRADE_ITEM, buildSetTradeItem(tradeSlot, bag, slot));
+    this.connection.send(OPCODES.CMSG_SET_TRADE_ITEM, buildSetTradeItem(tradeSlot, bag, slot));
     this.#localTradeSlots.set(tradeSlot, {
       itemId: item?.item?.fields.get(UPDATE_FIELDS.OBJECT_FIELD_ENTRY.offset) ?? 0,
       count: item ? stackCount(item) : 0,
@@ -5770,7 +5576,7 @@ export class WorldClient {
 
   clearTradeItem(tradeSlot: number): void {
     if (this.#closed || !this.tradeOpen) return;
-    this.#connection.send(OPCODES.CMSG_CLEAR_TRADE_ITEM, buildClearTradeItem(tradeSlot));
+    this.connection.send(OPCODES.CMSG_CLEAR_TRADE_ITEM, buildClearTradeItem(tradeSlot));
     this.#localTradeSlots.set(tradeSlot, null);
     this.tradePartnerAccepted = false;
     this.onTradeChanged?.();
@@ -5780,7 +5586,7 @@ export class WorldClient {
   offerTradeGold(copper: number): void {
     if (this.#closed || !this.tradeOpen) return;
     const amount = Number.isFinite(copper) ? Math.min(0x7fffffff, Math.max(0, Math.floor(copper))) : 0;
-    this.#connection.send(OPCODES.CMSG_SET_TRADE_GOLD, buildSetTradeGold(amount));
+    this.connection.send(OPCODES.CMSG_SET_TRADE_GOLD, buildSetTradeGold(amount));
     this.#localTradeGold = amount;
     this.tradePartnerAccepted = false;
     this.onTradeChanged?.();
@@ -5792,7 +5598,7 @@ export class WorldClient {
    * side's accept and answers the partner with TRADE_STATUS_BACK_TO_TRADE (TradeHandler.cpp:580).
    */
   unacceptTrade(): void {
-    if (!this.#closed && this.tradeOpen) this.#connection.send(OPCODES.CMSG_UNACCEPT_TRADE);
+    if (!this.#closed && this.tradeOpen) this.connection.send(OPCODES.CMSG_UNACCEPT_TRADE);
   }
 
   /**
@@ -5820,11 +5626,11 @@ export class WorldClient {
   }
 
   acceptTrade(): void {
-    if (!this.#closed && this.tradeOpen) this.#connection.send(OPCODES.CMSG_ACCEPT_TRADE);
+    if (!this.#closed && this.tradeOpen) this.connection.send(OPCODES.CMSG_ACCEPT_TRADE);
   }
 
   cancelTrade(): void {
-    if (!this.#closed && (this.tradeOpen || this.tradePending)) this.#connection.send(OPCODES.CMSG_CANCEL_TRADE);
+    if (!this.#closed && (this.tradeOpen || this.tradePending)) this.connection.send(OPCODES.CMSG_CANCEL_TRADE);
     this.#closeTrade();
   }
 
@@ -5850,7 +5656,7 @@ export class WorldClient {
     this.#pendingAuctioneerGuid = guid;
     this.#auctionSearch = {};
     this.auctionMessage = undefined;
-    this.#connection.send(OPCODES.MSG_AUCTION_HELLO, buildAuctionHello(guid));
+    this.connection.send(OPCODES.MSG_AUCTION_HELLO, buildAuctionHello(guid));
   }
 
   closeAuctionHouse(): void {
@@ -5868,39 +5674,39 @@ export class WorldClient {
   searchAuctions(search: AuctionSearch = {}): void {
     if (!this.#closed && this.auctioneerGuid !== 0n) {
       this.#auctionSearch = { ...search };
-      this.#connection.send(OPCODES.CMSG_AUCTION_LIST_ITEMS, buildAuctionListItems(this.auctioneerGuid, search));
+      this.connection.send(OPCODES.CMSG_AUCTION_LIST_ITEMS, buildAuctionListItems(this.auctioneerGuid, search));
     }
   }
 
   listOwnAuctions(): void {
     if (!this.#closed && this.auctioneerGuid !== 0n) {
-      this.#connection.send(OPCODES.CMSG_AUCTION_LIST_OWNER_ITEMS, buildAuctionListOwnerItems(this.auctioneerGuid));
+      this.connection.send(OPCODES.CMSG_AUCTION_LIST_OWNER_ITEMS, buildAuctionListOwnerItems(this.auctioneerGuid));
     }
   }
 
   /** Lists the lots the player has bid on; the server appends them itself, no id list needed. */
   listBidderAuctions(): void {
     if (!this.#closed && this.auctioneerGuid !== 0n) {
-      this.#connection.send(OPCODES.CMSG_AUCTION_LIST_BIDDER_ITEMS, buildAuctionListBidderItems(this.auctioneerGuid));
+      this.connection.send(OPCODES.CMSG_AUCTION_LIST_BIDDER_ITEMS, buildAuctionListBidderItems(this.auctioneerGuid));
     }
   }
 
   bidOnAuction(auctionId: number, price: number): void {
     if (!this.#closed && this.auctioneerGuid !== 0n && price > 0) {
-      this.#connection.send(OPCODES.CMSG_AUCTION_PLACE_BID, buildAuctionPlaceBid(this.auctioneerGuid, auctionId, price));
+      this.connection.send(OPCODES.CMSG_AUCTION_PLACE_BID, buildAuctionPlaceBid(this.auctioneerGuid, auctionId, price));
     }
   }
 
   cancelAuction(auctionId: number): void {
     if (!this.#closed && this.auctioneerGuid !== 0n) {
-      this.#connection.send(OPCODES.CMSG_AUCTION_REMOVE_ITEM, buildAuctionRemoveItem(this.auctioneerGuid, auctionId));
+      this.connection.send(OPCODES.CMSG_AUCTION_REMOVE_ITEM, buildAuctionRemoveItem(this.auctioneerGuid, auctionId));
     }
   }
 
   /** `durationMinutes` must be 720, 1440 or 2880; the server rejects anything else. */
   createAuction(itemGuid: bigint, count: number, startBid: number, buyout: number, durationMinutes: number): void {
     if (this.#closed || this.auctioneerGuid === 0n) return;
-    this.#connection.send(
+    this.connection.send(
       OPCODES.CMSG_AUCTION_SELL_ITEM,
       buildAuctionSellItem(this.auctioneerGuid, [{ guid: itemGuid, count }], startBid, buyout, durationMinutes),
     );
@@ -5915,19 +5721,19 @@ export class WorldClient {
     startBid: number, buyout: number, durationMinutes: number,
   ): void {
     if (this.#closed || this.auctioneerGuid === 0n || items.length === 0) return;
-    this.#connection.send(
+    this.connection.send(
       OPCODES.CMSG_AUCTION_SELL_ITEM,
       buildAuctionSellItem(this.auctioneerGuid, items.map(({ guid, count }) => ({ guid, count })), startBid, buyout, durationMinutes),
     );
   }
 
   joinLfg(roles: number, dungeons: number[], comment = ""): void {
-    if (!this.#closed && dungeons.length > 0) this.#connection.send(OPCODES.CMSG_LFG_JOIN, buildLfgJoin(roles, dungeons, comment));
+    if (!this.#closed && dungeons.length > 0) this.connection.send(OPCODES.CMSG_LFG_JOIN, buildLfgJoin(roles, dungeons, comment));
     this.lfgRolesChosen.clear();
   }
 
   leaveLfg(): void {
-    if (!this.#closed) this.#connection.send(OPCODES.CMSG_LFG_LEAVE, buildLfgLeave());
+    if (!this.#closed) this.connection.send(OPCODES.CMSG_LFG_LEAVE, buildLfgLeave());
     this.lfgRolesChosen.clear();
     // The queue state stays until SMSG_LFG_UPDATE_PLAYER/_PARTY or _SEARCH says otherwise: Wow.exe
     // LeaveLFG (0x553ab0) clears only its own join-request words before sending (5.21).
@@ -5935,24 +5741,24 @@ export class WorldClient {
 
   /** `CMSG_SET_LFG_COMMENT` (3.25): the comment of a player already in the finder queue. */
   setLfgComment(comment: string): void {
-    if (!this.#closed) this.#connection.send(OPCODES.CMSG_SET_LFG_COMMENT, buildSetLfgComment(comment));
+    if (!this.#closed) this.connection.send(OPCODES.CMSG_SET_LFG_COMMENT, buildSetLfgComment(comment));
   }
 
   /** `CMSG_SEARCH_LFG_JOIN`/`_LEAVE` (3.25): the raid browser's LFGDungeons id, type in the high byte. */
   searchLfg(join: boolean, packedEntry: number): void {
     if (this.#closed) return;
-    this.#connection.send(join ? OPCODES.CMSG_SEARCH_LFG_JOIN : OPCODES.CMSG_SEARCH_LFG_LEAVE, buildSearchLfg(packedEntry));
+    this.connection.send(join ? OPCODES.CMSG_SEARCH_LFG_JOIN : OPCODES.CMSG_SEARCH_LFG_LEAVE, buildSearchLfg(packedEntry));
   }
 
   setLfgRoles(roles: number): void {
-    if (!this.#closed) this.#connection.send(OPCODES.CMSG_LFG_SET_ROLES, buildLfgSetRoles(roles));
+    if (!this.#closed) this.connection.send(OPCODES.CMSG_LFG_SET_ROLES, buildLfgSetRoles(roles));
   }
 
   answerLfgProposal(accept: boolean): void {
     const proposal = this.lfgProposal;
     if (this.#closed || !proposal) return;
     this.lfgProposal = undefined;
-    this.#connection.send(OPCODES.CMSG_LFG_PROPOSAL_RESULT, buildLfgProposalResult(proposal.proposalId, accept));
+    this.connection.send(OPCODES.CMSG_LFG_PROPOSAL_RESULT, buildLfgProposalResult(proposal.proposalId, accept));
     this.onLfgChanged?.();
   }
 
@@ -5985,55 +5791,55 @@ export class WorldClient {
   }
 
   teleportToDungeon(toDungeon = true): void {
-    if (!this.#closed) this.#connection.send(OPCODES.CMSG_LFG_TELEPORT, buildLfgTeleport(toDungeon));
+    if (!this.#closed) this.connection.send(OPCODES.CMSG_LFG_TELEPORT, buildLfgTeleport(toDungeon));
   }
 
   requestGuildRoster(): void {
-    if (!this.#closed) this.#connection.send(OPCODES.CMSG_GUILD_ROSTER);
+    if (!this.#closed) this.connection.send(OPCODES.CMSG_GUILD_ROSTER);
   }
 
   requestGuildInfo(): void {
-    if (!this.#closed) this.#connection.send(OPCODES.CMSG_GUILD_INFO);
+    if (!this.#closed) this.connection.send(OPCODES.CMSG_GUILD_INFO);
   }
 
   queryGuild(guildId: number): void {
-    if (!this.#closed) this.#connection.send(OPCODES.CMSG_GUILD_QUERY, buildGuildQuery(guildId));
+    if (!this.#closed) this.connection.send(OPCODES.CMSG_GUILD_QUERY, buildGuildQuery(guildId));
   }
 
   /** 3.12 (04.10, L4): CMSG_GUILD_QUERY for a guild the unit tooltip names, once (GuildNameCache.ts). */
   queryGuildName(guildId: number): void {
-    if (!this.#closed && this.guildNames.shouldQuery(guildId)) this.#connection.send(OPCODES.CMSG_GUILD_QUERY, buildGuildQuery(guildId));
+    if (!this.#closed && this.guildNames.shouldQuery(guildId)) this.connection.send(OPCODES.CMSG_GUILD_QUERY, buildGuildQuery(guildId));
   }
 
   inviteToGuild(name: string): void {
-    if (!this.#closed && name) this.#connection.send(OPCODES.CMSG_GUILD_INVITE, buildGuildInviteByName(name));
+    if (!this.#closed && name) this.connection.send(OPCODES.CMSG_GUILD_INVITE, buildGuildInviteByName(name));
   }
 
   answerGuildInvite(accept: boolean): void {
     if (this.#closed || !this.guildInvite) return;
     this.guildInvite = undefined;
-    this.#connection.send(accept ? OPCODES.CMSG_GUILD_ACCEPT : OPCODES.CMSG_GUILD_DECLINE);
+    this.connection.send(accept ? OPCODES.CMSG_GUILD_ACCEPT : OPCODES.CMSG_GUILD_DECLINE);
     this.onGuildChanged?.();
   }
 
   promoteGuildMember(name: string): void {
-    if (!this.#closed && name) this.#connection.send(OPCODES.CMSG_GUILD_PROMOTE, buildGuildPlayerName(name));
+    if (!this.#closed && name) this.connection.send(OPCODES.CMSG_GUILD_PROMOTE, buildGuildPlayerName(name));
   }
 
   demoteGuildMember(name: string): void {
-    if (!this.#closed && name) this.#connection.send(OPCODES.CMSG_GUILD_DEMOTE, buildGuildPlayerName(name));
+    if (!this.#closed && name) this.connection.send(OPCODES.CMSG_GUILD_DEMOTE, buildGuildPlayerName(name));
   }
 
   removeGuildMember(name: string): void {
-    if (!this.#closed && name) this.#connection.send(OPCODES.CMSG_GUILD_REMOVE, buildGuildPlayerName(name));
+    if (!this.#closed && name) this.connection.send(OPCODES.CMSG_GUILD_REMOVE, buildGuildPlayerName(name));
   }
 
   setGuildMotd(text: string): void {
-    if (!this.#closed) this.#connection.send(OPCODES.CMSG_GUILD_MOTD, buildGuildMotd(text));
+    if (!this.#closed) this.connection.send(OPCODES.CMSG_GUILD_MOTD, buildGuildMotd(text));
   }
 
   leaveGuild(): void {
-    if (!this.#closed) this.#connection.send(OPCODES.CMSG_GUILD_LEAVE);
+    if (!this.#closed) this.connection.send(OPCODES.CMSG_GUILD_LEAVE);
   }
 
   /**
@@ -6047,36 +5853,36 @@ export class WorldClient {
     tabs: ReadonlyArray<{ rights: number; slots: number }>,
   ): void {
     if (this.#closed || !name) return;
-    this.#connection.send(OPCODES.CMSG_GUILD_RANK, buildGuildRank(rankId, flags, name, withdrawGoldLimit, tabs));
+    this.connection.send(OPCODES.CMSG_GUILD_RANK, buildGuildRank(rankId, flags, name, withdrawGoldLimit, tabs));
   }
 
   addGuildRank(name: string): void {
-    if (!this.#closed && name) this.#connection.send(OPCODES.CMSG_GUILD_ADD_RANK, buildGuildAddRank(name));
+    if (!this.#closed && name) this.connection.send(OPCODES.CMSG_GUILD_ADD_RANK, buildGuildAddRank(name));
   }
 
   /** Always the lowest rank; the packet names none. */
   removeLowestGuildRank(): void {
-    if (!this.#closed) this.#connection.send(OPCODES.CMSG_GUILD_DEL_RANK, buildGuildDelRank());
+    if (!this.#closed) this.connection.send(OPCODES.CMSG_GUILD_DEL_RANK, buildGuildDelRank());
   }
 
   setGuildMemberNote(name: string, note: string, officer = false): void {
     if (this.#closed || !name) return;
-    this.#connection.send(
+    this.connection.send(
       officer ? OPCODES.CMSG_GUILD_SET_OFFICER_NOTE : OPCODES.CMSG_GUILD_SET_PUBLIC_NOTE,
       buildGuildMemberNote(name, note));
   }
 
   /** The long text about the guild, which is not the message of the day. */
   setGuildInfoText(text: string): void {
-    if (!this.#closed) this.#connection.send(OPCODES.CMSG_GUILD_INFO_TEXT, buildGuildInfoText(text));
+    if (!this.#closed) this.connection.send(OPCODES.CMSG_GUILD_INFO_TEXT, buildGuildInfoText(text));
   }
 
   setGuildLeader(name: string): void {
-    if (!this.#closed && name) this.#connection.send(OPCODES.CMSG_GUILD_LEADER, buildGuildLeader(name));
+    if (!this.#closed && name) this.connection.send(OPCODES.CMSG_GUILD_LEADER, buildGuildLeader(name));
   }
 
   disbandGuild(): void {
-    if (!this.#closed) this.#connection.send(OPCODES.CMSG_GUILD_DISBAND, buildGuildDisband());
+    if (!this.#closed) this.connection.send(OPCODES.CMSG_GUILD_DISBAND, buildGuildDisband());
   }
 
   openMailbox(guid: bigint): void {
@@ -6086,7 +5892,7 @@ export class WorldClient {
     this.mailboxGuid = guid;
     this.mailMessage = undefined;
     this.mailResult = undefined;
-    this.#connection.send(OPCODES.CMSG_GET_MAIL_LIST, buildGetMailList(guid));
+    this.connection.send(OPCODES.CMSG_GET_MAIL_LIST, buildGetMailList(guid));
     this.events.emit("MAIL_STATE_CHANGED", { kind: "open" });
   }
 
@@ -6101,40 +5907,40 @@ export class WorldClient {
 
   /** `CheckInbox`: ask the open mailbox for its list again (the server caps one list at 50 letters). */
   requestMailList(): void {
-    if (!this.#closed && this.mailboxGuid !== 0n) this.#connection.send(OPCODES.CMSG_GET_MAIL_LIST, buildGetMailList(this.mailboxGuid));
+    if (!this.#closed && this.mailboxGuid !== 0n) this.connection.send(OPCODES.CMSG_GET_MAIL_LIST, buildGetMailList(this.mailboxGuid));
   }
 
   /** `TakeInboxTextItem`: copy the letter into a readable item (HandleMailCreateTextItem). */
   copyMailText(mailId: number): void {
-    if (!this.#closed && this.mailboxGuid !== 0n) this.#connection.send(OPCODES.CMSG_MAIL_CREATE_TEXT_ITEM, buildMailCreateTextItem(this.mailboxGuid, mailId));
+    if (!this.#closed && this.mailboxGuid !== 0n) this.connection.send(OPCODES.CMSG_MAIL_CREATE_TEXT_ITEM, buildMailCreateTextItem(this.mailboxGuid, mailId));
   }
 
   sendMail(draft: MailDraft): void {
     if (this.#closed || this.mailboxGuid === 0n || !draft.target) return;
-    this.#connection.send(OPCODES.CMSG_SEND_MAIL, buildSendMail(this.mailboxGuid, draft));
+    this.connection.send(OPCODES.CMSG_SEND_MAIL, buildSendMail(this.mailboxGuid, draft));
   }
 
   takeMailItem(mailId: number, attachId: number): void {
-    if (!this.#closed && this.mailboxGuid !== 0n) this.#connection.send(OPCODES.CMSG_MAIL_TAKE_ITEM, buildMailTakeItem(this.mailboxGuid, mailId, attachId));
+    if (!this.#closed && this.mailboxGuid !== 0n) this.connection.send(OPCODES.CMSG_MAIL_TAKE_ITEM, buildMailTakeItem(this.mailboxGuid, mailId, attachId));
   }
 
   takeMailMoney(mailId: number): void {
-    if (!this.#closed && this.mailboxGuid !== 0n) this.#connection.send(OPCODES.CMSG_MAIL_TAKE_MONEY, buildMailTakeMoney(this.mailboxGuid, mailId));
+    if (!this.#closed && this.mailboxGuid !== 0n) this.connection.send(OPCODES.CMSG_MAIL_TAKE_MONEY, buildMailTakeMoney(this.mailboxGuid, mailId));
   }
 
   markMailRead(mailId: number): void {
-    if (!this.#closed && this.mailboxGuid !== 0n) this.#connection.send(OPCODES.CMSG_MAIL_MARK_AS_READ, buildMailMarkAsRead(this.mailboxGuid, mailId));
+    if (!this.#closed && this.mailboxGuid !== 0n) this.connection.send(OPCODES.CMSG_MAIL_MARK_AS_READ, buildMailMarkAsRead(this.mailboxGuid, mailId));
   }
 
   deleteMail(mailId: number): void {
-    if (!this.#closed && this.mailboxGuid !== 0n) this.#connection.send(OPCODES.CMSG_MAIL_DELETE, buildMailDelete(this.mailboxGuid, mailId));
+    if (!this.#closed && this.mailboxGuid !== 0n) this.connection.send(OPCODES.CMSG_MAIL_DELETE, buildMailDelete(this.mailboxGuid, mailId));
   }
 
   returnMail(mailId: number, senderGuid: bigint): void {
     if (this.#closed || this.mailboxGuid === 0n) return;
     const entry = this.mail?.mails.find((candidate) => candidate.mailId === mailId);
     if (!entry || !isMailReturnable(entry) || entry.senderGuid !== senderGuid) return;
-    this.#connection.send(OPCODES.CMSG_MAIL_RETURN_TO_SENDER, buildMailReturnToSender(this.mailboxGuid, mailId, senderGuid));
+    this.connection.send(OPCODES.CMSG_MAIL_RETURN_TO_SENDER, buildMailReturnToSender(this.mailboxGuid, mailId, senderGuid));
   }
 
   answerDuel(accept: boolean): void {
@@ -6144,7 +5950,7 @@ export class WorldClient {
     // Accept keeps the flag: the ring is anchored on it for the whole fight. Decline drops it —
     // the flag despawns and there is no duel to bound.
     if (!accept) this.duelFlag = undefined;
-    this.#connection.send(accept ? OPCODES.CMSG_DUEL_ACCEPTED : OPCODES.CMSG_DUEL_CANCELLED, buildDuelResponse(request.flagGuid));
+    this.connection.send(accept ? OPCODES.CMSG_DUEL_ACCEPTED : OPCODES.CMSG_DUEL_CANCELLED, buildDuelResponse(request.flagGuid));
     this.onDuelChanged?.();
   }
 
@@ -6284,7 +6090,7 @@ export class WorldClient {
     this.#closed = true;
     // The entry backlog's timer and held messages (9.03) go with the session.
     this.customPackets.dispose();
-    this.#pendingItemUses.clear();
+    this.pendingItemUses.clear();
     this.#missileMisses.clear(); // 13.10 (3.01): misses still in flight go with the session
     this.summonRequest = undefined;
     this.binderConfirm = undefined;
@@ -6308,15 +6114,15 @@ export class WorldClient {
       this.merchantMessage = undefined;
     }
     this.movementReady = false;
-    this.#stopAutoRepeat(false);
+    this.stopAutoRepeat(false);
     this.autoRanged.end(); // L15 5.05: the controller's tick goes with the session
-    this.#missiles.dispose(); // 11.02-E
+    this.missiles.dispose(); // 11.02-E
     this.#missileCollisions.dispose(); // 11.02 (11.11)
     this.#pendingCasts.length = 0;
-    this.#ownCastMark.clear(); // 5.05 (15.11, sheath6)
+    this.ownCastMark.clear(); // 5.05 (15.11, sheath6)
     this.#locallyStartedCooldowns.clear();
     if (this.#pingTimer) clearInterval(this.#pingTimer);
-    this.#connection.close();
+    this.connection.close();
     if (hadTrainer) this.onTrainerChanged?.();
   }
 
@@ -6342,7 +6148,7 @@ export class WorldClient {
    */
   async #waitFor(opcode: number): Promise<WorldPacket> {
     for (let ignored = 0; ignored < 2000; ignored++) {
-      const packet = await this.#connection.read();
+      const packet = await this.connection.read();
       // The world loop's guarantee (`#deliver`), here too: a utility packet this client cannot
       // parse is recorded and dropped, and does not reject the character list or the login that is
       // waiting. The handlers are synchronous, so arrival order is untouched, and the awaited
@@ -6373,7 +6179,7 @@ export class WorldClient {
     const sequence = ++this.#pingSequence >>> 0;
     const payload = new PacketWriter().u32(sequence).u32(this.latencyMs ?? 0).toUint8Array();
     this.#pingSentAt = { sequence, at: performance.now() };
-    this.#connection.send(OPCODES.CMSG_PING, payload);
+    this.connection.send(OPCODES.CMSG_PING, payload);
   }
 
   /** SMSG_PONG echoes the ping's sequence (`WorldSocket::HandlePing`); an older one measures nothing. */
@@ -6396,8 +6202,8 @@ export class WorldClient {
    */
   netBandwidth(): { inKBps: number; outKBps: number } {
     const now = performance.now();
-    const bytesIn = this.#connection.bytesReceived ?? 0;
-    const bytesOut = this.#connection.bytesSent ?? 0;
+    const bytesIn = this.connection.bytesReceived ?? 0;
+    const bytesOut = this.connection.bytesSent ?? 0;
     const opened = this.#netWindow;
     if (opened === undefined) this.#netWindow = { at: now, bytesIn, bytesOut };
     else if (now - opened.at >= NET_RATE_WINDOW_MS) {
@@ -6426,7 +6232,7 @@ export class WorldClient {
     }
     while (!this.#closed) {
       slice.readStarted();
-      const packet = await this.#connection.read();
+      const packet = await this.connection.read();
       slice.readFinished();
       if (this.#closed) break;
       await this.#deliver(packet);
@@ -6563,267 +6369,32 @@ export class WorldClient {
           parseMonsterMove(packet.payload, packet.opcode === OPCODES.SMSG_MONSTER_MOVE_TRANSPORT),
           performance.now(),
         );
-      } else if (this.#handleCharacterProgress(packet)) {
+      } else if (handleCharacterProgress(this, packet)) {
         // handled below
-      } else if (this.#handleQuestLog(packet)) {
+      } else if (handleQuestLog(this, packet)) {
         // handled below
-      } else if (this.#handleSpellLog(packet)) {
+      } else if (handleSpellLog(this, packet)) {
         // handled below
-      } else if (this.#handleCombat(packet)) {
+      } else if (handleCombat(this, packet)) {
         // handled below
-      } else if (this.#handleGameObject(packet)) {
+      } else if (handleGameObject(this, packet)) {
         // handled below
-      } else if (this.#handleWorld(packet)) {
+      } else if (handleWorld(this, packet)) {
         // handled below
       } else if (this.#handleSocial(packet)) {
         // handled below
-      } else if (this.#handlePvp(packet)) {
+      } else if (handlePvp(this, packet)) {
         // handled below
-      } else if (this.#handleSession(packet)) {
+      } else if (handleSession(this, packet)) {
         // handled below
       } else {
         this.#recordUnhandled(packet);
         return;
       }
       this.#activateMover();
-      this.#checkTarget();
+      this.checkTarget();
       this.onStateChange?.(this.state);
     }
-  }
-
-
-  /**
-   * The world around the character: weather, banners, flight paths, instances, corpses.
-   *
-   * Slice P4. Most of it is one packet in and a line of state out, but three of them are a
-   * conversation the server is waiting on — a cinematic holds the player's view until it is told
-   * the show is over, a movie stalls whatever script is behind it, and a summon offer expires.
-   */
-  #handleWorld(packet: WorldPacket): boolean {
-    if (packet.opcode === OPCODES.SMSG_WEATHER) {
-      this.weather = parseWeather(packet.payload);
-      this.events.emit("WEATHER_CHANGED", this.weather);
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_OVERRIDE_LIGHT) {
-      // A zone lit by a script rather than by the time of day. Held rather than drawn: which
-      // light row wins belongs to the renderer's own tables.
-      const next = parseOverrideLight(packet.payload);
-      // 15.11 (sky8, 7.67): what the light reads (0x412 → 0x007f11a0, 0x007f10a0).
-      this.lightOverrides.receive(next.areaLightId, next.overrideLightId, next.milliseconds, performance.now());
-      this.events.emit("WEATHER_CHANGED", this.weather);
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_AREA_TRIGGER_MESSAGE) {
-      this.events.emit("WORLD_MESSAGE", { text: parseAreaTriggerMessage(packet.payload), kind: "banner" });
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_DEFENSE_MESSAGE) {
-      const message = parseDefenseMessage(packet.payload);
-      this.events.emit("WORLD_MESSAGE", { text: message.text, kind: "defense" });
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_ZONE_UNDER_ATTACK) {
-      const areaId = parseZoneUnderAttack(packet.payload);
-      this.events.emit("WORLD_MESSAGE", { text: zoneUnderAttackText(this.#knownName("area", areaId)), kind: "defense" });
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_TRIGGER_CINEMATIC || packet.opcode === OPCODES.SMSG_TRIGGER_MOVIE) {
-      const id = parseCinematicId(packet.payload);
-      const movie = packet.opcode === OPCODES.SMSG_TRIGGER_MOVIE;
-      // Skipped, deliberately — the plan puts cinematics outside this client. Skipping still has
-      // to be said out loud: until the client answers, its view stays bound to the server's
-      // camera creature and it cannot see its own character.
-      if (movie) this.#connection.send(OPCODES.CMSG_COMPLETE_MOVIE, buildCinematicAck());
-      else {
-        this.#connection.send(OPCODES.CMSG_NEXT_CINEMATIC_CAMERA, buildCinematicAck());
-        this.#connection.send(OPCODES.CMSG_COMPLETE_CINEMATIC, buildCinematicAck());
-      }
-      this.events.emit("WORLD_MESSAGE", { text: `${movie ? "Ролик" : "Кинематика"} ${id} пропущен${movie ? "" : "а"}`, kind: "system" });
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_SET_PHASE_SHIFT) {
-      this.phaseMask = parsePhaseShift(packet.payload);
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_DESTRUCTIBLE_BUILDING_DAMAGE) {
-      const damage = parseBuildingDamage(packet.payload);
-      this.events.emit("BUILDING_DAMAGE", damage);
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_SUMMON_REQUEST) {
-      this.summonRequest = parseSummonRequest(packet.payload);
-      this.summonExpiresAt = performance.now() + this.summonRequest.timeoutMilliseconds;
-      this.requestName(this.summonRequest.summoner);
-      this.events.emit("SUMMON_REQUEST", this.summonRequest);
-      return true;
-    }
-
-    if (packet.opcode === OPCODES.SMSG_SHOWTAXINODES) {
-      const menu = parseShowTaxiNodes(packet.payload);
-      if (menu.guid !== this.#pendingTaxiGuid && menu.guid !== this.pendingGossipServiceGuid) return true;
-      this.#pendingTaxiGuid = 0n;
-      this.consumeGossipService(menu.guid);
-      this.#retriedNewTaxiPath = false;
-      this.taxiMessage = undefined;
-      this.taxiMenu = menu;
-      this.events.emit("TAXI_MENU", this.taxiMenu);
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_TAXINODE_STATUS) {
-      const status = parseTaxiNodeStatus(packet.payload);
-      // A burst of these arrives at login, one per flight master in view.
-      this.taxiNodeStatus.set(status.guid, status.known);
-      this.events.emit("TAXI_NODE_STATUS_CHANGED", { guid: status.guid, known: status.known });
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_ACTIVATETAXIREPLY) {
-      const reply = parseActivateTaxiReply(packet.payload);
-      const menu = this.#pendingTaxiActivationMenu;
-      if (!menu || this.taxiMenu !== menu) return true;
-      this.#pendingTaxiActivationMenu = undefined;
-      const guid = menu.guid;
-      const text = activateTaxiReplyText(reply);
-      this.taxiMessage = { text, error: reply !== TAXI_REPLY_OK };
-      if (reply === TAXI_REPLY_OK) this.taxiMenu = undefined;
-      this.events.emit("TAXI_CHANGED", { guid, reply });
-      this.onCombatStatus?.(text, this.attacking, reply !== TAXI_REPLY_OK);
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_NEW_TAXI_PATH) {
-      // Empty by design: a node was just discovered, and the status packet that follows says
-      // which. Asking for the menu again is what the original client does with it.
-      this.events.emit("WORLD_MESSAGE", { text: "Открыт новый маршрут полёта", kind: "system" });
-      if (this.#pendingTaxiGuid !== 0n && !this.#retriedNewTaxiPath) {
-        this.#retriedNewTaxiPath = true;
-        this.#connection.send(OPCODES.CMSG_TAXIQUERYAVAILABLENODES, buildTaxiQuery(this.#pendingTaxiGuid));
-      }
-      return true;
-    }
-
-    if (packet.opcode === OPCODES.MSG_SET_DUNGEON_DIFFICULTY || packet.opcode === OPCODES.MSG_SET_RAID_DIFFICULTY) {
-      const difficulty = parseDungeonDifficulty(packet.payload);
-      if (packet.opcode === OPCODES.MSG_SET_RAID_DIFFICULTY) {
-        this.raidDifficulty = difficulty.difficulty;
-        // 1.08: as the dungeon's below (Wow.exe 0x5255a0 with its third argument set). On a map with the dynamic
-        // difficulty flag, Map.dbc 0x100, Wow.exe leaves this word and calls 0x52d8d0 instead; that is not modelled.
-        if (difficulty.inGroup && this.group) this.group.raidDifficulty = difficulty.difficulty;
-      } else {
-        this.dungeonDifficulty = difficulty.difficulty;
-        // Group::SetDungeonDifficulty answers each member with inGroup set and sends no group
-        // list; the client writes the group's value from it too (Wow.exe 0x525530).
-        if (difficulty.inGroup && this.group) this.group.dungeonDifficulty = difficulty.difficulty;
-      }
-      this.events.emit("INSTANCE_CHANGED", { difficulty: difficulty.difficulty });
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_INSTANCE_DIFFICULTY) {
-      const difficulty = parseInstanceDifficulty(packet.payload);
-      this.instanceDifficulty = difficulty.difficulty;
-      this.instancePlayerDifficulty = difficulty.dynamic ? 1 : 0; // 5.28 (L6): the second word
-      this.events.emit("INSTANCE_CHANGED", { difficulty: difficulty.difficulty });
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_RAID_INSTANCE_INFO) {
-      this.lockouts = parseRaidInstanceInfo(packet.payload);
-      this.events.emit("INSTANCE_CHANGED", { lockouts: this.lockouts.length });
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_RAID_INSTANCE_MESSAGE) {
-      const message = parseRaidInstanceMessage(packet.payload);
-      this.events.emit("WORLD_MESSAGE", {
-        text: raidInstanceText(message.type, this.#knownName("map", message.mapId), message.secondsLeft),
-        kind: "system",
-      });
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_INSTANCE_RESET) {
-      this.events.emit("WORLD_MESSAGE", { text: instanceResetText(this.#knownName("map", parseInstanceMapId(packet.payload))), kind: "system" });
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_INSTANCE_RESET_FAILED) {
-      const failure = parseInstanceResetFailed(packet.payload);
-      this.events.emit("WORLD_MESSAGE", { text: instanceResetFailedText(failure.reason, this.#knownName("map", failure.mapId)), kind: "system" });
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_RESET_FAILED_NOTIFY || packet.opcode === OPCODES.SMSG_UPDATE_LAST_INSTANCE) {
-      parseInstanceMapId(packet.payload);
-      return this.ignorePacket(packet);
-    }
-    if (packet.opcode === OPCODES.SMSG_INSTANCE_SAVE_CREATED || packet.opcode === OPCODES.SMSG_UPDATE_INSTANCE_OWNERSHIP) {
-      // One word each, and this build hardcodes both: a bind was created, the party owns the
-      // instance. Nothing to read, but they are answered for rather than dropped.
-      return this.ignorePacket(packet);
-    }
-    if (packet.opcode === OPCODES.SMSG_INSTANCE_LOCK_WARNING_QUERY) {
-      // The question the stock INSTANCE_LOCK dialog and the native prompt ask; SMSG_NEW_WORLD and
-      // SMSG_INSTANCE_DIFFICULTY came first (the core sends this from InstanceMap::AddPlayerToMap).
-      const warning = parseInstanceLockWarning(packet.payload);
-      const receivedAt = performance.now();
-      this.instanceLock = {
-        expiresAt: receivedAt + warning.milliseconds, encounterMask: warning.encounterMask,
-        previouslySaved: warning.previouslySaved, mapId: this.mapId ?? 0, difficulty: this.instanceDifficulty ?? 0, receivedAt,
-      };
-      this.events.emit("INSTANCE_LOCK_START", warning);
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_RAID_GROUP_ONLY) {
-      const only = parseRaidGroupOnly(packet.payload);
-      // 3.22a: INSTANCE_BOOT_START/STOP and the deadline behind GetInstanceBootTimeRemaining (0x513ad0).
-      this.events.emit("INSTANCE_BOOT", { milliseconds: only.homebindMilliseconds });
-      // 0/0 only ends the warning (Player.cpp:22422); Wow.exe 0x6e3c10 prints nothing for it.
-      if (only.homebindMilliseconds > 0 || only.reason !== 0) this.events.emit("WORLD_MESSAGE", {
-        text: only.homebindMilliseconds > 0
-          ? `Только для рейда: выход через ${Math.round(only.homebindMilliseconds / 1000)} с`
-          : "Только для рейда",
-        kind: "system",
-      });
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_UPDATE_INSTANCE_ENCOUNTER_UNIT) {
-      this.events.emit("ENCOUNTER_FRAME", parseEncounterFrame(packet.payload));
-      return true;
-    }
-
-    if (packet.opcode === OPCODES.SMSG_AREA_SPIRIT_HEALER_TIME) {
-      const timer = parseAreaSpiritHealerTime(packet.payload);
-      this.spiritHealerTimers.set(timer.guid, { milliseconds: timer.milliseconds, receivedAt: performance.now() });
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_SPIRIT_HEALER_CONFIRM) {
-      const healer = parseSpiritHealerConfirm(packet.payload);
-      this.spiritHealerConfirm = healer;
-      this.events.emit("SPIRIT_HEALER_CONFIRM", { guid: healer });
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_CORPSE_MAP_POSITION_QUERY_RESPONSE) {
-      this.corpseMapPosition = parseCorpseMapPosition(packet.payload);
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_CORPSE_NOT_IN_INSTANCE) {
-      this.events.emit("WORLD_MESSAGE", { text: "Тело осталось в подземелье", kind: "system" });
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_FORCED_DEATH_UPDATE) {
-      // Empty, and it means the release timer starts again from here.
-      this.events.emit("WORLD_MESSAGE", { text: "Отсчёт освобождения духа сброшен", kind: "system" });
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_CLEAR_FAR_SIGHT_IMMEDIATE
-      || packet.opcode === OPCODES.SMSG_MOVE_SET_CAN_TRANSITION_BETWEEN_SWIM_AND_FLY
-      || packet.opcode === OPCODES.SMSG_MOVE_UNSET_CAN_TRANSITION_BETWEEN_SWIM_AND_FLY) {
-      // Declared and never built. Grepping the whole core for each of these three finds only the
-      // enum value and its `STATUS_NEVER` table row — no `WorldPacket` is ever constructed with
-      // them, and for the two transition opcodes even the acknowledgement handler that would
-      // receive the reply reads its fields and discards them (`MovementHandler.cpp:800`).
-      //
-      // So there is no layout to write down: anything here would be inferred from the shape of a
-      // sibling rather than read off a sender, which is the one thing this client does not do.
-      // They are named so the coverage ratchet counts them and so one arriving from somewhere
-      // else is a fact in the log rather than a silent drop.
-      return this.ignorePacket(packet);
-    }
-    return false;
   }
 
   /** Asks a flight master for its map of destinations. */
@@ -6833,25 +6404,25 @@ export class WorldClient {
     this.pendingGossipServiceGuid = 0n;
     this.taxiMenu = undefined;
     this.taxiMessage = undefined;
-    this.#pendingTaxiActivationMenu = undefined;
-    this.#pendingTaxiGuid = guid;
-    this.#retriedNewTaxiPath = false;
-    this.#connection.send(OPCODES.CMSG_TAXIQUERYAVAILABLENODES, buildTaxiQuery(guid));
+    this.pendingTaxiActivationMenu = undefined;
+    this.pendingTaxiGuid = guid;
+    this.retriedNewTaxiPath = false;
+    this.connection.send(OPCODES.CMSG_TAXIQUERYAVAILABLENODES, buildTaxiQuery(guid));
   }
 
   /** Closes a native flight map and makes any delayed SHOWTAXINODES response stale. */
   closeTaxiMenu(): void {
     this.taxiMenu = undefined;
     this.taxiMessage = undefined;
-    this.#pendingTaxiGuid = 0n;
-    this.#pendingTaxiActivationMenu = undefined;
-    this.#retriedNewTaxiPath = false;
+    this.pendingTaxiGuid = 0n;
+    this.pendingTaxiActivationMenu = undefined;
+    this.retriedNewTaxiPath = false;
   }
 
   /** Whether this flight master has anything this character has not discovered yet. */
   requestTaxiNodeStatus(guid: bigint): void {
     if (this.#closed) return;
-    this.#connection.send(OPCODES.CMSG_TAXINODE_STATUS_QUERY, buildTaxiNodeStatusQuery(guid));
+    this.connection.send(OPCODES.CMSG_TAXINODE_STATUS_QUERY, buildTaxiNodeStatusQuery(guid));
   }
 
   /**
@@ -6860,14 +6431,14 @@ export class WorldClient {
    */
   takeTaxi(guid: bigint, nodes: readonly number[]): void {
     const menu = this.taxiMenu;
-    if (this.#closed || nodes.length < 2 || menu?.guid !== guid || this.#pendingTaxiActivationMenu === menu) return;
+    if (this.#closed || nodes.length < 2 || menu?.guid !== guid || this.pendingTaxiActivationMenu === menu) return;
     this.taxiMessage = undefined;
-    this.#pendingTaxiActivationMenu = menu;
+    this.pendingTaxiActivationMenu = menu;
     if (nodes.length === 2) {
-      this.#connection.send(OPCODES.CMSG_ACTIVATETAXI, buildActivateTaxi(guid, nodes[0]!, nodes[1]!));
+      this.connection.send(OPCODES.CMSG_ACTIVATETAXI, buildActivateTaxi(guid, nodes[0]!, nodes[1]!));
       return;
     }
-    this.#connection.send(OPCODES.CMSG_ACTIVATETAXIEXPRESS, buildActivateTaxiExpress(guid, nodes));
+    this.connection.send(OPCODES.CMSG_ACTIVATETAXIEXPRESS, buildActivateTaxiExpress(guid, nodes));
   }
 
   /** Answers a summon. The guid has to go back byte for byte or the server drops the reply. */
@@ -6877,7 +6448,7 @@ export class WorldClient {
     if (this.#closed || !request) return;
     if (accept && this.summonBlockReason() !== undefined) return;
     this.summonRequest = undefined;
-    this.#connection.send(OPCODES.CMSG_SUMMON_RESPONSE, buildSummonResponse(request.summoner, accept));
+    this.connection.send(OPCODES.CMSG_SUMMON_RESPONSE, buildSummonResponse(request.summoner, accept));
   }
 
   /** MovementHandler ignores replies while dead or in combat; retain the offer for a later retry. */
@@ -6915,7 +6486,7 @@ export class WorldClient {
     const request = this.binderConfirm;
     if (this.#closed || !request || !playerAlive(this.state)) return false;
     this.binderConfirm = undefined;
-    this.#connection.send(OPCODES.CMSG_BINDER_ACTIVATE, buildBinderActivate(request.guid));
+    this.connection.send(OPCODES.CMSG_BINDER_ACTIVATE, buildBinderActivate(request.guid));
     return true;
   }
 
@@ -6944,7 +6515,7 @@ export class WorldClient {
     this.expireInteractionRequests();
     if (this.#closed || !this.instanceLock) return false;
     this.#endInstanceLock();
-    this.#connection.send(OPCODES.CMSG_INSTANCE_LOCK_RESPONSE, buildInstanceLockResponse(accept));
+    this.connection.send(OPCODES.CMSG_INSTANCE_LOCK_RESPONSE, buildInstanceLockResponse(accept));
     return true;
   }
 
@@ -6957,35 +6528,35 @@ export class WorldClient {
   /** Asks a battleground spirit healer when the next resurrection sweep is, and to be in it. */
   queueForSpiritHealer(healerGuid: bigint): void {
     if (this.#closed) return;
-    this.#connection.send(OPCODES.CMSG_AREA_SPIRIT_HEALER_QUERY, buildAreaSpiritHealerRequest(healerGuid));
-    this.#connection.send(OPCODES.CMSG_AREA_SPIRIT_HEALER_QUEUE, buildAreaSpiritHealerRequest(healerGuid));
+    this.connection.send(OPCODES.CMSG_AREA_SPIRIT_HEALER_QUERY, buildAreaSpiritHealerRequest(healerGuid));
+    this.connection.send(OPCODES.CMSG_AREA_SPIRIT_HEALER_QUEUE, buildAreaSpiritHealerRequest(healerGuid));
   }
 
   /** L3 5.25: the query alone — Wow.exe 0x523eb0 sends it when the spirit guide in range changes. */
   queryAreaSpiritHealer(healerGuid: bigint): void {
     if (!this.#closed && healerGuid !== 0n) {
-      this.#connection.send(OPCODES.CMSG_AREA_SPIRIT_HEALER_QUERY, buildAreaSpiritHealerRequest(healerGuid));
+      this.connection.send(OPCODES.CMSG_AREA_SPIRIT_HEALER_QUERY, buildAreaSpiritHealerRequest(healerGuid));
     }
   }
 
   /** L3 5.25: the queue alone — `AcceptAreaSpiritHeal` (Wow.exe 0x524b60). */
   queueAreaSpiritHealer(healerGuid: bigint): void {
     if (!this.#closed && healerGuid !== 0n) {
-      this.#connection.send(OPCODES.CMSG_AREA_SPIRIT_HEALER_QUEUE, buildAreaSpiritHealerRequest(healerGuid));
+      this.connection.send(OPCODES.CMSG_AREA_SPIRIT_HEALER_QUEUE, buildAreaSpiritHealerRequest(healerGuid));
     }
   }
 
   /** Where the corpse lies on the world map, for one left inside an instance. */
   requestCorpseMapPosition(corpseGuid: bigint): void {
     if (this.#closed) return;
-    this.#connection.send(OPCODES.CMSG_CORPSE_MAP_POSITION_QUERY, buildCorpseMapPositionQuery(corpseGuid));
+    this.connection.send(OPCODES.CMSG_CORPSE_MAP_POSITION_QUERY, buildCorpseMapPositionQuery(corpseGuid));
   }
 
   /** Asks for a difficulty. The server answers on the same `MSG_` opcode, or refuses silently. */
   setDifficulty(difficulty: number, raid: boolean): void {
     if (this.#closed) return;
     // Two-way opcodes: the client asks on the same number the server answers on.
-    this.#connection.send(raid ? OPCODES.MSG_SET_RAID_DIFFICULTY : OPCODES.MSG_SET_DUNGEON_DIFFICULTY,
+    this.connection.send(raid ? OPCODES.MSG_SET_RAID_DIFFICULTY : OPCODES.MSG_SET_DUNGEON_DIFFICULTY,
       buildSetDifficulty(difficulty));
   }
 
@@ -6995,7 +6566,7 @@ export class WorldClient {
    */
   sendFarSight(apply: boolean): void {
     if (this.#closed) return;
-    this.#connection.send(OPCODES.CMSG_FAR_SIGHT, buildFarSight(apply));
+    this.connection.send(OPCODES.CMSG_FAR_SIGHT, buildFarSight(apply));
   }
 
   /**
@@ -7009,7 +6580,7 @@ export class WorldClient {
    */
   sendCustomPacket(opcode: number, body: Uint8Array): void {
     if (this.#closed) return;
-    this.#connection.send(OPCODES.CMSG_CUSTOM, buildCustomPacket(opcode, body));
+    this.connection.send(OPCODES.CMSG_CUSTOM, buildCustomPacket(opcode, body));
   }
 
   /**
@@ -7092,7 +6663,7 @@ export class WorldClient {
       this.#pendingGossipGuid = 0n;
       this.pendingGossipServiceGuid = 0n;
       this.gossip = gossip;
-      this.#connection.send(OPCODES.CMSG_NPC_TEXT_QUERY, buildNpcTextQuery(this.gossip.textId, this.gossip.guid));
+      this.connection.send(OPCODES.CMSG_NPC_TEXT_QUERY, buildNpcTextQuery(this.gossip.textId, this.gossip.guid));
       this.onGossipChanged?.();
       return true;
     }
@@ -7144,7 +6715,7 @@ export class WorldClient {
     if (packet.opcode === OPCODES.SMSG_QUESTGIVER_QUEST_FAILED) {
       const { questId, reason } = parseQuestGiverFailed(packet.payload);
       const detail = reason === 0 ? "Задание не выполнено" : equipErrorText({ result: reason });
-      this.questMessage = { text: questFailedText(this.#knownName("quest", questId), detail), error: true };
+      this.questMessage = { text: questFailedText(this.knownName("quest", questId), detail), error: true };
       this.onQuestChanged?.();
       return true;
     }
@@ -7171,7 +6742,7 @@ export class WorldClient {
       this.questDialog = undefined;
       this.gossip = undefined;
       const moneyText = money < 0 ? `списано ${-money} медных` : `деньги ${money}`;
-      this.questMessage = { text: `${questCompleteText(this.#knownName("quest", questId))} · опыт ${xp} · ${moneyText}`, error: false };
+      this.questMessage = { text: `${questCompleteText(this.knownName("quest", questId))} · опыт ${xp} · ${moneyText}`, error: false };
       this.onGossipChanged?.();
       this.onQuestChanged?.();
       return true;
@@ -7374,7 +6945,7 @@ export class WorldClient {
           : result.command === MAIL_MADE_PERMANENT ? "Письмо скопировано" : "Письмо отправлено";
         this.mailMessage = { text: done, error: false };
         // Every one of these changes the list, so refresh it rather than patch it locally.
-        if (this.mailboxGuid !== 0n) this.#connection.send(OPCODES.CMSG_GET_MAIL_LIST, buildGetMailList(this.mailboxGuid));
+        if (this.mailboxGuid !== 0n) this.connection.send(OPCODES.CMSG_GET_MAIL_LIST, buildGetMailList(this.mailboxGuid));
       }
       this.onMailChanged?.();
       this.events.emit("MAIL_STATE_CHANGED", { kind: "result" });
@@ -7396,7 +6967,7 @@ export class WorldClient {
         const ignored = this.contacts?.contacts.some((contact) => contact.guid === info.traderGuid
           && (contact.flags & SOCIAL_FLAG_IGNORED) !== 0) ?? false;
         if (ignored || this.blockTrades()) {
-          if (!this.#closed) this.#connection.send(ignored ? OPCODES.CMSG_IGNORE_TRADE : OPCODES.CMSG_BUSY_TRADE);
+          if (!this.#closed) this.connection.send(ignored ? OPCODES.CMSG_IGNORE_TRADE : OPCODES.CMSG_BUSY_TRADE);
           this.#tradeRefused = true;
           if (!ignored) {
             this.recordSystemLine(formatGlobalStringByName("ERR_TRADE_BLOCKED_S",
@@ -7592,7 +7163,7 @@ export class WorldClient {
       // Group loot calls Player::SendNewItem with broadcast=true. Every group member receives
       // the packet, but its player GUID identifies whose inventory the realm actually changed.
       if (push.playerGuid !== this.state.selfGuid) return true;
-      this.itemMessage = { text: itemPushText(this.#knownName("item", push.itemId), push.count), error: false };
+      this.itemMessage = { text: itemPushText(this.knownName("item", push.itemId), push.count), error: false };
       this.onItemMessage?.();
       return true;
     }
@@ -7651,7 +7222,7 @@ export class WorldClient {
       if (this.trainer) this.openTrainer(this.trainer.guid);
       // openTrainer intentionally clears an old interaction message. Publish this result after
       // the refresh request so it remains visible until the replacement list arrives.
-      this.merchantMessage = { text: learnedSpellText(this.#knownName("spell", result.spellId)), error: false };
+      this.merchantMessage = { text: learnedSpellText(this.knownName("spell", result.spellId)), error: false };
       this.onTrainerChanged?.();
       return true;
     }
@@ -7699,7 +7270,7 @@ export class WorldClient {
       const ownCast = selfGuid === undefined || cast.casterUnit === selfGuid || cast.casterGuid === selfGuid;
       if (ownCast) {
         this.#confirmPendingCast(cast.spellId, cast.castId);
-        this.#ownCastMark.end(cast.spellId, cast.castId); // 5.05 (15.11, sheath6): 0x0080e1b0 → 0x007fecc0
+        this.ownCastMark.end(cast.spellId, cast.castId); // 5.05 (15.11, sheath6): 0x0080e1b0 → 0x007fecc0
       }
       if ((cast.castFlags & CAST_FLAG_PENDING) === 0) this.#refusalQuiet.spellGo(); // 05.10-5.05: 0x0080e1b0, whoever cast it
       // 3.02: Wow.exe 0x0080e1b0 hands a GO without CAST_FLAG_PENDING (not triggered: Spell.cpp:4484-4485) to 0x007fecc0
@@ -7723,7 +7294,7 @@ export class WorldClient {
       const missFrom = this.state.objects.get(cast.casterUnit)?.position; // 13.10 (3.01)
       for (const miss of cast.misses) {
         const timing = missileMissTiming(missRow, missFrom, this.state.objects.get(miss.guid)?.position); // 13.10 (3.01)
-        this.#missileMisses.tell(timing, () => this.#reportSpellMiss(cast.casterUnit, miss.guid, cast.spellId, miss.reason));
+        this.#missileMisses.tell(timing, () => this.reportSpellMiss(cast.casterUnit, miss.guid, cast.spellId, miss.reason));
       }
       // 3.01-go-order: the GO's SPELL_CAST_RESULT (187) moved above SPELL_GO.
       // A successful non-channel GO is the authoritative end of its cast bar. Channels remain in
@@ -7734,7 +7305,7 @@ export class WorldClient {
         if (active?.spellId === cast.spellId
           && !active.channel
           && (active.castCount === undefined || active.castCount === cast.castId)) {
-          this.#endCast(casterGuid, cast.spellId, "success");
+          this.endCast(casterGuid, cast.spellId, "success");
           break;
         }
       }
@@ -7768,7 +7339,7 @@ export class WorldClient {
       this.#categorySnapshots.clear(); // 3.39
       this.#holdParts.clear(); // 3.39
       this.#pendingCasts.length = 0;
-      this.#ownCastMark.clear(); // 5.05 (15.11, sheath6)
+      this.ownCastMark.clear(); // 5.05 (15.11, sheath6)
       this.#locallyStartedCooldowns.clear();
       for (const cooldown of initial.cooldowns) {
         if (cooldown.categoryId !== 0) this.spellCategories.set(cooldown.spellId, cooldown.categoryId);
@@ -7801,15 +7372,15 @@ export class WorldClient {
     }
     if (packet.opcode === OPCODES.SMSG_CAST_FAILED) {
       const failure = parseCastFailure(packet.payload);
-      const pending = this.#rejectPendingCast(failure.spellId, failure.castCount);
-      this.#ownCastMark.end(failure.spellId, failure.castCount); // 5.05 (15.11, sheath6): 0x00808200 → 0x007fecc0
+      const pending = this.rejectPendingCast(failure.spellId, failure.castCount);
+      this.ownCastMark.end(failure.spellId, failure.castCount); // 5.05 (15.11, sheath6): 0x00808200 → 0x007fecc0
       // 3.02: Wow.exe 0x00809af0 (opcode 0x130) hands the player's refusal through 0x00808200 to 0x007fecc0
       // (UNIT_SPELLCAST_FAILED[_QUIET]); 0x00805610 is the pet's (SMSG_PET_CAST_FAILED 0x138 → 0x00806c30). (3.01-go-order: comment corrected)
       if (this.state.selfGuid !== undefined) {
         this.events.emit("SPELL_CAST_RESULT", {
           casterGuid: this.state.selfGuid, spellId: failure.spellId, castCount: failure.castCount, result: failure.result,
           refusal: true, // 3.01-castlog: the one SPELL_CAST_FAILED source (0x00809af0 → 0x00808200)
-          ...castFailureWords(failure, () => spellFailureText(failure, this.#castFailureNames())), // 05.10-3.01
+          ...castFailureWords(failure, () => spellFailureText(failure, this.castFailureNames())), // 05.10-3.01
         });
       }
       // 05.10-5.05: Wow.exe 0x00808200 (the realm's refusal, last argument 1) — the repeat's stop rules, then the
@@ -7820,7 +7391,7 @@ export class WorldClient {
         spellId: failure.spellId, result: failure.result, repeating: this.autoRepeatSpellId, // 05.10-5.05
         wanted: this.autoRanged.wantedSpellId, fromServer: true, answersRequest: pending !== undefined, // 05.10-5.05
       }); // 05.10-5.05
-      if (repeat !== "keep") this.#stopAutoRepeat(repeat === "stop"); // 05.10-5.05: 0x00807560(1) — 0x26d alone
+      if (repeat !== "keep") this.stopAutoRepeat(repeat === "stop"); // 05.10-5.05: 0x00807560(1) — 0x26d alone
       const quiet = this.#refusalQuiet.quiet(failure.spellId, failure.result, performance.now(), // 05.10-5.05
         this.autoRanged.wantedSpellId, this.autoRanged.failureResets); // 05.10-5.05
       // 05.10-3.02: case 0x81 — a known limit category's ERR_ITEM_MAX_LIMIT_CATEGORY_COUNT_EXCEEDED_IS, past local_14.
@@ -7830,7 +7401,7 @@ export class WorldClient {
       // 0x005216f0(0x30): UIErrorsFrame) before `local_14` is read, and sets it, so the general line never follows:
       // never quiet by the 3 s or wanted-spell rule, and nothing at all for a custom error without a string.
       if (failure.result === SPELL_FAILED_CUSTOM_ERROR) { // 3.02 (13.10)
-        const custom = spellFailureText(failure, this.#castFailureNames()); // 3.02 (13.10)
+        const custom = spellFailureText(failure, this.castFailureNames()); // 3.02 (13.10)
         if (custom) this.onSpellStatus?.(custom, true); // 3.02 (13.10)
         return true; // 3.02 (13.10)
       } // 3.02 (13.10)
@@ -7839,7 +7410,7 @@ export class WorldClient {
       // `DONT_REPORT` means say nothing. 3.47 (12.10): NOT_READY and ITEM_NOT_READY show the row 0x00807f10 picks
       // by the spell row's Category and Attributes (CooldownRefusalWords.ts), as the client's own refusal does.
       // 3.47 (11.11): every result through 0x00807f10's row (CastFailureErrorRow.ts), the sentence its argument.
-      const text = this.#refusalErrorText(failure.spellId, failure.result, spellFailureText(failure, this.#castFailureNames()));
+      const text = this.#refusalErrorText(failure.spellId, failure.result, spellFailureText(failure, this.castFailureNames()));
       const info = castFailureErrorRowIsInfo(failure.result); // 3.47 (11.11): a type-1 row is UI_INFO_MESSAGE
       if (text) this.onSpellStatus?.(text, !info, info);
       return true;
@@ -7941,7 +7512,7 @@ export class WorldClient {
       } else if (this.state.selfGuid === undefined || cleared.guid === this.state.selfGuid) {
         this.cooldownHolds.delete(cleared.spellId);
         this.#holdParts.delete(cleared.spellId); // 3.39: 0x00802970 removes every entry of the spell, a held one too
-        this.#eraseCooldown(cleared.spellId); // 3.37(б)
+        this.eraseCooldown(cleared.spellId); // 3.37(б)
         this.onCooldownsChanged?.();
       }
       return true;
@@ -7951,7 +7522,7 @@ export class WorldClient {
     const reader = new PacketReader(packet.payload);
     const sequence = reader.u32();
     reader.assertFinished();
-    this.#connection.send(
+    this.connection.send(
       OPCODES.CMSG_TIME_SYNC_RESP,
       new PacketWriter().u32(sequence).u32(Math.trunc(performance.now()) >>> 0).toUint8Array(),
     );
@@ -7960,7 +7531,7 @@ export class WorldClient {
 
   #activateMover(): void {
     if (this.movementReady || this.#controlAnnounced || this.state.selfGuid === undefined) return;
-    this.#connection.send(OPCODES.CMSG_SET_ACTIVE_MOVER, buildCharacterGuid(this.state.selfGuid));
+    this.connection.send(OPCODES.CMSG_SET_ACTIVE_MOVER, buildCharacterGuid(this.state.selfGuid));
     this.movementReady = true;
     this.onMovementStatus?.(true, this.movementPacketsSent);
   }
@@ -7972,13 +7543,13 @@ export class WorldClient {
    * server answers with `PLAYER_FIELD_BYTES` byte 2, which is where the shown bars are read back.
    */
   setActionBarToggles(bars: number): void {
-    this.#connection.send(OPCODES.CMSG_SET_ACTIONBAR_TOGGLES, buildSetActionBarToggles(bars));
+    this.connection.send(OPCODES.CMSG_SET_ACTIONBAR_TOGGLES, buildSetActionBarToggles(bars));
   }
 
   setActionButton(slot: number, action: number, type: number): void {
     // 5.37: a macro goes out as Wow.exe's word for its id (browser/ui/MacroButtons.ts).
     const wire = action === 0 || !this.actionButtonCodec ? { slot, action, type } : this.actionButtonCodec.wire({ slot, action, type });
-    this.#connection.send(OPCODES.CMSG_SET_ACTION_BUTTON, buildSetActionButton(slot, wire.action, wire.type));
+    this.connection.send(OPCODES.CMSG_SET_ACTION_BUTTON, buildSetActionButton(slot, wire.action, wire.type));
     const keptWire = this.actionButtonsWire.filter((button) => button.slot !== slot);
     if (action !== 0) keptWire.push(wire);
     this.actionButtonsWire = keptWire.sort((left, right) => left.slot - right.slot);
@@ -7999,13 +7570,14 @@ export class WorldClient {
     return cast.channel ? 1 - clamped : clamped;
   }
 
-  #beginCast(
+  /** @internal */
+  beginCast(
     casterGuid: bigint, spellId: number, castTime: number, channel: boolean, castCount?: number,
     immunity?: { school: number; mechanic: number },
   ): void {
     if (castTime <= 0 && !channel) {
       // An instant cast has no bar to draw, but it still ends whatever was running.
-      this.#endCast(casterGuid, spellId, "success", castCount);
+      this.endCast(casterGuid, spellId, "success", castCount);
       return;
     }
     this.casts.set(casterGuid, {
@@ -8020,7 +7592,8 @@ export class WorldClient {
     this.events.emit("SPELL_CAST_START", { casterGuid, spellId, castTime, channel });
   }
 
-  #endCast(
+  /** @internal */
+  endCast(
     casterGuid: bigint,
     spellId: number,
     reason: SpellCastStopReason,
@@ -8043,10 +7616,11 @@ export class WorldClient {
    * A combat-log line's spell (1.32). Until the browser hands over a spell table, EnterWorld's
    * `spellLine` puts the name back into exactly the «заклинание N» form, so that form stays while
    * `worldNames.spell` is absent; with a table, the name or the neutral word — never the number.
+   * @internal
    */
-  #spellName(spellId: number): string {
+  spellName(spellId: number): string {
     if (!this.worldNames.spell) return `заклинание ${spellId}`;
-    return this.#nameOf("spell", spellId);
+    return this.nameOf("spell", spellId);
   }
 
   /**
@@ -8060,12 +7634,12 @@ export class WorldClient {
   queryQuest(questId: number): void {
     if (questId <= 0 || this.questTemplates.has(questId) || this.#questsAsked.has(questId)) return;
     this.#questsAsked.add(questId);
-    this.#connection.send(OPCODES.CMSG_QUEST_QUERY, buildQuestInfoQuery(questId));
+    this.connection.send(OPCODES.CMSG_QUEST_QUERY, buildQuestInfoQuery(questId));
   }
 
   /** Asks for the marks to draw over every head in range. */
   requestQuestGiverStatus(): void {
-    this.#connection.send(OPCODES.CMSG_QUESTGIVER_STATUS_MULTIPLE_QUERY, new Uint8Array());
+    this.connection.send(OPCODES.CMSG_QUESTGIVER_STATUS_MULTIPLE_QUERY, new Uint8Array());
     // 5.23: it answers for every quest giver in view, so the batch's waiting singles are covered.
     this.#questGiverQueue.swept(performance.now());
   }
@@ -8114,7 +7688,7 @@ export class WorldClient {
    */
   cancelAura(spellId: number): void {
     if (!this.#closed && spellId > 0) {
-      this.#connection.send(OPCODES.CMSG_CANCEL_AURA, new PacketWriter().u32(spellId).toUint8Array());
+      this.connection.send(OPCODES.CMSG_CANCEL_AURA, new PacketWriter().u32(spellId).toUint8Array());
     }
   }
 
@@ -8126,7 +7700,7 @@ export class WorldClient {
    */
   destroyTotem(slot: number): void {
     if (!this.#closed && Number.isInteger(slot) && slot >= 0 && slot <= 3) {
-      this.#connection.send(OPCODES.CMSG_TOTEM_DESTROYED, new PacketWriter().u8(slot).toUint8Array());
+      this.connection.send(OPCODES.CMSG_TOTEM_DESTROYED, new PacketWriter().u8(slot).toUint8Array());
     }
   }
 
@@ -8138,7 +7712,7 @@ export class WorldClient {
    */
   cancelTempEnchantment(equipmentSlot: number): void {
     if (!this.#closed && Number.isInteger(equipmentSlot) && equipmentSlot >= 0 && equipmentSlot <= 18) {
-      this.#connection.send(OPCODES.CMSG_CANCEL_TEMP_ENCHANTMENT, new PacketWriter().u32(equipmentSlot).toUint8Array());
+      this.connection.send(OPCODES.CMSG_CANCEL_TEMP_ENCHANTMENT, new PacketWriter().u32(equipmentSlot).toUint8Array());
     }
   }
 
@@ -8153,17 +7727,17 @@ export class WorldClient {
     if (this.#closed) return;
     for (let start = 0; start < questIds.length; start += QUEST_POI_CHUNK) {
       const chunk = questIds.slice(start, start + QUEST_POI_CHUNK);
-      if (chunk.length > 0) this.#connection.send(OPCODES.CMSG_QUEST_POI_QUERY, buildQuestPoiQuery(chunk));
+      if (chunk.length > 0) this.connection.send(OPCODES.CMSG_QUEST_POI_QUERY, buildQuestPoiQuery(chunk));
     }
   }
 
   requestCompletedQuests(): void {
-    this.#connection.send(OPCODES.CMSG_QUERY_QUESTS_COMPLETED, buildCompletedQuestsQuery());
+    this.connection.send(OPCODES.CMSG_QUERY_QUESTS_COMPLETED, buildCompletedQuestsQuery());
   }
 
   /** Gives up a quest, by its slot in the log rather than by its id. */
   abandonQuest(slot: number): void {
-    this.#connection.send(OPCODES.CMSG_QUESTLOG_REMOVE_QUEST, buildAbandonQuest(slot));
+    this.connection.send(OPCODES.CMSG_QUESTLOG_REMOVE_QUEST, buildAbandonQuest(slot));
     this.events.emit("QUEST_LOG_CHANGED", {});
   }
 
@@ -8172,8 +7746,8 @@ export class WorldClient {
     const shared = this.sharedQuest;
     if (this.#closed || !shared) return;
     this.sharedQuest = undefined;
-    if (accept) this.#connection.send(OPCODES.CMSG_QUEST_CONFIRM_ACCEPT, buildQuestConfirmAccept(shared.questId));
-    else this.#connection.send(OPCODES.MSG_QUEST_PUSH_RESULT,
+    if (accept) this.connection.send(OPCODES.CMSG_QUEST_CONFIRM_ACCEPT, buildQuestConfirmAccept(shared.questId));
+    else this.connection.send(OPCODES.MSG_QUEST_PUSH_RESULT,
       buildQuestPushResult(shared.initiatorGuid, shared.questId, QUEST_PARTY_MSG_DECLINE_QUEST));
     this.events.emit("QUEST_SHARED", { quest: undefined });
   }
@@ -8181,7 +7755,7 @@ export class WorldClient {
   /** Shares a quest from the log with the party (`CMSG_PUSHQUESTTOPARTY`). */
   shareQuest(questId: number): void {
     if (this.#closed || !Number.isInteger(questId) || questId <= 0) return;
-    this.#connection.send(OPCODES.CMSG_PUSHQUESTTOPARTY, buildPushQuestToParty(questId));
+    this.connection.send(OPCODES.CMSG_PUSHQUESTTOPARTY, buildPushQuestToParty(questId));
   }
 
   /**
@@ -8192,13 +7766,13 @@ export class WorldClient {
 
   /** Asks how long this character has been played. */
   requestPlayedTime(): void {
-    this.#connection.send(OPCODES.CMSG_PLAYED_TIME, buildPlayedTimeQuery());
+    this.connection.send(OPCODES.CMSG_PLAYED_TIME, buildPlayedTimeQuery());
   }
 
   /** Sits down or stands up. `UnitStandStateType` in the core: 0 stands, 1 sits. */
   setStandState(state: number): void {
-    this.#connection.send(OPCODES.CMSG_STANDSTATECHANGE, buildStandStateChange(state));
-    if (standStateSheathes(state)) this.#sendSheath(SHEATH_UNARMED); // 5.05 (11.11): 0x006dcb40 → 0x0073f060
+    this.connection.send(OPCODES.CMSG_STANDSTATECHANGE, buildStandStateChange(state));
+    if (standStateSheathes(state)) this.sendSheath(SHEATH_UNARMED); // 5.05 (11.11): 0x006dcb40 → 0x0073f060
   }
 
   /** Spends a talent point. The rank is the one to reach, counting from one. */
@@ -8211,7 +7785,7 @@ export class WorldClient {
    */
   removeGlyph(slot: number): void {
     if (!this.#closed && slot >= 0 && slot < MAX_GLYPH_SLOTS) {
-      this.#connection.send(OPCODES.CMSG_REMOVE_GLYPH, buildRemoveGlyph(slot));
+      this.connection.send(OPCODES.CMSG_REMOVE_GLYPH, buildRemoveGlyph(slot));
     }
   }
 
@@ -8223,17 +7797,17 @@ export class WorldClient {
    */
   learnPetTalents(petGuid: bigint, talents: ReadonlyArray<{ talentId: number; rank: number }>): void {
     if (this.#closed || petGuid === 0n || talents.length === 0) return;
-    this.#connection.send(OPCODES.CMSG_LEARN_PREVIEW_TALENTS_PET, buildLearnPetTalents(petGuid, talents));
+    this.connection.send(OPCODES.CMSG_LEARN_PREVIEW_TALENTS_PET, buildLearnPetTalents(petGuid, talents));
   }
 
   learnTalent(talentId: number, rank: number): void {
-    this.#connection.send(OPCODES.CMSG_LEARN_TALENT, buildLearnTalent(talentId, rank));
+    this.connection.send(OPCODES.CMSG_LEARN_TALENT, buildLearnTalent(talentId, rank));
   }
 
   /** `CMSG_LEARN_PREVIEW_TALENTS`: the previewed ranks (one-based here), answered by `SMSG_TALENTS_INFO`. */
   learnPreviewTalents(talents: ReadonlyArray<{ talentId: number; rank: number }>): void {
     if (this.#closed || talents.length === 0) return;
-    this.#connection.send(OPCODES.CMSG_LEARN_PREVIEW_TALENTS, buildLearnPreviewTalents(talents));
+    this.connection.send(OPCODES.CMSG_LEARN_PREVIEW_TALENTS, buildLearnPreviewTalents(talents));
   }
 
   /**
@@ -8244,18 +7818,18 @@ export class WorldClient {
    */
   confirmTalentWipe(guid: bigint): void {
     if (this.#closed || guid === 0n) return;
-    this.#connection.send(OPCODES.MSG_TALENT_WIPE_CONFIRM, new PacketWriter().u64(guid).toUint8Array());
+    this.connection.send(OPCODES.MSG_TALENT_WIPE_CONFIRM, new PacketWriter().u64(guid).toUint8Array());
   }
 
   /** Asks to see another character's talents and gear. */
   inspect(guid: bigint): void {
-    this.#connection.send(OPCODES.CMSG_INSPECT, buildInspect(guid));
+    this.connection.send(OPCODES.CMSG_INSPECT, buildInspect(guid));
   }
 
   /** Buys the next bag slot in the bank. Needs the banker whose window is open. */
   buyBankSlot(): void {
     if (this.bankerGuid === undefined) return;
-    this.#connection.send(OPCODES.CMSG_BUY_BANK_SLOT, buildBuyBankSlot(this.bankerGuid));
+    this.connection.send(OPCODES.CMSG_BUY_BANK_SLOT, buildBuyBankSlot(this.bankerGuid));
   }
 
   /**
@@ -8268,13 +7842,13 @@ export class WorldClient {
     this.bankMessage = undefined;
     this.#pendingGossipGuid = 0n;
     this.pendingGossipServiceGuid = 0n;
-    this.#pendingBankerGuid = guid;
-    this.#connection.send(OPCODES.CMSG_BANKER_ACTIVATE, buildBankerActivate(guid));
+    this.pendingBankerGuid = guid;
+    this.connection.send(OPCODES.CMSG_BANKER_ACTIVATE, buildBankerActivate(guid));
   }
 
   closeBank(): void {
     const hadBanker = this.bankerGuid !== undefined;
-    this.#pendingBankerGuid = undefined;
+    this.pendingBankerGuid = undefined;
     if (!hadBanker) return;
     this.bankerGuid = undefined;
     this.bankMessage = undefined;
@@ -8284,14 +7858,14 @@ export class WorldClient {
   /** Moves an item from the bags into the first bank slot that fits. */
   depositToBank(bag: number, slot: number): void {
     if (!this.#closed && this.bankerGuid !== undefined) {
-      this.#connection.send(OPCODES.CMSG_AUTOBANK_ITEM, buildAutoBankItem(bag, slot));
+      this.connection.send(OPCODES.CMSG_AUTOBANK_ITEM, buildAutoBankItem(bag, slot));
     }
   }
 
   /** Moves an item from the bank into the first bag slot that fits. */
   withdrawFromBank(bag: number, slot: number): void {
     if (!this.#closed && this.bankerGuid !== undefined) {
-      this.#connection.send(OPCODES.CMSG_AUTOSTORE_BANK_ITEM, buildAutoStoreBankItem(bag, slot));
+      this.connection.send(OPCODES.CMSG_AUTOSTORE_BANK_ITEM, buildAutoStoreBankItem(bag, slot));
     }
   }
 
@@ -8305,12 +7879,12 @@ export class WorldClient {
     // Wow.exe 0x5ade50 sends nothing for a set still waiting for its id: the core would mint a
     // second guid for the same slot (Player::SetEquipmentSet with Guid 0).
     const now = performance.now();
-    if (this.#pendingEquipmentSets.has(index, now)) return;
-    this.#connection.send(OPCODES.CMSG_EQUIPMENT_SET_SAVE, buildEquipmentSetSave(setGuid, index, name, icon, pieces));
+    if (this.pendingEquipmentSets.has(index, now)) return;
+    this.connection.send(OPCODES.CMSG_EQUIPMENT_SET_SAVE, buildEquipmentSetSave(setGuid, index, name, icon, pieces));
     // The server never re-sends the list, so a saved set is folded in here at once, as Wow.exe
     // does (0x5af7e0 new, 0x5ade50 existing; 5.21). A new one keeps a zero guid and waits until
     // `SMSG_EQUIPMENT_SET_SAVED` names it; a re-save of a named set is never answered.
-    if (setGuid === 0n) this.#pendingEquipmentSets.begin(index, undefined, Infinity, now);
+    if (setGuid === 0n) this.pendingEquipmentSets.begin(index, undefined, Infinity, now);
     const existing = this.equipmentSets.find((set) => set.setId === index);
     const saved = { guid: setGuid, setId: index, name, icon, pieces: [...pieces] };
     if (existing) Object.assign(existing, saved);
@@ -8323,14 +7897,14 @@ export class WorldClient {
    * the caller could not find is a slot the server will empty rather than one it will leave alone.
    */
   useEquipmentSet(pieces: ReadonlyArray<{ guid: bigint; bag: number; slot: number }>): void {
-    if (!this.#closed) this.#connection.send(OPCODES.CMSG_EQUIPMENT_SET_USE, buildEquipmentSetUse(pieces));
+    if (!this.#closed) this.connection.send(OPCODES.CMSG_EQUIPMENT_SET_USE, buildEquipmentSetUse(pieces));
   }
 
   /** Optimistic by design (Wow.exe 0x5ae260 drops the set first): `DeleteEquipmentSet` never answers. */
   deleteEquipmentSet(setGuid: bigint): void {
     if (this.#closed || setGuid === 0n) return;
     this.equipmentSets = this.equipmentSets.filter((set) => set.guid !== setGuid);
-    this.#connection.send(OPCODES.CMSG_DELETEEQUIPMENT_SET, buildEquipmentSetDelete(setGuid));
+    this.connection.send(OPCODES.CMSG_DELETEEQUIPMENT_SET, buildEquipmentSetDelete(setGuid));
     this.events.emit("CHARACTER_SHEET_CHANGED", {});
   }
 
@@ -8340,7 +7914,7 @@ export class WorldClient {
    */
   setTitle(index: number): void {
     if (this.#closed || !Number.isInteger(index) || index < -1) return;
-    this.#connection.send(OPCODES.CMSG_SET_TITLE, buildSetTitle(index));
+    this.connection.send(OPCODES.CMSG_SET_TITLE, buildSetTitle(index));
   }
 
   /**
@@ -8349,16 +7923,16 @@ export class WorldClient {
    * so nothing changes locally (CharacterHandler.cpp:1121-1135).
    */
   setShowingHelm(show: boolean): void {
-    if (!this.#closed) this.#connection.send(OPCODES.CMSG_SHOWING_HELM, buildShowingToggle(show));
+    if (!this.#closed) this.connection.send(OPCODES.CMSG_SHOWING_HELM, buildShowingToggle(show));
   }
 
   setShowingCloak(show: boolean): void {
-    if (!this.#closed) this.#connection.send(OPCODES.CMSG_SHOWING_CLOAK, buildShowingToggle(show));
+    if (!this.#closed) this.connection.send(OPCODES.CMSG_SHOWING_CLOAK, buildShowingToggle(show));
   }
 
   /** 05.10-A7a-G 6.20: CMSG_MOUNTSPECIAL_ANIM, empty (MovementHandler.cpp:603); when — browser/input/MountSpecial.ts. */
   sendMountSpecial(): void {
-    if (!this.#closed) this.#connection.send(OPCODES.CMSG_MOUNTSPECIAL_ANIM, new Uint8Array());
+    if (!this.#closed) this.connection.send(OPCODES.CMSG_MOUNTSPECIAL_ANIM, new Uint8Array());
   }
 
   /**
@@ -8367,851 +7941,18 @@ export class WorldClient {
    */
   unlearnSkill(skillId: number): void {
     if (this.#closed || !Number.isInteger(skillId) || skillId <= 0) return;
-    this.#connection.send(OPCODES.CMSG_UNLEARN_SKILL, buildUnlearnSkill(skillId));
-  }
-
-  /**
-   * What the character has become. None of this is in the update fields: reputation, achievements,
-   * talents and the bind point each have their own packet, which is why a character sheet built
-   * only out of object state can show health and very little else.
-   */
-  #handleCharacterProgress(packet: WorldPacket): boolean {
-    if (packet.opcode === OPCODES.SMSG_LEVELUP_INFO) {
-      const info = parseLevelUpInfo(packet.payload);
-      this.events.emit("LEVEL_UP", info);
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_LEARNED_SPELL) {
-      const spellId = parseLearnedSpell(packet.payload);
-      if (!this.knownSpells.some((known) => known.id === spellId)) {
-        this.knownSpells = [...this.knownSpells, { id: spellId, slot: this.knownSpells.length }];
-        this.onSpellsChanged?.(this.knownSpells);
-      }
-      this.events.emit("SPELL_LEARNED", { spellId });
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_REMOVED_SPELL) {
-      const spellId = parseRemovedSpell(packet.payload);
-      this.knownSpells = this.knownSpells.filter((known) => known.id !== spellId);
-      this.onSpellsChanged?.(this.knownSpells);
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_SUPERCEDED_SPELL) {
-      const change = parseSupercededSpell(packet.payload);
-      // The core deliberately sends no `SMSG_LEARNED_SPELL` for a new rank: this packet replaces
-      // the old one. When the old rank was never in the list — a learned-then-replaced chain, a
-      // missed initial batch — renaming nothing would silently drop the spell the server believes
-      // is known, so it is appended instead.
-      if (this.knownSpells.some((known) => known.id === change.oldSpell)) {
-        this.knownSpells = this.knownSpells.map((known) => (known.id === change.oldSpell ? { ...known, id: change.newSpell } : known));
-      } else if (!this.knownSpells.some((known) => known.id === change.newSpell)) {
-        this.knownSpells = [...this.knownSpells, { id: change.newSpell, slot: this.knownSpells.length }];
-      }
-      this.onSpellsChanged?.(this.knownSpells);
-      this.events.emit("SPELL_LEARNED", { spellId: change.newSpell });
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_SEND_UNLEARN_SPELLS) {
-      parseUnlearnSpells(packet.payload);
-      return this.ignorePacket(packet);
-    }
-    if (packet.opcode === OPCODES.SMSG_BIND_POINT_UPDATE) {
-      this.bindPoint = parseBindPoint(packet.payload);
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_PLAYER_BOUND) {
-      // Spell::EffectBind's own packet — only a bind sends it, while SMSG_BIND_POINT_UPDATE comes
-      // with every login and port — so the line is said once per new home, in the client's words.
-      const bound = parsePlayerBound(packet.payload);
-      this.binderConfirm = undefined;
-      this.events.emit("WORLD_MESSAGE", {
-        text: formatGlobalStringByName("ERR_DEATHBIND_SUCCESS_S", [this.#nameOf("area", bound.areaId)], "Ваш новый дом – %s."),
-        kind: "system",
-      });
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_BINDER_CONFIRM) {
-      // Player::SetBindPoint, from the innkeeper's gossip option: nothing moves until the answer.
-      const guid = parseGuidOnly(packet.payload);
-      this.binderConfirm = { guid, receivedAt: performance.now() };
-      this.events.emit("BINDER_CONFIRM", { guid });
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_INVALIDATE_PLAYER) {
-      // 5.22: Wow.exe 0x635400 → 0x67a430 drops the cached name (a rename) and asks again for one it
-      // held. This core never builds the packet (Opcodes.cpp only); a TSWoW module or another core can.
-      const guid = parseGuidOnly(packet.payload);
-      if (this.names.invalidate(guid)) this.requestName(guid);
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_SHOW_BANK) {
-      const bankerGuid = parseGuidOnly(packet.payload);
-      if (bankerGuid !== this.#pendingBankerGuid && bankerGuid !== this.pendingGossipServiceGuid) return true;
-      this.#pendingBankerGuid = undefined;
-      this.consumeGossipService(bankerGuid);
-      this.bankerGuid = bankerGuid;
-      this.bankMessage = undefined;
-      this.events.emit("BANK_OPENED", { bankerGuid: this.bankerGuid });
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_BUY_BANK_SLOT_RESULT) {
-      // The bought slot itself arrives as a field update; this word only says whether it worked.
-      const result = parseBuyBankSlotResult(packet.payload);
-      this.bankMessage = { text: bankSlotResultText(result), error: result !== BANK_SLOT_OK };
-      this.events.emit("BANK_OPENED", { bankerGuid: this.bankerGuid });
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_STANDSTATE_UPDATE) {
-      // 5.22: Unit::SetStandState sends it to the player alone, ahead of the field update. Wow.exe
-      // 0x73f540 → 0x73f060 applies the state to the active player at once (pose, 0x6e2b30), so the
-      // byte of UNIT_FIELD_BYTES_1 is written now; the block that follows carries the same value.
-      const standState = parseStandState(packet.payload);
-      const selfGuid = this.state.selfGuid;
-      const self = selfGuid === undefined ? undefined : this.state.objects.get(selfGuid);
-      const offset = UPDATE_FIELDS.UNIT_FIELD_BYTES_1.offset;
-      const word = self?.fields.get(offset) ?? 0;
-      if (selfGuid !== undefined && self && (word & 0xff) !== standState) {
-        this.state.patchField(selfGuid, offset, ((word & ~0xff) | standState) >>> 0);
-      }
-      if (self && standStateSheathes(standState)) this.#sendSheath(SHEATH_UNARMED, self); // 5.05 (11.11): 0x0073f060
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_PLAYED_TIME) {
-      this.playedTime = parsePlayedTime(packet.payload);
-      this.playedTimeReceivedAt = performance.now();
-      this.events.emit("CHARACTER_SHEET_CHANGED", {});
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_SET_PROFICIENCY) {
-      // 5.22: Wow.exe 0x6cdeb0 replaces the class's word (no event); the item checks read it.
-      const proficiency = parseProficiency(packet.payload);
-      this.proficiency.set(proficiency.itemClass, proficiency.subclassMask >>> 0);
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_TITLE_EARNED) {
-      const title = parseTitleEarned(packet.payload);
-      if (title.earned) this.titles.add(title.maskId);
-      else this.titles.delete(title.maskId);
-      this.events.emit("CHARACTER_SHEET_CHANGED", {});
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_EXPLORATION_EXPERIENCE) {
-      const exploration = parseExplorationExperience(packet.payload);
-      this.events.emit("EXPLORATION", exploration);
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_INITIALIZE_FACTIONS) {
-      this.factions.clear();
-      for (const faction of parseInitialFactions(packet.payload)) this.factions.set(faction.listId, faction);
-      this.events.emit("REPUTATION_CHANGED", {});
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_SET_FACTION_STANDING) {
-      const update = parseFactionStanding(packet.payload);
-      const reports: FactionStandingReport[] = [];
-      for (const [index, standing] of update.standings.entries()) {
-        const existing = this.factions.get(standing.listId);
-        // 06.11 (3.01): what 0x005d20a0 reports, from the flags before this entry changes them.
-        const report = factionStandingReport(index, standing.listId, existing?.flags ?? 0, existing?.standing ?? 0,
-          standing.standing);
-        if (report) reports.push(report);
-        // L15 5.05: Wow.exe 0x005d20a0 — at war below unfriendly, peace when the rank rose (ReputationReaction.ts);
-        // without the player's base standing (no catalog yet) the flag stays as it was.
-        const base = reputationBaseOf(standing.listId); // L15 5.05
-        const flags = base === undefined ? existing?.flags ?? 0 // L15 5.05
-          : factionFlagsAfterStanding(existing?.flags ?? 0, base + (existing?.standing ?? 0), base + standing.standing); // L15 5.05
-        this.factions.set(standing.listId, { listId: standing.listId, flags, standing: standing.standing }); // L15 5.05: flags
-      }
-      for (const report of reports) this.events.emit("FACTION_STANDING_REPORTED", report);
-      this.events.emit("REPUTATION_CHANGED", {});
-      return true;
-    }
-    // L15 5.05: Wow.exe 0x005d0850 — the core never sends it, but the client copies its at-war bit.
-    if (packet.opcode === OPCODES.SMSG_SET_FACTION_ATWAR) { // L15 5.05
-      const change = parseSetFactionAtWar(packet.payload); // L15 5.05
-      const existing = this.factions.get(change.listId); // L15 5.05
-      this.factions.set(change.listId, { listId: change.listId, flags: factionFlagsAfterAtWar(existing?.flags ?? 0, change.flags), // L15 5.05
-        standing: existing?.standing ?? 0 }); // L15 5.05
-      this.events.emit("REPUTATION_CHANGED", {}); // L15 5.05
-      return true; // L15 5.05
-    } // L15 5.05
-    if (packet.opcode === OPCODES.SMSG_SET_FACTION_VISIBLE) {
-      const listId = parseFactionVisible(packet.payload);
-      const existing = this.factions.get(listId);
-      // Bit 0 of the flags is "visible", which is what makes a faction appear on the sheet.
-      this.factions.set(listId, { listId, flags: (existing?.flags ?? 0) | 1, standing: existing?.standing ?? 0 });
-      this.events.emit("REPUTATION_CHANGED", {});
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_SET_FORCED_REACTIONS) {
-      this.forcedReactions.clear();
-      for (const reaction of parseForcedReactions(packet.payload)) this.forcedReactions.set(reaction.factionId, reaction.rank);
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_ACHIEVEMENT_EARNED) {
-      const earned = parseAchievementEarned(packet.payload);
-      if (earned.playerGuid === this.state.selfGuid) this.achievements.set(earned.achievementId, earned.date);
-      this.events.emit("ACHIEVEMENT_EARNED", { achievementId: earned.achievementId, mine: earned.playerGuid === this.state.selfGuid });
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_CRITERIA_UPDATE) {
-      const update = parseCriteriaUpdate(packet.payload);
-      this.criteria.set(update.criteriaId, update.counter);
-      this.events.emit("ACHIEVEMENT_STATE_CHANGED", { kind: "criteria", criteriaId: update.criteriaId, timeElapsed: update.timeElapsed });
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_ACHIEVEMENT_DELETED) {
-      const reader = new PacketReader(packet.payload);
-      this.achievements.delete(reader.u32());
-      this.events.emit("ACHIEVEMENT_STATE_CHANGED", { kind: "deleted" });
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_CRITERIA_DELETED) {
-      const reader = new PacketReader(packet.payload);
-      this.criteria.delete(reader.u32());
-      this.events.emit("ACHIEVEMENT_STATE_CHANGED", { kind: "deleted" });
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_ALL_ACHIEVEMENT_DATA || packet.opcode === OPCODES.SMSG_RESPOND_INSPECT_ACHIEVEMENTS) {
-      const inspect = packet.opcode === OPCODES.SMSG_RESPOND_INSPECT_ACHIEVEMENTS;
-      const data = parseAchievementData(packet.payload, inspect);
-      if (!inspect) {
-        this.achievements.clear();
-        this.criteria.clear();
-        for (const entry of data.completed) this.achievements.set(entry.achievementId, entry.date);
-        for (const entry of data.criteria) this.criteria.set(entry.criteriaId, entry.counter);
-        this.events.emit("CHARACTER_SHEET_CHANGED", {});
-        this.events.emit("ACHIEVEMENT_STATE_CHANGED", { kind: "list" });
-      } else if (data.playerGuid !== undefined) {
-        this.inspectAchievements = {
-          guid: data.playerGuid,
-          completed: new Map(data.completed.map((entry) => [entry.achievementId, entry.date])),
-          criteria: new Map(data.criteria.map((entry) => [entry.criteriaId, entry.counter])),
-        };
-        this.events.emit("ACHIEVEMENT_STATE_CHANGED", { kind: "inspect", guid: data.playerGuid });
-      }
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_SERVER_FIRST_ACHIEVEMENT) {
-      parseServerFirstAchievement(packet.payload);
-      return this.ignorePacket(packet);
-    }
-    if (packet.opcode === OPCODES.SMSG_TALENTS_INFO) {
-      const talents = parseTalentsInfo(packet.payload);
-      // A pet's talents share the opcode and are not the character's own. Both are kept: the
-      // talent window shows the pet's tree beside the character's, and the packet's leading byte
-      // is the only thing that says which of the two just arrived.
-      if (talents.pet) this.petTalents = talents;
-      else this.talents = talents;
-      this.events.emit("TALENTS_CHANGED", { pet: talents.pet });
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_TALENTS_INVOLUNTARILY_RESET) {
-      this.events.emit("TALENTS_CHANGED", { pet: false });
-      return true;
-    }
-    if (packet.opcode === OPCODES.MSG_TALENT_WIPE_CONFIRM) {
-      // A quote, not a change: the talents move only after the answer, with SMSG_TALENTS_INFO. A
-      // zero guid is the core's answer to one: ResetTalents found no talent spent
-      // (SkillHandler.cpp:83-87, Player.cpp:4002-4006) — said, and nothing is asked.
-      const quote = parseTalentWipeConfirm(packet.payload);
-      this.talentWipeConfirm = quote.guid === 0n ? undefined : { ...quote, receivedAt: performance.now() };
-      if (quote.guid !== 0n) this.events.emit("TALENT_WIPE_CONFIRM", { guid: quote.guid, cost: quote.cost });
-      else this.onSpellStatus?.(formatGlobalStringByName("ERR_TALENT_WIPE_ERROR", [], "Очки талантов не расходовались."), true);
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_INSPECT_TALENT) {
-      // The packed guid comes first, so this is not `SMSG_TALENTS_INFO`'s shape (InspectProtocol.ts).
-      const inspection = parseInspectTalent(packet.payload);
-      this.inspections.set(inspection.guid, inspection);
-      this.events.emit("INSPECT_TALENT_READY", { guid: inspection.guid });
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_EQUIPMENT_SET_LIST) {
-      this.equipmentSets = parseEquipmentSetList(packet.payload);
-      this.#pendingEquipmentSets.clear();
-      this.events.emit("CHARACTER_SHEET_CHANGED", {});
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_EQUIPMENT_SET_SAVED) {
-      // The set that was just saved, now with the id it will be deleted and re-saved under. The
-      // server does not re-send the list, so the set is folded in here or it stays invisible until
-      // the next login.
-      const saved = parseEquipmentSetSaved(packet.payload);
-      const existing = this.equipmentSets.find((set) => set.setId === saved.setId);
-      this.#pendingEquipmentSets.confirm(saved.setId);
-      // Wow.exe 0x5ae760: the guid names the set and ends its wait; a zero guid drops it instead.
-      if (existing && saved.guid === 0n) this.equipmentSets = this.equipmentSets.filter((set) => set !== existing);
-      else if (existing) existing.guid = saved.guid;
-      this.events.emit("CHARACTER_SHEET_CHANGED", {});
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_EQUIPMENT_SET_USE_RESULT) {
-      // The core writes a zero here whatever happened, and only documents 4 as "inventory full".
-      // It is an inventory failure rather than a character one, so it goes where the bags show it.
-      const result = parseEquipmentSetUseResult(packet.payload);
-      // The stock equipment manager's EQUIPMENT_SWAP_FINISHED (FrameXmlEquipmentSetsLive.ts) waits on this.
-      this.events.emit("EQUIPMENT_SET_USE_RESULT", { result });
-      if (result !== 0) {
-        this.itemMessage = { text: "Не удалось надеть набор: инвентарь заполнен", error: true };
-        this.onItemMessage?.();
-      }
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_ITEM_TIME_UPDATE) {
-      // 5.22: Item::SendTimeUpdate, seconds left (Item.cpp:1039). Wow.exe 0x6e6330 → 0x707070 keeps
-      // the item's end as now + seconds; here the item's own field takes the seconds through the
-      // state (the store hears it), as SMSG_ITEM_ENCHANT_TIME_UPDATE below, for an item this client has.
-      const update = parseItemTimeUpdate(packet.payload);
-      this.state.patchField(update.itemGuid, UPDATE_FIELDS.ITEM_FIELD_DURATION.offset, update.duration);
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_ITEM_ENCHANT_TIME_UPDATE) {
-      const update = parseEnchantTimeUpdate(packet.payload);
-      // The item's duration field is milliseconds as of the update block that carried it; the
-      // packet restates what is left in whole seconds (Player::AddEnchantmentDuration divides by
-      // 1000). Writing it back keeps the field the one place a countdown reads from — through the
-      // state, so the store hears it, and only for an item this client has seen.
-      this.state.patchField(update.itemGuid,
-        UPDATE_FIELDS.ITEM_FIELD_ENCHANTMENT_1_1.offset + update.slot * 3 + 1, update.duration * 1000);
-      this.events.emit("ITEM_ENCHANT_TIME_UPDATE", { ...update, receivedAt: performance.now() });
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_SOCKET_GEMS_RESULT) {
-      const result = parseSocketGems(packet.payload);
-      // This packet is authoritative too, and can precede the general object update. Slots 2-5
-      // (SOCK_ENCHANTMENT_SLOT … BONUS_ENCHANTMENT_SLOT), the id word of each.
-      for (const [index, enchantment] of result.enchantments.slice(0, 4).entries()) {
-        this.state.patchField(result.itemGuid, UPDATE_FIELDS.ITEM_FIELD_ENCHANTMENT_1_1.offset + (index + 2) * 3, enchantment);
-      }
-      this.events.emit("SOCKET_GEMS_RESULT", result);
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_READ_ITEM_OK || packet.opcode === OPCODES.SMSG_READ_ITEM_FAILED) {
-      const readGuid = parseGuidOnly(packet.payload);
-      // The refusal carries its own SMSG_INVENTORY_CHANGE_FAILURE; only OK opens the reader.
-      if (packet.opcode === OPCODES.SMSG_READ_ITEM_OK) {
-        // A mail copy carries its text by item guid (CMSG_ITEM_TEXT_QUERY), not as template pages (5.28).
-        const text = this.itemTexts.get(readGuid);
-        this.events.emit("ITEM_TEXT_OPENED", text === undefined ? { kind: "item", guid: readGuid } : { kind: "item", guid: readGuid, text });
-      }
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_ITEM_REFUND_INFO_RESPONSE || packet.opcode === OPCODES.SMSG_ITEM_REFUND_RESULT) {
-      this.#handleItemRefund(packet);
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_CROSSED_INEBRIATION_THRESHOLD) {
-      parseInebriation(packet.payload);
-      return this.ignorePacket(packet);
-    }
-    if (packet.opcode === OPCODES.SMSG_DURABILITY_DAMAGE_DEATH) {
-      // Sent empty (Player.cpp:4888): dying cost 10 % durability, the amounts follow in item fields.
-      // 5.22: Wow.exe 0x50c810 writes DURABILITYDAMAGE_DEATH as a system line (0x509dd0) and nothing more.
-      this.recordSystemLine(formatGlobalStringByName("DURABILITYDAMAGE_DEATH", [], "Предметы вашей экипировки утратили 10% прочности."));
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_LEARNED_DANCE_MOVES) {
-      return this.ignorePacket(packet);
-    }
-    if (packet.opcode === OPCODES.SMSG_PROPOSE_LEVEL_GRANT) {
-      return this.ignorePacket(packet);
-    }
-    if (packet.opcode === OPCODES.SMSG_REFER_A_FRIEND_FAILURE) {
-      parseReferAFriendFailure(packet.payload);
-      return this.ignorePacket(packet);
-    }
-    return false;
-  }
-
-  #handleQuestLog(packet: WorldPacket): boolean {
-    if (packet.opcode === OPCODES.SMSG_QUEST_QUERY_RESPONSE) {
-      const template = parseQuestQueryResponse(packet.payload);
-      this.questTemplates.set(template.questId, template);
-      this.events.emit("QUEST_LOG_CHANGED", {});
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_QUESTGIVER_STATUS) {
-      const status = parseQuestGiverStatus(packet.payload);
-      this.questGiverStatus.set(status.guid, status.status);
-      this.events.emit("QUEST_GIVER_STATUS", { guid: status.guid });
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_QUESTGIVER_STATUS_MULTIPLE) {
-      for (const status of parseQuestGiverStatusMultiple(packet.payload)) {
-        this.questGiverStatus.set(status.guid, status.status);
-      }
-      this.events.emit("QUEST_GIVER_STATUS", { guid: undefined });
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_QUESTUPDATE_ADD_KILL) {
-      const update = parseQuestKillUpdate(packet.payload);
-      this.events.emit("QUEST_PROGRESS", {
-        questId: update.questId, entry: update.entry, count: update.count, required: update.required,
-      });
-      this.events.emit("QUEST_LOG_CHANGED", {});
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_QUESTUPDATE_ADD_ITEM) {
-      // The core builds this one empty: the body is commented out in Player::SendQuestUpdateAddItem
-      // and the counter arrives through the update fields instead.
-      this.events.emit("QUEST_LOG_CHANGED", {});
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_QUESTUPDATE_ADD_PVP_KILL) {
-      this.events.emit("QUEST_LOG_CHANGED", {});
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_QUESTUPDATE_COMPLETE || packet.opcode === OPCODES.SMSG_QUESTUPDATE_FAILEDTIMER) {
-      const questId = parseQuestIdUpdate(packet.payload);
-      const failed = packet.opcode === OPCODES.SMSG_QUESTUPDATE_FAILEDTIMER;
-      this.events.emit("QUEST_FINISHED", { questId, failed });
-      this.events.emit("QUEST_LOG_CHANGED", {});
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_QUEST_CONFIRM_ACCEPT) {
-      this.sharedQuest = parseQuestConfirmAccept(packet.payload);
-      this.requestName(this.sharedQuest.initiatorGuid);
-      this.events.emit("QUEST_SHARED", { quest: this.sharedQuest });
-      return true;
-    }
-    if (packet.opcode === OPCODES.MSG_QUEST_PUSH_RESULT) {
-      this.events.emit("QUEST_PUSH_RESULT", parseQuestPushResult(packet.payload));
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_QUERY_QUESTS_COMPLETED_RESPONSE) {
-      this.completedQuests.clear();
-      for (const questId of parseCompletedQuests(packet.payload)) this.completedQuests.add(questId);
-      this.events.emit("QUESTS_COMPLETED", {});
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_QUEST_POI_QUERY_RESPONSE) {
-      // The answer only ever covers quests that are in the log right now, and a quest with no
-      // points comes back with an empty list — which is a real answer and is kept as one, or the
-      // map asks for it again on every log change forever.
-      for (const [questId, blobs] of parseQuestPoi(packet.payload)) this.questPoi.set(questId, blobs);
-      this.events.emit("QUEST_POI", {});
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_GOSSIP_POI) {
-      // The packet says nothing about which map it belongs to, so the map is stamped on here and
-      // the marker is dropped when the character changes continent.
-      this.gossipPoi = { ...parseGossipPoi(packet.payload), mapId: this.mapId };
-      this.events.emit("QUEST_POI", {});
-      return true;
-    }
-    return false;
+    this.connection.send(OPCODES.CMSG_UNLEARN_SKILL, buildUnlearnSkill(skillId));
   }
 
   /**
    * One spell that did not land on one target, from SMSG_SPELL_GO's miss list or SMSG_SPELLLOGMISS:
    * the word over the head and the stock hit indicator's event, for every caster alike — the
    * overlay and the portraits decide whom they show.
+   * @internal
    */
-  #reportSpellMiss(casterGuid: bigint, targetGuid: bigint, spellId: number, missInfo: number): void {
+  reportSpellMiss(casterGuid: bigint, targetGuid: bigint, spellId: number, missInfo: number): void {
     this.events.emit("FLOATING_TEXT", { guid: targetGuid, amount: 0, kind: "miss", critical: false, text: missReasonText(missInfo) });
     this.events.emit("UNIT_COMBAT", { source: "miss", casterGuid, targetGuid, spellId, missInfo });
-  }
-
-  #handleSpellLog(packet: WorldPacket): boolean {
-    if (packet.opcode === OPCODES.SMSG_SPELL_START) {
-      const start = parseSpellStart(packet.payload);
-      const selfGuid = this.state.selfGuid;
-      if (selfGuid === undefined || start.casterUnit === selfGuid || start.casterGuid === selfGuid) {
-        this.#acceptPendingCast(start.spellId, start.castId, "start");
-      }
-      // 3.02: the caster's immunities ride the cast for notInterruptible (Wow.exe +0xa64/+0xa68).
-      this.#beginCast(start.casterUnit, start.spellId, start.castTime, false, start.castId,
-        { school: start.schoolImmunityMask, mechanic: start.mechanicImmunityMask });
-      // 11.02-E: the active mover's noted trajectory cast is re-aimed when its cast time is up (0x00806700 → 0x006fbe50).
-      if (start.casterUnit === (this.controlledGuid ?? selfGuid)) this.#missiles.spellStart(start.casterUnit, start.spellId, start.castTime, performance.now()); // 11.02-E
-      // 5.05 (15.11, bow9): 0x00806700 → 0x00805330 → 0x007fa2e0 (the repeat mark) and → 0x007206a0 (the ammo).
-      this.rangedRepeat.spellStart(start.casterUnit, start.spellId, start.castFlags, start.ammo?.displayId);
-      // 3.01-castlog: every start, after the cast bar — 0x00806700 logs (0x00751920) after 0x00805330.
-      this.events.emit("SPELL_START", start); // 3.01-castlog
-      return true;
-    }
-    if (packet.opcode === OPCODES.MSG_CHANNEL_START) {
-      const start = parseChannelStart(packet.payload);
-      this.#beginCast(start.casterGuid, start.spellId, start.duration, true);
-      return true;
-    }
-    if (packet.opcode === OPCODES.MSG_CHANNEL_UPDATE) {
-      const update = parseChannelUpdate(packet.payload);
-      const cast = this.casts.get(update.casterGuid);
-      const spellId = cast?.spellId ?? 0;
-      if (update.remaining === 0) {
-        // The zero update is the channel's final state and must be observable before the cast
-        // stop. Keep the identity captured at CHANNEL_START while the cast is still available.
-        this.events.emit("SPELL_CHANNEL_UPDATE", {
-          casterGuid: update.casterGuid, spellId, remaining: update.remaining,
-        });
-        this.#endCast(update.casterGuid, spellId, "success");
-      } else if (cast) {
-        cast.duration = update.remaining;
-        cast.startedAt = performance.now();
-        this.events.emit("SPELL_CHANNEL_UPDATE", {
-          casterGuid: update.casterGuid, spellId, remaining: update.remaining,
-        });
-      } else {
-        this.events.emit("SPELL_CHANNEL_UPDATE", {
-          casterGuid: update.casterGuid, spellId, remaining: update.remaining,
-        });
-      }
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_SPELL_FAILURE || packet.opcode === OPCODES.SMSG_SPELL_FAILED_OTHER) {
-      const failure = parseSpellFailure(packet.payload);
-      if (this.state.selfGuid === undefined || failure.casterGuid === this.state.selfGuid) {
-        this.#rejectPendingCast(failure.spellId, failure.castCount);
-        this.#ownCastMark.end(failure.spellId, failure.castCount); // 5.05 (15.11, sheath6): → 0x007fecc0
-      }
-      // 3.02: both packets reach 0x007fecc0 in Wow.exe (SPELL_FAILURE 0x00809c70, SPELL_FAILED_OTHER 0x00806ad0 —
-      // registration 0x008100e0; 3.01-go-order: comment corrected) — the core sends the
-      // pair for every interrupt (Spell::SendInterrupted, Spell.cpp:4822-4837), so INTERRUPTED is
-      // raised twice, as in the original. STOP follows only while the cast is still current.
-      this.events.emit("SPELL_CAST_RESULT", {
-        casterGuid: failure.casterGuid, spellId: failure.spellId, castCount: failure.castCount, result: failure.result,
-      });
-      const active = this.casts.get(failure.casterGuid);
-      if (!active || active.spellId === failure.spellId) {
-        const reason = failure.result === SPELL_FAILED_INTERRUPTED
-          || failure.result === SPELL_FAILED_INTERRUPTED_COMBAT
-          ? "interrupted"
-          : "failed";
-        this.#endCast(failure.casterGuid, failure.spellId, reason, failure.castCount);
-        // 11.02-E-review: 0x007fecc0 ends the unit's current cast through 0x007fec00, which clears that spell's trajectory
-        // note (0x006fbe80 at 0x007fecb6): the next shot is not SPELL_IN_PROGRESS and no re-aim follows.
-        if (active?.castCount === undefined || active.castCount === failure.castCount) this.#missiles.clear(failure.spellId, failure.casterGuid); // 11.02-E-review
-      }
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_SPELL_DELAYED) {
-      const delayed = parseSpellDelayed(packet.payload);
-      const cast = this.casts.get(delayed.casterGuid);
-      if (cast) cast.duration += delayed.delay;
-      this.events.emit("SPELL_CAST_DELAYED", delayed);
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_SPELLNONMELEEDAMAGELOG) {
-      const log = parseSpellDamageLog(packet.payload);
-      const parts = [`${log.damage}`];
-      if (log.absorbed > 0) parts.push(`поглощено ${log.absorbed}`);
-      if (log.resisted > 0) parts.push(`сопротивление ${log.resisted}`);
-      if (log.blocked > 0) parts.push(`блок ${log.blocked}`);
-      this.events.emit("COMBAT_LOG", {
-        casterGuid: log.casterGuid, targetGuid: log.targetGuid, spellId: log.spellId, critical: log.critical,
-        kind: "damage",
-        text: `${this.#spellName(log.spellId)}: ${parts.join(", ")}${log.critical ? " (крит)" : ""}`,
-      });
-      this.events.emit("FLOATING_TEXT", { guid: log.targetGuid, amount: log.damage, kind: "damage", critical: log.critical });
-      this.events.emit("UNIT_COMBAT", { source: "spellDamage", log });
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_SPELLHEALLOG) {
-      const log = parseSpellHealLog(packet.payload);
-      const effective = log.amount - log.overheal;
-      this.events.emit("COMBAT_LOG", {
-        casterGuid: log.casterGuid, targetGuid: log.targetGuid, spellId: log.spellId, critical: log.critical,
-        kind: "heal",
-        text: `${this.#spellName(log.spellId)}: лечение ${effective}${log.overheal > 0 ? ` (сверх ${log.overheal})` : ""}`,
-      });
-      this.events.emit("FLOATING_TEXT", { guid: log.targetGuid, amount: effective, kind: "heal", critical: log.critical });
-      this.events.emit("UNIT_COMBAT", { source: "heal", log });
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_SPELLENERGIZELOG) {
-      const log = parseSpellEnergizeLog(packet.payload);
-      this.events.emit("FLOATING_TEXT", { guid: log.targetGuid, amount: log.amount, kind: "power", critical: false });
-      this.events.emit("UNIT_COMBAT", { source: "energize", log });
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_PERIODICAURALOG) {
-      const log = parsePeriodicAuraLog(packet.payload);
-      const healing = log.auraType === AURA_PERIODIC_HEAL || log.auraType === AURA_OBS_MOD_HEALTH;
-      const power = log.auraType === AURA_PERIODIC_ENERGIZE || log.auraType === AURA_OBS_MOD_POWER;
-      this.events.emit("FLOATING_TEXT", {
-        guid: log.targetGuid, amount: log.amount, critical: log.critical,
-        kind: healing ? "heal" : power ? "power" : "damage",
-      });
-      this.events.emit("UNIT_COMBAT", { source: "periodic", log });
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_SPELLLOGMISS) {
-      // Only what is decided on landing — a hit-time evade or immunity (Spell.cpp:2467-2471) — and
-      // damage shields and splits (Unit.cpp:1731, :2164, :2210); cast-time misses are SPELL_GO's.
-      const log = parseSpellMissLog(packet.payload);
-      for (const target of log.targets) this.#reportSpellMiss(log.casterGuid, target.guid, log.spellId, target.missInfo);
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_SPELLDAMAGESHIELD) {
-      const log = parseDamageShieldLog(packet.payload);
-      this.events.emit("FLOATING_TEXT", { guid: log.targetGuid, amount: log.damage, kind: "damage", critical: false });
-      this.events.emit("UNIT_COMBAT", { source: "damageShield", log });
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_SPELLINSTAKILLLOG) {
-      const log = parseInstantKillLog(packet.payload);
-      this.events.emit("COMBAT_LOG", {
-        ...log, critical: false, kind: "kill", text: `${this.#spellName(log.spellId)}: цель уничтожена`,
-      });
-      this.events.emit("COMBAT_FACT", { source: "instakill", log });
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_SPELLDISPELLOG || packet.opcode === OPCODES.SMSG_SPELLSTEALLOG) {
-      const log = parseDispelLog(packet.payload);
-      const stolen = packet.opcode === OPCODES.SMSG_SPELLSTEALLOG;
-      for (const entry of log.dispelled) {
-        this.events.emit("COMBAT_LOG", {
-          casterGuid: log.casterGuid, targetGuid: log.targetGuid, spellId: entry.spellId, critical: false,
-          kind: "utility",
-          text: `${stolen ? "похищено" : "рассеяно"}: ${this.#spellName(entry.spellId)}`,
-        });
-      }
-      this.events.emit("COMBAT_FACT", { source: "dispel", log, stolen });
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_PROCRESIST || packet.opcode === OPCODES.SMSG_SPELLORDAMAGE_IMMUNE) {
-      const log = parseSpellLogPair(packet.payload);
-      const immune = packet.opcode === OPCODES.SMSG_SPELLORDAMAGE_IMMUNE;
-      this.events.emit("FLOATING_TEXT", { guid: log.targetGuid, amount: 0, kind: "miss", critical: false, text: immune ? "иммунитет" : "сопротивление" });
-      this.events.emit("UNIT_COMBAT", { source: immune ? "immune" : "resist", log });
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_DISPEL_FAILED) {
-      // Caster, target, then the spells that would not come off — full guids (SpellEffects.cpp:2643-2647).
-      const log = parseDispelFailed(packet.payload);
-      this.events.emit("COMBAT_LOG", {
-        casterGuid: log.casterGuid, targetGuid: log.targetGuid, spellId: log.spellId, critical: false,
-        kind: "utility", text: "рассеивание не удалось",
-      });
-      this.events.emit("COMBAT_FACT", { source: "dispelFailed", log });
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_SPELLLOGEXECUTE) {
-      // 3.01: the effect records feed the combat log (SPELL_DRAIN, _INTERRUPT, _SUMMON…).
-      this.events.emit("COMBAT_FACT", { source: "execute", log: parseExecuteLogDetail(packet.payload) });
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_ENCHANTMENTLOG) {
-      // 3.01: ENCHANT_APPLIED.
-      this.events.emit("COMBAT_FACT", { source: "enchant", log: parseEnchantmentLog(packet.payload) });
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_MIRRORIMAGE_DATA) {
-      const mirror = parseMirrorImageData(packet.payload); // 05.10-A7a-H 6.11б
-      // 05.10-A7a-H review: a reply for a unit already gone (despawned, teleported away) is not kept.
-      if (this.state.objects.has(mirror.guid)) this.mirrorImages.receive(mirror);
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_PLAY_SPELL_VISUAL || packet.opcode === OPCODES.SMSG_PLAY_SPELL_IMPACT) {
-      const visual = parseSpellVisualKit(packet.payload);
-      this.events.emit("SPELL_VISUAL", { ...visual, impact: packet.opcode === OPCODES.SMSG_PLAY_SPELL_IMPACT });
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_ACTION_BUTTONS) {
-      const buttons = parseActionButtons(packet.payload);
-      if (buttons.state !== ACTION_BUTTON_STATE_CLEAR || buttons.buttons.length > 0) this.actionButtonsWire = buttons.buttons;
-      else this.actionButtonsWire = [];
-      // 5.37: this client's view of them (a macro by its slot here), through the page's codec.
-      const codec = this.actionButtonCodec;
-      this.actionButtons = codec ? this.actionButtonsWire.flatMap((button) => codec.view(button) ?? []) : [...this.actionButtonsWire];
-      this.events.emit("ACTION_BUTTONS_CHANGED", {});
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_THREAT_UPDATE || packet.opcode === OPCODES.SMSG_HIGHEST_THREAT_UPDATE) {
-      const update = parseThreatUpdate(packet.payload, packet.opcode === OPCODES.SMSG_HIGHEST_THREAT_UPDATE);
-      this.threat.apply(update);
-      this.events.emit("THREAT_CHANGED", { guid: update.guid });
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_THREAT_REMOVE) {
-      const removal = parseThreatRemove(packet.payload);
-      this.threat.remove(removal);
-      this.events.emit("THREAT_CHANGED", { guid: removal.guid });
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_THREAT_CLEAR) {
-      const guid = parseThreatClear(packet.payload);
-      this.threat.clear(guid);
-      this.events.emit("THREAT_CHANGED", { guid });
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_UPDATE_COMBO_POINTS) {
-      const combo = parseComboPoints(packet.payload);
-      this.comboPoints = combo.points > 0 ? combo : undefined;
-      this.events.emit("COMBO_POINTS_CHANGED", combo);
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_RESYNC_RUNES) {
-      this.runes = parseResyncRunes(packet.payload);
-      this.events.emit("RUNES_CHANGED", {});
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_CONVERT_RUNE) {
-      const converted = parseConvertRune(packet.payload);
-      const rune = this.runes[converted.index];
-      if (rune) rune.type = converted.type;
-      this.events.emit("RUNES_CHANGED", {});
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_ADD_RUNE_POWER) {
-      const mask = parseAddRunePower(packet.payload);
-      for (let index = 0; index < this.runes.length; index++) {
-        if (mask & (1 << index)) this.runes[index]!.readiness = 255;
-      }
-      this.events.emit("RUNES_CHANGED", {});
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_MODIFY_COOLDOWN) {
-      const change = parseModifyCooldown(packet.payload);
-      if (this.state.selfGuid !== undefined && change.guid !== this.state.selfGuid) return true;
-      const cooldown = this.cooldowns.get(change.spellId);
-      if (cooldown !== undefined) {
-        const end = cooldown + change.delta;
-        if (end <= performance.now()) this.#eraseCooldown(change.spellId); // 3.37(б): ModifyCooldown → EraseCooldown
-        else {
-          this.cooldowns.set(change.spellId, end);
-          const snapshot = this.cooldownSnapshots.get(change.spellId);
-          if (snapshot) this.cooldownSnapshots.set(change.spellId, {
-            startedAt: snapshot.startedAt,
-            duration: Math.max(0, end - snapshot.startedAt),
-            endsAt: end,
-          });
-        }
-      }
-      this.onCooldownsChanged?.();
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_ITEM_COOLDOWN) {
-      const cooldown = parseItemCooldown(packet.payload);
-      // Player::ApplyEquipCooldown is the sole sender in this core. It adds a fixed 30-second
-      // cooldown before sending the guid+spell packet; the packet itself has no duration field.
-      const now = performance.now();
-      const marker = now + ITEM_EQUIP_COOLDOWN_MS;
-      if ((this.itemCooldowns.get(cooldown.spellId) ?? 0) < marker) {
-        this.itemCooldowns.set(cooldown.spellId, marker);
-        this.events.emit("ITEM_COOLDOWN_STARTED", { spellId: cooldown.spellId, itemGuid: cooldown.itemGuid });
-        this.onCooldownsChanged?.();
-      }
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_CLEAR_TARGET) {
-      // The guid in it is the *caster's*, not this player's: `Spell::EffectForceDeselect` writes
-      // `unitCaster->GetGUID()` (`SpellEffects.cpp:4314-4317`) and sends it to everyone hostile to
-      // that caster. Compared against `selfGuid` the branch could never fire for anybody — a
-      // player never receives a packet naming themselves through a hostile deliverer — so
-      // SPELL_EFFECT_FORCE_DESELECT did nothing here at all.
-      const guid = parseClearTarget(packet.payload);
-      // L2 1.10: Wow.exe 0x756800 case 0x3bf lets go through 0x5241b0, not SetTarget(0): the
-      // dropped unit does not become the last target.
-      const lastTarget = this.targetHistory.lastTarget; // L2 1.10
-      if (guid === this.targetGuid) this.selectTarget(undefined);
-      this.targetHistory.lastTarget = lastTarget; // L2 1.10
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_BREAK_TARGET) {
-      // The other half of the same effect, sent three lines earlier (`SpellEffects.cpp:4308-4311`)
-      // with the same caster guid, packed rather than full. It was parsed and thrown away, so the
-      // *focus* survived a fear or a vanish that took the selection with it. The focus lives in
-      // the interface and not in here, hence the announcement.
-      //
-      // The focus and nothing else, which is what the core's own two comments call this pair:
-      // «clear focus» over this packet (`SpellEffects.cpp:4307`) and «and selection» over its
-      // sibling (`:4313`). The split is not bookkeeping, because this one has a second sender.
-      // `Unit::SendClearTarget` (`Unit.cpp:13413-13418`) broadcasts it with `SendMessageToSet` to
-      // everyone in sight rather than to everyone hostile, and `Vehicle.cpp:933` calls it on the
-      // passenger every time somebody boards a controllable seat. Dropping the selection here
-      // would deselect that passenger for every bystander who had them selected, and put a
-      // `CMSG_SET_SELECTION 0` on the wire for each of them. Nothing is lost by leaving it alone:
-      // a fear sends `SMSG_CLEAR_TARGET` with the same guid three lines later, and that branch
-      // above drops the selection.
-      const broken = parseBreakTarget(packet.payload); // L2 1.10
-      // L2 1.10: 0x526530 case 0x152 → 0x524350 — the caster leaves the target history too.
-      this.targetHistory.unitLeft(broken, this);
-      this.events.emit("TARGET_BROKEN", { guid: broken }); // L2 1.10: was parseBreakTarget(packet.payload) inline
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_AI_REACTION) {
-      this.events.emit("AI_REACTION", parseAiReaction(packet.payload));
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_PARTYKILLLOG) {
-      this.events.emit("PARTY_KILL", parsePartyKill(packet.payload));
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_FEIGN_DEATH_RESISTED) {
-      parseFeignDeathResisted(packet.payload);
-      return this.ignorePacket(packet);
-    }
-    if (packet.opcode === OPCODES.SMSG_DISMOUNT) {
-      // Announced rather than dropped. The state behind it arrives anyway as MOUNTDISPLAYID going
-      // to zero, but only this packet says *when*, and a ride that ends has a sound and a camera
-      // to go with it. Its sibling `SMSG_MOVE_SET_COLLISION_HGT` is sent in the same breath by
-      // `Unit::Dismount` (`Unit.cpp:8750-8756`) and is handled elsewhere.
-      this.events.emit("UNIT_DISMOUNTED", { guid: parseDismount(packet.payload) });
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_MOUNTSPECIAL_ANIM) {
-      // Broadcast to everyone in sight (`MovementHandler.cpp:603-609`) with `self == false`, so
-      // the guid is never this player: `MessageDistDeliverer::SendPacket` (`GridNotifiers.h:147-149`)
-      // refuses the source. Nothing in the update fields carries the trick either.
-      this.events.emit("MOUNT_SPECIAL", { guid: parseMountSpecial(packet.payload) });
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_SET_PROJECTILE_POSITION) {
-      const position = parseProjectilePosition(packet.payload);
-      this.projectiles.set(position.casterGuid, {
-        castCount: position.castCount, x: position.x, y: position.y, z: position.z,
-      });
-      this.events.emit("PROJECTILE_MOVED", position);
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_POWER_UPDATE) {
-      // The same number the update fields carry, sent early. Writing it into the object keeps the
-      // one reader — a panel asks the unit for its power and does not care which packet moved it.
-      const update = parsePowerUpdate(packet.payload);
-      if (update.powerType < 7) this.state.setField(update.guid, UPDATE_FIELDS.UNIT_FIELD_POWER1.offset + update.powerType, update.value);
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_CANCEL_AUTO_REPEAT) {
-      // Ranged auto-repeat is a spell container, not the melee swing controlled by `attacking`.
-      // Keep that state intact and publish the stop edge for UI/state consumers. The packet's guid
-      // is packed (`WorldPackets::Combat::CancelAutoRepeat`).
-      const guid = parseCancelAutoRepeat(packet.payload);
-      // The server already cancelled the repeat; acknowledge only in local state. 5.05 (12.10): Wow.exe's handler
-      // 0x0072d130 (registered at 0x007429a4) runs 0x00807560(0) for the player — the repeat forgotten, no packet —
-      // and for any unit clears +0xa38 bit 0x200 and resets the shot's animation (0x0072afe0); it never calls the
-      // sheath setter 0x00736d30 (.runtime/re-2026-10-11/glue-1110/a505-3.txt). The CMSG_SET_SHEATHED this sent (the
-      // bow put away, then drawn again by the next shot: the flicker on a stun, a Tab, the echo of a cancel) is gone.
-      if (guid === this.state.selfGuid) this.#stopAutoRepeat(false); // 5.05 (12.10): was (false, true)
-      this.rangedRepeat.cancel(guid); // 5.05 (15.11, bow9): 0x0072d130 clears +0xa38 0x200 of the unit it names
-      this.events.emit("STOP_AUTOREPEAT_SPELL", { guid });
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_SET_FLAT_SPELL_MODIFIER || packet.opcode === OPCODES.SMSG_SET_PCT_SPELL_MODIFIER) {
-      const modifier = parseSpellModifier(packet.payload);
-      const pct = packet.opcode === OPCODES.SMSG_SET_PCT_SPELL_MODIFIER;
-      const key = `${modifier.effectIndex}:${modifier.op}:${pct ? "pct" : "flat"}`;
-      if (modifier.value === 0) this.spellModifiers.delete(key);
-      else this.spellModifiers.set(key, { ...modifier, pct });
-      this.events.emit("SPELL_MODIFIERS_CHANGED", {});
-      this.onCooldownsChanged?.();
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_TOTEM_CREATED) {
-      const totem = parseTotemCreated(packet.payload);
-      this.totems.set(totem.slot, { guid: totem.guid, duration: totem.duration, spellId: totem.spellId, startedAt: performance.now() });
-      this.events.emit("TOTEM_CREATED", totem);
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_MOUNT_RESULT) {
-      // Always a refusal: `Spell::SendMountResult` (`Spell.cpp:4391-4406`) returns without writing
-      // when the result is `MountResult::Ok`, which is 10 rather than 0 (`SharedDefines.h:3813-3826`).
-      this.events.emit("MOUNT_RESULT", { result: parseMountResult(packet.payload) });
-      return true;
-    }
-    return false;
   }
 
   /**
@@ -9226,7 +7967,7 @@ export class WorldClient {
    */
   #handleSocial(packet: WorldPacket): boolean {
     if (handleParty(this, packet)) return true;
-    if (this.#handlePets(packet)) return true;
+    if (handlePets(this, packet)) return true;
     if (handleLootRolls(this, packet)) return true;
     if (handleGuildBank(this, packet)) return true;
     if (handleCalendar(this, packet)) return true;
@@ -9237,729 +7978,9 @@ export class WorldClient {
     return false;
   }
 
-  /**
-   * The pet, the stable and riding something.
-   *
-   * Slice P6. The bar is the whole of it: ten fixed words that are commands, spells and reaction
-   * modes at once, and everything else in the slice either fills that bar in or answers a button
-   * pressed on it. Three pet opcodes the core declares are never built — the pet mode, the
-   * renameable flag and the pet guid list — but only the last is named here, because it is the only
-   * one the coverage report counts as live: its sole mention outside the opcode tables is a
-   * comment, and the reference scan cannot tell a comment from code.
-   */
-  #handlePets(packet: WorldPacket): boolean {
-    if (packet.opcode === OPCODES.SMSG_PET_SPELLS) {
-      const spells = parsePetSpells(packet.payload);
-      // A swing belongs to the unit that started it; a new or closed bar is another unit's, or none.
-      if (this.petAttackVictim !== undefined && (spells.closed || spells.guid !== this.petSpells?.guid)) {
-        this.petAttackVictim = undefined;
-        this.events.emit("PET_ATTACK_CHANGED", { victim: undefined });
-      }
-      if (spells.closed) {
-        // A bare zero guid is how the server says the pet is gone; there is no other signal.
-        this.petSpells = undefined;
-        this.petCooldowns.clear();
-        this.petComboPoints = undefined;
-      } else {
-        this.petSpells = spells;
-        if (isVehicleSpellBar(spells.bar)) missileShotSource()?.prime?.(); // 11.02-E: a vehicle's bar — the missile tables before its first shot
-        this.petCooldowns.clear();
-        const now = performance.now();
-        for (const cooldown of spells.cooldowns) {
-          const left = petCooldownRemaining(cooldown);
-          if (left > 0) this.petCooldowns.set(cooldown.spellId, now + left);
-        }
-      }
-      this.events.emit("PET_BAR_CHANGED", { guid: spells.closed ? 0n : spells.guid });
-      this.events.emit("PET_COOLDOWNS_CHANGED", {});
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_PET_LEARNED_SPELL) {
-      // A fresh bar follows this one, so the book is not patched here — it would be overwritten.
-      parsePetLearnedSpell(packet.payload);
-      return this.ignorePacket(packet);
-    }
-    if (packet.opcode === OPCODES.SMSG_PET_UNLEARNED_SPELL) {
-      const spellId = parsePetUnlearnedSpell(packet.payload);
-      if (this.petSpells) {
-        this.petSpells.spells = this.petSpells.spells.filter((entry) => entry.spellId !== spellId);
-      }
-      this.petCooldowns.delete(spellId);
-      this.events.emit("PET_BAR_CHANGED", { guid: this.petSpells?.guid ?? 0n });
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_PET_UPDATE_COMBO_POINTS) {
-      const combo = parsePetComboPoints(packet.payload);
-      this.petComboPoints = combo.points > 0 ? combo : undefined;
-      // The holder comes first and the target second. `COMBO_POINTS_CHANGED` already means the
-      // target everywhere else — the player's own packet carries nothing but that — so the second
-      // guid is the one republished; the holder stays in `petComboPoints` for whoever wants it.
-      this.events.emit("COMBO_POINTS_CHANGED", { guid: combo.targetGuid, points: combo.points });
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_PET_ACTION_FEEDBACK) {
-      // No guid: it belongs to whichever pet is out.
-      this.#recordPetMessage(petFeedbackText(parsePetActionFeedback(packet.payload)), true);
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_PET_ACTION_SOUND) {
-      // Only a summoned pet ever talks, and only about one time in ten; the sound itself is P8's.
-      parsePetActionSound(packet.payload);
-      return this.ignorePacket(packet);
-    }
-    if (packet.opcode === OPCODES.SMSG_PET_CAST_FAILED) {
-      // Written by the player's own `WriteCastResultInfo` (Spell.cpp:4385-4386), tail and all, so it
-      // is read and worded the same way; `DONT_REPORT` says nothing here either.
-      // 3.47 (11.11): Wow.exe 0x00806c30 → 0x00805610 — the pet's own rows (ERR_PET_SPELL_*, the NO_POWER and
-      // cooldown rows), else the sentence, with no prefix (CastFailureErrorRow.ts `petCastFailureErrorText`); then
-      // 0x007fecc0 for the request's caster — the player's UNIT_FIELD_CHARM, else UNIT_FIELD_SUMMON — and 0x008054f0:
-      // UNIT_SPELLCAST_FAILED with the packet's count for that unit, never the combat log (no `refusal`).
-      const failure = parsePetCastFailed(packet.payload);
-      const row = this.spellCooldownRow?.(failure.spellId); // 3.47 (11.11)
-      const text = petCastFailureErrorText(failure.result, { category: row?.category, // 3.47 (11.11)
-        attributes: spellAttributeWords(failure.spellId), powerType: row?.powerType }, spellFailureText(failure, this.#castFailureNames()));
-      if (text) this.#recordPetMessage(text, true);
-      const caster = this.#charmOrSummon(); // 3.47 (11.11)
-      if (caster !== undefined) { // 3.47 (11.11)
-        this.events.emit("SPELL_CAST_RESULT", { casterGuid: caster, spellId: failure.spellId, castCount: failure.castCount, // 3.47 (11.11)
-          result: failure.result, ...castFailureWords(failure, () => text) }); // 3.47 (11.11)
-      } // 3.47 (11.11)
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_PET_TAME_FAILURE) {
-      this.#recordPetMessage(petTameFailureText(parsePetTameFailure(packet.payload)), true);
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_PET_NAME_QUERY_RESPONSE) {
-      const name = parsePetNameQueryResponse(packet.payload);
-      this.petNames.set(name.petNumber, name);
-      // 5.24: answered. An empty name (the server could not see the pet) keeps its number marked as
-      // asked, so a pet out of the server's reach is not asked about on every update.
-      if (name.name) this.#petNamesAsked.delete(name.petNumber);
-      this.events.emit("PET_NAME_CHANGED", { petNumber: name.petNumber });
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_PET_NAME_INVALID) {
-      const rejected = parsePetNameInvalid(packet.payload);
-      this.#recordPetMessage(petNameErrorText(rejected.error), true);
-      this.onPetNameInvalid?.(rejected); // L17 3.09
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_PET_GUIDS) {
-      // Declared and never built: the only mention outside the opcode tables is a comment in
-      // `SendInitialPacketsBeforeAddToMap`, which is also why the coverage report calls it live.
-      // Named so the ratchet counts it, and not parsed, because there is no sender to read.
-      return this.ignorePacket(packet);
-    }
-
-    if (packet.opcode === OPCODES.MSG_LIST_STABLED_PETS) {
-      const stable = parseStableList(packet.payload);
-      if (stable.npcGuid !== this.#pendingStableMasterGuid
-        && stable.npcGuid !== this.pendingGossipServiceGuid) return true;
-      this.#pendingStableMasterGuid = 0n;
-      this.consumeGossipService(stable.npcGuid);
-      this.stable = stable;
-      this.stableMasterGuid = stable.npcGuid;
-      this.events.emit("STABLE_CHANGED", {});
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_STABLE_RESULT) {
-      const result = parseStableResult(packet.payload);
-      this.stableMessage = { text: stableResultText(result), error: !isStableSuccess(result) };
-      // Success brings no fresh roster, so the list is asked for again rather than guessed at.
-      if (isStableSuccess(result) && this.stableMasterGuid !== 0n) this.requestStable(this.stableMasterGuid);
-      this.events.emit("STABLE_CHANGED", {});
-      return true;
-    }
-
-    if (packet.opcode === OPCODES.SMSG_PLAYER_VEHICLE_DATA) {
-      const data = parsePlayerVehicleData(packet.payload);
-      // A zero id is the message: this unit stopped being a vehicle.
-      if (data.vehicleId === 0) this.vehicleKits.delete(data.guid);
-      else this.vehicleKits.set(data.guid, data.vehicleId);
-      this.state.setVehicleKit(data.guid, data.vehicleId); // 11.02-F1: the object's Vehicle.dbc id, as CREATE's
-      this.events.emit("VEHICLE_CHANGED", data);
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_ON_CANCEL_EXPECTED_RIDE_VEHICLE_AURA) {
-      // Empty body: stop waiting for the aura that would have seated the player.
-      parseCancelExpectedRideVehicleAura(packet.payload);
-      return this.ignorePacket(packet);
-    }
-    return false;
-  }
-
-  /**
-   * Battlegrounds, arenas, the outdoor battlefield and the numbered variables all four of them
-   * publish.
-   *
-   * Slice P7. Three of these packets are told apart by their length rather than by anything in
-   * them: a queue slot going free, an arena team event that names somebody, and a group's failure
-   * to queue. The core writes the optional tail only when it is non-zero and puts no marker on the
-   * wire saying it did, so each of those parsers reads what is left rather than a flag.
-   *
-   * World states live here because that is where the plan put them, but they are not PvP: every
-   * zone publishes them, and a boss's remaining pylons arrives on the same two opcodes as a
-   * battleground's flag count. The context is kept beside them for exactly that reason.
-   */
-  #handlePvp(packet: WorldPacket): boolean {
-    if (packet.opcode === OPCODES.SMSG_BATTLEFIELD_STATUS) {
-      const status = parseBattlefieldStatus(packet.payload);
-      const previous = this.battlefieldQueues.get(status.queueSlot);
-      const enteredMatch = !status.cleared && status.status === STATUS_IN_PROGRESS
-        && (previous?.status !== STATUS_IN_PROGRESS || previous.bgTypeId !== status.bgTypeId
-          || previous.arenaType !== status.arenaType || previous.clientInstanceId !== status.clientInstanceId
-          || previous.mapId !== status.mapId);
-      if (!status.cleared && status.status === STATUS_WAIT_JOIN) {
-        this.battlefieldInviteDeadlines.set(status.queueSlot, performance.now() + status.removeTime);
-      } else this.battlefieldInviteDeadlines.delete(status.queueSlot);
-      if (status.cleared) this.battlefieldQueues.delete(status.queueSlot);
-      else this.battlefieldQueues.set(status.queueSlot, status);
-      const leftMatch = previous?.status === STATUS_IN_PROGRESS
-        && (status.cleared || status.status !== STATUS_IN_PROGRESS)
-        && ![...this.battlefieldQueues.values()].some((queued) => queued.status === STATUS_IN_PROGRESS);
-      if (enteredMatch || leftMatch) {
-        // The score and carrier packets name no match. Once the authoritative status moves to a
-        // different match or clears the last active slot, showing either old snapshot is wrong;
-        // arena score queries are refused until the match ends, so a refresh cannot repair it.
-        const hadScores = this.pvpScores !== undefined;
-        const hadCarriers = this.flagCarriers.length > 0;
-        this.pvpScores = undefined;
-        this.flagCarriers = [];
-        // A new match asks for its carriers on the next poll rather than up to a second later.
-        this.#flagCarriersRequestedAt = Number.NEGATIVE_INFINITY;
-        this.battlegroundPlayers.clear();
-        if (hadScores) this.events.emit("PVP_SCOREBOARD_CHANGED", { ended: false });
-        if (hadCarriers) this.events.emit("FLAG_CARRIERS_CHANGED", {});
-      }
-      this.events.emit("BATTLEFIELD_QUEUE_CHANGED", {
-        queueSlot: status.queueSlot, status: status.status, cleared: status.cleared,
-      });
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_BATTLEFIELD_LIST) {
-      const list = parseBattlefieldList(packet.payload);
-      if (list.fromWhere === 0) {
-        if (list.battlemasterGuid !== this.#pendingBattlemasterGuid
-          && list.battlemasterGuid !== this.pendingGossipServiceGuid) return true;
-        this.#pendingBattlemasterGuid = 0n;
-        this.consumeGossipService(list.battlemasterGuid);
-      }
-      this.battlefieldList = list;
-      this.events.emit("BATTLEFIELD_LIST_CHANGED", { bgTypeId: this.battlefieldList.bgTypeId });
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_GROUP_JOINED_BATTLEGROUND) {
-      const joined = parseGroupJoinedBattleground(packet.payload);
-      this.#recordPvpMessage(battlegroundJoinResultText(joined.result), isBattlegroundJoinFailure(joined.result));
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_BATTLEGROUND_PLAYER_JOINED || packet.opcode === OPCODES.SMSG_BATTLEGROUND_PLAYER_LEFT) {
-      const guid = parseBattlegroundPlayer(packet.payload);
-      const joined = packet.opcode === OPCODES.SMSG_BATTLEGROUND_PLAYER_JOINED;
-      if (joined) this.battlegroundPlayers.add(guid);
-      else this.battlegroundPlayers.delete(guid);
-      // The packet carries a guid and nothing else, so the name has to be asked for separately.
-      this.requestName(guid);
-      // `SendPacketToTeam(team, &data, player, false)`: the player's own side, and not the player
-      // who moved. So this set is arrivals and departures on one team since this client joined —
-      // never a roster. The roster is the scoreboard, which arrives on entry and at the end.
-      this.events.emit("BATTLEGROUND_PLAYER_CHANGED", { guid, joined });
-      return true;
-    }
-    if (packet.opcode === OPCODES.MSG_BATTLEGROUND_PLAYER_POSITIONS) {
-      const positions = parseBattlegroundPlayerPositions(packet.payload);
-      this.flagCarriers = [...positions.players, ...positions.carriers];
-      this.events.emit("FLAG_CARRIERS_CHANGED", {});
-      return true;
-    }
-    if (packet.opcode === OPCODES.MSG_PVP_LOG_DATA) {
-      this.pvpScores = parsePvpLogData(packet.payload);
-      this.events.emit("PVP_SCOREBOARD_CHANGED", { ended: this.pvpScores.ended });
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_PVP_CREDIT) {
-      const credit = parsePvpCredit(packet.payload);
-      this.lastHonorKill = credit;
-      this.honorThisSession += credit.honor;
-      this.events.emit("HONOR_AWARDED", credit);
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_ARENA_UNIT_DESTROYED) {
-      // An arena-only hint that arrives just before SMSG_DESTROY_OBJECT for the same guid. Acting
-      // on it would take the unit down a frame early and leave the real destroy nothing to remove.
-      parseArenaUnitDestroyed(packet.payload);
-      return this.ignorePacket(packet);
-    }
-
-    if (packet.opcode === OPCODES.SMSG_INIT_WORLD_STATES) {
-      const init = parseInitWorldStates(packet.payload);
-      this.worldStateContext = { mapId: init.mapId, zoneId: init.zoneId, areaId: init.areaId };
-      this.worldStates.clear();
-      for (const state of init.states) this.worldStates.set(state.variableId, state.value);
-      this.events.emit("WORLD_STATE_CHANGED", { variableId: undefined });
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_UPDATE_WORLD_STATE) {
-      const state = parseUpdateWorldState(packet.payload);
-      this.worldStates.set(state.variableId, state.value);
-      this.events.emit("WORLD_STATE_CHANGED", { variableId: state.variableId });
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_WORLD_STATE_UI_TIMER_UPDATE) {
-      this.worldStateTime = parseWorldStateUiTimer(packet.payload);
-      this.#worldStateTimeReceived = performance.now();
-      this.events.emit("WORLD_STATE_CHANGED", { variableId: undefined });
-      if (this.battlefieldWarInvite) this.events.emit("BATTLEFIELD_CHANGED", { battleId: this.battlefieldWarInvite.battleId });
-      return true;
-    }
-
-    if (packet.opcode === OPCODES.SMSG_ARENA_TEAM_QUERY_RESPONSE) {
-      const info = parseArenaTeamQueryResponse(packet.payload);
-      this.arenaTeams.set(info.teamId, info);
-      this.events.emit("ARENA_TEAM_CHANGED", { teamId: info.teamId });
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_ARENA_TEAM_STATS) {
-      const stats = parseArenaTeamStats(packet.payload);
-      this.arenaTeamStats.set(stats.teamId, stats);
-      this.events.emit("ARENA_TEAM_CHANGED", { teamId: stats.teamId });
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_ARENA_TEAM_ROSTER) {
-      const roster = parseArenaTeamRoster(packet.payload);
-      this.arenaTeamRosters.set(roster.teamId, roster);
-      this.events.emit("ARENA_TEAM_CHANGED", { teamId: roster.teamId });
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_ARENA_TEAM_INVITE) {
-      this.arenaTeamInvite = parseArenaTeamInvite(packet.payload);
-      this.events.emit("ARENA_TEAM_CHANGED", { teamId: undefined });
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_ARENA_TEAM_EVENT) {
-      const event = parseArenaTeamEvent(packet.payload);
-      this.#recordPvpMessage(arenaTeamEventText(event), false);
-      // A disband names the team by name and never by id — no arena packet but the three queries
-      // carries an id at all — so the held team is found by the name in the event and dropped.
-      // Nothing replaces it: a team that stopped existing must not go on being shown.
-      if (event.event === ARENA_TEAM_EVENT_DISBANDED) this.#forgetArenaTeam(event.strings[1] ?? "");
-      this.events.emit("ARENA_TEAM_CHANGED", { teamId: undefined });
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_ARENA_TEAM_COMMAND_RESULT) {
-      this.#recordPvpMessage(arenaTeamCommandResultText(parseArenaTeamCommandResult(packet.payload)), true);
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_ARENA_ERROR) {
-      this.#recordPvpMessage(arenaErrorText(parseArenaError(packet.payload)), true);
-      return true;
-    }
-    if (packet.opcode === OPCODES.MSG_INSPECT_ARENA_TEAMS) {
-      const team = parseInspectArenaTeams(packet.payload);
-      // One packet per team the inspected player is on, so up to three arrive for one request and
-      // only the slot inside tells them apart. The slot is replaced rather than appended, or a
-      // second inspection would double the list.
-      const teams = (this.inspectedArenaTeams.get(team.guid) ?? []).filter((held) => held.slot !== team.slot);
-      teams.push(team);
-      teams.sort((left, right) => left.slot - right.slot);
-      this.inspectedArenaTeams.set(team.guid, teams);
-      this.events.emit("PVP_INSPECTION", { guid: team.guid });
-      return true;
-    }
-    if (packet.opcode === OPCODES.MSG_INSPECT_HONOR_STATS) {
-      const stats = parseInspectHonorStats(packet.payload);
-      this.inspectedHonor.set(stats.guid, stats);
-      this.events.emit("PVP_INSPECTION", { guid: stats.guid });
-      return true;
-    }
-
-    if (packet.opcode === OPCODES.SMSG_BATTLEFIELD_MGR_QUEUE_INVITE) {
-      this.battlefieldQueueInvite = parseBattlefieldQueueInvite(packet.payload);
-      this.events.emit("BATTLEFIELD_CHANGED", { battleId: this.battlefieldQueueInvite.battleId,
-        edge: { kind: "queueInvite", warmup: this.battlefieldQueueInvite.warmup } }); // 3.24
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_BATTLEFIELD_MGR_QUEUE_REQUEST_RESPONSE) {
-      const response = parseBattlefieldQueueResponse(packet.payload);
-      this.battlefieldQueuedId = response.queued ? response.battleId : 0;
-      this.battlefieldQueuedZoneId = response.queued ? response.zoneId : 0; // 3.24
-      if (response.queued) this.battlefieldQueueInvite = undefined;
-      this.#recordPvpMessage(
-        response.queued ? "Вы в очереди на битву" : response.hasRoom ? "В очередь встать не удалось" : "Битва заполнена",
-        !response.queued,
-      );
-      this.events.emit("BATTLEFIELD_CHANGED", { battleId: response.battleId, edge: { kind: "queueResponse", // 3.24
-        queued: response.queued, loggingIn: response.hasRoom, warmup: response.warmup, zoneId: response.zoneId } });
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_BATTLEFIELD_MGR_ENTRY_INVITE) {
-      this.battlefieldWarInvite = parseBattlefieldEntryInvite(packet.payload);
-      this.requestWorldStateTime();
-      this.events.emit("BATTLEFIELD_CHANGED", { battleId: this.battlefieldWarInvite.battleId,
-        edge: { kind: "entryInvite", zoneId: this.battlefieldWarInvite.zoneId } }); // 3.24
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_BATTLEFIELD_MGR_ENTERED) {
-      const entered = parseBattlefieldEntered(packet.payload);
-      this.battlefieldBattleId = entered.battleId;
-      this.battlefieldQueuedId = 0;
-      this.battlefieldWarInvite = undefined;
-      this.battlefieldQueueInvite = undefined;
-      this.events.emit("BATTLEFIELD_CHANGED", { battleId: entered.battleId,
-        edge: { kind: "entered", flag1: entered.flag1 === true, flag2: entered.flag2 === true } }); // 3.24
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_BATTLEFIELD_MGR_EJECTED) {
-      const ejected = parseBattlefieldEjected(packet.payload);
-      this.battlefieldBattleId = 0;
-      this.battlefieldQueuedId = 0;
-      this.battlefieldWarInvite = undefined;
-      this.battlefieldQueueInvite = undefined;
-      this.#recordPvpMessage(battlefieldLeaveReasonText(ejected.reason), true);
-      this.events.emit("BATTLEFIELD_CHANGED", { battleId: ejected.battleId, edge: { kind: "ejected", // 3.24
-        reason: ejected.reason, battleStatus: ejected.battleStatus, relocated: ejected.relocated } });
-      return true;
-    }
-    return false;
-  }
-
-  /**
-   * The session itself: what the account remembers, what the realm announces, what a query
-   * answers, the ticket window, the barber's chair and the sounds.
-   *
-   * Slice P8. Two threads run through it. The account blobs and the addon block are deflate on the
-   * wire in both directions. Inflating used to be a `DecompressionStream`, which made this the one
-   * asynchronous handler and held every later packet for several task turns; it is a synchronous
-   * call now (`inflateAccountData`, P1-21a), so the loop goes on in the same turn. The five query answers are the replacement for the original
-   * client's `WDB` cache: they are asked for once, kept for the session, and thrown away when
-   * `SMSG_CLIENTCACHE_VERSION` says the realm's data moved, which is the one job that packet has.
-   */
-  #handleSession(packet: WorldPacket): boolean {
-    if (packet.opcode === OPCODES.SMSG_ACCOUNT_DATA_TIMES) {
-      this.accountDataTimes = parseAccountDataTimes(packet.payload);
-      this.events.emit("ACCOUNT_DATA_CHANGED", { type: undefined });
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_UPDATE_ACCOUNT_DATA) {
-      const blob = parseUpdateAccountData(packet.payload);
-      if (blob.decompressedSize === 0) this.accountData.delete(blob.type);
-      else {
-        const plain = inflateAccountData(blob.compressed, blob.decompressedSize);
-        // The stored value is a C string: the server wrote it out of a std::string and the
-        // terminator travels with it, so the last byte is dropped rather than kept as a NUL.
-        const end = plain.indexOf(0) < 0 ? plain.byteLength : plain.indexOf(0);
-        this.accountData.set(blob.type, { time: blob.time, text: TEXT_DECODER.decode(plain.subarray(0, end)) });
-      }
-      this.events.emit("ACCOUNT_DATA_CHANGED", { type: blob.type });
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_UPDATE_ACCOUNT_DATA_COMPLETE) {
-      this.events.emit("ACCOUNT_DATA_CHANGED", { type: parseUpdateAccountDataComplete(packet.payload) });
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_TUTORIAL_FLAGS) {
-      this.tutorialFlags = parseTutorialFlags(packet.payload);
-      this.events.emit("TUTORIALS_CHANGED", {});
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_FEATURE_SYSTEM_STATUS) {
-      this.featureStatus = parseFeatureSystemStatus(packet.payload);
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_CLIENTCACHE_VERSION) {
-      const version = parseClientCacheVersion(packet.payload);
-      // The whole point of this packet: the realm's static data changed, so anything cached from a
-      // query is stale. Dropping the maps costs a few packets and removes the entire class of bug
-      // the original client's WDB files are famous for.
-      if (version !== this.clientCacheVersion) this.#clearQueryCache();
-      this.clientCacheVersion = version;
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_REALM_SPLIT) {
-      this.realmSplit = parseRealmSplit(packet.payload);
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_QUERY_TIME_RESPONSE) {
-      this.serverTime = parseQueryTimeResponse(packet.payload);
-      this.#serverTimeReceived = performance.now();
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_MOTD) {
-      this.motd = parseMotd(packet.payload);
-      for (const line of this.motd) this.events.emit("SESSION_MESSAGE", { text: line, kind: "motd" });
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_NOTIFICATION) {
-      this.notification = parseNotification(packet.payload);
-      this.events.emit("SESSION_MESSAGE", { text: this.notification, kind: "notification" });
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_CHAT_SERVER_MESSAGE) {
-      this.events.emit("SESSION_MESSAGE", {
-        text: chatServerMessageText(parseChatServerMessage(packet.payload)), kind: "server",
-      });
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_SET_PLAYER_DECLINED_NAMES_RESULT) {
-      const result = parseDeclinedNamesResult(packet.payload);
-      this.serviceMessage = {
-        text: result.result === 0 ? "Склонения имени приняты" : "Склонения имени отклонены",
-        error: result.result !== 0,
-      };
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_ADDON_INFO) {
-      // Readable only because the count comes from what this client declared: the packet carries
-      // none of its own.
-      this.addonInfo = parseAddonInfo(packet.payload, this.#declaredAddons);
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_WARDEN_DATA) {
-      // RC4 over a key derived from the session key. Answering wrongly is worse than not
-      // answering — the server kicks on a bad response and waits on a missing one — so the bytes
-      // are counted and dropped. This realm has Warden off, so this should never run.
-      parseWardenData(packet.payload);
-      this.wardenPackets++;
-      return true;
-    }
-
-    if (packet.opcode === OPCODES.SMSG_LOGOUT_RESPONSE) {
-      const response = parseLogoutResponse(packet.payload);
-      this.logout = response;
-      // A granted logout is not the end: the countdown runs on the server and SMSG_LOGOUT_COMPLETE
-      // is what ends the session. Treating a zero result as "we are out" leaves twenty seconds of
-      // world running behind a logged-out interface.
-      this.events.emit("LOGOUT_CHANGED", { pending: response.result === 0, complete: false });
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_LOGOUT_COMPLETE) {
-      parseEmptySessionPacket(packet.payload);
-      this.loggedOut = true;
-      this.logout = undefined;
-      this.events.emit("LOGOUT_CHANGED", { pending: false, complete: true });
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_LOGOUT_CANCEL_ACK) {
-      parseEmptySessionPacket(packet.payload);
-      this.logout = undefined;
-      this.events.emit("LOGOUT_CHANGED", { pending: false, complete: false });
-      return true;
-    }
-
-    if (packet.opcode === OPCODES.SMSG_CREATURE_QUERY_RESPONSE) {
-      const template = parseCreatureQueryResponse(packet.payload);
-      this.creatureTemplates.set(template.entry, template);
-      this.creatureTemplatesRevision++; // 22.10 ARC-2 S2a
-      this.events.emit("QUERY_CACHE_CHANGED", { kind: "creature", id: template.entry });
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_ITEM_QUERY_SINGLE_RESPONSE) {
-      const template = parseItemQueryResponse(packet.payload);
-      this.itemTemplates.set(template.entry, template);
-      this.events.emit("QUERY_CACHE_CHANGED", { kind: "item", id: template.entry });
-      for (const [guid, pending] of this.#pendingItemUses) {
-        if (pending.entry !== template.entry) continue;
-        this.#pendingItemUses.delete(guid);
-        const inventory = playerInventory(this.state);
-        if (inventory && slotAt(inventory, pending.bag, pending.slot)?.guid === guid) {
-          this.useItem(pending.bag, pending.slot, guid);
-        }
-      }
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_ITEM_NAME_QUERY_RESPONSE) {
-      const name = parseItemNameQueryResponse(packet.payload);
-      this.itemSetNames.set(name.entry, name);
-      this.events.emit("QUERY_CACHE_CHANGED", { kind: "itemSet", id: name.entry });
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_ITEM_TEXT_QUERY_RESPONSE) {
-      const text = parseItemTextQueryResponse(packet.payload);
-      if (text.guid !== 0n) this.itemTexts.set(text.guid, text.text);
-      this.events.emit("QUERY_CACHE_CHANGED", { kind: "itemText", id: text.guid });
-      if (text.guid !== 0n) this.events.emit("ITEM_TEXT_RECEIVED", { guid: text.guid });
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_PAGE_TEXT_QUERY_RESPONSE) {
-      const page = parsePageTextQueryResponse(packet.payload);
-      this.pageTexts.set(page.pageId, page);
-      // The server walks the chain itself and sends one packet per page, so the rest of the book
-      // arrives unasked; marking each as asked stops a re-request when the reader turns the page.
-      this.#pagesAsked.add(page.pageId);
-      this.events.emit("QUERY_CACHE_CHANGED", { kind: "page", id: page.pageId });
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_GAMEOBJECT_PAGETEXT) {
-      const guid = parseGameObjectPageText(packet.payload);
-      this.openPageObject = guid;
-      // The packet names no page. Which page this object holds is in its template, so opening a
-      // sign is three round trips deep: this, then the template, then the page text itself.
-      const entry = this.state.objects.get(guid)?.fields.get(UPDATE_FIELDS.OBJECT_FIELD_ENTRY.offset) ?? 0;
-      if (entry !== 0) this.gameObjectTemplate(entry, guid);
-      this.events.emit("ITEM_TEXT_OPENED", { kind: "object", guid });
-      return true;
-    }
-
-    if (packet.opcode === OPCODES.SMSG_GMTICKET_GETTICKET) {
-      const ticket = parseGmTicket(packet.payload);
-      this.gmTicket = ticket.status === GMTICKET_STATUS_HASTEXT ? ticket : undefined;
-      // 3.24: the status word too — the stock help frame's UPDATE_TICKET tells 0 (an error) from «none».
-      this.events.emit("GM_TICKET_CHANGED", { kind: "snapshot", status: ticket.status });
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_GMTICKET_CREATE
-      || packet.opcode === OPCODES.SMSG_GMTICKET_UPDATETEXT
-      || packet.opcode === OPCODES.SMSG_GMTICKET_DELETETICKET) {
-      const response = parseTicketResponse(packet.payload);
-      this.ticketMessage = { text: ticketResponseText(response), error: !isTicketSuccess(response) };
-      if (packet.opcode === OPCODES.SMSG_GMTICKET_DELETETICKET && isTicketSuccess(response)) this.gmTicket = undefined;
-      // 3.24: which answer and its code, for the stock help frame (Wow.exe 0x005ad240).
-      const request = packet.opcode === OPCODES.SMSG_GMTICKET_CREATE ? "create"
-        : packet.opcode === OPCODES.SMSG_GMTICKET_UPDATETEXT ? "update" : "delete";
-      this.events.emit("GM_TICKET_CHANGED", { kind: "result", request, status: response });
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_GMTICKET_SYSTEMSTATUS) {
-      const status = parseTicketSystemStatus(packet.payload);
-      this.ticketsEnabled = status === GMTICKET_QUEUE_STATUS_ENABLED;
-      this.events.emit("GM_TICKET_CHANGED", { kind: "system", status });
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_GMRESPONSE_RECEIVED) {
-      this.gmResponse = parseGmResponse(packet.payload);
-      this.events.emit("GM_TICKET_CHANGED", { kind: "response" });
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_GMRESPONSE_STATUS_UPDATE) {
-      this.ticketSurveyPending = parseGmResponseStatusUpdate(packet.payload);
-      this.gmResponse = undefined;
-      // 3.24: Wow.exe (0x005ad240) forgets the ticket with the response, then asks the survey or says «none».
-      this.gmTicket = undefined;
-      this.events.emit("GM_TICKET_CHANGED", { kind: "resolved" });
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_GM_TICKET_STATUS_UPDATE) {
-      // 11.11 (3.24): Wow.exe 0x005ad240 — 1/4 ask the ticket again; 2/3 forget ticket and response (TicketProtocol.ts).
-      const update = parseGmTicketStatusUpdate(packet.payload);
-      if (update === "refresh") this.requestTicket();
-      else if (update !== "none") {
-        this.gmTicket = undefined;
-        this.gmResponse = undefined;
-        this.ticketSurveyPending = update === "survey";
-        this.events.emit("GM_TICKET_CHANGED", { kind: "resolved" });
-      }
-      return true;
-    }
-
-    if (packet.opcode === OPCODES.SMSG_ENABLE_BARBER_SHOP) {
-      parseEnableBarberShop(packet.payload);
-      this.barberShopOpen = true;
-      this.events.emit("BARBER_SHOP", { open: true });
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_BARBER_SHOP_RESULT) {
-      const result = parseBarberShopResult(packet.payload);
-      this.serviceMessage = { text: barberShopResultText(result), error: result !== BARBER_SHOP_RESULT_SUCCESS };
-      // Success stands the character up, which closes the window; a refusal leaves it open.
-      if (result === BARBER_SHOP_RESULT_SUCCESS) this.barberShopOpen = false;
-      this.events.emit("CHARACTER_SERVICE", { kind: "barber", result });
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_CHAR_RENAME
-      || packet.opcode === OPCODES.SMSG_CHAR_CUSTOMIZE
-      || packet.opcode === OPCODES.SMSG_CHAR_FACTION_CHANGE) {
-      const kind = packet.opcode === OPCODES.SMSG_CHAR_RENAME ? "rename"
-        : packet.opcode === OPCODES.SMSG_CHAR_CUSTOMIZE ? "customize" : "factionChange";
-      const result = parseCharacterServiceResult(packet.payload, kind);
-      this.characterService = result;
-      this.events.emit("CHARACTER_SERVICE", { kind, result: result.result });
-      return true;
-    }
-
-    if (packet.opcode === OPCODES.SMSG_PLAY_SOUND || packet.opcode === OPCODES.SMSG_PLAY_MUSIC) {
-      this.lastSound = parsePlaySound(packet.payload, packet.opcode === OPCODES.SMSG_PLAY_MUSIC);
-      this.events.emit("PLAY_SOUND", this.lastSound);
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_PLAY_OBJECT_SOUND) {
-      this.lastSound = parsePlayObjectSound(packet.payload);
-      this.events.emit("PLAY_SOUND", this.lastSound);
-      return true;
-    }
-
-    if (packet.opcode === OPCODES.SMSG_FISH_ESCAPED || packet.opcode === OPCODES.SMSG_FISH_NOT_HOOKED) {
-      parseFishingFailure(packet.payload);
-      this.events.emit("SESSION_MESSAGE", {
-        text: packet.opcode === OPCODES.SMSG_FISH_ESCAPED ? "Рыба сорвалась" : "Рыба ещё не клюнула",
-        kind: "notification",
-      });
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_SHOW_MAILBOX) {
-      const mailboxGuid = parseShowMailbox(packet.payload);
-      if (mailboxGuid !== this.pendingGossipServiceGuid) return true;
-      this.consumeGossipService(mailboxGuid);
-      this.mailboxGuid = mailboxGuid;
-      this.mailMessage = undefined;
-      this.#connection.send(OPCODES.CMSG_GET_MAIL_LIST, buildGetMailList(mailboxGuid));
-      this.onMailChanged?.();
-      this.events.emit("MAIL_STATE_CHANGED", { kind: "open" });
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_AUCTION_BIDDER_NOTIFICATION) {
-      const notification = parseAuctionBidderNotification(packet.payload);
-      // One packet for "you won" and "you were outbid": the winner hears its own guid with bid and
-      // difference zero (AuctionHouseMgr.cpp:173), the outbid player the NEW bidder's guid (:277).
-      // So "mine" is the character's guid — not the unit it steers, which is a vehicle's in a
-      // vehicle and nobody's under fear or a charm, and turned a won lot into an outbid one. The
-      // controlled unit stands in only before the self CREATE has named the character.
-      const character = this.state.selfGuid ?? this.controlledGuid;
-      const mine = character !== undefined && notification.bidderGuid === character;
-      // The stock lines (the words FrameXmlAuction's notice prints too); the packet has no price
-      // for a win, so none is printed.
-      const item = this.#nameOf("item", notification.itemId);
-      this.auctionMessage = {
-        text: mine
-          ? formatGlobalStringByName("ERR_AUCTION_WON_S", [item], "Вы выиграли торги. Куплен предмет: %s.")
-          : formatGlobalStringByName("ERR_AUCTION_OUTBID_S", [item], "%s: предмет перекуплен."),
-        error: !mine,
-      };
-      this.onAuctionChanged?.();
-      this.events.emit("AUCTION_STATE_CHANGED", {
-        kind: "bidderNotification", auctionId: notification.auctionId, itemId: notification.itemId,
-        randomPropertyId: notification.randomPropertyId, won: mine, bid: notification.bidSum,
-      });
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_AUCTION_OWNER_NOTIFICATION) {
-      const sold = parseAuctionOwnerNotification(packet.payload);
-      // A sale and an expiry send this same packet (AuctionHouseMgr.cpp:226, :250); an expiry has
-      // no bid. Stock words either way, as FrameXmlAuction's notice chooses them.
-      const item = this.#nameOf("item", sold.itemEntry);
-      this.auctionMessage = {
-        text: sold.bid > 0
-          ? formatGlobalStringByName("ERR_AUCTION_SOLD_S", [item], "На ваш товар \"%s\" нашелся покупатель.")
-          : formatGlobalStringByName("ERR_AUCTION_EXPIRED_S", [item], "Ваш товар (%s) снят с аукциона."),
-        error: false,
-      };
-      this.onAuctionChanged?.();
-      this.events.emit("AUCTION_STATE_CHANGED", {
-        kind: "ownerNotification", auctionId: sold.auctionId, itemId: sold.itemEntry,
-        randomPropertyId: sold.randomPropertyId, bid: sold.bid,
-      });
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_AUCTION_LIST_PENDING_SALES) {
-      // Always zero in this core: the loop that would fill it is commented out.
-      parseAuctionListPendingSales(packet.payload);
-      return this.ignorePacket(packet);
-    }
-    return false;
-  }
-
-  #clearQueryCache(): void {
-    this.#pendingItemUses.clear();
+  /** @internal */
+  clearQueryCache(): void {
+    this.pendingItemUses.clear();
     this.creatureTemplates.clear();
     this.creatureTemplatesRevision++; // 22.10 ARC-2 S2a
     this.itemTemplates.clear();
@@ -9969,33 +7990,12 @@ export class WorldClient {
     this.#creaturesAsked.clear();
     this.#itemsAsked.clear();
     this.#itemSetsAsked.clear();
-    this.#pagesAsked.clear();
+    this.pagesAsked.clear();
     // Said out loud, because this cache is no longer the only place a query answer ends up: the
     // creature and item metadata clients keep the answers over the top of the gateway's dumps, and
     // an asked-set that is cleared here while theirs is not means the entries this packet just
     // invalidated are never asked for again.
     this.events.emit("QUERY_CACHE_CHANGED", { kind: "cleared", id: 0 });
-  }
-
-  /** Drops a team by name, which is all a disband event gives to identify it by. */
-  #forgetArenaTeam(name: string): void {
-    if (!name) return;
-    for (const [teamId, info] of this.arenaTeams) {
-      if (info.name !== name) continue;
-      this.arenaTeams.delete(teamId);
-      this.arenaTeamStats.delete(teamId);
-      this.arenaTeamRosters.delete(teamId);
-    }
-  }
-
-  #recordPvpMessage(text: string, error: boolean): void {
-    this.pvpMessage = { text, error };
-    this.events.emit("PVP_MESSAGE", { text, error });
-  }
-
-  #recordPetMessage(text: string, error: boolean): void {
-    this.petMessage = { text, error };
-    this.events.emit("PET_MESSAGE", { text, error });
   }
 
   /**
@@ -10004,124 +8004,17 @@ export class WorldClient {
    * that only lets the player's guid through drops every pet cooldown there is.
    */
   #isPetCooldown(guid: bigint): boolean {
-    return this.#isOwnPet(guid);
+    return this.isOwnPet(guid);
   }
 
-  /** The unit the pet bar belongs to: its guid is the only thing that names it. */
-  #isOwnPet(guid: bigint): boolean {
+  /** The unit the pet bar belongs to: its guid is the only thing that names it. @internal */
+  isOwnPet(guid: bigint): boolean {
     return guid !== 0n && this.petSpells !== undefined && guid === this.petSpells.guid;
   }
 
   /** A line the world said about itself, put where the chat panel already looks. @internal */
   recordSystemLine(text: string): void {
     this.events.emit("WORLD_MESSAGE", { text, kind: "system" });
-  }
-
-  #handleCombat(packet: WorldPacket): boolean {
-    if (packet.opcode === OPCODES.SMSG_ATTACK_START) {
-      const attack = parseAttackStart(packet.payload);
-      this.onMeleeAttack?.(attack.attacker, attack.victim); // 05.10-A7a-D2
-      if (attack.attacker === this.state.selfGuid) {
-        // The victim, not the selection: 0x756800 case 0x143 writes only the unit's attack target (5.05).
-        this.attackVictim = attack.victim;
-        this.attacking = true;
-        this.pendingRequests.confirm("attack");
-        this.onCombatStatus?.("Автоатака началась", true, false);
-      } else if (this.#isOwnPet(attack.attacker) && this.petAttackVictim !== attack.victim) {
-        this.petAttackVictim = attack.victim;
-        this.events.emit("PET_ATTACK_CHANGED", { victim: attack.victim });
-      }
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_ATTACK_STOP) {
-      const attack = parseAttackStop(packet.payload);
-      this.onMeleeAttack?.(attack.attacker, undefined); // 05.10-A7a-D2
-      this.fixedFacings.attackStopped(attack.attacker, attack.victim, attack.victimDied, this.state.objects); // 15.11 (5.32): 0x756770
-      if (attack.attacker === this.state.selfGuid) {
-        this.attacking = false;
-        this.attackVictim = undefined;
-        this.attackStops++;
-        // Also the refusal of a request: HandleAttackSwingOpcode answers a bad target this way.
-        this.pendingRequests.confirm("attack");
-        if (attack.victimDied) this.state.setField(attack.victim, UPDATE_FIELDS.UNIT_FIELD_HEALTH.offset, 0);
-        this.onCombatStatus?.(attack.victimDied ? "Цель погибла" : "Автоатака остановлена сервером", false, false);
-      } else if (this.#isOwnPet(attack.attacker) && this.petAttackVictim !== undefined) {
-        this.petAttackVictim = undefined;
-        this.events.emit("PET_ATTACK_CHANGED", { victim: undefined });
-      }
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_HEALTH_UPDATE) {
-      const update = parseHealthUpdate(packet.payload);
-      this.state.setField(update.guid, UPDATE_FIELDS.UNIT_FIELD_HEALTH.offset, update.health);
-      // This compact packet can be the only authoritative death edge for the selected target.
-      // Re-run the same target invariant used after object updates so an active Auto Shot is
-      // cancelled immediately instead of leaving Trinity's repeat slot to report BAD_TARGETS.
-      if (update.guid === this.targetGuid) this.#checkTarget();
-      return true;
-    }
-
-    if (packet.opcode === OPCODES.SMSG_ATTACKERSTATEUPDATE) {
-      const swing = parseAttackerStateUpdate(packet.payload);
-      // Landing a swing is the only signal the server ever sends that a swing can land again: it
-      // reports "out of range" and "wrong way round" once each and stays silent afterwards,
-      // whichever way the situation resolves.
-      if (swing.attacker === this.state.selfGuid && this.swingWarning !== undefined) {
-        this.swingWarning = undefined;
-        this.onCombatStatus?.("Автоатака идёт", this.attacking, false);
-      }
-      // 5.05 (15.11, combat7): 0x00756800 case 0x14a draws melee on a known attacker whose held state is not 1 —
-      // 0x00736d30(1, 1, 0), the packet for the player (re-2026-11-11/combat4/c1.c); the renderer does the same
-      // for other units (UnitShownSheath.ts `swungAt`).
-      const swinger = swing.attacker === this.state.selfGuid ? this.state.objects.get(swing.attacker) : undefined;
-      if (swinger !== undefined) this.#sendSheath(SHEATH_MELEE, swinger); // 5.05 (15.11, combat7)
-      this.onSwing?.(swing);
-      this.events.emit("UNIT_COMBAT", { source: "melee", swing });
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_LOG_XPGAIN) {
-      this.onExperience?.(parseExperienceGain(packet.payload));
-      return true;
-    }
-    if (packet.opcode === OPCODES.SMSG_ENVIRONMENTAL_DAMAGE_LOG) {
-      const damage = parseEnvironmentalDamage(packet.payload);
-      this.onEnvironmentalDamage?.(damage);
-      // 3.01: ENVIRONMENTAL_DAMAGE; the single slot above stays the native line.
-      this.events.emit("COMBAT_FACT", { source: "environmental", log: damage });
-      return true;
-    }
-
-    // Out of range and facing the wrong way do NOT stop the attack. The server re-arms its swing
-    // timer to a tenth of a second and keeps `UNIT_STATE_MELEE_ATTACKING` set; it only latches the
-    // message so it is sent once. Clearing `attacking` here desynced the client permanently on the
-    // first bad swing — the button offered to start an attack that was already running, and
-    // pressing it sent another CMSG_ATTACK_SWING for a target already being attacked.
-    const warning = packet.opcode === OPCODES.SMSG_ATTACK_SWING_NOT_IN_RANGE ? "Цель слишком далеко"
-      : packet.opcode === OPCODES.SMSG_ATTACK_SWING_BAD_FACING ? "Нужно повернуться к цели"
-        : undefined;
-    if (warning) {
-      this.swingWarning = warning;
-      // 5.35 (26.10): the wrong facing is the player's to fix, as in Wow.exe, which only latches the error (0x00756800
-      // case 0x146 → 0x006cee70(2)); this client turned the character here, and the camera with it (startAttack).
-      this.onCombatStatus?.(warning, this.attacking, true);
-      return true;
-    }
-
-    const error = packet.opcode === OPCODES.SMSG_ATTACK_SWING_DEAD_TARGET ? "Цель уже мертва"
-      : packet.opcode === OPCODES.SMSG_ATTACK_SWING_CANT_ATTACK ? "Эту цель нельзя атаковать"
-        : packet.opcode === OPCODES.SMSG_CANCEL_COMBAT ? "Бой завершён"
-          : undefined;
-    if (!error) return false;
-    // L15 5.05: Wow.exe 0x00756800 cases 0x148/0x149 and SMSG_CANCEL_COMBAT's 0x006e2210 call StopAttack
-    // 0x006e1660 — CMSG_ATTACK_STOP while a swing runs or is requested (the two above only latch an error).
-    this.autoRanged.stop(); // L15 5.05: and the autoRangedCombat mode with it
-    this.#cancelMeleeAttack(false); // L15 5.05; L15-review: no sheath — 0x006e1660 sends only 0x007559e0's CMSG_ATTACKSTOP
-    this.attacking = false;
-    this.attackVictim = undefined;
-    this.pendingRequests.confirm("attack");
-    this.swingWarning = undefined;
-    this.onCombatStatus?.(error, false, true);
-    return true;
   }
 
   /**
@@ -10139,28 +8032,29 @@ export class WorldClient {
    * The player's own body was already excepted here for the same reason one packet earlier: the
    * target frame is how a dead player watches their own corpse timer. That exception is now the
    * rule, so it needs no branch of its own.
+   * @internal
    */
-  #checkTarget(): void {
+  checkTarget(): void {
     // The swing ends with its victim (5.05), which need not be the selection: a charge or a script
     // can aim the server's Attack elsewhere.
     const victim = this.attackVictim === undefined ? undefined : this.state.objects.get(this.attackVictim);
     if (this.attackVictim !== undefined && this.attackVictim !== this.targetGuid && (!victim || isWorldObjectDead(victim))
-      && this.#meleeEngaged()) this.#cancelMeleeAttack(false);
+      && this.#meleeEngaged()) this.cancelMeleeAttack(false);
     if (this.targetGuid === undefined) return;
     const target = this.state.objects.get(this.targetGuid);
     if (target) {
       // What the method was written for, and the half of it that death still means.
       if (isWorldObjectDead(target)) {
-        if (this.#meleeEngaged()) this.#cancelMeleeAttack(false);
+        if (this.#meleeEngaged()) this.cancelMeleeAttack(false);
         // Auto Shot 75 may remain in TrinityCore's repeat slot and keep emitting BAD_TARGETS.
         // Cancel it explicitly at the authoritative death edge instead of only forgetting it.
-        this.#stopAutoRepeat(true);
+        this.stopAutoRepeat(true);
       }
       return;
     }
     this.autoRanged.stop(); // L15 5.05: the selection gone (0x5241b0 → 0x6e1660) ends the autoRangedCombat mode
-    if (this.#meleeEngaged()) this.#cancelMeleeAttack(false);
-    this.#stopAutoRepeat(true);
+    if (this.#meleeEngaged()) this.cancelMeleeAttack(false);
+    this.stopAutoRepeat(true);
     this.targetGuid = undefined;
     this.onCombatStatus?.("Цель вышла из видимости", false, false);
   }

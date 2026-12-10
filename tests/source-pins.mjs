@@ -199,8 +199,11 @@ export const SOURCE_FAMILIES = {
   // The class, then its packet handlers by topic (13.13): a handler is a module function `handle…(client, packet)`.
   worldClient: [
     "world/WorldClient.ts",
-    "world/CalendarHandlers.ts", "world/ChannelHandlers.ts", "world/ContactHandlers.ts", "world/GuildBankHandlers.ts",
-    "world/LfgHandlers.ts", "world/LootRollHandlers.ts", "world/PartyHandlers.ts", "world/PetitionHandlers.ts",
+    "world/CalendarHandlers.ts", "world/ChannelHandlers.ts", "world/CharacterProgressHandlers.ts",
+    "world/CombatHandlers.ts", "world/ContactHandlers.ts", "world/GameObjectHandlers.ts",
+    "world/GuildBankHandlers.ts", "world/LfgHandlers.ts", "world/LootRollHandlers.ts", "world/PartyHandlers.ts",
+    "world/PetHandlers.ts", "world/PetitionHandlers.ts", "world/PvpHandlers.ts", "world/QuestLogHandlers.ts",
+    "world/SessionHandlers.ts", "world/SpellLogHandlers.ts", "world/WorldHandlers.ts",
   ],
   terrain: ["browser/terrain/Terrain.ts"],
   glueStage: ["browser/glue/GlueModelStage.ts"],

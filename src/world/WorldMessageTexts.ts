@@ -7,7 +7,7 @@ import {
 /**
  * 1.32: the world layer's own messages, with names where they used to print ids.
  *
- * Every function takes the name already looked up (`WorldClient.#nameOf` and friends, М-A4-4) or
+ * Every function takes the name already looked up (`WorldClient.nameOf` and friends, М-A4-4) or
  * undefined when nobody has it yet, and never writes the number: without a name the sentence is
  * reworded around the thing («Задание отклонено», «Зона атакована!»). Where GlobalStrings.lua has
  * the sentence it is taken by name (`formatGlobalStringByName`); the fallback beside it is this

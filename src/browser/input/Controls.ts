@@ -141,7 +141,7 @@ const STALE_CAST_GRACE_MS = 1000;
  * `cancelSpellCast` only sends): without this a second Escape inside one round trip sent a second
  * CMSG_CANCEL_CAST, which the server drops (SpellHandler.cpp:423, nothing is being cast any more),
  * and spent the press instead of reaching the reticle. Keyed by the entry object, which
- * `#beginCast` creates per cast and channel/delay updates only mutate.
+ * `beginCast` creates per cast and channel/delay updates only mutate.
  */
 const cancelledCasts = new WeakSet<object>();
 

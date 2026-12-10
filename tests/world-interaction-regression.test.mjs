@@ -463,7 +463,7 @@ test("NPC service replies belong to the current request and Escape retires the s
   } finally { world.close(); }
 
   const taxiReply = await opcodeBlock("SMSG_ACTIVATETAXIREPLY");
-  assert.ok(alternativeTerms(ifCondition(taxiReply, "!menu")).includes("this.taxiMenu !== menu"),
+  assert.ok(alternativeTerms(ifCondition(taxiReply, "!menu")).includes("client.taxiMenu !== menu"),
     "a reply to a closed flight request must not close a later flight map");
   assert.match(windows, /export function closeGameWindows\(\)[\s\S]{0,180}?closeNpcServiceWindow\(\)/,
     "Escape must cancel the same shared NPC lifecycle as its close button");
