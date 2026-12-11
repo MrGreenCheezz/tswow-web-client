@@ -3948,8 +3948,14 @@ const MODEL_VFX_LOAD_GRACE_MS = 3_000;
  * How many built looks to keep. A build is a private set of GPU buffers — a human male is about
  * 346 KiB of vertices and indices — so the cache cannot be unbounded now that its key is the
  * costume rather than the race. Well above a full raid, and only looks nobody is wearing go.
+ *
+ * 11.12 (12.28): the scenery's limit is 1,024, was 256. Dalaran's view borrows 619 built models at once (12 MB of
+ * buffers, the byte limit is 64 MiB), so the cache was over its count every frame: each frame gathered every
+ * borrower's pin to find that nothing could go, and a model the turning camera let go for a moment was disposed
+ * and built again — 87 builds thrown away in 10 seconds of a bench run, none with the limit here, and the frame's
+ * eviction step fell from 0.87 to 0.49 ms.
  */
-export const BUILT_MODEL_CACHE_COUNT_LIMIT = 256;
+export const BUILT_MODEL_CACHE_COUNT_LIMIT = 1024;
 export const BUILT_MODEL_CACHE_KNOWN_BUFFER_BYTE_LIMIT = 64 * 1024 * 1024;
 export const BUILT_UNIT_CACHE_COUNT_LIMIT = 96;
 export const BUILT_UNIT_CACHE_KNOWN_BUFFER_BYTE_LIMIT = 64 * 1024 * 1024;

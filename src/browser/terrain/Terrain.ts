@@ -38,8 +38,14 @@ export const ENVIRONMENT_TILE_CACHE_LIMIT = 64;
  * frames apart, so each half evicted the other — ~94 model loads a second in Dalaran (decode, rebuild of every
  * placement on the reloaded model), 6 a second in Stormwind. The 1,007 models of Dalaran hold 60 MB of decoded arrays
  * (45 MB at 256, most of it pinned by the scene anyway), under the byte budget below; the page's peak heap fell.
+ *
+ * 11.12 (12.28): 2,048, was 1,024. The 1,007 were the scenery alone: with what a server shows there (165 creatures
+ * and 228 game objects in 100 yards of Dalaran's centre, `bench/real-city.mjs`) the same view holds 1,129 models
+ * (1,140 on a holiday), so the same halves evicted each other again — 278 model loads in the 25 seconds of a bench
+ * run, one with the limit here. Those models hold 101 MiB of decoded arrays: the byte budget below is what bounds
+ * the memory, and it is as it was.
  */
-export const ENVIRONMENT_MODEL_CACHE_LIMIT = 1024;
+export const ENVIRONMENT_MODEL_CACHE_LIMIT = 2048;
 /** P1-10a: count overflow past which `#evictModels` sorts once instead of scanning per eviction. */
 const MODEL_EVICTION_SORT_THRESHOLD = 16;
 /** P1-10a-2: frames a model key may go undemanded before `#sweepModelDemand` may drop it. */

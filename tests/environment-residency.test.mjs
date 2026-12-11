@@ -65,7 +65,7 @@ function modelPath(url) {
 }
 
 test("EnvironmentClient exports and validates conservative decoded-resource entry caps", () => {
-  assert.equal(ENVIRONMENT_MODEL_CACHE_LIMIT, 1024); // 25.10 (perf): a turning city's footprint
+  assert.equal(ENVIRONMENT_MODEL_CACHE_LIMIT, 2048); // 11.12 (12.28): a city with what the server shows in it (1,129 models)
   assert.equal(ENVIRONMENT_ANIMATION_CACHE_LIMIT, 128);
   for (const limit of [0, -1, 1.5, Number.NaN, Number.POSITIVE_INFINITY, Number.MAX_SAFE_INTEGER + 1]) {
     assert.throws(
