@@ -34,7 +34,15 @@ export interface BenchConfig {
      * 06.11 (12.13): `riders` of the standing crowd sit on these mount displays (UNIT_FIELD_MOUNTDISPLAYID), spread
      * evenly over it (bench/city-riders.json); absent in bench/city.json.
      */
-    mounts?: BenchMountsConfig };
+    mounts?: BenchMountsConfig;
+    /**
+     * 11.12 (12.27): what a server shows around the point — its creature and game object spawns, each at its own
+     * place (`bench/real-city.mjs` writes them from a world database dump). The grid crowd is then the player alone
+     * (`population` 1), and `displays` are the spawns' creature displays.
+     */
+    spawns?: BenchSpawns;
+    /** 11.12 (12.27): the display rows of the spawned game objects, as the live page's cache hands them over. */
+    gameObjectDisplays?: Array<{ id: number; model: string }> };
   /** `bench/run.mjs --settings`: a player's account settings, pushed like the page pushes them. */
   settings?: SettingValues;
   /**
@@ -61,6 +69,72 @@ export interface BenchConfig {
 }
 
 export interface BenchMountsConfig { readonly displays: readonly number[]; readonly riders: number }
+
+/** 11.12 (12.27): one creature spawn of a real city (`creature` joined with its template and addon rows). */
+export interface BenchCreatureSpawn {
+  guid: number; entry: number; display: number; x: number; y: number; z: number; o: number; scale: number; level: number;
+  faction: number; npcFlags: number; unitFlags: number; mount?: number; standState?: number; emote?: number;
+  /** `creature_equip_template`: main hand, off hand, ranged. */
+  items?: number[];
+}
+/** 11.12 (12.27): one game object spawn (`gameobject` joined with its template and addon rows). */
+export interface BenchObjectSpawn {
+  guid: number; entry: number; type: number; display: number; x: number; y: number; z: number; o: number;
+  /** `gameobject.rotation0..3` (x, y, z, w); all zero when the spawn is turned by its orientation alone. */
+  rotation: number[];
+  scale: number; state: number; animProgress: number; parentRotation?: number[];
+}
+export interface BenchSpawns { creatures: BenchCreatureSpawn[]; gameObjects: BenchObjectSpawn[] }
+
+const floatView = new DataView(new ArrayBuffer(4));
+/** A float as the 32 bits an update field carries. */
+function floatBits(value: number): number {
+  floatView.setFloat32(0, value, true);
+  return floatView.getUint32(0, true);
+}
+
+/**
+ * 11.12 (12.27): the spawns as the objects a server's create blocks leave in the world state — a creature with the
+ * fields its look is read from (display, scale, mount, stand state, emote, the items in its hands), a game object with
+ * its display, its type and state byte and its rotation. The guids are the server's (high part 0xF130 and 0xF110, the
+ * entry, the spawn's number). Nothing moves: the creatures stand where they are spawned.
+ */
+export function addBenchSpawns(state: WorldState, spawns: BenchSpawns): void {
+  const F = UPDATE_FIELDS;
+  const still = { movementFlags: 0, updateFlags: 0, targetGuid: undefined, runSpeed: 7, turnRate: undefined, motion: undefined,
+    glide: undefined, transport: undefined, speeds: undefined, transportTime: undefined };
+  for (const spawn of spawns.creatures) {
+    const guid = 0xF130000000000000n | (BigInt(spawn.entry) << 24n) | BigInt(spawn.guid);
+    const fields = new Map<number, number>([[F.OBJECT_FIELD_ENTRY.offset, spawn.entry],
+      [F.OBJECT_FIELD_SCALE_X.offset, floatBits(spawn.scale || 1)],
+      [F.UNIT_FIELD_DISPLAYID.offset, spawn.display], [F.UNIT_FIELD_NATIVEDISPLAYID.offset, spawn.display],
+      [F.UNIT_FIELD_HEALTH.offset, 100], [F.UNIT_FIELD_MAXHEALTH.offset, 100], [F.UNIT_FIELD_LEVEL.offset, spawn.level],
+      [F.UNIT_FIELD_FACTIONTEMPLATE.offset, spawn.faction], [F.UNIT_FIELD_FLAGS.offset, spawn.unitFlags >>> 0],
+      [F.UNIT_NPC_FLAGS.offset, spawn.npcFlags >>> 0]]);
+    if (spawn.mount) fields.set(F.UNIT_FIELD_MOUNTDISPLAYID.offset, spawn.mount);
+    if (spawn.standState) fields.set(F.UNIT_FIELD_BYTES_1.offset, spawn.standState & 0xff);
+    if (spawn.emote) fields.set(F.UNIT_NPC_EMOTESTATE.offset, spawn.emote);
+    (spawn.items ?? []).forEach((item, slot) => { if (item > 0) fields.set(F.UNIT_VIRTUAL_ITEM_SLOT_ID.offset + slot, item); });
+    state.objects.set(guid, { ...still, guid, typeId: 3,
+      position: { x: spawn.x, y: spawn.y, z: spawn.z, orientation: spawn.o }, fields });
+  }
+  for (const spawn of spawns.gameObjects) {
+    const guid = 0xF110000000000000n | (BigInt(spawn.entry) << 24n) | BigInt(spawn.guid);
+    const fields = new Map<number, number>([[F.OBJECT_FIELD_ENTRY.offset, spawn.entry],
+      [F.OBJECT_FIELD_SCALE_X.offset, floatBits(spawn.scale || 1)], [F.GAMEOBJECT_DISPLAYID.offset, spawn.display],
+      [F.GAMEOBJECT_FLAGS.offset, 0],
+      // GAMEOBJECT_BYTES_1: the state, the type, the art kit, the animation progress.
+      [F.GAMEOBJECT_BYTES_1.offset, ((spawn.state & 0xff) | ((spawn.type & 0xff) << 8) | ((spawn.animProgress & 0xff) << 24)) >>> 0]]);
+    const parent = spawn.parentRotation ?? [0, 0, 0, 1];
+    for (let index = 0; index < 4; index++) fields.set(F.GAMEOBJECT_PARENTROTATION.offset + index, floatBits(parent[index] ?? 0));
+    const [x = 0, y = 0, z = 0, w = 0] = spawn.rotation;
+    const rotated = x !== 0 || y !== 0 || z !== 0 || w !== 0;
+    state.objects.set(guid, { ...still, guid, typeId: 5,
+      position: { x: spawn.x, y: spawn.y, z: spawn.z, orientation: spawn.o }, fields,
+      // GameObject::Create: a spawn without a rotation of its own is turned by its orientation alone.
+      rotation: rotated ? { x, y, z, w } : { x: 0, y: 0, z: Math.sin(spawn.o / 2), w: Math.cos(spawn.o / 2) } });
+  }
+}
 
 /**
  * 06.11 (12.13): the mount display unit `index` of a city crowd of `count` rides, or undefined: every `stride`-th NPC
@@ -135,6 +209,7 @@ export class BenchCrowd {
       if (!arrival || i === 0) this.state.objects.set(object.guid, object);
       this.objects.push(object);
     }
+    if (city && config.city.spawns) addBenchSpawns(this.state, config.city.spawns); // 11.12 (12.27)
     this.state.selfGuid = this.objects[0]!.guid;
   }
 

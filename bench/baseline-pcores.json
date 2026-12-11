@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "timestamp": "2026-11-06T09-46-05-069Z",
-  "label": "baseline-2026-11-06",
+  "timestamp": "2026-12-11T02-03-13-185Z",
+  "label": "baseline-2026-12-11",
   "smoke": false,
   "trace": false,
   "diagnostic": false,
@@ -60,7 +60,7 @@
     }
   },
   "configHash": "987c7c851653ca4eac7caa513d62360df37c8172232e99631e3ccacbf205ad00",
-  "sourceHash": "006037670af2e30250cc0a17cd62d91cc8e358bb3b2fd88224dd1887ec9c714c",
+  "sourceHash": "234539fd5a15bfa2ee789d5cefc019617b25e37095c24552c299531590148241",
   "bundle": {
     "target": "es2022",
     "env": "prod",
@@ -69,7 +69,7 @@
   "renderBridge": "direct",
   "mainLoad": false,
   "git": {
-    "head": "97b6bc824cf8319c89b7faf0e6cb96b73ef2a424",
+    "head": "25a915df8bf0911120d3c2ad77ca460d257b76f2",
     "branch": "main",
     "dirty": false
   },
@@ -240,7 +240,7 @@
     ],
     "crossOriginIsolationHeaders": true,
     "jsProfilingHeader": false,
-    "version": "Chrome/156.0.8078.81"
+    "version": "Chrome/158.0.8127.108"
   },
   "scenarios": [
     {
@@ -283,7 +283,7 @@
       ],
       "renderBridge": "direct",
       "hardware": {
-        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36",
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
         "hardwareConcurrency": 20,
         "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
         "webgl": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
@@ -331,10 +331,10 @@
             "animationDecodedTypedBackingOverflowBytes": 0
           },
           "terrain": {
-            "resident": 36,
+            "resident": 64,
             "failed": 0,
             "active": 0,
-            "typedPayloadBytes": 3264236
+            "typedPayloadBytes": 5716268
           },
           "splat": {
             "resident": 16,
@@ -409,16 +409,16 @@
       "repeatedRafCallbacks": 0,
       "load": {
         "census": {
-          "calls": 304,
-          "triangles": 735344,
-          "mainDraws": 296,
+          "calls": 393,
+          "triangles": 773022,
+          "mainDraws": 385,
           "shadowDraws": 10,
           "skinnedDraws": 15,
-          "instancedDraws": 65,
-          "instances": 20624,
+          "instancedDraws": 146,
+          "instances": 20746,
           "particleDraws": 2,
           "particleQuads": 6,
-          "otherDraws": 214,
+          "otherDraws": 222,
           "scenes": 6
         },
         "castsPlayed": 0,
@@ -493,29 +493,29 @@
       "telemetry": {
         "cpu": {
           "count": 120,
-          "average": 3.9725000028808912,
-          "worst": 9.635000050067902,
+          "average": 3.86495833384494,
+          "worst": 8.32999999821186,
           "longFrames": 0,
-          "p50": 3.560000002384186,
-          "p95": 6.155000030994415,
-          "p99": 9.180000007152557
+          "p50": 3.6749999970197678,
+          "p95": 5.33500000834465,
+          "p99": 8.230000004172325
         },
         "gpu": {
           "pending": 3,
-          "dropped": 67,
+          "dropped": 86,
           "count": 120,
-          "average": 2.1682295999999996,
-          "worst": 4.337216,
+          "average": 2.0863319999999987,
+          "worst": 3.492288,
           "longFrames": 0,
-          "p50": 2.028544,
-          "p95": 3.646432,
-          "p99": 4.193696,
+          "p50": 2.022304,
+          "p95": 2.814272,
+          "p99": 3.169088,
           "status": "available",
-          "milliseconds": 2.690368
+          "milliseconds": 2.47296
         },
         "observedFps": 0,
-        "drawCalls": 304,
-        "triangles": 735344,
+        "drawCalls": 393,
+        "triangles": 773022,
         "unitsDrawn": 10,
         "unitsDropped": 0,
         "gameObjectsDrawn": 0,
@@ -524,13 +524,13 @@
         "effectsDropped": 0,
         "groundCoverDrawn": 20000,
         "groundCoverSelected": 20000,
-        "groundCoverSelectionDroppedCells": 796,
+        "groundCoverSelectionDroppedCells": 797,
         "groundCoverResidentMeshes": 11,
         "wmoPortalModels": 4,
         "wmoPortalCandidates": 7,
         "wmoPortalCulled": 0,
-        "textureCount": 253,
-        "geometryCount": 122,
+        "textureCount": 252,
+        "geometryCount": 187,
         "animationLod": {
           "near": 9,
           "medium": 0,
@@ -543,18 +543,18 @@
         },
         "wmoRange": {
           "groups": {
-            "selects": 42733,
+            "selects": 44194,
             "recomputes": 11
           },
           "openAir": {
-            "selects": 23028,
+            "selects": 23755,
             "recomputes": 10
           }
         }
       },
       "wmoRangeAtStart": {
         "groups": {
-          "selects": 6484,
+          "selects": 6822,
           "recomputes": 3
         },
         "openAir": {
@@ -563,13 +563,13 @@
         }
       },
       "poseWorker": {
-        "jobs": 57460,
-        "worker": 57448,
-        "stolen": 11,
-        "overridden": 1,
-        "waitMs": 1.490000069141388,
-        "mainMs": 1.0550000667572021,
-        "frames": 5746,
+        "jobs": 59700,
+        "worker": 59545,
+        "stolen": 155,
+        "overridden": 0,
+        "waitMs": 2.075000047683716,
+        "mainMs": 5.334999933838844,
+        "frames": 5970,
         "workersReady": 1
       },
       "shadowCascadesAtStart": {
@@ -580,33 +580,33 @@
             "texel": 0.17578125,
             "rendered": true,
             "drawCalls": 0,
-            "cpuMs": 0.019999980926513672,
-            "renders": 2197,
-            "cpuMsTotal": 40.179999470710754,
-            "cpuMsMax": 2.425000011920929,
+            "cpuMs": 0.025000005960464478,
+            "renders": 2308,
+            "cpuMsTotal": 32.80500014126301,
+            "cpuMsMax": 1.1349999904632568,
             "drawCallsTotal": 0
           },
           {
             "mapSize": 1024,
             "extent": 136,
             "texel": 0.265625,
-            "rendered": false,
+            "rendered": true,
             "drawCalls": 0,
             "cpuMs": 0.004999995231628418,
-            "renders": 6,
-            "cpuMsTotal": 0.5550000071525574,
-            "cpuMsMax": 0.39000004529953003,
+            "renders": 7,
+            "cpuMsTotal": 1.4950000047683716,
+            "cpuMsMax": 1.4300000071525574,
             "drawCallsTotal": 0
           }
         ],
-        "frames": 2197,
+        "frames": 2308,
         "shadowOnlyOwners": 0,
         "farReasons": {
           "dirty": 1,
           "extent": 0,
           "offset": 0,
           "sun": 1,
-          "interval": 4
+          "interval": 5
         }
       },
       "shadowCascades": {
@@ -617,11 +617,11 @@
             "texel": 0.17578125,
             "rendered": true,
             "drawCalls": 10,
-            "cpuMs": 0.14500004053115845,
-            "renders": 7943,
-            "cpuMsTotal": 674.4000036716461,
-            "cpuMsMax": 2.425000011920929,
-            "drawCallsTotal": 56440
+            "cpuMs": 0.13500000536441803,
+            "renders": 8278,
+            "cpuMsTotal": 513.144999653101,
+            "cpuMsMax": 1.1349999904632568,
+            "drawCallsTotal": 56810
           },
           {
             "mapSize": 1024,
@@ -629,14 +629,14 @@
             "texel": 0.265625,
             "rendered": false,
             "drawCalls": 0,
-            "cpuMs": 0.009999990463256836,
+            "cpuMs": 0.004999995231628418,
             "renders": 52,
-            "cpuMsTotal": 0.8150001168251038,
-            "cpuMsMax": 0.39000004529953003,
+            "cpuMsTotal": 1.7199999690055847,
+            "cpuMsMax": 1.4300000071525574,
             "drawCallsTotal": 0
           }
         ],
-        "frames": 7943,
+        "frames": 8278,
         "shadowOnlyOwners": 0,
         "farReasons": {
           "dirty": 1,
@@ -646,38 +646,32 @@
           "interval": 5
         }
       },
-      "benchStartEpochMs": 1793958438072.01,
+      "benchStartEpochMs": 1796954666315.635,
       "hostLoad": {
         "preflight": {
-          "elapsedSeconds": 2.1571876999999997,
-          "externalCpuCores": 0.9603835541423191
+          "elapsedSeconds": 2.1241308,
+          "externalCpuCores": 0
         },
         "before": {
-          "elapsedSeconds": 2.1546118,
-          "externalCpuCores": 0.9603317216246107
+          "elapsedSeconds": 2.1381566,
+          "externalCpuCores": 0
         },
         "after": {
-          "elapsedSeconds": 2.1503652,
-          "externalCpuCores": 0.9621503058699877
+          "elapsedSeconds": 2.1304141999999997,
+          "externalCpuCores": 0
         }
       },
       "runRequests": {
-        "count": 254,
-        "unique": 254,
+        "count": 243,
+        "unique": 243,
         "repeats": 0,
-        "bytes": 24309573,
+        "bytes": 23031946,
         "byRoute": {
           "/liquid": {
             "count": 2,
             "unique": 2,
             "repeats": 0,
             "bytes": 3394086
-          },
-          "/terrain": {
-            "count": 12,
-            "unique": 12,
-            "repeats": 0,
-            "bytes": 1007412
           },
           "/terrain-layer": {
             "count": 46,
@@ -692,10 +686,10 @@
             "bytes": 7521334
           },
           "/texture": {
-            "count": 74,
-            "unique": 74,
+            "count": 75,
+            "unique": 75,
             "repeats": 0,
-            "bytes": 3511886
+            "bytes": 3241671
           },
           "/visual/environment": {
             "count": 7,
@@ -718,181 +712,181 @@
         }
       },
       "summary": {
-        "averageFps": 287.2298221049974,
-        "onePercentLowFps": 80.22906782122767,
-        "p99FrameMs": 8.905000000000655,
-        "framesOver30Ms": 1,
-        "frameCount": 5745,
-        "measuredSeconds": 20.001405,
+        "averageFps": 298.42015798420147,
+        "onePercentLowFps": 89.73438621679713,
+        "p99FrameMs": 7.819999999999709,
+        "framesOver30Ms": 0,
+        "frameCount": 5969,
+        "measuredSeconds": 20.001999999999995,
         "frameMs": {
-          "count": 5745,
-          "mean": 3.481532637075714,
-          "p50": 3.1450000000004366,
-          "p99": 8.905000000000655,
-          "max": 31.82499999999891
+          "count": 5969,
+          "mean": 3.350980063662256,
+          "p50": 3.100000000002183,
+          "p99": 7.819999999999709,
+          "max": 22.93000000000029
         },
         "cpuMs": {
-          "count": 5745,
-          "mean": 3.1680722370367658,
-          "p50": 2.8700000047683716,
-          "p99": 8.164999961853027,
-          "max": 18.3400000333786
+          "count": 5969,
+          "mean": 3.0841656893736396,
+          "p50": 2.8799999952316284,
+          "p99": 7.189999997615814,
+          "max": 20.385000005364418
         },
         "gpuMs": {
-          "count": 5677,
-          "mean": 1.7275951720979354,
-          "p50": 1.558976,
-          "p99": 4.958848,
-          "max": 40.274944
+          "count": 5882,
+          "mean": 1.6988861312478742,
+          "p50": 1.64208,
+          "p99": 3.113536,
+          "max": 39.233088
         },
         "rendererInfo": {
           "calls": {
-            "count": 5745,
-            "mean": 239.88651000870323,
-            "p50": 242,
-            "p99": 342,
-            "max": 349
+            "count": 5969,
+            "mean": 301.4493214943877,
+            "p50": 306,
+            "p99": 419,
+            "max": 434
           },
           "triangles": {
-            "count": 5745,
-            "mean": 745502.6459530026,
-            "p50": 737236,
-            "p99": 880487,
-            "max": 881051
+            "count": 5969,
+            "mean": 807530.5813369073,
+            "p50": 802218,
+            "p99": 921567,
+            "max": 921945
           },
           "programs": {
-            "count": 5745,
-            "mean": 73.98259355961706,
-            "p50": 74,
-            "p99": 74,
-            "max": 74
+            "count": 5969,
+            "mean": 77.98458703300385,
+            "p50": 78,
+            "p99": 78,
+            "max": 78
           },
           "geometries": {
-            "count": 5745,
-            "mean": 96.55996518711923,
-            "p50": 102,
-            "p99": 120,
-            "max": 122
+            "count": 5969,
+            "mean": 141.11057128497237,
+            "p50": 144,
+            "p99": 183,
+            "max": 187
           },
           "textures": {
-            "count": 5745,
-            "mean": 204.30896431679722,
-            "p50": 218,
-            "p99": 251,
-            "max": 253
+            "count": 5969,
+            "mean": 203.47260847713184,
+            "p50": 217,
+            "p99": 250,
+            "max": 252
           }
         },
-        "peakJsHeapBytes": 276413814,
+        "peakJsHeapBytes": 292325056,
         "phasesMs": {
           "query": {
-            "count": 5745,
-            "mean": 0.04437684974429709,
-            "p50": 0.029999971389770508,
-            "p99": 0.125,
-            "max": 4.7700000405311584
+            "count": 5969,
+            "mean": 0.03885742987514361,
+            "p50": 0.025000005960464478,
+            "p99": 0.0949999988079071,
+            "max": 4.439999997615814
           },
           "setup": {
-            "count": 5745,
-            "mean": 0.020672759343687612,
-            "p50": 0.01500004529953003,
-            "p99": 0.07499998807907104,
-            "max": 0.38999998569488525
+            "count": 5969,
+            "mean": 0.020366895761016947,
+            "p50": 0.015000000596046448,
+            "p99": 0.05500000715255737,
+            "max": 10.364999994635582
           },
           "terrain": {
-            "count": 5745,
-            "mean": 0.08277371536658265,
-            "p50": 0.04000002145767212,
-            "p99": 1.6100000143051147,
-            "max": 5.004999995231628
+            "count": 5969,
+            "mean": 0.10219969833979636,
+            "p50": 0.06999999284744263,
+            "p99": 1.3900000005960464,
+            "max": 5.290000006556511
           },
           "env": {
-            "count": 5745,
-            "mean": 0.6434308098543199,
-            "p50": 0.5699999928474426,
-            "p99": 3.7049999833106995,
-            "max": 8.955000042915344
+            "count": 5969,
+            "mean": 0.6035818394868293,
+            "p50": 0.6150000095367432,
+            "p99": 2.9749999940395355,
+            "max": 7.924999997019768
           },
           "ground": {
-            "count": 5745,
-            "mean": 0.04148302852225574,
+            "count": 5969,
+            "mean": 0.0366518680454998,
             "p50": 0,
-            "p99": 2.100000023841858,
-            "max": 11.125
+            "p99": 2.030000001192093,
+            "max": 8.284999996423721
           },
           "objects": {
-            "count": 5745,
-            "mean": 0.003738033211262357,
+            "count": 5969,
+            "mean": 0.003034846622214123,
             "p50": 0.004999995231628418,
-            "p99": 0.014999985694885254,
-            "max": 0.050000011920928955
+            "p99": 0.01000000536441803,
+            "max": 0.04500000178813934
           },
           "units": {
-            "count": 5745,
-            "mean": 0.14126892901172422,
-            "p50": 0.125,
-            "p99": 0.39499998092651367,
-            "max": 3.2700000405311584
+            "count": 5969,
+            "mean": 0.11509716876249335,
+            "p50": 0.10500000417232513,
+            "p99": 0.23499999940395355,
+            "max": 1.0600000023841858
           },
           "visuals": {
-            "count": 5745,
-            "mean": 0.16849956521788714,
-            "p50": 0.1549999713897705,
-            "p99": 0.42000001668930054,
-            "max": 5.615000009536743
+            "count": 5969,
+            "mean": 0.13299715198909723,
+            "p50": 0.125,
+            "p99": 0.27000001072883606,
+            "max": 0.6299999952316284
           },
           "warm": {
-            "count": 5745,
-            "mean": 0.010868581457694164,
+            "count": 5969,
+            "mean": 0.012585860170757258,
             "p50": 0.004999995231628418,
-            "p99": 0.23000001907348633,
-            "max": 2.7100000381469727
+            "p99": 0.2799999862909317,
+            "max": 2.739999994635582
           },
           "evict": {
-            "count": 5745,
-            "mean": 0.0550200174330005,
-            "p50": 0.0549999475479126,
-            "p99": 0.125,
-            "max": 0.8849999904632568
+            "count": 5969,
+            "mean": 0.04825850237771921,
+            "p50": 0.04500000178813934,
+            "p99": 0.09999999403953552,
+            "max": 0.6299999952316284
           },
           "submit": {
-            "count": 5745,
-            "mean": 1.8803751087790472,
-            "p50": 1.7649999856948853,
-            "p99": 3.869999945163727,
-            "max": 8.84500002861023
+            "count": 5969,
+            "mean": 1.9088716702328232,
+            "p50": 1.8500000089406967,
+            "p99": 3.594999998807907,
+            "max": 10.995000004768372
           }
         }
       },
       "wmoRange": {
-        "selects": 59275,
+        "selects": 61125,
         "recomputes": 16,
-        "recomputesPerFrame": 0.00278503046127067,
+        "recomputesPerFrame": 0.002680515999329871,
         "groups": {
-          "selects": 36249,
+          "selects": 37372,
           "recomputes": 8
         },
         "openAir": {
-          "selects": 23026,
+          "selects": 23753,
           "recomputes": 8
         }
       },
       "shadowCascadeSummary": {
         "cascades": [
           {
-            "renders": 5746,
-            "rendersPerMinute": 17236.789115564632,
-            "cpuMsPerRender": 0.11037591441018715,
-            "drawCallsPerRender": 9.822485207100591,
-            "cpuMsPerFrame": 0.11039512692792608,
-            "cpuMsMaxSinceConfigure": 2.425000011920929
+            "renders": 5970,
+            "rendersPerMinute": 17908.209179082096,
+            "cpuMsPerRender": 0.08045896139226766,
+            "drawCallsPerRender": 9.515912897822446,
+            "cpuMsPerFrame": 0.080472440863099,
+            "cpuMsMaxSinceConfigure": 1.1349999904632568
           },
           {
-            "renders": 46,
-            "rendersPerMinute": 137.99030618099079,
-            "cpuMsPerRender": 0.005652176297229269,
+            "renders": 45,
+            "rendersPerMinute": 134.98650134986505,
+            "cpuMsPerRender": 0.004999999205271403,
             "drawCallsPerRender": 0,
-            "cpuMsPerFrame": 0.000045256764085734796,
-            "cpuMsMaxSinceConfigure": 0.39000004529953003
+            "cpuMsPerFrame": 0.000037694750249156165,
+            "cpuMsMaxSinceConfigure": 1.4300000071525574
           }
         ],
         "farReasons": {
@@ -900,14 +894,14 @@
           "extent": 0,
           "offset": 45,
           "sun": 0,
-          "interval": 1
+          "interval": 0
         }
       },
       "prepared": {
         "scenario": "movement",
         "count": 10,
         "hardware": {
-          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36",
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
           "hardwareConcurrency": 20,
           "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
           "webgl": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
@@ -955,10 +949,10 @@
               "animationDecodedTypedBackingOverflowBytes": 0
             },
             "terrain": {
-              "resident": 24,
+              "resident": 64,
               "failed": 0,
               "active": 0,
-              "typedPayloadBytes": 2256824
+              "typedPayloadBytes": 5716268
             },
             "splat": {
               "resident": 9,
@@ -1030,15 +1024,15 @@
           }
         },
         "firstSettle": {
-          "atMs": 3955.7450000047684,
-          "ms": 3326.6700000166893,
-          "frames": 210
+          "atMs": 4753.17499999702,
+          "ms": 4230.149999991059,
+          "frames": 350
         },
         "requests": {
-          "count": 440,
-          "unique": 440,
+          "count": 551,
+          "unique": 551,
           "repeats": 0,
-          "bytes": 53975572,
+          "bytes": 62841525,
           "byRoute": {
             "/dbc/creature-models": {
               "count": 1,
@@ -1083,10 +1077,10 @@
               "bytes": 29582
             },
             "/terrain": {
-              "count": 24,
-              "unique": 24,
+              "count": 64,
+              "unique": 64,
               "repeats": 0,
-              "bytes": 2256824
+              "bytes": 5716268
             },
             "/terrain-layer": {
               "count": 26,
@@ -1101,10 +1095,10 @@
               "bytes": 9403811
             },
             "/texture": {
-              "count": 153,
-              "unique": 153,
+              "count": 224,
+              "unique": 224,
               "repeats": 0,
-              "bytes": 9667881
+              "bytes": 15074440
             },
             "/visual/animations": {
               "count": 1,
@@ -1116,7 +1110,7 @@
               "count": 23,
               "unique": 23,
               "repeats": 0,
-              "bytes": 8557118
+              "bytes": 8557068
             },
             "/visual/model": {
               "count": 149,
@@ -1165,7 +1159,7 @@
       ],
       "renderBridge": "direct",
       "hardware": {
-        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36",
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
         "hardwareConcurrency": 20,
         "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
         "webgl": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
@@ -1199,19 +1193,19 @@
       "poseWorker": null,
       "shadowCascadesAtStart": null,
       "shadowCascades": null,
-      "benchStartEpochMs": 1793958473550.835,
+      "benchStartEpochMs": 1796954701333.5,
       "hostLoad": {
         "preflight": {
-          "elapsedSeconds": 2.1541166,
-          "externalCpuCores": 1.440543787993442
+          "elapsedSeconds": 2.1279955,
+          "externalCpuCores": 0
         },
         "before": {
-          "elapsedSeconds": 2.1546514,
-          "externalCpuCores": 0.9605923242813676
+          "elapsedSeconds": 2.1296885,
+          "externalCpuCores": 0
         },
         "after": {
-          "elapsedSeconds": 2.154238,
-          "externalCpuCores": 0.9614884918721291
+          "elapsedSeconds": 2.1273009,
+          "externalCpuCores": 0
         }
       },
       "runRequests": {
@@ -1222,85 +1216,85 @@
         "byRoute": {}
       },
       "summary": {
-        "averageFps": 1298.4230577215585,
-        "onePercentLowFps": 439.4155772822136,
-        "p99FrameMs": 1.735000000000582,
+        "averageFps": 1688.5493435196781,
+        "onePercentLowFps": 1093.1259196972596,
+        "p99FrameMs": 0.8000000000029104,
         "framesOver30Ms": 0,
-        "frameCount": 25969,
-        "measuredSeconds": 20.000415,
+        "frameCount": 33772,
+        "measuredSeconds": 20.0006,
         "frameMs": {
-          "count": 25969,
-          "mean": 0.7701650044283532,
-          "p50": 0.6899999999986903,
-          "p99": 1.735000000000582,
-          "max": 5.194999999999709
+          "count": 33772,
+          "mean": 0.5922243278455582,
+          "p50": 0.5800000000017462,
+          "p99": 0.8000000000029104,
+          "max": 3.970000000001164
         },
         "cpuMs": {
-          "count": 25969,
-          "mean": 0.5381682003699818,
-          "p50": 0.48000001907348633,
-          "p99": 1.2350000143051147,
-          "max": 4.215000033378601
+          "count": 33772,
+          "mean": 0.4146492656505208,
+          "p50": 0.4050000011920929,
+          "p99": 0.5499999970197678,
+          "max": 1.0600000023841858
         },
         "gpuMs": {
-          "count": 25691,
-          "mean": 0.11631412588065945,
-          "p50": 0.101632,
-          "p99": 0.548032,
-          "max": 2.326688
+          "count": 33771,
+          "mean": 0.09579903704361613,
+          "p50": 0.093376,
+          "p99": 0.168224,
+          "max": 0.326656
         },
         "rendererInfo": {
           "calls": {
-            "count": 25969,
+            "count": 33772,
             "mean": 30,
             "p50": 30,
             "p99": 30,
             "max": 30
           },
           "triangles": {
-            "count": 25969,
+            "count": 33772,
             "mean": 64540,
             "p50": 64540,
             "p99": 64540,
             "max": 64540
           },
           "programs": {
-            "count": 25969,
+            "count": 33772,
             "mean": 2,
             "p50": 2,
             "p99": 2,
             "max": 2
           },
           "geometries": {
-            "count": 25969,
+            "count": 33772,
             "mean": 1,
             "p50": 1,
             "p99": 1,
             "max": 1
           },
           "textures": {
-            "count": 25969,
+            "count": 33772,
             "mean": 14,
             "p50": 14,
             "p99": 14,
             "max": 14
           }
         },
-        "peakJsHeapBytes": 94340282,
+        "peakJsHeapBytes": 107407529,
         "phasesMs": {
           "animation": {
-            "count": 25969,
-            "mean": 0.23964553899514193,
-            "p50": 0.2149999737739563,
-            "p99": 0.6000000238418579,
-            "max": 1.725000023841858
+            "count": 33772,
+            "mean": 0.18328245294156917,
+            "p50": 0.18000000715255737,
+            "p99": 0.23999999463558197,
+            "max": 0.48999999463558197
           },
           "submit": {
-            "count": 25969,
-            "mean": 0.2787625629160345,
-            "p50": 0.25,
-            "p99": 0.6399999856948853,
-            "max": 2.649999976158142
+            "count": 33772,
+            "mean": 0.21799212366467854,
+            "p50": 0.2150000035762787,
+            "p99": 0.30000001192092896,
+            "max": 0.7349999994039536
           }
         }
       },
@@ -1310,7 +1304,7 @@
         "scenario": "crowd-10",
         "count": 10,
         "hardware": {
-          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36",
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
           "hardwareConcurrency": 20,
           "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
           "webgl": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
@@ -1333,8 +1327,8 @@
           }
         },
         "firstSettle": {
-          "atMs": 1017.5699999928474,
-          "ms": 233.25499999523163,
+          "atMs": 891.6700000017881,
+          "ms": 199.93499998748302,
           "frames": 60
         },
         "requests": {
@@ -1401,7 +1395,7 @@
       ],
       "renderBridge": "direct",
       "hardware": {
-        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36",
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
         "hardwareConcurrency": 20,
         "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
         "webgl": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
@@ -1435,19 +1429,19 @@
       "poseWorker": null,
       "shadowCascadesAtStart": null,
       "shadowCascades": null,
-      "benchStartEpochMs": 1793958507835.68,
+      "benchStartEpochMs": 1796954735109.65,
       "hostLoad": {
         "preflight": {
-          "elapsedSeconds": 2.1548867,
-          "externalCpuCores": 0.9617269692718136
+          "elapsedSeconds": 2.1262941,
+          "externalCpuCores": 0
         },
         "before": {
-          "elapsedSeconds": 2.157496,
-          "externalCpuCores": 0.959327810515106
+          "elapsedSeconds": 2.1265111,
+          "externalCpuCores": 0.4837929132175659
         },
         "after": {
-          "elapsedSeconds": 2.1470374,
-          "externalCpuCores": 0.48090383760300603
+          "elapsedSeconds": 2.1493461,
+          "externalCpuCores": 0.47939061399199306
         }
       },
       "runRequests": {
@@ -1458,85 +1452,85 @@
         "byRoute": {}
       },
       "summary": {
-        "averageFps": 245.62537605605115,
-        "onePercentLowFps": 118.02195208308603,
-        "p99FrameMs": 6.68999999999869,
-        "framesOver30Ms": 0,
-        "frameCount": 4913,
-        "measuredSeconds": 20.002005,
+        "averageFps": 308.47987168837375,
+        "onePercentLowFps": 112.55843507465985,
+        "p99FrameMs": 5.094999999999345,
+        "framesOver30Ms": 2,
+        "frameCount": 6170,
+        "measuredSeconds": 20.001305,
         "frameMs": {
-          "count": 4913,
-          "mean": 4.071240586199865,
-          "p50": 3.8699999999989814,
-          "p99": 6.68999999999869,
-          "max": 15.31500000000051
+          "count": 6170,
+          "mean": 3.2417025931928536,
+          "p50": 3.0900000000001455,
+          "p99": 5.094999999999345,
+          "max": 33.970000000001164
         },
         "cpuMs": {
-          "count": 4913,
-          "mean": 3.6226175445634867,
-          "p50": 3.4300000071525574,
-          "p99": 5.935000002384186,
-          "max": 13.115000009536743
+          "count": 6170,
+          "mean": 2.9491944895281397,
+          "p50": 2.8499999940395355,
+          "p99": 4.209999993443489,
+          "max": 6.355000004172325
         },
         "gpuMs": {
-          "count": 4912,
-          "mean": 0.6282097915309441,
-          "p50": 0.540352,
-          "p99": 1.767264,
-          "max": 1.994816
+          "count": 6139,
+          "mean": 0.5466942759407053,
+          "p50": 0.514816,
+          "p99": 0.93024,
+          "max": 1.81232
         },
         "rendererInfo": {
           "calls": {
-            "count": 4913,
+            "count": 6170,
             "mean": 150,
             "p50": 150,
             "p99": 150,
             "max": 150
           },
           "triangles": {
-            "count": 4913,
+            "count": 6170,
             "mean": 322700,
             "p50": 322700,
             "p99": 322700,
             "max": 322700
           },
           "programs": {
-            "count": 4913,
+            "count": 6170,
             "mean": 2,
             "p50": 2,
             "p99": 2,
             "max": 2
           },
           "geometries": {
-            "count": 4913,
+            "count": 6170,
             "mean": 1,
             "p50": 1,
             "p99": 1,
             "max": 1
           },
           "textures": {
-            "count": 4913,
+            "count": 6170,
             "mean": 54,
             "p50": 54,
             "p99": 54,
             "max": 54
           }
         },
-        "peakJsHeapBytes": 119674054,
+        "peakJsHeapBytes": 132087973,
         "phasesMs": {
           "animation": {
-            "count": 4913,
-            "mean": 1.6273814366981403,
-            "p50": 1.550000011920929,
-            "p99": 2.6800000071525574,
-            "max": 5.340000033378601
+            "count": 6170,
+            "mean": 1.4185437601910997,
+            "p50": 1.364999994635582,
+            "p99": 2.1299999952316284,
+            "max": 4.11999998986721
           },
           "submit": {
-            "count": 4913,
-            "mean": 1.9524150208691193,
-            "p50": 1.840000033378601,
-            "p99": 3.4850000143051147,
-            "max": 7.574999988079071
+            "count": 6170,
+            "mean": 1.4985316043807198,
+            "p50": 1.4500000029802322,
+            "p99": 2.155000001192093,
+            "max": 2.9200000017881393
           }
         }
       },
@@ -1546,7 +1540,7 @@
         "scenario": "crowd-50",
         "count": 50,
         "hardware": {
-          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36",
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
           "hardwareConcurrency": 20,
           "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
           "webgl": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
@@ -1569,8 +1563,8 @@
           }
         },
         "firstSettle": {
-          "atMs": 1258.3949999809265,
-          "ms": 416.7600000500679,
+          "atMs": 1062.7600000053644,
+          "ms": 320.58500000834465,
           "frames": 60
         },
         "requests": {
@@ -1637,7 +1631,7 @@
       ],
       "renderBridge": "direct",
       "hardware": {
-        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36",
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
         "hardwareConcurrency": 20,
         "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
         "webgl": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
@@ -1671,19 +1665,19 @@
       "poseWorker": null,
       "shadowCascadesAtStart": null,
       "shadowCascades": null,
-      "benchStartEpochMs": 1793958543910.8848,
+      "benchStartEpochMs": 1796954771054.98,
       "hostLoad": {
         "preflight": {
-          "elapsedSeconds": 2.1444058999999998,
-          "externalCpuCores": 0.48233533650414157
+          "elapsedSeconds": 2.1321521999999997,
+          "externalCpuCores": 0
         },
         "before": {
-          "elapsedSeconds": 2.1539554,
-          "externalCpuCores": 0.47935474249854165
+          "elapsedSeconds": 2.1299683,
+          "externalCpuCores": 0.48342464983256345
         },
         "after": {
-          "elapsedSeconds": 2.1529765,
-          "externalCpuCores": 1.444116609195582
+          "elapsedSeconds": 2.1169544,
+          "externalCpuCores": 0
         }
       },
       "runRequests": {
@@ -1694,85 +1688,85 @@
         "byRoute": {}
       },
       "summary": {
-        "averageFps": 50.835931156052574,
-        "onePercentLowFps": 28.907430523618714,
-        "p99FrameMs": 31.959999999999127,
-        "framesOver30Ms": 11,
-        "frameCount": 1017,
-        "measuredSeconds": 20.005535,
+        "averageFps": 55.21761486887937,
+        "onePercentLowFps": 21.295474711623985,
+        "p99FrameMs": 44.404999999998836,
+        "framesOver30Ms": 216,
+        "frameCount": 1105,
+        "measuredSeconds": 20.01173,
         "frameMs": {
-          "count": 1017,
-          "mean": 19.671125860373643,
-          "p50": 19.485000000000582,
-          "p99": 31.959999999999127,
-          "max": 36.974999999998545
+          "count": 1105,
+          "mean": 18.110162895927612,
+          "p50": 17.229999999999563,
+          "p99": 44.404999999998836,
+          "max": 52.70499999999993
         },
         "cpuMs": {
-          "count": 1017,
-          "mean": 19.272261554454047,
-          "p50": 19.05000001192093,
-          "p99": 24.444999992847443,
-          "max": 35.405000030994415
+          "count": 1105,
+          "mean": 16.687963800826765,
+          "p50": 16.41499999165535,
+          "p99": 20.185000002384186,
+          "max": 32.67000000178814
         },
         "gpuMs": {
-          "count": 1017,
-          "mean": 2.64999240117994,
-          "p50": 2.43856,
-          "p99": 5.316704,
-          "max": 6.628416
+          "count": 1102,
+          "mean": 4.313345742286751,
+          "p50": 3.216512,
+          "p99": 25.947968,
+          "max": 49.021792
         },
         "rendererInfo": {
           "calls": {
-            "count": 1017,
+            "count": 1105,
             "mean": 600,
             "p50": 600,
             "p99": 600,
             "max": 600
           },
           "triangles": {
-            "count": 1017,
+            "count": 1105,
             "mean": 1290800,
             "p50": 1290800,
             "p99": 1290800,
             "max": 1290800
           },
           "programs": {
-            "count": 1017,
+            "count": 1105,
             "mean": 2,
             "p50": 2,
             "p99": 2,
             "max": 2
           },
           "geometries": {
-            "count": 1017,
+            "count": 1105,
             "mean": 1,
             "p50": 1,
             "p99": 1,
             "max": 1
           },
           "textures": {
-            "count": 1017,
+            "count": 1105,
             "mean": 204,
             "p50": 204,
             "p99": 204,
             "max": 204
           }
         },
-        "peakJsHeapBytes": 186050721,
+        "peakJsHeapBytes": 184549184,
         "phasesMs": {
           "animation": {
-            "count": 1017,
-            "mean": 7.862733530259765,
-            "p50": 7.659999966621399,
-            "p99": 10.649999976158142,
-            "max": 14.685000002384186
+            "count": 1105,
+            "mean": 6.972081448023136,
+            "p50": 6.7650000005960464,
+            "p99": 9.525000005960464,
+            "max": 22.559999987483025
           },
           "submit": {
-            "count": 1017,
-            "mean": 11.337413962846192,
-            "p50": 11.300000011920929,
-            "p99": 15.269999980926514,
-            "max": 20.62000000476837
+            "count": 1105,
+            "mean": 9.64619457006994,
+            "p50": 9.365000009536743,
+            "p99": 12.084999993443489,
+            "max": 23.90999999642372
           }
         }
       },
@@ -1782,7 +1776,7 @@
         "scenario": "crowd-200",
         "count": 200,
         "hardware": {
-          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36",
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
           "hardwareConcurrency": 20,
           "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
           "webgl": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
@@ -1805,8 +1799,8 @@
           }
         },
         "firstSettle": {
-          "atMs": 2002.5799999833107,
-          "ms": 1056.289999961853,
+          "atMs": 1816.4799999892712,
+          "ms": 952.8200000077486,
           "frames": 60
         },
         "requests": {
@@ -1852,14 +1846,14 @@
       "measurementCacheMisses": 0
     }
   ],
-  "artifacts": "bench/results/2026-11-06T09-46-05-069Z",
+  "artifacts": "bench/results/2026-12-11T02-03-13-185Z",
   "errors": [],
-  "assetHash": "d7a5eb6c3ff6c21cb183d808f14dab516d047db68e47f9d883eef7e69643550e",
+  "assetHash": "86b123e990d558d89e13e867b06a7a2e8210a3847d76b5a82b76d9b0a01325ad",
   "knownMissingTextures": [],
   "allowLoad": false,
   "variant": null,
   "budgetProbeRun": false,
   "valid": true,
   "comparable": true,
-  "rawResult": "bench/results/2026-11-06T09-46-05-069Z.json"
+  "rawResult": "bench/results/2026-12-11T02-03-13-185Z.json"
 }

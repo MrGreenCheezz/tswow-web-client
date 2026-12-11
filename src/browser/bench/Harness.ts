@@ -145,15 +145,24 @@ async function checked(url: string): Promise<Response> {
 }
 const display = (await (await checked(`${baseUrl}/dbc/creature-models?v=${CREATURE_MODEL_VERSION}&ids=49`)).json() as UnitModel[])[0]!;
 if (!display?.appearance) throw new Error('Display 49 has no real character appearance');
-const cityDisplays = city
-  ? await (await checked(`${baseUrl}/dbc/creature-models?v=${CREATURE_MODEL_VERSION}&ids=${config.city.displays.join(',')}`)).json() as UnitModel[]
-  : [];
+// 11.12 (12.27): in batches — a city with a server's real spawns has well over a hundred displays.
+const cityDisplays: UnitModel[] = [];
+if (city) {
+  for (let from = 0; from < config.city.displays.length; from += 80) {
+    cityDisplays.push(...await (await checked(`${baseUrl}/dbc/creature-models?v=${CREATURE_MODEL_VERSION}&ids=${config.city.displays.slice(from, from + 80).join(',')}`)).json() as UnitModel[]);
+  }
+}
 if (city && cityDisplays.length !== config.city.displays.length) throw new Error('City display missing');
+/** 11.12 (12.27): the city file carries a server's real spawns (`bench/real-city.mjs`); the player is then the one of the grid. */
+const realSpawns = city ? config.city.spawns : undefined;
 // 06.11 (12.13): the mounts a riding crowd sits on (bench/city-riders.json).
-const mountDisplays = city && config.city.mounts
-  ? await (await checked(`${baseUrl}/dbc/creature-models?v=${CREATURE_MODEL_VERSION}&ids=${config.city.mounts.displays.join(',')}`)).json() as UnitModel[]
+// 11.12 (12.27): and the ones the spawned creatures of a real city sit on.
+const mountIds = city ? [...new Set([...(config.city.mounts?.displays ?? []),
+  ...(realSpawns?.creatures ?? []).map((spawn) => spawn.mount ?? 0).filter((id) => id > 0)])] : [];
+const mountDisplays = mountIds.length > 0
+  ? await (await checked(`${baseUrl}/dbc/creature-models?v=${CREATURE_MODEL_VERSION}&ids=${mountIds.join(',')}`)).json() as UnitModel[]
   : [];
-if (city && config.city.mounts && mountDisplays.length !== config.city.mounts.displays.length) throw new Error('Mount display missing');
+if (mountDisplays.length !== mountIds.length) throw new Error('Mount display missing');
 // 25.10 (perf): a casting crowd when the city file asks for one (bench/city-spells.json, bench/dalaran.json).
 const casts = city && config.city.casts
   ? await BenchSpellCasts.load(baseUrl, config.city.casts, config.city.population, config.warmupSeconds) : undefined;
@@ -232,7 +241,7 @@ if (movement) {
     };
   };
   configureBenchRenderer(world, config, graphics, cover);
-  const crowd = new BenchCrowd(config, scene, (i) => city ? cityDisplays[i % cityDisplays.length]!.id : display.id);
+  const crowd = new BenchCrowd(config, scene, (i) => city && !realSpawns ? cityDisplays[i % cityDisplays.length]!.id : display.id);
   const { state, objects } = crowd;
   const heightAt = (x: number, y: number) => terrain.heightAt(map, x, y);
   selfPoint = () => { const p = objects[0]!.position!; return { x: p.x, y: p.y, z: p.z }; }; // 23.10 (6.27)
@@ -240,8 +249,11 @@ if (movement) {
   terrainReady = (x, y) => terrain.isReady(map, x, y)
     && ((worldRenderer as { lightsReadyAround?: (map: number, x: number, y: number) => boolean })
       .lightsReadyAround?.(map, x, y) ?? true);
-  const unitModels = new BenchUnitModels(benchModelOf(scene, display, cityDisplays), mountDisplays);
-  const benchLookups = unitModels.lookups;
+  const unitModels = new BenchUnitModels(benchModelOf(scene, display, realSpawns ? [display, ...cityDisplays] : cityDisplays), mountDisplays);
+  // 11.12 (12.27): the spawned game objects' display rows, as the live page's cache pushes them to the renderer.
+  const benchLookups = realSpawns && config.city.gameObjectDisplays
+    ? { ...unitModels.lookups, gameObjectDisplays: new Map(config.city.gameObjectDisplays.map((row) => [row.id, row])), gameObjectDisplayRevision: 1 }
+    : unitModels.lookups;
   const camera = { yaw: 0, pitch: 0, orbit: 0 };
   render = (seconds, elapsed, frame) => {
     lastFraction = Math.max(0, Math.min(1, seconds / config.durationSeconds));
