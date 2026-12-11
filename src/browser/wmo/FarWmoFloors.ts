@@ -22,9 +22,16 @@
  * Game-object WMOs (transports) are not walked, as 0x007C28F0 walks the map's static ones.
  *
  * Cost: objects between `FAR_WMO_NEAR` and `FAR_WMO_REACH` yards of the player only, each cast at most once a second
- * (the minimap's own cadence) and only after it moved half a yard, the held buildings changed or it was unknown; at most
- * `FAR_WMO_CASTS_PER_PASS` casts a pass. A cast tests the boxes of every held building and the triangles of the groups
- * over the object.
+ * (the minimap's own cadence) and only after it moved half a yard, the buildings standing over it changed or it was
+ * unknown; at most `FAR_WMO_CASTS_PER_PASS` casts and `FAR_WMO_PASS_BUDGET_MS` a pass. A cast tests the boxes of every
+ * held building and, of the groups over the object, the triangles of one cell of a grid laid across the segment
+ * (`MeshColumns`).
+ *
+ * 11.12 (12.26): measured on the stand with a server's real spawns in Dalaran (220 objects in the ring). A cast walked
+ * every triangle of every group over the object, 112 thousand a cast and 1.4 ms; the list of held buildings changes
+ * there about every second, each change made every object due again, and the casts ran at 130 a second in batches of
+ * 40 to 49 ms five times a second, 18 % of the frame time. The grid makes a cast cost its own cell, and a change of the
+ * held buildings recasts only the objects such a building stands over.
  */
 
 import { canonicalCollisionModelName } from "../data/CollisionClient.js";
@@ -58,6 +65,12 @@ export const FAR_WMO_STEP = 0.5;
 export const FAR_WMO_SCAN_MS = 200;
 /** Casts a single pass may make; the rest wait for the next pass. */
 export const FAR_WMO_CASTS_PER_PASS = 32;
+/** 11.12 (12.26): a pass stops casting once it has taken this long (ms); the rest wait for the next pass. */
+export const FAR_WMO_PASS_BUDGET_MS = 2;
+/** 11.12 (12.26): a group mesh with fewer triangles is walked as a list (`segmentHitFraction`). */
+export const FAR_WMO_COLUMNS_MIN_TRIANGLES = 64;
+/** 11.12 (12.26): the grids a mesh keeps, one for each way its building's copies are tilted. */
+export const FAR_WMO_COLUMNS_PER_MESH = 3;
 /** The segment: 0.1 above the feet to 1000 below (0x009E3004, 0x009EA080). */
 const RISE = 0.1;
 const DEPTH = 1000;
@@ -101,6 +114,8 @@ interface Due {
   map: number;
   known: boolean;
   seen: number;
+  /** 11.12 (12.26): which held buildings stood over the object at its last cast (`FarWmoFloors.#over`). */
+  over: number;
 }
 
 /** Scratch for one cast. */
@@ -139,6 +154,171 @@ export function segmentHitFraction(s: ArrayLike<number>, positions: ArrayLike<nu
     if (t >= 0 && t <= 1 && t < best) best = t;
   }
   return best;
+}
+
+/**
+ * 11.12 (12.26): a mesh's triangles by the cell of a grid laid across one direction (unit, the mesh's space): a segment
+ * along that direction can only cross the triangles listed in the cell its line passes through. Every cast of a
+ * placement runs along the same direction (the scene's vertical in the model's space), and a model's upright copies
+ * share it whichever way they face, so a group's mesh needs one grid, and one more for each way a copy of it is tilted.
+ */
+export interface MeshColumns {
+  /** The direction the grid lies across. */
+  readonly dx: number; readonly dy: number; readonly dz: number;
+  /** The grid's two axes (unit, across the direction and each other). */
+  readonly ux: number; readonly uy: number; readonly uz: number;
+  readonly vx: number; readonly vy: number; readonly vz: number;
+  readonly originU: number; readonly originV: number;
+  /** Cells per unit of length along each axis. */
+  readonly scaleU: number; readonly scaleV: number;
+  readonly cellsU: number; readonly cellsV: number;
+  /** Cell `v * cellsU + u` lists `triangles[offsets[cell] .. offsets[cell + 1])`. */
+  readonly offsets: Uint32Array;
+  /** Each entry is a triangle's place in the index list (its first index). */
+  readonly triangles: Uint32Array;
+}
+
+/** The widest grid (cells a side). */
+const COLUMNS_MAX_CELLS = 128;
+/** A grid's lists hold at most this many entries a triangle (a coarser grid is tried until they do). */
+const COLUMNS_ENTRIES_PER_TRIANGLE = 8;
+
+/**
+ * The grid of a triangle list across the unit direction (dx, dy, dz): about two triangles a cell, the cells near
+ * square. Undefined for an empty list and for one whose corners are not numbers.
+ */
+export function buildMeshColumns(positions: ArrayLike<number>, indices: ArrayLike<number>, dx: number, dy: number, dz: number): MeshColumns | undefined {
+  const triangleCount = Math.floor(indices.length / 3);
+  if (triangleCount === 0) return undefined;
+  // Two axes across the direction: u = a × d for the world axis `a` least along d, v = d × u.
+  const ax = Math.abs(dx) > 0.9 ? 0 : 1;
+  const ay = 1 - ax;
+  let ux = ay * dz, uy = -ax * dz, uz = ax * dy - ay * dx;
+  const length = Math.hypot(ux, uy, uz);
+  ux /= length; uy /= length; uz /= length;
+  const vx = dy * uz - dz * uy, vy = dz * ux - dx * uz, vz = dx * uy - dy * ux;
+  const vertexCount = Math.floor(positions.length / 3);
+  const pu = new Float64Array(vertexCount);
+  const pv = new Float64Array(vertexCount);
+  for (let i = 0, at = 0; i < vertexCount; i++, at += 3) {
+    const x = positions[at]!, y = positions[at + 1]!, z = positions[at + 2]!;
+    pu[i] = x * ux + y * uy + z * uz;
+    pv[i] = x * vx + y * vy + z * vz;
+  }
+  let minU = Infinity, maxU = -Infinity, minV = Infinity, maxV = -Infinity;
+  for (let at = 0; at < triangleCount * 3; at++) {
+    const i = indices[at]!;
+    const u = pu[i]!, v = pv[i]!;
+    if (u < minU) minU = u;
+    if (u > maxU) maxU = u;
+    if (v < minV) minV = v;
+    if (v > maxV) maxV = v;
+  }
+  if (!(maxU >= minU) || !(maxV >= minV)) return undefined;
+  // A margin wider than the rounding between a triangle's corners and a point inside it, and than the drift of a
+  // segment that `meshHitFraction` takes as running along the direction (1e-8 of its 1000 yards).
+  const pad = 1e-5 * Math.max(maxU - minU, maxV - minV, 10);
+  const originU = minU - pad, originV = minV - pad;
+  const extentU = maxU - minU + 2 * pad, extentV = maxV - minV + 2 * pad;
+  const wanted = Math.max(1, Math.ceil(triangleCount / 2));
+  const side = Math.sqrt(extentU * extentV / wanted);
+  const most = Math.min(COLUMNS_MAX_CELLS, wanted);
+  let cellsU = Math.min(most, Math.max(1, Math.ceil(extentU / side)));
+  let cellsV = Math.min(most, Math.max(1, Math.ceil(extentV / side)));
+  for (;; cellsU = Math.max(1, cellsU >> 1), cellsV = Math.max(1, cellsV >> 1)) {
+    const scaleU = cellsU / extentU, scaleV = cellsV / extentV;
+    const offsets = new Uint32Array(cellsU * cellsV + 1);
+    let entries = 0;
+    for (let at = 0; at < triangleCount * 3; at += 3) {
+      const a = indices[at]!, b = indices[at + 1]!, c = indices[at + 2]!;
+      const u0 = Math.max(0, Math.floor((Math.min(pu[a]!, pu[b]!, pu[c]!) - pad - originU) * scaleU));
+      const u1 = Math.min(cellsU - 1, Math.floor((Math.max(pu[a]!, pu[b]!, pu[c]!) + pad - originU) * scaleU));
+      const v0 = Math.max(0, Math.floor((Math.min(pv[a]!, pv[b]!, pv[c]!) - pad - originV) * scaleV));
+      const v1 = Math.min(cellsV - 1, Math.floor((Math.max(pv[a]!, pv[b]!, pv[c]!) + pad - originV) * scaleV));
+      for (let v = v0; v <= v1; v++) for (let u = u0; u <= u1; u++) offsets[v * cellsU + u + 1]!++;
+      entries += (u1 - u0 + 1) * (v1 - v0 + 1);
+    }
+    // Large triangles fill many cells: a coarser grid until the lists are in proportion to the mesh.
+    if ((cellsU > 1 || cellsV > 1) && entries > triangleCount * COLUMNS_ENTRIES_PER_TRIANGLE) continue;
+    for (let cell = 0; cell < cellsU * cellsV; cell++) offsets[cell + 1]! += offsets[cell]!;
+    const triangles = new Uint32Array(entries);
+    const fill = offsets.slice(0, cellsU * cellsV);
+    for (let at = 0; at < triangleCount * 3; at += 3) {
+      const a = indices[at]!, b = indices[at + 1]!, c = indices[at + 2]!;
+      const u0 = Math.max(0, Math.floor((Math.min(pu[a]!, pu[b]!, pu[c]!) - pad - originU) * scaleU));
+      const u1 = Math.min(cellsU - 1, Math.floor((Math.max(pu[a]!, pu[b]!, pu[c]!) + pad - originU) * scaleU));
+      const v0 = Math.max(0, Math.floor((Math.min(pv[a]!, pv[b]!, pv[c]!) - pad - originV) * scaleV));
+      const v1 = Math.min(cellsV - 1, Math.floor((Math.max(pv[a]!, pv[b]!, pv[c]!) + pad - originV) * scaleV));
+      for (let v = v0; v <= v1; v++) for (let u = u0; u <= u1; u++) triangles[fill[v * cellsU + u]!++] = at;
+    }
+    return { dx, dy, dz, ux, uy, uz, vx, vy, vz, originU, originV, scaleU, scaleV, cellsU, cellsV, offsets, triangles };
+  }
+}
+
+/** `segmentHitFraction` over the one cell of `columns` the segment's line passes through. */
+export function columnsHitFraction(columns: MeshColumns, s: ArrayLike<number>, positions: ArrayLike<number>,
+  indices: ArrayLike<number>, best: number): number {
+  const ox = s[0]!, oy = s[1]!, oz = s[2]!;
+  const cu = Math.floor((ox * columns.ux + oy * columns.uy + oz * columns.uz - columns.originU) * columns.scaleU);
+  const cv = Math.floor((ox * columns.vx + oy * columns.vy + oz * columns.vz - columns.originV) * columns.scaleV);
+  if (!(cu >= 0 && cu < columns.cellsU && cv >= 0 && cv < columns.cellsV)) return best;
+  const dx = s[3]! - ox, dy = s[4]! - oy, dz = s[5]! - oz;
+  const cell = cv * columns.cellsU + cu;
+  const list = columns.triangles;
+  for (let entry = columns.offsets[cell]!, end = columns.offsets[cell + 1]!; entry < end; entry++) {
+    const at = list[entry]!;
+    const a = indices[at]! * 3, b = indices[at + 1]! * 3, c = indices[at + 2]! * 3;
+    const ax = positions[a]!, ay = positions[a + 1]!, az = positions[a + 2]!;
+    const e1x = positions[b]! - ax, e1y = positions[b + 1]! - ay, e1z = positions[b + 2]! - az;
+    const e2x = positions[c]! - ax, e2y = positions[c + 1]! - ay, e2z = positions[c + 2]! - az;
+    // Möller–Trumbore, as in `segmentHitFraction`.
+    const px = dy * e2z - dz * e2y, py = dz * e2x - dx * e2z, pz = dx * e2y - dy * e2x;
+    const det = e1x * px + e1y * py + e1z * pz;
+    if (det > -1e-12 && det < 1e-12) continue;
+    const inverse = 1 / det;
+    const tx = ox - ax, ty = oy - ay, tz = oz - az;
+    const u = (tx * px + ty * py + tz * pz) * inverse;
+    if (u < 0 || u > 1) continue;
+    const qx = ty * e1z - tz * e1y, qy = tz * e1x - tx * e1z, qz = tx * e1y - ty * e1x;
+    const v = (dx * qx + dy * qy + dz * qz) * inverse;
+    if (v < 0 || u + v > 1) continue;
+    const t = (e2x * qx + e2y * qy + e2z * qz) * inverse;
+    if (t >= 0 && t <= 1 && t < best) best = t;
+  }
+  return best;
+}
+
+/** A mesh's grids, each made at the first cast along its direction and kept while the mesh lives. */
+const meshColumns = new WeakMap<object, MeshColumns[]>();
+
+/**
+ * The nearest crossing of the segment `s` with a group's mesh: through the mesh's grid for the segment's direction
+ * (every cast of a placement runs along one), triangle by triangle for a small mesh and for a mesh whose copies are
+ * tilted more ways than `FAR_WMO_COLUMNS_PER_MESH`. `length` is the segment's.
+ */
+function meshHitFraction(mesh: { readonly positions: ArrayLike<number>; readonly indices: ArrayLike<number> },
+  s: ArrayLike<number>, length: number, best: number): number {
+  if (mesh.indices.length < FAR_WMO_COLUMNS_MIN_TRIANGLES * 3) return segmentHitFraction(s, mesh.positions, mesh.indices, best);
+  const dx = (s[3]! - s[0]!) / length, dy = (s[4]! - s[1]!) / length, dz = (s[5]! - s[2]!) / length;
+  let grids = meshColumns.get(mesh);
+  if (grids === undefined) {
+    grids = [];
+    meshColumns.set(mesh, grids);
+  }
+  for (let at = 0; at < grids.length; at++) {
+    const columns = grids[at]!;
+    // Along the grid's direction either way (a cast goes down, then up): the cross product is zero.
+    const cx = dy * columns.dz - dz * columns.dy, cy = dz * columns.dx - dx * columns.dz, cz = dx * columns.dy - dy * columns.dx;
+    if (cx * cx + cy * cy + cz * cz < 1e-16) return columnsHitFraction(columns, s, mesh.positions, mesh.indices, best);
+  }
+  if (grids.length < FAR_WMO_COLUMNS_PER_MESH) {
+    const columns = buildMeshColumns(mesh.positions, mesh.indices, dx, dy, dz);
+    if (columns !== undefined) {
+      grids.push(columns);
+      return columnsHitFraction(columns, s, mesh.positions, mesh.indices, best);
+    }
+  }
+  return segmentHitFraction(s, mesh.positions, mesh.indices, best);
 }
 
 /** The union of a building's group boxes (min x, y, z, max x, y, z), made once per boxes list. */
@@ -203,6 +383,7 @@ export function castFarWmoFloor(placements: readonly FarWmoPlacement[], x: numbe
       const whole = wholeBox(boxes);
       if (sx < whole[0]! || sx > whole[3]! || sz < whole[2]! || sz > whole[5]! || whole[4]! < lowY || whole[1]! > highY) continue;
       let transformed = false;
+      let length = 0;
       for (let index = 0; index < boxes.length; index++) {
         const box = boxes[index];
         if (box === undefined || sx < box.min.x || sx > box.max.x || sz < box.min.z || sz > box.max.z) continue;
@@ -215,9 +396,10 @@ export function castFarWmoFloor(placements: readonly FarWmoPlacement[], x: numbe
           const m = placed.worldToModel.elements;
           toModel(m, sx, fromY, sz, segment, 0);
           toModel(m, sx, toY, sz, segment, 3);
+          length = Math.hypot(segment[3]! - segment[0]!, segment[4]! - segment[1]!, segment[5]! - segment[2]!);
           transformed = true;
         }
-        const t = segmentHitFraction(segment, mesh.positions, mesh.indices, best);
+        const t = meshHitFraction(mesh, segment, length, best);
         if (t < best) {
           best = t;
           bestFlags = group.flags;
@@ -251,6 +433,40 @@ export class FarWmoFloors {
   #scannedMap: number | undefined;
   /** Casts made so far (tests and diagnostics). */
   casts = 0;
+  /** 11.12 (12.26): a number per held building, for `#over`. */
+  readonly #serials = new WeakMap<FarWmoPlacement, number>();
+  #nextSerial = 1;
+  readonly #clock: () => number;
+
+  /** `clock`: the time a pass's budget is measured with (ms); a test hands its own. */
+  constructor(clock: () => number = () => performance.now()) {
+    this.#clock = clock;
+  }
+
+  /**
+   * 11.12 (12.26): the held buildings whose box stands over the point, as one number that does not depend on their
+   * order (a sum of each one's scrambled serial). A cast reads only those buildings, so while this number holds, a
+   * change of the held buildings cannot change the object's answer.
+   */
+  #over(x: number, y: number): number {
+    const sx = x;
+    const sz = -y;
+    let sum = 0;
+    for (let at = 0; at < this.#placements.length; at++) {
+      const placed = this.#placements[at]!;
+      const whole = wholeBox(placed.boxes);
+      if (sx < whole[0]! || sx > whole[3]! || sz < whole[2]! || sz > whole[5]!) continue;
+      let serial = this.#serials.get(placed);
+      if (serial === undefined) {
+        serial = this.#nextSerial++;
+        this.#serials.set(placed, serial);
+      }
+      let h = Math.imul(serial, 0x9E3779B1);
+      h = Math.imul(h ^ (h >>> 15), 0x85EBCA6B);
+      sum = (sum + (h ^ (h >>> 13))) | 0;
+    }
+    return sum;
+  }
 
   /** Every static building the renderer holds, gathered at most once a second; a change bumps the revision. */
   #collect(environment: FarWmoEnvironment, now: number): void {
@@ -299,6 +515,7 @@ export class FarWmoFloors {
     const reach = FAR_WMO_REACH * FAR_WMO_REACH;
     let casts = 0;
     let kept = 0;
+    const startedAt = this.#clock();
     for (const object of objects.values()) {
       const typeId = object.typeId;
       if (typeId !== 3 && typeId !== 4 && typeId !== 5) continue;
@@ -310,20 +527,30 @@ export class FarWmoFloors {
       if (distance < near || distance > reach) continue;
       let due = this.#due.get(object.guid);
       if (due === undefined) {
-        due = { at: Number.NEGATIVE_INFINITY, revision: -1, x: 0, y: 0, z: 0, map: -1, known: false, seen: pass };
+        due = { at: Number.NEGATIVE_INFINITY, revision: -1, x: 0, y: 0, z: 0, map: -1, known: false, seen: pass, over: 0 };
         this.#due.set(object.guid, due);
       }
       due.seen = pass;
-      const ripe = due.map !== map || (now - due.at >= FAR_WMO_RECHECK_MS && (!due.known || due.revision !== this.#revision
-        || Math.abs(position.x - due.x) >= FAR_WMO_STEP || Math.abs(position.y - due.y) >= FAR_WMO_STEP
-        || Math.abs(position.z - due.z) >= FAR_WMO_STEP));
+      let ripe = due.map !== map;
+      if (!ripe && now - due.at >= FAR_WMO_RECHECK_MS) {
+        if (!due.known || Math.abs(position.x - due.x) >= FAR_WMO_STEP || Math.abs(position.y - due.y) >= FAR_WMO_STEP
+          || Math.abs(position.z - due.z) >= FAR_WMO_STEP) ripe = true;
+        else if (due.revision !== this.#revision) {
+          // 11.12 (12.26): the held buildings changed: only an object such a building stands over is cast again.
+          if (this.#over(position.x, position.y) !== due.over) ripe = true;
+          else due.revision = this.#revision;
+        }
+      }
       if (ripe && casts < FAR_WMO_CASTS_PER_PASS) {
         casts++;
         this.casts++;
         const hit = castFarWmoFloor(this.#placements, position.x, position.y, position.z);
+        // 11.12 (12.26): a pass that has taken its time casts no more (a mesh's first cast also builds its grid).
+        if (this.#clock() - startedAt >= FAR_WMO_PASS_BUDGET_MS) casts = FAR_WMO_CASTS_PER_PASS;
         due.at = now;
         due.map = map;
         due.revision = this.#revision;
+        due.over = this.#over(position.x, position.y);
         due.x = position.x;
         due.y = position.y;
         due.z = position.z;
