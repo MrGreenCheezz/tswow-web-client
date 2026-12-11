@@ -34,7 +34,7 @@ export type ClientRendererFrame =
 
 /** The warm-up counters the page prints (the hitch line, the freeze recording). */
 export type ProgramWarmupCounters = Pick<ProgramWarmup, "programs" | "uniformLocations" | "batches" | "failures" | "queued"
-  | "depthPrograms" | "retainedPrograms" | "retainedUnitPrograms" | "parallelCompile">;
+  | "depthPrograms" | "retainedPrograms" | "retainedUnitPrograms" | "keeperEvictions" | "parallelCompile">;
 
 export interface ClientRenderer extends Pick<WorldRenderer3D, ClientRendererCommand | ClientRendererFrame> {
   readonly telemetry: WorldRenderer3D["telemetry"] | undefined;

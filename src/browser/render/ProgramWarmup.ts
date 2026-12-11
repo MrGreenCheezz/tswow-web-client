@@ -104,8 +104,17 @@ export const PROGRAM_WARMUP_BATCH = 4;
  * its shader assembly whatever the budget, and the budget only decides whether the next batch starts.
  */
 export const PROGRAM_WARMUP_BUDGET_MS = 3;
-/** Count both sides separately; a two-sided owner consumes two entries of this budget. */
-export const PROGRAM_WARMUP_RETAINED_PROGRAMS = 64;
+/**
+ * Programs retained for scenery. Count both sides separately; a two-sided owner consumes two entries of this budget.
+ *
+ * 11.12 (12.29): 512, was 64. Measured on the bench with every budget lifted, a keeper holds 79 to 84 scenery
+ * programs in Stormwind and 131 to 151 in Dalaran. With 64 the keepers evicted each other while the camera stood in
+ * one place (200 evictions in a run of Dalaran with a server's spawns), each eviction left its programs to die with
+ * their last live owner, and the same looks linked again as the camera turned: 16 to 19 links of programs destroyed
+ * before in 20 seconds, the worst of them 52 to 66 ms inside a draw. With the budgets here there is none. A retained
+ * program costs the driver's program object and nothing else: the keeper holds no texture and no geometry.
+ */
+export const PROGRAM_WARMUP_RETAINED_PROGRAMS = 512;
 /**
  * Programs retained for unit looks (`"unit"` registrations), on top of the scenery budget above.
  *
@@ -114,12 +123,15 @@ export const PROGRAM_WARMUP_RETAINED_PROGRAMS = 64;
  * two-sided, alpha-tested, the translucent fade copies with both passes, one unlit fog batch; five
  * prepared, three first linked mid-run, and each of those three linked a second time after its last
  * owner was dropped) plus the capsule's opaque/translucent pair. Mounts and weapons add the same
- * shapes unskinned. 64 is six times that and still a bounded number of idle driver programs.
+ * shapes unskinned. 64 was six times that and still a bounded number of idle driver programs.
  * Overflow evicts the least recently registered unit keeper, and only a program no live material
  * draws is destroyed: the next arrival of that look waits hidden for the warm pass instead of
  * linking inside the frame.
+ *
+ * 11.12 (12.29): 256, was 64. That square is seventeen displays; Dalaran's centre with what a server shows there is
+ * 143 displays, and its unit keepers hold 87 to 89 programs when nothing limits them.
  */
-export const PROGRAM_WARMUP_UNIT_RETAINED_PROGRAMS = 64;
+export const PROGRAM_WARMUP_UNIT_RETAINED_PROGRAMS = 256;
 
 function retainedBudget(retention: ProgramWarmupRetention): number {
   return retention === "unit" ? PROGRAM_WARMUP_UNIT_RETAINED_PROGRAMS : PROGRAM_WARMUP_RETAINED_PROGRAMS;
@@ -128,8 +140,12 @@ function retainedBudget(retention: ProgramWarmupRetention): number {
  * Shadow-pass depth programs kept alive by the warm pass. A depth program depends only on the
  * object class and on the few caster-material switches three's shadow map copies onto its depth
  * material (`WebGLShadowMap.getDepthMaterial`), so a world has a handful of them, not one per model.
+ *
+ * 11.12 (12.29): 128, was 32. Past the cap a variant is not warmed and nothing keeps its program; Stormwind has 26
+ * to 27 variants and Dalaran 38, so six of Dalaran's were linked by the shadow pass itself, and again whenever their
+ * last owner had gone.
  */
-export const PROGRAM_WARMUP_DEPTH_VARIANTS = 32;
+export const PROGRAM_WARMUP_DEPTH_VARIANTS = 128;
 
 /** Three's PCF shadow side for a caster material side (`WebGLShadowMap`'s `shadowSide`). */
 const SHADOW_SIDE: Readonly<Record<number, THREE.Side>> = {
@@ -293,6 +309,7 @@ export class ProgramWarmup {
   #uniformLocations = 0;
   #batches = 0;
   #failures = 0;
+  #keeperEvictions = 0;
 
   constructor(renderer: THREE.WebGLRenderer, target: THREE.Scene) {
     this.#renderer = renderer;
@@ -340,6 +357,15 @@ export class ProgramWarmup {
   /** Shader chains that threw while warming; the real draw keeps its own error contract. */
   get failures(): number {
     return this.#failures;
+  }
+
+  /**
+   * Keepers dropped because their budget overflowed. Each one lets its programs go with their last live owner,
+   * and the next arrival of that look links them again: a count that grows while standing in one place says the
+   * budget is smaller than the place.
+   */
+  get keeperEvictions(): number {
+    return this.#keeperEvictions;
   }
 
   /** Variants parked for a later flush, after this frame's batch. */
@@ -609,6 +635,7 @@ export class ProgramWarmup {
         }
       }
       if (!oldest) break;
+      this.#keeperEvictions++;
       this.#dropKeeper(oldest[0], oldest[1]);
     }
   }

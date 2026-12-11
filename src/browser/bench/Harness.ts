@@ -26,6 +26,7 @@ import { planSpellAuraState, planSpellCastStart, planSpellVisual, planSpellVisua
 import { noteGatewayAssetGenerations } from "../data/GatewayGeneration.js"; // 23.10 (7.48)
 import type { SpellVisualKitRecord, SpellVisualMetadata } from "../../gateway/SpellVisual.js"; // 23.10 (6.27)
 import { BenchDrawCensus } from "./BenchDrawCensus.js"; // 25.10 (12.10)
+import { GlLedger, ProgramLife, type GlLedgerEntry, type ProgramLifeEvent } from "./GlLedger.js"; // 11.12 (12.29)
 import { runLightTrace, type LightTraceSpec } from "./LightTrace.js"; // 24.10 (7.50)
 import { overrideLightCatalogGeneration } from "../lighting/LightCatalogGeneration.js"; // 24.10 (7.50)
 import { BenchSpellCasts } from "./BenchSpellCasts.js"; // 25.10 (perf)
@@ -194,6 +195,14 @@ let lastFrame = 0;
 let preparingWorldCrowd = worldCrowd || city;
 let lastScene: THREE.Object3D | undefined;
 const textureUploads: Array<{ atMs: number; ms: number; type: string; width: number; height: number; depth: number }> = [];
+/** 11.12 (12.29): the world warm pass's counters, as the page's freeze recording prints them. */
+function warmupCounters(warmup: WorldRenderer3D["programWarmup"]): Record<string, number> {
+  return { programs: warmup.programs, batches: warmup.batches, failures: warmup.failures, queued: warmup.queued,
+    depthPrograms: warmup.depthPrograms, retainedPrograms: warmup.retainedPrograms,
+    retainedUnitPrograms: warmup.retainedUnitPrograms, keeperEvictions: warmup.keeperEvictions };
+}
+/** 11.12 (12.29): three's program list followed from the page's start (`--links`), so a measured link can be named a relink. */
+const programLife = new ProgramLife();
 /** 23.10 (6.27): where the bench player (guid 1) stands, for a spell strip's cast. */
 let selfPoint: (() => { x: number; y: number; z: number }) | undefined;
 /** 24.10 (7.50): whether the ground under a point is in (the live curtain's test, LoadingScreen.ts). */
@@ -206,6 +215,13 @@ if (movement) {
   const worldRenderer = world;
   renderer = host.__benchRenderers!.at(-1)!;
   if (!renderer?.info) throw new Error('Three.js renderer observation failed');
+  if (links) {
+    const submit = renderer.render.bind(renderer);
+    renderer.render = (scene, camera) => {
+      submit(scene, camera);
+      programLife.scan(renderer.info.programs ?? [], performance.now());
+    };
+  }
   if (diagnostic) {
     // The world scene is the renderer's largest submission; sky, overlay and glow scenes are tiny.
     const submit = renderer.render.bind(renderer);
@@ -459,6 +475,13 @@ host.__bench = {
     // Disposals that destroy a program (the last holder let go): who released the program a live mesh
     // then had to link again.
     const disposals: Array<{ atMs: number; uuid: string; type: string; key: string; programsBefore: number; programsAfter: number }> = [];
+    // 11.12 (12.29): the frames that cost more than SLOW_FRAME_MS, each with what it asked of the driver and the
+    // draws that stalled in it; and every change of the program list inside the measured window.
+    const SLOW_FRAME_MS = 35, SLOW_DRAW_MS = 3;
+    let slowDraws: Array<{ ms: number; draw: string }> = [];
+    const slowFrames: Array<{ atMs: number; cpuMs: number; gl: Record<string, GlLedgerEntry>; draws: Array<{ ms: number; draw: string }> }> = [];
+    const glLedger = links ? new GlLedger(renderer.getContext()) : undefined;
+    let programEvents: ProgramLifeEvent[] = [];
     if (links) {
       const dispose = THREE.Material.prototype.dispose;
       THREE.Material.prototype.dispose = function () {
@@ -481,8 +504,22 @@ host.__bench = {
         inShadow = true;
         try { shadowRun.apply(this, args); } finally { inShadow = false; }
       };
+      const describeDraw = (args: unknown[], previousKey: string, hadGlobal: boolean, perMaterial: number): string => {
+        const object = args[4] as THREE.Object3D & { isSkinnedMesh?: boolean; isInstancedMesh?: boolean };
+        const material = args[3] as THREE.Material & { map?: THREE.Texture | null };
+        let node: THREE.Object3D = object;
+        while (node.parent && node.parent.parent) node = node.parent;
+        const kind = object.isInstancedMesh ? "instanced" : object.isSkinnedMesh ? "skinned" : "mesh";
+        const build = object.userData["build"] ?? object.parent?.userData["build"] ?? "";
+        return `${inShadow ? "shadow" : "main"}|${kind}|${node.type}:${node.name || node.children.length}`
+          + `|${object.name || object.type}|${material.type}|t${material.transparent ? 1 : 0}|a${material.alphaTest > 0 ? 1 : 0}`
+          + `|side${material.side}|${material.uuid.slice(0, 8)}|visible=${object.visible}|v${material.version}`
+          + `|build=${String(build).slice(0, 80)}|key=${material.customProgramCacheKey().slice(-90)}`
+          + `|hadGlobal=${hadGlobal}|perMaterial=${perMaterial}|previous=${previousKey}|now=${(renderer.properties.get(material) as { currentProgram?: { cacheKey?: string } }).currentProgram?.cacheKey ?? ""}`;
+      };
       renderer.renderBufferDirect = function (...args) {
         const before = renderer.info.programs?.length ?? 0;
+        const drawAt = performance.now();
         // The program the material drew with until now, to diff against the one it links now.
         const previousKey = (renderer.properties.get(args[3] as THREE.Material) as { currentProgram?: { cacheKey?: string } })
           .currentProgram?.cacheKey ?? "(none)";
@@ -491,19 +528,10 @@ host.__bench = {
         const perMaterial = record.programs?.size ?? 0;
         try { directRun.apply(this, args); } finally {
           const after = renderer.info.programs?.length ?? 0;
-          if (after > before) {
-            const object = args[4] as THREE.Object3D & { isSkinnedMesh?: boolean; isInstancedMesh?: boolean };
-            const material = args[3] as THREE.Material & { map?: THREE.Texture | null };
-            let node: THREE.Object3D = object;
-            while (node.parent && node.parent.parent) node = node.parent;
-            const kind = object.isInstancedMesh ? "instanced" : object.isSkinnedMesh ? "skinned" : "mesh";
-            const build = object.userData["build"] ?? object.parent?.userData["build"] ?? "";
-            linkingDraws.push(`${inShadow ? "shadow" : "main"}|${kind}|${node.type}:${node.name || node.children.length}`
-              + `|${object.name || object.type}|${material.type}|t${material.transparent ? 1 : 0}|a${material.alphaTest > 0 ? 1 : 0}`
-              + `|side${material.side}|${material.uuid.slice(0, 8)}|visible=${object.visible}|v${material.version}`
-              + `|build=${String(build).slice(0, 80)}|key=${material.customProgramCacheKey().slice(-90)}`
-              + `|hadGlobal=${hadGlobal}|perMaterial=${perMaterial}|previous=${previousKey}|now=${(renderer.properties.get(material) as { currentProgram?: { cacheKey?: string } }).currentProgram?.cacheKey ?? ""}`);
-          }
+          if (after > before) linkingDraws.push(describeDraw(args, previousKey, hadGlobal, perMaterial));
+          // 11.12 (12.29): a draw that stalls — the driver builds something at a program's or a texture's first use.
+          const drawMs = performance.now() - drawAt;
+          if (drawMs >= SLOW_DRAW_MS) slowDraws.push({ ms: drawMs, draw: describeDraw(args, previousKey, hadGlobal, perMaterial).slice(0, 420) });
         }
       };
     }
@@ -515,6 +543,9 @@ host.__bench = {
     // P1-12: the rest-radius counters are cumulative; the measured frames are the difference.
     const wmoRangeAtStart = world?.telemetry.wmoRange ?? null;
     const start = await nextFrame();
+    programLife.take(); // what happened before the measured window is known, not reported
+    glLedger?.take();
+    slowDraws = [];
     // P2-02b: the cascades' counters are cumulative too.
     const shadowCascadesAtStart = world?.shadowCascadeStats ?? null;
     let previous = start, sampleCount = 0, repeatedRafCallbacks = 0;
@@ -562,6 +593,9 @@ host.__bench = {
           }
           linkedPrograms = list.length;
           linkingDraws = [];
+          const gl = glLedger?.take() ?? {};
+          if (cpuMs >= SLOW_FRAME_MS) slowFrames.push({ atMs: now - start, cpuMs, gl, draws: slowDraws });
+          slowDraws = [];
         }
         if (diagnostic && world && now >= nextSubmissionCheckpoint) {
           nextSubmissionCheckpoint = now + 500;
@@ -570,6 +604,7 @@ host.__bench = {
         previous = now;
       }
     } finally { recording = false; performance.mark('bench-end'); }
+    programEvents = programLife.take().map((event) => ({ ...event, atMs: event.atMs - start }));
     // 25.10 (perf): the load of one more frame at the run's last moment, outside the measured rows.
     const lastSeconds = config.durationSeconds;
     const loadCensus = movement ? benchLoadCensus(renderer, () => render(lastSeconds, 1 / 60, frame++)) : null;
@@ -586,7 +621,8 @@ host.__bench = {
       telemetry: world?.telemetry ?? null, wmoRangeAtStart, poseWorker: world?.poseWorkerStats() ?? null,
       shadowCascadesAtStart, shadowCascades: world?.shadowCascadeStats ?? null,
       ...(diagnostic ? { worldSubmissions, textureUploads: [...textureUploads] } : {}),
-      ...(links ? { programLinks, holdDebug: debugSink.__benchDebug ?? [], disposals } : {}) };
+      ...(links ? { programLinks, holdDebug: debugSink.__benchDebug ?? [], disposals, programEvents, slowFrames,
+        programWarmup: world ? warmupCounters(world.programWarmup) : null } : {}) };
   },
   async view(fraction) {
     if (arrival) arrive(Number.POSITIVE_INFINITY);

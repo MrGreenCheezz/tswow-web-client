@@ -540,6 +540,9 @@ export function endPerformanceCaptureFrame(rafAt: number, cpuMs: number, failed:
           renderer: telemetry, warmup: warmup === undefined ? undefined : {
             programs: warmup.programs, uniformLocations: warmup.uniformLocations, queued: warmup.queued,
             retainedPrograms: warmup.retainedPrograms,
+            // 11.12 (12.29): evictions that grow while standing in one place say a budget is smaller than the place.
+            retainedUnitPrograms: warmup.retainedUnitPrograms, depthPrograms: warmup.depthPrograms,
+            keeperEvictions: warmup.keeperEvictions,
             batches: warmup.batches, failures: warmup.failures, parallelCompile: warmup.parallelCompile,
           },
           terrain: game.terrain?.stats, quality: autoQualityStatus(),

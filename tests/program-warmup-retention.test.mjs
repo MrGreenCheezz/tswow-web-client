@@ -139,19 +139,23 @@ test("retention counts both sides, evicts least-recently used owners and permits
     warmup.tick(camera);
   }
   assert.equal(warmup.retainedPrograms, PROGRAM_WARMUP_RETAINED_PROGRAMS);
+  assert.equal(warmup.keeperEvictions, 0, "11.12 (12.29): a budget that holds the place evicts nothing");
   warmup.registerObject(meshes[0]);
   assert.equal(warmup.queued, 0, "touching a live hint updates recency without recompiling");
   warmup.registerObject(fadingMesh("overflow"));
   warmup.tick(camera);
   assert.equal(renderer.programs.size, PROGRAM_WARMUP_RETAINED_PROGRAMS);
   assert.equal(warmup.retainedPrograms, PROGRAM_WARMUP_RETAINED_PROGRAMS);
+  assert.equal(warmup.keeperEvictions, 1, "the overflow is counted");
   warmup.registerObject(meshes[0]);
   assert.equal(warmup.queued, 0, "recently touched first owner remains retained");
   warmup.registerObject(meshes[1]);
   assert.equal(warmup.queued, 1, "evicted program handles invalidate a completed warmup hint");
   warmup.tick(camera);
   assert.equal(warmup.retainedPrograms, PROGRAM_WARMUP_RETAINED_PROGRAMS);
+  assert.equal(warmup.keeperEvictions, 2);
   warmup.reset();
+  assert.equal(warmup.keeperEvictions, 2, "a dropped world is not an eviction");
   assert.equal(renderer.programs.size, 0);
   assert.equal(new Set(renderer.disposed).size, renderer.disposed.length, "owners dispose exactly once");
 });

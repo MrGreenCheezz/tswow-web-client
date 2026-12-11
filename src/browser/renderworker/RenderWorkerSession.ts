@@ -246,7 +246,7 @@ export class RenderWorkerSession {
         programs: warmup.programs, uniformLocations: warmup.uniformLocations, batches: warmup.batches,
         failures: warmup.failures, queued: warmup.queued, depthPrograms: warmup.depthPrograms,
         retainedPrograms: warmup.retainedPrograms, retainedUnitPrograms: warmup.retainedUnitPrograms,
-        parallelCompile: warmup.parallelCompile,
+        keeperEvictions: warmup.keeperEvictions, parallelCompile: warmup.parallelCompile,
       },
       shadowCascadeStats: renderer.shadowCascadeStats,
       poseWorker: renderer.poseWorkerStats(),
