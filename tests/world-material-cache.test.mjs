@@ -38,18 +38,50 @@ function spec(key, overrides = {}) {
   };
 }
 
-test("world material defaults plateau at 256 through post-admission exact eviction", () => {
+test("world material defaults plateau at the count limit through post-admission exact eviction", () => {
   const textures = new ModelTextureLoader({ cache: true });
   const cache = new WorldMaterialCache(textures);
-  for (let index = 0; index < 270; index++) cache.getOrCreate(spec(`material-${index}`));
-  assert.equal(cache.residencyStats.materials.count, 270);
-  assert.equal(cache.residencyStats.materials.overflowCount, 14);
-  assert.equal(WORLD_MATERIAL_CACHE_COUNT_LIMIT, 256);
+  // 12.12 (12.29): the limit is sized for a city with a server's spawns (Dalaran asks for 529 building materials).
+  assert.equal(WORLD_MATERIAL_CACHE_COUNT_LIMIT, 1024);
+  const over = 14;
+  for (let index = 0; index < WORLD_MATERIAL_CACHE_COUNT_LIMIT + over; index++) cache.getOrCreate(spec(`material-${index}`));
+  assert.equal(cache.residencyStats.materials.count, WORLD_MATERIAL_CACHE_COUNT_LIMIT + over);
+  assert.equal(cache.residencyStats.materials.overflowCount, over);
   assert.deepEqual(cache.commitPins(new Set()),
-    Array.from({ length: 14 }, (_, index) => `material-${index}`));
-  assert.equal(cache.residencyStats.materials.count, 256);
+    Array.from({ length: over }, (_, index) => `material-${index}`));
+  assert.equal(cache.residencyStats.materials.count, WORLD_MATERIAL_CACHE_COUNT_LIMIT);
   assert.equal(cache.residencyStats.materials.overflowCount, 0);
   cache.dispose();
+});
+
+test("12.12 (12.29): the cache counts what it built and what it removed to keep its limits", () => {
+  const cache = new WorldMaterialCache(new ModelTextureLoader({ cache: true }), { limits: { count: 2 } });
+  assert.deepEqual([cache.created, cache.evicted], [0, 0]);
+  const a = cache.getOrCreate(spec("a"));
+  cache.getOrCreate(spec("b"));
+  assert.strictEqual(cache.getOrCreate(spec("a")), a, "a hit builds nothing");
+  assert.deepEqual([cache.created, cache.evicted], [2, 0]);
+  // Both pinned and one more: over the limit, nothing can go.
+  const b = cache.getOrCreate(spec("b"));
+  const c = cache.getOrCreate(spec("c"));
+  cache.commitPins(new Set([a, b, c]));
+  assert.deepEqual([cache.created, cache.evicted], [3, 0]);
+  // The camera lets one go: it is removed at once, and built again when it comes back.
+  assert.deepEqual(cache.commitPins(new Set([a, b])), ["c"]);
+  assert.deepEqual([cache.created, cache.evicted], [3, 1]);
+  assert.notStrictEqual(cache.getOrCreate(spec("c")), c);
+  assert.deepEqual([cache.created, cache.evicted], [4, 1]);
+  // Teardown is not eviction.
+  cache.dispose();
+  assert.deepEqual([cache.created, cache.evicted], [4, 1]);
+});
+
+test("12.12 (12.29): the bench reports the materials built and removed inside the measured window", async () => {
+  const { worldMaterialsSummary } = await import("../bench/metrics.mjs");
+  assert.deepEqual(worldMaterialsSummary({ worldMaterialsAtStart: { created: 520, evicted: 12 },
+    telemetry: { worldMaterials: { created: 541, evicted: 12 } } }), { created: 21, evicted: 0 });
+  assert.equal(worldMaterialsSummary({ worldMaterialsAtStart: null, telemetry: { worldMaterials: { created: 1, evicted: 0 } } }), null);
+  assert.equal(worldMaterialsSummary({ worldMaterialsAtStart: { created: 1, evicted: 0 }, telemetry: null }), null);
 });
 
 test("material entry counts can preserve kind-specific telemetry on a shared lane", () => {

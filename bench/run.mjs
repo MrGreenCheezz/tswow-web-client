@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { execFileSync, spawn } from 'node:child_process';
 import { once } from 'node:events';
 import os from 'node:os';
-import { shadowCascadeSummary, summarize, wmoRangeSummary } from './metrics.mjs';
+import { shadowCascadeSummary, summarize, wmoRangeSummary, worldMaterialsSummary } from './metrics.mjs';
 import { createRequestLedger, requestLedgerLine } from './request-ledger.mjs'; // 22.10 (12.14)
 import { DEFAULT_BENCHMARK_ENV, DEFAULT_BENCHMARK_NAMES, DEFAULT_BENCHMARK_TARGET, heapProfileFileName, heapProfileSamplingOptions, parseBundleOptions,
   parseHeapProfileMode } from './run-options.mjs';
@@ -587,7 +587,7 @@ async function main() {
         pageErrors.push(...screenshotErrors);
         raw.runRequests = requestLedger.snapshot(); // 22.10 (12.14)
         console.log(`${scenario}: measurement ${requestLedgerLine(raw.runRequests)}`);
-        const scenarioResult = { ...raw, summary, wmoRange: wmoRangeSummary(raw), shadowCascadeSummary: shadowCascadeSummary(raw), prepared, screenshots, pageErrors,
+        const scenarioResult = { ...raw, summary, wmoRange: wmoRangeSummary(raw), shadowCascadeSummary: shadowCascadeSummary(raw), worldMaterials: worldMaterialsSummary(raw), prepared, screenshots, pageErrors,
           screenshotPolicy: scenario.startsWith('world-crowd-') || isCityScenario(scenario) ? 'fresh-prepared-scene-v1' : 'after-measurement-v1',
           cacheMisses: cacheMisses - missesBefore, measurementCacheMisses: measurementMisses };
         result.scenarios.push(scenarioResult);
@@ -602,6 +602,8 @@ async function main() {
         if (smoothing) console.log(`${scenario}: worker frames drew input fresh ${smoothing.fresh}, advanced only (splines, no velocity) ${smoothing.interpolated}, extrapolated ${smoothing.extrapolated}, held at the cap ${smoothing.held}; input age p50 ${smoothing.inputAgeMs.p50?.toFixed(1)} p99 ${smoothing.inputAgeMs.p99?.toFixed(1)} max ${smoothing.inputAgeMs.max?.toFixed(1)} ms`);
         if (summary.renderBridge) console.log(`${scenario}: renderbridge encode ${summary.renderBridge.encodeMs.mean?.toFixed(3)} + clone ${summary.renderBridge.cloneMs.mean?.toFixed(3)} + decode ${summary.renderBridge.decodeMs.mean?.toFixed(3)} = ${summary.renderBridge.totalMs.mean?.toFixed(3)} ms (p99 ${summary.renderBridge.totalMs.p99?.toFixed(3)}); ${summary.renderBridge.bytes.mean?.toFixed(0)} B/frame (world ${summary.renderBridge.frameBytes.mean?.toFixed(0)}, max ${summary.renderBridge.bytes.max})`);
         if (scenarioResult.wmoRange) console.log(`${scenario}: wmoRange ${scenarioResult.wmoRange.recomputes}/${scenarioResult.wmoRange.selects} recomputes/selects; ${scenarioResult.wmoRange.recomputesPerFrame.toFixed(3)} recomputes/frame`);
+        // 12.12 (12.29): building materials built and removed inside the measured window; a removal while standing in one place says a cache limit is smaller than the place.
+        if (scenarioResult.worldMaterials) console.log(`${scenario}: building materials ${scenarioResult.worldMaterials.created} built, ${scenarioResult.worldMaterials.evicted} removed in the window`);
         await browser.close(); browser = undefined;
         if (pageErrors.length) result.errors.push(...pageErrors.map(error => `${scenario}: ${error}`));
         if (measurementMisses) result.errors.push(`${scenario}: ${measurementMisses} uncached assets during measurement; run npm run bench -- --prepare, then repeat`);

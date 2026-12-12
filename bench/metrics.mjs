@@ -27,6 +27,19 @@ export function wmoRangeSummary(result) {
 }
 
 /**
+ * 12.12 (12.29): building materials built and removed inside the measured frames — the renderer's cumulative
+ * `telemetry.worldMaterials` at the end minus the harness's `worldMaterialsAtStart`. A scene standing in one place
+ * removes none unless a cache limit is smaller than the place. Null when the harness had no world renderer or
+ * predates the counters (the worker bench page does not carry them).
+ */
+export function worldMaterialsSummary(result) {
+  const end = result.telemetry?.worldMaterials;
+  const start = result.worldMaterialsAtStart;
+  if (!end || !start) return null;
+  return { created: end.created - start.created, evicted: end.evicted - start.evicted };
+}
+
+/**
  * P2-02b: the shadow cascades over the measured frames — the renderer's cumulative
  * `shadowCascadeStats` at the end minus the harness's `shadowCascadesAtStart`. Per cascade: renders,
  * renders per minute, mean CPU and draws per render, CPU per measured frame; `cpuMsMaxSinceConfigure`

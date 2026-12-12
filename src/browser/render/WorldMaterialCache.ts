@@ -10,7 +10,14 @@ import {
   visitMaterialTextures, type RetainedResourceVisitor,
 } from "./ResourceAccounting.js";
 
-export const WORLD_MATERIAL_CACHE_COUNT_LIMIT = 256;
+/**
+ * 12.12 (12.29): 1,024, was 256. Dalaran with a server's spawns hangs 418 to 500 building materials at once and asks
+ * for 529 over one turn of the camera (Stormwind: 235 and 301), so the cache stood over its limit on every frame:
+ * whatever the camera let go was removed at once and built again when it came back — 389 materials built and 389
+ * removed in 20 seconds of a bench run, each with its program lookup, and its texture fetched and decoded again when
+ * no other material held it. With the limit here: 21 built (rooms seen for the first time), none removed.
+ */
+export const WORLD_MATERIAL_CACHE_COUNT_LIMIT = 1024;
 
 export interface WorldMaterialCacheLimits {
   readonly count: number;
@@ -115,6 +122,9 @@ export class WorldMaterialCache {
   /** Scratch flag of {@link #checkUnchangedPin}, so the pin walk needs no iterator or closure. */
   #pinsUnchanged = false;
   #clock = 0;
+  /** 12.12 (12.29): materials published, and removed while the cache lives (not by {@link dispose}). */
+  #created = 0;
+  #evicted = 0;
   #disposed = false;
   #activeBuilds = 0;
   #activeTeardowns = 0;
@@ -135,6 +145,15 @@ export class WorldMaterialCache {
   }
 
   get revision(): number { return this.#revision; }
+
+  /** 12.12 (12.29): how many materials this cache has built since it was made. */
+  get created(): number { return this.#created; }
+
+  /**
+   * 12.12 (12.29): how many it removed to keep its limits (or for a lease gone stale). A number that grows while
+   * the player stands still and only turns the camera says a limit is smaller than the place.
+   */
+  get evicted(): number { return this.#evicted; }
 
   /** Exact material-entry count, optionally restricted to one caller-owned residency kind. */
   entryCount(kind?: string): number {
@@ -290,6 +309,7 @@ export class WorldMaterialCache {
       this.#byMaterial.set(material, entry);
       this.#byOwner.set(ownerToken, entry);
       this.#revision++;
+      this.#created++;
       // Ownership has moved into the published entry; the catch/finally path must not tear it down.
       lease = undefined;
       privateView = undefined;
@@ -611,7 +631,10 @@ export class WorldMaterialCache {
     this.#byMaterial.delete(entry.publicEntry.material);
     this.#byOwner.delete(entry.ownerToken);
     this.#pins.delete(entry.publicEntry);
-    if (bumpRevision) this.#revision++;
+    if (bumpRevision) {
+      this.#revision++;
+      this.#evicted++;
+    }
 
     this.#activeTeardowns++;
     let firstError: unknown;

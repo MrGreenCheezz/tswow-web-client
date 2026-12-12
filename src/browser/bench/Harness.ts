@@ -558,6 +558,8 @@ host.__bench = {
     world?.poseWorkerStats(true);
     // P1-12: the rest-radius counters are cumulative; the measured frames are the difference.
     const wmoRangeAtStart = world?.telemetry.wmoRange ?? null;
+    // 12.12 (12.29): so are the building-material cache's (built and removed).
+    const worldMaterialsAtStart = world?.telemetry.worldMaterials ?? null;
     const start = await nextFrame();
     programLife.take(); // what happened before the measured window is known, not reported
     glLedger?.take();
@@ -636,9 +638,14 @@ host.__bench = {
       hardware: hardware(), readiness: readiness(), routeHeightMissing, repeatedRafCallbacks, load, // 25.10 (perf)
       telemetry: world?.telemetry ?? null, wmoRangeAtStart, poseWorker: world?.poseWorkerStats() ?? null,
       shadowCascadesAtStart, shadowCascades: world?.shadowCascadeStats ?? null,
+      worldMaterialsAtStart, // 12.12 (12.29)
       ...(diagnostic ? { worldSubmissions, textureUploads: [...textureUploads] } : {}),
       ...(links ? { programLinks, holdDebug: debugSink.__benchDebug ?? [], disposals, programEvents, slowFrames,
-        programWarmup: world ? warmupCounters(world.programWarmup) : null } : {}) };
+        programWarmup: world ? warmupCounters(world.programWarmup) : null,
+        // 12.12 (12.29): what the building materials, their textures and the built geometry hold against their
+        // limits at the window's end; an `overflow…` above zero is a cache smaller than the place.
+        worldMaterialResidency: world?.worldMaterialResidencyStats ?? null,
+        builtModelResidency: world?.builtModelResidencyStats ?? null } : {}) };
   },
   async view(fraction) {
     if (arrival) arrive(Number.POSITIVE_INFINITY);

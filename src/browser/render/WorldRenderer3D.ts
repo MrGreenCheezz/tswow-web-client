@@ -3957,14 +3957,27 @@ const MODEL_VFX_LOAD_GRACE_MS = 3_000;
  */
 export const BUILT_MODEL_CACHE_COUNT_LIMIT = 1024;
 export const BUILT_MODEL_CACHE_KNOWN_BUFFER_BYTE_LIMIT = 64 * 1024 * 1024;
-export const BUILT_UNIT_CACHE_COUNT_LIMIT = 96;
+/**
+ * 12.12 (12.29): 512 looks, was 96. Dalaran with a server's spawns keeps 212 built looks at once (26 MB of buffers,
+ * the byte limit is 64 MiB) and Stormwind's centre 52, so in Dalaran the cache stood 116 over its count on every
+ * frame: each frame gathered every unit's pins to find that nothing could go (the eviction step 0.52 → 0.44 ms),
+ * and a look whose last wearer left was disposed at once instead of waiting for the next one. The byte limit is
+ * what bounds the memory, as before.
+ */
+export const BUILT_UNIT_CACHE_COUNT_LIMIT = 512;
 export const BUILT_UNIT_CACHE_KNOWN_BUFFER_BYTE_LIMIT = 64 * 1024 * 1024;
 export const WMO_GROUP_GEOMETRY_CACHE_COUNT_LIMIT = 256;
 export const WMO_GROUP_GEOMETRY_CACHE_KNOWN_BUFFER_BYTE_LIMIT = 64 * 1024 * 1024;
 export const LEGACY_GEOMETRY_CACHE_COUNT_LIMIT = 256;
 export const LEGACY_GEOMETRY_CACHE_KNOWN_BUFFER_BYTE_LIMIT = 64 * 1024 * 1024;
-export const WMO_WORLD_TEXTURE_CACHE_COUNT_LIMIT = 256;
-export const WMO_WORLD_TEXTURE_CACHE_KNOWN_BYTE_LIMIT = 128 * 1024 * 1024;
+/**
+ * 12.12 (12.29): 1,024 textures and 256 MiB, were 256 and 128 MiB. The building materials of Dalaran with a server's
+ * spawns hold 374 textures of 150 MiB over one turn of the camera, Stormwind's 270 of 83 MiB — both over the old
+ * count, Dalaran over the old bytes too. A texture no material held was therefore disposed at once, and fetched,
+ * decoded and uploaded again when the camera came back to its wall (see `WORLD_MATERIAL_CACHE_COUNT_LIMIT`).
+ */
+export const WMO_WORLD_TEXTURE_CACHE_COUNT_LIMIT = 1024;
+export const WMO_WORLD_TEXTURE_CACHE_KNOWN_BYTE_LIMIT = 256 * 1024 * 1024;
 /**
  * How many units are drawn at once, and how few placements of one model are worth instancing.
  *
@@ -6400,6 +6413,11 @@ export class WorldRenderer3D {
       groups: Readonly<{ selects: number; recomputes: number }>;
       openAir: Readonly<{ selects: number; recomputes: number }>;
     }>;
+    /**
+     * 12.12 (12.29): building materials built and removed since the realm's cache was made (`WorldMaterialCache`).
+     * `evicted` growing while the player only turns the camera says a cache limit is smaller than the place.
+     */
+    readonly worldMaterials: Readonly<{ created: number; evicted: number }>;
     readonly worldSubmission?: WorldSubmissionSnapshot;
   } {
     const snapshot = makeRendererTelemetrySnapshot({
@@ -6439,10 +6457,11 @@ export class WorldRenderer3D {
       groups: Object.freeze({ selects: this.#wmoRangeGroups.selects, recomputes: this.#wmoRangeGroups.recomputes }),
       openAir: Object.freeze({ selects: this.#wmoRangeOpenAir.selects, recomputes: this.#wmoRangeOpenAir.recomputes }),
     });
+    const worldMaterials = Object.freeze({ created: this.#worldMaterials.created, evicted: this.#worldMaterials.evicted });
     const worldSubmission = this.#worldSubmissionCapture?.snapshot();
     return worldSubmission === undefined
-      ? Object.freeze({ ...snapshot, animationLod, wmoRange })
-      : Object.freeze({ ...snapshot, animationLod, wmoRange, worldSubmission });
+      ? Object.freeze({ ...snapshot, animationLod, wmoRange, worldMaterials })
+      : Object.freeze({ ...snapshot, animationLod, wmoRange, worldMaterials, worldSubmission });
   }
 
   /** Exact exposed geometry-array residency for every bounded renderer geometry cache. */
