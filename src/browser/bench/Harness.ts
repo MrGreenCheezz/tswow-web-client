@@ -429,6 +429,21 @@ async function settle(fraction: number) {
   }
   throw new Error(`Scene did not settle: ${JSON.stringify(readiness())}`);
 }
+/**
+ * 12.12 (12.29): frames drawn right before the measured window and not recorded.
+ *
+ * Between `prepare` and `run` the runner samples the outside load for about 2.5 s, and nothing is drawn meanwhile.
+ * The video card drops its clock in that pause (2,010 to 502 MHz measured, and about a second to come back), and the
+ * first 0.85 s of the window then cost 1.3 to 1.9 times a later frame in a heavy scene: 11 to 16 frames over 38 ms in
+ * Dalaran with a server's spawns, none with this lead-in. Keeping the main thread busy through the pause without
+ * drawing did not help. Time stands still in these frames, as in `settle`, and `reset` follows them.
+ */
+const RUN_LEAD_IN_MS = 1500;
+async function leadIn() {
+  const from = await nextFrame();
+  let now = from, frame = 0;
+  while (now - from < RUN_LEAD_IN_MS) { now = await nextFrame(); render(0, 0, frame++); }
+}
 host.__bench = {
   setWorldSubmissionCapture(enabled: boolean) {
     if (scenario !== 'world-crowd-50' || !world) throw new Error('Capture A/B requires world-crowd-50');
@@ -456,6 +471,7 @@ host.__bench = {
     return { scenario, count, hardware: hardware(), readiness: readiness(), firstSettle };
   },
   async run() {
+    await leadIn();
     reset();
     routeHeightMissing = 0;
     gpuSamplesMs.length = 0;
