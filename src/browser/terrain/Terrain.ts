@@ -1070,6 +1070,13 @@ export class EnvironmentClient {
    */
   #placements = new Map<number, EnvironmentObject>();
   #placementsMap: number | undefined;
+  /**
+   * 13.12 (12.11): the tile lists `#placements` was merged from, in footprint order, and the array
+   * that merge gave. Valid while `#placementsMap` names the map; an eviction empties `#objectsCache`
+   * but not these.
+   */
+  #mergedSources: readonly (readonly EnvironmentObject[])[] = [];
+  #merged: EnvironmentObject[] = [];
   #resourceFrameCommitted = false;
   #disposed = false;
   readonly #loadControllers = new Set<AbortController>();
@@ -1278,6 +1285,8 @@ export class EnvironmentClient {
     this.#objectsCache = [];
     this.#placements = new Map(); // 22.10 7.34
     this.#placementsMap = undefined;
+    this.#mergedSources = [];
+    this.#merged = [];
     this.onStatus = undefined;
   }
 
@@ -1419,18 +1428,33 @@ export class EnvironmentClient {
     for (const key of keys) this.#touchTile(key);
     this.#evictTiles();
 
-    const objects = new Map<number, EnvironmentObject>();
+    const sources: EnvironmentObject[][] = [];
     for (let index = 0; index < footprint.length; index++) {
       const grid = footprint[index];
       const key = keys[index];
       if (!grid || key === undefined) continue;
       const tile = this.#tiles.get(key);
-      if (tile) for (const object of tile) objects.set(object.id, object);
-      else if (tile === undefined && !this.#loading.has(key)) {
+      if (tile) {
+        if (tile.length > 0) sources.push(tile);
+      } else if (tile === undefined && !this.#loading.has(key)) {
         this.#loading.add(key);
         void this.#load(map, grid, key);
       }
     }
+    this.#objectsMap = map;
+    this.#objectsGeneration = this.#generation;
+    // 13.12 (12.11): the list is a function of the tiles that hold placements, in footprint order,
+    // and of the list merged before. A tile that entered the footprint and has not landed, one that
+    // landed empty or absent, and an eviction outside the footprint change none of those lists, and
+    // merging them again gives the same objects in the same order. Hand back the same array: the
+    // renderer rebuilds its index and reselects on a new one. On the bench route 6 merges of 21 were
+    // of this kind, each followed by the real one a few frames later when the tile landed.
+    if (this.#placementsMap === map && sameTileLists(sources, this.#mergedSources)) {
+      this.#objectsCache = this.#merged;
+      return this.#objectsCache;
+    }
+    const objects = new Map<number, EnvironmentObject>();
+    for (const tile of sources) for (const object of tile) objects.set(object.id, object);
     // 22.10 (7.34): a placement spanning tiles is listed in each under one id with equal fields —
     // Stormwind's city WMO in 16. The last footprint tile used to win, so one landing or leaving
     // handed the renderer another, equal copy; the renderer rebuilds a placement whose object
@@ -1444,9 +1468,9 @@ export class EnvironmentClient {
     }
     this.#placements = objects;
     this.#placementsMap = map;
-    this.#objectsMap = map;
-    this.#objectsGeneration = this.#generation;
-    this.#objectsCache = [...objects.values()];
+    this.#mergedSources = sources;
+    this.#merged = [...objects.values()];
+    this.#objectsCache = this.#merged;
     return this.#objectsCache;
   }
 
@@ -2635,6 +2659,15 @@ export class EnvironmentClient {
     this.#objectsMap = undefined; // P1-13a
     this.#objectsCache = [];
   }
+}
+
+/** 13.12 (12.11): whether two merges read the same tile lists in the same order. */
+function sameTileLists(
+  a: readonly (readonly EnvironmentObject[])[], b: readonly (readonly EnvironmentObject[])[],
+): boolean {
+  if (a.length !== b.length) return false;
+  for (let index = 0; index < a.length; index++) if (a[index] !== b[index]) return false;
+  return true;
 }
 
 /** P1-13a: whether the first `count` cells of two footprint buffers are equal. */
