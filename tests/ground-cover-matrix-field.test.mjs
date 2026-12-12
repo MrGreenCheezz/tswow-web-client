@@ -1,5 +1,7 @@
 // 12.12 (ENV-6): ground cover kept as instance matrices by cell (GroundCoverMatrixField.ts). The field a rebuild
 // copies together has to be, byte for byte and in the same order, what the scatter and the matrix writer gave.
+// The second step: a model that need not keep the walk's order leaves its tufts in their slots between rebuilds
+// (GroundCoverSlots.ts); its buffer then has to hold the same tufts, byte for byte, in whatever order.
 import assert from "node:assert/strict";
 import test from "node:test";
 import * as THREE from "three";
@@ -7,7 +9,7 @@ import { assertOrder, methodHarness, rendererMember, rendererSource, withInertFi
 import {
   createGroundCoverCellCache, scatterGroundCover, writeGroundCoverInstanceMatrices,
 } from "../dist/code/browser/terrain/GroundCover.js";
-import { scatterGroundCoverMatrices } from "../dist/code/browser/terrain/GroundCoverMatrixField.js";
+import { GROUND_COVER_UPDATE_RANGES, scatterGroundCoverMatrices } from "../dist/code/browser/terrain/GroundCoverMatrixField.js";
 import { instanceableBuild } from "../dist/code/browser/render/WorldRenderer3D.js";
 
 /** mulberry32: a walk that fails can be replayed from its seed. */
@@ -192,27 +194,32 @@ const scenarios = [
   },
 ];
 
+/** A scenario's walk: each call moves the centre on and returns it. */
+function walker(scenario) {
+  const random = generator(scenario.seed);
+  let heading = random() * Math.PI * 2;
+  const at = { ...(scenario.start ?? { x: -30 + random() * 60, y: -30 + random() * 60 }) };
+  return (distance) => {
+    if (scenario.straight) {
+      // The same addend on equal coordinates keeps them equal.
+      at.x += distance * Math.SQRT1_2;
+      at.y += distance * Math.SQRT1_2;
+    } else {
+      heading += (random() - 0.5) * 0.8;
+      at.x += Math.cos(heading) * distance;
+      at.y += Math.sin(heading) * distance;
+    }
+    return { x: at.x, y: at.y };
+  };
+}
+
 test("a walked rebuild copies together exactly the matrices the scatter and the matrix writer gave", () => {
   const seen = {
     whole: 0, cut: 0, outside: 0, capped: 0, dropped: 0, withoutHeight: 0, vanished: 0, orderChanged: 0, grown: 0,
     missing: 0, empty: 0,
   };
   for (const scenario of scenarios) {
-    const random = generator(scenario.seed);
-    let heading = random() * Math.PI * 2;
-    const at = { ...(scenario.start ?? { x: -30 + random() * 60, y: -30 + random() * 60 }) };
-    const walk = (distance) => {
-      if (scenario.straight) {
-        // The same addend on equal coordinates keeps them equal.
-        at.x += distance * Math.SQRT1_2;
-        at.y += distance * Math.SQRT1_2;
-      } else {
-        heading += (random() - 0.5) * 0.8;
-        at.x += Math.cos(heading) * distance;
-        at.y += Math.sin(heading) * distance;
-      }
-      return { x: at.x, y: at.y };
-    };
+    const walk = walker(scenario);
     const referenceCells = createGroundCoverCellCache();
     const freshCells = createGroundCoverCellCache();
     const reuseCells = createGroundCoverCellCache();
@@ -402,11 +409,226 @@ test("a scatter that throws empties the field it was reusing, and the next one i
   assertSameField(field, reference({ ...whole, cells: createGroundCoverCellCache() }), "after the throw");
 });
 
+/* --- Tufts that keep their slots -------------------------------------------------------------------------------- */
+
+/** A model's tufts as sorted keys of their sixty-four bytes, for a buffer that holds them in another order. */
+function tuftKeys(floats, count) {
+  const raw = bytes(floats, count * 16);
+  const keys = [];
+  for (let tuft = 0; tuft < count; tuft++) keys.push(raw.toString("latin1", tuft * 64, tuft * 64 + 64));
+  return keys.sort().join("");
+}
+
+/** As `assertSameField`, but a model that keeps slots has to hold the same tufts, not the same order of them. */
+function assertSameTufts(mine, expected, keepsOrder, label) {
+  assert.deepStrictEqual([...mine.models.keys()], [...expected.models.keys()], `${label}: models and their order`);
+  for (const [path, floats] of expected.models) {
+    const batch = mine.models.get(path);
+    assert.equal(batch.count, floats.length / 16, `${label}: tufts of ${path}`);
+    assert.ok(batch.matrices.length >= floats.length, `${label}: ${path} fits its buffer`);
+    if (keepsOrder(path)) {
+      assert.ok(Buffer.compare(bytes(batch.matrices, floats.length), bytes(floats)) === 0, `${label}: floats of ${path} in walk order`);
+    } else {
+      assert.ok(tuftKeys(batch.matrices, batch.count) === tuftKeys(floats, batch.count), `${label}: the tufts of ${path}`);
+    }
+    const capacity = batch.matrices.length / 16;
+    assert.ok(Number.isInteger(Math.log2(capacity)) && capacity >= 2, `${label}: ${path} holds a power of two (${capacity})`);
+  }
+  assert.equal(mine.total, expected.field.total, `${label}: total`);
+  assert.equal(mine.cellsDropped, expected.field.cellsDropped, `${label}: cells dropped`);
+  assert.equal(mine.withoutHeight, expected.field.withoutHeight, `${label}: tufts without a height`);
+}
+
+/**
+ * What a draw has been sent of each model's buffer, as the renderer sends it: all of a new array, the written
+ * span of one it knows, and the span is then cleared. A rebuild that is not sent on leaves its span to the next.
+ */
+class SentBuffers {
+  constructor() {
+    this.byModel = new Map();
+    this.spans = 0;
+    this.wholes = 0;
+  }
+
+  take(field, label) {
+    for (const path of [...this.byModel.keys()]) if (!field.models.has(path)) this.byModel.delete(path);
+    for (const [path, batch] of field.models) {
+      let sent = this.byModel.get(path);
+      if (sent === undefined || sent.array !== batch.matrices) {
+        sent = { array: batch.matrices, copy: batch.matrices.slice() };
+        this.byModel.set(path, sent);
+        this.wholes++;
+      } else if (batch.dirtyTo > batch.dirtyFrom) {
+        assert.ok(batch.dirtyFrom >= 0 && batch.dirtyTo <= batch.matrices.length / 16, `${label}: ${path}'s span lies in its buffer`);
+        sent.copy.set(batch.matrices.subarray(batch.dirtyFrom * 16, batch.dirtyTo * 16), batch.dirtyFrom * 16);
+        this.spans++;
+      }
+      batch.dirtyFrom = 0;
+      batch.dirtyTo = 0;
+      assert.ok(Buffer.compare(bytes(sent.copy, batch.count * 16), bytes(batch.matrices, batch.count * 16)) === 0,
+        `${label}: what was sent of ${path} is its field`);
+    }
+  }
+}
+
+/** Which models are written over in walk order, by step: none, some, and an answer that changes as the walk goes. */
+const orderPolicies = [
+  { name: "no model in walk order", keeps: () => () => false, sendEvery: 1 },
+  { name: "three models in walk order", keeps: () => (path) => path === "B.m2" || path === "D.m2" || path === "G.m2", sendEvery: 3 },
+  { name: "models turning", keeps: (step) => (path) => (Math.floor(step / 3) + path.charCodeAt(0)) % 5 < 2, sendEvery: 2 },
+];
+
+test("models that keep slots hold the tufts the scatter gave, and models in walk order hold them in that order", () => {
+  const seen = {
+    kept: 0, allWritten: 0, capped: 0, withoutHeight: 0, vanished: 0, grown: 0, toSlots: 0, toWalkOrder: 0, empty: 0,
+  };
+  for (const scenario of scenarios) {
+    for (const policy of orderPolicies) {
+      const walk = walker(scenario);
+      const referenceCells = createGroundCoverCellCache();
+      const cells = createGroundCoverCellCache();
+      const sent = new SentBuffers();
+      let field;
+      let referenceField;
+      let before;
+      let answers = new Map();
+      for (let step = 0; step < 50; step++) {
+        const options = { table, ...scenario.options(step, walk) };
+        const label = `${scenario.name}, ${policy.name}, step ${step}`;
+        const keepsOrder = policy.keeps(step);
+        const expected = reference({ ...options, recipe: recipeOf, cells: referenceCells }, referenceField);
+        referenceField = expected.field;
+        const next = scatterGroundCoverMatrices({ ...options, recipe: recipeOf, cells }, field, keepsOrder);
+        if (field) assert.strictEqual(next, field, `${label}: the reused field is the field returned`);
+        field = next;
+
+        assertSameTufts(field, expected, keepsOrder, label);
+        assertSameCells(cells.cells, referenceCells.cells, label);
+        let ordered = 0;
+        for (const [path, batch] of field.models) if (keepsOrder(path)) ordered += batch.count;
+        assert.ok(field.written >= ordered && field.written <= field.total, `${label}: wrote ${field.written} of ${field.total}`);
+
+        if (field.total > 0 && field.written < field.total) seen.kept++;
+        if (field.total > 0 && field.written === field.total && ordered < field.total) seen.allWritten++;
+        if (expected.field.cellsDropped > 0 && expected.field.total === Math.ceil(options.cap)) seen.capped++;
+        if (expected.field.withoutHeight > 0) seen.withoutHeight++;
+        if (expected.field.total === 0) seen.empty++;
+        const now = new Map([...field.models].map(([path, batch]) => [path, batch.matrices]));
+        const nowAnswers = new Map([...field.models.keys()].map((path) => [path, keepsOrder(path)]));
+        if (before) {
+          for (const [path, matrices] of before) {
+            if (!now.has(path)) seen.vanished++;
+            else if (now.get(path) !== matrices) seen.grown++;
+            if (now.has(path) && answers.get(path) !== nowAnswers.get(path)) seen[nowAnswers.get(path) ? "toWalkOrder" : "toSlots"]++;
+          }
+        }
+        before = now;
+        answers = nowAnswers;
+        if (step % policy.sendEvery === 0) sent.take(field, label);
+      }
+      assert.ok(sent.spans > 0 && sent.wholes > 0, `${scenario.name}, ${policy.name}: ${sent.spans} spans, ${sent.wholes} whole buffers`);
+    }
+  }
+  for (const [what, count] of Object.entries(seen)) assert.ok(count > 0, `no step exercised ${what}`);
+});
+
+test("a rebuild four yards on writes the cells that came and went, not the field", () => {
+  for (const { name, cap, share, still: stillShare } of [
+    // Measured: 10.6 % of the tufts over the twenty rebuilds of the open field (its edge cuts cells, and those are
+    // written every time), 9.5 % where the budget ends the field.
+    { name: "an open field", cap: 1e9, share: 0.2, still: 0.1 },
+    { name: "a field the budget ends", cap: 900, share: 0.2, still: 0.01 },
+  ]) {
+    const cells = createGroundCoverCellCache();
+    const options = (centre) => ({
+      recipe: recipeOf, table, centre, radius: 60, perCell: true, densityScale: 2, cap, heightAt: () => 0, cells,
+    });
+    const field = scatterGroundCoverMatrices(options({ x: -40, y: -30 }), undefined, () => false);
+    assert.equal(field.written, field.total, `${name}: the first field is written whole`);
+    let written = 0;
+    let total = 0;
+    for (let step = 1; step <= 20; step++) {
+      const centre = { x: -40 - step * 4, y: -30 - step * 0.7 };
+      scatterGroundCoverMatrices(options(centre), field, () => false);
+      assertSameTufts(field, reference({ ...options(centre), cells: createGroundCoverCellCache() }), () => false, `${name}, step ${step}`);
+      assert.ok(field.total >= 900, `${name}, step ${step}: ${field.total} tufts`);
+      written += field.written;
+      total += field.total;
+    }
+    assert.ok(written < total * share, `${name}: wrote ${written} of ${total} tufts over twenty rebuilds`);
+    // Standing still writes nothing but the cells the edge or the budget cut.
+    const still = { x: -120, y: -44 };
+    scatterGroundCoverMatrices(options(still), field, () => false);
+    scatterGroundCoverMatrices(options(still), field, () => false);
+    assert.ok(field.written < field.total * stillShare, `${name}: standing still wrote ${field.written} of ${field.total}`);
+    // In walk order every rebuild writes every tuft.
+    scatterGroundCoverMatrices(options(still), field);
+    assert.equal(field.written, field.total);
+    assertSameField(field, reference({ ...options(still), cells: createGroundCoverCellCache() }), `${name}, back in walk order`);
+  }
+});
+
+test("two fields over one cell cache each hold their own tufts, and a new cache or a throw leaves no cell behind", () => {
+  const cells = createGroundCoverCellCache();
+  const options = (centre, extra = {}) => ({
+    recipe: recipeOf, table, centre, radius: 36, perCell: true, densityScale: 2, cap: 1e9, heightAt: () => 0, cells, ...extra,
+  });
+  const slots = () => false;
+  const check = (field, centre, label, extra) => assertSameTufts(
+    field, reference({ ...options(centre, extra), cells: createGroundCoverCellCache() }), slots, label);
+  // The cell points at one field's slots only; the other finds its own again by holding them anew.
+  let one;
+  let two;
+  for (let step = 0; step < 8; step++) {
+    const first = { x: step * 4, y: 2 };
+    const second = { x: 6 + step * 3, y: 8 - step };
+    one = scatterGroundCoverMatrices(options(first), one, slots);
+    two = scatterGroundCoverMatrices(options(second), two, slots);
+    check(one, first, `first field, step ${step}`);
+    check(two, second, `second field, step ${step}`);
+  }
+  // A field walked on alone again goes back to writing little.
+  for (let step = 8; step < 11; step++) one = scatterGroundCoverMatrices(options({ x: step * 4, y: 2 }), one, slots);
+  check(one, { x: 40, y: 2 }, "the first field alone");
+  assert.ok(one.written < one.total * 0.5, `alone again it wrote ${one.written} of ${one.total}`);
+
+  // A cache made anew (a recipe landed): every cell is another object, and the field holds only the new ones.
+  const old = [...cells.cells.values()].filter((cell) => cell?.matrices);
+  assert.ok(old.some((cell) => cell.matrices.placed !== undefined), "cells of the field point at their slots");
+  const anew = createGroundCoverCellCache();
+  one = scatterGroundCoverMatrices(options({ x: 40, y: 2 }, { cells: anew }), one, slots);
+  check(one, { x: 40, y: 2 }, "over a new cache");
+  assert.equal(one.written, one.total, "every tuft came with a new cell");
+  const owner = [...anew.cells.values()].find((cell) => cell?.matrices?.placed)?.matrices.placed.owner;
+  assert.ok(owner !== undefined, "cells of the new cache point at this field's slots");
+  assert.ok(old.every((cell) => cell.matrices.placed?.owner !== owner), "and no cell of the old cache does");
+  one = scatterGroundCoverMatrices(options({ x: 44, y: 2 }, { cells: anew }), one, slots);
+  check(one, { x: 44, y: 2 }, "a step on over the new cache");
+  assert.ok(one.written < one.total * 0.5);
+
+  // A scatter that throws empties the field; its cells point nowhere, and the next scatter is whole.
+  let calls = 0;
+  assert.throws(() => scatterGroundCoverMatrices(options({ x: 120, y: 2 }, {
+    cells: anew,
+    heightAt: () => {
+      if (++calls > 40) throw new Error("the height field went away");
+      return 0;
+    },
+  }), one, slots), /went away/);
+  assert.deepStrictEqual({ models: one.models.size, total: one.total, written: one.written }, { models: 0, total: 0, written: 0 });
+  assert.ok([...anew.cells.values()].every((cell) => !cell?.matrices || cell.matrices.placed === undefined), "its cells point nowhere");
+  one = scatterGroundCoverMatrices(options({ x: 44, y: 2 }, { cells: anew }), one, slots);
+  check(one, { x: 44, y: 2 }, "after the throw");
+  assert.equal(one.written, one.total, "nothing was left standing from before the throw");
+  one = scatterGroundCoverMatrices(options({ x: 48, y: 2 }, { cells: anew }), one, slots);
+  check(one, { x: 48, y: 2 }, "a step on after the throw");
+});
+
 /* --- The renderer: one instanced draw per model over the field's own buffer ------------------------------------ */
 
 async function placeHarness(materials) {
   const Harness = await methodHarness(await rendererSource(), "WorldRenderer3D", ["#placeGroundCover", "#dropGroundCoverMesh"],
-    { THREE, instanceableBuild });
+    { THREE, instanceableBuild, GROUND_COVER_UPDATE_RANGES });
   const h = withInertFields(new Harness());
   const built = { geometry: new THREE.BufferGeometry(), materials };
   built.geometry.setAttribute("position", new THREE.BufferAttribute(new Float32Array([0, 0, 0, 1, 0, 0, 0, 1, 0]), 3));
@@ -424,15 +646,16 @@ async function placeHarness(materials) {
 }
 const client = { model: () => ({ wvm: {} }) };
 
-test("the renderer draws a model's tufts from the field's own buffer and sends only the tufts of the field", async () => {
+test("the renderer draws a model's tufts from the field's own buffer and sends on only what a rebuild wrote", async () => {
   const { h, registered } = await placeHarness([new THREE.MeshBasicMaterial()]);
   const matrices = new Float32Array(8 * 16);
   for (let tuft = 0; tuft < 8; tuft++) new THREE.Matrix4().makeTranslation(tuft * 3, 0, 0).toArray(matrices, tuft * 16);
-  const batch = { matrices, count: 5 };
+  const batch = { matrices, count: 5, dirtyFrom: 0, dirtyTo: 5 };
 
   h.placeGroundCover("A.m2", batch, { model: () => undefined });
   assert.deepStrictEqual([...h.groundCoverPending], ["A.m2"], "a model that has not arrived is asked for again");
   assert.equal(h.groundCoverMeshes.size, 0);
+  assert.deepStrictEqual([batch.dirtyFrom, batch.dirtyTo], [0, 5], "and what was written waits for its draw");
 
   h.placeGroundCover("A.m2", batch, client);
   assert.equal(h.groundCoverPending.size, 0);
@@ -443,31 +666,83 @@ test("the renderer draws a model's tufts from the field's own buffer and sends o
   assert.equal(mesh.count, 5);
   assert.equal(mesh.frustumCulled, false);
   assert.equal(mesh.receiveShadow, true);
-  assert.deepStrictEqual(mesh.instanceMatrix.updateRanges, [{ start: 0, count: 80 }], "five tufts, not the buffer's eight");
+  // three sends a new buffer whole when it first draws the mesh; nothing is listed on top of that.
+  assert.deepStrictEqual(mesh.instanceMatrix.updateRanges, []);
+  assert.deepStrictEqual([batch.dirtyFrom, batch.dirtyTo], [0, 0]);
   assert.deepStrictEqual(registered, [mesh]);
   assert.deepStrictEqual(h.groundCoverGroup.children, [mesh]);
 
-  // The next field: the same buffer, more tufts. The draw stays, one range replaces the other, the buffer is marked.
-  const version = mesh.instanceMatrix.version;
-  batch.count = 7;
+  // The next field: the same buffer, two tufts written. The draw stays, their span is listed, the buffer is marked.
+  let version = mesh.instanceMatrix.version;
+  Object.assign(batch, { count: 7, dirtyFrom: 5, dirtyTo: 7 });
   h.placeGroundCover("A.m2", batch, client);
   assert.strictEqual(h.groundCoverMeshes.get("A.m2").mesh, mesh);
   assert.equal(mesh.count, 7);
-  assert.deepStrictEqual(mesh.instanceMatrix.updateRanges, [{ start: 0, count: 112 }]);
+  assert.deepStrictEqual(mesh.instanceMatrix.updateRanges, [{ start: 80, count: 32 }], "two tufts, not the field's seven");
   assert.equal(mesh.instanceMatrix.version, version + 1);
+  assert.deepStrictEqual([batch.dirtyFrom, batch.dirtyTo], [0, 0], "the span was taken");
+
+  // A rebuild that wrote nothing: fewer tufts drawn, nothing sent.
+  version = mesh.instanceMatrix.version;
+  batch.count = 6;
+  h.placeGroundCover("A.m2", batch, client);
+  assert.equal(mesh.count, 6);
+  assert.deepStrictEqual(mesh.instanceMatrix.updateRanges, [{ start: 80, count: 32 }]);
+  assert.equal(mesh.instanceMatrix.version, version);
+
+  // The mesh is not drawn for a while (three would have emptied the list): the spans wait in it, up to a point,
+  // and then the field goes whole — every slot below the count is in that one range.
+  assert.equal(GROUND_COVER_UPDATE_RANGES, 8);
+  for (let rebuild = 0; rebuild < 7; rebuild++) {
+    Object.assign(batch, { dirtyFrom: rebuild, dirtyTo: rebuild + 1 });
+    h.placeGroundCover("A.m2", batch, client);
+  }
+  assert.equal(mesh.instanceMatrix.updateRanges.length, 8);
+  assert.deepStrictEqual(mesh.instanceMatrix.updateRanges[7], { start: 96, count: 16 });
+  Object.assign(batch, { dirtyFrom: 2, dirtyTo: 3 });
+  h.placeGroundCover("A.m2", batch, client);
+  assert.deepStrictEqual(mesh.instanceMatrix.updateRanges, [{ start: 0, count: 96 }]);
+  // Drawn: three sent the ranges and emptied the list. The next span starts it again.
+  mesh.instanceMatrix.clearUpdateRanges();
+  Object.assign(batch, { dirtyFrom: 1, dirtyTo: 4 });
+  h.placeGroundCover("A.m2", batch, client);
+  assert.deepStrictEqual(mesh.instanceMatrix.updateRanges, [{ start: 16, count: 48 }]);
 
   // The model outgrew its buffer and the field gave it a larger one: a new draw over that one.
   let disposed = 0;
   mesh.addEventListener("dispose", () => { disposed++; });
-  const larger = { matrices: new Float32Array(16 * 16), count: 9 };
+  const larger = { matrices: new Float32Array(16 * 16), count: 9, dirtyFrom: 0, dirtyTo: 9 };
   h.placeGroundCover("A.m2", larger, client);
   const next = h.groundCoverMeshes.get("A.m2").mesh;
   assert.notStrictEqual(next, mesh);
   assert.strictEqual(next.instanceMatrix.array, larger.matrices);
   assert.equal(next.count, 9);
+  assert.deepStrictEqual(next.instanceMatrix.updateRanges, []);
   assert.equal(disposed, 1, "the old draw let go of its buffer");
   assert.deepStrictEqual(registered, [next]);
   assert.deepStrictEqual(h.groundCoverGroup.children, [next]);
+
+  // What the list relies on: three sends the ranges of a known buffer and empties the list, and sends a new one whole.
+  const attributes = await import("node:fs/promises").then((fs) => fs.readFile(
+    new URL("../node_modules/three/src/renderers/webgl/WebGLAttributes.js", import.meta.url), "utf8"));
+  const create = attributes.slice(attributes.indexOf("function createBuffer"), attributes.indexOf("function updateBuffer"));
+  assert.ok(create.includes("gl.bufferData( bufferType, array, usage )") && !create.includes("updateRanges"));
+  const send = attributes.slice(attributes.indexOf("function updateBuffer"), attributes.indexOf("function get("));
+  assertOrder(send, ["const updateRanges = attribute.updateRanges", "if ( updateRanges.length === 0 )",
+    "gl.bufferSubData( bufferType, range.start * array.BYTES_PER_ELEMENT", "array, range.start, range.count )",
+    "attribute.clearUpdateRanges()"], "three sends the listed ranges and clears the list");
+});
+
+test("only a model drawn without blending lets its tufts keep their slots", async () => {
+  const Harness = await methodHarness(await rendererSource(), "WorldRenderer3D", ["#groundCoverKeepsOrder"], { instanceableBuild });
+  const h = withInertFields(new Harness());
+  h.groundCoverMeshes = new Map([
+    ["Opaque.m2", { built: { materials: [new THREE.MeshBasicMaterial(), new THREE.MeshBasicMaterial({ alphaTest: 0.5 })] } }],
+    ["Blended.m2", { built: { materials: [new THREE.MeshBasicMaterial(), new THREE.MeshBasicMaterial({ transparent: true })] } }],
+  ]);
+  assert.equal(h.groundCoverKeepsOrder("Opaque.m2"), false, "the depth test decides its picture");
+  assert.equal(h.groundCoverKeepsOrder("Blended.m2"), true, "instances blend in buffer order");
+  assert.equal(h.groundCoverKeepsOrder("NotDrawnYet.m2"), true, "not known to be either yet");
 });
 
 test("an opaque model keeps its first sphere over rebuilds; a blended one has three compute it from each field", async () => {
@@ -478,21 +753,21 @@ test("an opaque model keeps its first sphere over rebuilds; a blended one has th
   };
 
   const opaque = await placeHarness([new THREE.MeshBasicMaterial(), new THREE.MeshBasicMaterial({ alphaTest: 0.5 })]);
-  opaque.h.placeGroundCover("A.m2", { matrices, count: 4 }, client);
+  opaque.h.placeGroundCover("A.m2", { matrices, count: 4, dirtyFrom: 0, dirtyTo: 4 }, client);
   const solid = opaque.h.groundCoverMeshes.get("A.m2").mesh;
   assert.equal(solid.boundingSphere, null, "three computes the first one when it first sorts the draw");
   solid.computeBoundingSphere();
   const first = solid.boundingSphere;
   moved();
-  opaque.h.placeGroundCover("A.m2", { matrices, count: 4 }, client);
+  opaque.h.placeGroundCover("A.m2", { matrices, count: 4, dirtyFrom: 0, dirtyTo: 4 }, client);
   assert.strictEqual(solid.boundingSphere, first, "no walk over every tuft on a rebuild");
 
   const blended = await placeHarness([new THREE.MeshBasicMaterial(), new THREE.MeshBasicMaterial({ transparent: true })]);
-  blended.h.placeGroundCover("B.m2", { matrices, count: 4 }, client);
+  blended.h.placeGroundCover("B.m2", { matrices, count: 4, dirtyFrom: 0, dirtyTo: 4 }, client);
   const mesh = blended.h.groundCoverMeshes.get("B.m2").mesh;
   mesh.computeBoundingSphere();
   moved();
-  blended.h.placeGroundCover("B.m2", { matrices, count: 4 }, client);
+  blended.h.placeGroundCover("B.m2", { matrices, count: 4, dirtyFrom: 0, dirtyTo: 4 }, client);
   assert.equal(mesh.boundingSphere, null, "its depth among the blended draws follows the field");
 
   // Why an opaque draw's depth does not matter: three orders opaque draws by material before depth, and these
@@ -502,6 +777,8 @@ test("an opaque model keeps its first sphere over rebuilds; a blended one has th
     "this.#builtModels, buildKey", "entry.mesh.instanceMatrix.array !== batch.matrices",
     "new THREE.InstancedMesh(built.geometry, built.materials, 0)",
     "mesh.instanceMatrix = new THREE.InstancedBufferAttribute(batch.matrices, 16)",
+    "batch.dirtyFrom = 0", "mesh.count = batch.count", "if (batch.dirtyTo > batch.dirtyFrom)",
+    "matrices.addUpdateRange(batch.dirtyFrom * 16, (batch.dirtyTo - batch.dirtyFrom) * 16)",
     "matrices.clearUpdateRanges()", "matrices.addUpdateRange(0, batch.count * 16)", "matrices.needsUpdate = true",
     "if (!instanceableBuild(entry.built.materials)) mesh.boundingSphere = null"], "the draw over the field's buffer");
   const three = await import("node:fs/promises").then((fs) => fs.readFile(
@@ -515,7 +792,8 @@ test("the renderer scatters into matrices with the previous field handed back, a
   const update = await rendererMember("#updateGroundCover");
   assertOrder(update, ["this.#groundCoverField = scatterGroundCoverMatrices({", "cells: this.#groundCoverCells",
     "radius: radius + GROUND_COVER_MARGIN", "cap: Math.round(GROUND_COVER_BUDGET * this.#groundCoverDensity)",
-    "}, this.#groundCoverField);", "if (!this.#groundCoverField.models.has(key)) this.#dropGroundCoverMesh(key)",
+    "}, this.#groundCoverField, (path) => this.#groundCoverKeepsOrder(path));",
+    "if (!this.#groundCoverField.models.has(key)) this.#dropGroundCoverMesh(key)",
     "for (const [path, batch] of this.#groundCoverField.models) this.#placeGroundCover(path, batch, client)"],
   "one scatter, then the draws in the field's model order");
   assert.ok(!update.includes("scatterGroundCover("), "the number-array field is not built beside it");

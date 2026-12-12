@@ -86,7 +86,7 @@ import {
   type GroundCoverBatch, type GroundCoverClient,
 } from "../terrain/GroundCover.js";
 import {
-  scatterGroundCoverMatrices, type GroundCoverMatrixBatch, type GroundCoverMatrixField,
+  GROUND_COVER_UPDATE_RANGES, scatterGroundCoverMatrices, type GroundCoverMatrixBatch, type GroundCoverMatrixField,
 } from "../terrain/GroundCoverMatrixField.js"; // 12.12 (ENV-6)
 import { createGroundCoverFadeUniforms, type GroundCoverFadeUniforms } from "../terrain/GroundCoverFade.js";
 import { skyboxAnimationTimeMs } from "../lighting/LightClient.js";
@@ -13819,9 +13819,11 @@ export class WorldRenderer3D {
       }
       const scatterAt = this.#budgetProbe?.begin() ?? 0; // P2-09a: the ground cover row (no limit of its own)
       // 12.12 (ENV-6): the field comes as instance matrices, copied from what each cell composed
-      // once (GroundCoverMatrixField.ts) — the floats, their order and the models' order are the
-      // ones `scatterGroundCover` with a deferred fade and the matrix writer gave. The previous
-      // field's buffers are written over rather than made again, and they are the draws' own.
+      // once (GroundCoverMatrixField.ts) — the tufts and the models' order are the ones
+      // `scatterGroundCover` with a deferred fade and the matrix writer gave. The previous field's
+      // buffers are the draws' own and are built upon: an opaque model's tufts stay in their slots
+      // while their cell stays in the field, so a rebuild writes the cells that came and went; a
+      // blended model's tufts are written over in the walk's order, which its draw shows.
       this.#groundCoverField = scatterGroundCoverMatrices({
         cells: this.#groundCoverCells,
         recipe: groundCoverRecipeSource(cover, map),
@@ -13837,7 +13839,7 @@ export class WorldRenderer3D {
         // is more tufts, not the same tufts cut off closer. Nearest-first still owns the far edge.
         cap: Math.round(GROUND_COVER_BUDGET * this.#groundCoverDensity),
         heightAt: sample,
-      }, this.#groundCoverField);
+      }, this.#groundCoverField, (path) => this.#groundCoverKeepsOrder(path));
       this.#budgetProbe?.end(FRAME_BUDGET.groundCover, scatterAt);
       this.#groundCoverPending.clear();
       for (const key of [...this.#groundCoverMeshes.keys()]) {
@@ -13852,6 +13854,18 @@ export class WorldRenderer3D {
         if (batch) this.#placeGroundCover(path, batch, client);
       }
     }
+  }
+
+  /**
+   * 12.12 (ENV-6): whether a rebuild has to write this model's tufts over in the walk's order.
+   * Instances blend in buffer order, so a blended model shows the order of its tufts and keeps it.
+   * An opaque or alpha-tested one does not: the depth test decides its picture, and its tufts stay
+   * in their slots between rebuilds (GroundCoverSlots.ts). A model with no draw yet is not known
+   * to be either and is kept in order until it has one.
+   */
+  #groundCoverKeepsOrder(path: string): boolean {
+    const entry = this.#groundCoverMeshes.get(path);
+    return entry === undefined || !instanceableBuild(entry.built.materials);
   }
 
   /** One model's share of the field, as a single instanced draw. */
@@ -13895,15 +13909,29 @@ export class WorldRenderer3D {
       entry = { mesh, built };
       this.#groundCoverMeshes.set(path, entry);
       this.#groundCoverGroup.add(mesh);
+      // three sends the whole of a new buffer when it first draws the mesh.
+      batch.dirtyFrom = 0;
+      batch.dirtyTo = 0;
     }
     const mesh = entry.mesh;
     mesh.count = batch.count;
-    // Only the tufts of this field are sent: the buffer's capacity is a power of two, and what
-    // lies past `count` is never drawn. On the bench route that is 2.4 MB a rebuild against 4.7.
+    // Only what the rebuilds wrote is sent, and of that nothing past `count`, which is never drawn
+    // (the buffer's capacity is a power of two). three sends the listed ranges when it next draws
+    // the mesh and clears the list then, so the span of a rebuild whose mesh was not drawn waits
+    // in the list. A list grown long (a mesh out of sight for many rebuilds) becomes the field
+    // whole: every slot below `count` was either sent before or is in that range.
     const matrices = mesh.instanceMatrix;
-    matrices.clearUpdateRanges();
-    matrices.addUpdateRange(0, batch.count * 16);
-    matrices.needsUpdate = true;
+    if (batch.dirtyTo > batch.dirtyFrom) {
+      if (matrices.updateRanges.length < GROUND_COVER_UPDATE_RANGES) {
+        matrices.addUpdateRange(batch.dirtyFrom * 16, (batch.dirtyTo - batch.dirtyFrom) * 16);
+      } else {
+        matrices.clearUpdateRanges();
+        matrices.addUpdateRange(0, batch.count * 16);
+      }
+      batch.dirtyFrom = 0;
+      batch.dirtyTo = 0;
+      matrices.needsUpdate = true;
+    }
     // Nothing culls this mesh (`frustumCulled` is off, for the draw and the shadow pass alike);
     // the one reader of its sphere is three's sort, which takes a draw's depth from the centre.
     // That depth orders blended draws among themselves, so a blended model's sphere is dropped for
