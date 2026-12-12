@@ -53,6 +53,7 @@ export { terrainGeometryData, terrainHeightField, terrainNormals, surfaceNormal,
 import { TerrainStreamingWindow, type TerrainStreamingPlan } from "../terrain/TerrainStreaming.js";
 import { TerrainDetailWindowState, detailedGroundReach, type ChunkRect } from "../terrain/TerrainDetailWindow.js"; // 15.11 (7.08 slice B)
 import { ProgramWarmup, programWarmupKind, WarmHold, type ProgramWarmupKind } from "./ProgramWarmup.js";
+import { EffectProgramGate } from "./EffectProgramGate.js";
 import { useFloatUniformSetters } from "./FloatUniformSetters.js";
 import { ShaderProgramTrace, type ShaderProgramEvent } from "./ShaderProgramTrace.js";
 import { EnvironmentGridIndex } from "../environment/EnvironmentGridIndex.js";
@@ -1164,6 +1165,11 @@ const WMO_WARM_HOLD_FRAMES = 30;
 const INSTANCE_WARM_HOLD_FRAMES = 30;
 /** Cap on how long a new doodad, game-object visual or emitter set waits for its programs. */
 const VISUAL_WARM_HOLD_FRAMES = 30;
+/**
+ * 12.12 (12.11): how often the effects of the air are handed to the warm pass again. A registration renews the
+ * place of an effect that has not been shown yet among the programs the warm pass keeps linked.
+ */
+const ATMOSPHERE_PROGRAM_RENEW_MS = 5000;
 /**
  * Frames a unit's new body — or a weapon, helmet or mount hung on a unit already on screen — waits
  * hidden for its programs before it is drawn anyway (the old first-draw cost). See
@@ -4148,6 +4154,10 @@ export class WorldRenderer3D {
   readonly #renderer: THREE.WebGLRenderer;
   /** Programs of newly built content, compiled before the frame that would have paid for them. */
   readonly #programWarmup: ProgramWarmup;
+  /** 12.12 (12.11): the effects of the air and the weather, out of the draw until their programs are linked. */
+  readonly #effectProgramGate: EffectProgramGate;
+  #atmosphereProgramsRevision = -1;
+  #atmosphereProgramsAt = Number.NEGATIVE_INFINITY;
   /** The same, for the two leaf scenes: neither shares the world pass's fog or lights. */
   readonly #skyWarmup: ProgramWarmup;
   readonly #overlayWarmup: ProgramWarmup;
@@ -5471,6 +5481,7 @@ export class WorldRenderer3D {
     this.#scene.add(this.#farLightGlows.mesh); // 22.10 (7.46)
     this.#scene.add(this.#doodadFade.group); // 15.11 (7.66 last stretch, fade9)
     this.#programWarmup =new ProgramWarmup(this.#renderer, this.#scene);
+    this.#effectProgramGate = new EffectProgramGate(this.#programWarmup);
     // The two leaf scenes compile their own variants — neither has the world's fog — and both are
     // first drawn at a moment the player is looking: a zone's LightSkybox appears on a flight path,
     // the underwater pass on the first dive. The dome and the overlay triangle are the only
@@ -7475,7 +7486,7 @@ export class WorldRenderer3D {
         },
       ));
       this.#scene.add(this.#weather.object);
-      this.#programWarmup.registerObject(this.#weather.object);
+      this.#effectProgramGate.track(this.#weather.object); // 12.12 (12.11): held until its program is linked
     }
     this.#weather.set(
       this.#indoors ? { ...this.#weatherFade, density: 0 } : this.#weatherFade,
@@ -7548,6 +7559,21 @@ export class WorldRenderer3D {
   #atmosphereTerrain: TerrainClient | undefined;
   #atmosphereMap: number | undefined;
 
+  /**
+   * 12.12 (12.11): the effects of the air, and the weather cloud whose material the atmosphere may swap, go
+   * through the program gate (EffectProgramGate.ts) whenever the controller made or swapped something, and again
+   * every few seconds, so the warm pass keeps the programs of an effect that has not been shown yet.
+   */
+  #trackAtmospherePrograms(atmosphere: AtmosphereEffects, now: number): void {
+    const revision = atmosphere.objectsRevision;
+    const due = now - this.#atmosphereProgramsAt > ATMOSPHERE_PROGRAM_RENEW_MS || now < this.#atmosphereProgramsAt;
+    if (revision === this.#atmosphereProgramsRevision && !due) return;
+    this.#atmosphereProgramsRevision = revision;
+    this.#atmosphereProgramsAt = now;
+    for (const object of atmosphere.objects) this.#effectProgramGate.track(object);
+    if (this.#weather) this.#effectProgramGate.track(this.#weather.object);
+  }
+
   #updateAtmosphere(
     player: { x: number; y: number; z: number }, map: number | undefined,
     heightAt: HeightSampler | undefined, terrainClient: TerrainClient | undefined, now: number, elapsed: number,
@@ -7609,6 +7635,7 @@ export class WorldRenderer3D {
     const room = this.#cameraWmoSurface;
     frame.cameraRoom = room ? { modelName: room.placement.modelName, groupFlags: room.groupFlags } : undefined;
     atmosphere.update(frame);
+    this.#trackAtmospherePrograms(atmosphere, now);
     // The rain veil: the zone fog pulled in while it rains (0 while rainStreaks is OFF). The fog
     // was restored from the zone's Light.dbc values at the top of this submission, so this never
     // accumulates; interior WMO fog has its own uniforms and is left alone.
@@ -8385,6 +8412,9 @@ export class WorldRenderer3D {
     this.#unitPartWarmHolds.clear();
     this.#visualWarmHold.clear();
     this.#effectWarmHold.clear();
+    this.#effectProgramGate.clear(); // 12.12 (12.11)
+    this.#atmosphereProgramsRevision = -1;
+    this.#atmosphereProgramsAt = Number.NEGATIVE_INFINITY;
     this.#wmoHeldFar.clear(); // P2-02b
     this.#skyWarmup.reset();
     this.#overlayWarmup.reset();
@@ -9639,6 +9669,7 @@ export class WorldRenderer3D {
     this.#releaseWarmWmoGroups();
     this.#visualWarmHold.release();
     this.#effectWarmHold.release();
+    this.#effectProgramGate.release(); // 12.12 (12.11)
     this.#releaseWarmInstances();
     this.#releaseWarmUnits();
     this.#skyWarmup.tick(this.#camera);

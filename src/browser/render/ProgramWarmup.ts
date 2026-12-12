@@ -68,8 +68,11 @@ interface PendingWarmup {
   retention: ProgramWarmupRetention;
 }
 
-/** The object classes whose programs differ by their defines. */
-export type ProgramWarmupKind = "mesh" | "skinned" | "instanced" | "instanced-colour";
+/**
+ * The object classes whose programs differ by their defines. 12.12 (12.11): `points` — a point cloud's program
+ * is its own (three reads `isPoints` for the key), and the clouds in the air are shown long after they are built.
+ */
+export type ProgramWarmupKind = "mesh" | "skinned" | "instanced" | "instanced-colour" | "points";
 
 /**
  * Which retained-program budget a registration is charged to.
@@ -205,6 +208,7 @@ export function programWarmupKind(object: THREE.Object3D): ProgramWarmupKind | u
   }
   if ((object as THREE.SkinnedMesh).isSkinnedMesh) return "skinned";
   if ((object as THREE.Mesh).isMesh) return "mesh";
+  if ((object as THREE.Points).isPoints) return "points";
   return undefined;
 }
 
@@ -226,6 +230,7 @@ export function programWarmupProxy(
     return proxy;
   }
   if (kind === "skinned") return new THREE.SkinnedMesh(geometry, material);
+  if (kind === "points") return new THREE.Points(geometry, material);
   return new THREE.Mesh(geometry, material);
 }
 
@@ -735,6 +740,7 @@ export class ProgramWarmup {
     kind: ProgramWarmupKind,
   ): void {
     if (this.#renderer.shadowMap?.enabled !== true) return;
+    if (kind === "points") return; // no point cloud of this client casts a shadow
     if (this.#depthVariants.size >= PROGRAM_WARMUP_DEPTH_VARIANTS) return;
     const depth = shadowDepthStandIn(material, (mesh as THREE.Mesh | undefined)?.customDepthMaterial); // P2-03a
     if (!depth) return;

@@ -214,6 +214,8 @@ export class AtmosphereEffects {
   #splashTexture: THREE.Texture | undefined;
   #lightning: Lightning | undefined;
   #motes: AmbientMotes | undefined;
+  /** 12.12 (12.11): grows whenever this controller adds an object to the scene or swaps the weather cloud's material. */
+  #objectsRevision = 0;
   #wetness = 0;
   #haze = 0;
   #backlight = 0;
@@ -431,6 +433,7 @@ export class AtmosphereEffects {
       this.#enhancedMaterial = createEnhancedWeatherMaterial(weather.uniforms, this.#enhancedUniforms);
       this.#enhancedFor = weather;
       weather.setMaterialOverride(this.#enhancedMaterial);
+      this.#objectsRevision++; // the cloud draws with a material nothing has linked yet
     }
     const kind = weather.drawnKind;
     enhancedWeatherParams(kind, this.wind.direction.x, this.wind.direction.y, this.wind.strength,
@@ -469,7 +472,7 @@ export class AtmosphereEffects {
   }
 
   #updateZone(frame: AtmosphereFrame): void {
-    const zone = this.#zone ??= new ZoneAtmosphere(this.#scene, this.#gateway);
+    const zone = this.#zone ??= new ZoneAtmosphere(this.#scene, this.#gateway, () => { this.#objectsRevision++; });
     zone.strength = this.#profile.zoneStrength;
     const z = this.#zoneFrame ??= {
       map: undefined, worldX: 0, worldY: 0, feet: frame.feet, probe: undefined, trees: 0, cameraRoom: undefined,
@@ -513,6 +516,7 @@ export class AtmosphereEffects {
 
   #adopt<T>(owner: T, object: (owner: T) => THREE.Object3D = (o) => (o as { object: THREE.Object3D }).object): T {
     this.#scene.add(object(owner));
+    this.#objectsRevision++;
     return owner;
   }
 
@@ -557,6 +561,14 @@ export class AtmosphereEffects {
     this.#scene.remove(this.#motes.group);
     this.#motes.dispose();
     this.#motes = undefined;
+  }
+
+  /**
+   * 12.12 (12.11): changes whenever `objects`, or the material the weather cloud is drawn with, may have changed.
+   * The renderer reads it every frame and walks `objects` only when it moved (`EffectProgramGate`).
+   */
+  get objectsRevision(): number {
+    return this.#objectsRevision;
   }
 
   /** Objects currently owned, for warmup registration and diagnostics. */

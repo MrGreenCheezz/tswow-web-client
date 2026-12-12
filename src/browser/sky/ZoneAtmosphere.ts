@@ -179,6 +179,7 @@ export class ZoneAtmosphere {
   readonly sample: ZoneSample = emptyZoneSample();
   readonly #scene: THREE.Scene;
   readonly #colourUrl: (map: number) => string | undefined;
+  readonly #adopted: (() => void) | undefined;
   #mist: GroundMist | undefined;
   #dust: ZoneDust | undefined;
   #strength = 1;
@@ -197,9 +198,13 @@ export class ZoneAtmosphere {
     windX: 0, windZ: 0, light: this.#mistColour, sunColour: this.#glowColour, sunDirection: new THREE.Vector3(0, 1, 0), glow: 0,
   };
 
-  /** `gateway` answers the gateway's origin (empty or undefined until the world has one). */
-  constructor(scene: THREE.Scene, gateway: () => string | undefined) {
+  /**
+   * `gateway` answers the gateway's origin (empty or undefined until the world has one). `adopted` is called
+   * each time an object of this controller enters the scene (12.12, 12.11).
+   */
+  constructor(scene: THREE.Scene, gateway: () => string | undefined, adopted?: () => void) {
     this.#scene = scene;
+    this.#adopted = adopted;
     this.#colourUrl = (map) => {
       const base = gateway();
       return base ? withGeneration(`${base}/horizon/${map}/colour.png`) : undefined;
@@ -309,6 +314,7 @@ export class ZoneAtmosphere {
 
   #adopt<T extends { object: THREE.Object3D }>(owner: T): T {
     this.#scene.add(owner.object);
+    this.#adopted?.(); // 12.12 (12.11): the owner hands the new object to the warm pass
     return owner;
   }
 
