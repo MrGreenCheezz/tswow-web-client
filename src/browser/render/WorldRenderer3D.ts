@@ -57,6 +57,8 @@ import { EffectProgramGate } from "./EffectProgramGate.js";
 import { useFloatUniformSetters } from "./FloatUniformSetters.js";
 import { ShaderProgramTrace, type ShaderProgramEvent } from "./ShaderProgramTrace.js";
 import { EnvironmentGridIndex } from "../environment/EnvironmentGridIndex.js";
+import { environmentListSegments } from "../environment/EnvironmentPlacementMerge.js";
+import { EnvironmentSegmentIndex, type EnvironmentPoolIndex, type EnvironmentSegmentParts } from "../environment/EnvironmentSegmentIndex.js";
 import { environmentVegetationKind } from "../environment/EnvironmentNames.js"; // 05.10-A7b-0 1.23
 import {
   gameObjectWithinAdmissionRange, selectGameObjectAdmissionWithTransports, transportWmoViewer,
@@ -5278,7 +5280,9 @@ export class WorldRenderer3D {
     return key !== undefined && this.#terrains.get(key)?.mesh.visible === true;
   };
   #environmentObjects: readonly EnvironmentObject[] | undefined;
-  #environmentSpatialIndex: EnvironmentGridIndex | undefined;
+  #environmentSpatialIndex: EnvironmentPoolIndex | undefined;
+  /** 13.12 (12.11): the grid index of each run of the placement list, kept while the run's array lives. */
+  readonly #environmentSegmentParts: EnvironmentSegmentParts = new WeakMap();
   /** One `InstancedMesh` per repeated doodad model, and the placements it stands in for. */
   /** Bucket lists reused across `#updateInstances` rebuilds; see there. */
   readonly #instanceBuckets = new Map<string, RenderedEnvironment[]>();
@@ -12669,7 +12673,11 @@ export class WorldRenderer3D {
     if (objects !== this.#environmentObjects) {
       this.#environmentObjects = objects;
       // P2-04a: the grid index answers exactly as EnvironmentSpatialIndex (its reference) does.
-      this.#environmentSpatialIndex = new EnvironmentGridIndex(objects);
+      // 13.12 (12.11): a list that came in runs, one a tile, is indexed a run at a time: the runs of
+      // the tiles that stayed keep their part, and the answers are those of one index over the list.
+      const segments = environmentListSegments(objects);
+      this.#environmentSpatialIndex = (segments ? EnvironmentSegmentIndex.over(segments, this.#environmentSegmentParts) : undefined)
+        ?? new EnvironmentGridIndex(objects);
       this.#environmentGeneration++;
     }
     if (shouldReselect(this.#environmentCandidatesAt, player, this.#environmentGeneration)) {

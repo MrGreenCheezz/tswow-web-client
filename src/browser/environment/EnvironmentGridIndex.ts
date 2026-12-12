@@ -34,6 +34,33 @@ function packedKey(x: number, y: number): number | undefined {
     ? (x + PACK_LIMIT) * PACK_STRIDE + (y + PACK_LIMIT) : undefined;
 }
 
+/**
+ * The cell rectangle a query covers; undefined for a query the index answers with everything it
+ * holds (bad input, a cell size that is not one, a rectangle too wide to walk).
+ */
+export function environmentQueryCells(x: number, y: number, range: number, cellSize: number): CellCoverage | undefined {
+  if (!validQuery(x, y, range) || !Number.isFinite(cellSize)) return undefined;
+  const minX = x - range;
+  const maxX = x + range;
+  const minY = y - range;
+  const maxY = y + range;
+  if (!Number.isFinite(minX) || !Number.isFinite(maxX) || !Number.isFinite(minY) || !Number.isFinite(maxY)) return undefined;
+  const minCellX = cellIndex(minX, cellSize);
+  const maxCellX = cellIndex(maxX, cellSize);
+  const minCellY = cellIndex(minY, cellSize);
+  const maxCellY = cellIndex(maxY, cellSize);
+  if (!Number.isSafeInteger(minCellX) || !Number.isSafeInteger(maxCellX)
+    || !Number.isSafeInteger(minCellY) || !Number.isSafeInteger(maxCellY)) return undefined;
+  const xCount = maxCellX - minCellX + 1;
+  const yCount = maxCellY - minCellY + 1;
+  if (!Number.isSafeInteger(xCount) || !Number.isSafeInteger(yCount)
+    || xCount <= 0 || yCount <= 0
+    || xCount > MAX_QUERY_CELLS || yCount > MAX_QUERY_CELLS || xCount > MAX_QUERY_CELLS / yCount) {
+    return undefined;
+  }
+  return { minX: minCellX, maxX: maxCellX, minY: minCellY, maxY: maxCellY, count: xCount * yCount };
+}
+
 export class EnvironmentGridIndex {
   readonly #objects: readonly EnvironmentObject[];
   readonly #cellSize: number;
@@ -150,27 +177,13 @@ export class EnvironmentGridIndex {
     return result;
   }
 
+  /** How many cell entries the index holds: every placement outside the fallback list, once a cell. */
+  get indexedEntryCount(): number {
+    return this.#ordinals.length;
+  }
+
   #queryCells(x: number, y: number, range: number): CellCoverage | undefined {
-    if (!validQuery(x, y, range) || !Number.isFinite(this.#cellSize)) return undefined;
-    const minX = x - range;
-    const maxX = x + range;
-    const minY = y - range;
-    const maxY = y + range;
-    if (!Number.isFinite(minX) || !Number.isFinite(maxX) || !Number.isFinite(minY) || !Number.isFinite(maxY)) return undefined;
-    const minCellX = cellIndex(minX, this.#cellSize);
-    const maxCellX = cellIndex(maxX, this.#cellSize);
-    const minCellY = cellIndex(minY, this.#cellSize);
-    const maxCellY = cellIndex(maxY, this.#cellSize);
-    if (!Number.isSafeInteger(minCellX) || !Number.isSafeInteger(maxCellX)
-      || !Number.isSafeInteger(minCellY) || !Number.isSafeInteger(maxCellY)) return undefined;
-    const xCount = maxCellX - minCellX + 1;
-    const yCount = maxCellY - minCellY + 1;
-    if (!Number.isSafeInteger(xCount) || !Number.isSafeInteger(yCount)
-      || xCount <= 0 || yCount <= 0
-      || xCount > MAX_QUERY_CELLS || yCount > MAX_QUERY_CELLS || xCount > MAX_QUERY_CELLS / yCount) {
-      return undefined;
-    }
-    return { minX: minCellX, maxX: maxCellX, minY: minCellY, maxY: maxCellY, count: xCount * yCount };
+    return environmentQueryCells(x, y, range, this.#cellSize);
   }
 
   #queryWithinCells({ minX, maxX, minY, maxY }: CellCoverage): EnvironmentSpatialQuery {

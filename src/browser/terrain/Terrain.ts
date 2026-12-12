@@ -1065,18 +1065,12 @@ export class EnvironmentClient {
   #footprintCount = 0;
   #objectsCache: EnvironmentObject[] = [];
   /**
-   * 22.10 (7.34): the last merged placement per id and the map it was merged for. Unlike
-   * `#objectsCache` it survives an eviction, which is when a spanning placement's copy leaves.
+   * 22.10 (7.34), 13.12 (12.11): the merged list, the placement it holds per id and the tile lists
+   * it was merged from (`EnvironmentPlacementMerge.ts`), and the map they belong to. Unlike
+   * `#objectsCache` they survive an eviction, which is when a spanning placement's copy leaves.
    */
-  #placements = new Map<number, EnvironmentObject>();
+  readonly #merge = new EnvironmentPlacementMerge();
   #placementsMap: number | undefined;
-  /**
-   * 13.12 (12.11): the tile lists `#placements` was merged from, in footprint order, and the array
-   * that merge gave. Valid while `#placementsMap` names the map; an eviction empties `#objectsCache`
-   * but not these.
-   */
-  #mergedSources: readonly (readonly EnvironmentObject[])[] = [];
-  #merged: EnvironmentObject[] = [];
   #resourceFrameCommitted = false;
   #disposed = false;
   readonly #loadControllers = new Set<AbortController>();
@@ -1283,10 +1277,8 @@ export class EnvironmentClient {
     this.#animationDrainScheduled = false;
     this.#objectsMap = undefined; // P1-13a
     this.#objectsCache = [];
-    this.#placements = new Map(); // 22.10 7.34
+    this.#merge.reset(); // 22.10 7.34
     this.#placementsMap = undefined;
-    this.#mergedSources = [];
-    this.#merged = [];
     this.onStatus = undefined;
   }
 
@@ -1443,34 +1435,14 @@ export class EnvironmentClient {
     }
     this.#objectsMap = map;
     this.#objectsGeneration = this.#generation;
-    // 13.12 (12.11): the list is a function of the tiles that hold placements, in footprint order,
-    // and of the list merged before. A tile that entered the footprint and has not landed, one that
-    // landed empty or absent, and an eviction outside the footprint change none of those lists, and
-    // merging them again gives the same objects in the same order. Hand back the same array: the
-    // renderer rebuilds its index and reselects on a new one. On the bench route 6 merges of 21 were
-    // of this kind, each followed by the real one a few frames later when the tile landed.
-    if (this.#placementsMap === map && sameTileLists(sources, this.#mergedSources)) {
-      this.#objectsCache = this.#merged;
-      return this.#objectsCache;
+    // 13.12 (12.11): the list is a function of the tile lists that hold placements, in footprint
+    // order, and of the list merged before; another map owes nothing to it. The same lists are the
+    // same array, and a tile that came or went costs what it holds, not the whole footprint.
+    if (this.#placementsMap !== map) {
+      this.#merge.reset();
+      this.#placementsMap = map;
     }
-    const objects = new Map<number, EnvironmentObject>();
-    for (const tile of sources) for (const object of tile) objects.set(object.id, object);
-    // 22.10 (7.34): a placement spanning tiles is listed in each under one id with equal fields —
-    // Stormwind's city WMO in 16. The last footprint tile used to win, so one landing or leaving
-    // handed the renderer another, equal copy; the renderer rebuilds a placement whose object
-    // changed, and the whole city vanished for a moment at a fixed line. Keep the object it had.
-    if (this.#placementsMap === map) {
-      const previous = this.#placements;
-      for (const [id, object] of objects) {
-        const before = previous.get(id);
-        if (before !== undefined && before !== object && sameEnvironmentPlacement(before, object)) objects.set(id, before);
-      }
-    }
-    this.#placements = objects;
-    this.#placementsMap = map;
-    this.#mergedSources = sources;
-    this.#merged = [...objects.values()];
-    this.#objectsCache = this.#merged;
+    this.#objectsCache = this.#merge.update(sources);
     return this.#objectsCache;
   }
 
@@ -2661,15 +2633,6 @@ export class EnvironmentClient {
   }
 }
 
-/** 13.12 (12.11): whether two merges read the same tile lists in the same order. */
-function sameTileLists(
-  a: readonly (readonly EnvironmentObject[])[], b: readonly (readonly EnvironmentObject[])[],
-): boolean {
-  if (a.length !== b.length) return false;
-  for (let index = 0; index < a.length; index++) if (a[index] !== b[index]) return false;
-  return true;
-}
-
 /** P1-13a: whether the first `count` cells of two footprint buffers are equal. */
 function sameCells(left: Int32Array, right: Int32Array, count: number): boolean {
   for (let index = 0; index < count; index++) {
@@ -3058,7 +3021,7 @@ import {
   EnvironmentTileDecodeClient, VISUAL_TILE_ROUTE_VERSION, environmentTileLosses, // 05.10-A7b-1
 } from "../environment/EnvironmentTileDecode.js";
 import { environmentTileGeneratorCut } from "../environment/EnvironmentTileDecode.js"; // 05.10-A7b-9
-import { sameEnvironmentPlacement } from "../environment/EnvironmentPlacementIdentity.js"; // 22.10 7.34
+import { EnvironmentPlacementMerge } from "../environment/EnvironmentPlacementMerge.js"; // 22.10 7.34, 13.12
 import type { EnvironmentModelState, EnvironmentTileLossCounts } from "../units/StandIn.js"; // 05.10-A7b-9
 // The same ladder, from the file that measured it: a model the gateway has to build out of the
 // archives fails in exactly the way a body texture does, and two different waits would be two
