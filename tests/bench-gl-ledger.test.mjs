@@ -42,6 +42,16 @@ test("the bytes of a call are its array, its image or the storage it asks for", 
   assert.equal(glPayloadBytes("bufferData", [0, 1024, 0]), 1024);
   assert.equal(glPayloadBytes("bufferData", [0, new Float32Array(8), 0]), 32);
   assert.equal(glPayloadBytes("bufferSubData", [0, 0, new ArrayBuffer(12)]), 12);
+  // 12.12 (ENV-6): a part of a view — source offset and length in elements — is what is sent, not the view.
+  assert.equal(glPayloadBytes("bufferSubData", [0, 0, new Float32Array(64)]), 256);
+  assert.equal(glPayloadBytes("bufferSubData", [0, 0, new Float32Array(64), 0, 16]), 64);
+  assert.equal(glPayloadBytes("bufferSubData", [0, 128, new Float32Array(64), 32, 8]), 32);
+  assert.equal(glPayloadBytes("bufferSubData", [0, 0, new Float32Array(64), 48]), 64, "no length: to the view's end");
+  assert.equal(glPayloadBytes("bufferSubData", [0, 0, new Float32Array(64), 48, 0]), 64, "length 0 means the same");
+  assert.equal(glPayloadBytes("bufferSubData", [0, 0, new Float32Array(64), 60, 100]), 16, "never past the view");
+  assert.equal(glPayloadBytes("bufferSubData", [0, 0, new DataView(new ArrayBuffer(40)), 8, 12]), 12);
+  assert.equal(glPayloadBytes("bufferData", [0, new Uint16Array(100), 35048, 10, 20]), 40);
+  assert.equal(glPayloadBytes("bufferData", [0, new Uint16Array(100), 35048]), 200, "the usage is not an offset");
   assert.equal(glPayloadBytes("texStorage2D", [0, 1, 0, 16, 8]), 16 * 8 * 4);
   assert.equal(glPayloadBytes("texStorage3D", [0, 1, 0, 4, 4, 3]), 4 * 4 * 3 * 4);
   assert.equal(glPayloadBytes("compressedTexImage2D", [0, 0, 0, 8, 8, 0, new Uint8Array(40)]), 40);

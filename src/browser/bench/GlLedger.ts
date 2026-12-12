@@ -35,6 +35,16 @@ export const GL_LEDGER_CALLS: readonly string[] = [
 /** Bytes a call hands to the driver, as far as its arguments say. */
 export function glPayloadBytes(name: string, args: readonly unknown[]): number {
   if (name === "bufferData" && typeof args[1] === "number") return args[1];
+  // 12.12 (ENV-6): a buffer call may send a part of its view, counted in the view's elements —
+  // `bufferSubData(target, at, view, srcOffset, length)` and `bufferData(target, view, usage, srcOffset, length)`.
+  // That part is the payload, not the view: a ranged upload was read as the whole buffer.
+  const source = name === "bufferSubData" ? args[2] : name === "bufferData" ? args[1] : undefined;
+  if (ArrayBuffer.isView(source) && typeof args[3] === "number") {
+    const size = (source as ArrayBufferView & { BYTES_PER_ELEMENT?: number }).BYTES_PER_ELEMENT ?? 1;
+    const left = source.byteLength / size - args[3];
+    const length = args[4];
+    return Math.max(0, typeof length === "number" && length > 0 ? Math.min(length, left) : left) * size;
+  }
   if (name === "texStorage2D") return Number(args[3]) * Number(args[4]) * 4;
   if (name === "texStorage3D") return Number(args[3]) * Number(args[4]) * Number(args[5]) * 4;
   if (!/^(tex|compressedTex|buffer)/.test(name)) return 0;

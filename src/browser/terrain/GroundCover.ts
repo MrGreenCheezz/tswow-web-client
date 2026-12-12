@@ -21,6 +21,7 @@ import { TERRAIN_GRID_SIZE, type TerrainGrid } from "./Terrain.js";
 import type { RetainedResourceVisitor } from "../render/ResourceAccounting.js";
 import type { BenchmarkAsyncReadinessStats } from "../bench/RenderBenchmarkReadiness.js";
 import { withGeneration } from "../data/GatewayGeneration.js";
+import type { GroundCoverCellMatrices } from "./GroundCoverMatrixField.js";
 
 /** The file's magic, which is also its version: a later layout is `WGC2`. */
 export const GROUND_COVER_MAGIC = "WGC1";
@@ -202,6 +203,9 @@ export interface ScatterOptions {
   reuse?: GroundCoverField | undefined;
 }
 
+/** What the cell walk itself reads; the rest of `ScatterOptions` is about how a field stores its tufts. */
+export type GroundCoverWalkOptions = Omit<ScatterOptions, "reuse" | "drawRadius" | "deferDistanceFade">;
+
 /**
  * Every doodad one detail cell grows, before any window clips it.
  *
@@ -209,7 +213,12 @@ export interface ScatterOptions {
  * field four yards on shares almost all of its cells with the last one; only the window's clip,
  * its budget and the distance fade depend on where the player stands.
  */
-interface GrownCell {
+export interface GrownCell {
+  /**
+   * 12.12 (ENV-6): the tufts' instance matrices by model, derived once by GroundCoverMatrixField.ts and kept
+   * with the cell for as long as the cache keeps it.
+   */
+  matrices: GroundCoverCellMatrices | undefined;
   /** Model path per doodad in index order; undefined where the roll named a slot without one. */
   readonly paths: readonly (string | undefined)[];
   readonly x: Float64Array;
@@ -303,7 +312,7 @@ function growCell(
     yaw[index] = random01(point, 4) * Math.PI * 2;
     scale[index] = SCALE_MINIMUM + random01(point, 5) * SCALE_RANGE;
   }
-  return { paths, x, y, z, yaw, scale };
+  return { matrices: undefined, paths, x, y, z, yaw, scale };
 }
 
 /**
@@ -325,6 +334,10 @@ function growCell(
  * keeps and sorted natively, the cell cache is edited in place, and `reuse` writes over the last
  * field's own arrays: 164 KB a rebuild, all of it the sixty-odd cells a step grows, and 1.6 ms
  * against 2.6. The fields, their model order, the cache and the recipes asked for are the same.
+ *
+ * 12.12 (ENV-6): the renderer no longer builds this field. It scatters straight into instance matrices
+ * (`scatterGroundCoverMatrices`, GroundCoverMatrixField.ts) over the same cell walk, and this function
+ * stays as the plain statement of what a field is: the tests hold the two together, float for float.
  */
 export function scatterGroundCover(options: ScatterOptions): GroundCoverField {
   const field = options.reuse ?? { models: new Map(), total: 0, cellsDropped: 0, withoutHeight: 0 };
@@ -347,18 +360,103 @@ export function scatterGroundCover(options: ScatterOptions): GroundCoverField {
 }
 
 function scatterInto(field: GroundCoverField, options: ScatterOptions, window: WindowScratch): void {
-  const { centre, radius, table, perCell } = options;
+  const { centre, radius } = options;
   // A caller may widen `radius` for prefetching, but the visible field must never widen with it.
   const requestedDrawRadius = options.drawRadius ?? radius;
   const drawRadius = Number.isFinite(requestedDrawRadius)
     ? Math.max(0, Math.min(radius, requestedDrawRadius))
     : 0;
-  const cap = options.cap ?? GROUND_COVER_BUDGET;
   const batches = batchesOf(field);
   const pass = batches.begin();
+  let withoutHeight = 0;
+  const centreX = centre.x;
+  const centreY = centre.y;
+  // GPU fade keeps the build margin here and applies the live draw radius in the shader; CPU
+  // fade retains the original visible-radius cutoff.
+  const deferFade = Boolean(options.deferDistanceFade);
+  const clip = deferFade ? radius : drawRadius;
+  const clipSquared = clip * clip;
+  // Consecutive tufts often repeat a model, and then the last lookup answers without the map.
+  let lastPath: string | undefined;
+  let lastSlot: BatchSlot | undefined;
+  const walked = walkCells(options, window, (grown, room) => {
+    const { paths, x, y, z, yaw, scale } = grown;
+    let written = 0;
+    for (let index = 0; index < x.length && written < room; index++) {
+      // Clip each doodad, not just its cell. Squared, because this runs for every tuft of a
+      // forty-thousand-tuft field on each rebuild and a square root is not needed to compare.
+      const dx = x[index]! - centreX;
+      const dy = y[index]! - centreY;
+      if (dx * dx + dy * dy > clipSquared) continue;
+      const height = z[index]!;
+      if (Number.isNaN(height)) {
+        withoutHeight++;
+        continue;
+      }
+      const path = paths[index];
+      if (path === undefined) continue;
+      let slot = lastSlot;
+      if (slot === undefined || path !== lastPath) {
+        slot = batches.slot(path);
+        lastPath = path;
+        lastSlot = slot;
+      }
+      if (slot.pass !== pass) batches.open(slot);
+      // Written by index, never pushed: a reused array keeps its storage and is trimmed once.
+      const at = slot.count++;
+      const batch = slot.batch;
+      batch.x[at] = x[index]!;
+      batch.y[at] = y[index]!;
+      batch.z[at] = height;
+      batch.yaw[at] = yaw[index]!;
+      batch.scale[at] = deferFade
+        ? scale[index]!
+        : scale[index]! * groundCoverDistanceScale(hypot2(dx, dy), drawRadius);
+      written++;
+    }
+    return written;
+  });
+  batches.finish(field.models);
+  field.total = walked.total;
+  field.cellsDropped = walked.cellsDropped;
+  field.withoutHeight = withoutHeight;
+}
+
+/**
+ * 12.12 (ENV-6): the walk every scatter makes, for a caller that writes the tufts its own way
+ * (GroundCoverMatrixField.ts). The window's cells come nearest first, taken from the cache or grown and
+ * cached, and a cell met after the cap's worth of tufts is written is counted as dropped.
+ *
+ * `visit` writes one cell's tufts and returns how many it wrote. `room` is the cap less the tufts written so
+ * far: a cell's tufts are written in index order for as long as their count stays below it.
+ * The caller clips, to `radius` when its distance fade is left to the shader.
+ */
+export function visitGroundCoverCells(
+  options: GroundCoverWalkOptions,
+  visit: (cell: GrownCell, room: number) => number,
+): { total: number; cellsDropped: number } {
+  // The window arrays are shared by every walk; one started from inside a callback of another
+  // (nothing does that) gets arrays of its own rather than the ones its caller is walking.
+  const window = sharedWindowBusy ? new WindowScratch() : sharedWindow;
+  const shared = window === sharedWindow;
+  if (shared) sharedWindowBusy = true;
+  try {
+    return walkCells(options, window, visit);
+  } finally {
+    window.release();
+    if (shared) sharedWindowBusy = false;
+  }
+}
+
+function walkCells(
+  options: GroundCoverWalkOptions,
+  window: WindowScratch,
+  visit: (cell: GrownCell, room: number) => number,
+): { total: number; cellsDropped: number } {
+  const { centre, radius, table, perCell } = options;
+  const cap = options.cap ?? GROUND_COVER_BUDGET;
   let total = 0;
   let cellsDropped = 0;
-  let withoutHeight = 0;
   // Written as the negation of the old early return so that a NaN radius or cap still walks.
   if (!(radius <= 0 || cap <= 0)) {
     const centreX = centre.x;
@@ -376,16 +474,8 @@ function scatterInto(field: GroundCoverField, options: ScatterOptions, window: W
     const densityScale = Number.isFinite(options.densityScale) && (options.densityScale ?? 1) > 0
       ? options.densityScale ?? 1
       : 1;
-    // GPU fade keeps the build margin here and applies the live draw radius in the shader; CPU
-    // fade retains the original visible-radius cutoff.
-    const deferFade = Boolean(options.deferDistanceFade);
-    const clip = deferFade ? radius : drawRadius;
-    const clipSquared = clip * clip;
     const heightAt = options.heightAt;
     const order = window.order;
-    // Consecutive tufts often repeat a model, and then the last lookup answers without the map.
-    let lastPath: string | undefined;
-    let lastSlot: BatchSlot | undefined;
     for (let position = 0; position < count; position++) {
       const cellKey = order[position]!;
       if (total >= cap) {
@@ -405,46 +495,10 @@ function scatterInto(field: GroundCoverField, options: ScatterOptions, window: W
         if (cache && (grown === null || !hasNaN(grown.z))) cache.set(cellKey, grown);
       }
       if (grown === null) continue;
-
-      const { paths, x, y, z, yaw, scale } = grown;
-      for (let index = 0; index < x.length && total < cap; index++) {
-        // Clip each doodad, not just its cell. Squared, because this runs for every tuft of a
-        // forty-thousand-tuft field on each rebuild and a square root is not needed to compare.
-        const dx = x[index]! - centreX;
-        const dy = y[index]! - centreY;
-        if (dx * dx + dy * dy > clipSquared) continue;
-        const height = z[index]!;
-        if (Number.isNaN(height)) {
-          withoutHeight++;
-          continue;
-        }
-        const path = paths[index];
-        if (path === undefined) continue;
-        let slot = lastSlot;
-        if (slot === undefined || path !== lastPath) {
-          slot = batches.slot(path);
-          lastPath = path;
-          lastSlot = slot;
-        }
-        if (slot.pass !== pass) batches.open(slot);
-        // Written by index, never pushed: a reused array keeps its storage and is trimmed once.
-        const at = slot.count++;
-        const batch = slot.batch;
-        batch.x[at] = x[index]!;
-        batch.y[at] = y[index]!;
-        batch.z[at] = height;
-        batch.yaw[at] = yaw[index]!;
-        batch.scale[at] = deferFade
-          ? scale[index]!
-          : scale[index]! * groundCoverDistanceScale(hypot2(dx, dy), drawRadius);
-        total++;
-      }
+      total += visit(grown, cap - total);
     }
   }
-  batches.finish(field.models);
-  field.total = total;
-  field.cellsDropped = cellsDropped;
-  field.withoutHeight = withoutHeight;
+  return { total, cellsDropped };
 }
 
 /** The first row (column) of cells a window edge at `value` reaches, clamped to the world. */
@@ -605,7 +659,7 @@ class WindowScratch {
    * One tile's recipe, asked of the caller at most once per scatter and only when a cell the cache
    * does not know needs it — which is when, and how often, the caller was asked before.
    */
-  recipe(options: ScatterOptions, tileX: number, tileY: number): GroundCoverRecipe | undefined {
+  recipe(options: Pick<ScatterOptions, "recipe">, tileX: number, tileY: number): GroundCoverRecipe | undefined {
     const tile = tileX * 64 + tileY;
     for (let index = 0; index < this.recipeCount; index++) {
       if (this.recipeTiles[index] === tile) return this.recipeValues[index];

@@ -82,9 +82,12 @@ import { setTerrainSpecularColour, setTerrainSpecularStrength, terrainGlintDrawn
 import { liveFrameElapsed } from "./LiveFrameElapsed.js"; // 13.09 (09.12)
 import {
   GROUND_COVER_BUDGET, GROUND_COVER_MARGIN, GROUND_COVER_MAX_RADIUS, createGroundCoverCellCache,
-  groundCoverRecipeSource, hypot2, scatterGroundCover, writeGroundCoverInstanceMatrices,
-  type GroundCoverBatch, type GroundCoverClient, type GroundCoverField,
+  groundCoverRecipeSource, hypot2,
+  type GroundCoverBatch, type GroundCoverClient,
 } from "../terrain/GroundCover.js";
+import {
+  scatterGroundCoverMatrices, type GroundCoverMatrixBatch, type GroundCoverMatrixField,
+} from "../terrain/GroundCoverMatrixField.js"; // 12.12 (ENV-6)
 import { createGroundCoverFadeUniforms, type GroundCoverFadeUniforms } from "../terrain/GroundCoverFade.js";
 import { skyboxAnimationTimeMs } from "../lighting/LightClient.js";
 import { classicKeyLightDirection, classicSunDirection } from "../sky/ClassicSun.js"; // 05.10-sun
@@ -5343,7 +5346,6 @@ export class WorldRenderer3D {
   readonly #groundCoverFade = createGroundCoverFadeUniforms();
   readonly #groundCoverMeshes = new Map<string, {
     mesh: THREE.InstancedMesh;
-    capacity: number;
     built: BuiltModel;
   }>();
   #groundCover: GroundCoverClient | undefined;
@@ -5351,7 +5353,7 @@ export class WorldRenderer3D {
   #groundCoverDense = true;
   /** Multiplier over the authored per-cell density; rescatters through `#groundCoverSettings`. */
   #groundCoverDensity = 2;
-  #groundCoverField: GroundCoverField | undefined;
+  #groundCoverField: GroundCoverMatrixField | undefined;
   /** Models whose artifact has not arrived yet, retried on the frames between rebuilds. */
   readonly #groundCoverPending = new Set<string>();
   #groundCoverAt: { x: number; y: number; map: number; generation: number } | undefined;
@@ -13816,27 +13818,26 @@ export class WorldRenderer3D {
         this.#groundCoverCells = createGroundCoverCellCache();
       }
       const scatterAt = this.#budgetProbe?.begin() ?? 0; // P2-09a: the ground cover row (no limit of its own)
-      this.#groundCoverField = scatterGroundCover({
+      // 12.12 (ENV-6): the field comes as instance matrices, copied from what each cell composed
+      // once (GroundCoverMatrixField.ts) — the floats, their order and the models' order are the
+      // ones `scatterGroundCover` with a deferred fade and the matrix writer gave. The previous
+      // field's buffers are written over rather than made again, and they are the draws' own.
+      this.#groundCoverField = scatterGroundCoverMatrices({
         cells: this.#groundCoverCells,
-        // The previous field's maps and arrays are written over rather than made again: a
-        // four-yard rebuild of a 40,000-tuft field allocated 8 MB, and at a mount's pace that was
-        // three such rebuilds a second feeding the full collections the owner's recordings show.
-        reuse: this.#groundCoverField,
         recipe: groundCoverRecipeSource(cover, map),
         table,
         centre: player,
         // Generated wider than it is drawn, so that at its stalest — a whole step of walking after
         // the last rebuild — the field still reaches the radius on the side being walked towards.
+        // The shader fades the field to nothing at the drawn radius (GroundCoverFade.ts).
         radius: radius + GROUND_COVER_MARGIN,
-        drawRadius: radius,
-        deferDistanceFade: true,
         perCell: this.#groundCoverDense,
         densityScale: this.#groundCoverDensity,
         // The cap scales with the density for the same reason the density does: a thicker meadow
         // is more tufts, not the same tufts cut off closer. Nearest-first still owns the far edge.
         cap: Math.round(GROUND_COVER_BUDGET * this.#groundCoverDensity),
         heightAt: sample,
-      });
+      }, this.#groundCoverField);
       this.#budgetProbe?.end(FRAME_BUDGET.groundCover, scatterAt);
       this.#groundCoverPending.clear();
       for (const key of [...this.#groundCoverMeshes.keys()]) {
@@ -13854,7 +13855,7 @@ export class WorldRenderer3D {
   }
 
   /** One model's share of the field, as a single instanced draw. */
-  #placeGroundCover(path: string, batch: GroundCoverBatch, client: EnvironmentClient | undefined): void {
+  #placeGroundCover(path: string, batch: GroundCoverMatrixBatch, client: EnvironmentClient | undefined): void {
     const model = client?.model(path, "background");
     if (!model?.wvm) {
       // Asked for once by `model()` itself; this only remembers to look again next frame.
@@ -13875,10 +13876,15 @@ export class WorldRenderer3D {
       this.#experimentalShaderProfile.vegetationWind, this.#groundCoverFade,
     );
     let entry = this.#groundCoverMeshes.get(path);
-    if (!entry || entry.capacity < batch.x.length) {
+    // 12.12 (ENV-6): the draw's instance buffer is the field's own, so a rebuild's matrices are
+    // written once and not copied here. The field replaces a buffer only when the model outgrows
+    // it (in powers of two, as `instanceCapacity` grows a draw), and the draw is rebuilt then.
+    if (!entry || entry.mesh.instanceMatrix.array !== batch.matrices) {
       this.#dropGroundCoverMesh(path);
-      const capacity = instanceCapacity(batch.x.length);
-      const mesh = new THREE.InstancedMesh(built.geometry, built.materials, capacity);
+      // Built for no copies and then given the field's buffer, rather than a buffer of its own
+      // that three would fill with identity matrices only for it to be thrown away.
+      const mesh = new THREE.InstancedMesh(built.geometry, built.materials, 0);
+      mesh.instanceMatrix = new THREE.InstancedBufferAttribute(batch.matrices, 16);
       // One sphere over a field that surrounds the camera is no use to anybody, and the field is
       // rebuilt on a step rather than per frame, so there is nothing for culling to save.
       mesh.frustumCulled = false;
@@ -13886,20 +13892,28 @@ export class WorldRenderer3D {
       // Tufts standing in a tree's shadow take it too; they never cast (see #syncSceneryShadows).
       mesh.receiveShadow = this.#sceneryShadowsApplied;
       this.#programWarmup.registerObject(mesh);
-      entry = { mesh, capacity, built };
+      entry = { mesh, built };
       this.#groundCoverMeshes.set(path, entry);
       this.#groundCoverGroup.add(mesh);
     }
-    // Straight into the instance buffer: the same sixteen numbers `groundCoverMatrix` composes,
-    // without a `Matrix4` compose and a `setMatrixAt` copy per tuft (1.0 ms against 1.6 ms for
-    // 40,000, and no garbage). The capacity check above is what keeps the writer in range.
-    entry.mesh.count = writeGroundCoverInstanceMatrices(batch, entry.mesh.instanceMatrix.array as Float32Array);
-    entry.mesh.instanceMatrix.needsUpdate = true;
-    // `setMatrixAt` does not invalidate it, and three keeps the first one it computed. Nothing
-    // culls this mesh (`frustumCulled` is off, for the draw and the shadow pass alike), so the
-    // sphere is left for whoever first asks — three computes a null one on demand — rather than
-    // walking every tuft on each four-yard rebuild.
-    entry.mesh.boundingSphere = null;
+    const mesh = entry.mesh;
+    mesh.count = batch.count;
+    // Only the tufts of this field are sent: the buffer's capacity is a power of two, and what
+    // lies past `count` is never drawn. On the bench route that is 2.4 MB a rebuild against 4.7.
+    const matrices = mesh.instanceMatrix;
+    matrices.clearUpdateRanges();
+    matrices.addUpdateRange(0, batch.count * 16);
+    matrices.needsUpdate = true;
+    // Nothing culls this mesh (`frustumCulled` is off, for the draw and the shadow pass alike);
+    // the one reader of its sphere is three's sort, which takes a draw's depth from the centre.
+    // That depth orders blended draws among themselves, so a blended model's sphere is dropped for
+    // three to compute again from the new field, as before. Opaque draws are ordered by material
+    // first and by depth only between two draws of one material; these materials are built for
+    // ground cover alone (the build key is its own), and where an opaque draw stands among others
+    // would not change the picture anyway — the depth test decides. So an opaque model keeps the
+    // sphere of its first field rather than have three walk every tuft on each four-yard rebuild:
+    // 1.5 ms a rebuild on the bench route.
+    if (!instanceableBuild(entry.built.materials)) mesh.boundingSphere = null;
   }
 
   #dropGroundCoverMesh(path: string): void {

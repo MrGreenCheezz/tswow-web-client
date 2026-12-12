@@ -5,6 +5,7 @@ import { methodHarness, rendererSource, withInertFields } from "./source-pins.mj
 import { GROUND_COVER_BUDGET, GROUND_COVER_MARGIN, createGroundCoverCellCache, groundCoverDistanceScale,
   groundCoverRecipeSource, scatterGroundCover } from "../dist/code/browser/terrain/GroundCover.js";
 import { createGroundCoverFadeUniforms, installGroundCoverFade, GROUND_COVER_FADE_MARKER } from "../dist/code/browser/terrain/GroundCoverFade.js";
+import { scatterGroundCoverMatrices } from "../dist/code/browser/terrain/GroundCoverMatrixField.js";
 import { installVegetationWind, vegetationWindProfile } from "../dist/code/browser/sky/VegetationWind.js";
 import { shouldReselect } from "../dist/code/browser/render/RenderStats.js";
 // Extract the production synchronous update rather than duplicate its reselection/fade logic.
@@ -13,9 +14,10 @@ import { shouldReselect } from "../dist/code/browser/render/RenderStats.js";
 async function groundCoverRendererHarness() {
   // The field is reused across rebuilds, so a rebuild is counted by the scatter call, not by a
   // new field identity.
-  const counted = (...args) => { scatterCalls++; return scatterGroundCover(...args); };
+  // 12.12 (ENV-6): the renderer scatters straight into instance matrices (GroundCoverMatrixField.ts).
+  const counted = (...args) => { scatterCalls++; return scatterGroundCoverMatrices(...args); };
   const Harness = await methodHarness(await rendererSource(), "WorldRenderer3D", ["#updateGroundCover"], {
-    shouldReselect, scatterGroundCover: counted, groundCoverRecipeSource, GROUND_COVER_MARGIN, GROUND_COVER_BUDGET,
+    shouldReselect, scatterGroundCoverMatrices: counted, groundCoverRecipeSource, GROUND_COVER_MARGIN, GROUND_COVER_BUDGET,
     createGroundCoverCellCache,
   });
   const harness = withInertFields(new Harness());
