@@ -6,6 +6,7 @@ import {
   type CollisionFloorHit, type CollisionPlacement, type Vector3, // 5.14 (15.11): the point transform and Vector3
 } from "./Collision.js";
 import { sampleCollisionLiquid } from "./CollisionLiquid.js"; // 5.14 (15.11)
+import { CollisionTileLoader, type CollisionTileWorker } from "./CollisionTileLoader.js"; // 13.12 (12.11, ENV-18)
 import { withGeneration } from "../data/GatewayGeneration.js";
 import { FRAME_BUDGET, frameBudgetProbe } from "../render/FrameBudgetProbe.js"; // P2-09a
 
@@ -187,6 +188,8 @@ export interface CollisionSourceOptions {
   cacheBytes?: number;
   /** Milliseconds a frame may spend building groups the player cannot touch yet. */
   buildBudgetMs?: number;
+  /** The worker that gets tiles of placements (CollisionTileLoader.ts); the game starts its own. */
+  tileWorker?: () => CollisionTileWorker | undefined;
 }
 
 /** What the cache of built groups is doing, for the diagnostics line and for tests. */
@@ -293,6 +296,8 @@ export class CollisionSource {
   #awaitedModels = new Set<string>();
   #awaitedGroups = new Map<string, Set<number>>();
   readonly #tiles = new Map<string, readonly EnvironmentObject[] | null>();
+  /** 13.12 (12.11, ENV-18): gets a tile and reads its JSON off this thread. */
+  readonly #tileLoader: CollisionTileLoader;
   readonly #loading = new Set<string>();
   readonly #tileErrors = new Set<string>();
   readonly #tileRetryAttempts = new Map<string, number>();
@@ -335,6 +340,7 @@ export class CollisionSource {
     this.models = new CollisionClient(gatewayWebSocketUrl);
     this.#cacheLimit = Math.max(0, options.cacheBytes ?? GROUP_CACHE_BYTES);
     this.#buildBudgetMs = Math.max(0, options.buildBudgetMs ?? BUILD_BUDGET_MS);
+    this.#tileLoader = new CollisionTileLoader(options.tileWorker);
   }
 
   /** Triangles standing and placements holding them, for the diagnostics line. */
@@ -534,6 +540,8 @@ export class CollisionSource {
     this.#uniqueKey = "";
     this.#tileSuccess = 0;
     this.#tileError = 0;
+    // Tiles still on their way are refused; `reset` below retires them before the refusal is heard.
+    this.#tileLoader.dispose();
     this.reset();
   }
 
@@ -754,9 +762,16 @@ export class CollisionSource {
     try {
       // The raw vmap route, not the visual one the renderer prefers: these are the spawns the
       // server places its own collision with, named the way its `.vmo` files are named.
-      const response = await fetch(withGeneration(`${this.#baseUrl}/environment/${map}/${gridX}/${gridY}`));
+      //
+      // 13.12 (12.11, ENV-18): a tile of Stormwind or Elwynn is 1.4–1.7 MB of JSON. Fetched and read
+      // here it stalled the thread that draws for 5–6 ms: about 4 for the body to arrive, 2 to read it.
+      // A worker asks for the tile and hands it over flat (CollisionTileLoader.ts); the objects are
+      // the ones `response.json()` gave. A tile the worker cannot get is asked for here as before.
+      const value = await this.#tileLoader.load(
+        withGeneration(`${this.#baseUrl}/environment/${map}/${gridX}/${gridY}`), retired);
+      // The world may have gone while the tile was on its way.
       if (retired()) return;
-      if (response.status === 204 || response.status === 404) {
+      if (value === null) {
         // A tile with nothing in it: open ground, and the terrain is the whole of the answer there.
         this.#tiles.set(key, null);
         this.#tilesVersion++;
@@ -765,10 +780,7 @@ export class CollisionSource {
         settle(true);
         return;
       }
-      if (!response.ok) throw new Error(`VMAP tile gateway returned ${response.status}`);
-      const value: unknown = await response.json();
-      if (!Array.isArray(value)) throw new Error("VMAP tile gateway returned invalid objects");
-      this.#tiles.set(key, value as EnvironmentObject[]);
+      this.#tiles.set(key, value);
       this.#tilesVersion++;
       // The tile's own spelling of every building it places is the spelling the gateway's disk
       // has. Anything else asking the model client for the same file — the renderer's water
