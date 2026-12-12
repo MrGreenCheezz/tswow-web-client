@@ -5358,8 +5358,9 @@ export class WorldRenderer3D {
   readonly #groundCoverPending = new Set<string>();
   #groundCoverAt: { x: number; y: number; map: number; generation: number } | undefined;
   /**
-   * Cells the last scatter grew, valid for one map and one generation. A rebuild four yards on
-   * shares nearly all of them, and reusing them gives exactly the field a fresh scatter would.
+   * Cells the last scatter grew, valid for one map and one set of ground-cover settings. A rebuild
+   * four yards on shares nearly all of them, and reusing them gives exactly the field a fresh
+   * scatter would. A recipe that lands adds its tile's cells and changes none (`#updateGroundCover`).
    */
   #groundCoverCells = createGroundCoverCellCache();
   #groundCoverCellsKey: string | undefined;
@@ -13812,7 +13813,13 @@ export class WorldRenderer3D {
     if (wait) this.#groundCoverDeferredSerial = this.#submissionSerial;
     if (due && !wait) {
       this.#groundCoverAt = { x: player.x, y: player.y, map, generation };
-      const cellsKey = `${map}|${generation}`;
+      // 12.12: the cells are kept for as long as what grows them is the same — the map, and the
+      // source and the density the settings count. A recipe that lands is none of those: the walk
+      // skips a tile without a recipe before it grows anything, so the cache holds no cell that the
+      // landing changes, and a landed recipe is never replaced (GroundCoverClient). The rebuild it
+      // causes grows that tile's cells and no others. Keyed by the generation, as it was, every
+      // landing grew the whole window again: 17 ms against 1.5–4 in Node on the bench route.
+      const cellsKey = `${map}|${this.#groundCoverSettings}`;
       if (this.#groundCoverCellsKey !== cellsKey) {
         this.#groundCoverCellsKey = cellsKey;
         this.#groundCoverCells = createGroundCoverCellCache();

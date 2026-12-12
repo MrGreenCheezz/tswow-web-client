@@ -103,9 +103,32 @@ test("production movement updates fade uniforms without scatter uploads before t
   assert.equal(scatterCalls, 3, "the second frame rebuilds regardless");
   // A new generation (a recipe landed, a setting changed) rebuilds at once, even on such a frame.
   h.environmentReselectedSerial = 8;
+  const cells = h.groundCoverCells;
+  const grown = new Map(cells.cells);
+  assert.ok(grown.size > 100, `${grown.size} cells are known`);
   h.groundCover.generation = 1;
   h.updateGroundCover(moved, 0, () => 0);
   assert.equal(scatterCalls, 4);
+  // 12.12: a recipe that landed changes no cell the cache holds, so the rebuild keeps them all — the very objects.
+  assert.strictEqual(h.groundCoverCells, cells, "the cells outlive a recipe landing");
+  // (This rebuild stands four yards back from the last one, so the window let go of a strip of cells.)
+  let shared = 0;
+  for (const [key, cell] of grown) {
+    if (!cells.cells.has(key)) continue;
+    assert.strictEqual(cells.cells.get(key), cell, `cell ${key} was grown again`);
+    shared++;
+  }
+  assert.ok(shared > 100, `${shared} of ${grown.size} cells stayed in the window`);
+  // A setting (the density, the per-cell reading, another source) changes what a cell grows: the cells start over.
+  h.groundCoverSettings = 1;
+  h.updateGroundCover(moved, 0, () => 0);
+  assert.equal(scatterCalls, 5);
+  assert.notStrictEqual(h.groundCoverCells, cells, "new cells for new settings");
+  const afterSetting = h.groundCoverCells;
+  // And so does another map.
+  h.updateGroundCover(moved, 1, () => 0);
+  assert.equal(scatterCalls, 6);
+  assert.notStrictEqual(h.groundCoverCells, afterSetting, "new cells for another map");
 });
 
 test("grass fade follows wind and keeps the same program while position and radius change", () => {

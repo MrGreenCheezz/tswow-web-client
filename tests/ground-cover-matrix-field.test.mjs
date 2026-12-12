@@ -624,6 +624,44 @@ test("two fields over one cell cache each hold their own tufts, and a new cache 
   check(one, { x: 48, y: 2 }, "a step on after the throw");
 });
 
+test("a recipe that lands mid-walk adds its tile's cells to a kept cache and changes none of the others", () => {
+  // The walk starts on tile 32/32 near the edge of 31/32, whose recipe is asked for from the first rebuild and
+  // lands at the sixth. The renderer keeps its cells over the landing; a cache made anew is the reference.
+  const kept = createGroundCoverCellCache();
+  let landed = false;
+  const recipe = (grid) => (!landed && grid.x === 31 && grid.y === 32 ? undefined : recipeOf(grid));
+  const options = (centre, cells) => ({
+    recipe, table, centre, radius: 40, perCell: true, densityScale: 2, cap: 1e9, heightAt: () => 0, cells,
+  });
+  let field;
+  let before;
+  let seen = { waited: 0, added: 0, same: 0 };
+  for (let step = 0; step < 12; step++) {
+    const centre = { x: -30 + step * 4, y: -20 };
+    if (step === 6) landed = true;
+    if (step === 6) before = new Map(kept.cells);
+    field = scatterGroundCoverMatrices(options(centre, kept), field, () => false);
+    const fresh = createGroundCoverCellCache();
+    assertSameTufts(field, reference(options(centre, fresh)), () => false, `step ${step}`);
+    assertSameCells(kept.cells, fresh.cells, `step ${step}`);
+    // Tile 31 holds x > 0 (rows below 4096): while its recipe is away, none of its cells is known.
+    const ofTile = [...kept.cells.keys()].filter((key) => Math.floor(key / 8192) < 4096).length;
+    if (!landed) {
+      assert.equal(ofTile, 0, `step ${step}: a tile without a recipe has no cells in the cache`);
+      seen.waited++;
+    } else if (step === 6) {
+      assert.ok(ofTile > 20, `the landing rebuild grew ${ofTile} cells of the tile`);
+      seen.added += ofTile;
+      for (const [key, cell] of before) {
+        if (!kept.cells.has(key)) continue;
+        assert.strictEqual(kept.cells.get(key), cell, `cell ${key} was grown again by the landing`);
+        seen.same++;
+      }
+    }
+  }
+  assert.ok(seen.waited === 6 && seen.added > 0 && seen.same > 100, JSON.stringify(seen));
+});
+
 /* --- The renderer: one instanced draw per model over the field's own buffer ------------------------------------ */
 
 async function placeHarness(materials) {
