@@ -95,7 +95,6 @@ export function stableBoundedTopKWhere<T>(
  */
 export class BoundedTopK<T> {
   readonly #entries: AdmissionEntry<T>[] = [];
-  readonly #sorted: AdmissionEntry<T>[] = [];
   #size = 0;
   #k = 0;
   #ordinal = 0;
@@ -134,18 +133,33 @@ export class BoundedTopK<T> {
     }
   }
 
-  /** Appends the retained items to `out` in admission order and lets go of them. */
-  drainInto(out: T[]): void {
-    const sorted = this.#sorted;
-    sorted.length = this.#size;
-    for (let index = 0; index < this.#size; index++) sorted[index] = this.#entries[index]!;
-    sorted.sort(compareAdmissionEntries);
-    for (let index = 0; index < sorted.length; index++) {
-      out.push(sorted[index]!.item);
-      (sorted[index]! as { item: T | undefined }).item = undefined;
+  /**
+   * Writes the retained items into `out` from index `at` (its end unless given) in admission order,
+   * lets go of them, and returns the index after the last one written.
+   *
+   * 13.12 (12.11, ENV-3): the entries are a heap with the worst on top, so the order comes from
+   * taking the top off until none is left — the heap's own sort, in place. No two entries tie
+   * (their offer ordinals differ), so there is one order by score and then ordinal, and this is the
+   * order `sort(compareAdmissionEntries)` gave; that call was a third of an admission pass, its
+   * comparator entered from the builtin for every comparison.
+   */
+  drainInto(out: T[], at = out.length): number {
+    const entries = this.#entries;
+    const size = this.#size;
+    for (let end = size - 1; end > 0; end--) {
+      const worst = entries[0]!;
+      entries[0] = entries[end]!;
+      entries[end] = worst;
+      siftDownWithin(entries, 0, end);
     }
-    sorted.length = 0;
+    let next = at;
+    for (let index = 0; index < size; index++) {
+      const entry = entries[index]!;
+      out[next++] = entry.item;
+      (entry as { item: T | undefined }).item = undefined;
+    }
     this.#size = 0;
+    return next;
   }
 }
 

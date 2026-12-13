@@ -58,6 +58,7 @@ import { useFloatUniformSetters } from "./FloatUniformSetters.js";
 import { ShaderProgramTrace, type ShaderProgramEvent } from "./ShaderProgramTrace.js";
 import { EnvironmentGridIndex } from "../environment/EnvironmentGridIndex.js";
 import { environmentListSegments } from "../environment/EnvironmentPlacementMerge.js";
+import { AdmissionFrustum } from "./AdmissionFrustum.js";
 import { environmentPoolParts } from "../environment/EnvironmentPoolParts.js";
 import {
   ENVIRONMENT_LEASH_FIXED, ENVIRONMENT_LEASH_INTERIOR, ENVIRONMENT_LEASH_LIVE, rankEnvironmentPoolParts,
@@ -1039,7 +1040,7 @@ export function worldBuiltModelCacheKey(
 }
 
 /** Near quota for outdoor WMOs; loose M2s have their own `ENVIRONMENT_SCENERY_BUDGET`. */
-const ENVIRONMENT_BUDGET = 320;
+export const ENVIRONMENT_BUDGET = 320;
 /** Hidden placements retained from roughly three previous camera sectors for a bounded 360° turn. */
 export const ENVIRONMENT_WARM_EXTERIOR_BUDGET = 960;
 // 13.09 (09.12): the warm-cap cadence (`WARM_PRUNE_INTERVAL_FRAMES`, `warmPruneDue`) is in EnvironmentCadence.ts.
@@ -1152,7 +1153,7 @@ function interiorOnlyDoodadVisible(entry: InteriorOnlyDoodad, object: Environmen
 }
 
 /** Goldshire Inn alone authors 338 placements; static repeats collapse into instanced draws later. */
-const INTERIOR_BUDGET = 360;
+export const INTERIOR_BUDGET = 360;
 /**
  * LOD-1: how far big shells stay admitted.
  *
@@ -1164,7 +1165,7 @@ const INTERIOR_BUDGET = 360;
  */
 export { ENVIRONMENT_FAR_RANGE };
 /** Far-tier quota on top of the near one: near trees must never lose to a far castle. */
-const ENVIRONMENT_FAR_BUDGET = 48;
+export const ENVIRONMENT_FAR_BUDGET = 48;
 /** New environment nodes built per frame; the rest of the admitted set waits for the next one. */
 const ENVIRONMENT_BUILD_BUDGET = 16;
 /** WMO room builds per submitted frame across every admitted building; the rest wait their turn. */
@@ -1293,7 +1294,7 @@ export const ENVIRONMENT_WARM_INTERIOR_BUDGET = 1_080;
  * residents instead of builds. Off-screen admissions are still frustum-culled by three.js at
  * draw and stay a small ring, not a second scene.
  */
-const ENVIRONMENT_FRUSTUM_MARGIN = 8;
+export const ENVIRONMENT_FRUSTUM_MARGIN = 8;
 
 /** MOMT flag 0x04: this material is drawn from both sides. Everything else is back-face culled. */
 const WMO_MATERIAL_UNCULLED = 0x04;
@@ -1412,10 +1413,17 @@ export interface EnvironmentVisibilitySphere {
   readonly radius: number;
 }
 
-/** A static M2's source vertex sphere before its mesh or retained bounds have been built. */
+/**
+ * A static M2's source vertex sphere before its mesh or retained bounds have been built.
+ *
+ * 13.12 (12.11, ENV-3): with `into` the sphere is written there and that object returned — for a
+ * caller that reads it and lets go before asking again (the admission pass asks for every candidate
+ * that is not built, on every other frame).
+ */
 export function environmentSourceVisibilitySphere(
   object: EnvironmentObject,
   vertexPadding = 0,
+  into?: { x: number; y: number; z: number; radius: number },
 ): EnvironmentVisibilitySphere | undefined {
   const radius = object.admissionRadius;
   if (object.kind !== "m2" || object.interior === true || radius === undefined
@@ -1425,6 +1433,13 @@ export function environmentSourceVisibilitySphere(
   const scaled = (radius + vertexPadding) * object.scale;
   if (!Number.isFinite(scaled) || !Number.isFinite(object.x)
     || !Number.isFinite(object.y) || !Number.isFinite(object.z)) return undefined;
+  if (into) {
+    into.x = object.x;
+    into.y = object.z;
+    into.z = -object.y;
+    into.radius = scaled;
+    return into;
+  }
   return { x: object.x, y: object.z, z: -object.y, radius: scaled };
 }
 
@@ -1613,6 +1628,8 @@ export function selectPrefetchModels(
   return { names, nextCursor: at % total };
 }
 
+const farEligibleCache = new WeakMap<EnvironmentObject, boolean>();
+
 /**
  * Whether a placement earns the far leash: a big outdoor WMO, measured on its wire box.
  *
@@ -1621,8 +1638,15 @@ export function selectPrefetchModels(
  */
 export function environmentFarEligible(object: EnvironmentObject): boolean {
   if (object.kind !== "wmo" || object.interior === true) return false;
-  const diagonal = environmentBoundsDiagonal(object.bounds);
-  return diagonal !== undefined && diagonal >= ENVIRONMENT_FAR_MIN_DIAGONAL;
+  // 13.12 (12.11, ENV-3): kept per placement, as `environmentVegetation` keeps its answer — the admission
+  // asks on every pass for every WMO past the near leash, and the diagonal is a `Math.hypot` of three.
+  let known = farEligibleCache.get(object);
+  if (known === undefined) {
+    const diagonal = environmentBoundsDiagonal(object.bounds);
+    known = diagonal !== undefined && diagonal >= ENVIRONMENT_FAR_MIN_DIAGONAL;
+    farEligibleCache.set(object, known);
+  }
+  return known;
 }
 
 /** 22.10 (7.44): a small outdoor WMO placement — a house, barn or tower — whose shells take the house leash. */
@@ -1721,9 +1745,9 @@ export function environmentObjectVisibleInFrustum(
 }
 
 /** Which admission quota a candidate competes in. */
-type EnvironmentAdmissionTier = "near" | "scenery" | "far" | "interior";
+export type EnvironmentAdmissionTier = "near" | "scenery" | "far" | "interior";
 
-function environmentAdmissionTier({ object, distance, range }: RankedEnvironmentObject): EnvironmentAdmissionTier | undefined {
+export function environmentAdmissionTier({ object, distance, range }: RankedEnvironmentObject): EnvironmentAdmissionTier | undefined {
   // An interior-only building's doodad is admitted while one of its MODR rooms is shown: the
   // room answer moves with the camera every frame, the 400-yard candidate list does not.
   if (object.interior === true) {
@@ -1745,7 +1769,7 @@ function environmentAdmissionTier({ object, distance, range }: RankedEnvironment
  * Ranking by it makes an overloaded quota shed the far-for-its-size first — a canopy tree at
  * 500 yards outranks a pebble at 80 — which reads as a lower detail setting, not as a hole.
  */
-function environmentSceneryScore({ object, distance, range }: RankedEnvironmentObject): number {
+export function environmentSceneryScore({ object, distance, range }: RankedEnvironmentObject): number {
   const leash = range ?? environmentDrawRange(object);
   return leash > 0 && Number.isFinite(leash) ? distance / leash : distance;
 }
@@ -1795,6 +1819,10 @@ const ADMISSION_HEAPS = [
   new BoundedTopK<RankedEnvironmentObject>(), new BoundedTopK<RankedEnvironmentObject>(),
   new BoundedTopK<RankedEnvironmentObject>(), new BoundedTopK<RankedEnvironmentObject>(),
 ] as const;
+/** 13.12 (12.11, ENV-3): the planes of the pass under way, read once for all its candidates. */
+const ADMISSION_FRUSTUM = new AdmissionFrustum();
+/** The tile's own sphere of the candidate under way; read within its turn of the loop and not kept. */
+const ADMISSION_SOURCE_SPHERE = { x: 0, y: 0, z: 0, radius: 0 };
 
 /**
  * P2-04c: `selectEnvironmentAdmission` in one pass and without allocating: each candidate is asked
@@ -1803,6 +1831,13 @@ const ADMISSION_HEAPS = [
  * and their order are exactly the four passes'. The result is written into `out` (cleared first),
  * which the caller alternates between two arrays so each run still has a new identity.
  * `selectEnvironmentAdmission` stays as the reference and for hand-built lists.
+ *
+ * 13.12 (12.11, ENV-3): the frustum's planes are checked and measured once a pass instead of once (for
+ * a sphere, twice) a candidate (AdmissionFrustum.ts), and a candidate's sphere is looked up once — at
+ * the frustum, or before it when the view measures to the sphere — instead of at both. The answers
+ * are `environmentObjectVisibleInFrustum`'s and the lookups' own, so the picks are the same.
+ * `out` and `rejected` are written from their start and cut to length at the end: emptied first, an
+ * array gives its storage back and grows it again push by push, on every pass.
  */
 export function admitEnvironmentInto(
   candidates: readonly RankedEnvironmentObject[],
@@ -1817,33 +1852,44 @@ export function admitEnvironmentInto(
 ): RankedEnvironmentObject[] {
   const [near, scenery, far, interior] = ADMISSION_HEAPS;
   // 22.10 (7.41): the outdoor candidates the frustum turned away, for the shadow-only admission.
-  if (rejected) rejected.length = 0;
+  let turnedAway = 0;
   near.reset(admissionQuota(ENVIRONMENT_BUDGET, faithful));
   scenery.reset(admissionQuota(ENVIRONMENT_SCENERY_BUDGET, faithful));
   far.reset(admissionQuota(ENVIRONMENT_FAR_BUDGET, faithful));
   interior.reset(admissionQuota(INTERIOR_BUDGET, faithful));
+  ADMISSION_FRUSTUM.set(planes, ENVIRONMENT_FRUSTUM_MARGIN);
+  // The view measures to a doodad's sphere only in 3D (DoodadFade.ts doodadViewDistance).
+  const sphereForView = view !== undefined && view.camera3d;
   for (let index = 0; index < candidates.length; index++) {
     const candidate = candidates[index]!;
     const tier = environmentAdmissionTier(candidate);
     if (tier === undefined) continue;
+    const object = candidate.object;
+    // A placement without a box is seen by its sphere: the retained one, else the tile's own. Looked up once.
+    let sphere: EnvironmentVisibilitySphere | undefined;
+    let sphereKnown = object.bounds !== undefined;
     // A hand-built list is held to the same strict leash the candidate pass applies.
     // 15.11 (fade9): with a view, a measured doodad's leash is taken under it — from the camera to its sphere's centre in
     // 3D on the faithful levels (0x00791cb0), live from the player elsewhere; its candidates carry the slack for it.
-    if (tier === "scenery" && (view !== undefined && doodadViewMeasured(candidate.object)
-      ? doodadViewDistance(candidate.object, candidate.object.bounds === undefined
-        ? retainedSphereOf?.(candidate.object) ?? environmentSourceVisibilitySphere(candidate.object, vertexPadding)
-        : undefined, view)
-      : candidate.distance) >= (candidate.range ?? environmentDrawRange(candidate.object))) continue;
+    if (tier === "scenery") {
+      let measured = candidate.distance;
+      if (view !== undefined && doodadViewMeasured(object)) {
+        if (sphereForView && !sphereKnown) {
+          sphere = retainedSphereOf?.(object) ?? environmentSourceVisibilitySphere(object, vertexPadding, ADMISSION_SOURCE_SPHERE);
+          sphereKnown = true;
+        }
+        measured = doodadViewDistance(object, sphere, view);
+      }
+      if (measured >= (candidate.range ?? environmentDrawRange(object))) continue;
+    }
     // 02.11 (7.53): the world outside is turned away as the frustum would turn it away, so it can still cast.
-    if (onlyBuilding !== undefined && !wmoPlacementOwns(onlyBuilding, candidate.object)) {
-      if (rejected && tier !== "interior") rejected.push(candidate);
+    if (onlyBuilding !== undefined && !wmoPlacementOwns(onlyBuilding, object)) {
+      if (rejected && tier !== "interior") rejected[turnedAway++] = candidate;
       continue;
     }
-    const retainedSphere = candidate.object.bounds === undefined
-      ? retainedSphereOf?.(candidate.object) ?? environmentSourceVisibilitySphere(candidate.object, vertexPadding)
-      : undefined;
-    if (!environmentObjectVisibleInFrustum(candidate.object, planes, ENVIRONMENT_FRUSTUM_MARGIN, retainedSphere)) {
-      if (rejected && tier !== "interior") rejected.push(candidate);
+    if (!sphereKnown) sphere = retainedSphereOf?.(object) ?? environmentSourceVisibilitySphere(object, vertexPadding, ADMISSION_SOURCE_SPHERE);
+    if (!ADMISSION_FRUSTUM.sees(object, sphere)) {
+      if (rejected && tier !== "interior") rejected[turnedAway++] = candidate;
       continue;
     }
     if (tier === "near") near.offer(candidate, candidate.distance);
@@ -1851,11 +1897,9 @@ export function admitEnvironmentInto(
     else if (tier === "far") far.offer(candidate, candidate.distance);
     else interior.offer(candidate, candidate.distance);
   }
-  out.length = 0;
-  near.drainInto(out);
-  scenery.drainInto(out);
-  far.drainInto(out);
-  interior.drainInto(out);
+  ADMISSION_FRUSTUM.clear();
+  if (rejected) rejected.length = turnedAway;
+  out.length = interior.drainInto(out, far.drainInto(out, scenery.drainInto(out, near.drainInto(out, 0))));
   return out;
 }
 

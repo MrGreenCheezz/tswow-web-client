@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { stableBoundedTopK, stableBoundedTopKWhere } from "../dist/code/browser/render/RenderAdmission.js";
+import { BoundedTopK, stableBoundedTopK, stableBoundedTopKWhere } from "../dist/code/browser/render/RenderAdmission.js";
 import {
   ENVIRONMENT_RANGE, ENVIRONMENT_SCENERY_BUDGET, placementDistance, selectEnvironment,
 } from "../dist/code/browser/render/WorldRenderer3D.js";
@@ -40,6 +40,59 @@ test("stableBoundedTopK exactly matches stable sort over fixed-seed randomized i
       expected.map(({ id, score }) => [id, score]),
     );
   }
+});
+
+// 13.12 (12.11, ENV-3): the reusable heap orders what it kept by taking its own top off, with no builtin sort.
+test("BoundedTopK kept across rounds drains the stable lowest K, in order, through ties and every K", () => {
+  const random = lcg(0x0badcafe);
+  const heap = new BoundedTopK();
+  for (let run = 0; run < 600; run++) {
+    const length = Math.floor(random() * (run % 7 === 0 ? 900 : 90));
+    // Few distinct scores: most of the order is decided by the order of offering.
+    const spread = run % 3 === 0 ? 2 : run % 3 === 1 ? 13 : 100_000;
+    const items = Array.from({ length }, (_, ordinal) => ({ id: `run-${run}-${ordinal}`, score: Math.floor(random() * spread) - 4 }));
+    const k = run % 11 === 0 ? 0 : run % 13 === 0 ? 1 : Math.floor(random() * (length + 8));
+    heap.reset(k);
+    for (const item of items) heap.offer(item, item.score);
+    const before = { kept: true };
+    const out = [before];
+    heap.drainInto(out);
+    assert.strictEqual(out[0], before, "the list is appended to, not cleared");
+    const expected = referenceTopK(items, k, (item) => item.score);
+    assert.equal(out.length - 1, expected.length, `run ${run}, N=${length}, K=${k}`);
+    for (let index = 0; index < expected.length; index++) {
+      assert.strictEqual(out[index + 1], expected[index], `run ${run}, N=${length}, K=${k}, place ${index}`);
+    }
+    const again = [];
+    assert.equal(heap.drainInto(again), 0);
+    assert.deepEqual(again, [], "a drained heap holds nothing");
+
+    // Written from a given place over what the list held, for a caller that cuts the list itself.
+    heap.reset(k);
+    for (const item of items) heap.offer(item, item.score);
+    const stale = Array.from({ length: run % 4 === 0 ? length + 12 : 3 }, () => before);
+    const at = run % 4; // within the list: 0 to its third place
+    const over = [...stale];
+    const end = heap.drainInto(over, at);
+    assert.equal(end, at + expected.length, `run ${run}: the place after the last`);
+    assert.equal(over.length, Math.max(stale.length, end), `run ${run}: the list is not cut`);
+    for (let index = 0; index < over.length; index++) {
+      const want = index >= at && index < end ? expected[index - at] : index < stale.length ? before : undefined;
+      assert.strictEqual(over[index], want, `run ${run}: place ${index}`);
+    }
+  }
+});
+
+test("BoundedTopK validates K and rejects non-finite scores as stableBoundedTopK does", () => {
+  const heap = new BoundedTopK();
+  for (const k of [-1, 1.5, Number.NaN, Number.POSITIVE_INFINITY]) assert.throws(() => heap.reset(k), RangeError);
+  heap.reset(2);
+  for (const score of [Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY]) assert.throws(() => heap.offer("item", score), RangeError);
+  heap.reset(0);
+  heap.offer("item", Number.NaN); // K = 0 never looks at a score
+  const out = [];
+  heap.drainInto(out);
+  assert.deepEqual(out, []);
 });
 
 test("stableBoundedTopK preserves input ordinal through adversarial ties and handles K edges", () => {
