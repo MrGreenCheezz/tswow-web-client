@@ -22,6 +22,7 @@
 
 import type { EnvironmentObject } from "../../gateway/VMapProtocol.js";
 import { EnvironmentGridIndex, environmentQueryCells } from "./EnvironmentGridIndex.js";
+import { environmentPoolParts, noteEnvironmentPoolParts, type EnvironmentPoolPart } from "./EnvironmentPoolParts.js";
 import {
   ENVIRONMENT_SPATIAL_CELL_SIZE, ENVIRONMENT_SPATIAL_MAX_CELLS_PER_OBJECT, ENVIRONMENT_SPATIAL_MAX_INDEX_ENTRIES,
   type CachedEnvironmentSpatialQuery, type CellCoverage,
@@ -76,13 +77,19 @@ export class EnvironmentSegmentIndex implements EnvironmentPoolIndex {
     // Each part keeps its own answer while the rectangle holds, so a new index over mostly the same
     // runs walks only the cells of the runs that are new.
     const objects: EnvironmentObject[] = [];
+    // 13.12 (12.11, ENV-3): the pool is the parts' pools one after another, and so are its parts.
+    let shares: EnvironmentPoolPart[] | undefined = [];
     let visitedEntries = 0;
     for (const part of this.#parts) {
       const answer = part.queryCached(x, y, range);
       visitedEntries += answer.visitedEntries;
       const pool = answer.objects;
       for (let index = 0; index < pool.length; index++) objects.push(pool[index]!);
+      const share = environmentPoolParts(pool);
+      if (share && shares) for (const one of share) shares.push(one);
+      else shares = undefined;
     }
+    if (shares) noteEnvironmentPoolParts(objects, shares);
     const result = Object.freeze({ objects: Object.freeze(objects), visitedCells: cells ? cells.count : 0, visitedEntries });
     this.#lastQuery = cells ? { cells, result } : undefined;
     return result;

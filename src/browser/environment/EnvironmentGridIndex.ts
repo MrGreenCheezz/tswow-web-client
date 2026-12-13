@@ -17,6 +17,7 @@
  */
 
 import type { EnvironmentObject } from "../../gateway/VMapProtocol.js";
+import { noteEnvironmentPoolParts } from "./EnvironmentPoolParts.js";
 import {
   ENVIRONMENT_SPATIAL_CELL_SIZE, ENVIRONMENT_SPATIAL_MAX_CELLS_PER_OBJECT, ENVIRONMENT_SPATIAL_MAX_INDEX_ENTRIES,
   cellIndex, objectCellCoverage, validCellSize, validQuery,
@@ -229,12 +230,16 @@ export class EnvironmentGridIndex {
     const ordered = hits.subarray(0, found).sort();
     const objects: EnvironmentObject[] = new Array(found);
     for (let index = 0; index < found; index++) objects[index] = this.#objects[ordered[index]!]!;
+    // 13.12 (12.11, ENV-3): which entries of the list the pool holds, for the ranking's tables.
+    noteEnvironmentPoolParts(objects, [{ run: this.#objects, ordinals: found === this.#objects.length ? undefined : ordered.slice() }]);
     return Object.freeze({ objects, visitedCells, visitedEntries });
   }
 
   #failOpenQuery(): EnvironmentSpatialQuery {
+    const objects = [...this.#objects];
+    noteEnvironmentPoolParts(objects, [{ run: this.#objects, ordinals: undefined }]);
     return Object.freeze({
-      objects: [...this.#objects],
+      objects,
       visitedCells: 0,
       visitedEntries: this.#objects.length,
     });

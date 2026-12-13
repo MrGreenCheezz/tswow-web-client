@@ -58,6 +58,11 @@ import { useFloatUniformSetters } from "./FloatUniformSetters.js";
 import { ShaderProgramTrace, type ShaderProgramEvent } from "./ShaderProgramTrace.js";
 import { EnvironmentGridIndex } from "../environment/EnvironmentGridIndex.js";
 import { environmentListSegments } from "../environment/EnvironmentPlacementMerge.js";
+import { environmentPoolParts } from "../environment/EnvironmentPoolParts.js";
+import {
+  ENVIRONMENT_LEASH_FIXED, ENVIRONMENT_LEASH_INTERIOR, ENVIRONMENT_LEASH_LIVE, rankEnvironmentPoolParts,
+  type EnvironmentLeashClass, type EnvironmentLeashRule,
+} from "../environment/EnvironmentRankTable.js";
 import { EnvironmentSegmentIndex, type EnvironmentPoolIndex, type EnvironmentSegmentParts } from "../environment/EnvironmentSegmentIndex.js";
 import { environmentVegetationKind } from "../environment/EnvironmentNames.js"; // 05.10-A7b-0 1.23
 import {
@@ -1300,6 +1305,39 @@ export interface RankedEnvironmentObject {
   range?: number;
 }
 
+/**
+ * 13.12 (12.11, ENV-3): how {@link environmentDrawRange} comes by a placement's leash.
+ *
+ * - `interior`: a map object's own doodad — `INTERIOR_RANGE` for every one of them while no room
+ *   binds its doodads (`interiorOnlyRoomsLive`), and the rooms' word otherwise;
+ * - `live`: a biodome, and on the faithful levels every other loose M2 — the leash follows the model's
+ *   box, learnt when a placement of the model is built (DoodadReach.ts);
+ * - `fixed`: everything else — its kind, box, radius, scale and name under the settings, nothing more.
+ *
+ * The ranking keeps a `fixed` leash in a table (EnvironmentRankTable.ts), so a new input to
+ * `environmentDrawRange` that is not a field of the placement has to move its placements out of
+ * `fixed` here.
+ */
+export function environmentLeashClass(object: EnvironmentObject, faithful: boolean): EnvironmentLeashClass {
+  if (object.interior === true) return ENVIRONMENT_LEASH_INTERIOR;
+  if (object.kind === "m2" && (faithful || object.biodome === true)) return ENVIRONMENT_LEASH_LIVE;
+  return ENVIRONMENT_LEASH_FIXED;
+}
+
+/** The leashes of one ranking pass: `environmentDrawRange` under these settings, class by class. */
+function environmentLeashRule(detail: number, shellRange: number, faithful: boolean, viewSlack: boolean): EnvironmentLeashRule {
+  return {
+    detail, shellRange, faithful, viewSlack,
+    interiorLeash: interiorOnlyRoomsLive === 0 ? INTERIOR_RANGE : undefined,
+    classOf: (object) => environmentLeashClass(object, faithful),
+    leashOf: (object) => environmentDrawRange(object, detail, shellRange, faithful),
+    // A biodome's leash is the reach plus its box, or everything until the box is known; a faithful
+    // doodad's is its class's distance within the reach.
+    ceilingOf: (object) => object.biodome === true ? Number.POSITIVE_INFINITY : shellRange,
+    slackOf: (object) => viewSlack ? doodadCandidateSlack(object, faithful) : 0,
+  };
+}
+
 /** Clamps a requested `environmentDetail` into the stock slider's range; junk reads as 1. */
 export function environmentDetailScale(value: number): number {
   if (!Number.isFinite(value)) return 1;
@@ -1479,6 +1517,10 @@ export function environmentRankInRange(
   faithful = false, // 15.11 (7.66 tail)
   viewSlack = false, // 15.11 (7.66 last stretch, fade9): doodads stay candidates within DoodadFade.ts doodadCandidateSlack
 ): { candidates: RankedEnvironmentObject[]; residents: RankedEnvironmentObject[] } {
+  // 13.12 (12.11, ENV-3): a pool an index answered with is ranked from tables of its lists — the
+  // same records in the same order (EnvironmentRankTable.ts); any other array by the pass below.
+  const parts = environmentPoolParts(objects);
+  if (parts) return rankEnvironmentPoolParts(parts, player, environmentLeashRule(detail, shellRange, faithful, viewSlack));
   const candidates: RankedEnvironmentObject[] = [];
   const residents: RankedEnvironmentObject[] = [];
   for (let index = 0; index < objects.length; index++) {
