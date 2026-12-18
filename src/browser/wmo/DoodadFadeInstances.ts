@@ -91,6 +91,12 @@ export function doodadFadeMaterial(source: THREE.Material): THREE.Material {
   };
   copy.customProgramCacheKey = () => `${source.customProgramCacheKey()}|${DOODAD_FADE_KEY}`;
   copy.transparent = true;
+  // 19.12 (12.11): one draw for a two-sided batch, with no cull, as the original draws it (`fadecopies.txt`: cull 1 on
+  // both passes of such a batch, one draw each). three would split a transparent two-sided material into a back and a
+  // front draw and mark it changed before each, re-deriving its program twice a draw of every frame. The depth pass
+  // has already left only the copy's nearest surface to draw, so the order of its faces decides nothing; the depth
+  // copy is cloned from this one and draws once too (the nearest depth of both faces is the same in one draw as in two).
+  copy.forceSinglePass = true;
   FADE_COPIES.set(source, copy);
   return copy;
 }
