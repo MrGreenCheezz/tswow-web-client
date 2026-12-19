@@ -59,6 +59,7 @@ import { ShaderProgramTrace, type ShaderProgramEvent } from "./ShaderProgramTrac
 import { EnvironmentGridIndex } from "../environment/EnvironmentGridIndex.js";
 import { environmentListSegments } from "../environment/EnvironmentPlacementMerge.js";
 import { AdmissionFrustum } from "./AdmissionFrustum.js";
+import { installTwoPassProgramMemo } from "./TwoPassProgramMemo.js"; // 19.12 (12.11, 12.16)
 import { environmentPoolParts } from "../environment/EnvironmentPoolParts.js";
 import {
   ENVIRONMENT_LEASH_FIXED, ENVIRONMENT_LEASH_INTERIOR, ENVIRONMENT_LEASH_LIVE, rankEnvironmentPoolParts,
@@ -5514,6 +5515,8 @@ export class WorldRenderer3D {
     // where there is no Vite env at all) keeps the loud shader errors.
     this.#renderer.debug.checkShaderErrors = rendererDebugShaderErrors();
     useFloatUniformSetters(this.#renderer);
+    // 19.12 (12.11, 12.16): a two-sided blend keeps three's two face passes, without deriving its program for each.
+    installTwoPassProgramMemo(this.#renderer);
     canvas.addEventListener("webglcontextlost", this.#contextLostListener);
     canvas.addEventListener("webglcontextrestored", this.#contextRestoredListener);
     // 22.10 ARC-2 S4b: the host's observer — the page's benchmark runtime, or a queue into the results in a worker.
