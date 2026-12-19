@@ -14,6 +14,7 @@
 
 import * as THREE from "three";
 import type { IUniform } from "three";
+import { memoShaderEdit } from "../render/ShaderTextMemo.js"; // 19.12 (12.16)
 
 export interface WetSurfaceUniforms {
   /** 0 dry … 1 soaked. Eased by AtmosphereEffects, never jumps. */
@@ -176,24 +177,28 @@ export function trackedWmoWetSurfaces(): number {
   return TRACKED_WMO_SURFACES.size;
 }
 
-function injectTerrainWetness(shader: ShaderSource, rings: boolean): void {
+/**
+ * The wet layer's edit of a program's two texts, or null where it is left as it was. Pure: text and one flag in, text
+ * out (19.12, 12.16: `render/ShaderTextMemo.ts` remembers the answer).
+ */
+export function terrainWetnessTexts(vertex: string, fragment: string, rings: boolean): { vertex: string; fragment: string } | null {
   const beginVertex = "#include <begin_vertex>";
   const emissive = "#include <emissivemap_fragment>";
   const opaque = "#include <opaque_fragment>";
-  if (shader.fragmentShader.includes(WET_SURFACE_MARKER)) return;
+  if (fragment.includes(WET_SURFACE_MARKER)) return null;
   // A cosmetic layer never breaks a compile: if an upstream hook reshaped the shader, skip it.
-  if (shader.vertexShader.split(beginVertex).length !== 2
-    || shader.fragmentShader.split(emissive).length !== 2
-    || shader.fragmentShader.split(opaque).length !== 2) return;
-  shader.vertexShader = `varying vec3 vWetWorld;\n${shader.vertexShader}`.replace(beginVertex,
+  if (vertex.split(beginVertex).length !== 2
+    || fragment.split(emissive).length !== 2
+    || fragment.split(opaque).length !== 2) return null;
+  const wetVertex = `varying vec3 vWetWorld;\n${vertex}`.replace(beginVertex,
     `${beginVertex}\n  vWetWorld = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;`);
-  shader.fragmentShader = `uniform float uWetness;
+  const wetFragment = `uniform float uWetness;
 uniform float uWetRain;
 uniform float uWetTime;
 uniform vec3 uWetSky;
 varying vec3 vWetWorld;
 ${rings ? RIPPLE_GLSL : ""}
-${shader.fragmentShader}`
+${fragment}`
     .replace(emissive, `/* ${WET_SURFACE_MARKER} */
   vec3 wetUpView = normalize( ( viewMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz );
   float wetFlat = smoothstep( 0.6, 0.93, dot( normal, wetUpView ) );
@@ -218,6 +223,16 @@ ${emissive}`)
     * ( 0.4 * wetFlat * uWetness + 0.9 * wetPuddle );
   outgoingLight += wetSkyLinear * wetRings * 0.5;` : ""}
 ${opaque}`);
+  return { vertex: wetVertex, fragment: wetFragment };
+}
+
+const wetnessTexts = memoShaderEdit(3, terrainWetnessTexts);
+
+function injectTerrainWetness(shader: ShaderSource, rings: boolean): void {
+  const texts = wetnessTexts(shader.vertexShader, shader.fragmentShader, rings);
+  if (texts === null) return;
+  shader.vertexShader = texts.vertex;
+  shader.fragmentShader = texts.fragment;
 }
 
 /**

@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { modelPlacementTintColour, type ModelPlacementTint } from "../models/ModelPlacementTint.js";
+import { memoShaderEdit } from "../render/ShaderTextMemo.js";
 import { DOODAD_FADE_GONE } from "./DoodadFade.js";
 
 /**
@@ -76,6 +77,10 @@ export function doodadFadeFragment(source: string): string {
   return `varying float vDoodadFade;\n${end}`;
 }
 
+// 19.12 (12.16): every fade copy of a kind gets the text the first one got, without building it again.
+const fadeVertexText = memoShaderEdit(1, doodadFadeVertex);
+const fadeFragmentText = memoShaderEdit(1, doodadFadeFragment);
+
 /**
  * The fade copy of one source material, made once: its shader chain as the source's at compile time plus the fade step;
  * transparent, every other property the source's (`syncFadeCopy` keeps colour, opacity and the cut-out in step).
@@ -86,8 +91,8 @@ export function doodadFadeMaterial(source: THREE.Material): THREE.Material {
   const copy = source.clone();
   copy.onBeforeCompile = (shader, renderer) => {
     source.onBeforeCompile.call(source, shader, renderer);
-    shader.vertexShader = doodadFadeVertex(shader.vertexShader);
-    shader.fragmentShader = doodadFadeFragment(shader.fragmentShader);
+    shader.vertexShader = fadeVertexText(shader.vertexShader);
+    shader.fragmentShader = fadeFragmentText(shader.fragmentShader);
   };
   copy.customProgramCacheKey = () => `${source.customProgramCacheKey()}|${DOODAD_FADE_KEY}`;
   copy.transparent = true;

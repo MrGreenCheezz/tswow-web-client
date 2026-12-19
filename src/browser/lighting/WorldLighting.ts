@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import "../sky/ShapedFogChunk.js"; // 7.66: the aerial fog body calls `wowFogFactor`; the chunk that defines it installs on import
 import { CINEMATIC_POOL_GLSL, CINEMATIC_POOL_REACH } from "./CinematicLights.js"; // 22.10 (7.36)
+import { memoShaderEdit } from "../render/ShaderTextMemo.js"; // 19.12 (12.16)
 
 /** A display-space light multiplier, as the bands in Light.dbc store it. */
 export interface WorldLightColour {
@@ -702,18 +703,66 @@ const WORLD_AERIAL_FOG_VERTEX = /* glsl */ `
 
 type WorldShader = Parameters<THREE.Material["onBeforeCompile"]>[0];
 
-function injectWorldAerialFog(shader: WorldShader, uniforms: WorldLightUniforms): void {
+/**
+ * The aerial fog's edit of a program's two texts, or null where it does not apply. Pure: text in, text out
+ * (19.12, 12.16: `render/ShaderTextMemo.ts` remembers the answer).
+ */
+export function worldAerialFogTexts(vertex: string, fragment: string): { vertex: string; fragment: string } | null {
   const vertexMarker = "#include <project_vertex>";
   const fragmentMarker = "#include <fog_fragment>";
   // Authored M2/WMO hooks may own their fog block. Leave those materials' existing fog intact.
-  if (!shader.vertexShader.includes(vertexMarker) || !shader.fragmentShader.includes(fragmentMarker)) return;
+  if (!vertex.includes(vertexMarker) || !fragment.includes(fragmentMarker)) return null;
+  return {
+    vertex: `varying vec4 wowAtmosphereView;\n${vertex}`
+      .replace(vertexMarker, WORLD_AERIAL_FOG_VERTEX),
+    fragment: `${WORLD_AERIAL_FOG_PARS}\n${fragment}`
+      .replace(fragmentMarker, WORLD_AERIAL_FOG_BODY),
+  };
+}
+
+const aerialFogTexts = memoShaderEdit(2, worldAerialFogTexts);
+
+function injectWorldAerialFog(shader: WorldShader, uniforms: WorldLightUniforms): void {
+  const texts = aerialFogTexts(shader.vertexShader, shader.fragmentShader);
+  if (texts === null) return;
   shader.uniforms.wowAerialStrength = uniforms.wowAerialStrength;
   shader.uniforms.wowAerialWarmth = uniforms.wowAerialWarmth;
-  shader.vertexShader = `varying vec4 wowAtmosphereView;\n${shader.vertexShader}`
-    .replace(vertexMarker, WORLD_AERIAL_FOG_VERTEX);
-  shader.fragmentShader = `${WORLD_AERIAL_FOG_PARS}\n${shader.fragmentShader}`
-    .replace(fragmentMarker, WORLD_AERIAL_FOG_BODY);
+  shader.vertexShader = texts.vertex;
+  shader.fragmentShader = texts.fragment;
 }
+
+/** The horizon ground's sun declaration, ahead of its fragment text (pure; remembered). */
+const horizonSunText = memoShaderEdit(1, (fragment: string): string => `uniform vec3 wowSunDirection;\n${fragment}`);
+
+/**
+ * The world light's edit of a fragment text: the authored light equation in place of three's, and for an opaque
+ * surface its sun shadow handed on in alpha. Pure: text and two plain values in, text out (19.12, 12.16).
+ */
+export function worldLightFragment(fragment: string, kind: WorldLightKind, opaque: boolean): string {
+  const unindentedTarget = WORLD_LIGHT_TARGET.replaceAll("\n\t", "\n");
+  const target = fragment.includes(WORLD_LIGHT_TARGET)
+    ? WORLD_LIGHT_TARGET
+    // Three's stock shaders indent these directives with one tab. A prior hook is allowed to
+    // reformat whitespace, so accept the unindented form too while still requiring all three.
+    : unindentedTarget;
+  const occurrences = fragment.split(target).length - 1;
+  if (occurrences !== 1) {
+    throw new Error(`World light expected one three.js light integration block, found ${occurrences}`);
+  }
+  const define = kind === "terrain"
+    ? "#define WOW_LIGHT_TERRAIN\n"
+    : kind === "foliage" ? "#define WOW_LIGHT_FOLIAGE\n" : "";
+  const lit = `${define}${WORLD_LIGHT_PARS}\n${fragment}`
+    .replace(target, WORLD_LIGHT_BODY);
+  // 24.10 (7.50): an opaque surface hands its sun shadow to the screen-space pools; a blended one
+  // keeps its alpha, which its blending reads.
+  if (opaque && lit.split(SHADOW_ALPHA_TARGET).length === 2) {
+    return lit.replace(SHADOW_ALPHA_TARGET, `${SHADOW_ALPHA_TARGET}\n${WORLD_SHADOW_ALPHA_GLSL}`);
+  }
+  return lit;
+}
+
+const lightFragmentText = memoShaderEdit(3, worldLightFragment);
 
 const HORIZON_AERIAL_BINDINGS = new WeakMap<THREE.MeshBasicMaterial, WorldLightUniforms>();
 
@@ -732,7 +781,7 @@ export function applyHorizonAerialFog(material: THREE.MeshBasicMaterial, uniform
   material.onBeforeCompile = (shader, renderer) => {
     previousCompile.call(material, shader, renderer);
     shader.uniforms.wowSunDirection = uniforms.wowSunDirection;
-    shader.fragmentShader = `uniform vec3 wowSunDirection;\n${shader.fragmentShader}`;
+    shader.fragmentShader = horizonSunText(shader.fragmentShader);
     injectWorldAerialFog(shader, uniforms);
   };
   material.customProgramCacheKey = () => [previousKey, "horizon-aerial-fog-v1"].filter(Boolean).join("|");
@@ -811,26 +860,7 @@ export function applyWorldLight(
     shader.uniforms.wowShadowFade = binding.uniforms.wowShadowFade;
     shader.uniforms.wowShadowAlpha = binding.uniforms.wowShadowAlpha; // 24.10 (7.50)
     shader.uniforms.wowLampIndoor = binding.uniforms.wowLampIndoor; // 25.10 (6.27 indoors)
-    const unindentedTarget = WORLD_LIGHT_TARGET.replaceAll("\n\t", "\n");
-    const target = shader.fragmentShader.includes(WORLD_LIGHT_TARGET)
-      ? WORLD_LIGHT_TARGET
-      // Three's stock shaders indent these directives with one tab. A prior hook is allowed to
-      // reformat whitespace, so accept the unindented form too while still requiring all three.
-      : unindentedTarget;
-    const occurrences = shader.fragmentShader.split(target).length - 1;
-    if (occurrences !== 1) {
-      throw new Error(`World light expected one three.js light integration block, found ${occurrences}`);
-    }
-    const define = binding.kind === "terrain"
-      ? "#define WOW_LIGHT_TERRAIN\n"
-      : binding.kind === "foliage" ? "#define WOW_LIGHT_FOLIAGE\n" : "";
-    shader.fragmentShader = `${define}${WORLD_LIGHT_PARS}\n${shader.fragmentShader}`
-      .replace(target, WORLD_LIGHT_BODY);
-    // 24.10 (7.50): an opaque surface hands its sun shadow to the screen-space pools; a blended one
-    // keeps its alpha, which its blending reads.
-    if (!material.transparent && shader.fragmentShader.split(SHADOW_ALPHA_TARGET).length === 2) {
-      shader.fragmentShader = shader.fragmentShader.replace(SHADOW_ALPHA_TARGET, `${SHADOW_ALPHA_TARGET}\n${WORLD_SHADOW_ALPHA_GLSL}`);
-    }
+    shader.fragmentShader = lightFragmentText(shader.fragmentShader, binding.kind, !material.transparent);
     injectWorldAerialFog(shader, binding.uniforms);
   };
   material.customProgramCacheKey = () => [

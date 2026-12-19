@@ -7,6 +7,7 @@ import {
 import {
   RELIEF_SHAPE_CEILING, RELIEF_SHAPE_FLOOR, RELIEF_STRENGTH_GLSL, RELIEF_STRENGTH_TAG, RELIEF_TILT_CAP,
 } from "./ReliefStrength.js"; // 24.10 (7.47)
+import { memoShaderEdit } from "../render/ShaderTextMemo.js"; // 19.12 (12.16)
 
 /**
  * 23.10 (7.47 stage 3): the relief program shared by the buildings (stage 2, `WmoReliefShader.ts`) and
@@ -266,21 +267,38 @@ function count(source: string, marker: string): number {
  * with a relief already in the program), the program is left as it was and the answer is false.
  */
 export function injectReliefShape(shader: ShaderSource, chunks: ReliefChunks, requireNormal = false): boolean {
-  const fragment = shader.fragmentShader;
-  const vertex = shader.vertexShader;
-  const mapChunk = THREE.ShaderChunk.map_fragment;
-  if (fragment.includes(MARCH_DECLARATION)) return false;
-  if (count(vertex, PROJECT_MARKER) !== 1 || count(fragment, LOGDEPTH_MARKER) !== 1 || count(fragment, MAP_MARKER) !== 1
-    || count(mapChunk, MAP_SAMPLE) !== 1) return false;
-  if (requireNormal && count(fragment, RELIEF_NORMAL_MARKER) !== 1) return false;
-  shader.fragmentShader = `${chunks.fragmentPars}\n${fragment}`
-    .replace(LOGDEPTH_MARKER, `${LOGDEPTH_MARKER}${chunks.march}`)
-    // Every colour tap reads at the shifted UV with the unshifted UV's gradients, so the mip choice
-    // never jumps at a stone's edge.
-    .replace(MAP_MARKER, `${mapChunk.replace(MAP_SAMPLE, "textureGrad( map, wmoReliefUv, wmoReliefGx, wmoReliefGy )")}${chunks.shape}`);
-  shader.vertexShader = `${chunks.vertexPars}${vertex}`.replace(PROJECT_MARKER, `${PROJECT_MARKER}${chunks.vertexBody}`);
+  const texts = shapeTexts(shader.vertexShader, shader.fragmentShader, THREE.ShaderChunk.map_fragment,
+    chunks.vertexPars, chunks.vertexBody, chunks.fragmentPars, chunks.march, chunks.shape, requireNormal);
+  if (texts === null) return false;
+  shader.fragmentShader = texts.fragment;
+  shader.vertexShader = texts.vertex;
   return true;
 }
+
+/**
+ * The shape half's edit of a program's two texts, or null where it is left as it was. Pure: every text it reads is an
+ * argument — the program's, three's map chunk and the look's chunks (19.12, 12.16: `render/ShaderTextMemo.ts` remembers
+ * the answer).
+ */
+export function reliefShapeTexts(
+  vertex: string, fragment: string, mapChunk: string,
+  vertexPars: string, vertexBody: string, fragmentPars: string, march: string, shape: string, requireNormal: boolean,
+): { vertex: string; fragment: string } | null {
+  if (fragment.includes(MARCH_DECLARATION)) return null;
+  if (count(vertex, PROJECT_MARKER) !== 1 || count(fragment, LOGDEPTH_MARKER) !== 1 || count(fragment, MAP_MARKER) !== 1
+    || count(mapChunk, MAP_SAMPLE) !== 1) return null;
+  if (requireNormal && count(fragment, RELIEF_NORMAL_MARKER) !== 1) return null;
+  return {
+    fragment: `${fragmentPars}\n${fragment}`
+      .replace(LOGDEPTH_MARKER, `${LOGDEPTH_MARKER}${march}`)
+      // Every colour tap reads at the shifted UV with the unshifted UV's gradients, so the mip choice
+      // never jumps at a stone's edge.
+      .replace(MAP_MARKER, `${mapChunk.replace(MAP_SAMPLE, "textureGrad( map, wmoReliefUv, wmoReliefGx, wmoReliefGy )")}${shape}`),
+    vertex: `${vertexPars}${vertex}`.replace(PROJECT_MARKER, `${PROJECT_MARKER}${vertexBody}`),
+  };
+}
+
+const shapeTexts = memoShaderEdit(9, reliefShapeTexts);
 
 /**
  * 23.10 (7.47 stage 3): the sun half, before the world light's sun term — only into a program that
@@ -288,12 +306,20 @@ export function injectReliefShape(shader: ShaderSource, chunks: ReliefChunks, re
  * cavity and the sky alone).
  */
 export function injectReliefSun(shader: ShaderSource, chunks: ReliefChunks): boolean {
-  const fragment = shader.fragmentShader;
-  if (!fragment.includes(MARCH_DECLARATION) || fragment.includes(`${chunks.marker}: (22.10, 7.47) the relief's sun`)) return false;
-  if (count(fragment, RELIEF_SUN_MARKER) !== 1) return false;
-  shader.fragmentShader = fragment.replace(RELIEF_SUN_MARKER, `${chunks.sun}${RELIEF_SUN_MARKER}`);
+  const fragment = sunText(shader.fragmentShader, chunks.marker, chunks.sun);
+  if (fragment === null) return false;
+  shader.fragmentShader = fragment;
   return true;
 }
+
+/** The sun half's edit of a fragment text, or null where it is left as it was. Pure, as {@link reliefShapeTexts}. */
+export function reliefSunText(fragment: string, marker: string, sun: string): string | null {
+  if (!fragment.includes(MARCH_DECLARATION) || fragment.includes(`${marker}: (22.10, 7.47) the relief's sun`)) return null;
+  if (count(fragment, RELIEF_SUN_MARKER) !== 1) return null;
+  return fragment.replace(RELIEF_SUN_MARKER, `${sun}${RELIEF_SUN_MARKER}`);
+}
+
+const sunText = memoShaderEdit(3, reliefSunText);
 
 let reliefClock: () => number = () => performance.now();
 
