@@ -240,7 +240,7 @@ test("DEC-A 3.11: AssistUnit with nobody there is ERR_GENERIC_NO_TARGET for the 
   }
 });
 
-test("DEC-A 3.11: AssistUnit selects the unit's target; the assistAttack CVar («Автоматическая помощь») attacks it", async () => {
+test("DEC-A 3.11: AssistUnit selects the unit's target; the assistAttack CVar («Автоматическая помощь» (attack on assist)) attacks it", async () => {
   const { call, take, world, values, ENEMY } = await liveAssistFixture();
   try {
     world.targetGuid = TARGET;

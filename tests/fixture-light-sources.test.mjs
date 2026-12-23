@@ -1,4 +1,4 @@
-// 06.10-render-fix — owner, 06.10, building furniture: «мебель любит менять цвет».
+// 06.10-render-fix — owner, 06.10, building furniture: "the furniture likes to change color".
 //
 // Since the visual-tile-v5 generation (05.10-A7b-1, 7.03 slice 1) a WMO doodad that only outdoor
 // groups own is `interior: false`. The renderer's fixture-light pass used `interior` as its "not a

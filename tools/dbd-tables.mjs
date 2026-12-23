@@ -117,7 +117,7 @@ export const DBD_TABLES = [
   // sends exactly that one — so the client has to work it out the same way, from here.
   "Lock",
   // 05.10-5.17: a lock type's CursorName, the cursor 0x0070F9B0 shows over a locked object (a
-  // dataset's own types, such as 1000 «Лесозаготовка» → Mine). Written in this repository — see
+  // dataset's own types, such as 1000 «Лесозаготовка» ("Lumbering") → Mine). Written in this repository — see
   // tools/dbd/README.md.
   "LockType",
 

@@ -40,7 +40,7 @@ import type { TooltipContent, TooltipLine } from "./TooltipTypes.js";
 import { className, raceName } from "./UnitSnapshot.js";
 import { femaleOf } from "./UnitSnapshot.js"; // L3-review
 
-/** CreatureType 10, «Не указано»: no type word, and the skull rule still applies. */
+/** CreatureType 10, «Не указано» (not specified): no type word, and the skull rule still applies. */
 const CREATURE_TYPE_NOT_SPECIFIED = 10;
 /** CreatureType.dbc's rows on this dataset: 1 Beast … 13 Gas Cloud. Any other id has no word. */
 const CREATURE_TYPE_MAX = 13;
@@ -117,7 +117,7 @@ function classSlot(facts: UnitTooltipFacts): { race?: string; cls?: string } {
   }
   const type = facts.creatureType;
   // Only for a creature the player is not friendly with (Wow.exe asks the reaction < 4 before it
-  // reads the CreatureType row); «Не указано» and unknown ids have no word.
+  // reads the CreatureType row); «Не указано» (not specified) and unknown ids have no word.
   if (type === undefined || type === CREATURE_TYPE_NOT_SPECIFIED || type < 1 || type > CREATURE_TYPE_MAX
     || facts.reaction === REACTION_FRIENDLY || facts.reaction === undefined) return {};
   return { cls: creatureTypeName(type) };

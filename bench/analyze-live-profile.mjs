@@ -1,4 +1,4 @@
-// Freeze attribution for a live recording (O → «Записать фризы (60 с)», capture version 2).
+// Freeze attribution for a live recording (O → "Record freezes (60 s)", «Записать фризы (60 с)», capture version 2).
 //
 //   node bench/analyze-live-profile.mjs <capture.json> [--maps dist/sourcemaps] [--threshold 50]
 //        [--out report.json] [--top 12]

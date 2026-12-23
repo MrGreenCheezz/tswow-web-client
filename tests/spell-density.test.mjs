@@ -1,4 +1,4 @@
-// 26.10 (6.27, test version): «Плотные эффекты заклинаний» — a spell's emitters spawn twice the particles at 0.6 of
+// 26.10 (6.27, test version): "Dense spell effects" («Плотные эффекты заклинаний») — a spell's emitters spawn twice the particles at 0.6 of
 // their opacity; runes and rings on the ground are left as authored; off by default, outside the enhanced preset.
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
@@ -81,7 +81,7 @@ test("a rune or ring on the ground (XY quad, spawned on the ground) is left as a
   assert.deepEqual(spellDensityFor({ flags: 0 }), { emission: SPELL_DENSITY_EMISSION, alpha: SPELL_DENSITY_ALPHA });
 });
 
-test("setting: off by default, outside the enhanced preset, off in the comparison profile, beside «Живые эффекты»", async () => {
+test("setting: off by default, outside the enhanced preset, off in the comparison profile, beside 'Vivid effects' («Живые эффекты»)", async () => {
   const definition = settingDefinition("experimentalSpellDensity");
   assert.equal(definition?.kind, "boolean");
   assert.equal(definition?.fallback, false);

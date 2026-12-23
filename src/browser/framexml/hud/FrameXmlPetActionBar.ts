@@ -114,7 +114,7 @@ export function frameXmlPetSpellWord(packed: number): boolean {
  * 0x005a80e0: the spell a bar word names on the action bar's mirrored page — state 1 under 0x3F
  * (ACT_PASSIVE, ACT_DISABLED, ACT_ENABLED) or 8…0x11, the vehicle bar's slot states 8…15
  * (`VehicleSpellInitialize`) — or 0. Wider than `frameXmlPetSpellWord`, which the pet bar's own
- * answers still use (3.37(г)).
+ * answers still use (3.37(d)).
  */
 export function frameXmlPetWordSpell(packed: number): number {
   const type = petActionTypeOf(packed) & 0x3f;
@@ -176,7 +176,7 @@ export interface FrameXmlPetBookSpell extends FrameXmlPetActionSpell {
   readonly passive: boolean;
 }
 
-/** `CREATURE_TYPE_DEMON` (SharedDefines.h): a warlock's pet book is titled «Демон». */
+/** `CREATURE_TYPE_DEMON` (SharedDefines.h): a warlock's pet book is titled «Демон» (demon). */
 export const FRAMEXML_CREATURE_TYPE_DEMON = 3;
 
 /** A ready pet book spell: enabled, so SpellButton_UpdateButton draws it undimmed. */

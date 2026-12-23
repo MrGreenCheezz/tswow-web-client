@@ -1,5 +1,5 @@
-// 06.10-7.24 — which way a game object's model faces (owner: «поворот модели стула смещён»), and
-// the box a click on it lands in («границы, где курсор определяет… слишком маленькие»).
+// 06.10-7.24 — which way a game object's model faces (owner: "the chair model's rotation is off"), and
+// the box a click on it lands in ("the bounds where the cursor detects… are too small").
 // Core: GameObjectModel.cpp:129/:174 put the model at position + Rz(o)·v, v in the M2's own axes
 // (vmap4_extractor model.cpp:56 + :118-123); GameObject.cpp:1808 seats the player facing o.
 import assert from "node:assert/strict";
@@ -74,7 +74,7 @@ test("a stock chair's model faces where the core seats the player (Rz(o), not Rz
   }
 });
 
-// 12.10 7.24 (owner: «модель стула повернута, где-то 90° влево»): the realm's `gameobject_addon` row of
+// 12.10 7.24 (owner: "the chair model is turned, about 90° to the left"): the realm's `gameobject_addon` row of
 // every Goldshire chair carries parent_rotation = the chair's own quaternion, and the model was drawn
 // at parent ⊗ local — twice its yaw. Wow.exe turns the model by the local rotation alone (0x004f45b0,
 // 0x0070c700); here is chair 26259 as the realm sends it, parent fields and all.
@@ -161,7 +161,7 @@ test("the renderer turns game objects, their build placement and the placement g
   assert.equal(renderer.gameObjectPickCorners(object, { ...shown, pickBox: null }, corners), false, "nor does one without a box");
 });
 
-// 06.10: ревью 7.24 — the same chair model placed by Blizzard. GoldshireInn.wmo (client
+// 06.10: review 7.24 — the same chair model placed by Blizzard. GoldshireInn.wmo (client
 // WORLD\WMO\AZEROTH\BUILDINGS\GOLDSHIREINN, doodad set 2) seats three GeneralChairLoEnd01 doodads
 // round an InnTable, each turned so its model +x points at the table: the seat opens towards +x,
 // read from the WMO's own frame with no world convention involved. Its MODF (ADT 30_49 of map 0:

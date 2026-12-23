@@ -1,4 +1,4 @@
-// 22.10 (7.47): «Объём земли» — relief maps derived from the ground textures (band-passed
+// 22.10 (7.47): "Ground volume" («Объём земли») — relief maps derived from the ground textures (band-passed
 // luminance, the `_s` mask mixed in), parallax and derived normals on the splatted ground with a
 // distance fade, enhanced levels only, its own program key.
 import assert from "node:assert/strict";
@@ -165,7 +165,7 @@ test("relief gating: enhanced levels only — never lighting quality 0 or the co
   assert.equal(terrainReliefActive(false, 2), false);
 });
 
-test("relief setting: «Объём земли», on in the enhanced preset, off in the comparison profile, pushed by both appliers", async () => {
+test("relief setting: 'Ground volume' («Объём земли»), on in the enhanced preset, off in the comparison profile, pushed by both appliers", async () => {
   const definition = settingDefinition("experimentalTerrainRelief");
   assert.equal(definition?.label, "Объём земли");
   assert.equal(definition?.kind, "boolean");
@@ -381,7 +381,7 @@ test("splat client: with the leaf off nothing is derived", async () => {
   }
 });
 
-// 22.10 (7.47, owner): «слишком много острых выпуклостей» — each [1 2 1] pass after the high-pass halves the
+// 22.10 (7.47, owner): "too many sharp bumps" — each [1 2 1] pass after the high-pass halves the
 // fine detail (a 4-texel period) against the stones' own scale (16 texels).
 test("the relief keeps the stones' scale and softens the fine detail under it", () => {
   const size = 256;
@@ -406,6 +406,6 @@ test("the relief keeps the stones' scale and softens the fine detail under it", 
     return Math.hypot(re, im);
   };
   const ratio = amplitude(4) / amplitude(16);
-  // 22.10: one pass 0.475, two 0.247, three (the owner's «ещё малость») ≈ 0.12.
+  // 22.10: one pass 0.475, two 0.247, three (the owner's "a little more") ≈ 0.12.
   assert.ok(ratio < 0.18, `fine detail ${ratio.toFixed(3)} of the stones' scale`);
 });

@@ -96,7 +96,7 @@ export interface GlueStageMapping {
  * two axes scale by different amounts.
  *
  * **The monitor.** A display mode is then stretched to whatever panel it is shown on, and that is
- * where the owner's «в оригинале растянуто» comes from: a 4:3 mode on a 16:9 panel is the classic
+ * where the owner's "in the original it is stretched" comes from: a 4:3 mode on a 16:9 panel is the classic
  * stretched-wide login screen. Nothing about it is the client's doing.
  *
  * So the mode is capped at 16:9 — the corpus refuses to lay out wider — and the result is stretched

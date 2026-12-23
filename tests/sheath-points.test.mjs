@@ -20,7 +20,7 @@ import {
 // player's own slots 0x0072dbc0 all call it) picks, by the item's SheatheType, main hand / off hand:
 // 1 → 26 / 27, 2 → 30 / 31, 3 → 32 / 33, 4 → 28 / 28; anything else (0 none, 5, 6, 7 fist) hangs
 // nothing. 0x0072dbc0 takes the ranged weapon out of the hand whenever the sheath state is not 2; stowed,
-// it hangs only by a SheatheType 1–4 (05.10: ревью G2).
+// it hangs only by a SheatheType 1–4 (05.10: review G2).
 
 const item = (slot, inventoryType, sheathe, subClass) => ({
   slot, inventoryType, side: "right", model: "Weapon\\Test.m2", texture: "",
@@ -73,7 +73,7 @@ test("the ranged slot: only while drawn, a bow left and the rest right (0x0072db
     assert.equal(worldAttachmentPoint(item(17, 26, 0, 3), sheath), undefined, "a stowed gun is not drawn");
     assert.equal(worldAttachmentPoint(item(17, 15, 0, 2), sheath), undefined, "nor a bow");
     assert.equal(worldAttachmentPoint(item(17, 26, undefined, 3), sheath), undefined, "or with none known");
-    // 05.10: ревью G2 — 0x0072b7f0(1, …) (from 0x00731f40 and the sheathe events 0x007367b0/0x007368b0/
+    // 05.10: review G2 — 0x0072b7f0(1, …) (from 0x00731f40 and the sheathe events 0x007367b0/0x007368b0/
     // 0x007369b0) stows the ranged weapon through 0x004eacd0 with the stowed flag set: SheatheType 0 has no
     // point there (so the dataset's bows, guns and crossbows vanish), but a ranged item that carries 1–4 hangs
     // like a hand weapon — INVTYPE 26/25 by the main-hand column, a bow (15) by the off-hand one.

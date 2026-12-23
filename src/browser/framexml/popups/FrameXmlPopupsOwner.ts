@@ -63,7 +63,7 @@ function renderedFrameElement(element: HTMLElement | undefined, frame: FrameXmlF
  * UPDATE_BATTLEFIELD_STATUS registered — the only route to that dialog (BattlefieldFrame.lua:21/289;
  * UIParent does not register the event). Asked live, not once: the PvP gate keeps BattlefieldFrame
  * as a hidden closure with every event unregistered (FrameXmlWorldMount.ts frameXmlPvpGate), which
- * on the rich route measured `registeredEvents` empty after mount, so the native «Войти в бой» row
+ * on the rich route measured `registeredEvents` empty after mount, so the native "Enter battle" («Войти в бой») row
  * must keep the invitation — and a later owner that registers the event hands it to stock.
  */
 export function frameXmlPopupsBattlefieldEntryReady(bridge: Pick<FrameXmlBoot["bridge"], "getFrame" | "hasScript">): boolean {
@@ -179,7 +179,7 @@ export interface FrameXmlPopupsGateResult {
   readonly inviteText: string;
   /**
    * `frameXmlPopupsBattlefieldEntryReady` when the gate ran. The published owner asks it again on
-   * every use; false keeps the native «Войти в бой» row while the rest of the dialogs are stock's.
+   * every use; false keeps the native "Enter battle" («Войти в бой») row while the rest of the dialogs are stock's.
    */
   readonly battlefieldEntry: boolean;
 }
@@ -299,7 +299,7 @@ export function frameXmlPopupsGate(
  * The published owner: Escape reaches stock `StaticPopup_EscapePressed` (StaticPopup.lua:3535),
  * which runs each escapable dialog's own cancel — DeclineGroup, CancelDuel, CancelTrade, CAMP's
  * CancelLogout — and leaves DEATH, RECOVER_CORPSE and CONFIRM_BATTLEFIELD_ENTRY's answer alone.
- * With the model it also takes the native «Разрушить» and a world drop of the stock cursor's item
+ * With the model it also takes the native "Destroy" («Разрушить») and a world drop of the stock cursor's item
  * (DELETE_ITEM_CONFIRM), and answers whether stock asks the battleground entry now.
  */
 export function createFrameXmlPopupsOwner(

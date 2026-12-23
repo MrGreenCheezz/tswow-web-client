@@ -1,5 +1,5 @@
 // 06.10-shadow: unit shadow casters must not come and go while nothing about the caster changed
-// (owner's live report 06.10 on level 3 «сравнение»: «тени … пропадают и появляются резко»).
+// (owner's live report 06.10 on level 3, "comparison" («сравнение»): "shadows … vanish and appear abruptly").
 import assert from "node:assert/strict";
 import test from "node:test";
 import {

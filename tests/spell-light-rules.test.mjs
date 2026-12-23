@@ -1,6 +1,6 @@
-// 26.10 (6.27, owner: «болезнь логически не должна светить»): a disease, a poison or a curse gives no spell light in
+// 26.10 (6.27, owner: "logically a disease should not glow"): a disease, a poison or a curse gives no spell light in
 // the enhanced profile — by the spell's DispelType, or by the effect model's own name where the spell says nothing
-// (the wolves' cosmetic «Поражение болезнью», 71764: physical, DispelType 0, `BestowDisease_Impact_Chest.m2`).
+// (the wolves' cosmetic «Поражение болезнью», a disease strike, 71764: physical, DispelType 0, `BestowDisease_Impact_Chest.m2`).
 import assert from "node:assert/strict";
 import test from "node:test";
 import { allCallArguments, rendererMember } from "./source-pins.mjs";

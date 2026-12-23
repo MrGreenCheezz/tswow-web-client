@@ -32,12 +32,12 @@ const row = (category, recoveryTime, categoryRecoveryTime, cooldownStartedOnEven
   ({ category, recoveryTime, categoryRecoveryTime, cooldownStartedOnEvent, ...extra });
 /** The dataset's Spell.dbc values (spell-category-cooldown.test.mjs), and two trinket-like rows of Category 0. */
 const ROWS = new Map([
-  [71, row(47, 0, 1000)], // Оборонительная стойка
-  [2457, row(47, 0, 1000)], // Боевая стойка
-  [2458, row(47, 0, 1000)], // Стойка берсерка
+  [71, row(47, 0, 1000)], // «Оборонительная стойка» (Defensive Stance)
+  [2457, row(47, 0, 1000)], // «Боевая стойка» (Battle Stance)
+  [2458, row(47, 0, 1000)], // «Стойка берсерка» (Berserker Stance)
   [17534, row(4, 0, 10_000, true)], // the healing potion of 13446
   [17531, row(4, 0, 60_000, true)], // the mana potion of 13444
-  [8690, row(1176, 0, 1_800_000, false, { startRecoveryCategory: 133, startRecoveryTime: 1500 })], // Камень возвращения
+  [8690, row(1176, 0, 1_800_000, false, { startRecoveryCategory: 133, startRecoveryTime: 1500 })], // «Камень возвращения» (Hearthstone)
   [90010, row(0, 0, 0)],
   [90011, row(0, 0, 0)],
 ]);
@@ -133,7 +133,7 @@ test("a sibling's category part sweeps in the stock book and bar with the part's
     client.castSpell(71);
     await go(71);
     const part = client.cooldownState(2457);
-    assert.equal(part?.duration, 1000, "the stance's category 47 holds Боевая стойка");
+    assert.equal(part?.duration, 1000, "the stance's category 47 holds Battle Stance");
     const start = clock.lua - (clock.monotonic - part.startedAt) / 1000;
     // GetSpellCooldown by spell id and GetActionCooldown. range8 (15.11): a lone number is the id (0x00540e80); with a
     // book type it is a slot, and 2457 is past 0x00540670's 0..0x3ff — a usage error, nothing answered.

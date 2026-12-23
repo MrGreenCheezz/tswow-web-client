@@ -527,7 +527,7 @@ function usage(text: string): void {
  *
  * A second, dynamic table beside {@link COMMANDS} rather than rows pushed into it, and the order
  * the two are consulted in is the whole point: a module may not take `/w`, `/say` or any of the
- * twenty-eight above, because a definition file that could would be able to make «написать другу»
+ * twenty-eight above, because a definition file that could would be able to make "write to a friend"
  * mean something else. {@link addModuleCommand} refuses a taken name and says whose it is. What a
  * module *can* shadow is an emote — the emote list arrives later and is consulted last — and that
  * is the one collision this client cannot check when the module loads.

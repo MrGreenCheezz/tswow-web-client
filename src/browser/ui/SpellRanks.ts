@@ -2,23 +2,23 @@
  * Which of the spells a character knows are older ranks of another one they also know.
  *
  * There is no rank column. `Spell.dbc` carries `NameSubtext_lang`, a *localised sentence* — of the
- * 7,369 spells that reach the book on this dataset 4,618 leave it empty, 2,521 read «Уровень N»,
- * 43 «Расовая, пассивная», 22 «Расовая», 15 «Ученик», 14 «Подмастерье», 14 «Умелец» and 13 «Ур. N»
- * — so parsing it is parsing the translator's prose. `SpellChain.dbc` does not exist in 3.3.5a, and
- * `SkillLineAbility.SupercededBySpell` is filled on 1,059 of 10,220 rows: all sixteen «Огненный
- * шар» rows have a zero there.
+ * 7,369 spells that reach the book on this dataset 4,618 leave it empty, 2,521 read «Уровень N» (rank N),
+ * 43 «Расовая, пассивная» (racial, passive), 22 «Расовая» (racial), 15 «Ученик» (Apprentice), 14 «Подмастерье»
+ * (Journeyman), 14 «Умелец» (Expert) and 13 «Ур. N» — so parsing it is parsing the translator's prose. `SpellChain.dbc`
+ * does not exist in 3.3.5a, and `SkillLineAbility.SupercededBySpell` is filled on 1,059 of 10,220 rows: all sixteen
+ * Fireball rows have a zero there.
  *
  * What does identify a chain is the family. Two ranks of one spell share `SkillLine`,
  * `SpellClassSet`, all three words of `SpellClassMask` and `Name_lang`; measured over the book,
- * that key finds 488 groups holding 2,777 spells. The name has to be in the key — «Морозный
- * доспех» ranks 1-3 and «Ледяной доспех» ranks 1-6 are one skill line, one class set and one class
+ * that key finds 488 groups holding 2,777 spells. The name has to be in the key — «Морозный доспех» (Frost
+ * Armor) ranks 1-3 and «Ледяной доспех» (Ice Armor) ranks 1-6 are one skill line, one class set and one class
  * mask (34078720,0,0), and without the name they collapse into a single nine-link chain that would
  * hide the mage's first three armours behind the sixth of a different spell.
  *
  * **The rank string is in the key too, with its digits masked out.** Without that, the ten
- * «Превращение» rows — four ranks and six shapes (Черепаха, Свинья, Змей, Черный кот, Кролик,
- * Индейка) — form one group, the gates below open because all ten rank strings are non-empty and
- * distinct, and the sort keeps «Индейка» while hiding 12826, «Превращение (Уровень 4)», the real
+ * «Превращение» (Polymorph) rows — four ranks and six shapes (Turtle, Pig, Serpent, Black Cat, Rabbit,
+ * Turkey) — form one group, the gates below open because all ten rank strings are non-empty and
+ * distinct, and the sort keeps Turkey while hiding 12826, «Превращение (Уровень 4)» (Polymorph, Rank 4), the real
  * top rank. Masking the digits splits the four numbered ranks from the six shapes: 12826 survives
  * and only 118, 12824 and 12825 go. It costs breadth — 469 groups and 2,674 members instead of 488
  * and 2,777 — and that breadth was buying wrong answers.
@@ -59,12 +59,12 @@ export function rankChainKey(spell: RankedSpell): string {
 /**
  * Highest first: by `SpellLevel`, then by id.
  *
- * `SpellLevel` alone leaves ties — «Огненный шар» ranks 11 and 12 are both level 60 — and the id
+ * `SpellLevel` alone leaves ties — Fireball ranks 11 and 12 are both level 60 — and the id
  * settles them because a later rank was authored later. The oracle for the whole arrangement is
  * the number the translator wrote in the rank string: over the book it agrees with this order in
- * **372 of 375** comparable groups, and the three that disagree are «Стихийное опустошение» (line
- * 375), «Контроль популяции» (270) and «Крепость» (186), where the table's own levels contradict
- * the printed rank. The plan asked for `SkillLineAbility.ID` as the tie-break rather than the
+ * **372 of 375** comparable groups, and the three that disagree are Elemental Devastation (line
+ * 375), «Контроль популяции» (population control, 270) and «Крепость» (fortitude, 186), where the table's own levels
+ * contradict the printed rank. The plan asked for `SkillLineAbility.ID` as the tie-break rather than the
  * spell id; measured over the same 469 groups the two orders pick the same spell every time — 0 of
  * 2,674 members differ — and the id is already on the wire, so `/dbc/talents` keeps its size.
  */
@@ -75,9 +75,9 @@ const highestFirst = (left: RankedSpell, right: RankedSpell): number =>
  * Whether a group may be reduced at all: every member has to carry its own rank string.
  *
  * Two members with the *same* string mean the key has swept up something that is not a chain —
- * 60192 and 60202 are both «Замораживающая стрела (Уровень 1)», one written for level 80 and one
- * for 60 — and a group of rows that all carry *no* rank string is the same thing said another way:
- * the hunter's «Приручение зверя» 1515 and 13481, one skill line, one name, both at `SpellLevel`
+ * 60192 and 60202 are both «Замораживающая стрела (Уровень 1)» (Freezing Arrow, Rank 1), one written for level 80 and
+ * one for 60 — and a group of rows that all carry *no* rank string is the same thing said another way:
+ * the hunter's Tame Beast 1515 and 13481, one skill line, one name, both at `SpellLevel`
  * 10 and neither with a word in the rank string; it is the only one of the 70 blank groups a
  * hunter owns. This one gate covers both, and covering both is not a choice — the key above holds
  * the digit-masked rank string, and masking digits turns "" into "" and nothing else into "", so a

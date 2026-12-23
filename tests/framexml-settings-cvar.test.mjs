@@ -43,9 +43,9 @@ test("the supported table is only the settings the browser currently consumes", 
       ["lootUnderMouse", "lootUnderMouse"],
       // The stock Combat panel's STOP_AUTO_ATTACK, read by WorldClient.selectTarget (5.05).
       ["stopAutoAttackOnTargetChange", "stopAutoAttackOnTargetChange"],
-      // L18 5.05: the stock Combat panel's «Ближний/дальний бой», read by the autoRangedCombat controller.
+      // L18 5.05: the stock Combat panel's «Ближний/дальний бой» (Auto Attack/Auto Shot), read by the autoRangedCombat controller.
       ["autoRangedCombat", "autoRangedCombat"],
-      // 5.05 (11.11): the stock «Автоматически спешиваться» pair, read by WorldClient's mounted-cast rule (0x0071b0c0).
+      // 5.05 (11.11): the stock «Автоматически спешиваться» (auto dismount) pair, read by WorldClient's mounted-cast rule (0x0071b0c0).
       ["autoDismount", "autoDismount"],
       ["autoDismountFlying", "autoDismountFlying"],
       // 5.05 (15.11): autoStand, read by the world client's sitting-cast rule.
@@ -95,7 +95,7 @@ test("5.14 the camera and mouse CVars are the original's numbers and write throu
   assert.equal(adapter.set("cameraDistanceMaxFactor", "1.5"), true);
   assert.equal(values().cameraDistancePercent, 150);
   assert.equal(adapter.get("cameraDistanceMaxFactor"), "1.5");
-  assert.equal(adapter.getDefault("cameraSmoothStyle"), "4", "«Только при движении» by default");
+  assert.equal(adapter.getDefault("cameraSmoothStyle"), "4", "«Только при движении» (only when moving) by default");
   assert.equal(adapter.set("cameraSmoothStyle", "2"), true);
   assert.equal(adapter.get("cameraSmoothStyle"), "2");
   assert.equal(adapter.getDefault("cameraYawSmoothSpeed"), "180");
@@ -284,7 +284,7 @@ test("unsupported CVars never create state or call the host", () => {
   assert.deepEqual(writes, []);
 });
 
-test("the loot CVars are the native loot switches: autoLootDefault is «Автоподбор добычи», lootUnderMouse its own row", () => {
+test("the loot CVars are the native loot switches: autoLootDefault is «Автоподбор добычи» (auto loot), lootUnderMouse its own row", () => {
   const { adapter, writes, values } = fakeSettings();
 
   // InterfaceOptionsFrame.lua:322-323: both default to "0".
@@ -301,7 +301,7 @@ test("the loot CVars are the native loot switches: autoLootDefault is «Авто
   assert.deepEqual(writes, [{ id: "lootUnderMouse", value: true }, { id: "autoLoot", value: true }]);
 });
 
-// DEC-A 3.11 (04.10, owner decision 4): assistAttack is the «Автоматическая помощь» switch. Wow.exe registers
+// DEC-A 3.11 (04.10, owner decision 4): assistAttack is the «Автоматическая помощь» (attack on assist) switch. Wow.exe registers
 // it with "0" (FUN_00767fc0 "assistAttack", default string at 0x009e14a0, pointer 0x00bd0918) and AssistUnit
 // (0x00525eb0) reads its integer at +0x30: GetCVar answers "0"/"1" over the setting the native key reads too.
 test("DEC-A 3.11: assistAttack is a 0/1 CVar over the assistAttack setting, \"0\" by default", () => {

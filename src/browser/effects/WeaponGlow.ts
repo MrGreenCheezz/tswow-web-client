@@ -132,7 +132,7 @@ export function glowEmitterEntries<Entry>(
   distance: number,
   make: (key: string, wvm: WvmModel, distance: number, anchor: THREE.Object3D, rig: GlowBody | undefined, fade: number) => Entry,
   out: { push(entry: Entry): unknown },
-  fade = 1, // 05.10: ревью E2 — the unit's opacity, for the emitters (WeaponGlowBody.ts `fadeGlowEmitters`)
+  fade = 1, // 05.10: review E2 — the unit's opacity, for the emitters (WeaponGlowBody.ts `fadeGlowEmitters`)
 ): void {
   const anchors = glowAnchorsOf(mesh);
   if (!anchors) return;
@@ -140,7 +140,7 @@ export function glowEmitterEntries<Entry>(
     const wvm = anchor.wvm;
     if (!wvm || wvm.particleEmitters.length + wvm.ribbonEmitters.length === 0) continue;
     const body = anchor.body;
-    out.push(make(anchor.key, wvm, distance, anchor.anchor, body?.skinned ? body : undefined, fade)); // 05.10-A7a-E2; 05.10: ревью E2 fade
+    out.push(make(anchor.key, wvm, distance, anchor.anchor, body?.skinned ? body : undefined, fade)); // 05.10-A7a-E2; 05.10: review E2 fade
   }
 }
 

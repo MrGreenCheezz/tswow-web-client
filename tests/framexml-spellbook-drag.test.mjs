@@ -37,7 +37,7 @@ test("MPQ: a spell dragged from the stock book lands on an emptied stock action 
       const chunk = boot.vm.compileFunction(source, "@spellbook-drag", []);
       try { return boot.vm.call(chunk, [], results); } finally { boot.vm.release(chunk); }
     };
-    // Lift Глухая оборона off ActionButton12 (ActionBarFrame.xml:18-24) and let go of it.
+    // Lift «Глухая оборона» (Shield Wall) off ActionButton12 (ActionBarFrame.xml:18-24) and let go of it.
     assert.equal(boot.bridge.fireScript(frame("ActionButton12"), "OnDragStart", "LeftButton"), true);
     await settle();
     assert.deepEqual(lua("return HasAction(12), GetCursorInfo()", 2), [false, "spell"]);

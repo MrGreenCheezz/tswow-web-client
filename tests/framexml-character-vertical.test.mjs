@@ -46,7 +46,7 @@ const EQUIPMENT_BUTTONS = Object.freeze([
   "CharacterRangedSlot",
 ]);
 // TokenFrame is the one placeholder left: Blizzard_TokenUI is load-on-demand. PetPaperDollFrame.xml
-// joined the vertical on 2026-09-28 (the «Питомцы» tab with its Companions/Mounts pages), so it is a
+// joined the vertical on 2026-09-28 (the «Питомцы» (Pets) tab with its Companions/Mounts pages), so it is a
 // concrete stock frame in both arms below. Never hand a bridge frame to `assert.equal`: on a
 // mismatch the assertion message inspects the whole widget graph (~20,000 linked frames), which is
 // what drove this file's process past 100 GB on 2026-09-28. Compare primitives.

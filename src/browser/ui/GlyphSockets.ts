@@ -10,7 +10,7 @@
  *
  * The native window then sends that item's `CMSG_USE_ITEM` with the chosen socket in its glyph field
  * (`WorldClient.useGlyphItem`), as stock `PlaceGlyphInSocket` does — instead of using whichever bag
- * item happened to have «символ» in its name, with socket 0.
+ * item happened to have «символ» (glyph) in its name, with socket 0.
  */
 
 import { frameXmlGlyphCatalog, type FrameXmlGlyphCatalog } from "../framexml/talents/FrameXmlGlyph.js";

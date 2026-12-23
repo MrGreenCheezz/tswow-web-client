@@ -102,7 +102,7 @@ test("the live model reads the world's maps and answers its events through the s
     assert.deepEqual(fired.filter(([event]) => event === "CRITERIA_UPDATE"), [["CRITERIA_UPDATE"]]);
     events.emit("ACHIEVEMENT_EARNED", { achievementId: 8, mine: true });
     assert.deepEqual(fired.at(-1), ["ACHIEVEMENT_EARNED", 8]);
-    // «Сравнить достижения» on the target: UnitGUID's text back to the guid the query sends.
+    // «Сравнить достижения» (Compare Achievements) on the target: UnitGUID's text back to the guid the query sends.
     world.targetGuid = EARNER;
     call("SetAchievementComparisonUnit", seam, "target");
     assert.deepEqual(queries, [EARNER]);
@@ -208,9 +208,9 @@ test("the catalog takes the gateway's rows and nothing else", () => {
   assert.equal(catalog.achievements.size, 38);
   assert.equal(catalog.achievements.get(6).icon, "Interface\\Icons\\Achievement_Level_10");
   assert.equal(catalog.achievements.get(107).icon, "Interface\\Icons\\INV_Misc_QuestionMark", "a missing SpellIcon row");
-  assert.equal(catalog.categories.get(135).statistics, true, "Существа, under Победы, under the statistics root");
+  assert.equal(catalog.categories.get(135).statistics, true, "Creatures, under Kills, under the statistics root");
   assert.equal(catalog.categories.get(1).statistics, false);
-  assert.deepEqual(catalog.shownCriteriaOf(6), [], "«Достигните 10-го уровня» is ACHIEVEMENT_CRITERIA_FLAG_HIDDEN");
+  assert.deepEqual(catalog.shownCriteriaOf(6), [], "«Достигните 10-го уровня» (Reach level 10) is ACHIEVEMENT_CRITERIA_FLAG_HIDDEN");
   assert.equal(catalog.criteriaOf(6).length, 1);
   assert.equal(catalog.isFeatsOfStrength(81), true);
   for (const broken of [
@@ -256,7 +256,7 @@ test("categories, chains, faction and feats: what a category shows and counts", 
   assert.deepEqual(shown(92), [7, 1176, 545, 1017, 8, 16, 1177, 2536]);
   assert.deepEqual(call("GetCategoryNumAchievements", host, 92), [8, 4, 4]);
   assert.deepEqual(call("GetCategoryNumAchievements", host, 92, true), [17, 5, 12]);
-  assert.deepEqual(shown(81), [411], "Мурчаль is earned; the unearned feat is never listed");
+  assert.deepEqual(shown(81), [411], "«Мурчаль» is earned; the unearned feat is never listed");
   assert.deepEqual(shown(170), [121, 122], "the cooking chain: journeyman earned, expert next");
   assert.deepEqual(call("GetNumCompletedAchievements", host), [28, 6]);
   assert.deepEqual(call("GetCategoryNumAchievements", host, -1), [28, 6, 22], "the comparison summary's id");
@@ -294,7 +294,7 @@ test("criteria: hidden ones left out, completion by the core's rule, quantity st
   assert.deepEqual(call("GetAchievementNumCriteria", host, 776), [12]);
   assert.deepEqual(call("GetAchievementCriteriaInfo", host, 776, 1),
     ["Долина Североземья", 43, true, 1, 1, undefined, 0, 125, "1", 1146]);
-  assert.equal(call("GetAchievementCriteriaInfo", host, 776, 5)[2], false, "Лесная опушка is not explored: `completed == false`");
+  assert.equal(call("GetAchievementCriteriaInfo", host, 776, 5)[2], false, "Forest's Edge is not explored: `completed == false`");
   assert.deepEqual(call("GetAchievementCriteriaInfo", host, 16, 1).slice(2, 5).concat(call("GetAchievementCriteriaInfo", host, 16, 1)[8]),
     [false, 150, 400, "150/400"]);
   assert.equal(call("GetAchievementCriteriaInfo", host, 1177, 1)[8], `150${GOLD} / 1000${GOLD}`);
@@ -327,7 +327,7 @@ test("GetAchievementLink: earned with its date and every bit, unearned with the 
     ["|cffffff00|Hachievement:7:0000000000000001:1:9:3:26:4294967295:4294967295:4294967295:4294967295|h[20-й уровень]|h|r"]);
   assert.deepEqual(call("GetAchievementLink", host, 776),
     ["|cffffff00|Hachievement:776:0000000000000001:0:0:0:-1:11:0:0:0|h[Элвиннский лес]|h|r"],
-    "Долина Североземья, Златоземье and Штормград are criteria 1, 2 and 4: bits 0b1011");
+    "Northshire Valley, Goldshire and Stormwind are criteria 1, 2 and 4: bits 0b1011");
   assert.deepEqual(call("GetAchievementLink", host, 999999), []);
 });
 
@@ -416,7 +416,7 @@ async function synthetic(rows, { completed = new Map(), criteria = new Map(), se
 }
 
 test("a progress-bar achievement answers one bar over its hidden criteria, by the core's completion rule", async () => {
-  // As the dataset has them: Loremaster (SUMM|BAR, flags 0x88) and «10 гербовых накидок» (REQ_COUNT|BAR,
+  // As the dataset has them: Loremaster (SUMM|BAR, flags 0x88) and «10 гербовых накидок» (ten tabards) (REQ_COUNT|BAR,
   // 0xa0, MinimumCriteria 10) over another achievement's hidden criteria, and the default (last criterion).
   const { host, criteria, completed } = await synthetic({
     categories: [[96, -1, "Задания", 2], [81, -1, "Великие подвиги", 9]],

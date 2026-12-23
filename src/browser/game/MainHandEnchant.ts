@@ -8,7 +8,7 @@ import { cancelItemTarget, type ItemTargetSource } from "./SpellCursor.js";
 
 /**
  * 05.10-2.05: the worn weapon a SPELL_ATTR0_TARGET_MAINHAND_ITEM spell picks itself (plan item 2.05,
- * the «автовыбор оружия»), so a shaman's weapon imbue or a fishing lure goes on without the item
+ * the "automatic choice of the weapon"), so a shaman's weapon imbue or a fishing lure goes on without the item
  * cursor. TrinityCore marks the bit «client only» (SharedDefines.h:416): the realm only ever sees the
  * cast with TARGET_FLAG_ITEM and the weapon's guid.
  *

@@ -9,9 +9,9 @@ import { moveGlueCharacterFolder, type GlueRenameStorage } from "./GlueCharacter
 import { glueAddonUrlFromFile, glueTocSecure } from "./GlueAddonUrl.js"; // 3.46 (follow-up, 15.11)
 
 /**
- * «Модификации» on the character-select screen (10.09; 3.46, 11.11): the stock `AddonList.lua` over the add-ons the
- * gateway lists (`/client/addons`' `installed`, the client's Interface/AddOns), with the glue C API as Wow.exe 3.3.5a
- * 12340 answers it (read-only Ghidra, .runtime/re-2026-11-11/glue; the glue table at 0x00ac3f60):
+ * «Модификации» (add-ons) on the character-select screen (10.09; 3.46, 11.11): the stock `AddonList.lua` over the
+ * add-ons the gateway lists (`/client/addons`' `installed`, the client's Interface/AddOns), with the glue C API as
+ * Wow.exe 3.3.5a 12340 answers it (read-only Ghidra, .runtime/re-2026-11-11/glue; the glue table at 0x00ac3f60):
  *
  * - `GetNumAddOns()` (0x511200) and `GetAddOnInfo(index)` (0x4dc560; "Usage: GetAddOnInfo(index)", an index out of
  *   range "AddOn index must be in the range of 1 to %d") → name, title, notes, url, loadable (1 or nil), reason,

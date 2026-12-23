@@ -1,5 +1,5 @@
 /**
- * 25.10 (perf): a casting crowd for the timed city scenes — the owner's «нагрузка всех объектов, NPC и эффекты».
+ * 25.10 (perf): a casting crowd for the timed city scenes — the owner's "load of all the objects, NPCs and effects".
  * `config.city.casts` (bench/city-spells.json, bench/dalaran.json) names the spells and how many units cast them;
  * every `everySeconds` each caster plays the next spell of the list as SMSG_SPELL_GO would (a missile spell flies to
  * the caster's neighbour, the rest land on the caster). The schedule reads only the renderer's frame clock, so the

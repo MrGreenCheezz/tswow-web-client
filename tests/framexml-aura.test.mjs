@@ -21,7 +21,7 @@ const HOSTILE = -1;
 const FRIENDLY = 1;
 
 const ROWS = {
-  // Порча: Magic debuff.
+  // «Порча» (Corruption): Magic debuff.
   172: { dispelType: 1, debuffType: "Magic" },
   702: { dispelType: 2, debuffType: "Curse" },
   55095: { dispelType: 3, debuffType: "Disease" },
@@ -30,7 +30,7 @@ const ROWS = {
   18499: { dispelType: 9, debuffType: "" },
   // Stealth (5): no ImmunityPossible, no string.
   1784: { dispelType: 5 },
-  // Знак дикой природы: a stealable Magic buff.
+  // «Знак дикой природы» (Mark of the Wild): a stealable Magic buff.
   1126: { dispelType: 1, debuffType: "Magic" },
   // Magic but NOT_STEALABLE (ATTR4 0x40).
   9001: { dispelType: 1, debuffType: "Magic", attributes: [0, 0, 0, 0, 0x40, 0, 0, 0] },
@@ -42,7 +42,7 @@ const ROWS = {
   9004: { dispelType: 1, debuffType: "Magic", effectAura: [27, 0, 0] },
   // A consolidated raid buff (ATTR7 0x10000000).
   9005: { dispelType: 1, debuffType: "Magic", attributes: [0, 0, 0, 0, 0, 0, 0, 0x10000000] },
-  // Похищение заклинания: effect 126 at an enemy (ImplicitTargetA 6), misc 1.
+  // «Похищение заклинания» (Spellsteal): effect 126 at an enemy (ImplicitTargetA 6), misc 1.
   30449: { effects: [126, 0, 0], implicitTargetA: [6, 0, 0], effectMiscValue: [1, 0, 0] },
 };
 

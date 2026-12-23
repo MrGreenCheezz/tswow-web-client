@@ -120,7 +120,7 @@ test("AccountLogin_OnLoad prints the glue GetBuildInfo's five values through Set
   try {
     assert.deepEqual([...luaErrors, ...runtime.vm.errors], [], "AccountLogin_OnLoad raised");
     // Wow.exe 0x004dbe60 (the glue GetBuildInfo): VERSION, RELEASE_BUILD, version, build, date —
-    // the ruRU login screen reads «Версия 3.3.5 (12340) (Релиз)» over «Jun 24 2010».
+    // the ruRU login screen reads «Версия 3.3.5 (12340) (Релиз)» (Version … Release) over «Jun 24 2010».
     const version = runtime.bridge.getFrame("AccountLoginVersion");
     assert.equal(version?.text, "Версия 3.3.5 (12340) (Релиз)\nJun 24 2010");
     runtime.vm.execute("__b = { GetBuildInfo() }; __n = #__b", "@probe");

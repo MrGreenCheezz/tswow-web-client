@@ -71,7 +71,10 @@ export function vendorRefundConfirm(
   return world.refundItem(guid);
 }
 
-/** «Предмет можно вернуть…» left out: the time alone, by the stock 0x006277f0 rule in minutes. */
+/**
+ * «Предмет можно вернуть…» (the item can be returned…) left out: the time alone, by the stock 0x006277f0 rule in
+ * minutes.
+ */
 export function vendorRefundTimeText(left: number): string {
   const minutes = Math.max(1, Math.floor(left / 60));
   return minutes >= 60 ? `${Math.floor(minutes / 60)} ч ${minutes % 60} мин` : `${minutes} мин`;

@@ -167,7 +167,7 @@ test("talking to a gossip NPC shows no native placeholder while the stock frame 
   }
   try {
     npc.interactWithGuid(77n);
-    assert.equal(dom.gossipWindow.hidden, false, "unpublished: «Ожидание ответа NPC…» as before");
+    assert.equal(dom.gossipWindow.hidden, false, "unpublished: 'Waiting for the NPC…' («Ожидание ответа NPC…») as before");
   } finally {
     dom.gossipWindow.hidden = true;
     game.world = undefined;

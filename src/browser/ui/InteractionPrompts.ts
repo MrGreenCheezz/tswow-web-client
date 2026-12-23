@@ -24,7 +24,7 @@ let countdowns: Array<{ node: HTMLElement; deadline: number }> = [];
 let labels: Array<{ node: HTMLElement; text: () => string }> = [];
 let requestsUnchanged = (): boolean => false;
 /**
- * The innkeeper's, the trainer's and the instance lock's questions as last rendered (М1,
+ * The innkeeper's, the trainer's and the instance lock's questions as last rendered (M-1,
  * world/ConfirmationProtocol.ts), with whether the stock model left each of the last two here and,
  * for a pending lock, whether the boss table has landed: no EnterWorld subscription repaints this
  * panel for them, so the frame tick compares these — six reads — and renders on a change, a hidden
@@ -55,7 +55,7 @@ function confirmationsMoved(world: WorldClient): boolean {
 
 /**
  * CONFIRM_BINDER's place: the terrain's area under the player (the core binds there), else the zone —
- * not SMSG_INIT_WORLD_STATES' area, which is where the zone was entered — else «Это место».
+ * not SMSG_INIT_WORLD_STATES' area, which is where the zone was entered — else «Это место» (this place).
  */
 function bindPlaceName(world: WorldClient): string {
   const self = world.state.selfGuid === undefined ? undefined : world.state.objects.get(world.state.selfGuid);

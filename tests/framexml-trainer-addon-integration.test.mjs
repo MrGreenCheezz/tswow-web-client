@@ -630,7 +630,7 @@ test("3.24: a profession trainer is stock ClassTrainerFrame — headers by kind,
       "-Развитие навыков;  Алхимия;-Рецепты;  Алхимия;  Слабое лечебное зелье;-Пассивная;  Знаток трав",
       "Wow.exe's groups 1..3 in order; services by required skill rank, then name");
     assert.deepEqual(lua("return GetTrainerSelectionIndex(), ClassTrainerFrame.selectedService", 2), [4, 4],
-      "the first available service: the first rank of Алхимия");
+      "the first available service: the first rank of Alchemy");
     assert.deepEqual(lua("return GetTrainerServiceCost(4)", 3), [10, 0, 1]);
     assert.deepEqual(lua("return GetTrainerServiceSkillLine(4)"), ["Алхимия"], "the profession the learning spell teaches");
 

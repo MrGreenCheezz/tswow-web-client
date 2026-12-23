@@ -6,7 +6,7 @@
  * luminance is not height, though — a texture painted with a light patch on one side would become a
  * hill — so it is band-passed: the large-scale shading (anything wider than about a fifth of the
  * texture) is subtracted, and the single-texel noise is smoothed away. Where the tile carries the
- * `_s.blp` specular mask (7.16 Г) it is mixed in at a third: its highlights sit on the raised parts
+ * `_s.blp` specular mask (7.16 D) it is mixed in at a third: its highlights sit on the raised parts
  * of a stone and its dark on the moss in the joints, which luminance alone reads the wrong way.
  *
  * The result is one RGBA8 texel per output texel: RG the tangent-space normal (the texture's own u,
@@ -39,7 +39,7 @@ export const TERRAIN_RELIEF_DEPTH = 0.03;
 export const TERRAIN_RELIEF_NORMAL_BOOST = 1.0;
 /**
  * 22.10 (7.47, owner): passes of the [1 2 1] smoothing after the high-pass. One left too many sharp bumps in
- * play («слишком много острых выпуклостей»); two were better, and the owner asked for «ещё малость» — three are a
+ * play ("too many sharp bumps"); two were better, and the owner asked for "a little more" — three are a
  * 7-tap binomial, which rounds the stones' crowns and still keeps the joints.
  */
 export const TERRAIN_RELIEF_SMOOTH_PASSES = 3;

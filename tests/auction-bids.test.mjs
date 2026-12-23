@@ -15,7 +15,7 @@ import {
 } from "../dist/code/world/AuctionProtocol.js";
 import { PacketWriter } from "../dist/code/protocol/PacketWriter.js";
 
-// Q3: «Мои ставки» — the tab the bidder list result finally has to land in.
+// Q3: "My bids" («Мои ставки») — the tab the bidder list result finally has to land in.
 //
 // The core appends every auction with the player in its bidders set itself
 // (`BuildListBidderItems`), so the request carries no id list; the outbid ids it accepts are

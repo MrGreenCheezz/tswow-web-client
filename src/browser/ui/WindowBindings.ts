@@ -40,7 +40,7 @@
  *
  * * `player.` `exists guid name level health maxHealth power maxPower powerType powerScale race
  *   class gender displayId xp maxXp money dead combat mounted shapeshiftForm resting x y z o
- *   buff[имя] debuff[имя]` — `power`/`maxPower` are divided by `powerScale` before they are
+ *   buff[name] debuff[name]` — `power`/`maxPower` are divided by `powerScale` before they are
  *   published, so they read as the HUD reads them.
  * * `target.` the same unit fields plus `hostile friendly`; `focus.` and `pet.` the unit fields.
  * * `party[i]` `raid[i]` `boss[i]` `arena[i]` — the unit fields plus `online away inGrid raidMark
@@ -49,7 +49,7 @@
  * * `bag[b].slot[s].` `itemId count icon quality name guid bag index` — `bag[0]` is the backpack.
  * * `quest[i].` `id title complete failed timer objectives[].{text have need done}`
  * * `aura[i].` `spellId name icon stacks remaining harmful`
- * * `msg.<имя>.<поле>` — the last value each declared message decoded to.
+ * * `msg.<name>.<field>` — the last value each declared message decoded to.
  * * `setting.<id>` — the options the settings window writes.
  * * `world.` `zone subzone clock inGroup inRaid inInstance mapId fps`
  *
@@ -100,7 +100,7 @@ export { PLAYER_FLAGS_GHOST };
  * `PLAYER_FLAGS_RESTING`, `Player.h:355` — and it is `0x20`, not `0x10`.
  *
  * `0x10` next to it is `PLAYER_FLAGS_GHOST` (`:354`), so the off-by-one-bit reading of this field
- * makes «отдыхает» mean «мёртв»: an inn condition would fire in a graveyard and nowhere else.
+ * makes "resting" mean "dead": an inn condition would fire in a graveyard and nowhere else.
  */
 export const PLAYER_FLAGS_RESTING = 0x0000_0020;
 
@@ -221,7 +221,7 @@ export interface WindowUnitView {
   readonly shapeshiftForm: number | undefined;
 }
 
-/** One aura on the player, as `aura[i]` and as `player.buff[имя]`. */
+/** One aura on the player, as `aura[i]` and as `player.buff[name]`. */
 export interface WindowAuraView {
   readonly spellId: number;
   /** The spell's name, when the metadata client has it. Empty until it lands. */
@@ -335,7 +335,7 @@ export interface WindowSnapshotSources {
   readonly targetReaction?: number | undefined;
   readonly zone?: string | undefined;
   readonly subzone?: string | undefined;
-  /** The game clock as `ЧЧ:ММ`, already formatted: see the `time` binding in `WindowSchema`. */
+  /** The game clock as `HH:MM`, already formatted: see the `time` binding in `WindowSchema`. */
   readonly clock?: string | undefined;
   readonly mapId?: number | undefined;
   readonly groupType?: number | undefined;

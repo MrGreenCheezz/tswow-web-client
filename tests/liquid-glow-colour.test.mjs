@@ -1,4 +1,4 @@
-// 06.10-render-fix — owner, 06.10: «вода хорошо, остальное все ещё белое». Magma, slime, green lava
+// 06.10-render-fix — owner, 06.10: "water is good, the rest is still white". Magma, slime, green lava
 // and orange slime drew white: their material multiplied the white stand-in band colour by the
 // strip's alpha ripple and never used the strip's RGB, which is where their colour lives. This file
 // checks that a magma/slime surface ends up with a textured material whose colour comes from its

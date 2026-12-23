@@ -93,7 +93,7 @@ test("spell rows: the lowest magic school, every school in the tooltip; mana reg
   assert.equal(rowOf(characterStatSections(object, context({ hasMana: false })), "spell", "Восп. маны").value, "НЕТ");
 });
 
-test("ranged rows say «НЕТ» without a ranged weapon; damage text as the stock row writes it", () => {
+test("ranged rows say «НЕТ» (N/A) without a ranged weapon; damage text as the stock row writes it", () => {
   const sections = characterStatSections(player([]), context({ rangedWeapon: false }));
   assert.equal(sectionOf(sections, "ranged").rows[0].value, "НЕТ");
   assert.equal(sectionOf(sections, "ranged").rows[1].value, "НЕТ");
@@ -191,7 +191,7 @@ test("the client's \\n escape in a GlobalStrings template becomes a tooltip line
   assert.deepEqual(row.tip.split("\n"), ["Доп. лечение", "Первая", "вторая 7"]);
 });
 
-test("title picker: «Нет» first, known titles by name, nothing at all without a known title", () => {
+test("title picker: «Нет» (None) first, known titles by name, nothing at all without a known title", () => {
   const names = { 1: "Рядовой ", 5: "Чемпион Наару", 9: " Анти-герой", 12: "Безымянный" };
   const source = (known, current = -1) => ({
     count: () => 13,

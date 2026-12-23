@@ -1,5 +1,5 @@
 /**
- * One tooltip for the whole native interface (М-A5-1, item 4.01).
+ * One tooltip for the whole native interface (M-A5-1, item 4.01).
  *
  * The browser's own `title` is the wrong tool for a game: it appears after a second of stillness,
  * cannot be styled, is not shown at all on a disabled control — which is exactly where the

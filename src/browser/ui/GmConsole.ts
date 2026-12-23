@@ -22,7 +22,7 @@ import {
  *
  * The search is the gateway's (`/data/gm-search`, src/gateway/GmSearch.ts) over the tables it
  * already holds; the commands are ordinary chat (`submitChat`), so the server decides who may run
- * them and its answers — «нет такой команды» included — come back into the log at the bottom.
+ * them and its answers — "no such command" included — come back into the log at the bottom.
  */
 
 type PaneId = "search" | "target" | "quick";
@@ -279,7 +279,7 @@ class GmConsole {
     try {
       const response = await fetch(url, { signal: abort.signal });
       if (response.status === 404) {
-        this.#status.textContent = "Шлюз не знает поиска: он запущен до этой версии — перезапустите шлюз (bat\\11 Шлюз - перезапустить.bat).";
+        this.#status.textContent = "Шлюз не знает поиска: он запущен до этой версии — перезапустите шлюз (bat\\11 Gateway - restart.bat).";
         return;
       }
       if (!response.ok) {

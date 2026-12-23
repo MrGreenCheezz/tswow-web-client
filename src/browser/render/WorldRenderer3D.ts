@@ -87,7 +87,7 @@ import { neuralReliefWanted, setNeuralReliefWanted } from "../relief/TerrainReli
 import { setWmoReliefActive, trackWmoReliefMaterial, wmoReliefActive, wmoRunReliefVariant } from "../relief/WmoReliefShader.js"; // 22.10 (7.47 stage 2)
 import { setReliefStrength as setSharedReliefStrength } from "../relief/ReliefStrength.js"; // 24.10 (7.47)
 import { M2_RELIEF_BUILD, M2_RELIEF_BUILD_PREFIX, m2ReliefActive, type M2ReliefBuild } from "../relief/M2Relief.js"; // 23.10 (7.47 stage 3)
-import { setTerrainSpecularColour, setTerrainSpecularStrength, terrainGlintDrawn, terrainSpecularStrength } from "../terrain/TerrainSplat.js"; // 05.10-A7b-7Г; 13.10 7.16
+import { setTerrainSpecularColour, setTerrainSpecularStrength, terrainGlintDrawn, terrainSpecularStrength } from "../terrain/TerrainSplat.js"; // 05.10-A7b-7D; 13.10 7.16
 import { liveFrameElapsed } from "./LiveFrameElapsed.js"; // 13.09 (09.12)
 import {
   GROUND_COVER_BUDGET, GROUND_COVER_MARGIN, GROUND_COVER_MAX_RADIUS, createGroundCoverCellCache,
@@ -224,7 +224,7 @@ import {
   unitActionDisplay, unitActionEndsOnMovement, startKeep, // 5.05 (11.11): startKeep
   type ShownUnitAction, type UnitActionDisplay, type UnitActionEntry, type UnitActionLayer, type UnitActionPayload,
 } from "../units/UnitActionArbiter.js";
-import { poseTakesWholeBody, wholeBodyOutlivesBase } from "../game/ActionOverBase.js"; // 05.10-6.21b; ревью 6.21b
+import { poseTakesWholeBody, wholeBodyOutlivesBase } from "../game/ActionOverBase.js"; // 05.10-6.21b; review 6.21b
 import { UnitShownSheath, stepUnitShownSheath, swungAt, type ShownSheathContext } from "../units/UnitShownSheath.js"; // 5.05 (15.11); swungAt: combat7
 import { shownParryPayload } from "../units/ShownParry.js"; // 5.05 (15.11, combat7)
 import { cycleEndIsSheathStart } from "../units/SheathCycleStart.js"; // 5.05 (15.11, sheath6)
@@ -392,7 +392,7 @@ import {
   particleLightColour, // 25.10 (6.27)
   visitModelEffectsResources, type ModelEffects,
 } from "../effects/ParticleRender.js";
-import { creatureDisplayAlpha, creatureGeosetChoice, particleColouredWvm } from "../units/CreatureDisplayLook.js"; // 05.10-A7a-H 6.11а
+import { creatureDisplayAlpha, creatureGeosetChoice, particleColouredWvm } from "../units/CreatureDisplayLook.js"; // 05.10-A7a-H 6.11a
 import { WeatherEffect, advanceWeather, weatherDensity, type WeatherFade } from "../sky/WeatherEffect.js";
 import { VEGETATION_WIND_CULL_PADDING, VEGETATION_WIND_TIME } from "../sky/VegetationWind.js";
 import {
@@ -443,11 +443,11 @@ import { mountBuildKey, mountGeosets } from "../units/MountDisplayLook.js"; // 1
 export { emittingItemModel, itemEffectKey, modelEmits, playingSequence, rememberItemModel, mountBuildKey, mountGeosets };
 import {
   glowHasMesh, makeGlowBody, mountGlowBodies, pinGlowBuilds, poseGlowBodies, type GlowBody,
-  glowBodyMeshes, glowShown, // 05.10: ревью E2 — glows follow the unit's opacity and visibility
+  glowBodyMeshes, glowShown, // 05.10: review E2 — glows follow the unit's opacity and visibility
   glowRigOnly, // 13.10 6.14
 } from "../effects/WeaponGlowBody.js"; // 05.10-A7a-E2 (6.14): the effect models' meshes
 import {
-  isLootable, // 26.10: «Лучи над добычей»
+  isLootable, // 26.10: "Beams over loot" («Лучи над добычей»)
   isPlayerGhost, isUnitCreeping, unitAppearance, unit as unitFields,
   type UnitAuraAppearance,
 } from "../../world/Fields.js";
@@ -1239,7 +1239,7 @@ const CAMERA_FAST_TURN_RATE = 3.0;
 export const ENVIRONMENT_VEGETATION_RANGE = 600;
 /**
  * Loose outdoor M2 scenery is drawn to a distance scaled by its own size, as the stock client
- * does (its «Детализация ландшафта», `environmentDetail`, is a multiplier on exactly this).
+ * does (its «Детализация ландшафта» (environment detail), `environmentDetail`, is a multiplier on exactly this).
  *
  * The leash used to be a count: the 320 nearest visible placements. In Elwynn forest that quota
  * was full at 275–290 yards, 149 of its slots held fences, swamp plants and pebbles, and of the
@@ -2366,7 +2366,7 @@ export function mountInstanceMatches(
  * colour `#material` picks from the file's name.
  *
  * Exported, and one function rather than a line in each caller, because the two callers must not
- * disagree: `#buildGameObject` has had this guard since «серые коробки больше не рисуются вовсе»
+ * disagree: `#buildGameObject` has had this guard since "the grey boxes are no longer drawn at all"
  * and the environment path was still drawing every hull that came back.
  */
 export function legacyVisualHasRenderableMaterial(model: EnvironmentModel): boolean {
@@ -2991,7 +2991,7 @@ interface RenderedTerrain {
   water: THREE.Mesh[] | undefined;
   /** Hidden splats upload one texture per quiet frame, before they become visible. */
   textureWarmup: THREE.Texture[] | undefined;
-  /** 22.10 (7.47): the relief array the material draws with («Объём земли»), if any. */
+  /** 22.10 (7.47): the relief array the material draws with ("Ground volume", «Объём земли»), if any. */
   relief: THREE.Texture | undefined;
   /** 22.10 (7.47): the relief state this tile last matched (`#terrainReliefRevision`). */
   reliefRevision: number;
@@ -3069,9 +3069,9 @@ interface PosedModel {
   overlayUntil: number;
   /** 03.11 (6.33): how many times the base clip had come round at the last pose pass (`#baseClipCameRound`). */
   clipLoops: number | undefined;
-  /** 03.11 (6.16в): the whole clip of the variation on show for `animationId`, when one was drawn. */
+  /** 03.11 (6.16c): the whole clip of the variation on show for `animationId`, when one was drawn. */
   variationClip: THREE.AnimationClip | undefined;
-  /** 03.11 (6.16в): how many more times over it runs before the next draw. */
+  /** 03.11 (6.16c): how many more times over it runs before the next draw. */
   replaysLeft: number;
   /** The template `flatPoseProgram` was resolved for; see `#flatPose`. */
   flatPoseTemplate: SkinnedTemplate | undefined;
@@ -3250,7 +3250,7 @@ interface RenderedUnit extends PosedModel {
    * when it changes).
    */
   unitOpacity: number;
-  /** 05.10-A7a-H 6.11а: the display's `ParticleColor` row, refreshed every frame from its metadata. */
+  /** 05.10-A7a-H 6.11a: the display's `ParticleColor` row, refreshed every frame from its metadata. */
   particleColours: readonly number[] | undefined;
   /** Which meshes are wearing private faded copies, and the shared arrays they gave back. */
   opacityBorrows: MaterialBorrow[] | undefined;
@@ -3293,7 +3293,7 @@ interface RenderedUnit extends PosedModel {
   standWake: StandWakeState | undefined;
   /** 5.32: a seated passenger's drawn facing in its seat (VehiclePassengerPose.ts reads it); undefined off a seat. */
   seatFacing: number | undefined;
-  /** 05.10-A7a-F1 (6.16а): private copies of the batches the file fades under Death. See `BatchDeathFade.ts`. */
+  /** 05.10-A7a-F1 (6.16a): private copies of the batches the file fades under Death. See `BatchDeathFade.ts`. */
   deathFade: DeathFadeState | undefined;
   /** 05.10-A7a-C 6.07: the STUNNED/LOOTING bits whose holds are in the queue. See `UnitFlagPoses.ts`. */
   flagPoses: number | undefined;
@@ -4203,7 +4203,7 @@ function visitSkinnedTemplateResources(visitor: RetainedResourceVisitor, templat
     }
   };
   for (const clip of template.clips.values()) visitClip(clip);
-  // 03.11 (6.16в): the later variations, which `clips` does not name.
+  // 03.11 (6.16c): the later variations, which `clips` does not name.
   for (const variations of template.variations?.values() ?? []) {
     for (const entry of variations) if (entry.variation > 0) visitClip(entry.clip);
   }
@@ -4601,26 +4601,32 @@ export class WorldRenderer3D {
   #characterAtlasAnisotropyEnabled = false;
   /** Reversible graphics leaves; aerial fog shares one uniform pair with world and horizon. */
   #experimentalShaderProfile: Readonly<ExperimentalShaderProfile> = DEFAULT_EXPERIMENTAL_SHADER_PROFILE;
-  /** 23.10 (6.27): «Живые эффекты заклинаний» — the enhanced look of spell particles and their light. */
+  /**
+   * 23.10 (6.27): "Living spell effects" («Живые эффекты заклинаний») — the enhanced look of spell particles and their
+   * light.
+   */
   #livingSpells = false;
   #spellDensity = false; // 26.10 (6.27, test)
   #lensYaw = 0; // 26.10 (11.02)
   #lensX = 0; // 04.11
   #lensY = 0;
   #lensPitch = 0;
-  /** 26.10 (6.27, test): «Шлейфы снарядов (опыт)» (MissileTrails.ts), and each missile model's trail colour. */
+  /**
+   * 26.10 (6.27, test): "Projectile trails (experiment)" («Шлейфы снарядов (опыт)») (MissileTrails.ts), and each
+   * missile model's trail colour.
+   */
   readonly #missileTrails = new MissileTrails();
   /** 6.31 (26.10): the spell kits the emitter allowance admitted last frame (`selectVisualEffectGroups`). */
   readonly #keptEffectHandles = new Set<number>();
-  /** 26.10: «Лучи над добычей» (LootBeams.ts). */
+  /** 26.10: "Beams over loot" («Лучи над добычей») (LootBeams.ts). */
   readonly #lootBeams = new LootBeams();
   readonly #missileTrailColours = new WeakMap<object, THREE.Color | null>();
   readonly #spellLights = new SpellLights(); // 23.10 (6.27)
-  /** 22.10 (7.47): the «Объём земли» setting, and whether the current lighting level draws it. */
+  /** 22.10 (7.47): the "Ground volume" («Объём земли») setting, and whether the current lighting level draws it. */
   #terrainReliefSetting = false;
-  /** 22.10 (7.47 stage 2): the «Объём зданий» setting (drawn on the enhanced levels only). */
+  /** 22.10 (7.47 stage 2): the "Building volume" («Объём зданий») setting (drawn on the enhanced levels only). */
   #wmoReliefSetting = false;
-  /** 23.10 (7.47 stage 3): the «Объём предметов» setting, and whether the doodads are built with it. */
+  /** 23.10 (7.47 stage 3): the "Object volume" («Объём предметов») setting, and whether the doodads are built with it. */
   #m2ReliefSetting = false;
   #m2ReliefActive = false;
   #terrainReliefActive = false;
@@ -5161,7 +5167,7 @@ export class WorldRenderer3D {
   /** Faithful-plus leaf. Default OFF until the player explicitly accepts the extra depth pass. */
   #godRaysEnabled = false;
   /**
-   * «Сила солнечных лучей» / 100, over the profile ceiling on both shaft paths. It never decides
+   * "Sun ray strength" («Сила солнечных лучей») / 100, over the profile ceiling on both shaft paths. It never decides
    * whether the effect runs: `#godRaysActive` reads the switch and the lighting quality only.
    */
   #godRayStrengthScale = 1;
@@ -5401,7 +5407,7 @@ export class WorldRenderer3D {
   /** Set when a placement is made or dropped: the matrices themselves never change. */
   #instancesDirty = false;
   /**
-   * Шаг 19: fresh instanced meshes kept hidden until the warm pass has linked their programs, with
+   * Step 19: fresh instanced meshes kept hidden until the warm pass has linked their programs, with
    * the frames waited and the copies that keep drawing as their own nodes meanwhile.
    */
   readonly #instanceWarmHolds = new Map<THREE.InstancedMesh, { frames: number; nodes: THREE.Object3D[] }>();
@@ -5763,8 +5769,8 @@ export class WorldRenderer3D {
   }
 
   /**
-   * «Сила кинематографичных эффектов» as a multiplier (setting percent / 100, 0..1.5): scales the
-   * grade, bloom and sun glare, the aerial scattering and the sun shafts together. Only the
+   * "Cinematic effects strength" («Сила кинематографичных эффектов») as a multiplier (setting percent / 100, 0..1.5):
+   * scales the grade, bloom and sun glare, the aerial scattering and the sun shafts together. Only the
    * cinematic leaves read it, so with them off (and always at lighting quality 0) it changes nothing.
    */
   setCinematicStrength(strength: number): void {
@@ -6374,7 +6380,7 @@ export class WorldRenderer3D {
   }
 
   /**
-   * «Сила солнечных лучей» as a multiplier (setting percent / 100, 0..GOD_RAY_STRENGTH_SCALE_MAX)
+   * "Sun ray strength" («Сила солнечных лучей») as a multiplier (setting percent / 100, 0..GOD_RAY_STRENGTH_SCALE_MAX)
    * over the lighting quality's shaft ceiling, on both paths: the classic radial pass and
    * CinematicPost's march. Stored only. It enables nothing — quality 0 and the leaf's own switch
    * still decide in `#godRaysActive` — so no depth target is rebuilt and nothing is reallocated;
@@ -7607,7 +7613,7 @@ export class WorldRenderer3D {
     // All OFF (the comparison profile, a fresh account) never even builds the controller.
     if (!this.#atmosphere && !atmosphereProfileActive(normaliseAtmosphereProfile(profile))) return;
     this.#atmosphere ??= new AtmosphereEffects(this.#scene, (path) => this.#loadAtmosphereTexture(path),
-      () => this.#baseUrl); // 7.40: the gateway, for the map colour picture of «Атмосфера зон»
+      () => this.#baseUrl); // 7.40: the gateway, for the map colour picture of "Zone atmosphere" («Атмосфера зон»)
     const previous = this.#atmosphereProfile;
     if (!this.#atmosphere.setProfile(profile)) return;
     const next = this.#atmosphere.profile;
@@ -7724,7 +7730,8 @@ export class WorldRenderer3D {
     frame.quality = atmosphereQuality(this.#renderScale);
     frame.meadow = this.#atmosphereMeadow;
     frame.forest = this.#atmosphereForest;
-    // 7.40 «Атмосфера зон» (ZoneAtmosphere.ts): the enhanced levels only, and what it reads of the place.
+    // 7.40 "Zone atmosphere" («Атмосфера зон») (ZoneAtmosphere.ts): the enhanced levels only, and what it reads of the
+    // place.
     frame.enhanced = !lightingClassicLook(this.#lightingProfile.quality);
     frame.probe = terrainClient ? this.#atmosphereProbe : undefined;
     frame.trees = this.#atmosphereTrees;
@@ -7738,7 +7745,7 @@ export class WorldRenderer3D {
     // 05.10-A7b-2 (7.12): not under a roof whose fog the frame has taken.
     if (atmosphere.haze > 0 && !this.#underwater && !this.#wmoRoomFogApplied) applyPrecipitationHaze(this.#scene.fog as THREE.Fog, atmosphere.haze);
     // 7.40: the zone kinds shape the fog after the veil — the scene's and the interior fallback alike; nothing
-    // while «Атмосфера зон» is not running (the faithful levels).
+    // while "Zone atmosphere" («Атмосфера зон») is not running (the faithful levels).
     if (atmosphere.zone && !this.#underwater) {
       const interior = this.#wmoInteriorFog;
       const roomFog = this.#zoneRoomFog;
@@ -8128,9 +8135,9 @@ export class WorldRenderer3D {
   }
 
   /**
-   * «Дальность прорисовки объектов»: the stock client's `environmentDetail` multiplier (0.5–1.5,
-   * 2 since 7.39's far-view step) on every M2 scenery leash. Clamped; a change reselects the candidates on the next frame, and
-   * residents past the new leash leave through the ordinary hysteresis and warm caps.
+   * "Object draw distance" («Дальность прорисовки объектов»): the stock client's `environmentDetail` multiplier
+   * (0.5–1.5, 2 since 7.39's far-view step) on every M2 scenery leash. Clamped; a change reselects the candidates on
+   * the next frame, and residents past the new leash leave through the ordinary hysteresis and warm caps.
    */
   setEnvironmentDetail(detail: number): void {
     const next = environmentDetailScale(detail);
@@ -9162,7 +9169,7 @@ export class WorldRenderer3D {
         }
         const at = _missileSample.position;
         visual.node.position.set(at.x, at.z, -at.y);
-        if (this.#missileTrails.enabled && visual.wvm) { // 26.10 (6.27, test): «Шлейфы снарядов»
+        if (this.#missileTrails.enabled && visual.wvm) { // 26.10 (6.27, test): "Projectile trails" («Шлейфы снарядов»)
           let colour = this.#missileTrailColours.get(visual.wvm);
           if (colour === undefined) {
             colour = missileTrailColour(visual.wvm) ?? null;
@@ -10049,7 +10056,7 @@ export class WorldRenderer3D {
     const cinematicShafts = this.#cinematic.active && this.#godRaysActive() && this.#lightSample !== undefined
       && !this.#underwater
       ? cinematicShaftStrength(this.#lightingProfile.godRayStrength, GOD_RAY_FULL_STRENGTH, this.#godRayStrengthScale,
-        this.#atmosphere?.shaftBoost ?? 1) : 0; // 7.40: stronger under a canopy («Атмосфера зон»)
+        this.#atmosphere?.shaftBoost ?? 1) : 0; // 7.40: stronger under a canopy ("Zone atmosphere", «Атмосфера зон»)
     const rayStrength = this.#cinematic.active ? 0 : this.#prepareGodRays(targets);
     if (rayStrength > 0) {
       quad.material = this.#glowPasses.godRays;
@@ -10356,7 +10363,7 @@ export class WorldRenderer3D {
     setWorldLightImmersiveStrength(this.#worldLight, next.immersiveStrength);
     setTerrainBakedShadowStrength(terrainBakedShadowStrength(next.quality)); // 05.10-A7b-7 (7.06)
     const glintBefore = terrainGlintDrawn(); // 23.10 (7.48)
-    setTerrainSpecularStrength(terrainSpecularStrength(next.quality)); // 05.10-A7b-7Г (7.16 Г)
+    setTerrainSpecularStrength(terrainSpecularStrength(next.quality)); // 05.10-A7b-7D (7.16 D)
     // 23.10 (7.48): HD ground tiles exist only where the glint is not drawn; a lighting change that turns it on or off
     // reloads the ground, so a classic-lit tile gets its glint (originals) and a preset tile its HD layers.
     if (hdWorldTexturesActive() && terrainGlintDrawn() !== glintBefore) this.#hdWorldTerrainReload = true;
@@ -10611,7 +10618,7 @@ export class WorldRenderer3D {
     if (unit.skinned) yield unit.skinned.mesh;
     else if (unit.visual instanceof THREE.Mesh) yield unit.visual;
     for (const node of unit.attached.values()) if (node instanceof THREE.Mesh) yield node;
-    for (const node of unit.attached.values()) yield* glowBodyMeshes(glowAnchorsOf(node)); // 05.10: ревью E2 — the glow bodies on them
+    for (const node of unit.attached.values()) yield* glowBodyMeshes(glowAnchorsOf(node)); // 05.10: review E2 — the glow bodies on them
     yield* bowDrawMeshes(unit.bowDraw); // 5.05 (15.11, bow9): the bow's rig and the arrow in the hand
     const mount = unit.mount;
     if (!mount) return;
@@ -10710,8 +10717,8 @@ export class WorldRenderer3D {
   }
 
   /**
-   * 23.10 (6.27): «Живые эффекты заклинаний» on or off (SpellParticleLook.ts, SpellLights.ts). A spell's
-   * emitters are rebuilt on the next frame (their catch-up simulates the missed age), so a live effect takes
+   * 23.10 (6.27): "Living spell effects" («Живые эффекты заклинаний») on or off (SpellParticleLook.ts, SpellLights.ts).
+   * A spell's emitters are rebuilt on the next frame (their catch-up simulates the missed age), so a live effect takes
    * the new look without a restart; off is the faithful build exactly — no attribute, uniform or light.
    */
   setLivingSpells(enabled: boolean): void {
@@ -10722,15 +10729,18 @@ export class WorldRenderer3D {
   }
 
   /**
-   * 26.10 (6.27, test): «Плотные эффекты заклинаний» on or off (SpellDensity.ts). Like `setLivingSpells`, a spell's
-   * emitters are rebuilt on the next frame; off is the client's emission exactly.
+   * 26.10 (6.27, test): "Dense spell effects" («Плотные эффекты заклинаний») on or off (SpellDensity.ts). Like
+   * `setLivingSpells`, a spell's emitters are rebuilt on the next frame; off is the client's emission exactly.
    */
-  /** 26.10 (6.27, test): «Шлейфы снарядов (опыт)» on or off (MissileTrails.ts); off draws nothing at all. */
+  /**
+   * 26.10 (6.27, test): "Projectile trails (experiment)" («Шлейфы снарядов (опыт)») on or off (MissileTrails.ts); off
+   * draws nothing at all.
+   */
   setMissileTrails(enabled: boolean): void {
     this.#missileTrails.setEnabled(enabled);
   }
 
-  /** 26.10: «Лучи над добычей» on or off (LootBeams.ts); off draws nothing at all. */
+  /** 26.10: "Beams over loot" («Лучи над добычей») on or off (LootBeams.ts); off draws nothing at all. */
   setLootBeams(enabled: boolean): void {
     this.#lootBeams.setEnabled(enabled);
   }
@@ -10768,9 +10778,10 @@ export class WorldRenderer3D {
   }
 
   /**
-   * 23.10 (7.48): «Чёткие текстуры эффектов» on or off (HdEffectTextures.ts): effect textures are asked for with
-   * `hd=` from now on. Live spell effects are rebuilt on the next frame, like `setLivingSpells`, so they pick up
-   * the other copy; an effect texture a world doodad already holds keeps it until that doodad is built again.
+   * 23.10 (7.48): "Sharp effect textures" («Чёткие текстуры эффектов») on or off (HdEffectTextures.ts): effect textures
+   * are asked for with `hd=` from now on. Live spell effects are rebuilt on the next frame, like `setLivingSpells`, so
+   * they pick up the other copy; an effect texture a world doodad already holds keeps it until that doodad is built
+   * again.
    */
   setHdEffectTextures(enabled: boolean): void {
     if (hdEffectTexturesEnabled() === enabled) return;
@@ -10779,11 +10790,11 @@ export class WorldRenderer3D {
   }
 
   /**
-   * 23.10 (7.48): «Чёткие текстуры мира» on or off (HdWorldTextures.ts): ground layers and building textures are
-   * asked for with `hd=` — only where this context draws BC7 (`EXT_texture_compression_bptc`; else everything stays
-   * the original). A change reloads the ground on the next frame (`#updateTerrain`: the materials are detached
-   * first, then the splat client drops its tiles) and rebuilds the placed buildings, like the wind leaf does with
-   * vegetation; a game object's or transport's building keeps its textures until it is built again.
+   * 23.10 (7.48): "Sharp world textures" («Чёткие текстуры мира») on or off (HdWorldTextures.ts): ground layers and
+   * building textures are asked for with `hd=` — only where this context draws BC7 (`EXT_texture_compression_bptc`;
+   * else everything stays the original). A change reloads the ground on the next frame (`#updateTerrain`: the materials
+   * are detached first, then the splat client drops its tiles) and rebuilds the placed buildings, like the wind leaf
+   * does with vegetation; a game object's or transport's building keeps its textures until it is built again.
    */
   setHdWorldTextures(enabled: boolean): void {
     const before = hdWorldTexturesActive();
@@ -10795,7 +10806,10 @@ export class WorldRenderer3D {
     this.#rebuildHdSceneryModels(); // 24.10 (7.48 step 3)
   }
 
-  /** 04.11 (7.62): «Сглаженные модели» on or off (RefinedModels.ts): applies to models not yet asked for. */
+  /**
+   * 04.11 (7.62): "Smoothed models" («Сглаженные модели») on or off (RefinedModels.ts): applies to models not yet asked
+   * for.
+   */
   setRefinedModels(enabled: boolean): void {
     setRefinedModelsEnabled(enabled);
   }
@@ -11104,7 +11118,7 @@ export class WorldRenderer3D {
       distance: number;
       // 05.10-A7a-E2: a glow body's rig too; 04.11 (2.11): rigged scenery, which has no clip
       posed?: Pick<PosedModel, "skinned" | "template"> & { readonly action?: PosedModel["action"] };
-      fade?: number; // 05.10: ревью E2 — a weapon glow's unit opacity
+      fade?: number; // 05.10: review E2 — a weapon glow's unit opacity
       visual?: THREE.Object3D;
       spell?: RenderedVisual;
       spellFirstEligible?: boolean;
@@ -11169,14 +11183,15 @@ export class WorldRenderer3D {
       // them on. Emitting anyway would put its sparks at the world origin, because that is what a
       // missing frame is.
       if (!unit.skinned && !unit.visual) return;
-      // 05.10-A7a-G2 (ревью E2): hidden (out of the budget, held for its programs, the first-person rider) — no sparks.
+      // 05.10-A7a-G2 (review E2): hidden (out of the budget, held for its programs, the first-person rider) — no
+      // sparks.
       if (!glowShown(unit.skinned?.root ?? unit.visual!)) return;
       const at = unit.node.position;
       const distance = nearSquared(at.x, -at.z, at.y);
       if (distance > EFFECT_RANGE_SQUARED) return;
       const entry: (typeof wanted)[number] = { key: unit.effectKey ??= `unit:${guid}`,
-        wvm: particleColouredWvm(unit.wvm, unit.particleColours), distance, posed: unit, // 05.10-A7a-H 6.11а: ParticleColor
-        fade: unit.unitOpacity }; // 05.10-A7a-G2 (ревью E2): a stealthed or invisible unit's emitters fade with it
+        wvm: particleColouredWvm(unit.wvm, unit.particleColours), distance, posed: unit, // 05.10-A7a-H 6.11a: ParticleColor
+        fade: unit.unitOpacity }; // 05.10-A7a-G2 (review E2): a stealthed or invisible unit's emitters fade with it
       if (unit.visual) entry.visual = unit.visual;
       wanted.push(entry);
     });
@@ -11203,9 +11218,9 @@ export class WorldRenderer3D {
         if (itemWvm && glowShown(node)) {
           wanted.push({ key: itemEffectKey(node, String(guid), where), wvm: itemWvm, distance, visual: node, fade: unit.unitOpacity });
         }
-        if (!glowAnchorsOf(node) || !glowShown(node)) continue; // 05.10: ревью E2 — a hidden blade (unit turned away, held, first-person rider) emits nothing
+        if (!glowAnchorsOf(node) || !glowShown(node)) continue; // 05.10: review E2 — a hidden blade (unit turned away, held, first-person rider) emits nothing
         poseGlowBodies(glowAnchorsOf(node), elapsed, now, this.#camera); // 05.10-A7a-E2: before its emitters read the bones
-        glowEmitterEntries(node, distance, glowEntry, wanted, unit.unitOpacity); // 05.10: ревью E2 — faded with the unit
+        glowEmitterEntries(node, distance, glowEntry, wanted, unit.unitOpacity); // 05.10: review E2 — faded with the unit
       }
     });
 
@@ -11737,7 +11752,8 @@ export class WorldRenderer3D {
 
   #updateTerrain(player: WorldPosition, map: number | undefined, heightAt: HeightSampler | undefined, terrainClient: TerrainClient | undefined, splatClient: TerrainSplatClient | undefined): void {
     if (this.#hdWorldTerrainReload && splatClient) {
-      // 23.10 (7.48): «Чёткие текстуры мира» changed — materials detached before the splat textures go.
+      // 23.10 (7.48): "Sharp world textures" («Чёткие текстуры мира») changed — materials detached before the splat
+      // textures go.
       this.#hdWorldTerrainReload = false;
       this.clearTerrain();
       splatClient.reloadTiles();
@@ -12281,13 +12297,13 @@ export class WorldRenderer3D {
   }
 
   /**
-   * 22.10 (7.47): «Объём земли» — parallax and derived normals on the ground near the camera
+   * 22.10 (7.47): "Ground volume" («Объём земли») — parallax and derived normals on the ground near the camera
    * (TerrainReliefShader.ts). Drawn only on the enhanced levels; the classic ones (0 and the
    * comparison level 3) keep their program. A change re-keys the terrain programs once.
    */
   /**
-   * 22.10 (7.47 stage 2): «Объём зданий» — parallax and derived normals on building surfaces near the
-   * camera (WmoReliefShader.ts). Enhanced levels only; a change re-keys the bound WMO programs once.
+   * 22.10 (7.47 stage 2): "Building volume" («Объём зданий») — parallax and derived normals on building surfaces near
+   * the camera (WmoReliefShader.ts). Enhanced levels only; a change re-keys the bound WMO programs once.
    */
   setWmoRelief(enabled: boolean): void {
     if (this.#wmoReliefSetting === enabled) return;
@@ -12330,7 +12346,7 @@ export class WorldRenderer3D {
   }
 
   /**
-   * 23.10 (7.47 stage 3): «Объём предметов» — parallax and derived shading on the world's doodads
+   * 23.10 (7.47 stage 3): "Object volume" («Объём предметов») — parallax and derived shading on the world's doodads
    * (M2Relief.ts). Enhanced levels only. The leaf is part of the doodads' build key, so a change
    * rebuilds the placed doodads once (as the wind leaf does); off, every build is as it was.
    */
@@ -12341,7 +12357,7 @@ export class WorldRenderer3D {
   }
 
   /**
-   * 24.10 (7.47): «Сила объёма» as a multiplier (setting percent / 100, 0..3) over all three relief
+   * 24.10 (7.47): "Volume strength" («Сила объёма») as a multiplier (setting percent / 100, 0..3) over all three relief
    * leaves (ReliefStrength.ts). It writes the one uniform value every relief program of this thread
    * binds: no key changes, nothing recompiles or rebuilds; the leaves and the lighting level still
    * decide whether any relief is drawn.
@@ -12365,7 +12381,8 @@ export class WorldRenderer3D {
   /** 23.10 (7.47 stage 3): a placed doodad's build key — the wind's, plus the relief while it is active. */
   #doodadBuildKey(path: string): string {
     const key = this.#vegetationBuildKey(path);
-    // 25.10 (7.47): + the relief maps' source, so «Нейросетевой объём» rebuilds the doodads with the other maps.
+    // 25.10 (7.47): + the relief maps' source, so "Neural volume" («Нейросетевой объём») rebuilds the doodads with the
+    // other maps.
     return this.#m2ReliefActive ? `${M2_RELIEF_BUILD_PREFIX}${neuralReliefWanted() ? "neural|" : ""}${key}` : key;
   }
 
@@ -12376,11 +12393,11 @@ export class WorldRenderer3D {
   }
 
   /**
-   * 25.10 (7.47): «Нейросетевой объём» — the relief maps from the gateway's neural set where it has them
-   * (TerrainReliefNeural.ts, WmoReliefNeural.ts). The ground: every tile's map is unbound (the splat client
+   * 25.10 (7.47): "Neural volume" («Нейросетевой объём») — the relief maps from the gateway's neural set where it has
+   * them (TerrainReliefNeural.ts, WmoReliefNeural.ts). The ground: every tile's map is unbound (the splat client
    * disposes it and makes the new one) and the tiles take the new maps as they arrive. The buildings: their
    * materials are rebound under keys marked with the source. The doodads: the source is in their build key,
-   * so they are rebuilt once, as «Объём предметов» does.
+   * so they are rebuilt once, as "Object volume" («Объём предметов») does.
    */
   setNeuralRelief(enabled: boolean): void {
     if (!setNeuralReliefWanted(enabled)) return;
@@ -13582,7 +13599,7 @@ export class WorldRenderer3D {
       // Registered after the colours, not at creation: `setColorAt` is what gives the mesh its
       // `instanceColor` attribute, and that attribute is part of the program three compiles.
       if (freshMesh) this.#programWarmup.registerObject(entry.mesh);
-      // Шаг 19: a new instanced variant is drawn only once the warm pass has linked its programs.
+      // Step 19: a new instanced variant is drawn only once the warm pass has linked its programs.
       // Until then the copies keep drawing as their own nodes, whose plain-mesh programs are warm:
       // nothing pops, and no program is built and linked inside the submission (the movement
       // route's last compile frame, an 11 ms first draw).
@@ -14103,8 +14120,9 @@ export class WorldRenderer3D {
     return worldBuiltModelCacheKey(
       this.#worldResourceEpoch,
       unit ? "unit" : "model",
-      // 24.10 (7.48 step 3): a scenery build made while «Чёткие текстуры мира» is active holds `hd=` texture URLs
-      // (ModelBuild → HdWorldTextures.withHdModelTexture), so it is its own cache entry; the off key is unchanged.
+      // 24.10 (7.48 step 3): a scenery build made while "Sharp world textures" («Чёткие текстуры мира») is active holds
+      // `hd=` texture URLs (ModelBuild → HdWorldTextures.withHdModelTexture), so it is its own cache entry; the off key
+      // is unchanged.
       !unit && hdWorldTexturesActive() ? `hd-world|${key}` : key,
     );
   }
@@ -14185,7 +14203,8 @@ export class WorldRenderer3D {
   } {
     const parentToken = this.#legacyModelKey(model);
     const sourceUrls = model.textureUrls ?? [model.textureUrl ?? ""];
-    // 23.10 (7.48): + `hd=` on a building texture while «Чёткие текстуры мира» is on (HdWorldTextures.ts).
+    // 23.10 (7.48): + `hd=` on a building texture while "Sharp world textures" («Чёткие текстуры мира») is on
+    // (HdWorldTextures.ts).
     const urls = (sourceUrls.length > 0 ? sourceUrls : [""]).map(withHdWorldTexture);
     const groups = model.groups;
     const runs = groups?.length
@@ -15106,8 +15125,9 @@ export class WorldRenderer3D {
     const blendsSun = !state.unlit && wmoRunBlendsSun(group.mesh, run);
     const interior = !blendsSun && wmoRunIsInterior(group, run);
     const url = model.textureUrls[run.material] ?? "";
-    // 23.10 (7.48): the URL the base texture is loaded from — + `hd=` while «Чёткие текстуры мира» is on
-    // (HdWorldTextures.ts), so the two variants are two cache entries; the relief keeps deriving from `url`.
+    // 23.10 (7.48): the URL the base texture is loaded from — + `hd=` while "Sharp world textures" («Чёткие текстуры
+    // мира») is on (HdWorldTextures.ts), so the two variants are two cache entries; the relief keeps deriving from
+    // `url`.
     const textureUrl = withHdWorldTexture(url);
     const clamped = state.clampS || state.clampT;
     // An unlit exterior run is drawn as Wow.exe's unlit vertex program draws it: MOCV, no sun.
@@ -15187,7 +15207,7 @@ export class WorldRenderer3D {
           applyWorldLight(value, this.#worldLight, "surface");
           trackWmoWetSurface(value);
         }
-        // 22.10 (7.47 stage 2): «Объём зданий» — after every other hook, so it wraps them all.
+        // 22.10 (7.47 stage 2): "Building volume" («Объём зданий») — after every other hook, so it wraps them all.
         if (relief && texture) trackWmoReliefMaterial(value, url, relief);
         return value;
       },
@@ -15196,7 +15216,8 @@ export class WorldRenderer3D {
 
   /** 05.10-A7b-2 (7.11 P1): an Env/EnvMetal run's environment map, one per URL, sampled like its base. */
   #wmoEnvTexture(url: string): THREE.Texture {
-    // 24.10 (7.48 step 3): + `hd=` while «Чёткие текстуры мира» is on (a WMO second texture is a `/texture` URL).
+    // 24.10 (7.48 step 3): + `hd=` while "Sharp world textures" («Чёткие текстуры мира») is on (a WMO second texture is
+    // a `/texture` URL).
     const texture = this.#wmoEnvTextures.load(withHdModelTexture(url));
     configureWmoCanonicalTexture(texture, this.#anisotropy());
     return texture;
@@ -16435,9 +16456,9 @@ export class WorldRenderer3D {
     const unitModels = this.#lookups.unitModels;
     const metadata = unitModels?.get(object.guid);
     if (unitModels !== undefined) this.#unitModelWants.push(object.guid);
-    unit.particleColours = metadata?.particleColors; // 05.10-A7a-H 6.11а
+    unit.particleColours = metadata?.particleColors; // 05.10-A7a-H 6.11a
     const unitAlphaRecord = this.#unitTints.alphaOf(object.guid, now); // 15.11 (6.11): CharProc 14 (UnitTints.ts)
-    const displayOpacity = auraStandInOpacity(appearance.opacity, metadata !== undefined && unitAlphaRecord.held === true) // 05.10-A7a-H 6.11а: CreatureModelAlpha multiplies; 15.11: a change fades over 1 s
+    const displayOpacity = auraStandInOpacity(appearance.opacity, metadata !== undefined && unitAlphaRecord.held === true) // 05.10-A7a-H 6.11a: CreatureModelAlpha multiplies; 15.11: a change fades over 1 s
       * (metadata === undefined ? creatureDisplayAlpha(metadata)
         : unitDisplayAlpha(unit, creatureDisplayAlpha(metadata) * unitAlphaRecord.alpha, now, unitAlphaRecord.ms))
       // 5.33: the camera's subject fades as the eye closes in on it (Wow.exe 0x00606f90, CameraClip.ts); folded in here
@@ -16503,7 +16524,7 @@ export class WorldRenderer3D {
     // the units the player is actually looking at a pill instead of, and `model` the ones standing
     // in the look they have already left while the next one fails to build. Both are stand-ins and
     // only the first is a capsule: the guard used to be `unit.body !== undefined` alone, so the one
-    // case Ж0.3 was written for — the display id moved and its record has not come back, the player
+    // case ZH-0.3 was written for — the display id moved and its record has not come back, the player
     // still wearing their own body — was the one case the ledger never mentioned.
     const wearing: StandInWearing = unit.body === undefined ? "model" : "capsule";
     const shown = unitContentVisible(object, self, false, unit.body !== undefined);
@@ -16639,7 +16660,7 @@ export class WorldRenderer3D {
     // window so streamed crowds arrive instead of popping; appearance opacity (ghosts, spirits)
     // multiplies, it is never replaced. A held unit is dressed here exactly as it will be drawn on
     // the frame it is let go — its clock is stopped, not skipped.
-    const opacity = displayOpacity * unitSpawnFactor(unit, unit.admittedAt, now); // 05.10-A7a-H 6.11а; 15.11: 1 s, UnitSpawnFade.ts
+    const opacity = displayOpacity * unitSpawnFactor(unit, unit.admittedAt, now); // 05.10-A7a-H 6.11a; 15.11: 1 s, UnitSpawnFade.ts
     // 25.10 (6.27): a spell's tint or flash on the model (UnitTints.ts); never on a fading or dead body.
     if (unit.tintBorrows !== undefined || !this.#unitTints.empty) {
       this.#applyUnitTint(unit, dead || opacity < 1 || unit.opacityBorrows !== undefined ? WHITE : this.#unitTints.colourOf(object.guid, now));
@@ -16662,7 +16683,7 @@ export class WorldRenderer3D {
    */
   #unitKey(metadata: UnitModel): string {
     let base = modelKey(metadata.model, metadata.textures);
-    // 05.10-A7a-H 6.11а: two displays of one model and skins may differ in CreatureGeosetData only.
+    // 05.10-A7a-H 6.11a: two displays of one model and skins may differ in CreatureGeosetData only.
     if (metadata.geosetData !== undefined) base = `${base}#g${metadata.geosetData}`;
     const appearance = metadata.appearance;
     if (!appearance) return base;
@@ -16808,7 +16829,7 @@ export class WorldRenderer3D {
       if (this.#skinnedTemplates.get(this.#builtCacheKey(this.#builtUnits, key)) === null) return "template";
       if (!this.#unitBuildBudget.take()) return "queued";
       const geosets = creatureGeosetChoice(model.wvm, worldCharacterGeosets(model.wvm, appearance, character),
-        metadata.geosetData); // 05.10-A7a-H 6.11а: Wow.exe 0x004e7790
+        metadata.geosetData); // 05.10-A7a-H 6.11a: Wow.exe 0x004e7790
       const { built, rigged } = this.#buildRigged(key, metadata.model, model.wvm, slots, geosets,
         supplied, client);
       if (rigged === undefined) {
@@ -17009,7 +17030,7 @@ export class WorldRenderer3D {
     const nesting = mountNesting(unit.scale, mount.scale);
     // Before the rider is looked for, because how large the horse is drawn does not depend on
     // whether anybody is on it. Below this line the two used to leave together, so a unit whose
-    // display id never answered — П1's permanent stand-in — kept a mount at scale 1: FrostWurm,
+    // display id never answered — P-1's permanent stand-in — kept a mount at scale 1: FrostWurm,
     // whose `CreatureModelScale` is 0.75, a third too large with a coloured pill inside it.
     mount.node.scale.setScalar(nesting.mount);
     // `visual` as well as `skinned`, because a rider need not be rigged either: 9.5% of the
@@ -17267,7 +17288,7 @@ export class WorldRenderer3D {
     // are disposed here rather than left to the meshes that are being thrown away.
     this.#releaseUnitTint(unit); // 25.10 (6.27): before the opacity borrow, which would lend the tinted copies
     this.#releaseUnitOpacity(unit);
-    // 05.10-A7a-F1 (6.16а): after the opacity borrow, which hands back the array the death fade wears.
+    // 05.10-A7a-F1 (6.16a): after the opacity borrow, which hands back the array the death fade wears.
     dropDeathFade(unit);
     // And the wanted value is forgotten with the model, so whatever stands here next is faded from
     // scratch instead of inheriting a "already at 0.35" that no mesh is wearing any more.
@@ -17638,7 +17659,7 @@ export class WorldRenderer3D {
       this.#narrowedCast = false;
     }
     unit.pose = pose;
-    // 05.10-A7a-F1 (6.16а): the batches the file fades under Death follow the dead unit's own clip.
+    // 05.10-A7a-F1 (6.16a): the batches the file fades under Death follow the dead unit's own clip.
     const dyingAction = pose.dead && (unit.overlayAnimationId ?? unit.animationId) === ANIMATION_IDS.Death
       ? unit.overlayAction ?? unit.action : undefined;
     if (syncDeathFade(unit, dyingAction, now)) unit.shadowCaster = undefined;
@@ -18508,7 +18529,7 @@ export class WorldRenderer3D {
     }
     // The base is idle when the unit's own pose is plain standing; anything else keeps the legs.
     const baseIdle = isBaseIdle(pose); // 05.10-A7a-C (A7-M1): a stance base is still standing
-    const travelling = isUnitMoving(pose.movementFlags, pose.spline); // 05.10: ревью 6.21b
+    const travelling = isUnitMoving(pose.movementFlags, pose.spline); // 05.10: review 6.21b
     for (let entry = queue.top(); entry !== undefined; entry = queue.top()) {
       const animation = this.#entryAnimation(unit, entry, now, client, metadata);
       if (animation === "drop") {
@@ -18529,7 +18550,7 @@ export class WorldRenderer3D {
         || seatSplitsPose(pose.vehicleSeat, animation); // 04.11: over a seat's legs, by 0x007385c0
       const upperBody = listed && overlay !== undefined
         && overlay !== unit.template!.clips.get(animation) && overlay.tracks.length > 0;
-      const outlives = wholeBodyOutlivesBase(entry, travelling); // 05.10: ревью 6.21b — begun standing, setting off ends it
+      const outlives = wholeBodyOutlivesBase(entry, travelling); // 05.10: review 6.21b — begun standing, setting off ends it
       const display: UnitActionDisplay = narrowedActionDisplay(unitActionDisplay(entry.layer, upperBody, baseIdle,
         !baseIdle && poseTakesWholeBody(pose, listed, entry.held) && outlives), // 05.10-6.21b: owner — off the list, whole body
         this.#narrowedCast, entry.layer, entry.held, false); // 11.02 (15.11, vehicle9): 0x00724500 → 0x00724330 only
@@ -18553,7 +18574,7 @@ export class WorldRenderer3D {
   #flinchUnit(unit: RenderedUnit, animation: number, whole: boolean): void {
     const template = unit.template!;
     const full = template.clips.get(animation);
-    const drawn = drawClipVariation(template, animation); // 6.16в
+    const drawn = drawClipVariation(template, animation); // 6.16c
     const clip = whole ? drawn?.clip ?? full : drawn?.overlay ?? template.overlayClips?.get(animation) ?? full;
     if (!clip) return;
     const action = unit.skinned!.mixer.clipAction(clip);
@@ -18683,7 +18704,7 @@ export class WorldRenderer3D {
     } else if (running && shown.slot !== display && shown.entry === entry) {
       // The unit started or stopped moving under this pose: move it to the other layer at its phase.
       const phase = shown.action.time;
-      // 03.11 (6.16в): the same variation it was playing.
+      // 03.11 (6.16c): the same variation it was playing.
       const playing = shown.action.getClip();
       if (display === "upper") {
         this.#playAnimation(unit, animation, loop, now, true, pending.action, undefined, mode, playing);
@@ -18696,7 +18717,7 @@ export class WorldRenderer3D {
       queue.shown = this.#shownAs(unit, entry, animation, display);
     } else {
       if (display === "full" && unit.overlayPreservesLocomotion === true) this.#clearOverlay(unit);
-      // 03.11 (6.16в): an animation with variations draws again instead, which is a start like any other.
+      // 03.11 (6.16c): an animation with variations draws again instead, which is a start like any other.
       const again = shown !== undefined && shown.animation === animation && shown.slot === display;
       if (again && template.variations?.has(animation)) {
         if (display === "upper") unit.overlayAnimationId = undefined;
@@ -18841,7 +18862,7 @@ export class WorldRenderer3D {
   }
 
   /**
-   * 03.11 (6.16в): a looping clip that has come round its replays is a new start of its animation, which draws again (Wow.exe:
+   * 03.11 (6.16c): a looping clip that has come round its replays is a new start of its animation, which draws again (Wow.exe:
    * the sequence's end calls back for the animation with no variation named). Over the next `#playAnimation` that is a blend
    * into another variation, or the same one from the top with none.
    */
@@ -18903,11 +18924,11 @@ export class WorldRenderer3D {
      * pose's identity — Walk forwards and Walk for Walkbackwards are two poses of one clip.
      */
     mode: PlaybackMode = PLAYBACK_FORWARD,
-    /** 03.11 (6.16в): the variation to start, a pose moving between the layers; otherwise a start draws one. */
+    /** 03.11 (6.16c): the variation to start, a pose moving between the layers; otherwise a start draws one. */
     keepVariation?: THREE.AnimationClip,
   ): void {
     const template = unit.template!;
-    // 03.11 (6.16в): the clip on show answers for its animation while it plays; a start draws (below).
+    // 03.11 (6.16c): the clip on show answers for its animation while it plays; a start draws (below).
     const clip = preserveLocomotion
       ? (template.overlayClips?.get(animation) ?? template.clips.get(animation))
       : (baseClip ?? (animation === unit.animationId ? unit.variationClip : undefined) ?? template.clips.get(animation));
@@ -18936,7 +18957,7 @@ export class WorldRenderer3D {
         return;
       }
       const previous = current;
-      const drawn = mode === PLAYBACK_FORWARD ? drawClipVariation(template, animation, keepVariation) : undefined; // 6.16в
+      const drawn = mode === PLAYBACK_FORWARD ? drawClipVariation(template, animation, keepVariation) : undefined; // 6.16c
       const next = unit.skinned!.mixer.clipAction(drawn?.overlay ?? clip);
       next.reset();
       next.setEffectiveTimeScale(1);
@@ -19001,7 +19022,7 @@ export class WorldRenderer3D {
       return;
     }
     const previous = unit.action;
-    // 03.11 (6.16в): a start in the model's own cut draws a variation, and how many times over it runs.
+    // 03.11 (6.16c): a start in the model's own cut draws a variation, and how many times over it runs.
     const drawn = baseClip === undefined && mode === PLAYBACK_FORWARD ? drawClipVariation(template, animation, keepVariation) : undefined;
     const played = drawn?.clip ?? (baseClip ?? template.clips.get(animation) ?? clip);
     const next = unit.skinned!.mixer.clipAction(played);
@@ -19296,7 +19317,7 @@ function smoothRamp(edge0: number, edge1: number, value: number): number {
  * shaft multiplier.
  *
  * NDC is used rather than UV so zero is the screen centre and one is an edge. `strength` is the
- * quality profile's ceiling and stays clamped to one; `scale` («Сила солнечных лучей» / 100) is
+ * quality profile's ceiling and stays clamped to one; `scale` ("Sun ray strength" («Сила солнечных лучей») / 100) is
  * applied last and bounded by `GOD_RAY_STRENGTH_SCALE_MAX`, so 1 reproduces the unscaled value
  * bit for bit. Invalid inputs fail closed: this value reaches a display-space additive composite
  * and must never become NaN.
@@ -20071,7 +20092,7 @@ const _fadeModelAt = new THREE.Vector3(); // 11.02 (26.10)
 const NO_GLOW_SLOTS: TextureSlots = new Map();
 /** 05.10-A7a-E (6.14): one glow anchor as an emitter entry (anchored like a doodad; 05.10-A7a-E2: or posed by its body's rig). */
 function glowEntry(key: string, wvm: WvmModel, distance: number, visual: THREE.Object3D, rig: GlowBody | undefined, fade: number): { key: string; wvm: WvmModel; distance: number; visual: THREE.Object3D; posed?: GlowBody; fade: number } {
-  return rig ? { key, wvm, distance, visual, posed: rig, fade } : { key, wvm, distance, visual, fade }; // 05.10-A7a-E2: rig; 05.10: ревью E2 fade
+  return rig ? { key, wvm, distance, visual, posed: rig, fade } : { key, wvm, distance, visual, fade }; // 05.10-A7a-E2: rig; 05.10: review E2 fade
 }
 const _missilePoint = new THREE.Vector3();
 const _missileOffsets = new WeakMap<object, Map<number, THREE.Vector3>>();

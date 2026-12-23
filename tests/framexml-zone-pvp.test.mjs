@@ -8,23 +8,23 @@ import test from "node:test";
 const { frameXmlZonePvp, frameXmlZonePair } = await import("../dist/code/browser/framexml/map/FrameXmlZoneInfo.js");
 
 const rows = new Map([
-  [12, { id: 12, parentId: 0, flags: 0x40, factionGroupMask: 2 }], // Элвиннский лес
-  [87, { id: 87, parentId: 12, flags: 0x40300040, factionGroupMask: 0 }], // Златоземье
-  [14, { id: 14, parentId: 0, flags: 0x40, factionGroupMask: 4 }], // Дуротар
-  [33, { id: 33, parentId: 0, flags: 0x40, factionGroupMask: 0 }], // Тернистая долина
-  [2177, { id: 2177, parentId: 33, flags: 0x400000d0, factionGroupMask: 0 }], // Ринг (Gurubashi)
-  [35, { id: 35, parentId: 33, flags: 0x40200040, factionGroupMask: 0 }], // Пиратская Бухта
-  [4395, { id: 4395, parentId: 0, flags: 0x20004d28, factionGroupMask: 6 }], // Даларан
+  [12, { id: 12, parentId: 0, flags: 0x40, factionGroupMask: 2 }], // «Элвиннский лес» (Elwynn Forest)
+  [87, { id: 87, parentId: 12, flags: 0x40300040, factionGroupMask: 0 }], // «Златоземье» (Goldshire)
+  [14, { id: 14, parentId: 0, flags: 0x40, factionGroupMask: 4 }], // «Дуротар» (Durotar)
+  [33, { id: 33, parentId: 0, flags: 0x40, factionGroupMask: 0 }], // «Тернистая долина» (Stranglethorn Vale)
+  [2177, { id: 2177, parentId: 33, flags: 0x400000d0, factionGroupMask: 0 }], // «Ринг» (Gurubashi Arena's ring)
+  [35, { id: 35, parentId: 33, flags: 0x40200040, factionGroupMask: 0 }], // «Пиратская Бухта» (Booty Bay)
+  [4395, { id: 4395, parentId: 0, flags: 0x20004d28, factionGroupMask: 6 }], // «Даларан» (Dalaran)
   [4564, { id: 4564, parentId: 4395, flags: 0x800, factionGroupMask: 0 }], // a Dalaran sub-area (all 20 carry 0x800)
-  [3703, { id: 3703, parentId: 0, flags: 0x4d28, factionGroupMask: 6 }], // Шаттрат
-  [4197, { id: 4197, parentId: 0, flags: 0x9004441, factionGroupMask: 0 }], // Озеро Ледяных Оков
+  [3703, { id: 3703, parentId: 0, flags: 0x4d28, factionGroupMask: 6 }], // «Шаттрат» (Shattrath)
+  [4197, { id: 4197, parentId: 0, flags: 0x9004441, factionGroupMask: 0 }], // «Озеро Ледяных Оков» (Wintergrasp)
   [4538, { id: 4538, parentId: 4197, flags: 0x1000000, factionGroupMask: 0 }], // a Wintergrasp sub-area
-  [3698, { id: 3698, parentId: 0, flags: 0x10080, factionGroupMask: 0 }], // Арена Награнда
-  [1581, { id: 1581, parentId: 0, flags: 0, factionGroupMask: 2 }], // Мертвые копи
-  [3277, { id: 3277, parentId: 0, flags: 0x4000, factionGroupMask: 0 }], // Ущелье Песни Войны
-  [1519, { id: 1519, parentId: 0, flags: 0x200138, factionGroupMask: 2 }], // Штормград (0x10)
-  [1637, { id: 1637, parentId: 0, flags: 0x200138, factionGroupMask: 4 }], // Оргриммар (0x10)
-  [4411, { id: 4411, parentId: 1519, flags: 0x40000138, factionGroupMask: 0 }], // Порт Штормграда
+  [3698, { id: 3698, parentId: 0, flags: 0x10080, factionGroupMask: 0 }], // «Арена Награнда» (Nagrand Arena)
+  [1581, { id: 1581, parentId: 0, flags: 0, factionGroupMask: 2 }], // «Мертвые копи» (The Deadmines)
+  [3277, { id: 3277, parentId: 0, flags: 0x4000, factionGroupMask: 0 }], // «Ущелье Песни Войны» (Warsong Gulch)
+  [1519, { id: 1519, parentId: 0, flags: 0x200138, factionGroupMask: 2 }], // «Штормград» (Stormwind, 0x10)
+  [1637, { id: 1637, parentId: 0, flags: 0x200138, factionGroupMask: 4 }], // «Оргриммар» (Orgrimmar, 0x10)
+  [4411, { id: 4411, parentId: 1519, flags: 0x40000138, factionGroupMask: 0 }], // «Порт Штормграда» (Stormwind Harbor)
   [9001, { id: 9001, parentId: 12, flags: 0x40040, factionGroupMask: 0 }], // CONTESTED_AREA inside a territory
 ]);
 const lookup = (areaId) => rows.get(areaId);

@@ -22,7 +22,7 @@
  * ## What refuses the window and what only loses a widget
  *
  * A parse gives back either a whole window or none: there is no half-built window, because the
- * caller (М6's loader) registers what it gets, and a screen missing the frame everything anchors to
+ * caller (M-6's loader) registers what it gets, and a screen missing the frame everything anchors to
  * is a pile of widgets in the top-left corner.
  *
  * * **Fatal — no window comes back.** The file is not a window (`kind`, `id`, `format`, a missing
@@ -43,7 +43,7 @@
  * * **Noted, and the window loads unchanged.** An unknown binding, condition, effect, font,
  *   backdrop, strata, layer or model unit name falls back to the studio's own default; a `custom`
  *   action is dropped from the list; an opcode outside `1..0xffff` falls back to the screen's own;
- *   a character a slash command cannot carry is stripped and the kept spelling is quoted. М9's
+ *   a character a slash command cannot carry is stripped and the kept spelling is quoted. M-9's
  *   `modules:check` turns *any* recorded problem into a build failure, so "noted" means "the player
  *   still gets a window and the author still gets told".
  */
@@ -74,7 +74,7 @@ export const ANCHOR_POINTS = [
 ] as const;
 export type AnchorPoint = (typeof ANCHOR_POINTS)[number];
 
-/** `ui-model.mjs:15`. М5 maps these onto the z-index bands `GameWindows.ts` already uses. */
+/** `ui-model.mjs:15`. M-5 maps these onto the z-index bands `GameWindows.ts` already uses. */
 export const STRATAS = [
   "BACKGROUND", "LOW", "MEDIUM", "HIGH", "DIALOG", "FULLSCREEN", "FULLSCREEN_DIALOG", "TOOLTIP",
 ] as const;
@@ -104,7 +104,7 @@ export interface FontObject {
 
 /**
  * `ui-model.mjs:19-38` — the client's own eighteen font objects, with the size and colour the
- * studio previews them at. Carried whole rather than as bare names because М5 has to turn each
+ * studio previews them at. Carried whole rather than as bare names because M-5 has to turn each
  * into CSS and this is the measurement, not a guess.
  */
 export const FONT_OBJECTS: readonly FontObject[] = [
@@ -136,7 +136,7 @@ export const FONT_OBJECTS: readonly FontObject[] = [
  * built from (`web/designer.mjs:785`) — does not contain it. It is a real client font object all
  * the same: the addon generator passes whatever the field holds straight to `SetFontObject`
  * (`addon.mjs:342`), where the *client* resolves it. So refusing it would refuse every input box
- * the studio has ever saved, and leaving the field unchecked would let `GameFontNromal` reach М5
+ * the studio has ever saved, and leaving the field unchecked would let `GameFontNromal` reach M-5
  * untouched. Both halves of that pair are deliberate.
  */
 export const WINDOW_FONT_NAMES: readonly string[] = [
@@ -254,15 +254,15 @@ export type StudioButtonAction = (typeof STUDIO_BUTTON_ACTIONS)[number];
 /**
  * The roots of the published game-state view an expression may read.
  *
- * Written down here rather than in М6 because it is the *contract* the tables below depend on: the
+ * Written down here rather than in M-6 because it is the *contract* the tables below depend on: the
  * eighteen conditions and twelve bindings compile to paths under these roots, and the test walks
- * them to prove no table entry names a view nobody publishes. М6 fills them in.
+ * them to prove no table entry names a view nobody publishes. M-6 fills them in.
  */
 export const WINDOW_STATE_ROOTS = [
   "player", "target", "focus", "pet", "party", "raid", "boss", "arena",
   "bag", "quest", "aura", "msg", "state", "setting", "world",
   /**
-   * The slot a patch's widget was drawn into (М7), which the renderer folds in rather than the view.
+   * The slot a patch's widget was drawn into (M-7), which the renderer folds in rather than the view.
    *
    * `slot.name` and whatever the built-in declared beside it: `slot.questId` on a quest card,
    * `slot.bag` on a bag window. It is a root like `state` — supplied where the subtree is built and
@@ -275,12 +275,12 @@ export const WINDOW_STATE_ROOTS = [
  * Commands an action may name.
  *
  * An explicit table, never reflection: `WorldClient` has 275 public methods and `close()` and
- * `deleteCharacter` are two of them. М6 binds each name to an implementation and asserts at test
+ * `deleteCharacter` are two of them. M-6 binds each name to an implementation and asserts at test
  * time that it exists, so a rename disarms the build rather than one module.
  *
  * Counted on this machine against the built client: 277 own properties on the prototype, of which
- * 275 are methods, one is a getter and one is the constructor. М4 wrote 267 here from an earlier
- * build; М6's table is what made the number worth taking again.
+ * 275 are methods, one is a getter and one is the constructor. M-4 wrote 267 here from an earlier
+ * build; M-6's table is what made the number worth taking again.
  *
  * `castSpellByName` and `useItemByName` are here because the studio's `castSpell`/`useItem` button
  * actions carry a spell or item *name* typed by a designer, not an id.
@@ -325,7 +325,7 @@ export interface BindingSpec {
  * * `zone` is `subzone or zone` because the studio's Lua is
  *   `GetSubZoneText() != "" ? GetSubZoneText() : GetZoneText()` and `or` short-circuits on the
  *   empty string in exactly the same way.
- * * `time` reads `world.clock`, a preformatted `ЧЧ:ММ` — the string `formatGameTime`
+ * * `time` reads `world.clock`, a preformatted `HH:MM` — the string `formatGameTime`
  *   (`GameTimeProtocol.ts:57`) already produces. The addon generator shows the *real* clock with
  *   `date("%H:%M")`; this client shows the *game's*, which runs sixty times faster, so a seconds
  *   field on it would jump a minute every real second and `time(...)` would be the wrong tool.
@@ -405,7 +405,7 @@ interface ConditionSpec {
  * The studio's generator writes a TypeScript test for each (`addon.mjs:1060-1080`); the shape is
  * kept, the calls are replaced by paths. Two of them need the view to publish a *map* rather than
  * a list: `hasBuff`/`hasDebuff` ask whether an aura with a given name is on the player, and the
- * grammar has no `find`, so `player.buff[<name>]` is the honest spelling and М6 publishes
+ * grammar has no `find`, so `player.buff[<name>]` is the honest spelling and M-6 publishes
  * `player.buff` and `player.debuff` keyed by name. The parametrised defaults (30, 70, 30, 20) are
  * the generator's own, so a condition saved with an empty number means the same thing in both
  * tools.
@@ -473,7 +473,7 @@ export interface ConditionOption {
   readonly text: boolean;
 }
 
-/** The eighteen, without the compiler behind them — for the module checker and М8's menu. */
+/** The eighteen, without the compiler behind them — for the module checker and M-8's menu. */
 export const WINDOW_CONDITIONS: readonly ConditionOption[] =
   CONDITION_SPECS.map(({ name, label, number, text }) => ({ name, label, number, text }));
 
@@ -485,13 +485,13 @@ export const CONDITION_NAMES: readonly ConditionName[] = WINDOW_CONDITIONS.map((
 
 /** How many widgets one definition may declare. A screen is not a document. */
 export const WINDOW_MAX_WIDGETS = 1000;
-/** How deep the tree may nest, so the recursive walk here and in М5 cannot overflow the stack. */
+/** How deep the tree may nest, so the recursive walk here and in M-5 cannot overflow the stack. */
 export const WINDOW_MAX_DEPTH = 32;
 /** The ceiling on `repeat.limit`: a raid is 40, a bag is 36, and a runaway list is a frozen frame. */
 export const WINDOW_MAX_REPEAT = 200;
 /** `repeat` without a `limit` of its own. */
 const REPEAT_DEFAULT_LIMIT = 100;
-/** The gateway will not serve a module file bigger than this (М6), so refusing here says so first. */
+/** The gateway will not serve a module file bigger than this (M-6), so refusing here says so first. */
 export const WINDOW_MAX_CSS = 256 * 1024;
 
 /* ---------------------------------------------------------------------------------------------
@@ -506,7 +506,7 @@ export interface Anchor {
   /** `"parent"` or the id of an **earlier** sibling. Never anything else — that is a refusal. */
   readonly relativeTo: string;
   readonly relativePoint: AnchorPoint;
-  /** WoW coordinates: y grows upward. М5 flips it once, at the edge. */
+  /** WoW coordinates: y grows upward. M-5 flips it once, at the edge. */
   readonly x: number;
   readonly y: number;
 }
@@ -562,7 +562,7 @@ export interface WidgetCommon {
   readonly alpha: number;
   readonly conditions: readonly ParsedCondition[];
   readonly repeat: ParsedRepeat | undefined;
-  /** Which named slot of a built-in window this subtree fills (М7). */
+  /** Which named slot of a built-in window this subtree fills (M-7). */
   readonly slot: string | undefined;
   /** An extra class name, so a module's own CSS can reach this node. */
   readonly className: string | undefined;
@@ -639,13 +639,13 @@ export interface EditBoxWidget extends WidgetCommon {
   readonly template: string;
   readonly state: string;
   /**
-   * What М5 publishes under `state.<state>`: a number for a `numeric` box, the text for any other.
+   * What M-5 publishes under `state.<state>`: a number for a `numeric` box, the text for any other.
    *
    * Written into the parse rather than left to be inferred, because it is a contract with two
    * readers and both of them are strict. `compare` refuses to order a string against a number
    * (`WindowExpression.ts`), so `{state.qty > 10}` on a box that publishes "17" is false forever;
    * and `encodeField` refuses anything but a number for an `f64` (`CustomCodec.ts:270`), so the
-   * studio's own «отправить пакет» would throw at the moment the button is pressed. The studio
+   * studio's own "send a packet" («отправить пакет») would throw at the moment the button is pressed. The studio
    * settles it the same way in Lua — `Number(ui.X.GetText()) || 0` (`addon.mjs:191`) — and this
    * grammar has no `num()` to write that with, so the coercion belongs where the value is
    * published.
@@ -711,7 +711,7 @@ export interface DropDownWidget extends WidgetCommon {
  *
  * The studio's own menu offers four (`web/designer.mjs:873`: player, target, pet, focus) and B.3
  * adds `none` for a widget that shows a `creature` id and no unit at all. Checked like every other
- * enumerated field, because `unit: "nonsense"` used to reach М5 with nothing said, and М5 has no
+ * enumerated field, because `unit: "nonsense"` used to reach M-5 with nothing said, and M-5 has no
  * better answer for it than an empty box.
  */
 export const MODEL_UNITS = ["player", "target", "focus", "pet", "none"] as const;
@@ -1010,7 +1010,7 @@ const RAW_FIELD_KINDS: ReadonlySet<string> =
  *
  * Everything downstream already says so and only this door was open. The studio refuses anything
  * but a positive number (`addon.mjs:189`), `parsePackets` bounds the screen's own two to
- * `0..0xffff`, and М1 throws `RangeError("Custom opcode -5 is not a uint16")` at
+ * `0..0xffff`, and M-1 throws `RangeError("Custom opcode -5 is not a uint16")` at
  * `CustomPacket.ts:197-199` — which is a throw when the player presses the button, in a client
  * that had already loaded the window. Zero is not an opcode either: it is the studio's "not set".
  */
@@ -1119,7 +1119,7 @@ function parseAction(entry: Record<string, unknown>, reader: WidgetReader, where
         inner.note('"sendCustomRaw" with no fields would send an empty body, which the worldserver kicks for');
         return undefined;
       }
-      // A literal opcode is bounded here; one written as an expression can only be bounded by М6,
+      // A literal opcode is bounded here; one written as an expression can only be bounded by M-6,
       // when there is a value to bound. The screen's own default has already been through
       // `parsePackets`.
       const written = entry["opcode"];
@@ -1163,8 +1163,8 @@ function parseAction(entry: Record<string, unknown>, reader: WidgetReader, where
 /**
  * The studio's nine, mapped one for one.
  *
- * `custom` is the only refusal, and it is an honest one: the studio's own label for it is «Свой код
- * (обработчик в файле логики)», the file of logic is Lua, and this client has no Lua interpreter
+ * `custom` is the only refusal, and it is an honest one: the studio's own label for it is "Custom code
+ * (a handler in the logic file)", the file of logic is Lua, and this client has no Lua interpreter
  * and will not grow one. Saying so names the button; silently doing nothing would leave the author
  * looking for a bug in their handler.
  */
@@ -1223,7 +1223,7 @@ function mapStudioAction(entry: Record<string, unknown>, reader: WidgetReader, w
       const value = valueFrom
         // The studio reads the named widget's text and wraps it in `Number(…) || 0`. Here an input
         // publishes under `state.<its id>` unless it named a `state` key of its own, so the path is
-        // the id — and an input marked «только числа» publishes a number, which is the half of the
+        // the id — and an input marked "digits only" («только числа») publishes a number, which is the half of the
         // coercion this grammar cannot spell. `checkPacketInputs` says so when it is missing.
         ? pathNode("state", valueFrom)
         : literalNode(inner.number("value", 0));
@@ -1246,8 +1246,8 @@ function backdropOf(reader: WidgetReader): BackdropPreset {
   const raw = reader.record["backdropCustom"];
   if (!isRecord(raw)) return preset;
   const custom = new WidgetReader(raw, reader.where, reader.context);
-  // The insets are edited too — the studio seeds them (`web/designer.mjs:739`) and offers «Отступ
-  // слева/справа» and «Отступ сверху/снизу» (`:743`), and its generator merges the whole object
+  // The insets are edited too — the studio seeds them (`web/designer.mjs:739`) and offers "Padding
+  // left/right" and "Padding top/bottom" (`:743`), and its generator merges the whole object
   // into `SetBackdrop` (`addon.mjs:139`). Dropped here, a file with 20-pixel insets drew an 8-pixel
   // border in this client and a 20-pixel one in the Lua addon: the same divergence that a forward
   // anchor is refused for, arriving quietly instead.
@@ -1316,7 +1316,7 @@ function bindingNode(source: string, reader: WidgetReader, fallback: ExprNode): 
 
 function stateKeyOf(reader: WidgetReader, id: string): string {
   // An input with no `state` of its own still has to be readable: the studio's `valueFrom` names a
-  // widget id and expects its value, and `state.<id>` is where М5 publishes it. What kind of value
+  // widget id and expects its value, and `state.<id>` is where M-5 publishes it. What kind of value
   // that is — a number or the text — is `EditBoxWidget.stateKind`, and it is a contract, not a
   // detail: see the field's own comment.
   return reader.string("state", "") || id;
@@ -1620,7 +1620,7 @@ function parseChildren(raw: unknown, context: ParseContext, where: string, depth
   // The second half of dropping a widget. `parseAnchor` checks `relativeTo` against the ids the
   // *file* declares, and a widget that was then dropped — an unknown type, a broken expression —
   // leaves whoever anchored to it pointing at nothing. One problem was recorded, for the drop; this
-  // is the consequence, and without it М5 has to place the orphan somewhere with no idea why.
+  // is the consequence, and without it M-5 has to place the orphan somewhere with no idea why.
   const alive = new Set(children.map((child) => child.id));
   return children.map((child) => {
     const to = child.anchor.relativeTo;
@@ -1644,12 +1644,12 @@ function parseChildren(raw: unknown, context: ParseContext, where: string, depth
  * What may stay in a `slash` command or a `binding` name.
  *
  * Letters — **any** alphabet's letters — digits, `_` and `-`. The realm is Russian, the studio is
- * Russian, and `/магазин` is the first thing a real file will ask for; nothing downstream objects,
+ * Russian, and `/магазин` (shop) is the first thing a real file will ask for; nothing downstream objects,
  * because `submitChat` takes whatever follows the slash, lowercases it and looks it up
  * (`Chat.ts:363-390`), Cyrillic included. An ASCII-only filter turned «магазин» into the empty
  * string and «shop-магазин» into a *different, working-looking* `/shop-`, both without a word.
  * Whatever is still dropped — spaces, punctuation, a slash in the middle — is named, so that the
- * author and М9's `modules:check` both see it.
+ * author and M-9's `modules:check` both see it.
  */
 const SLASH_SAFE = /[^\p{L}\p{N}_-]/gu;
 const ID_SHAPE = /^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/;
@@ -1711,14 +1711,14 @@ function parseScreen(raw: unknown, params: Record<string, unknown>, context: Par
 }
 
 /**
- * Says so when «отправить пакет» reads a box that does not publish a number.
+ * Says so when "send a packet" («отправить пакет») reads a box that does not publish a number.
  *
  * The one cross-widget check in this file, and it earns its place: the studio's action carries the
  * *id* of an input, this client publishes that input's value under `state.<id>`, and `encodeField`
  * refuses anything but a number for an `f64` (`CustomCodec.ts:270`). Without this the author hears
  * about it as a throw the first time the button is pressed — the exact failure the opcode check two
  * screens up exists to prevent. A `state` key that is no input at all is left alone: the window's
- * own `params.state` holds numbers as often as not, and М6 is what fills it.
+ * own `params.state` holds numbers as often as not, and M-6 is what fills it.
  */
 function checkPacketInputs(screen: ScreenRoot, context: ParseContext): void {
   const widgets = walkWindowWidgets(screen);
@@ -1761,7 +1761,7 @@ function checkPacketInputs(screen: ScreenRoot, context: ParseContext): void {
 /**
  * Every action list a widget can carry, whatever its type calls it.
  *
- * Exported for М6's loader, which checks the same lists against the registry — «open of a window
+ * Exported for M-6's loader, which checks the same lists against the registry — «open of a window
  * nobody defines» and «sendCustom of a message with a field missing» are refusals at load, and a
  * second walk written beside this one would be the thing that forgets a widget type.
  */
@@ -1917,7 +1917,7 @@ export function parseWindowDefinition(raw: unknown, options: { readonly module: 
 }
 
 /* ---------------------------------------------------------------------------------------------
- * Patches — М7
+ * Patches — M-7
  * ------------------------------------------------------------------------------------------- */
 
 /** One widget a patch adds, and the named slot of a built-in window it goes into. */
@@ -1976,7 +1976,7 @@ export function moduleUiKind(raw: unknown): "addon" | "patch" | "" {
  * cannot carry, a `format` from a newer studio, a missing `target`, a `class` map that is not one.
  * A single bad widget under `add` is dropped and named, exactly as a bad widget in a window is,
  * because the other edits are still a thing the author asked for. And a patch that does nothing at
- * all is loaded with a word: `modules:check` (М9) turns any recorded problem into a build failure,
+ * all is loaded with a word: `modules:check` (M-9) turns any recorded problem into a build failure,
  * so «noted» still reaches the author.
  *
  * What is *not* checked here is whether the slots it names exist: that answer belongs to the

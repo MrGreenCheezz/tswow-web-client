@@ -1,5 +1,5 @@
 /**
- * The key bindings as account data (WORK_PLAN 4.12, М-A5-2): the envelope the owner's Unity client
+ * The key bindings as account data (WORK_PLAN 4.12, M-A5-2): the envelope the owner's Unity client
  * already writes into the shared account slot 2 (`GLOBAL_BINDINGS_CACHE`), read and written here
  * by exactly its rules, so the two clients of one account can share the slot without either
  * erasing the other's keys.

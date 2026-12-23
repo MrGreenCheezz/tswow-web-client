@@ -187,7 +187,7 @@ test("the category rail follows the existing WoW window palette and remains usab
   assert.match(css, /@media\s*\(max-width:\s*560px\)[\s\S]*\.settings-groups\s*\{[^}]*flex-direction:\s*row/s);
 });
 
-test("«Эффекты» is split into named subsections that cover every one of its settings exactly once", () => {
+test("'Effects' («Эффекты») is split into named subsections that cover every one of its settings exactly once", () => {
   const sections = SETTING_SECTIONS["Эффекты"];
   assert.deepEqual(sections.map((section) => section.title),
     ["Свет и атмосфера", "Вода", "Тени и рельеф", "Погода и ветер"]);
@@ -195,12 +195,12 @@ test("«Эффекты» is split into named subsections that cover every one of
   assert.equal(new Set(listed).size, listed.length, "no setting is listed under two subsections");
   for (const id of listed) {
     assert.equal(SETTING_DEFINITIONS.find((definition) => definition.id === id)?.group, "Эффекты",
-      `${id} is an existing «Эффекты» setting`);
+      `${id} is an existing 'Effects' («Эффекты») setting`);
   }
   const effects = SETTING_DEFINITIONS.filter((definition) => definition.group === "Эффекты" && !definition.ownWindow);
   const blocks = sectionSettings("Эффекты", effects, (definition) => definition.id);
   assert.equal(blocks.some((block) => block.title === OTHER_SETTINGS_SECTION), false,
-    `every «Эффекты» setting is placed; add a new one to a section in SettingsSections.ts: ${
+    `every 'Effects' («Эффекты») setting is placed; add a new one to a section in SettingsSections.ts: ${
       blocks.find((block) => block.title === OTHER_SETTINGS_SECTION)?.items.map((definition) => definition.id).join(", ")}`);
   assert.equal(blocks.flatMap((block) => block.items).length, effects.length, "sectioning neither drops nor repeats a row");
   assert.equal(sections.find((section) => section.title === "Вода").ids.includes("experimentalWaterSkyReflection"), true);
@@ -245,10 +245,10 @@ test("the settings list is the window's one scroller: per-tab position, wheel co
 });
 
 // DEC-A 3.11 (04.10, owner decision 4): the client's assistAttack — the stock Combat panel's ASSIST_ATTACK
-// («Автоматическая помощь», GlobalStrings.lua; tooltip OPTION_TOOLTIP_ASSIST_ATTACK) — is a «Игра» switch,
+// («Автоматическая помощь», attack on assist, GlobalStrings.lua; tooltip OPTION_TOOLTIP_ASSIST_ATTACK) — is a "Game" («Игра») switch,
 // off by default: Wow.exe registers the CVar beside autoRangedCombat with "0" (default string at 0x009e14a0,
 // pointer 0x00bd0918). Native ASSISTTARGET and the stock AssistUnit read it.
-test("DEC-A 3.11: assistAttack is the stock «Автоматическая помощь», a «Игра» switch, off by default", () => {
+test("DEC-A 3.11: assistAttack is the stock «Автоматическая помощь» (attack on assist), a 'Game' («Игра») switch, off by default", () => {
   const definition = SETTING_DEFINITIONS.find((entry) => entry.id === "assistAttack");
   assert.ok(definition, "the setting exists");
   assert.equal(definition.group, "Игра");

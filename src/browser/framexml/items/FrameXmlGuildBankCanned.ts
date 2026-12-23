@@ -4,7 +4,7 @@
  * MSG_GUILD_BANK_LOG_QUERY, MSG_QUERY_GUILD_BANK_TEXT, MSG_GUILD_BANK_MONEY_WITHDRAWN and the bank's
  * SMSG_GUILD_EVENTs parse into (GuildBankProtocol.ts, GuildProtocol.ts).
  *
- * «Стражи Элвинна» and its two tabs are the canned guild's (FrameXmlFriendsCanned.ts, whose player
+ * «Стражи Элвинна» (Guards of Elwynn) and its two tabs are the canned guild's (FrameXmlFriendsCanned.ts, whose player
  * 0x42 leads it, so the permissions are the guild master's: every right, -1 limits). Item names and
  * icons are the canned auction house's, measured on this dataset (FrameXmlAuctionCanned.ts); what
  * lies in which slot, the money and the log are fixture values. Commands record their wire intent;

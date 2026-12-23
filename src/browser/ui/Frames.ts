@@ -34,7 +34,7 @@ export const POWER_NAMES = ["Мана", "Ярость", "Фокус", "Энер�
  * A power's word, or its number when this build has none for it.
  *
  * Seven names is what 3.3.5 has, and `ChrClasses.DisplayPower` is a number a module may set to
- * anything. The bare `?? "Сила"` this replaces was honest but anonymous: two different unknown
+ * anything. The bare `?? "Сила"` (power) this replaces was honest but anonymous: two different unknown
  * powers read identically, and the one thing worth knowing about an unnamed bar is which one it is.
  */
 export function powerName(powerType: number): string {
@@ -96,7 +96,7 @@ playerExperience.append(experienceBar.root);
 const targetPowerBar = new Bar({ kind: "target-power" });
 targetPower.append(targetPowerBar.root);
 
-// What a module's patch file may reach in these two frames (М7). All four are markup, built once
+// What a module's patch file may reach in these two frames (M-7). All four are markup, built once
 // with the page, so they are declared once here: `showTarget` writes `hidden` on the six *buttons*
 // and never on the row that holds them, which is what makes the row safe to hand over.
 slot("target-frame/actions", targetActions);
@@ -418,7 +418,7 @@ export function showTarget(): void {
   const lootable = isLootable(target);
   // The accessible name is written here as well as the tooltip, for the reason the attack button
   // below already carries: the static `aria-label` in the markup wins over `title`, so a screen
-  // reader would go on saying «Обыскать» over a body that has nothing on it.
+  // reader would go on saying "Loot" («Обыскать») over a body that has nothing on it.
   const lootLabel = lootable ? "Обыскать" : "Здесь нечего обыскивать";
   // WotLK vendors may advertise a title-specific bit (ammo/food/poison/reagent) without 0x80.
   const vendorHidden = target.typeId !== 3 || (npcFlags & NPC_FLAGS_VENDOR_MASK) === 0;

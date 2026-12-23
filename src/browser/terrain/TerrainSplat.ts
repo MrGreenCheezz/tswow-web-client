@@ -3,7 +3,7 @@ import type { TerrainGrid } from "./Terrain.js";
 import type { RetainedResourceVisitor } from "../render/ResourceAccounting.js";
 import { withGeneration } from "../data/GatewayGeneration.js";
 import { RetryLadder } from "../data/RetryLadder.js"; // 05.10-A7b-0 1.24
-import { renderSwitches } from "../render/RenderSwitches.js"; // 05.10-A7b-7Г
+import { renderSwitches } from "../render/RenderSwitches.js"; // 05.10-A7b-7D
 import { lightingClassicLook } from "../lighting/LightingQuality.js"; // 05.10-7.20
 import { terrainReliefWanted } from "../relief/TerrainReliefShader.js"; // 22.10 (7.47)
 import { terrainReliefSourceRevision } from "../relief/TerrainReliefNeural.js"; // 25.10 (7.47)
@@ -71,7 +71,7 @@ export function terrainBakedShadowStrengthValue(): number {
 }
 
 /**
- * 05.10-A7b-7Г (7.16 Г): how much of the ground's specular term is drawn, shared by every terrain
+ * 05.10-A7b-7D (7.16 D): how much of the ground's specular term is drawn, shared by every terrain
  * program that has one (only tiles loaded with the `terrainSpecular` render switch on). The client
  * draws it when the `specular` CVar is set and pixel shaders are available (0x0078DE60 sets bit
  * 0x08000000 of 0x00CD774C; 0x007BD8A0 turns it into the per-frame terrain flag) — the classic path
@@ -79,7 +79,7 @@ export function terrainBakedShadowStrengthValue(): number {
  */
 const TERRAIN_SPECULAR = { value: 1 };
 /**
- * 05.10-A7b-7Г: the exponent — benilla's reading of 1.12 (`terrain.wgsl`). 05.10 review 7.16 Б/Г:
+ * 05.10-A7b-7D: the exponent — benilla's reading of 1.12 (`terrain.wgsl`). 05.10 review 7.16 B/D:
  * Wow.exe's `c[27].w` is the same 20.0 (the float at 0x00A3FFF0, stored at 0x007CFE5C); `c[27].rgb`
  * is the scene light's accumulated specular colour (0x008355D0, from the source light's +0x48 in
  * 0x00834F60), zero without a light.
@@ -119,17 +119,17 @@ export function terrainSpecularColourValue(): readonly [number, number, number] 
   return [colour.r, colour.g, colour.b];
 }
 
-/** 05.10-A7b-7Г: full on the classic path, none on the presets. */
+/** 05.10-A7b-7D: full on the classic path, none on the presets. */
 export function terrainSpecularStrength(lightingQuality: number): number {
   return lightingClassicLook(lightingQuality) ? 1 : 0; // 05.10-7.20: and the comparison level
 }
 
-/** 05.10-A7b-7Г: sets the shared strength (0..1); a broken value turns the term off. */
+/** 05.10-A7b-7D: sets the shared strength (0..1); a broken value turns the term off. */
 export function setTerrainSpecularStrength(strength: number): void {
   TERRAIN_SPECULAR.value = Number.isFinite(strength) ? Math.min(1, Math.max(0, strength)) : 0;
 }
 
-/** 05.10-A7b-7Г: the current shared strength (tests and diagnostics). */
+/** 05.10-A7b-7D: the current shared strength (tests and diagnostics). */
 export function terrainSpecularStrengthValue(): number {
   return TERRAIN_SPECULAR.value;
 }
@@ -140,7 +140,7 @@ export function terrainGlintDrawn(): boolean {
 }
 
 /**
- * 05.10-A7b-7Г: the specular masks a `terrain-splat-v2` splat.json names — one 40-hex id or null per
+ * 05.10-A7b-7D: the specular masks a `terrain-splat-v2` splat.json names — one 40-hex id or null per
  * layer, at least one id — or undefined (an older gateway, a tile without `_s` textures, a bad list).
  */
 export function terrainSplatSpecularMasks(value: unknown, layerCount: number): (string | null)[] | undefined {
@@ -157,7 +157,10 @@ export function terrainSplatSpecularMasks(value: unknown, layerCount: number): (
 export const SPLAT_REPEAT = 16 * 8;
 
 export interface TerrainSplat {
-  /** 23.10 (7.48): compressed (BC7, 512² a layer) when the tile was loaded with «Чёткие текстуры мира». */
+  /**
+   * 23.10 (7.48): compressed (BC7, 512² a layer) when the tile was loaded with "Sharp world textures" («Чёткие текстуры
+   * мира»).
+   */
   layers: THREE.DataArrayTexture | THREE.CompressedArrayTexture;
   alpha: THREE.Texture;
   index: THREE.Texture;
@@ -169,13 +172,13 @@ export interface TerrainSplat {
    */
   colours?: THREE.Texture;
   /**
-   * 05.10-A7b-7Г (7.16 Г): the layers' alpha holds their `_s.blp` specular masks (255 where a layer
+   * 05.10-A7b-7D (7.16 D): the layers' alpha holds their `_s.blp` specular masks (255 where a layer
    * has none). Only when the `terrainSpecular` render switch was on as the tile loaded.
    */
   specular?: boolean;
   /**
    * 22.10 (7.47): the layers' relief maps (TerrainReliefDerive.ts: RG normal, B height), one per
-   * layer slot at half the side — present while «Объём земли» is wanted (terrainReliefWanted).
+   * layer slot at half the side — present while "Ground volume" («Объём земли») is wanted (terrainReliefWanted).
    * Set as the tile loads, or later on a `get` when the leaf is turned on; removed when it is off.
    */
   relief?: THREE.DataArrayTexture;
@@ -490,9 +493,9 @@ export class TerrainSplatClient {
   }
 
   /**
-   * 23.10 (7.48): «Чёткие текстуры мира» changed — every resident tile is dropped and loads again the other way.
-   * The renderer calls this after it has detached every terrain material (`clearTerrain`), so nothing draws a
-   * released array.
+   * 23.10 (7.48): "Sharp world textures" («Чёткие текстуры мира») changed — every resident tile is dropped and loads
+   * again the other way. The renderer calls this after it has detached every terrain material (`clearTerrain`), so
+   * nothing draws a released array.
    */
   reloadTiles(): void {
     if (this.#disposed) return;
@@ -523,7 +526,7 @@ export class TerrainSplatClient {
   ): THREE.DataArrayTexture {
     const data = new Uint8Array(layerSize * layerSize * 4 * count);
     for (let layer = 0; layer < pixels.length; layer++) data.set(pixels[layer]!, layer * layerSize * layerSize * 4);
-    // 05.10-A7b-7Г: each mask's grey into its layer's alpha, in this tile's own copy (the decoded
+    // 05.10-A7b-7D: each mask's grey into its layer's alpha, in this tile's own copy (the decoded
     // layers are shared between tiles); a layer without one stays opaque — full mask, as the
     // client's textures without alpha read. No new memory: the array was RGBA already.
     if (masked) {
@@ -574,11 +577,11 @@ export class TerrainSplatClient {
 
       const painted = (value as { mccv?: unknown }).mccv === true;
       const layerSize = terrainSplatLayerSize(value); // 05.10-A7b-7 (7.16)
-      // 23.10 (7.48): «Чёткие текстуры мира» — the ground from the world set's compressed ×2 layers when every one of
-      // them has a copy (a 256 array only), and only where the specular glint is not drawn (the presets: strength 0):
-      // the HD layers are opaque, the glint reads the `_s` masks from the original layers' alpha (with the mask in
-      // BC7's alpha the colour lost 1.7 % sharpness). The originals are still leased when a relief map wants them: it
-      // derives from them, at their scale.
+      // 23.10 (7.48): "Sharp world textures" («Чёткие текстуры мира») — the ground from the world set's compressed ×2
+      // layers when every one of them has a copy (a 256 array only), and only where the specular glint is not drawn
+      // (the presets: strength 0): the HD layers are opaque, the glint reads the `_s` masks from the original layers'
+      // alpha (with the mask in BC7's alpha the colour lost 1.7 % sharpness). The originals are still leased when a
+      // relief map wants them: it derives from them, at their scale.
       const tryHd = hdWorldTexturesActive() && layerSize === LAYER_SIZE && !terrainGlintDrawn();
       const hdArray = tryHd ? this.#hdLayerArray(layers as string[], request).catch(() => undefined) : undefined;
       const originalPixels = (): Promise<Uint8ClampedArray[]> => {
@@ -586,7 +589,7 @@ export class TerrainSplatClient {
         return Promise.all(layers.map((id) => request.layers.get(id)!.promise));
       };
       if (!tryHd || terrainReliefWanted()) for (const id of new Set(layers)) request.layers.set(id, this.#acquireLayer(id, layerSize));
-      // 05.10-A7b-7Г (7.16 Г): masks only while the switch is on — off, nothing more is fetched.
+      // 05.10-A7b-7D (7.16 D): masks only while the switch is on — off, nothing more is fetched.
       const masks = renderSwitches.terrainSpecular ? terrainSplatSpecularMasks(value, layers.length) : undefined;
       if (masks) {
         for (const id of masks) if (id !== null && !request.layers.has(id)) request.layers.set(id, this.#acquireLayer(id, layerSize));
@@ -623,7 +626,7 @@ export class TerrainSplatClient {
         this.#loadTexture(request, withGeneration(`${base}/alpha.png?v=${TERRAIN_SPLAT_CLIENT_VERSION}`)),
         this.#loadTexture(request, withGeneration(`${base}/index.png`)),
         painted ? this.#loadTexture(request, withGeneration(`${base}/mccv.png`)) : Promise.resolve(undefined),
-        maskPixels, // 05.10-A7b-7Г
+        maskPixels, // 05.10-A7b-7D
         environment, // 15.11 (7.16)
       ]);
       const failure = results.find((result): result is PromiseRejectedResult => result.status === "rejected");
@@ -668,7 +671,7 @@ export class TerrainSplatClient {
         colours.needsUpdate = true;
       }
 
-      // 22.10 (7.47): «Объём земли» — the relief maps join the tile before it is handed out, so its
+      // 22.10 (7.47): "Ground volume" («Объём земли») — the relief maps join the tile before it is handed out, so its
       // first program already has them (no recompile once it is drawn). A map that fails costs the
       // tile its relief, never its ground.
       const maskIds = masks && masked ? masks : undefined;
@@ -680,7 +683,7 @@ export class TerrainSplatClient {
       if (!this.#isCurrent(request)) return;
       const splat: TerrainSplat = {
         layers: array, alpha, index, ...(colours ? { colours } : {}),
-        ...(masked && !(array instanceof THREE.CompressedArrayTexture) ? { specular: true } : {}), // 05.10-A7b-7Г; 23.10 (7.48)
+        ...(masked && !(array instanceof THREE.CompressedArrayTexture) ? { specular: true } : {}), // 05.10-A7b-7D; 23.10 (7.48)
         ...(relief ? { relief } : {}), // 22.10 (7.47)
         ...(reflection ? { environment: reflection } : {}), // 15.11 (7.16)
       };
@@ -755,7 +758,8 @@ export class TerrainSplatClient {
       if (tile.relief === "failed") delete tile.relief;
       return;
     }
-    // 25.10 (7.47): the source changed («Нейросетевой объём»): the map goes, the renderer has already unbound it.
+    // 25.10 (7.47): the source changed ("Neural volume", «Нейросетевой объём»): the map goes, the renderer has already
+    // unbound it.
     const source = terrainReliefSourceRevision();
     if (tile.reliefSource !== source && tile.relief !== "pending") {
       const relief = tile.splat.relief;
@@ -920,7 +924,7 @@ export function applyTerrainSplat(
   splat: TerrainSplat,
 ): void {
   const painted = splat.colours !== undefined;
-  const specular = splat.specular === true; // 05.10-A7b-7Г
+  const specular = splat.specular === true; // 05.10-A7b-7D
   const environment = splat.environment; // 15.11 (7.16)
   const cubeCount = environment?.cubes.length ?? 0;
   const previousCompile = material.onBeforeCompile;
@@ -933,7 +937,7 @@ export function applyTerrainSplat(
     shader.uniforms.splatRepeat = { value: SPLAT_REPEAT };
     shader.uniforms.splatBakedShadow = TERRAIN_BAKED_SHADOW; // 05.10-A7b-7: shared, not per tile
     if (splat.colours) shader.uniforms.splatColours = { value: splat.colours };
-    // 05.10-A7b-7Г: the term needs the world light's sun (it ran first, as the outer hook).
+    // 05.10-A7b-7D: the term needs the world light's sun (it ran first, as the outer hook).
     const glint = specular && terrainSpecularTargetsPresent(shader);
     if (glint) {
       shader.uniforms.splatSpecularStrength = TERRAIN_SPECULAR;
@@ -955,7 +959,7 @@ export function applyTerrainSplat(
       uniform float splatRepeat;
       uniform float splatBakedShadow;
       varying vec2 vSplatUv;
-      ${painted ? "uniform sampler2D splatColours;" : ""}${glint ? "\n      uniform float splatSpecularStrength;\n      uniform vec3 splatSpecularColour;\n      varying float vSplatSpecular;" : "" /* 05.10-A7b-7Г; 13.10 7.16 */}${environment ? `\n      ${terrainEnvironmentFragmentHead(cubeCount)}` : "" /* 15.11 (7.16) */}
+      ${painted ? "uniform sampler2D splatColours;" : ""}${glint ? "\n      uniform float splatSpecularStrength;\n      uniform vec3 splatSpecularColour;\n      varying float vSplatSpecular;" : "" /* 05.10-A7b-7D; 13.10 7.16 */}${environment ? `\n      ${terrainEnvironmentFragmentHead(cubeCount)}` : "" /* 15.11 (7.16) */}
 
       vec3 splatLayer(float slot, vec2 detail, vec3 fallback) {
         return slot < 0.0 ? fallback : texture(splatLayers, vec3(detail, slot)).rgb;
@@ -977,7 +981,7 @@ export function applyTerrainSplat(
       if (splatSlots.g >= 0.0) splatColour = mix(splatColour, texture(splatLayers, vec3(splatDetail, splatSlots.g)).rgb, splatBlend.r);
       if (splatSlots.b >= 0.0) splatColour = mix(splatColour, texture(splatLayers, vec3(splatDetail, splatSlots.b)).rgb, splatBlend.g);
       if (splatSlots.a >= 0.0) splatColour = mix(splatColour, texture(splatLayers, vec3(splatDetail, splatSlots.a)).rgb, splatBlend.b);
-      diffuseColor.rgb *= splatColour;${glint ? `\n      ${environment ? TERRAIN_SPECULAR_MASK_ENV : TERRAIN_SPECULAR_MASK}` : "" /* 05.10-A7b-7Г; 15.11 (7.16) */}
+      diffuseColor.rgb *= splatColour;${glint ? `\n      ${environment ? TERRAIN_SPECULAR_MASK_ENV : TERRAIN_SPECULAR_MASK}` : "" /* 05.10-A7b-7D; 15.11 (7.16) */}
       // 05.10-A7b-7 (7.06): MCSH as the client's Shaders/Pixel/arbfp1/terrain2.bls applies it —
       // albedo × (0.3 · lit + 0.7), lit = the alpha map's .w (c[12] = {0.2, 0.3, 0.7, 2}).
       // An older gateway's RGB alpha reads 1 (lit); the presets above the classic path set 0.
@@ -993,7 +997,7 @@ export function applyTerrainSplat(
       diffuseColor.rgb *= pow(texture2D(splatColours, mccvUv).rgb * 2.007874, vec3(2.2));
       ` : ""}
     `);
-    if (glint) injectTerrainSpecular(shader); // 05.10-A7b-7Г
+    if (glint) injectTerrainSpecular(shader); // 05.10-A7b-7D
     injectTerrainShadowFold(shader); // 05.10 review 7.20
     shader.fragmentShader = injectTerrainChannelSaturation(shader.fragmentShader); // 15.11 (7.07)
   };
@@ -1001,7 +1005,7 @@ export function applyTerrainSplat(
   // Two programs, not one: a tile with painted ground compiles a different shader from one
   // without, and sharing the key would hand the second the first's missing sampler.
   const splatKey = painted ? "terrain-splat-mccv-v2" : "terrain-splat-v2"; // 05.10-A7b-7
-  const specularKey = specular ? "|terrain-splat-spec-v1" : ""; // 05.10-A7b-7Г
+  const specularKey = specular ? "|terrain-splat-spec-v1" : ""; // 05.10-A7b-7D
   const environmentKey = environment ? `|terrain-splat-env-v1-${cubeCount}` : ""; // 15.11 (7.16): only tiles that reflect
   material.customProgramCacheKey = () => `${previousKey}|${splatKey}${specularKey}${environmentKey}`;
   material.color.setHex(0xffffff);
@@ -1009,7 +1013,7 @@ export function applyTerrainSplat(
 }
 
 /**
- * 05.10-A7b-7Г (7.16 Г): the specular mask, blended across the chunk's layers with the colour's own
+ * 05.10-A7b-7D (7.16 D): the specular mask, blended across the chunk's layers with the colour's own
  * weights (benilla `terrain.wgsl`; the client's fragment programs read the layer texture's `.w`).
  * A slot without a texture contributes no mask.
  */
@@ -1027,7 +1031,7 @@ const TERRAIN_SPECULAR_MASK_ENV = TERRAIN_SPECULAR_MASK.replace(
 const TERRAIN_SPECULAR_VERTEX_MARKER = "#include <fog_vertex>";
 const TERRAIN_SPECULAR_FRAGMENT_MARKER = "reflectedLight.directSpecular = vec3( 0.0 );";
 
-/** 05.10-A7b-7Г: whether the program has the world light's terrain body and the vertex hook point. */
+/** 05.10-A7b-7D: whether the program has the world light's terrain body and the vertex hook point. */
 function terrainSpecularTargetsPresent(shader: TerrainShaderSource): boolean {
   return shader.fragmentShader.includes("#define WOW_LIGHT_TERRAIN")
     && shader.fragmentShader.split(TERRAIN_SPECULAR_FRAGMENT_MARKER).length === 2
@@ -1035,11 +1039,11 @@ function terrainSpecularTargetsPresent(shader: TerrainShaderSource): boolean {
 }
 
 /**
- * 05.10-A7b-7Г (7.16 Г): the client's terrain specular. `Shaders/Vertex/arbvp1/terrain.bls` in its
+ * 05.10-A7b-7D (7.16 D): the client's terrain specular. `Shaders/Vertex/arbvp1/terrain.bls` in its
  * specular permutations computes, per vertex, `pow(max(N·H, 0), c[27].w) · c[27].rgb` with H the
  * half vector of the light and the eye; the fragment programs add it times the layer's alpha and
  * the baked shadow after the diffuse modulate. Here: per vertex as there, the exponent 20 (benilla;
- * Wow.exe agrees, 05.10 review 7.16 Б/Г), the colour `c[27].rgb` = Light band 9 (13.10 7.16,
+ * Wow.exe agrees, 05.10 review 7.16 B/D), the colour `c[27].rgb` = Light band 9 (13.10 7.16,
  * `setTerrainSpecularColour`), added in display space (the client's framebuffer), scaled by the
  * shared classic-path strength.
  */
@@ -1067,7 +1071,7 @@ const TERRAIN_SHADOW_FOLD_MARKER = TERRAIN_SUN_TERM;
  * taps averaged, faded out towards the map's edge, then `lit = min(MCSH, that)`, applied as
  * `albedo × (0.3 · lit + 0.7)` and to the specular — the vertex-lit sun itself is never shadowed.
  * Wherever the baked term is drawn (the classic look; with a shadow pass that is level 3
- * «сравнение») the terrain does the same: the cascades' term at full strength (the client's PCF has
+ * "comparison" («сравнение»)) the terrain does the same: the cascades' term at full strength (the client's PCF has
  * no intensity) joins `splatBakedLit` and the sun term reads no shadow. The presets drop the baked
  * term (strength 0) and keep their own sun shadow untouched. No shadow map, no fold: quality 0's
  * program is unchanged. The slope fade the cascades carry (acne at grazing sun) stays in the term.

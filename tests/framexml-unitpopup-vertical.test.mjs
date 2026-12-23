@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import test, { after } from "node:test";
 
 // MPQ-backed: the stock unit menus (UnitPopup.lua) over the canned seam, through the real corpus.
-// Before these bindings «Обмен» and «Дуэль» were grey for everybody (`not HasFullControl()` on the
-// stub's nil, UnitPopup.lua:1048, :1092), «Выбрать целью» and the raid's «Главный танк»/«Главный
-// помощник» never showed (`not issecure()`, :593, :752, :758), and SET_FOCUS, RAID_PROMOTE,
+// Before these bindings «Обмен» (Trade) and «Дуэль» (Duel) were grey for everybody (`not HasFullControl()` on the
+// stub's nil, UnitPopup.lua:1048, :1092), «Выбрать целью» (Target) and the raid's Main Tank/Main Assist («Главный танк»/«Главный
+// помощник») never showed (`not issecure()`, :593, :752, :758), and SET_FOCUS, RAID_PROMOTE,
 // RAID_MAINTANK and RAID_DEMOTE reached the stub floor and sent nothing.
 let clientDirectory;
 try {
@@ -121,8 +121,8 @@ test("the unit menus: control, the secure entry and the group, focus commands", 
       return rows(boot);
     };
     let shown = targetMenu();
-    assert.ok(shown.includes("TRADE:on"), `«Обмен» is live in control: ${shown}`);
-    assert.ok(shown.includes("DUEL:on"), `«Дуэль» too: ${shown}`);
+    assert.ok(shown.includes("TRADE:on"), `«Обмен» (Trade) is live in control: ${shown}`);
+    assert.ok(shown.includes("DUEL:on"), `«Дуэль» (Duel) too: ${shown}`);
     // UIParent's handler closes every window through IsOptionFrameOpen (UIParent.lua:2205), which
     // dereferences InterfaceOptionsFrame. The options chain loads lazily (FRAMEXML_OPTIONS_TOC); until
     // then the boot's own hidden stand-in answers «not open» — no mount, no bag gate here.
@@ -147,7 +147,7 @@ test("the unit menus: control, the secure entry and the group, focus commands", 
     assert.equal(click(boot, "CLEAR_FOCUS"), true, `the focus menu: ${rows(boot)}`);
     assert.deepEqual(seam.focusChanges, ["0xF130000000000101", undefined]);
 
-    // 3.20: «Выбрать целью» exists only inside the secure entry; outside it issecure() is nil.
+    // 3.20: «Выбрать целью» (Target) exists only inside the secure entry; outside it issecure() is nil.
     run(boot, `CloseDropDownMenus() FriendsFrame_ShowDropdown("Альфа", 1) UnitPopup_OnUpdate(0)`);
     shown = rows(boot);
     assert.ok(shown.includes("TARGET:on"), `the friend menu offers TARGET: ${shown}`);
@@ -163,7 +163,7 @@ test("the unit menus: control, the secure entry and the group, focus commands", 
     assert.equal(click(boot, "RAID_MAINTANK"), true);
     openRaidMenu(boot, "Гамма", 3);
     assert.equal(click(boot, "RAID_PROMOTE"), true);
-    // Бета is the canned main tank (flag 0x02): no «Главный танк» again, «Разжаловать» clears it.
+    // «Бета» is the canned main tank (flag 0x02): no «Главный танк» (Main Tank) again, «Разжаловать» (Demote) clears it.
     openRaidMenu(boot, "Бета", 2);
     shown = rows(boot);
     assert.ok(!shown.includes("RAID_MAINTANK:on") && shown.includes("RAID_DEMOTE:on"), `the main tank's row: ${shown}`);
@@ -171,7 +171,7 @@ test("the unit menus: control, the secure entry and the group, focus commands", 
     assert.deepEqual(seam.assignments, [
       { assignment: 0, apply: true, guid: RAID.gamma },
       { assignment: 0, apply: false, guid: RAID.beta },
-    ], "MSG_PARTY_ASSIGNMENT: set on Гамма, cleared on Бета (UnitPopup.lua:1335-1346)");
+    ], "MSG_PARTY_ASSIGNMENT: set on «Гамма», cleared on «Бета» (UnitPopup.lua:1335-1346)");
     assert.deepEqual(seam.assistantCalls, [{ guid: RAID.gamma, apply: true }], "CMSG_GROUP_ASSISTANT_LEADER");
     assert.deepEqual(boot.errors.slice(errors).map((error) => error.message), []);
   } finally {

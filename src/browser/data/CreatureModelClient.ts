@@ -1,7 +1,7 @@
 import type { CreatureModelMetadata } from "../../gateway/CreatureModelMetadata.js";
 import type { AttachedModel, EquippedItem } from "../../gateway/CharacterAppearance.js"; // 05.10-A7a-B 6.02: AttachedModel
 import { NpcWeaponClient } from "../units/NpcWeapons.js"; // 05.10-A7a-B 6.02
-import { isParticleColours } from "../units/CreatureGeosetData.js"; // 05.10-A7a-H 6.11а
+import { isParticleColours } from "../units/CreatureGeosetData.js"; // 05.10-A7a-H 6.11a
 import {
   CHARACTER_APPEARANCE_VERSION, CREATURE_MODEL_VERSION, IMAGE_RETRY_BACKOFF_MS,
   type CharacterAppearance,
@@ -41,9 +41,10 @@ export class CreatureModelClient {
    * Looks whose fetch failed: how many times, and when to ask again.
    *
    * The key stays out of `#requestedAppearances` while it waits, and this is what stops the wait
-   * being a request per frame. Т6: before it, one non-2xx — a 500 from a gateway still building an
+   * being a request per frame. T-6: before it, one non-2xx — a 500 from a gateway still building an
    * index, a dropped connection — killed that look for the life of the tab, and the unit wearing it
-   * kept its capsule with the ledger correctly, and uselessly, saying «внешность не вернулась».
+   * kept its capsule with the ledger correctly, and uselessly, saying «внешность не вернулась» (the appearance did not
+   * come back).
    */
   readonly #appearanceFailures = new Map<string, { attempts: number; after: number }>();
   /** The same ledger for display ids, on the same ladder; see the `catch` in `#flush`. */
@@ -367,15 +368,15 @@ function isMetadata(value: unknown): value is CreatureModelMetadata {
     // `CreatureModelData` name no seat, and the renderer falls back to the model's own bounds.
     && typeof metadata.mountHeight === "number" && Number.isFinite(metadata.mountHeight)
     && typeof metadata.textures === "string"
-    // 05.10-A7a-A 6.11а: optional, absent from an older gateway's answer.
+    // 05.10-A7a-A 6.11a: optional, absent from an older gateway's answer.
     && optionalFiniteNumber(metadata.alpha) && optionalFiniteNumber(metadata.geosetData)
     && optionalFiniteNumber(metadata.particleColor)
-    && isParticleColours(metadata.particleColors) // 05.10-A7a-H 6.11а
+    && isParticleColours(metadata.particleColors) // 05.10-A7a-H 6.11a
     // 05.10-A7a-G 6.20: optional too, `true` where present.
     && (metadata.noMountSpecial === undefined || metadata.noMountSpecial === true);
 }
 
-/** 05.10-A7a-A 6.11а: absent, or a finite number. */
+/** 05.10-A7a-A 6.11a: absent, or a finite number. */
 function optionalFiniteNumber(value: unknown): boolean {
   return value === undefined || (typeof value === "number" && Number.isFinite(value));
 }

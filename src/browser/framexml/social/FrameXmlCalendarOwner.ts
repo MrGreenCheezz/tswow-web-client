@@ -3,7 +3,7 @@
  * catalog client, the gate, the lazy owner and the Lua routes from the stock entry points.
  *
  * Nothing of the add-on is read at boot. The first open — GameTimeFrame's click (stock ToggleCalendar,
- * or Calendar_Show while its invite badge glows), `/calendar`, the native game menu's «Календарь» or
+ * or Calendar_Show while its invite badge glows), `/calendar`, the native game menu's "Calendar" («Календарь») or
  * the HUD's calendar button, all through `ui/Calendar.ts` — runs `boot.loadAddon` beside the catalog
  * fetch, hands the add-on's frames to the renderer, gates them, and shows CalendarFrame through the
  * client's own ShowUIPanel. A failed load or gate demotes the owner for good and opens the native

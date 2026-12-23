@@ -1110,7 +1110,7 @@ function worldClick(point: { clientX: number; clientY: number }, left: boolean, 
     }
     if (left) {
       const picked = pickAt(point);
-      // «Взлом замка» and the keys (TARGET_FLAG_GAMEOBJECT_ITEM in the mask) take a chest: the spell
+      // Pick Lock and the keys (TARGET_FLAG_GAMEOBJECT_ITEM in the mask) take a chest: the spell
       // goes at it and the cursor comes down (0x0080bc80); any other cursor ignores the object.
       if (picked !== undefined && targetGameObjectWithCursor(picked, world).kind === "sent") {
         clearHoverCursor();
@@ -1145,7 +1145,7 @@ function worldClick(point: { clientX: number; clientY: number }, left: boolean, 
     // 05.11 (7.60): an object with a name and no use, a forge, a sign, is bare ground to this click.
     const pointedObject = pointedAt === undefined ? undefined : world.state.objects.get(pointedAt);
     const picked = pointedObject?.typeId === 5 && !interactiveGameObjectType(gameObjectType(pointedObject)) ? undefined : pointedAt;
-    // 5.14: deselectOnClick off («Фиксация на цели»): bare ground keeps the target.
+    // 5.14: deselectOnClick off («Фиксация на цели», target lock): bare ground keeps the target.
     if (picked === undefined && !settingOn("deselectOnClick")) return;
     world.selectTarget(picked);
     showTarget();

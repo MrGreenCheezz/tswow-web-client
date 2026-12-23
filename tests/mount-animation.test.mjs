@@ -341,7 +341,7 @@ test("A2 the clip extras table round-trips, and its absence is the old layout by
 
 // ── Slice M1: the rider's rig lives inside the mount's bones, and both name bones by index ──────
 //
-// The owner's report, verbatim: «вместо передних копыт у лошади используются ноги персонажа». It is
+// The owner's report, translated: "instead of the front hooves the horse uses the character's legs". It is
 // not a merge of the wrong keyframes into the wrong template — the sidecar store keys every decoded
 // set by `(path, bones)` (`animationKey`), and each of the four `client.animations(...)` call sites
 // pairs a template with its own model path. It is a *binding* crossing two rigs: `#seatRider`

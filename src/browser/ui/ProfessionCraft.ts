@@ -36,7 +36,7 @@ export const CRAFT_QUEUE_MAX = 20;
 /**
  * The ceiling the queue itself accepts. The native count box clamps to {@link CRAFT_QUEUE_MAX}
  * before it gets here; the stock TradeSkillFrame's three-digit box (`letters="3"`) and its
- * «Создать все» hand over up to 999, clamped to what the bags can complete.
+ * «Создать все» (create all) hand over up to 999, clamped to what the bags can complete.
  */
 const CRAFT_REPEAT_MAX = 999;
 
@@ -99,7 +99,7 @@ export function professionStillLearned(skillId: number): boolean {
 
 /**
  * Every route into a profession ends here: the opener spell from either spellbook or an action
- * button, and the HTML skills pane's «Открыть». The stock TradeSkillFrame answers once the world mount
+ * button, and the HTML skills pane's "Open" («Открыть»). The stock TradeSkillFrame answers once the world mount
  * has published it (FrameXmlTradeSkillController.ts); until then nothing the player can see opens.
  */
 export function openProfession(skillId: number): boolean {
@@ -148,7 +148,7 @@ function knownRecipe(spell: SpellMetadata | undefined): spell is SpellMetadata {
 
 /**
  * The stock TradeSkillFrame's DoTradeSkill (FrameXmlTradeSkill.ts): `count` casts of a known recipe
- * through the same queue, preflight and cast tracking as «Создать», clamped to what the bags can
+ * through the same queue, preflight and cast tracking as "Create" («Создать»), clamped to what the bags can
  * complete. A missing tool is left to the realm's answer, as the stock button leaves it. False when
  * nothing was sent.
  */
@@ -196,7 +196,7 @@ export function professionCraftRemaining(): number {
   return (pendingCraft !== undefined ? 1 : 0) + (craftQueue?.left ?? 0);
 }
 
-/** «Остановить очередь»: the queue ends, and the cast in flight with it. */
+/** "Stop the queue" («Остановить очередь»): the queue ends, and the cast in flight with it. */
 export function cancelProfessionCraftQueue(): void {
   craftQueue = undefined;
   craftFeedback = "Очередь остановлена.";
@@ -223,7 +223,7 @@ export function carriedCounts(slots: readonly ItemSlotState[]): Map<number, numb
  *
  * Called with `pendingCraft` already cleared by the STOP/GO handler. The server still owns every
  * verdict — this only revalidates against the fresh inventory so a queue that would instantly
- * fail stops with «реагенты закончились» instead of spending a round trip per missing herb.
+ * fail stops with "out of reagents" («реагенты закончились») instead of spending a round trip per missing herb.
  */
 function continueCraftQueue(spellId: number): void {
   const queue = craftQueue;

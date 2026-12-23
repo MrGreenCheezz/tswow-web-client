@@ -110,7 +110,7 @@ export interface ChannelNotify {
    * Not on the wire. `WorldClient` sets it on a "you joined" that replaced the held channel of the
    * same `channelId` — a zone channel changing with the zone, which the core sends with no "you
    * left" for the old one (Player.cpp:5271-5276). Names that old channel; the client calls this
-   * «Смена канала» (`CHAT_YOU_CHANGED_NOTICE`), not a second join.
+   * «Смена канала» (channel change) (`CHAT_YOU_CHANGED_NOTICE`), not a second join.
    */
   replacedChannel?: string;
 }

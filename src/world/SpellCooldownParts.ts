@@ -27,7 +27,7 @@ import type { ItemSpell } from "./QueryCacheProtocol.js";
 
 /**
  * `ItemSpelltriggerType` values that spend the item on use (0), as a soulstone (4), on use without delay (5) or
- * by teaching (6) — the same family the tooltip calls «при использовании». Equip (1) and proc (2) triggers never
+ * by teaching (6) — the same family the tooltip calls "on use". Equip (1) and proc (2) triggers never
  * pass through `CMSG_USE_ITEM`. (Moved here from browser/game/GroundTarget.ts, which re-exports it.)
  */
 export const ITEM_USE_TRIGGERS: ReadonlySet<number> = new Set([0, 4, 5, 6]);

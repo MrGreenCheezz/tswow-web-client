@@ -49,7 +49,7 @@ test("a spell from the book goes on a bar slot; what was there comes up on the c
   call(seam, "PlaceAction", 12);
   assert.deepEqual(call(seam, "GetActionInfo", 12), ["spell", 3, "spell", 7384], "slot 12 holds the book's third spell");
   assert.deepEqual(call(seam, "GetActionTexture", 12), ["Interface\\Icons\\Ability_MeleeDamage"]);
-  assert.deepEqual(call(seam, "GetCursorInfo"), ["spell", 11, "spell"], "Глухая оборона came up: the swap");
+  assert.deepEqual(call(seam, "GetCursorInfo"), ["spell", 11, "spell"], "Shield Wall came up: the swap");
   await settle();
   assert.deepEqual(events.filter(([event]) => event === "ACTIONBAR_SLOT_CHANGED"), [["ACTIONBAR_SLOT_CHANGED", 12]]);
   assert.equal(events.some(([event]) => event.includes("GRID")), false, "still holding: the grid stays up");
@@ -73,7 +73,7 @@ test("PickupAction lifts and empties the slot; dropping it back, or a press with
   // UseAction is what a click on an action button reaches (SECURE_ACTIONS.action): it places.
   call(seam, "UseAction", 2, "", "LeftButton");
   assert.deepEqual(call(seam, "GetActionInfo", 2), ["spell", 1, "spell", 78]);
-  assert.deepEqual(call(seam, "GetCursorInfo"), ["spell", 2, "spell"], "Кровопускание came up");
+  assert.deepEqual(call(seam, "GetCursorInfo"), ["spell", 2, "spell"], "Rend came up");
   assert.deepEqual(seam.castSpellIds, [], "nothing was cast by the press");
   call(seam, "PlaceAction", 1);
   assert.deepEqual(call(seam, "GetActionInfo", 1), ["spell", 2, "spell", 772]);
@@ -117,7 +117,7 @@ test("the cursor picture follows what is held, across holders", () => {
   const pictures = [];
   seam.cursor.onPicture((texture) => pictures.push(texture));
   call(seam, "PickupSpell", 1, "spell");
-  // 5.37 (11.11): macro positions are alphabetical (Wow.exe 0x00564a80) — «Привет», then «Рывок» with the icon.
+  // 5.37 (11.11): macro positions are alphabetical (Wow.exe 0x00564a80) — «Привет» (hello), then «Рывок» (charge) with the icon.
   call(seam, "PickupMacro", 2);
   call(seam, "ClearCursor");
   assert.deepEqual(pictures, ["Interface\\Icons\\Ability_Rogue_Ambush", "Interface\\Icons\\Ability_Warrior_Charge", undefined]);

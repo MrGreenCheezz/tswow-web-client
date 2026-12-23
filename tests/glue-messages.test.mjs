@@ -97,7 +97,7 @@ test("each paid-service screen singles out what its handler does and prints its 
       inUse ? "CHAR_CREATE_NAME_IN_USE" : faction[code] ?? "CHAR_FACTION_CHANGE_FAILED", `faction ${code}`);
   }
   // The core answers 48 from all three handlers (CharacterHandler.cpp:1181, 1422, 1678): it is the
-  // screen's own failure, never «Ошибка создания персонажа».
+  // screen's own failure, never «Ошибка создания персонажа» (Error creating character).
   assert.equal(responseKey(48, "customize"), "CHAR_CUSTOMIZE_FAILED");
   assert.equal(responseKey(48, "faction"), "CHAR_FACTION_CHANGE_FAILED");
   assert.equal(responseKey(48, "rename"), "CHAR_RENAME_FAILED");

@@ -253,7 +253,7 @@ test("guild popups: member detail and notes, the info text, the event log and th
     owner.show("guild");
     await tick();
     seam.friends.tick();
-    // Row 4 by name is Лорн (AFK): select it, the detail frame fills; notes are editable for the GM.
+    // Row 4 by name is «Лорн» (AFK): select it, the detail frame fills; notes are editable for the GM.
     lua(boot, `GuildFrameButton4:Click("LeftButton")`, 0);
     assert.deepEqual(lua(boot, `return GuildMemberDetailFrame:IsShown() and 1 or 0, GuildMemberDetailName:GetText(),
       GuildMemberDetailRankText:GetText(), GuildMemberDetailOnlineText:GetText(), GetGuildRosterSelection()`, 5),
@@ -296,7 +296,7 @@ test("guild popups: member detail and notes, the info text, the event log and th
         GuildControlPopupFrameCheckbox5:GetChecked(), GuildControlWithdrawGoldEditBox:GetText(),
         GuildControlTabPermissionsViewTab:GetChecked(), GuildControlTabPermissionsDepositItems:GetChecked()`, 8),
     [1, "Ветеран", 1, 1, undefined, "50", 1, 1],
-    "rank 3 (Ветеран): guild chat and public notes, no promote, 50 gold a day, the first vault tab");
+    "rank 3 (Veteran): guild chat and public notes, no promote, 50 gold a day, the first vault tab");
     lua(boot, `GuildControlPopupFrameCheckbox5:Click("LeftButton")
       GuildControlPopupFrameEditBox:SetText("Ветераны")
       GuildControlWithdrawGoldEditBox:SetText("75")
@@ -354,7 +354,7 @@ test("raid tab: convert to raid, the saved instance list and RAID_ROSTER_UPDATE"
     assert.deepEqual(lua(boot, "return table.concat(__raidEvents, ',')"), ["RAID_ROSTER_UPDATE"],
       "one edge per new raid roster, through RaidFrame's stock handler (RaidFrame_LoadUI, RaidFrame_Update)");
     assert.deepEqual(lua(boot, "return table.concat(__raidMessages, '|')"), [""],
-      "RaidFrame_LoadUI skips the Blizzard_RaidUI its owner loads: no «Ошибка загрузки» dialog");
+      "RaidFrame_LoadUI skips the Blizzard_RaidUI its owner loads: no «Ошибка загрузки» (loading error) dialog");
     assert.deepEqual(lua(boot, "return BasicScriptErrors:IsShown() and 1 or 0, BasicScriptErrorsText:GetText()", 2), dialog,
       "the script-error dialog is as it was");
     // Blizzard_RaidUI is an `owner` add-on (FRAMEXML_LOD_POLICY, 30.09): FrameXmlRaidLod loads it, and
@@ -467,7 +467,7 @@ test("the Chat tab lists the joined channels and, once a row is chosen, the rost
     assert.deepEqual(lua(boot, `local r = {}
       for i = 1, 4 do local b = _G["ChannelMemberButton" .. i] r[#r + 1] = b:IsShown() and (_G["ChannelMemberButton" .. i .. "Name"]:GetText() or "") or "-" end
       return table.concat(r, ";"), ChannelRosterChannelName:GetText(), ChannelMemberButton2Rank:IsShown() and 1 or 0`, 3),
-    ["Аэлинда;Ивор;Игрок;-", "стражи", 0], "the roster by name; Аэлинда moderates, the player owns");
+    ["Аэлинда;Ивор;Игрок;-", "стражи", 0], "the roster by name; «Аэлинда» moderates, the player owns");
     assert.equal(boot.errorCount, errors, `no Lua error: ${JSON.stringify(boot.vm.errors.slice(-2))}`);
   } finally {
     boot.close();
@@ -537,7 +537,7 @@ test("UnitPopup at retail TOC 66 gives the friend, who and guild rows their stoc
     owner.show("friends");
     await tick();
     lua(boot, `FriendsFrameFriendsScrollFrameButton1:Click("RightButton")`, 0);
-    // TARGET («Цель») too: UnitPopup_ShowMenu runs as Blizzard's code, so `not issecure()` no longer
+    // TARGET («Цель», Target) too: UnitPopup_ShowMenu runs as Blizzard's code, so `not issecure()` no longer
     // hides it (UnitPopup.lua:593, FrameXmlSecureCalls.ts).
     assert.equal(menu(), "Аэлинда,WHISPER,INVITE,TARGET,SET_NOTE,IGNORE,REMOVE_FRIEND,CANCEL",
       "a friend row: whisper, invite, target, note and remove");

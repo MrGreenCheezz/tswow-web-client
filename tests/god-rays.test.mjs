@@ -120,7 +120,7 @@ test("the account's shaft multiplier scales the visibility exactly and stays bou
   assert.equal(godRayStrengthScale(Number.NaN), 1, "garbage is the default, not off");
 });
 
-test("«Сила солнечных лучей» is a percentage under its leaf, pinned neutral by the comparison profile", async () => {
+test("'Sun shaft strength' («Сила солнечных лучей») is a percentage under its leaf, pinned neutral by the comparison profile", async () => {
   const definition = settingDefinition("godRayStrength");
   assert.ok(definition);
   assert.equal(definition.kind, "number");
@@ -206,7 +206,7 @@ test("the multiplier enters both shaft paths without touching what enables them"
   ]);
 });
 
-test("7.40: the zone atmosphere's shaft boost is exactly 1 while «Атмосфера зон» is off", () => {
+test("7.40: the zone atmosphere's shaft boost is exactly 1 while 'Zone atmosphere' («Атмосфера зон») is off", () => {
   const scene = new THREE.Scene();
   const atmosphere = new AtmosphereEffects(scene, () => undefined);
   assert.equal(atmosphere.shaftBoost, 1, "before any profile");

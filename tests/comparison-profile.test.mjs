@@ -23,7 +23,7 @@ test("comparison profile fixes optional graphics without resetting player prefer
   const profile = comparisonGraphicsSettings(original);
   assert.equal(profile.renderScale, 100);
   assert.equal(profile.autoQuality, false);
-  // 05.10-7.20: the «сравнение» level — classic light with quality 1's shadow pass.
+  // 05.10-7.20: the "comparison" («сравнение») level — classic light with quality 1's shadow pass.
   assert.equal(profile.lightingQuality, 3);
   assert.equal(profile.objectDistance, 150);
   assert.equal(profile.grassRadius, 140);

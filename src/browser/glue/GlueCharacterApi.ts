@@ -48,7 +48,7 @@ export interface GlueCharacterApiOptions {
   readonly setGlueScreen: (name: string) => void;
   readonly fireEvent: (event: string, ...args: readonly unknown[]) => void;
   readonly view?: GlueCharacterView;
-  /** «Вход в игровой мир». Absent on a page with no world behind it, which then says so. */
+  /** «Вход в игровой мир» (enter world). Absent on a page with no world behind it, which then says so. */
   readonly enterWorld?: (request: GlueEnterWorldRequest) => void;
   /**
    * The pointer, in UI units with y measured from the bottom — `GetCursorPosition`'s own frame.
@@ -134,7 +134,7 @@ export function installGlueCharacterApi(options: GlueCharacterApiOptions): void 
     if (!row) return [];
     // `CharacterSelect.lua:314`: name, race, class, level, zone, sex, ghost, PCC, PRC, PFC.
     // `class` and `zone` are the words the screen prints — `CHARACTER_SELECT_INFO` is
-    // «Уровень %d, %s» and the location line is the zone — so they are names, not ids.
+    // «Уровень %d, %s» (level %d) and the location line is the zone — so they are names, not ids.
     return [
       row.name, row.race, row.className, row.level, row.zone, row.sex,
       row.ghost, row.customize, row.raceChange, row.factionChange,

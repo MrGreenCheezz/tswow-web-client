@@ -35,8 +35,8 @@ export interface TeleportClassification {
  * Within `NEAR_TELEPORT_YARDS` of a known origin (strictly greater is far, as in Wow.exe): "near" onto ready
  * ground, "hop" onto ground still streaming. Everything else is "far".
  *
- * 5.36 (26.10, owner: «Скачок мага включает экран загрузки, хотя дистанция не большая»): a step onto unready
- * ground was "far" and brought the curtain up. The collision barrier is strict — every building group around
+ * 5.36 (26.10, owner: "a mage's Blink brings up the loading screen although the distance is not large"): a step onto
+ * unready ground was "far" and brought the curtain up. The collision barrier is strict — every building group around
  * the point built — and the groups are built around where the character stands, so a 20-yard Blink often
  * landed among groups not yet built. Wow.exe never shows its curtain under 150 yards; the wait stays, unseen.
  */

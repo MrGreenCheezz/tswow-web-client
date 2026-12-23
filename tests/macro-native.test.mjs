@@ -240,7 +240,7 @@ test("runMacro runs the slash lines through the one runner: conditions choose, /
 
   macros.runMacro(1);
   assert.deepEqual(casts, [[116, undefined]]);
-  assert.deepEqual(chat, [], "/stopmacro [nomod] held, so neither /dance nor «привет» ran");
+  assert.deepEqual(chat, [], "/stopmacro [nomod] held, so neither /dance nor «привет» (hello) ran");
   withShift(() => macros.runMacro(1));
   assert.deepEqual(casts, [[116, undefined], [133, undefined]]);
   assert.deepEqual(chat, ["/dance", "привет"], "a line without / goes to the chat as before: the client says it");

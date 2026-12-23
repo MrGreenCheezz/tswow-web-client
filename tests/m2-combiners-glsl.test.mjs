@@ -1,4 +1,4 @@
-// 05.10 review of A7a-F2 (6.22, 6.16е): the GLSL every resolved combiner program installs, checked
+// 05.10 review of A7a-F2 (6.22, 6.16f): the GLSL every resolved combiner program installs, checked
 // as far as Node can check it without a WebGL context.
 //
 // For each program key the real `buildModel` produces (every stage pair, sphere bits, lit/unlit,

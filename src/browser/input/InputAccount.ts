@@ -1,5 +1,5 @@
 /**
- * Key bindings and window positions in the account data (WORK_PLAN 4.12, М-A5-2), so they belong
+ * Key bindings and window positions in the account data (WORK_PLAN 4.12, M-A5-2), so they belong
  * to the player rather than to one browser profile; `localStorage` stays the mirror the first frame
  * is drawn from.
  *

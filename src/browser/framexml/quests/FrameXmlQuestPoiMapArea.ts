@@ -1,6 +1,6 @@
 /**
  * Plan item 3.58 (24.10): `GetQuestWorldMapAreaID(questID)` — which map WorldMap_OpenToQuest opens for a quest
- * (the quest log's «Карта» button, the tracker's POI buttons and its «open map» menu line). Wow.exe 3.3.5a
+ * (the quest log's «Карта» (map) button, the tracker's POI buttons and its «open map» menu line). Wow.exe 3.3.5a
  * 12340 Script_GetQuestWorldMapAreaID 0x005e56c0 over CGQuestLog::GetQuestWorldMapAreaID 0x005e2b60
  * (descriptions only):
  *

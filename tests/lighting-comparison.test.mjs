@@ -1,4 +1,4 @@
-// 05.10-7.20: the «сравнение» lighting level — the classic, authored frame plus quality 1's shadow pass.
+// 05.10-7.20: the "comparison" («сравнение») lighting level — the classic, authored frame plus quality 1's shadow pass.
 import assert from "node:assert/strict";
 import test from "node:test";
 import * as THREE from "three";
@@ -86,7 +86,7 @@ test("7.20 the renderer's classic branches read the classic look, not quality 0"
   // had to be bumped by every lane that added a branch; the classic features themselves are checked above by value).
   assert.doesNotMatch(world, /#lightingProfile\.quality [!=]== 0\b/, "no renderer branch singles out quality 0 any more");
   assert.ok((await rendererMember("#updateAtmosphere")).includes("frame.enhanced = !lightingClassicLook("),
-    "7.40: «Атмосфера зон» runs on the enhanced levels only, released on the faithful ones (0 and 3)");
+    "7.40: 'Zone atmosphere' («Атмосфера зон») runs on the enhanced levels only, released on the faithful ones (0 and 3)");
   // 13.09 (09.12): the cinematic gate is `cinematicProfileFor` (CinematicProfileGate.ts; tests/cinematic-post shows
   // it drops every leaf on levels 0 and 3). Here only that the profile it answers is the one set.
   const apply = await rendererMember("#applyCinematicProfile");

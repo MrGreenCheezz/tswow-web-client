@@ -17,7 +17,7 @@ export const FRAMEXML_CREATION_NAMES_PATH = "/dbc/character-creation?v=4";
  * this dataset, both served by this route and neither known to the compiled ten. Stock
  * `PaperDollFrame_SetStat` (PaperDollFrame.lua:268-269) runs `strupper(select(2,
  * UnitClass("player")))` without a nil guard, so without the list the whole stat pane aborts after
- * «Сила» and the level line prints «nil». The glue and the DOM creation screen already learn it;
+ * «Сила» (strength) and the level line prints «nil». The glue and the DOM creation screen already learn it;
  * this covers a world entry that passed neither. Failure is reported, never thrown: the stat catalog
  * beside it must still load.
  */

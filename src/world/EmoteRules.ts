@@ -103,7 +103,7 @@ export interface EmoteName {
  * Which slot to read, and which names fill its `%s` holes, from who is watching.
  *
  * The order is the client's own: a line written for bystanders names the emoter first and the
- * target second; a line written for the emoter names only the target, because it starts with «Вы».
+ * target second; a line written for the emoter names only the target, because it starts with «Вы» (you).
  */
 function slotFor(selfIsEmoter: boolean, selfIsTarget: boolean, hasTarget: boolean): {
   slot: number; fill: ReadonlyArray<"emoter" | "target">;

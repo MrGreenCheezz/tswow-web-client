@@ -1,5 +1,5 @@
 /**
- * 6.11а (line A7a, slice H, 05.10): what a creature's display record changes about its look beyond
+ * 6.11a (line A7a, slice H, 05.10): what a creature's display record changes about its look beyond
  * the model and the skins — `CreatureModelAlpha`, `CreatureGeosetData` and `ParticleColorID` — as
  * Wow.exe 3.3.5a 12340 applies them. Pure functions; the renderer only calls them (`05.10-A7a-H`
  * hooks in `WorldRenderer3D.ts`).

@@ -1,4 +1,4 @@
-// 26.10 (owner: «тела что можно обыскать выглядят не броско»): a small golden beam over every body the server marks
+// 26.10 (owner: "bodies that can be looted do not stand out"): a small golden beam over every body the server marks
 // lootable for this viewer; it fades in, fades out once looted, and draws nothing while off.
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";

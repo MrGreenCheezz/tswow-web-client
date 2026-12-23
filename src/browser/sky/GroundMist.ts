@@ -3,8 +3,9 @@ import "./ShapedFogChunk.js"; // the stock fog chunks this material includes cal
 import type { ZoneTerrainProbe } from "./ZoneAtmosphereKinds.js";
 
 /**
- * 7.40 «Атмосфера зон»: low mist round the player — three soft sheets laid over the ground and the water, each a few
- * yards higher than the one below, drawn with drifting noise. Not in Wow.exe; the enhanced levels only.
+ * 7.40 "Zone atmosphere" («Атмосфера зон»): low mist round the player — three soft sheets laid over the ground and the
+ * water, each a few yards higher than the one below, drawn with drifting noise. Not in Wow.exe; the enhanced levels
+ * only.
  *
  * The sheets follow the surface (the ground, or terrain liquid above it) on a 33 × 33 grid four yards apart, rebuilt
  * when the player crosses an eight-yard cell. Each vertex carries what the ground there is: how far it lies below

@@ -1,5 +1,5 @@
 // A DBC read with the layout TrinityCore declares for build 12340, for the small tables that are
-// not in the generated DBC_LAYOUTS (line A3, М2 «Новый DBC-маршрут»).
+// not in the generated DBC_LAYOUTS (line A3, M-2 "New DBC route").
 //
 // The generated layouts come from `tools/dbd/*.dbd`, and adding a table there means a regenerated
 // file and a licence record. A table this route family needs is usually a handful of numbers per

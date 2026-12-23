@@ -235,8 +235,8 @@ test("12.10 `$t`: a period of 0 is 0, ProcTypeMask bit 0 is 5000, `%.2f` for a f
 });
 
 test("12.10 `$o` and `$d` the way 0x00579e50 and 0x00800a70 compute them", () => {
-  // «Пища» 434: a regeneration aura without a period counts 5000 ms — 58 × 21 s / 5 s = 243.6 → 243,
-  // the «243 ед. здоровья за 21 сек.» of the real tooltip.
+  // «Пища» (Food) 434: a regeneration aura without a period counts 5000 ms — 58 × 21 s / 5 s = 243.6 → 243,
+  // the «243 ед. здоровья за 21 сек.» (243 health over 21 sec) of the real tooltip.
   const food = spell({ effectBasePoints: [57, 0, 0], duration: 21000, maxDuration: 21000 });
   assert.equal(formatSpellDescription("Восполнение $o1 ед. здоровья за $d.", food), "Восполнение 243 ед. здоровья за 21 сек.");
   // Duration over period, not whole ticks: 10 × 10 s / 3 s = 33.3 → 33.

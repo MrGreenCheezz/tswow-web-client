@@ -35,7 +35,7 @@ export interface CreationRace {
   /**
    * The name `GetCharacterInfo` prints for each sex (10.09). The client picks by the character's sex
    * (Wow.exe 0x4e3170 via 0x715970 for races, 0x7159e0 for classes): its own sex's column, else the
-   * other sex's, else `Name_lang` — so a female priest is «Жрица», not «Жрец» (`genderedName`).
+   * other sex's, else `Name_lang` — so a female priest is «Жрица» (priestess), not «Жрец» (priest) (`genderedName`).
    * Optional: a gateway started before 10.09 does not send them.
    */
   nameMale?: string;

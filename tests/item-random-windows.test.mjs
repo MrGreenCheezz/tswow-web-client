@@ -27,7 +27,7 @@ const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js")
 
 const field = (name) => UPDATE_FIELDS[name].offset;
 const object = (guid, fields) => ({ guid, typeId: 1, fields: new Map(Object.entries(fields).map(([name, value]) => [field(name), value])) });
-/** A host's suffix: -10 is «медведя»; any other id has none here. */
+/** A host's suffix: -10 is «медведя» (of the Bear); any other id has none here. */
 const named = (name, randomId) => (randomId === -10 ? `${name} медведя` : name);
 const pump = () => {
   const events = [];

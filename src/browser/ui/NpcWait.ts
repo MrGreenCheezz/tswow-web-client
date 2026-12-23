@@ -7,8 +7,8 @@
  * combat reaches (`WorldObject::_IsWithinDist`, Object.cpp:1153-1158). The native «waiting» card
  * gives up after {@link PENDING_NPC_TIMEOUT_MS} and says which of the two it most likely was.
  *
- * The words: the client's `ERR_TOO_FAR_TO_INTERACT` («Чтобы взаимодействовать с выбранной целью,
- * вы должны подойти поближе.»).
+ * The words: the client's `ERR_TOO_FAR_TO_INTERACT` («Чтобы взаимодействовать с выбранной целью, вы должны
+ * подойти поближе.», you need to be closer to interact with that target).
  *
  * 4.15 (11.11): Wow.exe never sends the click of a unit out of its own reach. A right click on a live unit
  * it may talk to (0x00731260 → 0x00729530 → 0x006DDBB0, `.runtime/re-2026-10-03/l1102bcd/r2.c`) measures the

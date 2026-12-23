@@ -1,4 +1,4 @@
-// 23.10 (7.48): the browser asks for HD effect textures only with «Чёткие текстуры эффектов» on, only for the
+// 23.10 (7.48): the browser asks for HD effect textures only with "Sharp effect textures" («Чёткие текстуры эффектов») on, only for the
 // effect folders and only once the gateway published an HD generation; off (the default and the faithful/comparison
 // profile) every texture URL is byte-identical to what it was.
 import assert from "node:assert/strict";
@@ -72,7 +72,7 @@ test("the HD generation travels to the renderer's realm with the rest of the gen
 
 // 23.10 (7.48): opt-in, not part of the enhanced preset — at play distance the HD set changed
 // 0–0.6 % of a spell's pixels (1.8 % on a close-up Fireball) while each spell costs ≈5 MB of GPU memory.
-test("«Чёткие текстуры эффектов»: off by default, in the comparison profile and in the enhanced preset, sent to the renderer", () => {
+test("'Sharp effect textures' («Чёткие текстуры эффектов»): off by default, in the comparison profile and in the enhanced preset, sent to the renderer", () => {
   const definition = settingDefinition("experimentalSharpEffectTextures");
   assert.equal(definition?.label, "Чёткие текстуры эффектов");
   assert.equal(definition?.fallback, false);

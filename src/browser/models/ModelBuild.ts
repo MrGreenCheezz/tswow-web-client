@@ -70,7 +70,7 @@ export interface GeosetChoice {
  * machine.
  *
  * **0 — the body and the hair.** Its members are not alternatives: 0 is the body itself (624 of
- * HumanMale's 6,356 triangles, z 0.00 to 1.96), 1 is the crown cap Т4 added, and 2 upwards are the
+ * HumanMale's 6,356 triangles, z 0.00 to 1.96), 1 is the crown cap T-4 added, and 2 upwards are the
  * hairstyles. The lowest present member of a hairstyle is therefore the torso. Over the 15,444 NPC
  * displays on a readable character model every family-0 substitution landed on geoset 0 and drew
  * nothing new, geoset 0 being on every list already — FelOrcMale 2 → 0 on 136 displays,
@@ -481,7 +481,7 @@ export interface AnimatedBatch {
    */
   transform?: WvmTextureTransform;
   map?: THREE.Texture;
-  /** 05.10-A7a-F2 (6.16б): the second stage's own transform and the texture it moves (`alphaMap`). */
+  /** 05.10-A7a-F2 (6.16b): the second stage's own transform and the texture it moves (`alphaMap`). */
   transform2?: WvmTextureTransform;
   map2?: THREE.Texture;
   /** Loop durations a track may be bound to, carried so the entry can be sampled on its own. */
@@ -989,8 +989,8 @@ export function buildModel(
     /** Only the separately cached ground-cover build uses the player's live distance fade. */
     groundCoverFade?: GroundCoverFadeUniforms;
     /**
-     * 23.10 (7.47 stage 3): «Объём предметов» — the renderer's scenery builds set it while the leaf is
-     * active (`M2Relief.ts`); units, spells, portraits and the lab never do.
+     * 23.10 (7.47 stage 3): "Object volume" («Объём предметов») — the renderer's scenery builds set it while the leaf
+     * is active (`M2Relief.ts`); units, spells, portraits and the lab never do.
      */
     relief?: M2ReliefBuild;
   },
@@ -1202,7 +1202,7 @@ export function buildModel(
     // now.
     const { colour, weight } = batchTracks(model, batch);
     const transform = model.textureTransforms?.[batch.textureTransform];
-    const transform2 = layer ? secondUnitTransform(model, batch) : undefined; // 05.10-A7a-F2 (6.16б)
+    const transform2 = layer ? secondUnitTransform(model, batch) : undefined; // 05.10-A7a-F2 (6.16b)
     if (colour || weight || (transform && map) || transform2) {
       const entry: AnimatedBatch = {
         material,
@@ -1527,7 +1527,7 @@ function buildMaterial(
   }
 
   const steps: ShaderStep[] = slotShaderStep ? [slotShaderStep] : [];
-  // 05.10-A7a-F2 (6.22, 6.16е, 6.16б): an extended artifact folds its stages by the id the client
+  // 05.10-A7a-F2 (6.22, 6.16f, 6.16b): an extended artifact folds its stages by the id the client
   // resolved (`M2Combiners.ts`); an older one, and a 0x8000 special id, keep `secondLayer`.
   const combiner = resolvedCombiner(model, batch, material instanceof THREE.MeshStandardMaterial, {
     ...options, privateView: privateTextureView, authoredSecondUvSet: () => authoredSecondUvSet(model, batch),
@@ -1538,13 +1538,13 @@ function buildMaterial(
   const fog = fogStep(batch.blendMode);
   if (fog) steps.push(fog);
   applyShaderSteps(material, steps);
-  // 23.10 (7.47 stage 3): «Объём предметов» — the shape in the batch's own chain (a locally lit copy,
+  // 23.10 (7.47 stage 3): "Object volume" («Объём предметов») — the shape in the batch's own chain (a locally lit copy,
   // rebuilt from the chain before the world light, keeps it), the sun after the world light.
   const relief = options.relief !== undefined && !slotShaderStep && !supplied && path !== "" && material.map !== null
     && !transform && !secondUvSet && steps.length === 0 && m2BatchReliefRejection(model, batch) === undefined
     && installM2ReliefShape(material, textureUrl(options.baseUrl, path), slot?.flags ?? 0);
   if (model.normalsCarryAo === true && material instanceof THREE.MeshStandardMaterial) installModelVertexAo(material); // 04.11
-  // Installed last so Э1's second-layer/fog chain runs first. Unlit and additive batches retain
+  // Installed last so E-1's second-layer/fog chain runs first. Unlit and additive batches retain
   // their authored flat path and never receive a sun merely because they share the same model.
   if (material instanceof THREE.MeshStandardMaterial && options.worldLight) {
     applyWorldLight(material, options.worldLight, "surface");
@@ -1561,7 +1561,8 @@ function loadSlotMap(
   path: string,
   options: { baseUrl: string; loadTexture: (url: string) => THREE.Texture; anisotropy?: number },
 ): THREE.Texture {
-  // 24.10 (7.48 step 3): + `hd=` on a scenery texture while «Чёткие текстуры мира» is on (HdWorldTextures.ts).
+  // 24.10 (7.48 step 3): + `hd=` on a scenery texture while "Sharp world textures" («Чёткие текстуры мира») is on
+  // (HdWorldTextures.ts).
   const texture = options.loadTexture(withHdModelTexture(textureUrl(options.baseUrl, path)));
   // The wrap flags are per texture and mostly clamp: of 244 slots measured across 62 client
   // models only 16 asked to tile. Forcing Repeat on the rest makes a face pull in the opposite
@@ -1585,7 +1586,7 @@ function loadSlotMap(
  *
  * A chain and not an assignment: two substitutions can land on one batch — the second texture layer
  * and the fog its blend mode wants — and a second `material.onBeforeCompile = …` silently throws
- * the first away, with no error anywhere. Ш1 adds a third link here. `customProgramCacheKey`
+ * the first away, with no error anywhere. SH-1 adds a third link here. `customProgramCacheKey`
  * is the other half — three caches compiled programs across materials, and two materials that
  * differ only in what their handler substitutes would otherwise share whichever program was built
  * first.
@@ -1779,7 +1780,7 @@ export function applyBlendMode(material: THREE.Material & { alphaTest: number },
       material.transparent = true;
       material.alphaTest = 0;
       material.blending = THREE.NormalBlending;
-      // 05.10-A7a-F1 (6.16д): the wowee reading, behind a switch until lookdev/14.25 frames decide.
+      // 05.10-A7a-F1 (6.16e): the wowee reading, behind a switch until lookdev/14.25 frames decide.
       if (!renderSwitches.m2AlphaDepthWrite) material.depthWrite = false;
       break;
     case BLEND_NO_ALPHA_ADD:

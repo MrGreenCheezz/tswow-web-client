@@ -1,5 +1,5 @@
 /**
- * The gateway's generation lanes (10.20 slice 0, mechanism М-A10-3), moved out of `Gateway.ts`.
+ * The gateway's generation lanes (10.20 slice 0, mechanism M-A10-3), moved out of `Gateway.ts`.
  *
  * Behaviour is what it was in `Gateway.ts`; what is new is bookkeeping for the preloader of 10.22:
  * a waiting job remembers its key so a real request can `promote` a background one, `laneStats`
@@ -15,7 +15,7 @@ export const GENERATION_FAILURE_TTL_MS = 5 * 60_000;
  *
  * A missing source stays missing for the five minutes above. A run that died — a crashed child, a
  * worker recycled under it, a rename a virus scanner held up — is this minute's problem, and the
- * browser answers it with Т6's retry ladder at 2 s, 8 s and 30 s. With the five-minute memory every
+ * browser answers it with T-6's retry ladder at 2 s, 8 s and 30 s. With the five-minute memory every
  * one of those retries was refused with the same 500, so one transient failure left the texture or
  * the building missing for the rest of the session (measured: the ladder gives up after ~40 s).
  * Long enough to fold the burst of requests that arrive together into the one refusal, short
@@ -34,7 +34,7 @@ export const GENERATION_FAILURE_LIMIT = 4096;
  */
 export const PRELOAD_PRIORITY = -1;
 
-/** How long after the last real job a background job may start (М-A10-3's "quiet window"). */
+/** How long after the last real job a background job may start (M-A10-3's "quiet window"). */
 export const LANE_QUIET_MS = 250;
 
 /**
@@ -42,10 +42,10 @@ export const LANE_QUIET_MS = 250;
  *
  * Every other way of failing — a child that crashed, a decoder that threw, a lane that refused —
  * is a fact about this minute rather than about the file, and the two have to leave this process
- * as different status codes. Т6 taught the browser to retry a 5xx on a backoff and to take a 404
+ * as different status codes. T-6 taught the browser to retry a 5xx on a backoff and to take a 404
  * as final; until this existed **every** way for `/texture` to fail answered 404, so a generator
  * child that died removed that layer — or, for a baked NPC whose only layer it was, the whole
- * unit — for the life of the tab, which is the very failure Т6 was written to end. Т7 sharpened
+ * unit — for the life of the tab, which is the very failure T-6 was written to end. T-7 sharpened
  * it: the first spelling the gateway offers is now one its own listing says is in the archives, so
  * a 404 on it is *more* likely to be a dead child than a missing file.
  *

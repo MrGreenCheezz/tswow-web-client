@@ -1,7 +1,7 @@
 import { poseEngineAvailability, poseEngineStatus, type PoseEngineAvailability } from "../models/PoseEngine.js";
 
 /**
- * 10.18 (L10): where crowd poses run, in the diagnostics window ("Состояние клиента", O) under the
+ * 10.18 (L10): where crowd poses run, in the diagnostics window ("Client state" «Состояние клиента», O) under the
  * CPU full-frame line it explains, and in a freeze capture's metadata.
  *
  * A player on plain http at a public address gets no crowd pose worker: cross-origin isolation

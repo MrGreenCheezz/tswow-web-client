@@ -1322,7 +1322,7 @@ export function fieldFloat(object: WorldObjectState, offset: number): number | u
  * instead), so a creature that comes into view already dead arrives with **no**
  * `UNIT_FIELD_HEALTH` slot at all — and `readValues` writes only the slots the mask named, so the
  * map has no entry to compare against zero. Everything downstream then read that body as alive:
- * no bag on the cursor, no dot on the minimap, no «Обыскать» on the target frame, a full-height
+ * no bag on the cursor, no dot on the minimap, no "Loot" («Обыскать») on the target frame, a full-height
  * plate, and Tab offering it ahead of the real corpses. It is the state after login, after a
  * teleport, and on walking up to somebody else's camp.
  *

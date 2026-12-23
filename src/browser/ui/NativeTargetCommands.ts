@@ -3,7 +3,7 @@
  * runs when no stock chat is there to parse them (ui/Macros.ts `runNativeMacroLine`). With the stock chat the same
  * lines go through ChatEdit_ParseText and SecureCmdList (ChatFrame.lua:1163-1262) onto the bindings of
  * FrameXmlTargetNearest.ts and FrameXmlTargetingApi.ts; here they went to this client's chat, which knew none of
- * them («Неизвестная команда /targetenemy»).
+ * them («Неизвестная команда /targetenemy», unknown command).
  *
  * Each is its stock body over the same C functions this client gives the stock UI:
  *

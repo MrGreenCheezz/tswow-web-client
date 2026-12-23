@@ -1,4 +1,4 @@
-// 10.28 (26.10): full screen as in the game — Alt+Enter and the stock «Оконный режим» (gxWindow) switch the page's
+// 10.28 (26.10): full screen as in the game — Alt+Enter and the stock «Оконный режим» (Windowed Mode, gxWindow) switch the page's
 // full screen; while in it the keyboard is locked (Esc reaches the game, holding it leaves), and let go after.
 import assert from "node:assert/strict";
 import test from "node:test";

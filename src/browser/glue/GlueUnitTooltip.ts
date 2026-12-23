@@ -118,7 +118,7 @@ export const GLUE_UNIT_TOOLTIP_GOLD: FrameXmlColor = Object.freeze({ r: 1, g: 21
 /** 0x00ad2d40 (0xff00ff00). */
 export const GLUE_UNIT_TOOLTIP_GREEN: FrameXmlColor = Object.freeze({ r: 0, g: 1, b: 0, a: 1 });
 
-/** CreatureType 10 «Не указано» has no word; on the Lua path the name is all there is. */
+/** CreatureType 10 «Не указано» (not specified) has no word; on the Lua path the name is all there is. */
 const LEVEL_SKULL_GAP = 10;
 
 function num(value: unknown): number | undefined {

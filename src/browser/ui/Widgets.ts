@@ -494,7 +494,7 @@ function menuRow(anchor: HTMLElement, item: MenuItem): HTMLElement {
 export interface ConfirmOptions {
   title: string;
   lines?: readonly string[] | undefined;
-  /** What the accepting button says. «Да» is rarely the clearest word for it. */
+  /** What the accepting button says. "Yes" («Да») is rarely the clearest word for it. */
   confirm?: string | undefined;
   danger?: boolean | undefined;
   onConfirm: () => void;

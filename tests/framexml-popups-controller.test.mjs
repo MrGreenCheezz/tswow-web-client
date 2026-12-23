@@ -84,7 +84,7 @@ globalThis.window = {
   location: { protocol: "http:", hostname: "localhost" },
   addEventListener() {}, removeEventListener() {},
   setTimeout() { return 0; },
-  // The native «Разрушить» confirmation: recorded, and answered yes.
+  // The native "Destroy" («Разрушить») confirmation: recorded, and answered yes.
   confirm(message) { confirmed.push(message); return true; },
 };
 globalThis.location = window.location;
@@ -376,7 +376,7 @@ test("the battleground entry stays native when the gate did not verify Battlefie
   assert.equal(controller.frameXmlPopupsOwnBattlefieldEntry(), false, "unpublished: false");
 });
 
-test("the item menu's «Разрушить» asks stock DELETE_ITEM while published, the native confirmation otherwise", () => {
+test("the item menu's 'Destroy' («Разрушить») asks stock DELETE_ITEM while published, the native confirmation otherwise", () => {
   const world = pendingWorld();
   game.world = world;
   const item = {
@@ -426,7 +426,7 @@ test("GameMenu's Quit intent reaches the popup model through the controller: QUI
     assert.equal(intent.quitting(), true, "PLAYER_QUITING then, not PLAYER_CAMPING");
     intent.forceQuit();
     intent.forceQuit();
-    assert.equal(left, 1, "«Выйти сейчас» leaves for the login screen once");
+    assert.equal(left, 1, "«Выйти сейчас» (Exit Now) leaves for the login screen once");
     assert.equal(intent.quitting(), false, "the intent is spent");
     gameMenu.requestQuitToLogin(() => { left += 1; });
     gameMenu.cancelLogoutRequest();

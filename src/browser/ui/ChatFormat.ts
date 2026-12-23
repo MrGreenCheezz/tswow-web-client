@@ -85,7 +85,7 @@ export function chatPrefix(message: ChatMessage, displayName: (guid: bigint) => 
   if (NARRATED.has(message.type)) return sender ? `${sender} ` : "";
   // The echo of a whisper the player sent names the person it went to, not the person who spoke:
   // the server writes the receiver into the sender slot for this one type. Written as an arrow
-  // rather than as «Вы шепчете Иван», which is the nominative where Russian wants the dative and
+  // rather than as «Вы шепчете Иван» (you whisper to Ivan), which is the nominative where Russian wants the dative and
   // there is no declension of a stranger's name to be had here.
   if (message.type === CHAT_MSG_WHISPER_INFORM) return `Вы → ${sender}: `;
   if (message.channel) return `[${message.channel}] ${sender}: `;
@@ -124,7 +124,7 @@ export interface ChatTab {
 /**
  * The tabs a session starts with.
  *
- * «Общий» shows everything on purpose: a tab that hides a type is a tab that loses a message for
+ * "General" («Общий») shows everything on purpose: a tab that hides a type is a tab that loses a message for
  * a player who never looks at the others.
  */
 export const DEFAULT_CHAT_TABS: readonly ChatTab[] = [

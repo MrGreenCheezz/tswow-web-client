@@ -146,7 +146,7 @@ function separators(literal) {
   return { written, kept };
 }
 
-test("Д3 every archive path literal still has its backslashes after the compiler is done", async (t) => {
+test("D-3 every archive path literal still has its backslashes after the compiler is done", async (t) => {
   // `CLASS_ATLAS_PATH` was written `"Interface\TargetingFrame\UI-Classes-Circles.blp"`. Neither
   // `\T` nor `\U` is an escape sequence, so TypeScript threw both backslashes away and the client
   // shipped a 45-character path with no separators in it; the gateway answered 404 and the class
@@ -181,7 +181,7 @@ test("Д3 every archive path literal still has its backslashes after the compile
   t.diagnostic(`${paths.length} archive path literals across ${files.length} files under src/`);
 });
 
-test("Д3 the class atlas is addressed by a path the archives actually hold", withClient, async () => {
+test("D-3 the class atlas is addressed by a path the archives actually hold", withClient, async () => {
   assert.ok(CLASS_ATLAS_PATH.includes("\\"), `CLASS_ATLAS_PATH is ${CLASS_ATLAS_PATH}`);
   assert.equal(CLASS_ATLAS_PATH, "Interface\\TargetingFrame\\UI-Classes-Circles.blp");
   const chain = await openClientArchives(clientDirectory);
@@ -323,7 +323,7 @@ function selectorMatches(selector, element, ancestors) {
   return true;
 }
 
-test("Д3 the portrait's own object-fit is the one that wins, in the box it is really drawn in", withClassIconData, async () => {
+test("D-3 the portrait's own object-fit is the one that wins, in the box it is really drawn in", withClassIconData, async () => {
   // The path was only half of why the class icon had never been seen. `object-fit: none` is what
   // makes the browser draw the sheet at natural size so that `object-position` can pick one cell
   // out of it — and it was written `.class-portrait`, which is one class, against the frame's own
@@ -400,7 +400,7 @@ test("Д3 the portrait's own object-fit is the one that wins, in the box it is r
     "the authored microbutton dimensions keep a hidden portrait on the same cell");
 });
 
-test("Д3 a class cell comes from the dataset's own coordinates and the sheet's own size", withClassIconData, () => {
+test("D-3 a class cell comes from the dataset's own coordinates and the sheet's own size", withClassIconData, () => {
   const size = 58;
   const inset = (size - CLASS_ATLAS_CELL_SIZE) / 2;
   // Measured on this dataset: the stock four columns start at 0, 64, 127 and 190 of 256, not at
@@ -434,7 +434,7 @@ test("Д3 a class cell comes from the dataset's own coordinates and the sheet's 
   assert.equal(classIconOffset(8, size, 0, 0), classIconOffset(8, size, CLASS_ATLAS_DEFAULT_SIZE));
 });
 
-test("Д3 a re-stitched 512-pixel sheet moves every cell with it", withClassIconData, () => {
+test("D-3 a re-stitched 512-pixel sheet moves every cell with it", withClassIconData, () => {
   // What tswow does the moment a module gives any class an icon: all three class sheets are
   // redrawn at 512x512 in eight columns and every stock class's coordinates are rewritten to
   // 0.125 steps (`ClassIcon.ts:33-51`). The coordinates are fractions in both worlds, so the only
@@ -453,7 +453,7 @@ test("Д3 a re-stitched 512-pixel sheet moves every cell with it", withClassIcon
   }
 });
 
-test("Д3 the dataset's names win over the ten this build was compiled with", () => {
+test("D-3 the dataset's names win over the ten this build was compiled with", () => {
   try {
     assert.equal(raceName(4), "Ночной эльф");
     assert.equal(className(11), "Друид");
@@ -479,7 +479,7 @@ test("Д3 the dataset's names win over the ten this build was compiled with", ()
   assert.equal(className(14), "Класс 14");
 });
 
-test("Д3 a class with no colour of its own still gets one, and always the same one", () => {
+test("D-3 a class with no colour of its own still gets one, and always the same one", () => {
   // 3.3.5 has no DBC source for class colours, so a custom class had none and `classColor`
   // answered undefined — which drew an uncoloured nameplate and an uncoloured guild line, i.e.
   // looked like a bug rather than like a class nobody wrote a colour for.
@@ -515,7 +515,7 @@ test("G1 a race's display ids arrive when the gateway has them and are absent, n
   assert.equal(isCreationData("<html>404</html>"), false);
 });
 
-test("Д3 the three tables read the way the creation form needs them", withDataset, async () => {
+test("D-3 the three tables read the way the creation form needs them", withDataset, async () => {
   const data = await loadCharacterCreation(dbcDirectory);
   const { openDbcFile } = await import("../tools/dbc.mjs");
   const [races, classes, pairs] = await Promise.all([
@@ -570,7 +570,7 @@ test("Д3 the three tables read the way the creation form needs them", withDatas
   }
 });
 
-test("Д3 a quality and a power outside the client's own lists are named by their number", () => {
+test("D-3 a quality and a power outside the client's own lists are named by their number", () => {
   // Both are dense arrays that end where 3.3.5 ends, and both are indexed with a number a module
   // is free to choose. `QUALITY_NAMES[8]` was `undefined` and the tooltip simply dropped the line,
   // so an item of an unknown quality looked like an item with no quality — beside a coloured

@@ -1,5 +1,5 @@
 /**
- * 6.11б (line A7a, slice H, 05.10): the copied look of a mirror image, a TSWoW outfit NPC
+ * 6.11b (line A7a, slice H, 05.10): the copied look of a mirror image, a TSWoW outfit NPC
  * (`CreatureOutfit`) or an NPCBot.
  *
  * A unit carrying UNIT_FLAG2_MIRROR_IMAGE (0x10 in UNIT_FIELD_FLAGS_2) wears a character model whose

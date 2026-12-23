@@ -1,4 +1,4 @@
-// Shared world-packet fixtures for line A4 (docs/implementation/line-A4.ru.md, М-A4-8).
+// Shared world-packet fixtures for line A4 (docs/implementation/line-A4.md, M-A4-8).
 //
 // Every builder writes its fields by hand, in the order the TrinityCore writer named beside it
 // puts them on the wire, and never through the parser under test: a fixture made by the reader it

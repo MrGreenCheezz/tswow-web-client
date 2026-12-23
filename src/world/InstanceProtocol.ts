@@ -183,7 +183,7 @@ export function parseInstanceLockWarning(payload: Uint8Array): InstanceLockWarni
 
 /**
  * `CMSG_INSTANCE_LOCK_RESPONSE`: one byte (`HandleInstanceLockResponse`, MiscHandler.cpp:1545) — 1
- * binds now, 0 is «Покинуть подземелье» (`RepopAtGraveyard`). Without a pending bind the core only
+ * binds now, 0 is «Покинуть подземелье» (leave the dungeon) (`RepopAtGraveyard`). Without a pending bind the core only
  * logs the packet, so it is sent once.
  */
 export function buildInstanceLockResponse(accept: boolean): Uint8Array {

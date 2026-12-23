@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 
-// Plan item 2.09's boss table (docs/implementation/line-A3.ru.md «2.09», М2): DungeonEncounter.dbc
+// Plan item 2.09's boss table (docs/implementation/line-A3.md «2.09», M-2): DungeonEncounter.dbc
 // served as `/dbc/dungeon-encounters?v=1` (gateway/DungeonEncounterMetadata.ts) and indexed by the
 // browser as the original client walks it (browser/data/DungeonEncounterClient.ts): the rows of a map
 // and difficulty in file order, a boss killed by its own Bit in the lock packet's mask (Wow.exe

@@ -170,7 +170,7 @@ const MAX_BRIDGED_SOCKETS_PER_ADDRESS = 8;
  */
 // 05.10-A7a-F2: visual-v23 (23 follows the shared sequence past visual-wmo-v22) is WVM9 with the
 // optional WVE1 block (`WVM9_EXTENDED`): batch shader ids resolved the way Wow.exe resolves them
-// (6.22, sphere-map stages for 6.16е), the second unit's texture transform (6.16б) and the M2 lights
+// (6.22, sphere-map stages for 6.16f), the second unit's texture transform (6.16b) and the M2 lights
 // (6.17). The generator writes WVE1 only for a hash of this namespace, so a gateway still running
 // visual-v21 keeps receiving the exact v21 bytes from the same freshly loaded tools.
 // 05.10-A7b-1 (7.02): visual-wmo-v25 is the same WWM2 whose WME4 room tables walk each doodad set as
@@ -193,7 +193,7 @@ const MAX_BRIDGED_SOCKETS_PER_ADDRESS = 8;
 // none and keeps the raw MOCV there, so the name turns over; a v26 hash still gets the v26 bytes.
 // 26.10 (6.31): visual-spell-v1 is the spell models alone (`Spells\…`): their clips carry M2Sequence.flags in a
 // 12-byte extras record, which a missile reads to stretch its InFlight over the flight. Only they turn over.
-// 03.11 (6.16в, 6.34): visual-unit-v1 is the creatures and characters: their clips carry every variation of an animation
+// 03.11 (6.16c, 6.34): visual-unit-v1 is the creatures and characters: their clips carry every variation of an animation
 // with its frequency and replay, and the head of each is the one Wow.exe's lookup table finds. Only they turn over.
 // 05.11 (6.44): visual-unit-v2: and the M2 header's flags, how the model leans with the ground (world/UnitTilt.ts).
 // 05.11 (6.45): visual-spell-v2 and visual-goober-v1: M2Batch.flags in the WVE1 record, what Wow.exe projects onto the ground
@@ -344,7 +344,7 @@ export interface GatewayOptions {
    * keyed on `CreatureFamily.id`.
    *
    * These two directories are `public/icons` and `public/creature-icons`, which the page is also
-   * served out of — `bat\22 Сборка - ресурсы.bat` fills them and the browser used to ask the page for them
+   * served out of — `bat\22 Build - assets.bat` fills them and the browser used to ask the page for them
    * directly. They stay exactly where they were, as a warm cache this route reads first; what is
    * new is that a row the bulk pass never saw is extracted on demand instead of showing nothing
    * until an operator remembers to rerun the generator.
@@ -439,7 +439,7 @@ export interface GatewayOptions {
   /**
    * Every path the client archives hold under the character pipeline's texture subtrees.
    *
-   * Т7: `ItemDisplayInfo` names a component texture's stem and not its `_M`/`_F`/`_U` spelling, and
+   * T-7: `ItemDisplayInfo` names a component texture's stem and not its `_M`/`_F`/`_U` spelling, and
    * `CreatureDisplayInfoExtra` names a bake that may not be in the client at all — two questions
    * only the archives answer. This process does not open them (StormLib's heap only grows; the
    * measurement is written down in `tools/check-shadowed-tables.mjs`), so the listing arrives from
@@ -884,7 +884,7 @@ class DatasetIndexes {
    * Forgets what a change to the archives makes stale, which is not the same set.
    *
    * A DBC build and an archive change are two different events — `DatasetFingerprint` reports them
-   * separately — and until Т7 nothing here was built out of an archive, so `reset()` covered
+   * separately — and until T-7 nothing here was built out of an archive, so `reset()` covered
    * everything. The listing is; and so, by containment, are the two indexes that fold it in, since
    * an appearance carries the spellings it chose. The other fifteen are untouched: a patch archive
    * appearing has nothing to say about `SoundEntries`.
@@ -1396,7 +1396,7 @@ export async function createGatewayAssetHandler(options: GatewayOptions): Promis
         // "this file is not in the client" and never asks again, so a generator child that died —
         // or a lane still refusing that key — retired the layer permanently. `SOURCE_MISSING_EXIT`
         // is how the generator says which it was; everything else is a 500, which the browser
-        // retries on Т6's 2 s / 8 s / 30 s backoff. With no generator wired up at all, a file that
+        // retries on T-6's 2 s / 8 s / 30 s backoff. With no generator wired up at all, a file that
         // is not on disk is simply not there and nothing is going to make it, so that stays a 404.
         const absent = sourceMissing(error)
           || (!options.generateTexture && (error as NodeJS.ErrnoException).code === "ENOENT");
@@ -1510,7 +1510,7 @@ export async function createGatewayAssetHandler(options: GatewayOptions): Promis
           rebuild: options.generateVisualModel ? rebuild : undefined,
         });
       } catch (error) {
-        // The twin of the split `/texture` was given in Т6, and the one this route was left
+        // The twin of the split `/texture` was given in T-6, and the one this route was left
         // without. Every way of failing here answered 404 — a generator child that died, a decoder
         // that threw, a stale-stamp unlink that could not run, and «the client does not ship this
         // model» alike — and `EnvironmentClient` reads a 404 as final and never asks again. One
@@ -2304,10 +2304,10 @@ export async function createGatewayAssetHandler(options: GatewayOptions): Promis
      * notice that somebody just saved a file. Measured on this machine, warm, four runs of 20: the
      * whole scan of `data/ui` plus the configured TSWoW modules has a median between 0.20
      * and 0.31 ms as they stand today, and between 0.93 and 1.28 ms with two modules holding four
-     * schema files across both roots — cheaper than the round trip that asked for it, and М6 polls
+     * schema files across both roots — cheaper than the round trip that asked for it, and M-6 polls
      * it every two seconds while the window editor is open.
      *
-     * Shaped so М6 only adds keys: a module entry grows `windows` and `css` beside `messages`.
+     * Shaped so M-6 only adds keys: a module entry grows `windows` and `css` beside `messages`.
      */
     if (request.method === "GET" && pathname === "/modules/index" && options.moduleDirectories) {
       const origin = request.headers.origin;
@@ -2348,15 +2348,15 @@ export async function createGatewayAssetHandler(options: GatewayOptions): Promis
      * accepts any Origin), so a route that writes files has to be
      * switched on deliberately (`MODULE_UI_WRITE=1`) *and* has to be talking to this machine: the
      * check is on the socket's own address rather than on any header, because a header is written
-     * by whoever is asking. М8's builder overlay is what turns it on.
+     * by whoever is asking. M-8's builder overlay is what turns it on.
      *
      * `OPTIONS` is answered too, and it is the one thing that makes the `PUT` reachable at all.
      * The page is served from `:5173` and this gateway listens on `:8090`, so every request here is
      * cross-origin — and `PUT` is not one of the three methods a browser may send without asking
      * first (`GET`, `HEAD`, `POST`). Without a preflight answer carrying
-     * `access-control-allow-methods`, the browser blocks the request before it is ever sent: М6's
-     * write route existed and no page could reach it, and the builder would have reported «шлюз
-     * недоступен» for every export. The answer advertises `PUT` **even when `MODULE_UI_WRITE` is
+     * `access-control-allow-methods`, the browser blocks the request before it is ever sent: M-6's
+     * write route existed and no page could reach it, and the builder would have reported "the gateway
+     * is unavailable" for every export. The answer advertises `PUT` **even when `MODULE_UI_WRITE` is
      * off**, on purpose: the method is a fact about the route, while writing is a fact about this
      * gateway's configuration, and the second is what the 405 below says in words the author can
      * act on. A preflight that refused the method instead would turn that sentence into a network
@@ -3947,8 +3947,8 @@ export async function createGatewayAssetHandler(options: GatewayOptions): Promis
 
     /**
      * `ItemSubClass.dbc` whole — 119 rows, 8 KB — for the words on an item tooltip's slot row: the
-     * «Топор» beside «Двуручное», the «Латы» beside «Грудь». Keyed on class and subclass, which the
-     * item query carries, so the browser asks once per session and joins it itself. `no-cache`
+     * «Топор» (axe) beside «Двуручное» (two-hand), the «Латы» (plate) beside «Грудь» (chest). Keyed on class and
+     * subclass, which the item query carries, so the browser asks once per session and joins it itself. `no-cache`
      * like the enchantments beside it: a rebuilt dataset is then read at the next session, not an
      * hour later.
      */

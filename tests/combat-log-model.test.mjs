@@ -42,7 +42,7 @@ test("a miss is a word and not a zero", () => {
 
 test("a partial block is damage with a note, not an avoided swing", () => {
   // VICTIMSTATE_BLOCKS still lands: the block only takes part of it, and calling the whole swing
-  // «заблокировано» would report a hit that took health as a hit that did not.
+  // "blocked" («заблокировано») would report a hit that took health as a hit that did not.
   const blocked = swingText(swing({ victimState: VICTIMSTATE_BLOCKS, blocked: 12 }), SELF, names);
   assert.equal(blocked.text, "Кабан: 47 (блок 12)");
   assert.equal(blocked.amount, 47);

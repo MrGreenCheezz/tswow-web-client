@@ -97,7 +97,7 @@ export function rankRows(roster: GuildRoster | undefined, query: GuildQueryInfo 
   return roster.ranks.map((rank, rankId) => ({ rankId, name: rankLabel(rankId, query), rank }));
 }
 
-/** «Не в сети 3 д» or nothing at all, because an online member carries no such field. */
+/** «Не в сети 3 д» (offline for 3 d) or nothing at all, because an online member carries no such field. */
 export function lastSeenText(member: GuildMember): string {
   if (member.online) return "в сети";
   const days = Math.floor(member.lastSaveDays);

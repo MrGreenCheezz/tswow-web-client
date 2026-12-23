@@ -1,7 +1,7 @@
 /**
  * 10.28 (26.10): full screen as the game has it — the owner's decision of 21.10. Alt+Enter switches it, as in
- * Wow.exe, and so does the stock Video options' «Оконный режим» (`gxWindow`, FrameXmlSettingsCVar.ts): checked is
- * a window, unchecked is the whole screen.
+ * Wow.exe, and so does the stock Video options' «Оконный режим» (windowed mode) (`gxWindow`, FrameXmlSettingsCVar.ts):
+ * checked is a window, unchecked is the whole screen.
  *
  * In full screen the keyboard is locked to the page (Keyboard Lock API), so Esc reaches the game's menus instead
  * of leaving full screen, and holding Esc leaves it (the browser's own rule while a lock is held, with its own

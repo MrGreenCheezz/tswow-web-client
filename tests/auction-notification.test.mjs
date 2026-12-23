@@ -10,7 +10,7 @@ import {
 // winner hears its own guid with bid and difference zero (AuctionHouseMgr.cpp:173), the outbid
 // player hears the NEW bidder's guid, the new price and the outbid step (:277). "Mine" is the
 // character's guid, not the unit it steers: in a vehicle that is the vehicle, and under fear or a
-// charm (`allowed = 0`) it is nobody, and both used to turn a won lot into «перебили».
+// charm (`allowed = 0`) it is nobody, and both used to turn a won lot into "outbid" («перебили»).
 const SELF = 0x1234n;
 const VEHICLE = 0xf150_7a00_0000_0099n;
 const RIVAL = 0x5678n;
@@ -42,7 +42,7 @@ test("a lot won while steering a vehicle is still won, and says so without a pri
     assert.equal(changes.at(-1)?.won, true);
     assert.equal(client.auctionMessage?.error, false);
     assert.equal(client.auctionMessage?.text, "Вы выиграли торги. Куплен предмет: Большой эликсир маны.");
-    assert.doesNotMatch(client.auctionMessage.text, /\d/, "no lot number and no «за 0»: the packet carries no price");
+    assert.doesNotMatch(client.auctionMessage.text, /\d/, "no lot number and no 'for 0' («за 0»): the packet carries no price");
   } finally {
     client.close();
   }

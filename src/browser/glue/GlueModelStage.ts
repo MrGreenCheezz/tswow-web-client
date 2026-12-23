@@ -302,7 +302,7 @@ export function glueRendererWork(info: {
  *
  * **That is the character-select blur.** Picking another character builds a new figure and often a
  * new racial backdrop, and the first pass that draws them compiles and uploads everything at once —
- * measured on the canned charselect, switching Аларин → Лиэрель made one 364 ms pass. The warmup
+ * measured on the canned charselect, switching between two canned characters made one 364 ms pass. The warmup
  * window only covers the renderer's first sixty passes, so that one outlier held the rolling mean
  * near 16 ms for as long as it stayed in the window, and the ladder walked native → 0.75x → 0.5x →
  * 0.35x: the whole screen at a third of its resolution, stretched, for several seconds (longer
@@ -2035,7 +2035,7 @@ export const GLUE_AUTHORED_ASPECT = 4 / 3;
 /**
  * Past this aspect the figure compensation holds its value; wider than 21:9 is out of scope.
  * 12.10 10.23: was 16:9, which left a browser window on a 16:9 screen (its tabs and bars make it
- * ≈2:1) with a figure 13 % taller than the authored frame — the owner's «можно чуть уменьшить».
+ * ≈2:1) with a figure 13 % taller than the authored frame — the owner's "could be made a little smaller".
  */
 export const GLUE_FIGURE_COMPENSATION_MAX_ASPECT = 21 / 9;
 

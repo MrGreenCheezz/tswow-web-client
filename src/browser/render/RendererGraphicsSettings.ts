@@ -45,29 +45,31 @@ export function applyRendererGraphicsSettings(
   // is the original client's own view from under the water, and OFF is the pre-P3 frame exactly —
   // the overlay scene is never submitted, so the draw-call count does not move either.
   renderer.setUnderwaterOverlay?.(settingBoolean(values, "underwaterOverlay"));
-  // 22.10 (7.47): «Объём земли», its own leaf; the renderer draws it on the enhanced levels only.
+  // 22.10 (7.47): "Ground volume" («Объём земли»), its own leaf; the renderer draws it on the enhanced levels only.
   renderer.setTerrainRelief?.(settingBoolean(values, "experimentalTerrainRelief"));
-  // 25.10 (7.47): «Нейросетевой объём», the ground's maps from the gateway's neural set (TerrainReliefNeural.ts).
+  // 25.10 (7.47): "Neural volume" («Нейросетевой объём»), the ground's maps from the gateway's neural set
+  // (TerrainReliefNeural.ts).
   renderer.setNeuralRelief?.(settingBoolean(values, "experimentalNeuralRelief"));
-  // 22.10 (7.47 stage 2): «Объём зданий», its own leaf, enhanced levels only like the ground's.
+  // 22.10 (7.47 stage 2): "Building volume" («Объём зданий»), its own leaf, enhanced levels only like the ground's.
   renderer.setWmoRelief?.(settingBoolean(values, "experimentalWmoRelief"));
-  // 23.10 (7.47 stage 3): «Объём предметов», its own leaf, enhanced levels only.
+  // 23.10 (7.47 stage 3): "Object volume" («Объём предметов»), its own leaf, enhanced levels only.
   renderer.setM2Relief?.(settingBoolean(values, "experimentalModelRelief"));
-  // 24.10 (7.47): «Сила объёма», a multiplier over all three; a percentage on the account.
+  // 24.10 (7.47): "Volume strength" («Сила объёма»), a multiplier over all three; a percentage on the account.
   renderer.setReliefStrength?.(settingNumber(values, "reliefStrength") / 100);
-  // 23.10 (6.27): «Живые эффекты заклинаний», its own leaf (SpellParticleLook.ts, SpellLights.ts).
+  // 23.10 (6.27): "Living spell effects" («Живые эффекты заклинаний»), its own leaf (SpellParticleLook.ts,
+  // SpellLights.ts).
   renderer.setLivingSpells?.(settingBoolean(values, "experimentalLivingSpells"));
-  // 26.10 (6.27, test): «Плотные эффекты заклинаний» (SpellDensity.ts).
+  // 26.10 (6.27, test): "Dense spell effects" («Плотные эффекты заклинаний») (SpellDensity.ts).
   renderer.setSpellDensity?.(settingBoolean(values, "experimentalSpellDensity"));
-  // 26.10 (6.27, test): «Шлейфы снарядов» (MissileTrails.ts).
+  // 26.10 (6.27, test): "Projectile trails" («Шлейфы снарядов») (MissileTrails.ts).
   renderer.setMissileTrails?.(settingBoolean(values, "experimentalMissileTrails"));
-  // 26.10: «Лучи над добычей» (LootBeams.ts).
+  // 26.10: "Beams over loot" («Лучи над добычей») (LootBeams.ts).
   renderer.setLootBeams?.(settingBoolean(values, "experimentalLootBeams"));
-  // 23.10 (7.48): «Чёткие текстуры эффектов» (HdEffectTextures.ts).
+  // 23.10 (7.48): "Sharp effect textures" («Чёткие текстуры эффектов») (HdEffectTextures.ts).
   renderer.setHdEffectTextures?.(settingBoolean(values, "experimentalSharpEffectTextures"));
-  // 23.10 (7.48 step 2): «Чёткие текстуры мира» (HdWorldTextures.ts).
+  // 23.10 (7.48 step 2): "Sharp world textures" («Чёткие текстуры мира») (HdWorldTextures.ts).
   renderer.setHdWorldTextures?.(settingBoolean(values, "experimentalSharpWorldTextures"));
-  // 04.11 (7.62): «Сглаженные модели» (RefinedModels.ts).
+  // 04.11 (7.62): "Smoothed models" («Сглаженные модели») (RefinedModels.ts).
   renderer.setRefinedModels?.(settingBoolean(values, "experimentalRefinedModels"));
   // The classic glow and solar rays are independent leaves sharing one offscreen scene path. Each
   // switch controls only its own effect; the direct pre-P4 path is selected only when both are OFF.
@@ -100,9 +102,10 @@ export function applyRendererGraphicsSettings(
     zoneAtmosphere: settingBoolean(values, "experimentalZoneAtmosphere"), // 15.11 (7.40)
     zoneStrength: settingNumber(values, "zoneAtmosphereStrength") / 100,
   });
-  // The stock «Детализация ландшафта» multiplier over every M2 scenery leash; a percentage here.
+  // The stock «Детализация ландшафта» (environment detail) multiplier over every M2 scenery leash; a percentage here.
   renderer.setEnvironmentDetail?.(settingNumber(values, "objectDistance") / 100);
-  // 11.11 (6.15): the stock «Плотность частиц» — Wow.exe keeps it in one global the emitters read (0x00980f70).
+  // 11.11 (6.15): the stock «Плотность частиц» (particle density) — Wow.exe keeps it in one global the emitters read
+  // (0x00980f70).
   setParticleDensity(settingNumber(values, "particleDensity") / 100);
   // How far the ground cover reaches, and whether its density is read per detail cell. Pushed for
   // the same reason as the render scale: it is read deep inside a frame, and a copy kept anywhere

@@ -7,7 +7,7 @@ import { settle, spellGoPacket, spellLogMissPacket, travelClient } from "./fixtu
 // 1.18. `SpellMissInfo` (shared/SharedDefines.h:1543-1556): 1 MISS, 2 RESIST, 3 DODGE, 4 PARRY,
 // 5 BLOCK, 6 EVADE, 7 IMMUNE, 8 IMMUNE2 ("one of these 2 is MISS_TEMPIMMUNE"), 9 DEFLECT,
 // 10 ABSORB, 11 REFLECT. There is no 12. The old table ran one step behind from 8 on: an immunity
-// floated as «отражено», an absorb as «отражено» and a reflect as «не в цель».
+// floated as "reflected" («отражено»), an absorb as "reflected" and a reflect as "missed" («не в цель»).
 const EXPECTED = new Map([
   [1, "промах"], [2, "сопротивление"], [3, "уклонение"], [4, "парирование"], [5, "блок"],
   [6, "уклонение"], [7, "иммунитет"], [8, "иммунитет"], [9, "отклонено"], [10, "поглощено"],

@@ -1,4 +1,4 @@
-// 12.10 7.31 — «зеленая скверна стала красной магмой». Outland's terrain liquid is all old-format MCLQ,
+// 12.10 7.31 — "the green fel turned into red magma". Outland's terrain liquid is all old-format MCLQ,
 // and the map extractor writes its magma as LiquidType 3; Wow.exe draws it as 15, Green Lava, while
 // the map is 530 (CMapChunk 0x007c5690). See src/world/TerrainLiquidType.ts.
 import assert from "node:assert/strict";

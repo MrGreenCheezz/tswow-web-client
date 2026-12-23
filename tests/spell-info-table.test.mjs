@@ -57,7 +57,7 @@ test("the compact table agrees with every /dbc/spells row of the dataset, field 
     compared++;
   }
   assert.equal(compared, rows.size);
-  // Rows looked at on this dataset: 1949 «Адское Пламя» (MSBTMain.lua's SPELL_HELLFIRE), 133 «Огненный шар» rank 1.
+  // Rows looked at on this dataset: 1949 «Адское Пламя» (MSBTMain.lua's SPELL_HELLFIRE), 133 «Огненный шар» (Fireball) rank 1.
   assert.equal(table.row(1949)?.name, rows.get(1949)?.name);
   assert.equal(table.row(133)?.rank, rows.get(133)?.rank);
   assert.equal(table.row(0), undefined);

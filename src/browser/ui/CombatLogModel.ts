@@ -27,7 +27,7 @@ export const AVOIDED: Readonly<Record<number, string>> = {
   [VICTIMSTATE_IMMUNE]: "иммунитет",
   [VICTIMSTATE_DEFLECTS]: "отражено",
   // `VICTIMSTATE_BLOCKS` is deliberately absent: a block is partial, the swing still lands, and
-  // how much it took off is already said by the `блок N` mark below.
+  // how much it took off is already said by the `блок N` (block N) mark below.
 };
 
 export interface CombatLogEntry {
@@ -46,7 +46,7 @@ export const COMBAT_LOG_HISTORY = 500;
 /**
  * What the combat tab can hide, by the `kind` the entry already carries.
  *
- * `reward` (quest/boss lines) and `muted` (strangers' swings) share «Прочее»: the tab is for
+ * `reward` (quest/boss lines) and `muted` (strangers' swings) share "Other" («Прочее»): the tab is for
  * reading one's own fight, and everything else is one switch. Unknown future kinds land there
  * too rather than vanishing from a tab whose filter has never heard of them.
  */
@@ -85,7 +85,7 @@ export interface SwingText {
   readonly kind: string;
   /** The damage the victim should see rise over their head, or undefined when nothing landed. */
   readonly amount: number | undefined;
-  /** What to float instead of a number: «промах», «уклонение», and the rest. */
+  /** What to float instead of a number: «промах» (miss), «уклонение» (dodge), and the rest. */
   readonly avoided: string | undefined;
 }
 

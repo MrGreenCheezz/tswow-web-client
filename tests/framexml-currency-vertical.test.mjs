@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test, { after } from "node:test";
 
-// The real Blizzard_TokenUI from the client's MPQs — CharacterFrame's «Валюта» (tab 5) and the
+// The real Blizzard_TokenUI from the client's MPQs — CharacterFrame's «Валюта» (Currency, tab 5) and the
 // backpack token strip — loaded on demand by the token owner (FrameXmlTokenOwner.ts) over the vertical
 // corpus and the canned currencies (FrameXmlCurrencyCanned.ts): nothing at boot, the load through the
 // host instead of stock's UIParentLoadAddOn, the gate, MainMenuBar's own KNOWN_CURRENCY_TYPES_UPDATE
@@ -84,7 +84,7 @@ async function stage({ missing = false, known } = {}) {
   await boot.load();
   const roots = [];
   const renderer = { addRoots(list) { roots.push(...list); }, sync() {} };
-  // Every stock message() — UIParentLoadAddOn's «Ошибка загрузки» goes through it.
+  // Every stock message() — UIParentLoadAddOn's «Ошибка загрузки» (loading error) goes through it.
   lua(boot, `__currencyMessages = {}
     local say = message
     message = function(text, ...) __currencyMessages[#__currencyMessages + 1] = tostring(text) return say(text, ...) end`, 0);
@@ -164,7 +164,7 @@ test("MPQ Blizzard_TokenUI: loaded by the host on demand, gated, and fed by the 
     assert.equal(text("TokenFrameContainerButton5Count"), "30");
     assert.equal(text("BackpackTokenFrameToken1Count"), "30");
 
-    // «Unused» moves the emblem under «Неактивно», the last heading.
+    // "Unused" moves the emblem under «Неактивно», the last heading.
     boot.bridge.Click(frame(boot, "TokenFramePopupInactiveCheckBox"), "LeftButton", false);
     assert.deepEqual(lua(boot, "return GetCurrencyListSize(), (GetCurrencyListInfo(6)), (GetCurrencyListInfo(7))", 3),
       [7, "Неактивно", "Эмблема героизма"]);

@@ -6,7 +6,7 @@ import test from "node:test";
 // * a stranger's summon: the creating spell's row is asked for and the owner line comes with it (0x0061e830);
 //   the creature-type default reads a shapeshift form's type first (0x0071f300);
 // * UnitReaction(unit, "player") is the unit's ReputationRank + 1 (0x007251c0) — the colour-blind standing line
-//   names «Уважение», «Превознесение»…;
+//   names «Уважение» (Honored), «Превознесение» (Exalted)…;
 // * GameTooltip:SetTalent(…, isPreview): the preview rank, the preview requirements, the ADD/REMOVE hints
 //   (0x00626e20 → 0x00622800 → 0x005c76e0);
 // * the stat difference adds the item's passive spell auras (0x0061f350 → 0x0061b5e0) and a druid's feral
@@ -94,7 +94,7 @@ function standingWorld({ standing = 9_000, forced = undefined, flags = 0, ready 
 
 test("rank: the unit's view of the player — the reputation rank, a forced rank, the masks", () => {
   const { npc, plain, sources } = standingWorld();
-  assert.equal(unitRankTowardsPlayer(npc, sources), 5, "9000 standing: honored (5) — «Уважение»");
+  assert.equal(unitRankTowardsPlayer(npc, sources), 5, "9000 standing: honored (5) — «Уважение» (Honored)");
   assert.equal(unitRankTowardsPlayer(npc, standingWorld({ standing: 42_000 }).sources), 7, "exalted");
   assert.equal(unitRankTowardsPlayer(npc, standingWorld({ standing: -7_000 }).sources), 0, "hated");
   assert.equal(unitRankTowardsPlayer(npc, standingWorld({ forced: new Map([[1119, 6]]) }).sources), 6, "a forced rank first");
@@ -114,7 +114,7 @@ test("UnitReaction(unit, \"player\") is the rank + 1 with the hook; the other di
   const plain = new LiveWorldSeam(base);
   assert.equal(plain.unitReaction("target", "player"), 4, "without the hook: the neutral template, 4");
   const ranked = new LiveWorldSeam({ ...base, unitRankToPlayer: () => 5 });
-  assert.equal(ranked.unitReaction("target", "player"), 6, "honored: FACTION_STANDING_LABEL6 «Уважение»");
+  assert.equal(ranked.unitReaction("target", "player"), 6, "honored: FACTION_STANDING_LABEL6 «Уважение» (Honored)");
   assert.equal(ranked.unitReaction("player", "target"), 4, "the player's view is not the unit's");
   assert.equal(ranked.unitReaction("player", "player"), 5, "the player itself");
   const unknown = new LiveWorldSeam({ ...base, unitRankToPlayer: () => undefined });

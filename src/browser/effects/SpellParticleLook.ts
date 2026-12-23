@@ -1,5 +1,6 @@
 /**
- * 23.10 (6.27): «Живые эффекты заклинаний» — the enhanced profile's look for a spell's own particles.
+ * 23.10 (6.27): "Living spell effects" («Живые эффекты заклинаний») — the enhanced profile's look for a spell's own
+ * particles.
  *
  * The owner (23.10): almost every spell effect reads flat and crude, Seal of Righteousness most of all. With
  * the parity fixes of the same day the particles are the client's shapes and sizes; this adds, on the

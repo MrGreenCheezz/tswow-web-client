@@ -3,7 +3,7 @@ import type { MonsterMove, SplinePoint } from "./MonsterMoveProtocol.js";
 
 /**
  * One reading and one evaluation of a server spline, for the create block (5.02) and
- * `SMSG_MONSTER_MOVE` (5.03) alike (docs/implementation/line-A4.ru.md, М-A4-1).
+ * `SMSG_MONSTER_MOVE` (5.03) alike (docs/implementation/line-A4.md, M-A4-1).
  *
  * Everything here mirrors TrinityCore's `Movement` namespace; paths are relative to
  * tswow/cores/TrinityCore/src/server/game/Movement/Spline.
@@ -60,7 +60,7 @@ export interface SplineDescription {
   cyclic: boolean;
   /** The first lap starts at `c0`; every later lap starts at `c1` (`MoveSpline::_updateState`). */
   enterCycle: boolean;
-  /** `Flying|Catmullrom` or a create block's mode byte 1. Evaluated as a polyline for now (5.03в). */
+  /** `Flying|Catmullrom` or a create block's mode byte 1. Evaluated as a polyline for now (5.03c). */
   catmullRom: boolean;
   flying: boolean;
   orientationFixed: boolean;

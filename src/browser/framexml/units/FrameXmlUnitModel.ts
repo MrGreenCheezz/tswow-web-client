@@ -17,7 +17,7 @@
  *   in the object manager keeps whatever the frame showed.
  * - The copy plays animation 0 (Stand), any variation, looped (0x00832ab0 with −1, 0, −1).
  * - `RefreshUnit()` is the same copy from the kept GUID (0x00597b00). DressUpModel's `Dress()`
- *   (0x00597ed0) is the same function body, which is why the dressing room's «Сброс» re-reads the
+ *   (0x00597ed0) is the same function body, which is why the dressing room's «Сброс» (reset) re-reads the
  *   unit.
  * - Hiding drops the model (0x00597210: SetModel(0)); showing again duplicates the kept GUID's unit
  *   anew (0x00597870, the show override: +0xe0 is the shown flag 0x004918f0 sets). So a closed window

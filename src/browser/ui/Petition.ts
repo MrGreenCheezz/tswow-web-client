@@ -35,7 +35,7 @@ function button(id: string, label: string, action: () => void): HTMLButtonElemen
 }
 
 /**
- * Who «Предложить цели» offers the charter to: the selected player in sight, not the owner. Stock
+ * Who "Offer to target" («Предложить цели») offers the charter to: the selected player in sight, not the owner. Stock
  * PetitionFrame's request button is `OfferPetition()`, which offers to the target (4.08).
  */
 export function petitionOfferTarget(world: WorldClient): bigint | undefined {

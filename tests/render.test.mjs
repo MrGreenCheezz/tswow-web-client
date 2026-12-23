@@ -182,7 +182,7 @@ test("overlay projection uses the same intrinsics as the WebGL perspective camer
 });
 
 test("camera zoom keeps the character in frame instead of passing through it", () => {
-  // Level, so the boom is the whole of the offset and the numbers can be read off. Since К1 the
+  // Level, so the boom is the whole of the offset and the numbers can be read off. Since K-1 the
   // camera is the pivot swung straight back, so at pitch zero these are exactly -21.31 and -4.00
   // against -20.313 and -2.975 before, when the aim point in front of the character ate seven
   // yards of every boom.
@@ -562,8 +562,8 @@ test("cold model loading reserves the fourth slot for critical work until its re
   }
 });
 
-test("Ж0 a model that did not come is asked for again, and one the client has not got is not", async () => {
-  // The Т6 ladder, on the path that was left without it. `EnvironmentClient` wrote a model off on
+test("ZH-0 a model that did not come is asked for again, and one the client has not got is not", async () => {
+  // The T-6 ladder, on the path that was left without it. `EnvironmentClient` wrote a model off on
   // the *first* failure of any kind — `#models.set(key, null)`, with `#requestedModels` then
   // blocking it from ever being queued again — so a generation lane busy for one second cost a
   // building for the life of the tab. Orgrimmar's 92 models were published over 130.8 s of the
@@ -676,7 +676,7 @@ function texturedQuad() {
   };
 }
 
-test("Ж0 a model built for the world samples its textures at the renderer's anisotropy", () => {
+test("ZH-0 a model built for the world samples its textures at the renderer's anisotropy", () => {
   // `renderer.capabilities.getMaxAnisotropy()` is passed to the path-resolved textures built for the
   // world — every creature, animated doodad, spell effect, hair, cloak and armour slot. A supplied
   // texture takes the separate `buildMaterial` branch and remains caller-owned; the world renderer
@@ -704,7 +704,7 @@ test("Ж0 a model built for the world samples its textures at the renderer's ani
   assert.equal(body.anisotropy, 1, "the builder leaves the caller-owned texture untouched");
 });
 
-test("Э1 WVM9 carries the texture transforms across the wire whole", () => {
+test("E-1 WVM9 carries the texture transforms across the wire whole", () => {
   // Byte 70 of the header stopped being a reserved zero and became the record count, and the block
   // sits between the texture weights and the portrait camera. What this pins is that the three
   // tracks come back in the order they went in — a reader that walked them in the wrong order
@@ -791,7 +791,7 @@ const mountWvm = (mount, bounds = mount.boundsMaxZ) => ({
   positions: new Float32Array([0, 0, mount.meshZ[0], 0, 0, mount.meshZ[1]]),
 });
 
-test("П2 a display swap rebuilds a shared mount model when its instance scale changes", () => {
+test("P-2 a display swap rebuilds a shared mount model when its instance scale changes", () => {
   const whiteHorse = {
     id: 2410,
     model: "Creature\\RidingHorse\\RidingHorse.m2",
@@ -810,7 +810,7 @@ test("П2 a display swap rebuilds a shared mount model when its instance scale c
     "a refreshed row cannot retain stale per-instance scale either");
 });
 
-test("П2 the saddle comes from the model's own point, then from MountHeight, then from the vertices", () => {
+test("P-2 the saddle comes from the model's own point, then from MountHeight, then from the vertices", () => {
   const [horse, wurm, , elemental] = MOUNTS;
   const seatOf = (mount, scale = 1) => mountSeatOffset(mountWvm(mount), mount.mountHeight, scale);
 
@@ -842,7 +842,7 @@ test("П2 the saddle comes from the model's own point, then from MountHeight, th
     `ElementalEarth is reading the header box: ${seatOf(elemental)}`);
 
   // Whichever branch answers, the rider ends up above the mount's feet — the one thing all of them
-  // owe. A fallback of zero is what «висит в воздухе» looked like from the other side, and the two
+  // owe. A fallback of zero is what "hangs in the air" looked like from the other side, and the two
   // `InvisibleStalker` files whose header box is an uninitialised −3.4e38 used to produce exactly
   // that.
   for (const mount of MOUNTS) assert.ok(seatOf(mount) > 0.5, `${mount.name}: ${seatOf(mount)}`);
@@ -851,7 +851,7 @@ test("П2 the saddle comes from the model's own point, then from MountHeight, th
     "a model with no geometry takes the reference client's constant, not the ground");
 });
 
-test("П2 the saddle is added outside the band a body point is clamped to", () => {
+test("P-2 the saddle is added outside the band a body point is clamped to", () => {
   // Measured on this machine: `Character\Human\Male\HumanMale.m2` carries its shoulder point (5) at
   // 1.7254 and its helm point (11) at 2.0272, and `RidingHorse` seats a rider at 1.8657 at scale 1.
   // `#bodyHeight` adds the second number to `cameraBodyHeight`'s answer rather than handing it in,
@@ -877,7 +877,7 @@ test("П2 the saddle is added outside the band a body point is clamped to", () =
     "0.8929 yards of the 1.8657 the saddle adds, thrown away by the clamp");
 });
 
-test("П2 a mount's scale and its rider's cancel, because one hangs inside the other", () => {
+test("P-2 a mount's scale and its rider's cancel, because one hangs inside the other", () => {
   // The unit's node carries the rider's scale, the mount's group hangs inside it, and the rider
   // then hangs off one of the mount's bones — so it is inside the mount's scale as well. Applying
   // one factor without the other gives a tauren a pony or a gnome a horse three sizes too big, and

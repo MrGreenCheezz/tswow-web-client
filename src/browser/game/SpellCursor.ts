@@ -24,7 +24,7 @@ import { enchantEndsBoundTrade } from "./BoundTradeable.js"; // L1 (2.05/3.22)
  * reading of `Spell.dbc` Targets 0x10, or `itemOrObject`), never an id list. Nothing goes to the
  * server until the click: cancelling sends nothing.
  *
- * `itemOrObject` (`/dbc/spells?v=14`) is «Взлом замка» and the keys and picks: OPEN_LOCK (33) with
+ * `itemOrObject` (`/dbc/spells?v=14`) is Pick Lock and the keys and picks: OPEN_LOCK (33) with
  * ImplicitTargetA 26, TARGET_GAMEOBJECT_ITEM_TARGET, for which the client ORs TARGET_FLAG_GAMEOBJECT_ITEM
  * (0x4000) into the pending mask (0x00809610). Such a cursor also takes a game object in the world
  * (0x0080bc80: mask & 0x4800 → TARGET_FLAG_GAMEOBJECT), {@link targetGameObjectWithCursor}; a carried
@@ -169,7 +169,7 @@ export function isItemTargetSpell(
   return metadata?.requiredTargetMode === ITEM_TARGET_MODE || metadata?.itemOrObject === true;
 }
 
-/** Whether the spell's cursor also takes a game object (TARGET_FLAG_GAMEOBJECT_ITEM, «Взлом замка»). */
+/** Whether the spell's cursor also takes a game object (TARGET_FLAG_GAMEOBJECT_ITEM, Pick Lock). */
 export function spellTargetsObject(metadata: { itemOrObject?: boolean | undefined } | undefined): boolean {
   return metadata?.itemOrObject === true;
 }
@@ -503,7 +503,7 @@ export function targetItemWithCursor(
 
 /**
  * A click on a game object in the world while the cursor is up (Wow.exe 0x00524bf0 → 0x0080bc80):
- * a cursor whose mask holds TARGET_FLAG_GAMEOBJECT_ITEM (`orObject`, «Взлом замка», a key) sends its
+ * a cursor whose mask holds TARGET_FLAG_GAMEOBJECT_ITEM (`orObject`, Pick Lock, a key) sends its
  * spell at the object with TARGET_FLAG_GAMEOBJECT and goes down — an item's own spell through
  * CMSG_USE_ITEM. `none` for any other cursor or anything but a game object: an items-only cursor
  * stays up, as the client's does (its mask has nothing an object fills).

@@ -1,5 +1,5 @@
 /**
- * What the weather sounds like (`experimentalWeatherSounds`, «Звуки грозы и ветра»).
+ * What the weather sounds like (`experimentalWeatherSounds`, "Thunder and wind sounds" «Звуки грозы и ветра»).
  *
  * Only the client's own sounds, found in its `SoundEntries.dbc` and checked against its archives
  * (`Sound\Ambience\Weather\` holds exactly nine files, all in common.MPQ):
@@ -19,7 +19,7 @@
  * arrives after the time sound takes to cover the distance — 343 m/s is 375 yd/s, so a bolt 240–500
  * yards away is heard 0.64–1.33 s later — quieter and duller the further off it is.
  *
- * Everything plays on the ambience channel, so the «Окружение» slider and its switch govern it,
+ * Everything plays on the ambience channel, so the "Ambience" («Окружение») slider and its switch govern it,
  * and OFF plays nothing at all. Pure functions for the numbers; one small driver for the state.
  */
 

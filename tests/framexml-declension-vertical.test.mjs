@@ -3,7 +3,7 @@ import test, { after } from "node:test";
 
 // Plan item 3.09 (L17, 04.10), MPQ-backed: the stock LocalizationPost.xml — the ruRU DeclensionFrame —
 // joins the vertical as its last stock entry (FrameXML.toc's last line). PET_FORCE_NAME_DECLENSION opens
-// it with the rule engine's forms (DeclineName, FrameXmlPetDeclension.ts), «ОК» calls PetRename with the
+// it with the rule engine's forms (DeclineName, FrameXmlPetDeclension.ts), OK («ОК») calls PetRename with the
 // name and its five forms, which sends CMSG_PET_RENAME with the declined block; SMSG_PET_NAME_INVALID's
 // declined block opens it again with the server's forms (Wow.exe 0x005d5670, case 0x178).
 let clientDirectory;
@@ -105,9 +105,9 @@ test("LocalizationPost.xml at the stock TOC's end: two files, DeclensionFrame, n
     lua(boot, `PetRename("Тузик")`, 0);
     const opened = lua(boot, BOXES, 7);
     assert.deepEqual(opened, [1, "Тузик", "Тузика", "Тузику", "Тузика", "Тузиком", "Тузике"]);
-    assert.deepEqual(sent, [], "nothing is sent before «ОК»");
+    assert.deepEqual(sent, [], "nothing is sent before «ОК» (OK)");
 
-    // The player corrects the accusative, then «ОК»: the name and five forms go out.
+    // The player corrects the accusative, then OK («ОК»): the name and five forms go out.
     lua(boot, `DeclensionFrameDeclension3Edit:SetText("Тузика") DeclensionFrameOkayButton:Click()`, 0);
     assert.deepEqual(sent, [["Тузик", "Тузика", "Тузику", "Тузика", "Тузиком", "Тузике"]]);
     assert.equal(lua(boot, "return DeclensionFrame:IsShown() and 1 or 0")[0], 0);
@@ -118,7 +118,7 @@ test("LocalizationPost.xml at the stock TOC's end: two files, DeclensionFrame, n
     assert.deepEqual(lua(boot, BOXES, 7), [1, "Шарик", ...served]);
     lua(boot, "DeclensionFrameCancelButton:Click()", 0);
     assert.equal(lua(boot, "return DeclensionFrame:IsShown() and 1 or 0")[0], 0);
-    assert.equal(sent.length, 1, "«Отмена» sends nothing");
+    assert.equal(sent.length, 1, "«Отмена» (Cancel) sends nothing");
     assert.equal(boot.vm.errors.length, errors, `no Lua error: ${boot.vm.errors.slice(errors).join(" | ")}`);
     model.detach();
   } finally {

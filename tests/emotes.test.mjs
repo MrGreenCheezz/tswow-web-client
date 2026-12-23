@@ -50,7 +50,7 @@ test("a command finds its row, and an unknown one finds nothing", () => {
   assert.equal(findEmote(data, "wave")?.id, 101);
   assert.equal(findEmote(data, "WAVE")?.id, 101, "commands are matched case-insensitively");
   assert.equal(findEmote(data, "чтоугодно"), undefined,
-    "so the chat box still reaches its «Неизвестная команда» answer");
+    "so the chat box still reaches its 'Unknown command' («Неизвестная команда») answer");
   assert.equal(findEmote(undefined, "wave"), undefined, "before the table lands there is no emote");
   assert.equal(emoteById(data, 101)?.command, "wave");
 });

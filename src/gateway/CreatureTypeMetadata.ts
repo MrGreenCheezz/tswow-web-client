@@ -14,7 +14,7 @@
 // ID, Name_lang[17], Flags); CreatureFamily "nfifiiiiixssssssssssssssssxx" (28: Name_lang at 10);
 // ChrRaces 69 fields (CreatureType at 8, DBCStructure.h:430); SpellShapeshiftForm 35 fields
 // (CreatureType at 20, DBCStructure.h:1635). Measured on this dataset: 13, 40, 21 and 32 rows; the
-// type names are only in the ruRU slot («Животное», «Существо», «Облако газа»…).
+// type names are only in the ruRU slot («Животное» (beast), «Существо» (critter), «Облако газа» (gas cloud)…).
 
 import { DEFAULT_LOCALE } from "./Dbc.js";
 import { readFixed, type FixedRows } from "./DbcFixed.js";

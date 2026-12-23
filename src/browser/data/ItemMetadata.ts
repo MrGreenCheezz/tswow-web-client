@@ -113,9 +113,9 @@ export class ItemMetadataClient {
   }
 
   /**
-   * The word the stock item tooltip prints right of the slot — «Топор», «Латы», «Ткань» — for an
+   * The word the stock item tooltip prints right of the slot — «Топор» (axe), «Латы» (plate), «Ткань» (cloth) — for an
    * item's class and subclass: `ItemSubClass.DisplayName_lang`, unless the row's `DisplayFlags`
-   * bit 0 says the client leaves it off (every ring, neck and trinket is armour «Разное» with that
+   * bit 0 says the client leaves it off (every ring, neck and trinket is armour «Разное» (miscellaneous) with that
    * bit; the reading is the dataset's pattern, see `ItemSubclassName`).
    *
    * Synchronous, because a Lua tooltip setter cannot wait: the first call asks
@@ -268,7 +268,7 @@ export class ItemMetadataClient {
    * Puts one query answer over the dump's row, or in place of it.
    *
    * Eight fields, and they are the ones the answer can be newer about: the name, and the four a
-   * tooltip and a paper doll are drawn from, plus the three `ItemMetadata` documents for Н1б.
+   * tooltip and a paper doll are drawn from, plus the three `ItemMetadata` documents for N-1b.
    * `iconId` is not among them because the answer has none — it is a `SpellIcon` id and the wire
    * carries a display id — so a dump row keeps its icon and an entry the dump never had falls
    * through to `/item-icon/<displayInfoId>`, which is where 22,489 of the 38,609 dumped rows go

@@ -1,5 +1,5 @@
 // 03.11: what Wow.exe's minimap is made of (ui/MinimapArt.ts, ui/TownTracking.ts), against what its frames showed
-// (fixtures/minimap-wow.json; docs/implementation/minimap-original.ru.md says how each number was taken).
+// (fixtures/minimap-wow.json; docs/implementation/minimap-original.md says how each number was taken).
 
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";

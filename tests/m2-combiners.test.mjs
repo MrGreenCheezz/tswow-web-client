@@ -1,4 +1,4 @@
-// 05.10-A7a-F2 (6.22, 6.16е, 6.16б, 6.17): the shader id a batch is drawn with, resolved the way
+// 05.10-A7a-F2 (6.22, 6.16f, 6.16b, 6.17): the shader id a batch is drawn with, resolved the way
 // Wow.exe resolves it at load (va 0x836980), the sphere-map stage the coord combo −1 marks, the
 // second unit's own texture transform and the M2 lights — read from a synthetic M2, carried by the
 // extended WVM9 (WVE1) and decoded by the browser. No client archives: everything here is built.
@@ -178,7 +178,7 @@ test("6.22 the flagged path: 0x4000 only for the last unit, and an out-of-range 
   assert.equal(resolved([0, 0], 1), (OP.Add << 4) | OP.Opaque, "combos[2] does not exist");
 });
 
-test("6.16б the second unit's transform is resolved through the combo table", () => {
+test("6.16b the second unit's transform is resolved through the combo table", () => {
   const { m2, skin } = syntheticModel({
     materials: [0], coordCombos: [0, 1], transformCombos: [0xffff, 3],
     batches: [{ shaderId: 0, textureCount: 2, coordCombo: 0, transformCombo: 0 }],

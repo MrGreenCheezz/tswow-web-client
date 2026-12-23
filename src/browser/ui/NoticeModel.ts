@@ -53,7 +53,7 @@ export function expireNotices(list: Notice[], now: number): void {
   }
 }
 
-/** «Вне зоны действия. ×3» */
+/** «Вне зоны действия. ×3» (out of range, three times) */
 export function noticeText(notice: Notice): string {
   return notice.count > 1 ? `${notice.text} ×${notice.count}` : notice.text;
 }

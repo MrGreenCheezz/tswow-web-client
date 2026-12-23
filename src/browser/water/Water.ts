@@ -176,8 +176,8 @@ export function liquidSurfaceOf(
 export const LIQUID_CELL_YARDS = 533.3333333333334 / 128;
 
 // ---- 11.11 (7.31): how Wow.exe maps a liquid's texture and walks its frames --------------------
-// The surface used to repeat its texture once per 4.17-yard cell — the owner's «тайлинг заметный,
-// квадратами» on Shadowmoon Valley's green lava. Wow.exe fills a terrain liquid's vertex buffer in
+// The surface used to repeat its texture once per 4.17-yard cell — the owner's "the tiling is noticeable,
+// in squares" on Shadowmoon Valley's green lava. Wow.exe fills a terrain liquid's vertex buffer in
 // 0x007ce390 (called per chunk from 0x007d4ab0): a vertex whose LiquidMaterial vertex format is not 1
 // gets `uv = position.xy * 0.06` (constant 0x00a40410; the position is world X, Y relative to the
 // batch's first chunk, whose origin times 0.06 is a whole number, so it is the world's own tiling):

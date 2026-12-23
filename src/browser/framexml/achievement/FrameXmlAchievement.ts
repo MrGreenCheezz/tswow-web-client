@@ -335,7 +335,7 @@ export class FrameXmlAchievementModel {
     const criterion = catalog?.criteria.get(criteriaId);
     if (!criterion) return;
     // The tracked achievements this criterion counts for: its own, and one that borrows its
-    // achievement's criteria (`sharesCriteria`, «Счастливые часы» over a statistic's).
+    // achievement's criteria (`sharesCriteria`, «Счастливые часы» (happy hour) over a statistic's).
     for (const tracked of this.#tracked) {
       if (tracked !== criterion.achievement && catalog!.achievements.get(tracked)?.sharesCriteria !== criterion.achievement) continue;
       if (criterion.timerTime > 0) {
@@ -503,8 +503,8 @@ export class FrameXmlAchievementModel {
 
   /**
    * An `ACHIEVEMENT_FLAGS_HAS_PROGRESS_BAR` achievement lists one bar instead of its criteria — in the
-   * 3.3.5a tables all 22 of them have only hidden criteria (Loremaster, the emblem chain, «По вкусу –
-   * как курица») — which is why stock skips such an achievement's criteria in its progressive
+   * 3.3.5a tables all 22 of them have only hidden criteria (Loremaster, the emblem chain, «По вкусу – как курица»,
+   * "Tastes Like Chicken") — which is why stock skips such an achievement's criteria in its progressive
    * mini-tooltips (Blizzard_AchievementUI.lua:1335). The bar's maximum follows the core
    * (AchievementMgr::IsCompletedAchievement; DBCEnums.h ACHIEVEMENT_FLAG_BAR "value / max value depend
    * from other flag, by default the last criterion"): SUMM against the criteria's quantity, REQ_COUNT
@@ -795,8 +795,8 @@ export class FrameXmlAchievementModel {
 
   /**
    * CHAT_MSG_ACHIEVEMENT and CHAT_MSG_GUILD_ACHIEVEMENT carry BroadcastText 29245 («%s
-   * $gзаслужил:заслужила; достижение $a!») and the achievement id; the client writes the link for
-   * `$a` and the earner's gender for `$g` before ChatFrame formats the name into `%s`. Answers the
+   * $gзаслужил:заслужила; достижение $a!», "has earned the achievement $a!") and the achievement id; the client writes
+   * the link for `$a` and the earner's gender for `$g` before ChatFrame formats the name into `%s`. Answers the
    * line to show now, or undefined when it waits for the catalog (`emit` then shows it once the
    * catalog is in, or, if it cannot be had, with the id standing for the name).
    */

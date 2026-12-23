@@ -14,11 +14,11 @@
  *    module could write `body { display: none }` and take the client off the screen.
  * 3. **Windows** (`content/ui/*.json`) — parsed by `WindowSchema`, drawn by `WindowRender`,
  *    registered in the window registry, and then each one may also bring
- *    * its own inline message schemas, owned by `<модуль>/<окно>` rather than by the module, so
+ *    * its own inline message schemas, owned by `<module>/<window>` rather than by the module, so
  *      that reloading one window takes back exactly the schemas that window declared and leaves
  *      the module's own files alone;
  *    * a slash command, in the chat's dynamic table — which cannot shadow a command or a channel;
- *    * a key binding, offered **unbound** in a «Модули» group of the bindings window.
+ *    * a key binding, offered **unbound** in a "Modules" («Модули») group of the bindings window.
  *
  * Four habits, all of them the same idea — one bad file is one bad file:
  *
@@ -32,11 +32,11 @@
  *
  * ## Hot reload
  *
- * While something is watching — the diagnostics «Окна» pane, and later the builder overlay — the
+ * While something is watching — the diagnostics "Windows" («Окна») pane, and later the builder overlay — the
  * index is re-fetched every two seconds and each file whose `sha1` moved is done again. sha1 and
  * not mtime, because an editor that saves on every keystroke moves the mtime constantly and the
  * hash only when there is something to rebuild; and it is the sha1 of the *entry the index gave*,
- * which since М3 is always the hash of the bytes the route will answer with. While it was not, a
+ * which since M-3 is always the hash of the bytes the route will answer with. While it was not, a
  * changed hash would have been seen on every single poll and the rebuild would never have settled.
  *
  * A rebuilt window is destroyed and drawn again under the same element id, and `GameWindowManager`
@@ -95,7 +95,7 @@ export interface LoadedWindowFile {
   readonly file: string;
   readonly sha1: string;
   readonly windowId: string;
-  /** How many messages the window declared inline, owned by `<модуль>/<окно>`. */
+  /** How many messages the window declared inline, owned by `<module>/<window>`. */
   readonly messages: number;
 }
 
@@ -112,14 +112,14 @@ export interface SuppressedWindow {
   readonly opcode: number;
 }
 
-/** One patch file that loaded (М7). */
+/** One patch file that loaded (M-7). */
 export interface LoadedPatchFile {
   readonly module: string;
   readonly source: string;
   readonly file: string;
   readonly sha1: string;
   readonly patchId: string;
-  /** How many slots it fills, hides and skins — what the «Окна» pane prints beside its name. */
+  /** How many slots it fills, hides and skins — what the "Windows" («Окна») pane prints beside its name. */
   readonly edits: number;
 }
 
@@ -163,7 +163,7 @@ export interface ModuleLoaderHost {
   /** Turns a parsed definition into a live window. `renderWindow` in the client. */
   render(definition: ParsedWindow): LiveWindow;
   /**
-   * Where a patch file's edits are registered (М7). Absent means this client applies no patches,
+   * Where a patch file's edits are registered (M-7). Absent means this client applies no patches,
    * and a patch file is then refused by name rather than quietly ignored.
    */
   readonly patches?: PatchRegistry<LivePatch> | undefined;
@@ -224,7 +224,7 @@ export class ModuleLoader {
    */
   #generation = 0;
   /**
-   * The sha1 of every file this loader currently holds, keyed `<kind>/<модуль>/<файл>`.
+   * The sha1 of every file this loader currently holds, keyed `<kind>/<module>/<file>`.
    *
    * The whole of the reload decision: a key that is new or whose value moved is done again, one
    * that has gone is taken back. Kept from the *index*, not from the bytes, because that is what
@@ -238,7 +238,7 @@ export class ModuleLoader {
   readonly styles: LoadedStyleFile[] = [];
   /** Window files held back because the Lua owns their screen (9.08); never in `problems`. */
   readonly suppressed: SuppressedWindow[] = [];
-  /** Every opcode each suppressed window uses, keyed `<модуль>/<файл>`, to tell when it is free again. */
+  /** Every opcode each suppressed window uses, keyed `<module>/<file>`, to tell when it is free again. */
   readonly #suppressedOpcodes = new Map<string, readonly number[]>();
   /** The opcodes the TSWoW Lua subscribes to right now (`FrameXmlClientNetworkBridge`). */
   #luaOpcodes: ReadonlySet<number> = new Set();
@@ -429,7 +429,7 @@ export class ModuleLoader {
   /**
    * Turns the two-second poll on or off.
    *
-   * On while something is looking — the «Окна» pane, the builder later — and off otherwise: a
+   * On while something is looking — the "Windows" («Окна») pane, the builder later — and off otherwise: a
    * directory scan every two seconds for a session nobody is authoring in is a cost with no reader.
    */
   watch(on: boolean): void {
@@ -833,7 +833,7 @@ export class ModuleLoader {
     });
     if (patch.css) {
       // The same inline stylesheet a window may carry, through the same prefixer and into the same
-      // `<style>` node. Listed under `<правка>.patch.inline`, a name no index can hold and — since
+      // `<style>` node. Listed under `<patch>.patch.inline`, a name no index can hold and — since
       // `ID_SHAPE` lets no id carry a dot — one no *window* of this module can produce either. A
       // module that calls its window and the patch that edits it by the same name is the ordinary
       // case, and under one shared `<id>.inline` the two would have shared one entry and one
@@ -894,7 +894,7 @@ export class ModuleLoader {
     if (definition.css) {
       // A window may carry its stylesheet inline as well as beside itself; both go through the same
       // prefixer, and the module's `<style>` is rewritten so the two cannot fight over the node.
-      // Listed under `<окно>.inline`, which is a name no index can hold — so it is taken back by
+      // Listed under `<window>.inline`, which is a name no index can hold — so it is taken back by
       // {@link #dropInlineStyle} from `#dropWindow` rather than by the ordinary `#drop`.
       const scoped = prefixModuleCss(definition.css, module);
       for (const problem of scoped.problems) this.#note(key, `${where}: ${problem}`);
@@ -1137,7 +1137,7 @@ export function prefixModuleCss(css: string, module: string): ScopedCss {
         // …and the same selector *attached* to the mark rather than under it, when it can be:
         // `[data-module="shop"].my-skin`, which is the module's own node itself. Without it a module
         // could style everything inside its own window except the window, because `WindowRender`
-        // puts `data-module` on the `<section>` — and М7's `class:` could not re-skin a built-in
+        // puts `data-module` on the `<section>` — and M-7's `class:` could not re-skin a built-in
         // window at all, since that is exactly one element carrying the mark and nothing under it.
         // Only when the selector starts with `.`, `#`, `[` or `:`: a type selector has to come
         // first in a compound, so `[data-module="shop"]body` is a parse error, and one of those in

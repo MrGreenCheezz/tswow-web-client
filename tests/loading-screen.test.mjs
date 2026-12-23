@@ -97,7 +97,7 @@ test("the entry soak renders hidden frames after the barrier before the reveal",
   game.worldLoading = false;
 });
 
-// 5.36 (26.10, owner: «Скачок мага включает экран загрузки»): a short hop onto ground still streaming.
+// 5.36 (26.10, owner: "the mage's Blink brings up the loading screen"): a short hop onto ground still streaming.
 test("a hold for the ground keeps physics still with no curtain, and lets go the frame the ground answers", () => {
   game.world = destination();
   let ready = false;

@@ -27,7 +27,7 @@ import {
   parseLootResponse,
 } from "../dist/code/world/LootProtocol.js";
 
-// Л1: `UNIT_DYNAMIC_FLAGS`, which was declared three times in this client and read nowhere.
+// L-1: `UNIT_DYNAMIC_FLAGS`, which was declared three times in this client and read nowhere.
 //
 // The field is the whole of «which of these bodies still holds something», and until this slice
 // nothing on the screen was built from it: the plates, the minimap and the target frame all
@@ -38,7 +38,7 @@ const withDynamicFlags = (flags) => ({
   fields: new Map([[UPDATE_FIELDS.UNIT_DYNAMIC_FLAGS.offset, flags]]),
 });
 
-test("Л1 the loot bit and the tap pair are read out of UNIT_DYNAMIC_FLAGS", () => {
+test("L-1 the loot bit and the tap pair are read out of UNIT_DYNAMIC_FLAGS", () => {
   // 0x05 — LOOTABLE|TAPPED: a body with loot on it that somebody else claimed. Both answers are
   // yes, and they are separate answers: the bag is drawn, and the bar is grey.
   const other = withDynamicFlags(UNIT_DYNFLAG_LOOTABLE | UNIT_DYNFLAG_TAPPED);
@@ -64,7 +64,7 @@ test("Л1 the loot bit and the tap pair are read out of UNIT_DYNAMIC_FLAGS", () 
   assert.equal(isTappedByOther(silent), false);
 });
 
-test("Л1 UNIT_DYNAMIC_FLAGS is slot 79, which is the trap the reference client fell into", () => {
+test("L-1 UNIT_DYNAMIC_FLAGS is slot 79, which is the trap the reference client fell into", () => {
   // `OBJECT_END(6) + 0x0049`. The reference client read the flags from field 147 —
   // `UNIT_FIELD_PADDING` — for long enough to write the mistake down in a comment
   // (`wowee/src/game/combat_handler.cpp:1287-1293`), and every bit it decided anything on was a
@@ -176,7 +176,7 @@ test("a truncated loot response is rejected rather than silently short", () => {
   assert.throws(() => parseLootResponse(payload.subarray(0, payload.length - 4)), RangeError);
 });
 
-// Ж0: the loot chime, and the three places that played it for nothing.
+// ZH-0: the loot chime, and the three places that played it for nothing.
 //
 // `showLoot` is not only the loot window's painter. `EnterWorld.ts:635` and `Login.ts:274,365` call
 // it to paint the empty window on the way into the world and on the way out, and `playUiSound`
@@ -260,7 +260,7 @@ function listen() {
 /**
  * A world whose only interesting property is the loot state the window is painted from.
  *
- * `itemTemplate` is here because slice Л2 made the loot window read the template itself — one call
+ * `itemTemplate` is here because slice L-2 made the loot window read the template itself — one call
  * per slot, which both orders the row and returns it — so a stub without it is a stub of a
  * `WorldClient` that does not exist. `undefined` is the true answer before the query comes back,
  * which is the state a freshly opened corpse is always in.
@@ -270,7 +270,7 @@ const worldWith = (loot) => ({
   state: { selfGuid: undefined, objects: new Map() },
 });
 
-test("Ж0 the loot chime plays for loot, and not for entering the world or for a refusal", () => {
+test("ZH-0 the loot chime plays for loot, and not for entering the world or for a refusal", () => {
   const played = listen();
   try {
     // 1. The way into the world: `game.world` is set and its `loot` is undefined, which is the
@@ -279,11 +279,11 @@ test("Ж0 the loot chime plays for loot, and not for entering the world or for a
     showLoot();
     assert.deepEqual(played, [], "entering the game is not a loot window opening");
 
-    // 2. A refused search. `LootError` 10 is «здесь нечего обыскивать»; the window opens to say so.
+    // 2. A refused search. `LootError` 10 is "nothing to loot here" («здесь нечего обыскивать»); the window opens to say so.
     clock.now += 1_000;
     game.world = worldWith({ guid: 1n, lootType: LOOT_NONE, gold: 0, slots: [], error: 10 });
     showLoot();
-    assert.deepEqual(played, [], "the client does not answer «нельзя» with the sound of a full bag");
+    assert.deepEqual(played, [], "the client does not answer 'not allowed' («нельзя») with the sound of a full bag");
 
     // 3. And the corpse that did open: gold and one item, no error.
     clock.now += 1_000;
@@ -297,15 +297,15 @@ test("Ж0 the loot chime plays for loot, and not for entering the world or for a
     showLoot();
     assert.deepEqual(played, ["LOOTWINDOWOPENEMPTY"]);
 
-    // An empty corpse is still a corpse that opened — «Пусто» in the window, and the chime with it.
+    // An empty corpse is still a corpse that opened — "Empty" («Пусто») in the window, and the chime with it.
     clock.now += 1_000;
     const second = { guid: 1n, lootType: LOOT_CORPSE, gold: 0, slots: [], error: undefined };
     game.world = worldWith(second);
     showLoot();
     assert.deepEqual(played, ["LOOTWINDOWOPENEMPTY", "LOOTWINDOWOPENEMPTY"]);
 
-    // Л2. Repainting the window that is already open is not a window opening. It is repainted when
-    // a slot is taken, and — since Л2 — whenever an item query answers while the corpse is open,
+    // L-2. Repainting the window that is already open is not a window opening. It is repainted when
+    // a slot is taken, and — since L-2 — whenever an item query answers while the corpse is open,
     // so a corpse of five unknown items would have chimed six times.
     clock.now += 1_000;
     showLoot();

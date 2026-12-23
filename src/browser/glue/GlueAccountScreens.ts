@@ -1,10 +1,10 @@
 /**
- * 10.30 (15.11): «Новая запись» and «Смена пароля» on the login screen, built the way the stock login screen
- * builds its own panels (owner's rule of 15.11: an addition looks and behaves as the original's interface
- * would). Wow.exe 3.3.5a has no account form of its own: its login screen's «Учетная запись» button
- * (`AccountLoginManageAccountButton`, `AccountLogin_ManageAccount` → `LaunchURL(AUTH_NO_TIME_URL)`) opens the
- * account site, which is where an account was made and a password changed. Here, when the gateway has the forms
- * switched on (`GATEWAY_ACCOUNTS=1`), that same button opens them instead; otherwise it does what it always did.
+ * 10.30 (15.11): "New account" («Новая запись») and "Change password" («Смена пароля») on the login screen, built the
+ * way the stock login screen builds its own panels (owner's rule of 15.11: an addition looks and behaves as the
+ * original's interface would). Wow.exe 3.3.5a has no account form of its own: its login screen's «Учетная запись»
+ * (account) button (`AccountLoginManageAccountButton`, `AccountLogin_ManageAccount` → `LaunchURL(AUTH_NO_TIME_URL)`)
+ * opens the account site, which is where an account was made and a password changed. Here, when the gateway has the
+ * forms switched on (`GATEWAY_ACCOUNTS=1`), that same button opens them instead; otherwise it does what it always did.
  *
  * The panel is GlueXML in GlueXML's own widgets, loaded after the stock TOC into the same VM: the dimmed screen
  * and `UI-DialogBox` backdrop of `TokenEnterDialog` (AccountLogin.xml), the login screen's own edit boxes (its

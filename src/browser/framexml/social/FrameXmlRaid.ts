@@ -1,6 +1,6 @@
 /**
  * The raid half of the stock FriendsFrame (tab 5, RaidFrame.xml): the roster answers, the saved
- * instance list behind «Информация о рейде» (RaidInfoFrame) and the RAID_ROSTER_UPDATE edge.
+ * instance list behind «Информация о рейде» (raid info) (RaidInfoFrame) and the RAID_ROSTER_UPDATE edge.
  *
  * RaidFrame.lua itself shows only «convert to raid» and the raid-info button; the group grid is the
  * load-on-demand Blizzard_RaidUI. The world mount's lazy owner (FrameXmlRaidLod.ts) takes
@@ -8,7 +8,7 @@
  * player is already in a raid — and its RaidGroupFrame_Update draws the rows `GetRaidRosterInfo` below
  * answers; a leader's drag moves a member through `changeSubgroup`. Before that owner is published (and wherever it is not), the add-on runtime answers
  * LoadAddOn("Blizzard_RaidUI") with MISSING, FrameXmlFriendsOwner's adapter skips `RaidFrame_LoadUI`
- * (no «Ошибка загрузки» dialog), and `RaidGroupFrame_Update`/`RaidPullout_RenewFrames` are the stub
+ * (no «Ошибка загрузки» (load error) dialog), and `RaidGroupFrame_Update`/`RaidPullout_RenewFrames` are the stub
  * plan's no-ops: the tab shows no grid.
  *
  * Two wire facts shape the answers:

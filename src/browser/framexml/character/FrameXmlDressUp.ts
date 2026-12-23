@@ -1,5 +1,5 @@
 /**
- * Stock DressUpFrame («Примерочная»): the DressUpModel methods it calls, IsDressableItem, the gate.
+ * Stock DressUpFrame («Примерочная», dressing room): the DressUpModel methods it calls, IsDressableItem, the gate.
  * The model stage that draws the dressed character is FrameXmlDressUpStage.ts; the live host that
  * answers the player's look and the item rows is FrameXmlDressUpLive.ts; the world mount's one call
  * is FrameXmlDressUpMount.ts.
@@ -13,7 +13,7 @@
  *   if not DressUpFrame:IsShown() then ShowUIPanel(DressUpFrame); DressUpModel:SetUnit("player") end
  *   DressUpModel:TryOn(link)
  *
- * and its buttons: «Сброс» is `DressUpModel:Dress()` (DressUpFrame.xml:179-182), «Закрыть» is
+ * and its buttons: «Сброс» (reset) is `DressUpModel:Dress()` (DressUpFrame.xml:179-182), «Закрыть» (close) is
  * HideParentPanel, the two arrows are Model_RotateLeft/Right → `SetRotation` (UIParent.lua:2829-2845).
  * Blizzard_AuctionUI's Blizzard_AuctionDressUp.lua:2-17 wraps DressUpItemLink: while AuctionFrame is
  * shown the same three calls go to the side AuctionDressUpFrame/AuctionDressUpModel, otherwise to the

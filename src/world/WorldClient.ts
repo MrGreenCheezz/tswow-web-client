@@ -1,5 +1,5 @@
 import { OPCODES } from "../generated/opcodes.js";
-import { MirrorImages, buildGetMirrorImageData } from "./MirrorImages.js"; // 05.10-A7a-H 6.11б
+import { MirrorImages, buildGetMirrorImageData } from "./MirrorImages.js"; // 05.10-A7a-H 6.11b
 import { playerInventory, slotAt, stackCount } from "../browser/game/Inventory.js";
 import { carriedOutsideBags } from "../browser/units/CarriedItems.js"; // L1 (2.05)
 import { buildBuyItemInSlot } from "./VendorSlotProtocol.js"; // L1 (3.23)
@@ -585,7 +585,7 @@ export class WorldClient {
   };
   /**
    * L15 5.05: the CVar autoRangedCombat (registered with "1" at 0x0051dbd3, pointer 0x00bd091c) — the
-   * stock Combat panel's «Ближний/дальний бой». Off until the browser hands in its setting.
+   * stock Combat panel's «Ближний/дальний бой» (auto attack / auto shot). Off until the browser hands in its setting.
    */
   autoRangedCombat: () => boolean = () => false; // L15 5.05
   /**
@@ -723,7 +723,7 @@ export class WorldClient {
   /** Monotonic deadlines are recorded when packets arrive, before any UI is opened. */
   summonExpiresAt = 0;
   /**
-   * М1 (ConfirmationProtocol.ts): the innkeeper's «make this place home?», the trainer's talent-reset
+   * M-1 (ConfirmationProtocol.ts): the innkeeper's «make this place home?», the trainer's talent-reset
    * quote and the instance lock, each until answered once, out of the NPC's reach or past the
    * server's deadline (`expireInteractionRequests`), or the map changes.
    */
@@ -766,7 +766,7 @@ export class WorldClient {
    * Whether `SMSG_INITIAL_SPELLS` has landed.
    *
    * An empty list means two different things before and after it, and the spellbook could not tell
-   * them apart: it wrote «Активных заклинаний нет» at a character who simply had not been told yet.
+   * them apart: it wrote «Активных заклинаний нет» (no active spells) at a character who simply had not been told yet.
    */
   initialSpellsReceived = false;
   onSpellsChanged: ((spells: readonly KnownSpell[]) => void) | undefined;
@@ -975,20 +975,20 @@ export class WorldClient {
   /**
    * The logged in character's own name.
    *
-   * Needed because a text emote names its target by name and not by GUID, so «кто-то машет рукой
-   * вам» can only be told from «кто-то машет рукой кому-то» by comparing strings.
+   * Needed because a text emote names its target by name and not by GUID, so "somebody waves
+   * at you" can only be told from "somebody waves at somebody" by comparing strings.
    */
   selfName: string | undefined;
   /** Chat backlog, oldest first, capped so a long session cannot grow without bound. */
   readonly chatLog: ChatMessage[] = [];
   onChatMessage: ((message: ChatMessage) => void) | undefined;
   readonly names = new NameCache();
-  /** 05.10-A7a-H 6.11б: SMSG_MIRRORIMAGE_DATA replies, asked for by `ui/UnitModels.ts unitModelFor` (MirrorImages.ts). */
+  /** 05.10-A7a-H 6.11b: SMSG_MIRRORIMAGE_DATA replies, asked for by `ui/UnitModels.ts unitModelFor` (MirrorImages.ts). */
   readonly mirrorImages = new MirrorImages((guid) => {
     if (!this.closed) this.connection.send(OPCODES.CMSG_GET_MIRRORIMAGE_DATA, buildGetMirrorImageData(guid));
   }, () => performance.now());
   /**
-   * М-A4-4: the browser's lookups for the ids this client prints — spells, zones, maps, items. Filled
+   * M-A4-4: the browser's lookups for the ids this client prints — spells, zones, maps, items. Filled
    * when the world is entered; until then, and on any miss, a text says a neutral word and never the
    * number. Not `names`: that is the player-name cache above.
    */
@@ -1068,7 +1068,7 @@ export class WorldClient {
   calendarMessage: { text: string; error: boolean } | undefined;
   /**
    * Channels the player is in, by the name the server localised for this session. Insertion order
-   * is the channel's number (`/1`, «1. Общий»). `channelId` is the ChatChannels id a "you joined"
+   * is the channel's number (`/1`, «1. Общий», General). `channelId` is the ChatChannels id a "you joined"
    * gave a built-in channel; custom channels, and one seen only through a roster or a count, have
    * none.
    */
@@ -1788,8 +1788,9 @@ export class WorldClient {
    * 0x0072ed80 (ends a ranged cast's visual) and 0x0073ac30(0x40) (an animation) (.runtime/re-2026-10-01/a4-world/d4.c,
    * re-2026-10-02/a9-p2/r8.c, re-2026-10-11/glue-1110/a505-3.txt). This client turned the player's own start to the
    * unit, and since the camera's yaw is an offset from the character's facing (CameraRig.ts) the view snapped round
-   * with it — the owner's «камеру резко поворачивает к противнику». A unit outside the swing's arc answers
-   * SMSG_ATTACKSWING_BADFACING, «Нужно повернуться к цели», and the player turns, as in the client.
+   * with it — the owner's "the camera turns sharply to the enemy". A unit outside the swing's arc answers
+   * SMSG_ATTACKSWING_BADFACING, «Нужно повернуться к цели» (you need to face the target), and the player turns, as in
+   * the client.
    */
   startAttack(meleeOnly = false): void { // L15 5.05: meleeOnly — the autoRangedCombat controller's own swing (0x006e2610)
     if (!meleeOnly && this.#startAutoRanged()) return; // L15 5.05: 0x006e4950 with autoRangedCombat
@@ -2364,7 +2365,7 @@ export class WorldClient {
   }
 
   /**
-   * A known spell at a game object (plan item 2.05, «Взлом замка» from the cursor): `CMSG_CAST_SPELL`
+   * A known spell at a game object (plan item 2.05, Pick Lock from the cursor): `CMSG_CAST_SPELL`
    * with TARGET_FLAG_GAMEOBJECT and the object's packed guid, as the client's cursor click writes it
    * (Wow.exe 0x0080bc80). The object must be in view; the realm checks the lock (`Spell::CheckCast`,
    * `EffectOpenLock`). False when nothing was sent.
@@ -2706,7 +2707,7 @@ export class WorldClient {
   }
 
   /**
-   * 3.37(б): the core's `SpellHistory::EraseCooldown` (SpellHistory.h:142-146), behind a reset
+   * 3.37(b): the core's `SpellHistory::EraseCooldown` (SpellHistory.h:142-146), behind a reset
    * (`SMSG_CLEAR_COOLDOWN`) and a modification past now (`SMSG_MODIFY_COOLDOWN`): the spell's entry
    * goes, and its category's shared lockout with it, whichever spell of the category set that.
    * @internal
@@ -2961,7 +2962,7 @@ export class WorldClient {
     this.questGiverQueue.forget(guid);
     // 2.10: the client keeps a refund record on the item object (+0x3d4); it goes with the item.
     this.itemRefunds.forget(guid);
-    this.mirrorImages.forget(guid); // 05.10-A7a-H review: a unit's look goes with it (6.11б)
+    this.mirrorImages.forget(guid); // 05.10-A7a-H review: a unit's look goes with it (6.11b)
   }
 
   #retireWorldObjects(guids: readonly bigint[]): void {
@@ -3501,7 +3502,7 @@ export class WorldClient {
    * Name for a GUID, falling back to the raw GUID until the query comes back.
    *
    * The character's own name goes in front of that fallback, and that is the whole of the player
-   * report «при выделении себя показывается не никнейм, а 0000000000000»: for a character whose
+   * report "when I select myself it shows not the nickname but 0000000000000": for a character whose
    * guid is 4 the fallback reads `0x0000000000000004`, eighteen characters of which sixteen are
    * the digit zero, and the target frame is 213 px wide. The name has been in the session since
    * the character screen — `EnterWorld` writes `selfName` — and 26 of this method's 27 callers
@@ -4745,7 +4746,7 @@ export class WorldClient {
   }
 
   /**
-   * A name for an id a text is about to print (М-A4-4): the browser's lookup first, then — for an
+   * A name for an id a text is about to print (M-A4-4): the browser's lookup first, then — for an
    * item — this client's own query cache, which asks the realm on a miss so that a later text has
    * it; otherwise the neutral word for the thing. Never the number.
    * @internal
@@ -6074,7 +6075,7 @@ export class WorldClient {
   }
 
   /**
-   * «Сделать это место своим домом»: CMSG_BINDER_ACTIVATE once — the question goes, then the packet.
+   * "Make this place your home": CMSG_BINDER_ACTIVATE once — the question goes, then the packet.
    * Not while dead or a ghost: the core ignores that answer (NPCHandler.cpp:292), so it waits.
    */
   confirmBinder(): boolean {
@@ -6325,7 +6326,7 @@ export class WorldClient {
 
   /**
    * A combat-log line's spell (1.32). Until the browser hands over a spell table, EnterWorld's
-   * `spellLine` puts the name back into exactly the «заклинание N» form, so that form stays while
+   * `spellLine` puts the name back into exactly the «заклинание N» (spell N) form, so that form stays while
    * `worldNames.spell` is absent; with a table, the name or the neutral word — never the number.
    * @internal
    */
@@ -6725,7 +6726,7 @@ export class WorldClient {
    * Death used to drop the selection too, and that is what made looting unreachable: this runs
    * from `#dispatch` after every packet of the main chain, and `SMSG_UPDATE_OBJECT` is applied on
    * `:3339` in the same call — so the target frame emptied in the same breath that reported the
-   * kill, and the «Обыскать» button that lives on that frame (`ui/Frames.ts:379`) had never once
+   * kill, and the "Loot" («Обыскать») button that lives on that frame (`ui/Frames.ts:379`) had never once
    * been on the screen. The reference client keeps a corpse selected: `setTarget` takes one with
    * no liveness check (`wowee/src/game/combat_handler.cpp:1304-1307`) and it has no path anywhere
    * that deselects on death. Only vanishing from `state.objects` — out of sight, out of phase, a

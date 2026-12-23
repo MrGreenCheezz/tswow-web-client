@@ -1,7 +1,7 @@
 /**
  * The plate over a head, as Wow.exe draws it: measured 03.11 on the stand's client out of its own frames (every region of every
  * plate read through Lua, F:\WowOracle\tools\plates-probe.lua), with the rules read from CGNamePlateFrame (0x0098f390, 0x0098ee30,
- * 0x0098ef10, 0x0098e6e0, 0x0098e740). docs/implementation/nameplates-original.ru.md has the table.
+ * 0x0098ef10, 0x0098e6e0, 0x0098e740). docs/implementation/nameplates-original.md has the table.
  *
  * Decisions are worth testing and this file is the half of the work that can be: no DOM, no `game`, no world state. A plate is
  * described to it, and it says where the plate goes and paints it; the pictures come in through {@link PlateArt}.

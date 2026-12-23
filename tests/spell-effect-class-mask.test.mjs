@@ -20,7 +20,7 @@ test("effectSpellClassMask[e] is effect e's three words", {
   const affects = (aura, effect, spell) => aura.spellClassSet === spell.spellClassSet
     && aura.effectSpellClassMask[effect].some((word, index) => (word & (spell.spellClassMask[index] ?? 0)) !== 0);
 
-  const improved = rows.get(11069); // «Улучшенный огненный шар» rank 1: effect 0, ADD_FLAT_MODIFIER on Fireball
+  const improved = rows.get(11069); // «Улучшенный огненный шар» (Improved Fireball) rank 1: effect 0, ADD_FLAT_MODIFIER on Fireball
   const fireball = rows.get(133);
   const frostbolt = rows.get(116);
   assert.ok(improved && fireball && frostbolt, "the stock rows are in the dataset");
@@ -28,8 +28,8 @@ test("effectSpellClassMask[e] is effect e's three words", {
   assert.equal(affects(improved, 0, fireball), true, "Improved Fireball's effect 0 names Fireball");
   assert.equal(affects(improved, 0, frostbolt), false, "and not Frostbolt");
 
-  // A mask with a bit outside word 0: «Прокол» (12308) lowers the rage cost of «Раскол брони» (7386, warrior
-  // family word 0 bit 0x4000) and of «Сокрушение» (20243, word 1 bit 0x40) with its one effect, so both words
+  // A mask with a bit outside word 0: «Прокол» (Puncture, 12308) lowers the rage cost of «Раскол брони» (Sunder Armor, 7386, warrior
+  // family word 0 bit 0x4000) and of «Сокрушение» (Devastate, 20243, word 1 bit 0x40) with its one effect, so both words
   // belong to effect 0. Transposed, word 1 landed in effect 1 and Devastate was not named at all.
   const puncture = rows.get(12308);
   const sunder = rows.get(7386);

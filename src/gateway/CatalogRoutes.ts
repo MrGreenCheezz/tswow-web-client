@@ -1,5 +1,5 @@
-// The gateway's small DBC catalogs, one table and one place in Gateway.ts (line A3, М2 «Новый
-// DBC-маршрут»).
+// The gateway's small DBC catalogs, one table and one place in Gateway.ts (line A3, M-2 "New
+// DBC route").
 //
 // Each of the existing `/dbc/*` catalogs is a 28-line block of its own in Gateway.ts: the Origin
 // (403), the shape the page asks for (`?v=`, 400), a promise memoised per dataset, the answer (200,

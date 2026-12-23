@@ -1,4 +1,4 @@
-// 25.10 (7.47, neural maps): «Нейросетевой объём» — the ground's relief from the heights tools/neural-relief.mjs
+// 25.10 (7.47, neural maps): "Neural volume" («Нейросетевой объём») — the ground's relief from the heights tools/neural-relief.mjs
 // computes with DeepBump, served as `/terrain-relief/<id>.bin`, preferred over the brightness relief while the
 // setting is on, with the brightness relief wherever a map is missing.
 import assert from "node:assert/strict";
@@ -165,7 +165,7 @@ function installMocks(splats, reliefs, asked) {
   };
 }
 
-test("splat client: with «Нейросетевой объём» a layer with a map uses it, one without keeps the brightness relief; off again re-derives", async () => {
+test("splat client: with 'Neural volume' («Нейросетевой объём») a layer with a map uses it, one without keeps the brightness relief; off again re-derives", async () => {
   const asked = [];
   const a = layerId("a");
   const b = layerId("b");
@@ -269,7 +269,7 @@ test("route: serves a current map with CORS and an ETag; refuses foreign origins
 
 // ---- the setting -------------------------------------------------------------------------------
 
-test("setting: «Нейросетевой объём», off by default and in the comparison profile, after the three «Объёмы», pushed by both appliers", async () => {
+test("setting: 'Neural volume' («Нейросетевой объём»), off by default and in the comparison profile, after the three 'Volume' («Объёмы»), pushed by both appliers", async () => {
   const definition = settingDefinition("experimentalNeuralRelief");
   assert.equal(definition?.label, "Нейросетевой объём");
   assert.equal(definition?.kind, "boolean");

@@ -11,7 +11,7 @@
  * * `AssistUnit(unit)` — SecureTemplates' `assist` action (:422-425) and `/assist`, bare for the
  *   target (ChatFrame.lua:1229-1241): select whatever that unit has selected. DEC-A 3.11: as Wow.exe
  *   0x00525eb0 — no unit there is ERR_GENERIC_NO_TARGET / ERR_UNIT_NOT_FOUND, and the assistAttack CVar
- *   («Автоматическая помощь») attacks the unit assisted.
+ *   («Автоматическая помощь», auto assist) attacks the unit assisted.
  * * `Dismount()` — `/dismount` (ChatFrame.lua:2114-2118); `CancelShapeshiftForm()` — `/cancelform`
  *   (:1080-1084).
  *

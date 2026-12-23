@@ -1,6 +1,6 @@
 /**
- * 05.10-L17t 3.14: the TOGGLEBATTLEFIELDMINIMAP key (Shift+M, DefaultBindings.wtf; BINDING_NAME «Карта
- * зоны»). Its Bindings.xml body (FrameXML/Bindings.xml:703-705) is stock UIParent's
+ * 05.10-L17t 3.14: the TOGGLEBATTLEFIELDMINIMAP key (Shift+M, DefaultBindings.wtf; BINDING_NAME «Карта зоны»,
+ * zone map). Its Bindings.xml body (FrameXML/Bindings.xml:703-705) is stock UIParent's
  * `ToggleBattlefieldMinimap()` (UIParent.lua:392-397), and that is all the key runs: the mounted stock UI
  * hooks it to the load-on-demand owner (FrameXmlBattlefieldMinimapLod.ts), which loads
  * Blizzard_BattlefieldMinimap through the host and replays stock BattlefieldMinimap_Toggle. Every decision

@@ -20,7 +20,7 @@
 //
 // The ranged slot: drawn (sheath state 2, 0x0072b7f0(0, …)) a bow (INVTYPE 15) is in the left hand and
 // anything of INVTYPE 26 (gun, crossbow, wand) or 25 (thrown) in the right; otherwise 0x0072dbc0 takes it
-// out of the hand (0x004eb070 detaches the hand point). 05.10: ревью G2 — stowing it is not "never": on
+// out of the hand (0x004eb070 detaches the hand point). 05.10: review G2 — stowing it is not "never": on
 // leaving state 2 (0x00731f40, the sheathe events 0x007367b0/0x007368b0/0x007369b0) 0x0072b7f0(1, …) hangs
 // it through 0x004eacd0 with the stowed flag, by its SheatheType — a bow by the off-hand column, the rest
 // by the main-hand one. SheatheType 0 has no point, and that is what the bows, guns and crossbows carry
@@ -78,7 +78,7 @@ export function worldAttachmentPoint(item: AttachedModel, sheath: number,
   sheathe: number | undefined = item.sheathe): number | undefined {
   if (item.slot === SLOT_RANGED) {
     const bow = item.inventoryType === INVENTORY_TYPE_RANGED;
-    // 05.10: ревью G2 — stowed, 0x0072b7f0(1, …) hangs it through 0x004eacd0 like a hand weapon: a bow by the
+    // 05.10: review G2 — stowed, 0x0072b7f0(1, …) hangs it through 0x004eacd0 like a hand weapon: a bow by the
     // off-hand column, INVTYPE 26/25 by the main-hand one. SheatheType 0 (nearly every bow, gun and crossbow)
     // and an unknown type hang nothing.
     if (sheath !== SHEATH_RANGED) return sheathe === undefined ? undefined : sheathPoint(bow ? SLOT_OFF_HAND : SLOT_MAIN_HAND, sheathe);

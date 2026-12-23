@@ -138,7 +138,7 @@ function readChat(payload) {
 
 // ---------------------------------------------------------------- S1 the combat log tab
 
-test("chat window 2 is the docked «Журнал боя» tab, with no stock groups or channels of its own", () => {
+test("chat window 2 is the docked «Журнал боя» (Combat Log) tab, with no stock groups or channels of its own", () => {
   const { seam } = liveFixture();
   const combat = ["Журнал боя", 14, 1, 1, 1, 0, false, true, 2, false];
   assert.deepEqual(seam.chatWindowInfo(2), combat, "locked, docked in slot 2 and not shown: the dock shows it");
@@ -350,7 +350,7 @@ test("a zone swap whose short name stays the same re-reads nothing; a stale rost
     await settle();
     assert.deepEqual(fired.map((args) => args.slice(0, 10)), [
       ["CHAT_MSG_CHANNEL_NOTICE", "YOU_CHANGED", "", "", "1. General - Westfall", "", "", 1, 1, "General"],
-    ], "«General» is still what stock lists: no update, so a selected «Журнал боя» stays on top");
+    ], "«General» is still what stock lists: no update, so a selected «Журнал боя» (Combat Log) stays on top");
     // A join for a channel first seen through a count takes the id; a roster after it keeps it.
     transport.push(OPCODES.SMSG_CHANNEL_MEMBER_COUNT, memberCount("Trade - City", 3));
     transport.push(OPCODES.SMSG_CHANNEL_NOTIFY, youJoined("Trade - City", 0x3b, 2));
@@ -502,7 +502,7 @@ async function boot(seam) {
   return candidate;
 }
 
-test("stock FloatingChatFrame docks «Журнал боя», its tab switches frames and the combat feed fills it", withClient, async () => {
+test("stock FloatingChatFrame docks «Журнал боя» (Combat Log), its tab switches frames and the combat feed fills it", withClient, async () => {
   const seam = new CannedWorldSeam();
   const candidate = await boot(seam);
   try {
@@ -514,7 +514,7 @@ test("stock FloatingChatFrame docks «Журнал боя», its tab switches fr
 
     // The live seam raises UPDATE_CHAT_WINDOWS again after boot (a join, a replay). Stock re-runs
     // FloatingChatFrame_Update for every window: a `shown` combat window would be shown over the
-    // selected «Общий» with its tab moved onto ChatFrame2Background, right over «Общий»'s tab.
+    // selected «Общий» (General) with its tab moved onto ChatFrame2Background, right over «Общий»'s tab.
     const docked = `
       local point, relative, relativePoint = ChatFrame2Tab:GetPoint(1)
       return ChatFrame1:IsShown(), ChatFrame2:IsShown(), ChatFrame2Tab:IsShown(), point,
@@ -524,7 +524,7 @@ test("stock FloatingChatFrame docks «Журнал боя», its tab switches fr
     candidate.bridge.dispatchEvent("UPDATE_CHAT_WINDOWS");
     candidate.bridge.dispatchEvent("UPDATE_CHAT_WINDOWS");
     assert.deepEqual(lua(candidate, docked, 6), besideGeneral,
-      "later updates leave ChatFrame2 hidden and its tab beside «Общий»");
+      "later updates leave ChatFrame2 hidden and its tab beside «Общий» (General)");
 
     candidate.bridge.fireScript(candidate.bridge.getFrame("ChatFrame2Tab"), "OnClick", "LeftButton");
     assert.deepEqual(lua(candidate, `
@@ -608,7 +608,7 @@ test("a /join-ed channel reaches stock ChatFrame from the packet: notice, its li
   }
 });
 
-test("stock ChatFrame follows a zone channel into a shorter zone, and a count leaves «Журнал боя» on top", withClient, async () => {
+test("stock ChatFrame follows a zone channel into a shorter zone, and a count leaves «Журнал боя» (Combat Log) on top", withClient, async () => {
   const { client, transport } = await loggedInClient();
   const seam = new LiveWorldSeam({
     world: () => client, store: () => undefined, spell: () => undefined, monotonic: () => 0,
@@ -626,10 +626,10 @@ test("stock ChatFrame follows a zone channel into a shorter zone, and a count le
       .u64(0x99n).toUint8Array());
     await settle();
     assert.deepEqual(lua(candidate, "return ChatFrame1:IsShown(), ChatFrame2:IsShown()", 2), [false, true],
-      "channel traffic while «Журнал боя» is selected does not re-show «Общий» over it");
+      "channel traffic while «Журнал боя» (Combat Log) is selected does not re-show «Общий» (General) over it");
     click("ChatFrame1Tab");
 
-    // Даларан is shorter than Элвиннский лес: stock matches only an «N. name» longer than the
+    // «Даларан» (Dalaran) is shorter than «Элвиннский лес» (Elwynn Forest): stock matches only an «N. name» longer than the
     // listed name (ChatFrame.lua:2708), so the list must carry the new name before the notice.
     transport.push(OPCODES.SMSG_CHANNEL_NOTIFY, youJoined("Общий: Даларан", 0x18, 1));
     await settle();

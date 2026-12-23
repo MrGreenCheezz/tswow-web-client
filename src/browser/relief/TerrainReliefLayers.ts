@@ -21,7 +21,7 @@ export interface TerrainReliefLayerRecord {
  * 22.10 (7.47): the layer's relief map (once per record and source). `keep` is asked when the answer
  * arrives — false when the record was released meanwhile, and then the bytes are not kept on it.
  * Undefined if the layer or the derivation failed. 25.10: with `neural` (the gateway and the layer's
- * id, while «Нейросетевой объём» is on) the gateway's neural map is asked for first. A map made under
+ * id, while "Neural volume" («Нейросетевой объём») is on) the gateway's neural map is asked for first. A map made under
  * another source revision is dropped (`release` is told its bytes) and made again.
  */
 export function terrainReliefLayer(

@@ -1,5 +1,5 @@
-// 6.31 (26.10, owner: «анимации способностей иногда повторяются дважды, мигают, снаряды пропадают раньше
-// времени»): the spell visual mechanisms the audit of 26.10 traced to those symptoms, each pinned here.
+// 6.31 (26.10, owner: "ability animations sometimes play twice, flicker, missiles vanish before
+// their time"): the spell visual mechanisms the audit of 26.10 traced to those symptoms, each pinned here.
 import assert from "node:assert/strict";
 import test from "node:test";
 import { assertOrder, ifConditions, rendererMember, rendererSource } from "./source-pins.mjs";

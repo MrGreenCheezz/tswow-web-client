@@ -1,7 +1,7 @@
-// Serves the game to other players from this machine (bat\32 Игроки - начать раздачу.bat): the built page
+// Serves the game to other players from this machine (bat\32 Players - start serving.bat): the built page
 // (dist/web) on PUBLIC_WEB_PORT and the gateway on GATEWAY_PORT, both on every interface, for the
 // public address PUBLIC_HOST from .env. Players open http://<PUBLIC_HOST>:<PUBLIC_WEB_PORT>/ in a
-// browser or start the player app (bat\30 Игроки - собрать набор.bat), which opens the same page; the page
+// browser or start the player app (bat\30 Players - build kit.bat), which opens the same page; the page
 // finds the gateway on the same host, port 8090.
 //
 // Only this process's environment changes; .env keeps local development as it is:
@@ -57,7 +57,7 @@ if (gatewayPort !== 8090 && !process.env.VITE_GATEWAY_ORIGIN) {
   console.warn(`WARNING: the page looks for the gateway on port 8090, but GATEWAY_PORT is ${gatewayPort}.`);
 }
 const webRoot = fileURLToPath(new URL("../dist/web", import.meta.url));
-if (!existsSync(`${webRoot}/index.html`)) throw new Error("dist/web is not built: run bat\\20 Сборка - игра.bat first.");
+if (!existsSync(`${webRoot}/index.html`)) throw new Error("dist/web is not built: run bat\\20 Build - game.bat first.");
 // 10.17 (updates): read per request, so a player build made while this runs is offered at once.
 const playerRoot = fileURLToPath(new URL("../dist/player", import.meta.url));
 
@@ -108,7 +108,7 @@ try {
   offered = undefined;
 }
 console.log(offered === undefined
-  ? "Player app update: none in dist/player (bat\\30 Игроки - собрать набор.bat builds and signs one)."
+  ? "Player app update: none in dist/player (bat\\30 Players - build kit.bat builds and signs one)."
   : `Player app update: ${offered} offered at ${publicUrl}player/latest.json`);
 
 await import("./start-gateway.mjs");

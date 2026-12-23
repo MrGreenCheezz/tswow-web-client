@@ -1,7 +1,7 @@
 /**
  * The named places a module may reach inside a window this client wrote itself.
  *
- * The decision behind the file is М7's: **built-in windows stay TypeScript and open named slots.**
+ * The decision behind the file is M-7's: **built-in windows stay TypeScript and open named slots.**
  * Porting them would mean rewriting 13,321 lines across 70 modules whose content is behaviour and
  * not layout — `attachDragAndDrop` in `ItemSlots.ts`, the talent tree's server-derived click rules,
  * the raid grid reconciling object updates against `SMSG_PARTY_MEMBER_STATS`, the spellbook's skill
@@ -30,7 +30,7 @@
  * * **Unloading has to leave the interface byte for byte as it was.** A fill remembers the node it
  *   built and takes it away; a hide remembers what `hidden` held *before* the first hide and puts
  *   that value back when the last hide goes; a skin remembers the `data-module` the element carried
- *   before it. That is the property М7's acceptance test serialises the target frame around.
+ *   before it. That is the property M-7's acceptance test serialises the target frame around.
  *
  * The file is free of `Dom.ts`: it is a registry that is handed elements, so it can be exercised
  * with the same small fake document the widget tests build.
@@ -94,7 +94,7 @@ export const SKINNABLE_WINDOWS = [
 export type SkinnableWindow = (typeof SKINNABLE_WINDOWS)[number];
 
 /**
- * The names, for the load-time check and for М8's picker.
+ * The names, for the load-time check and for M-8's picker.
  *
  * The same three tables, as functions, because that is what a picker asks for and because the day
  * one of them stops being a constant — a slot a panel only offers on some builds — the callers do
@@ -219,7 +219,7 @@ function remember(owner: string, off: Unsubscribe): Unsubscribe {
   return wrapped;
 }
 
-/** How much one module still has out on loan. For the tests, and for М8's «что этот модуль держит». */
+/** How much one module still has out on loan. For the tests, and for M-8's "what this module holds". */
 export function slotHoldings(owner: string): number {
   return owned.get(owner)?.length ?? 0;
 }

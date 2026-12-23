@@ -243,7 +243,7 @@ test("the cursor carries a lifted set with its picture and puts it on a bar as A
   cursor.pickupEquipmentSet(1);
   assert.deepEqual(cursor.held(), { kind: "equipmentset", id: 1 });
   // go8 follow-up (15.11): Wow.exe 0x00515200 type 0xD answers "equipmentset" and the set's name.
-  assert.deepEqual([...cursor.info()], ["equipmentset", "Танк"], "set 1 is «Танк» (PickupEquipmentSetByName above)");
+  assert.deepEqual([...cursor.info()], ["equipmentset", "Танк"], "set 1 is «Танк» (tank) (PickupEquipmentSetByName above)");
   assert.equal(cursor.picture(), "Interface\\Icons\\INV_Shield_04", "GetCursorInfo's picture is the set's icon");
   assert.equal(cursor.placeAction(12), true);
   assert.deepEqual(placed, [[12, 1, 0x20]]);
@@ -353,7 +353,7 @@ test("the canned seam answers the manager, and AbandonSkill unlearns only a prof
   assert.deepEqual(call("CanUseEquipmentSets"), [false], "the client's default: the manager is off");
   call("UseEquipmentSet", "Бой");
   assert.equal(seam.equipmentSetWorld.sent.length, 1);
-  // Row 2 is «Кузнечное дело» (category 11), row 5 «Первая помощь» (category 9).
+  // Row 2 is «Кузнечное дело» (Blacksmithing, category 11), row 5 «Первая помощь» (First Aid, category 9).
   assert.equal(call("GetSkillLineInfo", 2)[7], true, "isAbandonable for a profession");
   assert.equal(call("GetSkillLineInfo", 5)[7], false, "not for a secondary skill");
   assert.equal(call("GetSkillLineInfo", 1)[7], false, "not for a header");

@@ -1,5 +1,5 @@
 // 5.26: a parse error inside SMSG_UPDATE_OBJECT must not leave half an object behind
-// (docs/implementation/line-A4.ru.md, 5.26 and М-A4-5).
+// (docs/implementation/line-A4.md, 5.26 and M-A4-5).
 //
 // Every block below is written by hand in the order the core writes it — never by the reader under
 // test. Paths are relative to tswow/cores/TrinityCore/src/server/game:

@@ -181,7 +181,7 @@ function wmoLights(data) {
 /**
  * MFOG, the fog the artist put inside the building. 48 bytes each.
  *
- * This is the chunk that answers «зашёл внутрь, туман остался уличный». Every one of the 1,985
+ * This is the chunk that answers "I went inside and the fog stayed the outdoor one". Every one of the 1,985
  * root WMOs under `World\wmo\` carries one — 2,463 records between them — and nothing in this
  * repository read a byte of it until now, so a tavern and a sewer were both drawn in whatever fog
  * `Light.dbc` says the zone outside has.

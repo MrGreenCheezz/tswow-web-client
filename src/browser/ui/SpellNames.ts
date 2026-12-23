@@ -4,7 +4,7 @@
  * The spellbook and the aura strip both ask the gateway for the rows they need, and both ask for
  * rows the *character* owns: what it knows, and what is on it. A cast bar over an enemy is the
  * first thing in the client that needs a row for a spell the character has never seen, so
- * `SMSG_SPELL_START` from a mob used to draw «Заклинание 11831» over its head — the bar was right
+ * `SMSG_SPELL_START` from a mob used to draw «Заклинание 11831» (spell 11831) over its head — the bar was right
  * and the only unreadable thing on it was the one word it existed to show.
  *
  * Asking is fire-and-forget and deduplicated for the session: a row never changes, a miss is

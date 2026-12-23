@@ -49,7 +49,7 @@ export const FRAMEXML_CANNED_AUCTION_ITEMS: ReadonlyMap<number, CannedAuctionIte
 ]);
 
 export const FRAMEXML_CANNED_AUCTIONEER_GUID = 0xf13000071c000100n;
-/** CannedWorldSeam's player: GUID 1, «Игрок» (UnitName("player")), level 60, 123456 copper. */
+/** CannedWorldSeam's player: GUID 1, «Игрок» (player) (UnitName("player")), level 60, 123456 copper. */
 export const FRAMEXML_CANNED_AUCTION_SELF = 0x1n;
 const SELLERS = new Map<bigint, string>([[0x5002n, "Торвальд"], [0x5001n, "Алистра"], [0x5003n, "Мираэль"]]);
 const HOUR = 3_600_000;
@@ -78,7 +78,7 @@ export function frameXmlCannedAuctionLots(): AuctionEntry[] {
   ];
 }
 
-/** The player's two lots: runecloth nobody bid on, and linen Торвальд bid on. */
+/** The player's two lots: runecloth nobody bid on, and linen the canned bidder «Торвальд» bid on. */
 export function frameXmlCannedOwnAuctions(): AuctionList {
   return { searchDelay: 300, totalCount: 2, entries: [
     lot(3003, 14047, 20, { ownerLow: FRAMEXML_CANNED_AUCTION_SELF, startBid: 20_000, buyout: 40_000, timeLeft: 10 * HOUR }),

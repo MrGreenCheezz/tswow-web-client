@@ -13,7 +13,7 @@ import * as THREE from "three";
 
 // ── liquid-families.test.mjs
 {
-// 05.10-A7b-8 — slice 8 of line A7b, «Жидкости» (7.09 slice A): each LiquidType row draws with its
+// 05.10-A7b-8 — slice 8 of line A7b, "Liquids" (7.09 slice A): each LiquidType row draws with its
 // own texture family's strip (`fast_a` 16 frames, `lavagreen`, `lavaorange`) while the shading keeps
 // following the class; the class strips, their route and their generator bytes stay as they were.
 

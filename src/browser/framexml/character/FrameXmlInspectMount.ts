@@ -16,7 +16,7 @@ import { mountFrameXmlBarber } from "../npc/FrameXmlBarberMount.js";
 const INSPECT_UNIT = "__fxWebClientInspectUnit";
 
 /**
- * Point the stock `InspectUnit` (UnitPopup's «Осмотреть», ChatFrame's `/inspect`) at the lazy owner.
+ * Point the stock `InspectUnit` (UnitPopup's «Осмотреть» (inspect), ChatFrame's `/inspect`) at the lazy owner.
  * The stock function is kept: a request the owner cannot take goes to it, and its UIParentLoadAddOn
  * then shows the client's own load-failure message. The cleanup puts the stock function back.
  */

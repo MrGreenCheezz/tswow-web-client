@@ -127,7 +127,7 @@ test("6.15 particleDensity scales every emitter's rate, clamped as 0x00980f70 cl
       return system.particles.length;
     };
     assert.equal(spawned(1), 100, "20 a second for 5 s");
-    assert.equal(spawned(0.5), 50, "half at «Плотность частиц» 0.5");
+    assert.equal(spawned(0.5), 50, "half at 'Particle density' («Плотность частиц») 0.5");
     assert.equal(spawned(0.1), 10, "a tenth at the slider's floor");
   } finally {
     setParticleDensity(1);

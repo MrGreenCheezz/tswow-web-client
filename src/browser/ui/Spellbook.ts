@@ -71,7 +71,7 @@ let hideLowerRanks = true;
 let spellbookTab: number | undefined;
 
 /**
- * The book's own window for a patch's `class:` entry, and the tab strip's slot (М7).
+ * The book's own window for a patch's `class:` entry, and the tab strip's slot (M-7).
  *
  * The host is made once and the strip's redraw never touches it: `drawTabs` replaces the whole
  * strip on every `showSpells`, and a fresh host per draw would take a module's tab off the screen
@@ -243,8 +243,8 @@ export function showSpells(): void {
   const petTab = tabs === undefined ? undefined : petBookTab();
   if (spellbookTab === SPELLBOOK_PET_TAB && !petTab) spellbookTab = undefined;
   // A tab the character has no spell in at all cannot stay selected: the strip would not draw it,
-  // and the book would sit on «В этой вкладке нет активных заклинаний» with nothing on the screen
-  // to press to get out of it. General is the fallback because the original book always has it.
+  // and the book would sit on "There are no active spells in this tab" («В этой вкладке нет активных заклинаний») with
+  // nothing on the screen to press to get out of it. General is the fallback because the original book always has it.
   if (spellbookTab !== SPELLBOOK_PET_TAB && (spellbookTab === undefined || !counts.has(spellbookTab))) {
     // A class's own tree before the other classes' tab, which has no SkillLine name to sort by.
     const fallback = [...counts.keys()].filter((line) => line !== SPELLBOOK_GENERAL_TAB)
@@ -432,7 +432,7 @@ function drawTabs(
   pet?: { readonly name: string; readonly count: number; readonly iconId: number },
 ): void {
   // A book whose skill lines have not landed still has a tab strip a module may have put a tab
-  // into (М7) — and the host itself is out of the redraw either way.
+  // into (M-7) — and the host itself is out of the redraw either way.
   if (tabs === undefined) {
     drawSpellbookTabs([]);
     return;
@@ -511,7 +511,7 @@ function createSpellButton(spellId: number, badge: string): HTMLButtonElement {
   // The rank is not here, because it is already drawn in the corner of this same button: the badge
   // (`<small>`, `:172`) carries it. Printing it twice cost the name — the label sits in the `1fr`
   // half of a two-column 48-pixel row with `white-space: nowrap` and `text-overflow: ellipsis`
-  // (`style.css:446,447,450`), so «Огненный шар · Уровень 16» was clipped mid-name to make room
+  // (`style.css:446,447,450`), so «Огненный шар · Уровень 16» (Fireball · Rank 16) was clipped mid-name to make room
   // for a string that was legible three centimetres to the right.
   label.textContent = [metadata?.name ?? unknownLabel("заклинание", spellId), metadata?.passive ? "пассивное" : ""].filter(Boolean).join(" · ");
   id.textContent = badge;

@@ -1,4 +1,4 @@
-// 5.27 — a game object's whole rotation (docs/implementation/line-A4.ru.md).
+// 5.27 — a game object's whole rotation (docs/implementation/line-A4.md).
 // The create block is written by hand in `Object::BuildMovementUpdate` order (Object.cpp:314-473),
 // and the rotation is packed here as `GameObject::UpdatePackedRotation` (GameObject.cpp:2451-2464)
 // packs it, never through the module under test.
@@ -157,7 +157,7 @@ test("POSITION keeps the transport and its offset; ROTATION is read as 64 bits",
   assert.equal(plain.positionTransport, undefined);
 });
 
-// Review 02.10 (А-линза): a ship or a zeppelin is created with an identity local rotation and an
+// Review 02.10 (lens A): a ship or a zeppelin is created with an identity local rotation and an
 // identity parent (Transport.cpp:102-103) while its orientation is the path's (TransportMgr.cpp:396),
 // so "the rotation wins" would turn every one of them to face yaw 0.
 test("an MO_TRANSPORT is turned by its orientation: the core gives it an identity rotation", () => {
@@ -169,7 +169,7 @@ test("an MO_TRANSPORT is turned by its orientation: the core gives it an identit
   assert.equal(gameObjectTilt(lift, 1.2, { x: 0, y: 0, z: 0, w: 1 }), true);
 });
 
-// Review 02.10 (D-линза): the renderer's yaw used to go through four Matrix4 allocations per object
+// Review 02.10 (lens D): the renderer's yaw used to go through four Matrix4 allocations per object
 // per frame (`mappedVmapRotation`); the closed form must be the same rotation.
 test("sceneYaw is the renderer's VMAP-conjugated yaw, in closed form", async () => {
   const rotation = await import("../dist/code/world/GameObjectRotation.js");

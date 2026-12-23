@@ -220,7 +220,7 @@ export function handleSpellLog(client: WorldClient, packet: WorldPacket): boolea
     return true;
   }
   if (packet.opcode === OPCODES.SMSG_MIRRORIMAGE_DATA) {
-    const mirror = parseMirrorImageData(packet.payload); // 05.10-A7a-H 6.11б
+    const mirror = parseMirrorImageData(packet.payload); // 05.10-A7a-H 6.11b
     // 05.10-A7a-H review: a reply for a unit already gone (despawned, teleported away) is not kept.
     if (client.state.objects.has(mirror.guid)) client.mirrorImages.receive(mirror);
     return true;
@@ -290,7 +290,7 @@ export function handleSpellLog(client: WorldClient, packet: WorldPacket): boolea
     const cooldown = client.cooldowns.get(change.spellId);
     if (cooldown !== undefined) {
       const end = cooldown + change.delta;
-      if (end <= performance.now()) client.eraseCooldown(change.spellId); // 3.37(б): ModifyCooldown → EraseCooldown
+      if (end <= performance.now()) client.eraseCooldown(change.spellId); // 3.37(b): ModifyCooldown → EraseCooldown
       else {
         client.cooldowns.set(change.spellId, end);
         const snapshot = client.cooldownSnapshots.get(change.spellId);

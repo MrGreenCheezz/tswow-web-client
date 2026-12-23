@@ -55,7 +55,7 @@ export function bracketName(type: number): string {
   return `${type} на ${type}`;
 }
 
-/** «1834 · за неделю 6/10 · за сезон 40/70 · место 12» */
+/** «1834 · за неделю 6/10 · за сезон 40/70 · место 12» (rating · this week · this season · place) */
 export function statsLine(stats: ArenaTeamStats | undefined): string {
   if (!stats) return "рейтинг ещё не пришёл";
   return [
@@ -77,7 +77,7 @@ export function sortRoster(roster: ArenaTeamRoster | undefined): ArenaTeamMember
 /**
  * One member's line.
  *
- * The level is left out entirely when it is zero rather than printed as «ур. 0»: zero means the
+ * The level is left out entirely when it is zero rather than printed as «ур. 0» (level 0): zero means the
  * member is offline, not that they are level nought.
  */
 export function memberLine(member: ArenaTeamMember): string {

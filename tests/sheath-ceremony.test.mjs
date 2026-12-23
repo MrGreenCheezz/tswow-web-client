@@ -1,4 +1,4 @@
-// 12.10 6.08 — «анимации доставания и убирания оружия не сделаны». Wow.exe plays Sheath (89) or HipSheath (90)
+// 12.10 6.08 — "the animations of drawing and sheathing weapons are not done". Wow.exe plays Sheath (89) or HipSheath (90)
 // on one arm per piece — key bone 3 (ShoulderR) for the main hand, 2 (ShoulderL) for the off hand — through
 // 0x00736b60 → 0x00735820 → `CM2Model::SetBoneSequence` (0x00832ab0), and moves the piece at the clip's own
 // `$SHR`/`$SHL` event (0x00732650 → 0x00732500 → 0x007310a0). Only the active player's ToggleSheath

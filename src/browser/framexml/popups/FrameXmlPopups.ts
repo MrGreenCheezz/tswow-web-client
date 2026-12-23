@@ -24,7 +24,7 @@
  * and every command binding is inert unless the stock owner holds the prompts — a Lua OnHide during
  * a gate probe or a teardown can therefore never answer a server question the native prompt owns.
  *
- * М1 (docs/implementation/line-A3.ru.md) adds three questions on the same rule: CONFIRM_BINDER (the
+ * M-1 (docs/implementation/line-A3.md) adds three questions on the same rule: CONFIRM_BINDER (the
  * innkeeper), CONFIRM_TALENT_WIPE (the trainer's quote — fired only once Blizzard_TalentUI is
  * loaded, because UIParent's handler calls TalentFrame_LoadUI) and INSTANCE_LOCK_START/STOP (only
  * with the DungeonEncounter table behind its boss line), over WorldClient's `binderConfirm`,
@@ -134,7 +134,7 @@ export interface FrameXmlPopupsWorld {
   useSelfResurrection?(): void;
   /** CMSG_DESTROYITEM for the item at a wire position (count 0: the whole stack). */
   destroyItem?(bag: number, slot: number): void;
-  // М1 (world/ConfirmationProtocol.ts): the world drops each of these once answered, out of the
+  // M-1 (world/ConfirmationProtocol.ts): the world drops each of these once answered, out of the
   // NPC's reach, past the server's deadline or on a new map.
   /** SMSG_BINDER_CONFIRM: the innkeeper asking. */
   readonly binderConfirm?: { readonly guid: bigint } | undefined;
@@ -258,7 +258,7 @@ export interface FrameXmlPopupsContext {
   talentUi?(): FrameXmlTalentUiState | undefined;
   /** Start the lazy talent owner's load, without opening the window. */
   loadTalentUi?(): void;
-  /** The DungeonEncounter rows of a map and difficulty (М2), undefined while the table is unknown. */
+  /** The DungeonEncounter rows of a map and difficulty (M-2), undefined while the table is unknown. */
   dungeonEncounters?(mapId: number, difficulty: number): readonly FrameXmlDungeonEncounter[] | undefined;
 }
 
@@ -300,7 +300,7 @@ interface LifeMemory {
 /**
  * The death the release timer counts from, per world rather than per model: `Player::KillPlayer`
  * starts the server's six minutes once, and a /reload or a mount rebuilt after its gate — a new
- * model, or this one detached and attached again — must not restart the dialog at «6 мин.» while
+ * model, or this one detached and attached again — must not restart the dialog at «6 мин.» (6 min) while
  * the server repops the body on its original clock. The client's own GetReleaseTimeRemaining
  * survives a UI reload the same way. Keyed by the world object: a new session starts afresh.
  */
@@ -670,8 +670,8 @@ export class FrameXmlPopupsModel {
       return;
     }
     // `Quit()` asks for the same logout; the client then says so with PLAYER_QUITING — QUIT's
-    // «До выхода из игры …» and «Выйти сейчас» (UIParent.lua:572) — not CAMP's character list. A
-    // Quit asked while CAMP already counts adds QUIT once, as the client's second event would;
+    // «До выхода из игры …» (until you quit the game) and «Выйти сейчас» (exit now) (UIParent.lua:572) — not CAMP's
+    // character list. A Quit asked while CAMP already counts adds QUIT once, as the client's second event would;
     // LOGOUT_CANCEL hides both.
     const quitting = this.#context.quitting?.() === true;
     if (this.#camp.shown) {
@@ -810,7 +810,7 @@ export class FrameXmlPopupsModel {
     this.#track(this.#instanceLock, this.#instanceLockPending(world, now), now, () => this.#fire("INSTANCE_LOCK_STOP"));
     const lock = this.#instanceLock.value;
     if (!lock || this.#instanceLock.shown || !this.#popupsOwned || this.#muted || frameXmlPopupsLeftToNative(lock)) return;
-    // The dialog prints «Убито боссов: %d/%d», which waits for the DungeonEncounter table (М2). The
+    // The dialog prints «Убито боссов: %d/%d» (bosses killed), which waits for the DungeonEncounter table (M-2). The
     // question matters more than the line: after the same wait a name gets, it is asked without one.
     if (this.#encounters(lock) || now - this.#instanceLock.seenAt >= FRAMEXML_POPUP_NAME_WAIT_MS) {
       this.#show(this.#instanceLock, now, "INSTANCE_LOCK_START", () => []);
@@ -939,7 +939,7 @@ export class FrameXmlPopupsModel {
     this.#command((world) => { if (world.tradePending || world.tradeOpen) world.cancelTrade(); });
   }
 
-  /** `ForceQuit` (QUIT's «Выйти сейчас»): the host leaves only for a Quit it is counting. */
+  /** `ForceQuit` (QUIT's «Выйти сейчас», exit now): the host leaves only for a Quit it is counting. */
   forceQuit(): void {
     this.#command(() => { if (this.#context.quitting?.() === true) this.#context.forceQuit?.(); });
   }
@@ -960,7 +960,7 @@ export class FrameXmlPopupsModel {
     return true;
   }
 
-  /** The native «Разрушить»: the item goes onto the stock cursor, as a drag would, and stock asks. */
+  /** The native "Destroy" («Разрушить»): the item goes onto the stock cursor, as a drag would, and stock asks. */
   destroyItem(bag: number, slot: number): boolean {
     if (!this.#popupsOwned || this.#muted || !this.#pump || !this.#context.pickupItem?.(bag, slot)) return false;
     return this.confirmDeleteCursorItem();
@@ -1092,7 +1092,7 @@ export class FrameXmlPopupsModel {
     });
   }
 
-  // ---- the innkeeper, the talent trainer (М1) ------------------------------------------------
+  // ---- the innkeeper, the talent trainer (M-1) ------------------------------------------------
 
   /** The NPC that asked is still within reach; false with nothing asked. Unknown range keeps it up. */
   #npcInRange(guid: bigint | undefined): boolean {
@@ -1125,7 +1125,7 @@ export class FrameXmlPopupsModel {
     });
   }
 
-  // ---- the instance lock (М1) ------------------------------------------------------------------
+  // ---- the instance lock (M-1) ------------------------------------------------------------------
 
   #encounters(lock: NonNullable<FrameXmlPopupsWorld["instanceLock"]>): readonly FrameXmlDungeonEncounter[] | undefined {
     return this.#context.dungeonEncounters?.(lock.mapId, lock.difficulty);

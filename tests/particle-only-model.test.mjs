@@ -1,4 +1,4 @@
-// 12.10 7.33 — «порталы (вход в подземелье) иногда не видны». An old-world instance portal is its
+// 12.10 7.33 — "portals (dungeon entrances) are sometimes not visible". An old-world instance portal is its
 // particles (its slab sits on a texture weight of 0), and the emitter pass dropped it past 90 yards and
 // whenever 32 nearer emitter sets — torches — filled the budget. A model that is nothing but its emitters
 // is ranked apart, within its placement's own leash (src/browser/effects/ParticleOnlyModel.ts).

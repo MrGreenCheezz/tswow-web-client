@@ -7,7 +7,7 @@ import { showFloatingText } from "./HeadOverlay.js";
 
 export { AVOIDED, ENVIRONMENT_NAMES };
 
-/** Adds a status line to the combat history owned by the chat's «Бой» tab. */
+/** Adds a status line to the combat history owned by the chat's "Combat" («Бой») tab. */
 export function pushCombatLine(text: string, kind: string): void {
   recordCombatEntry({ at: Date.now(), text, kind, casterGuid: 0n, targetGuid: 0n, spellId: 0 });
 }

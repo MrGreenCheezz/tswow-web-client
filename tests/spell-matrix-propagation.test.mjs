@@ -10,7 +10,7 @@ import { boneOf } from '../dist/code/browser/models/Attachment.js';
 import { updateBatchColours } from '../dist/code/browser/models/ModelBuild.js';
 import { BONE_SPHERICAL_BILLBOARD as SPHERE, BONE_CYLINDRICAL_BILLBOARD_Z as CYLINDER } from '../dist/code/browser/models/Wvm.js';
 import { effectFixture, compareArrays } from './fixtures/billboard-effects.mjs';
-import * as missileFlight from '../dist/code/browser/effects/MissileFlight.js'; // 05.10: ревью G2 — straight homing (slice E)
+import * as missileFlight from '../dist/code/browser/effects/MissileFlight.js'; // 05.10: review G2 — straight homing (slice E)
 import * as spellSequence from '../dist/code/browser/effects/SpellModelSequence.js'; // 25.10 (6.27)
 import * as missileSequence from '../dist/code/browser/effects/MissileSequence.js'; // 26.10 (6.31)
 import { spellKitPhaseAdmitted } from '../dist/code/browser/effects/SpellKitAdmission.js'; // 13.09 (09.12): #updateVisuals' phase admission
@@ -28,15 +28,15 @@ const methods = ['#updateVisuals', '#faceModelSpace', '#orientVisualFrame', '#ap
   '#sequenceMissileModel', '#holdModelSequence', // 26.10 (6.31): InFlight; 03.11 (6.37): a mark's sequence
 ];
 const constants = ['EFFECT_RANGE', 'EFFECT_RANGE_SQUARED', 'EFFECT_BUDGET', 'EFFECT_BUILD_BUDGET',
-  'VISUAL_EFFECT_BUDGET', 'EMPTY_EFFECTS', 'IDENTITY_MATRIX', '_scratchScale', // 05.10: ревью G2 — slice E dropped the arc scratch `_flightPoint`
+  'VISUAL_EFFECT_BUDGET', 'EMPTY_EFFECTS', 'IDENTITY_MATRIX', '_scratchScale', // 05.10: review G2 — slice E dropped the arc scratch `_flightPoint`
   'IDENTITY_QUATERNION', 'M2_FROM_SCENE',
-  '_missileSample', // 05.10: ревью G2 — slice E's homing sample
+  '_missileSample', // 05.10: review G2 — slice E's homing sample
   '_spellDurations', '_spellPick', '_particleNormal', 'MODEL_VFX_MAX_MS', '_spellLightAt', // 25.10 (6.27)
   '_missilePick', 'missileInFlightFlags', 'missileFlightSeconds', // 26.10 (6.31)
 ];
 
 function harness(legacy) {
-  const deps = { THREE, ...animation, ...world, ...spells, ...particles, ...missileFlight, ...spellSequence, ...missileSequence, boneOf, updateBatchColours, spellKitPhaseAdmitted }; // 05.10: ревью G2 — + MissileFlight
+  const deps = { THREE, ...animation, ...world, ...spells, ...particles, ...missileFlight, ...spellSequence, ...missileSequence, boneOf, updateBatchColours, spellKitPhaseAdmitted }; // 05.10: review G2 — + MissileFlight
   if (legacy) {
     // Restore exactly the two former eager propagation points around the unchanged real passes.
     deps.applyGlobalSequenceBones = (...args) => {
@@ -60,7 +60,7 @@ function harness(legacy) {
     worldLight: { wowAmbient: { value: new THREE.Color(0.4, 0.4, 0.4) }, wowDiffuse: { value: new THREE.Color(0.6, 0.6, 0.6) },
       wowSunDirection: { value: new THREE.Vector3(0, 1, 0) } },
     programWarmup: { registerObject() {} }, pumpSpellPrewarm() {}, markExpiredSpellEffectPhases() {},
-    // 26.10 (6.27, test): «Шлейфы снарядов» off, as by default (MissileTrails.ts).
+    // 26.10 (6.27, test): "Missile trails" («Шлейфы снарядов») off, as by default (MissileTrails.ts).
     missileTrails: { enabled: false, sample() {}, update() {} }, missileTrailColours: new WeakMap(),
     // 6.31 (26.10): the kits the emitter allowance admitted last frame.
     keptEffectHandles: new Set(),
@@ -108,7 +108,7 @@ function fixture(legacy, kind, flags, withEmitters = true) {
   const unitNode = new THREE.Group(), unitRig = animation.instantiateSkinned(template, material);
   const unitWvm = { attachments: [{ id: 7, bone: 3, position: [0, 0, 0] }], particleEmitters: [], ribbonEmitters: [] };
   unitNode.add(unitRig.root); scene.add(unitNode);
-  const unit = { node: unitNode, skinned: unitRig, wvm: unitWvm, template, attached: new Map() }; // 05.10: ревью G2 — weapon glows (E) read `attached`
+  const unit = { node: unitNode, skinned: unitRig, wvm: unitWvm, template, attached: new Map() }; // 05.10: review G2 — weapon glows (E) read `attached`
   if (kind === 'root' || kind === 'bone') { instance.anchor = 1n; h.units.set(1n, unit); }
   if (kind === 'bone') instance.attachment = 7;
   const detail = new THREE.Object3D(); detail.position.set(.1, .2, .3); skinned.skeleton.bones[5].add(detail);

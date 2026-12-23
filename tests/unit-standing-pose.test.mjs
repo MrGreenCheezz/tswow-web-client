@@ -221,7 +221,7 @@ test("STUNNED and LOOTING are held state entries that leave with their flag", wi
   assert.equal(queue.size, 0, "a looter who died does not get up");
 });
 
-// 05.10: ревью C. Measured on the clean corpus (.runtime/re-2026-10-05/A7a-C-review/probe-seq.mjs,
+// 05.10: review C. Measured on the clean corpus (.runtime/re-2026-10-05/A7a-C-review/probe-seq.mjs,
 // probe-lootshape.mjs): every playable rig carries Loot (500 ms) and JumpLandRun, none carries
 // LootHold or LootUp — both fall back to Loot in AnimationData — and HumanMale's Loot is a one-way
 // motion that ends 0.56 yd lower than it starts.

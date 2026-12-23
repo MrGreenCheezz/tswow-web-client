@@ -1,7 +1,7 @@
 import { LANE_QUIET_MS, lanesQuiet, sourceMissing, type GenerationLane } from "./GenerationLane.js";
 
 /**
- * Background publication of what the player will ask for next (10.22, mechanism М-A10-3).
+ * Background publication of what the player will ask for next (10.22, mechanism M-A10-3).
  *
  * After `/visual/environment/<map>/<x>/<y>` the tile and its eight neighbours are walked: each
  * neighbour's visual tile is published if it is not yet, and every model the tiles place that has

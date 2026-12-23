@@ -17,8 +17,8 @@ export function renderWorkerRequested(search: string): boolean {
 }
 
 /**
- * 22.10 (12.14): the setting «Где рисуется мир» (ui/SettingsModel.ts `renderWorker`): 0 — by the device, 1 — in a
- * worker, 2 — in the page.
+ * 22.10 (12.14): the setting "Where the world is drawn" («Где рисуется мир») (ui/SettingsModel.ts `renderWorker`): 0 —
+ * by the device, 1 — in a worker, 2 — in the page.
  */
 export const RENDER_WORKER_AUTO = 0;
 export const RENDER_WORKER_ON = 1;

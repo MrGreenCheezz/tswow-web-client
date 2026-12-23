@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 // 4.16 (11.11): a settings change must not write over account-data slot 1 while it holds Wow.exe's own config
-// cache (text this client cannot read), and «Сбросить настройки» keeps the one-time move's mark.
+// cache (text this client cannot read), and "Reset settings" («Сбросить настройки») keeps the one-time move's mark.
 
 const timers = [];
 globalThis.window ??= {};

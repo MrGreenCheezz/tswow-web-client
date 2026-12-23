@@ -96,7 +96,7 @@ test("the title picker lists the known titles, wears one with CMSG_SET_TITLE and
     assert.equal(shown(boot, "PlayerTitlePickerFrame"), false);
     lua(boot, "PlayerTitlePickerFrame_Toggle()", 0);
     assert.equal(shown(boot, "PlayerTitlePickerFrame"), true);
-    // PlayerTitleSort: «Нет» keeps the top through its blank placeholder, then the byte order of the names.
+    // PlayerTitleSort: «Нет» (None) keeps the top through its blank placeholder, then the byte order of the names.
     assert.deepEqual(lua(boot, `
       local titles = PlayerTitleFrame.titles
       return #titles, titles[1].name, titles[1].id, titles[2].name, titles[2].id, titles[3].name, titles[3].id, titles[4].name, titles[4].id`, 9),
@@ -113,7 +113,7 @@ test("the title picker lists the known titles, wears one with CMSG_SET_TITLE and
     seam.titles.tick();
     assert.equal(frame(boot, "CharacterNameText").text, "Игрок, защитник Наару");
     assert.deepEqual(lua(boot, "return PlayerTitleFrame.selected, GetCurrentTitle()", 2), [36, 36]);
-    // «Нет» takes it off with -1; the realm clears the field.
+    // «Нет» (None) takes it off with -1; the realm clears the field.
     lua(boot, "for _, button in ipairs(PlayerTitlePickerScrollFrame.buttons) do if button.titleId == -1 then PlayerTitleButton_OnClick(button) end end", 0);
     assert.deepEqual(seam.titleWorld.sent, [36, -1]);
     seam.titles.tick();
@@ -211,11 +211,11 @@ test("the Skills tab's unlearn button shows for a profession and AbandonSkill se
   try {
     const errors = boot.errorCount;
     lua(boot, "ShowUIPanel(CharacterFrame) SetSelectedSkill(2) SkillFrame_UpdateSkills()", 0);
-    assert.equal(frame(boot, "SkillDetailStatusBarUnlearnButton").visible, true, "«Кузнечное дело» is a profession: isAbandonable");
+    assert.equal(frame(boot, "SkillDetailStatusBarUnlearnButton").visible, true, "«Кузнечное дело» (Blacksmithing) is a profession: isAbandonable");
     assert.deepEqual(lua(boot, "return SkillDetailStatusBarUnlearnButton.skillName, SkillDetailStatusBarUnlearnButton.index", 2),
       ["Кузнечное дело", 2]);
     lua(boot, "SetSelectedSkill(5) SkillFrame_UpdateSkills()", 0);
-    assert.equal(frame(boot, "SkillDetailStatusBarUnlearnButton").visible, false, "«Первая помощь» cannot be unlearned in 3.3.5");
+    assert.equal(frame(boot, "SkillDetailStatusBarUnlearnButton").visible, false, "«Первая помощь» (First Aid) cannot be unlearned in 3.3.5");
     lua(boot, "SetSelectedSkill(2) SkillFrame_UpdateSkills() SkillDetailStatusBarUnlearnButton:Click()", 0);
     assert.deepEqual(lua(boot, "local d = StaticPopup_FindVisible('UNLEARN_SKILL') return d and d:GetName(), d and d.data", 2), ["StaticPopup1", 2]);
     assert.deepEqual(seam.abandonedSkills, [], "nothing goes out before the confirmation");

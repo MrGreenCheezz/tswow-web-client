@@ -25,12 +25,12 @@ const SELF = 0x10n;
 const row = (category, recoveryTime, categoryRecoveryTime, cooldownStartedOnEvent = false, extra = {}) =>
   ({ category, recoveryTime, categoryRecoveryTime, cooldownStartedOnEvent, ...extra });
 const ROWS = new Map([
-  [71, row(47, 0, 1000)], // Оборонительная стойка
-  [2457, row(47, 0, 1000)], // Боевая стойка
-  [2458, row(47, 0, 1000)], // Стойка берсерка
+  [71, row(47, 0, 1000)], // «Оборонительная стойка» (Defensive Stance)
+  [2457, row(47, 0, 1000)], // «Боевая стойка» (Battle Stance)
+  [2458, row(47, 0, 1000)], // «Стойка берсерка» (Berserker Stance)
   [17534, row(4, 0, 10_000, true)], // the healing potion of 13446: category 4, SpellCategory.Flags 4
   [17531, row(4, 0, 60_000, true)], // the mana potion of 13444
-  [8690, row(1176, 0, 1_800_000, false, { startRecoveryCategory: 133, startRecoveryTime: 1500 })], // Камень возвращения
+  [8690, row(1176, 0, 1_800_000, false, { startRecoveryCategory: 133, startRecoveryTime: 1500 })], // «Камень возвращения» (Hearthstone)
 ]);
 
 test("the parts a GO files, as Wow.exe 0x0080e1b0 files them", () => {
@@ -156,15 +156,15 @@ test("a stance's GO files category 47: the other stances wait the realm's second
   const { spellCastBlockReason } = await import("../dist/code/browser/game/SpellCastGuard.js");
   const saved = { world: game.world, spells: game.spells, gcd: game.globalCooldownUntil };
   try {
-    client.castSpell(71); // no duration from the caller: Оборонительная стойка has no recovery of its own
+    client.castSpell(71); // no duration from the caller: «Оборонительная стойка» (Defensive Stance) has no recovery of its own
     const castId = goFor(connection, 71);
     assert.equal(client.cooldownRemaining(2457), 0, "nothing before the realm's GO");
     const before = performance.now();
     connection.push(OPCODES.SMSG_SPELL_GO, spellGoPacket({ caster: SELF, castId, spellId: 71 }));
     await settle();
     const remaining = client.cooldownRemaining(2457);
-    assert.ok(remaining > 800 && remaining <= 1000, `Боевая стойка is held by category 47: ${remaining}`);
-    assert.ok(client.cooldownRemaining(2458) > 800, "Стойка берсерка too");
+    assert.ok(remaining > 800 && remaining <= 1000, `Battle Stance is held by category 47: ${remaining}`);
+    assert.ok(client.cooldownRemaining(2458) > 800, "Berserker Stance too");
     assert.ok(client.cooldownRemaining(71) > 800, "and the stance itself, by its category part");
     assert.equal(client.spellCategories.get(71), 47, "the entry is filed under its category");
     const end = client.categoryCooldowns.get(47);
@@ -178,7 +178,7 @@ test("a stance's GO files category 47: the other stances wait the realm's second
       powerCost: 0, powerCostPercent: 0, schoolMask: 1, startRecoveryTime: 0, ...columns }]));
     game.globalCooldownUntil = 0;
     assert.equal(spellCastBlockReason(client, 2457), "cooldown");
-    // SMSG_CLEAR_COOLDOWN of the stance that filed it: EraseCooldown takes the category with it (3.37(б)).
+    // SMSG_CLEAR_COOLDOWN of the stance that filed it: EraseCooldown takes the category with it (3.37(b)).
     connection.push(OPCODES.SMSG_CLEAR_COOLDOWN, cooldownEventPacket(71, SELF));
     await settle();
     assert.deepEqual([client.cooldownRemaining(2457), client.cooldownState(2457), client.categoryCooldowns.has(47)], [0, undefined, false]);
@@ -272,7 +272,7 @@ test("the second potion: the GO holds category 4 until the cooldown event, which
 });
 
 test("a stealth's GO holds it until its event, which starts its parts; a GO after its event holds nothing", async () => {
-  // Незаметность 1784: SPELL_ATTR0_DISABLED_WHILE_ACTIVE, Category 38 with 10 s (the realm holds it in silence while
+  // «Незаметность» (Stealth) 1784: SPELL_ATTR0_DISABLED_WHILE_ACTIVE, Category 38 with 10 s (the realm holds it in silence while
   // the aura lasts, SpellAuras.cpp:571-577, and sends the event when it ends).
   const rows = new Map([...ROWS, [1784, row(38, 0, 10_000, true)]]);
   const { client, connection } = await stanceClient(rows, [1784]);
@@ -330,7 +330,7 @@ test("5.30: an item use predicts the global cooldown of its spell; a refusal tak
     client.itemTemplates.set(6948, template(6948, [itemSpell(8690, -1, 0, -1)]));
     client.itemTemplates.set(13444, template(13444, [itemSpell(17531, -1, 4, 60_000)]));
     client.useItem(255, 23, STONE);
-    assert.equal(sink.globalCooldownUntil, 51_500, "Камень возвращения (133/1500): from the press");
+    assert.equal(sink.globalCooldownUntil, 51_500, "Hearthstone (133/1500): from the press");
     const first = goFor(connection, 8690, OPCODES.CMSG_USE_ITEM);
     connection.push(OPCODES.SMSG_CAST_FAILED, castFailedPacket({ castCount: first, spellId: 8690, result: 40 }));
     await settle();
@@ -344,7 +344,7 @@ test("5.30: an item use predicts the global cooldown of its spell; a refusal tak
     assert.deepEqual(accepted, [second], "the GO answers the item's request");
     assert.equal(sink.globalCooldownUntil, 61_500, "and confirms the end without moving it");
     // 3.39: the GO filed the item cast's entry — the row's category and its half hour (the item's are -1, 0).
-    assert.ok(client.cooldownRemaining(8690) > 1_700_000, "Камень возвращения: category 1176's 30 minutes");
+    assert.ok(client.cooldownRemaining(8690) > 1_700_000, "Hearthstone: category 1176's 30 minutes");
     // A potion (0/0) predicts nothing; an item with no use spell is no spell request.
     client.useItem(255, 24, POTION_B);
     assert.equal(sink.globalCooldownUntil, 61_500);

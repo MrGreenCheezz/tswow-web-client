@@ -1,6 +1,6 @@
 /**
  * L17 3.14: stock Blizzard_BattlefieldMinimap — the zone minimap a battleground shows under the
- * minimap (Shift+M, the world map's «Карта зоны» dropdown) — loaded on demand through the host.
+ * minimap (Shift+M, the world map's «Карта зоны» (zone map) dropdown) — loaded on demand through the host.
  *
  * Three stock paths reach it, each «if it may be shown: load it unless loaded, then
  * `BattlefieldMinimap:Show()`»: WorldStateFrame_ToggleBattlefieldMinimap on every PLAYER_ENTERING_WORLD

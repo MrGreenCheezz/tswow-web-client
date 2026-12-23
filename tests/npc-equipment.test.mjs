@@ -143,7 +143,7 @@ test("6.01 with a listing of the Head shelf, a helmet missing for this race/sex 
 });
 
 test("6.01 the creature-model payload version is the one slice A raised, not raised again", () => {
-  assert.equal(CREATURE_MODEL_VERSION, 14, "14 is shared by 6.11а and 6.01 (no release in between)");
+  assert.equal(CREATURE_MODEL_VERSION, 14, "14 is shared by 6.11a and 6.01 (no release in between)");
 });
 
 // ---- 6.02 gateway: Item.dbc entries → held models ------------------------------------------------

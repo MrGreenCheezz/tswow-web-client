@@ -110,7 +110,7 @@ test("a slot grid renders what it is given and numbers its slots", () => {
   assert.equal(grid.root.children.length, 1);
 });
 
-test("Л2 a slot with a real tooltip still has a name a screen reader can read", () => {
+test("L-2 a slot with a real tooltip still has a name a screen reader can read", () => {
   // The guild bank is the one caller that passes both a `title` and a `tooltip`
   // (`GuildBankModel.ts:87` and `GuildBank.ts:174`), and a filled slot's only children are an
   // `<img alt="">` and the stack badge — so when `title` stopped being written the button's
@@ -130,7 +130,7 @@ test("Л2 a slot with a real tooltip still has a name a screen reader can read",
   assert.equal(stack.title, undefined);
 });
 
-test("Л2 a tooltip already on screen is rebuilt when a late answer lands", () => {
+test("L-2 a tooltip already on screen is rebuilt when a late answer lands", () => {
   // An item's spell rows are asked for at the moment the tooltip is built, so the name always
   // arrives after it is up; without a redraw the line keeps its number until the pointer leaves.
   let name = undefined;

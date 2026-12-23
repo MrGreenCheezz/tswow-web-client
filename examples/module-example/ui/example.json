@@ -98,7 +98,7 @@
           "width": 140,
           "height": 24,
           "text": { "ru": "Сказать «привет»", "en": "" },
-          "tooltip": { "ru": "Отправит /say в чат. Действия окна включает М6.", "en": "" },
+          "tooltip": { "ru": "Отправит /say в чат. Действия окна включает M-6.", "en": "" },
           "template": "UIPanelButtonTemplate",
           "action": { "type": "chat", "text": { "ru": "/say Привет из модуля", "en": "" } },
           "anchor": { "point": "BOTTOMLEFT", "relativeTo": "parent", "relativePoint": "BOTTOMLEFT", "x": 16, "y": 16 },

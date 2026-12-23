@@ -1,4 +1,4 @@
-// 1.24 / М-A7b-2: the retry ladder shared by the splat, light and horizon clients.
+// 1.24 / M-A7b-2: the retry ladder shared by the splat, light and horizon clients.
 import assert from "node:assert/strict";
 import test from "node:test";
 import { RETRY_LADDER_STEPS_MS, RetryLadder } from "../dist/code/browser/data/RetryLadder.js";

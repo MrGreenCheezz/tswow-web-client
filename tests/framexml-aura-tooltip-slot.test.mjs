@@ -4,7 +4,7 @@ import test from "node:test";
 // 3.43 (11.11): GameTooltip:SetUnitAura's description takes the aura slot's caster level and count, as Wow.exe
 // 0x00625f00 → 0x00625350 → 0x0057abc0 passes them (slot bytes +0xd/+0xe, 0x0061f890/0x0061f8d0): the count is
 // the multiplier only for a CumulativeAura of 2 or more, and the level is not capped at MaxLevel on that path.
-// Rows: Spell.dbc 58567 «Раскол брони» (debuff) and 17 «Слово силы: Щит» rank 1.
+// Rows: Spell.dbc 58567 «Раскол брони» (Sunder Armor, debuff) and 17 «Слово силы: Щит» (Power Word: Shield) rank 1.
 
 const { game } = await import("../dist/code/browser/game/Context.js");
 const { clearSpellNames } = await import("../dist/code/browser/ui/SpellNames.js");

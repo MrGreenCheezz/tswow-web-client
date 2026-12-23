@@ -43,7 +43,7 @@
 //   --window=<width>x<height> initial client size (default 1600x900)
 //   --no-isolation            do not add the cross-origin isolation headers to the page origin
 //   --no-js-profiling         do not allow the JS Self-Profiling API on the page (the freeze
-//                             recording, O → «Записать фризы», then records without stack samples)
+//                             recording, O → "Record freezes", «Записать фризы», then records without stack samples)
 //   --gateway-port=<port>     L10 (10.17): the gateway listens on this port of the page's host
 //   --gateway-url=<url>       L10 (10.17): the gateway is at this origin (another host, or https)
 //   --allow-stale             L10 (10.11): start the checkout's gateway even when dist/code is older
@@ -228,7 +228,7 @@ async function resolvePageUrl() {
     return `${await serveStatic(webDir, { port: webPort, isolation: isolated, jsProfiling })}/`;
   } catch (error) {
     dialog.showErrorBox("WoW WebClient", error.code === "EADDRINUSE"
-      ? `Порт ${webPort} уже занят — скорее всего, запущен Vite dev-сервер (bat\\01 Играть - браузер.bat).\n`
+      ? `Порт ${webPort} уже занят — скорее всего, запущен Vite dev-сервер (bat\\01 Play - browser.bat).\n`
         + "Закройте его или запустите с --port=<порт>, добавив http://127.0.0.1:<порт> в ALLOWED_ORIGINS шлюза."
       : `Не удалось открыть собранную страницу ${webDir}: ${error.message}`);
     return undefined;
@@ -268,7 +268,7 @@ async function openWhenGatewayListens(window, pageUrl) {
   } else if (!(await listening(gateway.port))) {
     const root = webDir === undefined ? undefined
       : findWebClientRoot([path.resolve(__dirname, ".."), path.resolve(path.dirname(process.execPath), "..", "..")]);
-    const manual = "Запустите «10 Шлюз - запустить.bat» в папке WebClient\\bat — окно продолжит само.";
+    const manual = "Запустите «10 Gateway - start.bat» в папке WebClient\\bat — окно продолжит само.";
     if (root === undefined) {
       window.loadURL(statusPage("Шлюз не запущен", `На 127.0.0.1:${gateway.port} никто не отвечает.\n${manual}`));
     } else if (!allowStaleGateway && (await showStaleGatewayBuild(window, root))) {
@@ -303,8 +303,8 @@ async function showStaleGatewayBuild(window, root) {
   if (!build.stale) return false;
   console.warn(`[electron] not starting a stale gateway: ${build.text}`);
   window.loadURL(statusPage("Шлюз собран из старых исходников", `${build.text}\n\n`
-    + "Запустите «10 Шлюз - запустить.bat» в папке WebClient\\bat: он пересоберёт шлюз и запустит его — окно продолжит само.\n"
-    + "Запустить прежнюю сборку как есть: WoWWebClient.exe --allow-stale (или «03 Играть - приложение (собранное).bat» --allow-stale)."));
+    + "Запустите «10 Gateway - start.bat» в папке WebClient\\bat: он пересоберёт шлюз и запустит его — окно продолжит само.\n"
+    + "Запустить прежнюю сборку как есть: WoWWebClient.exe --allow-stale (или «03 Play - app (built).bat» --allow-stale)."));
   return true;
 }
 
@@ -392,8 +392,8 @@ app.whenReady().then(async () => {
     const target = new URL(url);
     window.loadURL(remoteUrl !== undefined || !LOOPBACK_HOSTS.has(target.hostname)
       ? serverStatusPage(`${url} не отвечает.`)
-      : statusPage("Страница не отвечает", `${url} не отвечает. Запустите bat\\01 Играть - браузер.bat (Vite) `
-        + "или соберите Electron-версию: bat\\21 Сборка - приложение.bat. Окно продолжит само."));
+      : statusPage("Страница не отвечает", `${url} не отвечает. Запустите bat\\01 Play - browser.bat (Vite) `
+        + "или соберите Electron-версию: bat\\21 Build - app.bat. Окно продолжит само."));
     const port = Number(target.port) || (target.protocol === "https:" ? 443 : 80);
     waitUntilListening(port, target.hostname).then(() => { if (!window.isDestroyed()) window.loadURL(url); });
   });

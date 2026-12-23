@@ -1,4 +1,4 @@
-// 26.10 (6.27, owner: «Удар грома продолжает вторую часть анимации ещё достаточно долго»): a spell model's tracks are
+// 26.10 (6.27, owner: "Thunder Clap keeps playing the second part of its animation for quite a while"): a spell model's tracks are
 // sampled on its sequence's own time and hold their last key past it, as Wow.exe samples them. They used to wrap on
 // their own key span: Thunder Clap's `ThunderClap_Cast_Base.m2` emitter is enabled 0–166 ms of a 4,933 ms Stand, and
 // wrapped on 166 ms it spawned shockwave rings for the whole clip; its 466 ms batch fades blinked back on.

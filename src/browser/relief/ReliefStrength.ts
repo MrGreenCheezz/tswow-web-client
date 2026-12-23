@@ -1,6 +1,6 @@
 /**
- * 24.10 (7.47): «Сила объёма» — one multiplier over the three relief leaves («Объём земли»,
- * «Объём зданий», «Объём предметов»).
+ * 24.10 (7.47): "Volume strength" («Сила объёма») — one multiplier over the three relief leaves ("Ground volume" «Объём
+ * земли», "Building volume" «Объём зданий», "Object volume" «Объём предметов»).
  *
  * The owner found the doodads' relief barely noticeable (24.10) and approved a slider instead of new
  * fixed numbers. Every relief program (`TerrainReliefShader.ts`, `ReliefShader.ts`) declares the one

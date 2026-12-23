@@ -5,8 +5,8 @@ import { WorldCpuWindow, fpsCounterText } from "../dist/code/browser/ui/FpsCount
 import { assertGuard, callArguments, familyFunction, initializerOf, memberSource } from "./source-pins.mjs";
 
 /**
- * 25.10 (12.14): the FPS line says what a world frame cost the processor («ЦП мира»), in the worker and in the page,
- * so a player reads whether 40 FPS is the processor (1000 / 40 = 25 ms ≈ ЦП мира) or a wait for something else.
+ * 25.10 (12.14): the FPS line says what a world frame cost the processor ("World CPU", «ЦП мира»), in the worker and in the page,
+ * so a player reads whether 40 FPS is the processor (1000 / 40 = 25 ms ≈ world CPU) or a wait for something else.
  */
 
 test("the FPS line carries the world frame's CPU when there is one", () => {

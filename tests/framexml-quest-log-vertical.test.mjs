@@ -55,7 +55,7 @@ test("stock QuestLogFrame: headers drawn, a header click collapses, daily count,
       for i = 1, 5 do local b = QuestLogScrollFrame.buttons[i]
         out[#out + 1] = b:IsShown() and ((b.isHeader and "#" or "") .. (b:GetText() or "")) or "-" end
       return table.concat(out, "|")`)[0];
-    // [Западный Край] Бандиты [Элвиннский лес] Кабаны Волки
+    // [Westfall] Bandits [Elwynn Forest] Boars Wolves
     assert.equal(titles(), "#Западный Край|  Бандиты|#Элвиннский лес|  Кабаны|  Волки");
     assert.deepEqual(lua(boot, "return QuestLogScrollFrame.buttons[1]:GetNormalTexture():GetTexture()"),
       ["Interface\\Buttons\\UI-MinusButton-Up"]);
@@ -66,7 +66,7 @@ test("stock QuestLogFrame: headers drawn, a header click collapses, daily count,
       ["Interface\\Buttons\\UI-PlusButton-Up"]);
     lua(boot, "QuestLogTitleButton_OnClick(QuestLogScrollFrame.buttons[1], 'LeftButton')", 0);
     assert.equal(titles(), "#Западный Край|  Бандиты|#Элвиннский лес|  Кабаны|  Волки");
-    // «(Ежедневное)» on the daily quest's tag and the daily counter (QuestLogFrame.lua:445-465, 520-526).
+    // «(Ежедневное)» (Daily) on the daily quest's tag and the daily counter (QuestLogFrame.lua:445-465, 520-526).
     assert.match(lua(boot, "return QuestLogScrollFrame.buttons[2].tag:GetText()")[0] ?? "", /\(.+\)/);
     assert.deepEqual(lua(boot, "return QuestLogDailyQuestCount:IsShown() and 1 or 0, GetDailyQuestsCompleted(), GetMaxDailyQuests()", 3),
       [1, 1, 25]);

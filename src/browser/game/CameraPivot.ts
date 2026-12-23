@@ -1,8 +1,8 @@
 /**
- * 5.14 (11.11): the stock «Умный поворот» — `cameraPivot` (default "1", 0x005fd910) with `cameraPivotDXMax` ("0.05")
- * and `cameraPivotDYMin` ("0.00") — as Wow.exe 3.3.5a (12340) does it. Read-only notes: 0x006020b0 in
- * .runtime/re-2026-10-03/l1102gf3/r2.c, 0x005ffde0 in r3.c, 0x00602600 in r4.c, 0x00606f90 in r1.c; 0x006012d0,
- * 0x005fead0, 0x005fef10 and 0x004c55b0 in .runtime/re-2026-11-11/camera/ (c3.c, c4.c) and decb-views/v1.c.
+ * 5.14 (11.11): the stock «Умный поворот» (smart pivot) — `cameraPivot` (default "1", 0x005fd910) with
+ * `cameraPivotDXMax` ("0.05") and `cameraPivotDYMin` ("0.00") — as Wow.exe 3.3.5a (12340) does it. Read-only notes:
+ * 0x006020b0 in .runtime/re-2026-10-03/l1102gf3/r2.c, 0x005ffde0 in r3.c, 0x00602600 in r4.c, 0x00606f90 in r1.c;
+ * 0x006012d0, 0x005fead0, 0x005fef10 and 0x004c55b0 in .runtime/re-2026-11-11/camera/ (c3.c, c4.c) and decb-views/v1.c.
  *
  * - When (0x005ffde0): the switch on, the subject a unit not moving (no forward, back or strafe bit, 0xf), the camera
  *   level or looking up (its pitch ≤ 0, Wow.exe's sign), and the boom held by something last frame — the arm cut

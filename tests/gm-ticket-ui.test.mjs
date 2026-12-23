@@ -126,7 +126,7 @@ test("8.17: the lag buttons send GMReportLag's packet (kind − 1, map, position
   world.state.objects.set(1n, { guid: 1n, typeId: 4, fields: new Map(), position: { x: 10, y: 20, z: 30, orientation: 0 } });
   try {
     toggleGmTickets();
-    at("gm-lag-5").click(); // «Движение», STATIC_CONSTANTS.Movement
+    at("gm-lag-5").click(); // «Движение» (Movement), STATIC_CONSTANTS.Movement
     const lag = transport.sent.filter((packet) => packet.opcode === OPCODES.CMSG_GM_REPORT_LAG);
     assert.equal(lag.length, 1);
     const reader = new PacketReader(lag[0].payload);

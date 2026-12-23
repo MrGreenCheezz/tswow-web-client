@@ -199,6 +199,6 @@ test("the live seam answers combat of any unit in sight and the group's relation
   assert.deepEqual(call("UnitInParty", "Тестовый"), [true], "the player's own name");
   assert.deepEqual(call("UnitIsPartyLeader", "player"), [true]);
   assert.deepEqual(call("UnitIsPartyLeader", "target"), [false]);
-  assert.deepEqual(call("UnitIsRaidOfficer", "target"), [true], "Ролан is an assistant");
+  assert.deepEqual(call("UnitIsRaidOfficer", "target"), [true], "«Ролан» is an assistant");
   assert.deepEqual(call("UnitIsRaidOfficer", "Эйра"), [false]);
 });

@@ -290,7 +290,7 @@ function plateWorld() {
 }
 
 /*
- * 5.05 (12.10, owner: «да»): Wow.exe paints a name plate (0x0098ee30) and the selection colour (0x00521bf0) by the
+ * 5.05 (12.10, owner: "yes"): Wow.exe paints a name plate (0x0098ee30) and the selection colour (0x00521bf0) by the
  * UNIT's view of the player — `0x007251c0(unit, player)`, ECX the unit (.runtime/re-2026-10-04/d3-factions/g2.c,
  * g3.c) — while UnitReaction/UnitIsEnemy/CanAttack keep theirs. The unit-side reputation rules ride on top: the
  * player's rank with a faction that keeps a reputation (0x0071f770 → 0x005d0600), a forced rank.

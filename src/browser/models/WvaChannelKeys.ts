@@ -1,4 +1,4 @@
-// 6.16г (05.10-A7a-F2): bone channels the file marks as stepped (interpolation 0) hold their value
+// 6.16d (05.10-A7a-F2): bone channels the file marks as stepped (interpolation 0) hold their value
 // until the next key instead of sliding towards it.
 //
 // The artifact has carried each channel's interpolation byte since the first WVM (tools/wvm.mjs

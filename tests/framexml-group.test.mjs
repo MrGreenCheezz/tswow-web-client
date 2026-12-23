@@ -100,7 +100,7 @@ test("ClearPartyAssignment on somebody who does not hold the role sends nothing:
   call("ClearPartyAssignment", "MAINTANK", "Тень");
   call("ClearPartyAssignment", "MAINASSIST", "Бронн");
   call("ClearPartyAssignment", "maintank", "raid3");
-  assert.deepEqual(calls, [], "Бронн is the main tank, not the main assist; Тень is neither");
+  assert.deepEqual(calls, [], "«Бронн» is the main tank, not the main assist; «Тень» is neither");
   call("ClearPartyAssignment", "MAINTANK", "Бронн");
   assert.deepEqual(calls, [["assignment", 0, false, TANK]]);
 });

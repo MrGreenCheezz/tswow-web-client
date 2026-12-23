@@ -193,7 +193,7 @@ test("the atmosphere says when it made an object or swapped the cloud's material
   assert.notEqual(weather.object.material, faithful);
   assert.ok(atmosphere.objectsRevision > withMotes);
 
-  // «Атмосфера зон»: the mist of a swamp is made by the zone controller, which reports through its owner.
+  // "Zone atmosphere" («Атмосфера зон»): the mist of a swamp is made by the zone controller, which reports through its owner.
   const beforeZone = atmosphere.objectsRevision;
   atmosphere.setProfile({ ambientMotes: true, zoneAtmosphere: true, zoneStrength: 1 });
   const swamp = { groundAt: () => 10, liquidAt: () => ({ height: 11, type: 0x01 }) };

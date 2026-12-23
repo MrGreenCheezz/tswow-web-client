@@ -1617,7 +1617,7 @@ export class FrameXmlDomRenderer {
    * showed a `difference` square staying white through the whole chain. So the group is the button
    * itself, whose backdrop is transparent for a `CharSelectCharacterButtonTemplate` — it declares no
    * `<NormalTexture>` at all, only the highlight — and adding to nothing leaves the opaque black
-   * plate on screen. That is the owner's «чёрная окантовка».
+   * plate on screen. That is the owner's "black edging".
    *
    * **What the filter does.** `feColorMatrix` writes the luminance into alpha, and `feComposite`
    * intersects that with the picture's own alpha, so coverage becomes `α · luminance` and the colour
@@ -1805,7 +1805,7 @@ export class FrameXmlDomRenderer {
     if (!rendered || !element || typeof element.offsetWidth !== "number") return undefined;
     // A string sized by its text, asked between its `SetText` and the next paint, would answer the
     // width of the text the page still shows. Width 0 hands the question to the bridge, whose text
-    // measure reads the new string in its own font: measured on the stock chat box, «Шепнуть Bob:»
+    // measure reads the new string in its own font: measured on the stock chat box, «Шепнуть Bob:» (whisper)
     // answered the previous header's 49 while `GetStringWidth` was already right, and
     // `ChatEdit_UpdateHeader`'s `SetTextInsets(15 + header:GetWidth(), …)` put the text over it.
     if (frame.type === "FontString" && this.textPending(rendered) && !horizontallyPinned(frame)) {
@@ -1935,7 +1935,7 @@ export class FrameXmlDomRenderer {
       // subtree it parks without writing it, so a child that was *shown* when its ancestor was
       // hidden and was hidden itself meanwhile still has `hidden=false` in the page. Once the
       // ancestor is revealed nothing else would write it, and the child stayed on screen with its
-      // old text. Measured on the stock GameTooltip: after `Hide()` the next `SetText("Тестовый")`
+      // old text. Measured on the stock GameTooltip: after `Hide()` the next `SetText("Test")`
       // clears and hides TextLeft2..8 while the tooltip is hidden, and the DOM still painted
       // "Stale line 1..6" and "SpellID: 81830" under the new title — the owner's player tooltip
       // with item lines under it. Only the bit is written: the subtree stays parked, its textures
@@ -2355,11 +2355,12 @@ export class FrameXmlDomRenderer {
         const key = (event as KeyboardEvent).key;
         if (key === "Enter") {
           this.#bridge?.fireScript(frame, "OnEnterPressed");
-          // 26.10 (owner: «Enter сбрасывает пароль»): the press is the box's, as in the client. The script may open a
-          // dialog whose button the accessibility layer focuses at once (AccountLogin_Login → «Соединение…» or
-          // «Введите пароль.»), and the browser then sent the same press, as a keypress, to that button: the login was
-          // cancelled the instant it began, after AccountLogin_Login had already emptied the password. A one-line box
-          // has nothing else to do with Enter; a multi-line one keeps its new line.
+          // 26.10 (owner: "Enter clears the password"): the press is the box's, as in the client. The script may open a
+          // dialog whose button the accessibility layer focuses at once (AccountLogin_Login → «Соединение…»
+          // (connecting) or «Введите пароль.», enter the password), and the browser then sent the same press, as a
+          // keypress, to that button: the login was cancelled the instant it began, after AccountLogin_Login had
+          // already emptied the password. A one-line box has nothing else to do with Enter; a multi-line one keeps its
+          // new line.
           if (!multiLine) (event as KeyboardEvent & { preventDefault?: () => void }).preventDefault?.();
         } else if (key === "Escape") {
           this.#bridge?.fireScript(frame, "OnEscapePressed");
@@ -2380,9 +2381,10 @@ export class FrameXmlDomRenderer {
           // (AutoCompleteEditBox_OnTabPressed keeps the caret and walks its list; a box without the
           // script ignores it), so the browser does not carry the caret off to another node now that
           // no modal trap holds it. The login screens keep field-to-field Tab (NativeAppShell.ts).
-          // 26.10 (owner: «табуляция не работает»): a box with its own OnTabPressed owns the press on the login screens
-          // too — AccountLoginAccountEdit's moves the caret to the password, and the browser then carried it on to the
-          // next node in the page (a button). Only a box without the script keeps the browser's field-to-field walk.
+          // 26.10 (owner: "tabulation does not work"): a box with its own OnTabPressed owns the press on the login
+          // screens too — AccountLoginAccountEdit's moves the caret to the password, and the browser then carried it on
+          // to the next node in the page (a button). Only a box without the script keeps the browser's field-to-field
+          // walk.
           if (this.#dialogs === "modeless" || this.#bridge?.hasScript(frame, "OnTabPressed") === true) {
             (event as KeyboardEvent & { preventDefault?: () => void }).preventDefault?.();
           }
@@ -3584,7 +3586,7 @@ export class FrameXmlDomRenderer {
    * | `Glue-Panel-Button-Up` (normal, for scale) | the same buttons | 41 / 5 / 5 | 155 | 12 % |
    *
    * So an opaque near-black plate was painted over the whole of every dialog button and every realm
-   * row, always — "чёрные кнопки без материала" — while the picture that carries the material
+   * row, always — "black buttons without material" — while the picture that carries the material
    * underneath it is the one with real transparency in it.
    *
    * The highlight is left to CSS `:hover` rather than to a hover flag here: a pointer that enters a
@@ -4283,7 +4285,7 @@ export class FrameXmlDomRenderer {
     // between them (`paintEdgeStrips`), as the client tiles a side from one corner to the next. Drawn
     // as layers of the same node they ran the whole length, under the corners: a corner piece is
     // transparent outside its curve (Glue-Tooltip-Border's TOPLEFT has empty first rows and columns),
-    // so the straight sides showed through past every rounded corner — the login fields' «края».
+    // so the straight sides showed through past every rounded corner — the login fields' "edges".
     const layers: { image: string; position: string; size: string; repeat: string }[] = [];
     if (edges && backdrop.edgeSize > 0) {
       const edge = px(backdrop.edgeSize);
@@ -4425,8 +4427,8 @@ export class FrameXmlDomRenderer {
       const hasWidth = (numberValue(frame.attributes["width"]) ?? 0) > 0;
       // A box that holds a single line never wraps, `wordWrap` or not: the client lays out as many
       // lines as fit the height and truncates the last with "…". Stock UIDropDownMenu sets its text
-      // 155 wide and 10 high in GameFontHighlightSmall (10 px), and «Случайное подземелье Burning
-      // Crusade» was drawn on two lines, over the dropdown's art.
+      // 155 wide and 10 high in GameFontHighlightSmall (10 px), and «Случайное подземелье Burning Crusade»
+      // (random Burning Crusade dungeon) was drawn on two lines, over the dropdown's art.
       const fontHeight = numberValue(frame.attributes["fontHeight"]) ?? style?.height;
       const declaredHeight = numberValue(frame.attributes["height"]);
       const oneLine = declaredHeight !== undefined && declaredHeight > 0 && fontHeight !== undefined
@@ -4448,7 +4450,7 @@ export class FrameXmlDomRenderer {
       // …and a box of several lines shows the lines it holds, the last one ending in "…". The browser
       // drew the rest below the box, over the next widget: measured on the rich route,
       // `LootButton2Text` (93x38 in GameFontNormal, 12 px; LootFrame.xml:19-21) wrapped «Огромный
-      // флакон с лечебным зельем» to four lines and painted «зельем» over `LootButton3`.
+      // флакон с лечебным зельем» (a long potion name) to four lines and painted «зельем» over `LootButton3`.
       //
       // `-webkit-line-clamp` is the clamp this Chrome has: an unprefixed `line-clamp: 3` left the box
       // `display: block` and every line painted. Measured in it: with `display: -webkit-box` and a
@@ -4529,7 +4531,7 @@ export class FrameXmlDomRenderer {
    * never wider than the screen.
    *
    * This used to be a fixed box from the C-method's per-character estimate (7 units a character):
-   * measured on the dev page, the 14px header «Боевой крик» is 82 units against an estimate of 77,
+   * measured on the dev page, the 14px header «Боевой крик» (Battle Shout) is 82 units against an estimate of 77,
    * so a buff tooltip's title wrapped inside a 101-unit box, and every line had
    * `overflow-wrap: anywhere`, so it broke mid-word — «SpellID:» came out 16 units wide and four
    * lines tall. Now the box is sized by the browser from the rows themselves:
@@ -4724,7 +4726,7 @@ export class FrameXmlDomRenderer {
    *
    * Left to the page, the label was an inline run inside a `<button>`, and the user-agent centres
    * those whatever the font says. Measured on the stock chat menu (`UIMenuButtonTemplate`, whose
-   * `<NormalFont>` is `GameFontNormalLeft`): «Сказать» was drawn centred at x = 95 in a button
+   * `<NormalFont>` is `GameFontNormalLeft`): «Сказать» (say) was drawn centred at x = 95 in a button
    * spanning 50…189, where the client starts it at the button's left edge.
    *
    * Only a button with a width of its own is spanned: a sizeless one keeps the label in flow, which
@@ -4734,7 +4736,7 @@ export class FrameXmlDomRenderer {
    * Either way it is stacked where a template's `<ButtonText>` draws: OVERLAY, over the button's
    * Normal/Pushed/Disabled textures (ARTWORK, 300) and under the HIGHLIGHT one (500). With no stacking
    * of its own the span lay under them: measured on the rich route, UIPanelButtonGrayTemplate's
-   * «Удалить» (MacroDeleteButton) and «По умолчанию» (KeyBindingFrameDefaultButton) were blank grey
+   * «Удалить» (delete, MacroDeleteButton) and «По умолчанию» (defaults, KeyBindingFrameDefaultButton) were blank grey
    * plates. Only a label that carries text is positioned: 2,587 buttons draw on the rich route, and
    * an empty span needs no paint layer of its own.
    */
@@ -5793,7 +5795,7 @@ function inlinePixel(value: unknown): number | undefined {
  *
  * Both halves of the owner's realm dialog are this one error:
  *
- * - «Выбор мира» is a FontString anchored `point="TOP" relativeTo="RealmListHeader"`
+ * - «Выбор мира» (realm list) is a FontString anchored `point="TOP" relativeTo="RealmListHeader"`
  *   (`RealmList.xml:352`), and `RealmListHeader` is itself anchored `point="TOP"` — so the title was
  *   placed against a centre that was **+128** units off, half of the header plate's declared 256,
  *   and sat to the right of the notch the plate is cut for.
@@ -5842,8 +5844,8 @@ function centringShift(node: HTMLElement, width = node.offsetWidth, height = nod
  *
  * Measured on the owner's live corpus (3,298 widgets): of **853** anchors that name a frame other
  * than the anchored one's own parent, **13** point at a frame that is not inside that parent — and
- * one of them is the login screen's "Запомнить логин и пароль", a FontString the module declares
- * inside an anonymous, sizeless `<Frame>` (`AccountLogin.xml:631`) while anchoring it to the
+ * one of them is the login screen's «Запомнить логин и пароль» (remember login and password), a FontString the module
+ * declares inside an anonymous, sizeless `<Frame>` (`AccountLogin.xml:631`) while anchoring it to the
  * checkbox two branches over. With nothing to measure it degraded to its parent's own edge, and
  * that parent is a 0x0 box at the origin: the label rendered as a sliver in the screen's top-left
  * corner.

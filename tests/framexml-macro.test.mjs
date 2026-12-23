@@ -59,7 +59,7 @@ test("Lua positions close the store's gaps: account 1..N, character 37..36+M, in
 test("CreateMacro takes the lowest free slot of its set and answers its position; EditMacro keeps what it is not given", async () => {
   const { model: macros, store, events } = model([{ index: 2, name: "A", body: "/a" }]);
   // The stock popup: CreateMacro(name, selectedIcon, nil, perCharacter).
-  // Slot 1 is free; by name (5.37, Wow.exe's order) «Новый» comes after «A», at position 2.
+  // Slot 1 is free; by name (5.37, Wow.exe's order) «Новый» ("new") comes after «A», at position 2.
   assert.equal(macros.create("Новый", 2, undefined, false), 2);
   assert.deepEqual(store.list().map((macro) => [macro.index, macro.name, macro.icon]),
     [[1, "Новый", "Interface\\Icons\\Ability_Defend"], [2, "A", undefined]]);
@@ -291,7 +291,7 @@ test("/dbc/macro-icons is origin-protected, versioned and served from the active
 test("the canned fixture: three macros over a gap and six icons, placements recorded", () => {
   const canned = createCannedFrameXmlMacros();
   assert.deepEqual(canned.model.counts(), [2, 1]);
-  assert.deepEqual(canned.model.info(1), ["Привет", MACRO_DEFAULT_ICON, "/say Привет!\n/wave"], "5.37: Привет sorts before Рывок");
+  assert.deepEqual(canned.model.info(1), ["Привет", MACRO_DEFAULT_ICON, "/say Привет!\n/wave"], "5.37: «Привет» sorts before «Рывок»");
   assert.equal(canned.model.iconCount(), 6);
   canned.model.pickup(37);
   canned.model.placeCursor(5);

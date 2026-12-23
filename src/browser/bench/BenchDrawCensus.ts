@@ -1,7 +1,7 @@
 import type * as THREE from "three";
 
 /**
- * 25.10 (12.10): what the draws of one frame could merge into («объединяй одинаковые объекты в один вызов»).
+ * 25.10 (12.10): what the draws of one frame could merge into ("merge identical objects into one call").
  *
  * Every draw three submits for the frame is noted (object, geometry, material, the group's range) and
  * grouped by what it is: a building's room, a doodad and why it is not instanced, a bucket, a unit. For

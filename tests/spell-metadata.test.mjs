@@ -46,7 +46,7 @@ async function loadOne(payload) {
   }
 }
 
-test("К1 the guard refuses a record from before the rank key existed", async () => {
+test("K-1 the guard refuses a record from before the rank key existed", async () => {
   assert.equal((await loadOne([fireball])).get(133).spellClassMask.length, 3);
 
   // The response cache is an hour long, so a browser can be handed the previous shape by its own
@@ -63,8 +63,8 @@ test("К1 the guard refuses a record from before the rank key existed", async ()
   const { displayInStanceBar, ...withoutStances } = fireball;
   await assert.rejects(loadOne([withoutStances]), /invalid data/);
   await assert.rejects(loadOne([{ ...fireball, stanceBarOrder: 1.5 }]), /invalid data/);
-  // 11.10: -1 is Spell.dbc's own value on 66 stock rows (14185 «Подготовка», 16511 «Кровоизлияние»,
-  // 483 «Изучение»…). Refused, it took the whole batch with it: a rogue's talent tree had no icons.
+  // 11.10: -1 is Spell.dbc's own value on 66 stock rows (14185 «Подготовка» (Preparation), 16511 «Кровоизлияние» (Hemorrhage),
+  // 483 «Изучение» (Learning)…). Refused, it took the whole batch with it: a rogue's talent tree had no icons.
   assert.equal((await loadOne([{ ...fireball, stanceBarOrder: -1 }])).get(133)?.stanceBarOrder, -1);
   await assert.rejects(loadOne([{ ...fireball, bonusActionBarOffset: -1 }]), /invalid data/);
   await assert.rejects(loadOne([{ ...fireball, bonusActionBarOffset: 1.5 }]), /invalid data/);
@@ -327,13 +327,13 @@ test("served usability columns on the dataset's rogue, warrior and druid rows", 
   const { loadSpellMetadata } = await import("../dist/code/gateway/SpellMetadata.js");
   const spells = await loadSpellMetadata(dbcDirectory);
   const ambush = spells.get(8676);
-  assert.deepEqual(ambush?.shapeshiftMask, [0x20000000, 0], "Внезапный удар: form 30 (stealth)");
+  assert.deepEqual(ambush?.shapeshiftMask, [0x20000000, 0], "Ambush: form 30 (stealth)");
   assert.deepEqual(ambush?.shapeshiftExclude, [0, 0]);
-  assert.equal(spells.get(7384)?.shapeshiftMask?.[0], 0x10000, "Превосходство: form 17 (Battle Stance)");
-  assert.equal(spells.get(1784)?.shapeshiftFormFlags, 1, "Незаметность: a stance-type form");
+  assert.equal(spells.get(7384)?.shapeshiftMask?.[0], 0x10000, "Overpower: form 17 (Battle Stance)");
+  assert.equal(spells.get(1784)?.shapeshiftFormFlags, 1, "Stealth: a stance-type form");
   assert.equal(spells.get(1784)?.auraInterruptFlags, 146436);
-  assert.equal(spells.get(2457)?.shapeshiftFormFlags, 7, "Боевая стойка");
-  assert.equal(spells.get(768)?.shapeshiftFormFlags, 760, "Облик кошки: a shapeshift (no 0x1)");
+  assert.equal(spells.get(2457)?.shapeshiftFormFlags, 7, "Battle Stance");
+  assert.equal(spells.get(768)?.shapeshiftFormFlags, 760, "Cat Form: a shapeshift (no 0x1)");
   assert.deepEqual(spells.get(768)?.shapeshiftExclude, [0x40000002, 0]);
   for (const id of [8676, 1784, 768]) {
     const masks = spells.get(id)?.effectSpellClassMask;
@@ -345,7 +345,7 @@ test("served usability columns on the dataset's rogue, warrior and druid rows", 
     }
   }
   // An aura-state row: Execute (5308) asks the target's HEALTHLESS_20_PERCENT state.
-  assert.equal(spells.get(5308)?.targetAuraState, 2, "Казнь");
+  assert.equal(spells.get(5308)?.targetAuraState, 2, "Execute");
 });
 }
 
@@ -410,8 +410,8 @@ test("served v=16 columns match Spell.dbc on every row; the shaman's totems land
     assert.deepEqual([3599, 8071, 5394, 8512].map(slot), [0x1, 0x2, 0x4, 0x8], "fire, earth, water, air");
     assert.ok(totems > 50, `${totems} totem spells file into a slot`);
   }
-  assert.equal(slot(66842), 0, "Зов стихий summons no totem of its own");
-  assert.equal(slot(133), 0, "Огненный шар");
+  assert.equal(slot(66842), 0, "Call of the Elements summons no totem of its own");
+  assert.equal(slot(133), 0, "Fireball");
   const sourceDirectory = dbcDirectory.replace(/[\\/]dbc[\\/]?$/, "/dbc_source");
   const source = await openDbcFile(sourceDirectory, "Spell").catch(() => undefined);
   if (source) {
@@ -420,22 +420,22 @@ test("served v=16 columns match Spell.dbc on every row; the shaman's totems land
       stock.set(source.id(row), spellTotemSlotMask(source.int(row, "AttributesExG"),
         [source.int(row, "RequiredTotemCategoryID", 0), source.int(row, "RequiredTotemCategoryID", 1)]));
     }
-    assert.equal(stock.get(3599), 0x1, "Опаляющий тотем: fire");
-    assert.equal(stock.get(8071), 0x2, "Тотем каменной кожи: earth");
-    assert.equal(stock.get(5394), 0x4, "Тотем исцеляющего потока: water");
-    assert.equal(stock.get(8512), 0x8, "Тотем неистовства ветра: air");
+    assert.equal(stock.get(3599), 0x1, "Searing Totem: fire");
+    assert.equal(stock.get(8071), 0x2, "Stoneskin Totem: earth");
+    assert.equal(stock.get(5394), 0x4, "Healing Stream Totem: water");
+    assert.equal(stock.get(8512), 0x8, "Windfury Totem: air");
     assert.ok([...stock.values()].filter((mask) => mask !== 0).length > 50, "the stock totems");
   }
   assert.ok(totems >= 0);
   // PreventionType 1 is what Wow.exe 0x007262e0 calls interruptible: a magic cast, not a melee strike.
-  assert.equal(metadata.get(133).preventionType, 1, "Огненный шар");
-  assert.equal(metadata.get(78).preventionType, 2, "Удар героя");
+  assert.equal(metadata.get(133).preventionType, 1, "Fireball");
+  assert.equal(metadata.get(78).preventionType, 2, "Heroic Strike");
   assert.equal(metadata.get(133).dmgClass, 1);
   assert.equal(metadata.get(78).dmgClass, 2);
-  assert.equal(metadata.get(75).dmgClass, 3, "Автоматическая стрельба");
+  assert.equal(metadata.get(75).dmgClass, 3, "Auto Shot");
   // The interrupts and silences the player's book feeds into notInterruptible's masks.
-  assert.ok(metadata.get(1766).effects.includes(68), "Пинок: SPELL_EFFECT_INTERRUPT_CAST");
-  assert.ok(metadata.get(15487).effectAura.includes(27), "Безмолвие: SPELL_AURA_MOD_SILENCE");
+  assert.ok(metadata.get(1766).effects.includes(68), "Kick: SPELL_EFFECT_INTERRUPT_CAST");
+  assert.ok(metadata.get(15487).effectAura.includes(27), "Silence: SPELL_AURA_MOD_SILENCE");
 });
 
 test("the browser refuses a v=16 field that is not what it says", async () => {
@@ -519,12 +519,12 @@ function spell(id, columns) {
 }
 // The dataset's own values (Spell.dbc, SummonProperties.dbc, read 2026-10-04).
 const SPELLS = [
-  spell(133, { 71: 2, 72: 6, 205: 133, 206: 1500 }), // Огненный шар
-  spell(45469, { 71: 6, 205: 0, 206: 1500 }), // Удар смерти: category 0 with a time
-  spell(48941, { 71: 65, 205: 38, 206: 1500 }), // Аура благочестия: category 38
-  spell(7744, { 71: 6, 72: 6, 73: 6, 205: 133, 206: 0 }), // Воля Отрекшихся: 133 without a time
-  spell(3599, { 71: 28, 113: 63, 205: 133, 206: 1000 }), // Опаляющий тотем → SummonProperties 63
-  spell(49206, { 71: 28, 72: 6, 73: 64, 113: 209, 205: 133, 206: 1500 }), // Призыв горгульи → 209
+  spell(133, { 71: 2, 72: 6, 205: 133, 206: 1500 }), // «Огненный шар» (Fireball)
+  spell(45469, { 71: 6, 205: 0, 206: 1500 }), // «Удар смерти» (Death Strike): category 0 with a time
+  spell(48941, { 71: 65, 205: 38, 206: 1500 }), // «Аура благочестия» (Devotion Aura): category 38
+  spell(7744, { 71: 6, 72: 6, 73: 6, 205: 133, 206: 0 }), // «Воля Отрекшихся» (Will of the Forsaken): 133 without a time
+  spell(3599, { 71: 28, 113: 63, 205: 133, 206: 1000 }), // «Опаляющий тотем» (Searing Totem) → SummonProperties 63
+  spell(49206, { 71: 28, 72: 6, 73: 64, 113: 209, 205: 133, 206: 1500 }), // «Призыв горгульи» (Summon Gargoyle) → 209
   spell(4242, { 71: 6, 72: 28, 114: 9999 }), // a summon in the second effect naming no row
 ];
 const SUMMON_PROPERTIES = [[63, 1, 0, 4, 1, 2], [209, 1, 0, 7, 0, 512], [1021, 1, 0, 0, 0, 512], [61, 1, 0, -1, 0, 0]];
@@ -634,12 +634,12 @@ test("served v=17 columns match Spell.dbc and SummonProperties.dbc on every row 
   assert.ok(rows >= 49_839, `${rows} rows`);
   assert.ok(summons > 2_000, `${summons} summon rows`);
   const at = (id) => metadata.get(id);
-  assert.deepEqual([at(7744).startRecoveryCategory, at(7744).startRecoveryTime], [133, 0], "Воля Отрекшихся");
-  assert.deepEqual([at(45469).startRecoveryCategory, at(45469).startRecoveryTime], [0, 1500], "Удар смерти");
-  assert.equal(at(48941).startRecoveryCategory, 38, "Аура благочестия");
-  assert.equal(at(3599).summonProperties[0].title, 4, "Опаляющий тотем: «Тотем»");
-  assert.equal(at(58833).summonProperties[0].title, 0, "Зеркальное изображение: no title line");
-  assert.equal((at(33395).attributes[4] & 0x20), 0x20, "Холод: AttributesEx4 0x20 (11.02-D)");
+  assert.deepEqual([at(7744).startRecoveryCategory, at(7744).startRecoveryTime], [133, 0], "Will of the Forsaken");
+  assert.deepEqual([at(45469).startRecoveryCategory, at(45469).startRecoveryTime], [0, 1500], "Death Strike");
+  assert.equal(at(48941).startRecoveryCategory, 38, "Devotion Aura");
+  assert.equal(at(3599).summonProperties[0].title, 4, "Searing Totem: «Тотем» (Totem)");
+  assert.equal(at(58833).summonProperties[0].title, 0, "Mirror Image: no title line");
+  assert.equal((at(33395).attributes[4] & 0x20), 0x20, "Freeze: AttributesEx4 0x20 (11.02-D)");
 });
 
 test("the browser asks v=19; a batch without v=19's category is asked once more past the cache", async () => {

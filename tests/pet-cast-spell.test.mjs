@@ -251,8 +251,8 @@ test("11.02-BCD review: a possessed unit by its creator casts too; a charmed or 
 
 // L13 (04.10), 11.02-D: Wow.exe 0x005d4210 takes its own cast path (0x0080cce0 → CMSG_PET_CAST_SPELL) also for a
 // spell whose AttributesEx4 has 0x20 (record +0x20; SPELL_ATTR4_UNK5, SharedDefines.h:560), whatever the bar's
-// unit. 76 rows of the dataset's Spell.dbc carry it — Холод 33395 (the water elemental), Огненный ливень 19474,
-// Движение 30012… — mostly area spells, which the realm never casts from CMSG_PET_ACTION (an area-enemy target
+// unit. 76 rows of the dataset's Spell.dbc carry it — «Холод» (Freeze) 33395 (the water elemental), «Огненный ливень» (Rain of Fire) 19474,
+// «Движение» (Move) 30012… — mostly area spells, which the realm never casts from CMSG_PET_ACTION (an area-enemy target
 // returns early, PetHandler.cpp:290-294) and does cast from CMSG_PET_CAST_SPELL (InitExplicitTargets sets the
 // destination at the unit target, Spell.cpp:709-719). The rows come from `/dbc/spells` (`attributes`, v=14).
 test("L13 11.02-D: a pet's AttributesEx4 0x20 spell goes out as CMSG_PET_CAST_SPELL; the rest keep CMSG_PET_ACTION", async () => {
@@ -265,7 +265,7 @@ test("L13 11.02-D: a pet's AttributesEx4 0x20 spell goes out as CMSG_PET_CAST_SP
   const { client, connection } = await barClient(PET, [attack, 0, 0, bite, freeze]);
   const attributes = new Map([[FREEZE, [0, 0, 0, 0, 0xa0, 0, 0, 0]], [BITE, [0, 0, 0, 0, 0, 0, 0, 0]]]);
   setPetSpellAttributesSource((id) => attributes.get(id));
-  // L13-review 11.02-D: Холод lands on a point (Targets 0x40); the selection is an enemy the player may attack.
+  // L13-review 11.02-D: «Холод» (Freeze) lands on a point (Targets 0x40); the selection is an enemy the player may attack.
   setPetSpellPlacementSource({ targets: (id) => (id === FREEZE ? 0x40 : 0), attackable: (guid) => guid === ENEMY });
   try {
     client.usePetSlot(4);
@@ -274,7 +274,7 @@ test("L13 11.02-D: a pet's AttributesEx4 0x20 spell goes out as CMSG_PET_CAST_SP
     client.castPetSpell(FREEZE, ACT_ENABLED);
     assert.deepEqual(connection.sent.map((packet) => packet.opcode),
       [OPCODES.CMSG_PET_CAST_SPELL, OPCODES.CMSG_PET_ACTION, OPCODES.CMSG_PET_ACTION, OPCODES.CMSG_PET_CAST_SPELL],
-      "Холод from the bar and from the book; Укус and the order as before");
+      "Freeze from the bar and from the book; Bite and the order as before");
     const cast = new PacketReader(connection.sent[0].payload);
     assert.deepEqual([cast.u64(), cast.u8() >= 0, cast.u32(), cast.u8(), cast.u32(), cast.packedGuid()],
       [PET, true, FREEZE, 0, 0x2, ENEMY], "from the pet, at the selection (the realm puts the destination there)");
@@ -305,13 +305,13 @@ test("L13 11.02-D: a pet's AttributesEx4 0x20 spell goes out as CMSG_PET_CAST_SP
 // (Targets & TARGET_FLAG_DEST_LOCATION) on whatever unit the packet names, or on the pet when it names none
 // (Spell::InitExplicitTargets, Spell.cpp:709-719). Wow.exe arms a reticle for such a spell (0x0080cce0); this client
 // has none for pet spells, so a press that names no unit the player may attack keeps CMSG_PET_ACTION — the realm drops
-// that one for an area-enemy spell (PetHandler.cpp:290-294), exactly as before L13 — rather than dropping Холод at a
+// that one for an area-enemy spell (PetHandler.cpp:290-294), exactly as before L13 — rather than dropping Freeze at a
 // friend's feet or on the pet (a neutral pull, a broken polymorph, a PvP flag nobody aimed).
 test("L13-review 11.02-D: an ordinary pet's ground spell goes out only at a unit the player may attack", async () => {
   const { setPetSpellAttributesSource, setPetSpellPlacementSource, petSpellCastsAsUnitAt } =
     await import("../dist/code/world/PetCastSpell.js");
-  const FREEZE = 33395; // Холод: Targets 0x40, ImplicitTargetA 16/16 (TARGET_UNIT_DEST_AREA_ENEMY)
-  const SELF_SPELL = 45322; // «Призыв питомца»: the bit, Targets 0, TARGET_UNIT_CASTER — no point to place
+  const FREEZE = 33395; // «Холод» (Freeze): Targets 0x40, ImplicitTargetA 16/16 (TARGET_UNIT_DEST_AREA_ENEMY)
+  const SELF_SPELL = 45322; // «Призыв питомца» (summon pet): the bit, Targets 0, TARGET_UNIT_CASTER — no point to place
   const FRIEND = 0xf130_0000_0000_0099n;
   const freeze = packPetAction(FREEZE, ACT_ENABLED);
   const selfSpell = packPetAction(SELF_SPELL, ACT_ENABLED);

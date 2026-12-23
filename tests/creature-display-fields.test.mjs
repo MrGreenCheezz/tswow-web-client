@@ -6,7 +6,7 @@ import { parseCreatureModelMetadata } from "../dist/code/gateway/CreatureModelMe
 import { openDbc } from "../dist/code/gateway/Dbc.js";
 import { creatureGeosetDataGeosets } from "../dist/code/browser/units/CreatureGeosetData.js";
 
-// 6.11а (line A7a): three CreatureDisplayInfo columns the gateway now publishes. The numbers are the
+// 6.11a (line A7a): three CreatureDisplayInfo columns the gateway now publishes. The numbers are the
 // dataset's own (`.runtime/re-2026-10-05/A7a-A/probe-display-fields.mjs`): 1,264 displays with
 // CreatureModelAlpha ≠ 255 (146 is 128), 39 with CreatureGeosetData (25748 is 0x1111), 560 with
 // ParticleColorID (110 is 290), seven with alpha 0 (5125 among them).
@@ -27,7 +27,7 @@ function displays() {
   return parsed;
 }
 
-test("6.11а a translucent display carries its alpha; an opaque one carries none of the three", withDataset, () => {
+test("6.11a a translucent display carries its alpha; an opaque one carries none of the three", withDataset, () => {
   const ghost = displays().get(146);
   assert.ok(ghost, "display 146 exists");
   assert.ok(Math.abs(ghost.alpha - 128 / 255) < 1e-9, `alpha ${ghost.alpha}`);
@@ -39,12 +39,12 @@ test("6.11а a translucent display carries its alpha; an opaque one carries none
   }
 });
 
-test("6.11а geoset data and particle colour pass through as numbers", withDataset, () => {
+test("6.11a geoset data and particle colour pass through as numbers", withDataset, () => {
   assert.equal(displays().get(25748)?.geosetData, 0x1111);
   assert.equal(displays().get(110)?.particleColor, 290);
 });
 
-test("6.11а the counts match the census", withDataset, () => {
+test("6.11a the counts match the census", withDataset, () => {
   let alpha = 0;
   let geoset = 0;
   let particle = 0;
@@ -64,7 +64,7 @@ test("6.11а the counts match the census", withDataset, () => {
   assert.ok(particle >= 1 && particle <= 560, `particle colours ${particle}`);
 });
 
-test("6.11а the nibble reading: lowest nibble is group 1, zero selects nothing, up to eight groups", () => {
+test("6.11a the nibble reading: lowest nibble is group 1, zero selects nothing, up to eight groups", () => {
   assert.deepEqual(creatureGeosetDataGeosets(0x1111), [101, 201, 301, 401]);
   assert.deepEqual(creatureGeosetDataGeosets(0x1213), [103, 201, 302, 401]);
   assert.deepEqual(creatureGeosetDataGeosets(0x22222211), [101, 201, 302, 402, 502, 602, 702, 802]);
@@ -76,7 +76,7 @@ test("6.11а the nibble reading: lowest nibble is group 1, zero selects nothing,
 // IronDwarf.m2's geosets, from the census (`probe-geosets.mjs`, 05.10) — the one model all 39 wear.
 const IRON_DWARF_GEOSETS = new Set([0, 101, 102, 103, 104, 201, 202, 301, 302, 303, 401, 402]);
 
-test("6.11а every one of the 39 displays decodes to geosets IronDwarf carries", withDataset, () => {
+test("6.11a every one of the 39 displays decodes to geosets IronDwarf carries", withDataset, () => {
   let checked = 0;
   for (const metadata of displays().values()) {
     if (metadata.geosetData === undefined) continue;

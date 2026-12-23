@@ -17,7 +17,7 @@ test("the gateway's lock table carries every non-empty LockType CursorName", wit
   const data = await loadLockData(dbcDirectory);
   // Every non-empty CursorName of the dataset's LockType.dbc, read here with the tools' own reader;
   // the empty ones are left out. The base dataset (08.10) has 21 rows and the four stock names; the
-  // install with modules also had its own 1000 «Лесозаготовка» → Mine.
+  // install with modules also had its own 1000 «Лесозаготовка» (lumbering) → Mine.
   const { openDbcFile } = await import("../tools/dbc.mjs");
   const table = await openDbcFile(dbcDirectory, "LockType");
   const expected = {};

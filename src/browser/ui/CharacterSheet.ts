@@ -58,7 +58,7 @@ function section(title: string, lines: HTMLElement[]): HTMLElement {
 }
 
 /**
- * The two slots this window offers a module (М7), and the window itself for a `class:` entry.
+ * The two slots this window offers a module (M-7), and the window itself for a `class:` entry.
  *
  * Both hosts are made once and kept, and the stats one is not touched by a redraw at all.
  * `showCharacterSheet` runs once a frame — `renderInventory` calls it above its own signature
@@ -76,7 +76,8 @@ const characterFooter = slotElement("character-window/footer");
 const drawStats = slotSiblings(characterStats, characterStatsHost);
 
 /**
- * 4.03: the sheet's three controls — «Отображать шлем», «Отображать плащ» and the title picker.
+ * 4.03: the sheet's three controls — "Show helm" («Отображать шлем»), "Show cloak" («Отображать плащ») and the title
+ * picker.
  *
  * They live outside the box `drawStats` rebuilds every frame, for the reason the slot hosts above do:
  * a control removed and re-inserted sixty times a second loses focus, and an open `<select>` closes.

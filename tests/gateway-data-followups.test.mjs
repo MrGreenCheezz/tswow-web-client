@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { createServer } from "node:http";
 import test from "node:test";
 
-// The gateway columns the 30.09 follow-ups wait for (docs/WORK_PLAN.ru.md 1.14, 1.15, 2.05, 10.08):
+// The gateway columns the 30.09 follow-ups wait for (docs/WORK_PLAN.md 1.14, 1.15, 2.05, 10.08):
 // ChrClasses.Flags/SpellClassSet on `/dbc/character-creation?v=4`, SpellItemEnchantment.Flags on
 // `/dbc/item-enchantments?v=2`, the friendly range, implicit targets and attributes on
 // `/dbc/spells?v=14`, and `/dbc/realm-categories?v=1`. Synthetic WDBC images only; nothing here talks

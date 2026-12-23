@@ -243,7 +243,7 @@ test("a category lists its earned rows first, one step per chain, this faction o
     assert.deepEqual(achievementRows(boot), [
       "20-й уровень|9/03/26", "Деньги-деньги, дребеденьги|9/12/26", "Пожалуйте бриться!|9/05/26",
       "Можно мне его оставить?|9/07/26", "30-й уровень|", "Кому зуботычину?|", "Деньги-деньги, дребеденьги|",
-    ], "earned first (the last earned step of each chain), then the first open step; 10-й and 40-80-й уровень are folded away");
+    ], "earned first (the last earned step of each chain), then the first open step; levels 10 and 40-80 are folded away");
     assert.deepEqual(lua(boot, "local n, done = GetCategoryNumAchievements(92) local all, alldone = GetCategoryNumAchievements(92, true) return n, done, all, alldone", 4),
       [8, 4, 17, 5], "eight shown (the Horde dragonhawk is not), seventeen in the chains");
     // The Incomplete filter indexes past the earned rows (AchievementFrame_GetCategoryNumAchievements_Incomplete).
@@ -401,7 +401,7 @@ test("tracking an achievement puts it in the WatchFrame and a criterion update r
   }
 });
 
-test("«Сравнить достижения» asks the server and fills the comparison when the answer lands", withClient, async () => {
+test("«Сравнить достижения» (Compare Achievements) asks the server and fills the comparison when the answer lands", withClient, async () => {
   const loaded = await load();
   const { boot, seam } = loaded;
   try {
@@ -561,7 +561,7 @@ test("a progress-bar achievement with hidden criteria draws one bar", withClient
   const loaded = await load();
   const { boot, seam } = loaded;
   try {
-    // «Хранитель мудрости Восточных королевств» as the dataset has it: ACHIEVEMENT_FLAG_SUMM|BAR, every
+    // «Хранитель мудрости Восточных королевств» (Loremaster of Eastern Kingdoms) as the dataset has it: ACHIEVEMENT_FLAG_SUMM|BAR, every
     // criterion hidden (COMPLETE_QUESTS_IN_ZONE, flags PROGRESS_BAR|HIDDEN, quantity 700); three zones here.
     const rows = JSON.parse(JSON.stringify(FRAMEXML_ACHIEVEMENT_CANNED_CATALOG));
     rows.achievements.push([1676, -1, -1, 0, "Хранитель мудрости Восточных королевств", "Выполните 700 заданий в Восточных королевствах.",

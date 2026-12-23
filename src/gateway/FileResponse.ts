@@ -1,6 +1,6 @@
 /**
  * Serving a published cache file with a validator taken from `stat`, not from its bytes (10.21 a,
- * mechanism М-A10-2).
+ * mechanism M-A10-2).
  *
  * `respondRevalidated` read the whole file and hashed it with SHA-1 on every request, including the
  * ones it then answered 304: a 304 for HumanMale's 9.4 MB animation sidecar cost 8.8 ms of the

@@ -754,7 +754,7 @@ const NATIVE_CHAT_HIDE_SELECTOR = [
  * 0 12px padding, dark fill, the gold `:focus-visible` ring) made ChatFrame1EditBox's field a
  * 188x22 pill at 202,808 inside its 527x38 box, clipping the typed text, once that box became the
  * only chat input (measured on the index.html route). `padding: 0` yields to the renderer's inline
- * `<TextInsets>` padding, which is where `ChatEdit_UpdateHeader` puts the text after «Сказать:».
+ * `<TextInsets>` padding, which is where `ChatEdit_UpdateHeader` puts the text after «Сказать:» (say:).
  */
 const FRAMEXML_EDIT_BOX_INPUT_CSS = `#${STAGE_ID} [data-framexml-type="EditBox"] input[data-framexml-input="true"] {
   position: absolute;
@@ -3922,7 +3922,7 @@ export async function mountFrameXmlVertical(
       if (resources.renderer !== renderer || frameXmlOwnerAddon(addon)) return;
       renderer.addRoots(roots.filter((root) => !root.parent));
     });
-    // The ruRU declension dictionary (`|3-6(Огонь)` → «урона от огня»), once per page and after the
+    // The ruRU declension dictionary (`|3-6(Огонь)` → «урона от огня», "fire damage"), once per page and after the
     // HUD is up; until it lands, or from a gateway without /dbc/declined-words, rules alone decline.
     if (!options.seam) {
       void loadFrameXmlDeclensionDictionary(origin).then((installed) => {
@@ -4332,7 +4332,7 @@ export async function mountFrameXmlVertical(
     });
     const reportStepError = createFrameXmlStepErrorReporter();
     let previous = boot.pump.now();
-    const limiter = new FrameLimiter(); // 25.10: «Ограничение кадров», on the page loop's refreshes
+    const limiter = new FrameLimiter(); // 25.10: "Frame rate limit" («Ограничение кадров»), on the page loop's refreshes
     const step = (time: number): void => {
       if (mounted !== current) return;
       if (!limiter.due(time)) {
@@ -4401,7 +4401,8 @@ export async function mountFrameXmlVertical(
           + (disabled.length > 0 ? `; client add-ons off for this session: ${disabled.join(", ")}` : ""));
         // Bracketed like EnterWorld's UI-mode mount: the unmount drops every TSWoW module slash
         // command, and until the fresh VM registers them again (5-18 s measured offline) a typed
-        // one must read «Аддоны ещё загружаются…», not «Неизвестная команда».
+        // one must read «Аддоны ещё загружаются…» (add-ons are still loading), not «Неизвестная команда» (unknown
+        // command).
         const finishModuleCommandLoad = game.world ? beginModuleCommandLoad(game.world) : undefined;
         let remount: Promise<FrameXmlWorldMountResult>;
         try {
@@ -4451,7 +4452,7 @@ export async function mountFrameXmlVertical(
       characterWindow.hidden = true;
       resources.characterOwnerCleanup = publishFrameXmlCharacter(resources.characterOwner);
       setNativeCharacterReplacementActive(true);
-      // Blizzard_TokenUI is LoD: tab 5 «Валюта» and the backpack strip load once the player knows a
+      // Blizzard_TokenUI is LoD: tab 5 «Валюта» (currency) and the backpack strip load once the player knows a
       // currency, over /dbc/currencies (FrameXmlTokenOwner.ts).
       resources.tokenCleanup = mountFrameXmlToken(seam, boot, renderer, { gatewayOrigin: origin })?.cleanup;
     }
@@ -4517,8 +4518,8 @@ export async function mountFrameXmlVertical(
       openNative: () => fallbacks.report("calendar", "Blizzard_Calendar не загрузился или не прошёл проверку"),
       catalog: new FrameXmlCalendarCatalogClient(origin),
     }).publish();
-    // The options chain loads on the first «Изображение»/«Звук»/«Интерфейс» or /settings, not at boot
-    // (FRAMEXML_OPTIONS_TOC).
+    // The options chain loads on the first «Изображение»/«Звук»/«Интерфейс» (video/sound/interface) or /settings, not
+    // at boot (FRAMEXML_OPTIONS_TOC).
     closeSettingsWindow();
     resources.optionsCleanup = mountFrameXmlOptions(boot, renderer, {
       ...frameXmlLiveOptionsHost(() => !document.body.classList.contains(NATIVE_CHAT_REPLACEMENT_CLASS)),
@@ -4674,7 +4675,7 @@ export async function mountFrameXmlVertical(
         // owner, or else the stock SpellBookFrame's skill-line tabs; no handcrafted panel is added.
         professions: !!resources.characterOwner || !!resources.spellbookFrame,
         // Diagnostics is an entry of whichever menu MainMenuMicroButton opens: the stock
-        // GameMenuFrame's «Диагностика» extra when published, the native menu's otherwise — with
+        // GameMenuFrame's "Diagnostics" («Диагностика») extra when published, the native menu's otherwise — with
         // the developer flag (4.11, DeveloperMode.ts); without it neither menu offers it.
         diagnostics: true,
       },

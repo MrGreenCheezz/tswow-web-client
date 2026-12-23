@@ -120,8 +120,11 @@ test("the kit folder: the app, the start guide with the link, the playtest text 
     assert.equal(kit.archive, join(dir, "dist", KIT_ZIP));
     const bytes = readFileSync(kit.archive);
     assert.equal(bytes.readUInt32LE(0), 0x04034b50, "a zip archive");
-    assert.ok(bytes.readUInt16LE(6) & 0x0800, "names are marked UTF-8");
-    assert.ok(bytes.includes(Buffer.from(`${KIT_FOLDER}/${START_FILE}`)), "the folder and its files, by their UTF-8 names");
+    const named = bytes.indexOf(Buffer.from(`${KIT_FOLDER}/${START_FILE}`));
+    assert.ok(named >= 30, "the folder and its files, by their UTF-8 names");
+    // The name starts 30 bytes into its local header, the flags 6 bytes in.
+    assert.equal(bytes.readUInt32LE(named - 30), 0x04034b50, "the first mention of the name is its local header");
+    assert.ok(bytes.readUInt16LE(named - 24) & 0x0800, "a Cyrillic name is marked UTF-8");
   }
 
   // A second run replaces the kit rather than adding to it.

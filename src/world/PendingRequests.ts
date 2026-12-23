@@ -1,5 +1,5 @@
 /**
- * Requests the client has sent and is waiting to hear back about (WORK_PLAN 5.21, М-A4-6).
+ * Requests the client has sent and is waiting to hear back about (WORK_PLAN 5.21, M-A4-6).
  *
  * A request opens an entry with what it replaced (`snapshot`) and how long an answer may take;
  * the server's answer confirms it, a refusal rolls it back, and an entry past its deadline counts

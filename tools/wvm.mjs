@@ -119,7 +119,7 @@ export const WVM9_SCENE_CAMERA = 0x04;
 /** f32 fov (radians), f32 near, f32 far, f32 position[3], f32 target[3]. */
 export const WVM9_CAMERA_SIZE = 36;
 /**
- * 05.10-A7a-F2 (6.22, 6.16б, 6.17): the artifact carries the "WVE1" block — see `encodeExtensions`.
+ * 05.10-A7a-F2 (6.22, 6.16b, 6.17): the artifact carries the "WVE1" block — see `encodeExtensions`.
  *
  * Set only on artifacts published under the current M2 namespace (`visual-v23`, since 12.10 `visual-v24`,
  * whose WVE1 adds the key bone table). With it the batch record's
@@ -181,7 +181,7 @@ export const CLIP_EXTRAS_HEADER_SIZE = 8;
 export const CLIP_EXTRAS_RECORD_SIZE = 8;
 /** 6.31 (26.10): the same and then u32 `M2Sequence.flags`, written only when a clip carries `sequenceFlags`. */
 export const CLIP_EXTRAS_FLAGS_RECORD_SIZE = 12;
-/** 03.11 (6.16в): the same and then u16 variation, u16 frequency, u16 replayMin, u16 replayMax, written only when a clip carries them. */
+/** 03.11 (6.16c): the same and then u16 variation, u16 frequency, u16 replayMin, u16 replayMax, written only when a clip carries them. */
 export const CLIP_EXTRAS_VARIATION_RECORD_SIZE = 20;
 
 /** Optional global-sequence bone channels appended after the skeleton's ordinary clips. */
@@ -404,7 +404,7 @@ export function encodeWvm9(model, skeleton, animations = undefined, effects = un
  *   6  u16   batch record count, always the header's batch count
  *   8  u16   light count
  *  10  u16   key bone count (12.10 6.24, `visual-v24`; was a reserved zero under `visual-v23`)
- *  12  batch records: i16 second-unit `textureTransform` (−1 none, 6.16б), u16 reserved
+ *  12  batch records: i16 second-unit `textureTransform` (−1 none, 6.16b), u16 reserved
  *      then the lights (6.17), each led by its own byte length like an emitter:
  *      u16 size, u16 type, i16 bone, u16 reserved, f32 position[3], then seven tracks — ambient
  *      colour (3), ambient intensity, diffuse colour (3), diffuse intensity, attenuation start,
@@ -775,7 +775,7 @@ function encodeClipExtras(clips) {
   // models' namespace): every other artifact keeps its 8-byte records byte for byte, and a reader of this build
   // steps over the 4 bytes it does not know by the record size, as the table was designed for.
   const flagged = clips.some((clip) => Number.isFinite(clip.sequenceFlags));
-  // 03.11 (6.16в): the same again for a unit model's variations (`visual-unit-v1`). A clip with a later variation shares its id
+  // 03.11 (6.16c): the same again for a unit model's variations (`visual-unit-v1`). A clip with a later variation shares its id
   // with the first, which an earlier reader would have taken for the clip itself; the namespace keeps the two apart.
   const varied = clips.some((clip) => Number.isFinite(clip.variation));
   const recordSize = varied ? CLIP_EXTRAS_VARIATION_RECORD_SIZE : flagged ? CLIP_EXTRAS_FLAGS_RECORD_SIZE : CLIP_EXTRAS_RECORD_SIZE;

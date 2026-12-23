@@ -1,4 +1,4 @@
-// Slice Э1: what a batch's blend mode means for fog, for lighting and for a second texture layer.
+// Slice E-1: what a batch's blend mode means for fog, for lighting and for a second texture layer.
 //
 // Everything here is about the material a build makes, not about the file it is made from — the
 // file's own numbers are `tests/m2.test.mjs` and `tests/batch-colour.test.mjs`. Three things were
@@ -80,7 +80,7 @@ function compiled(material) {
   return shader;
 }
 
-test("Э1 fog dims an additive batch instead of mixing the fog colour into it", () => {
+test("E-1 fog dims an additive batch instead of mixing the fog colour into it", () => {
   // three's `fog_fragment` is `mix( gl_FragColor.rgb, fogColor, fogFactor )` for everything. On a
   // card composited `SrcAlpha/One` that adds the fog colour to the scene, so the card's own black
   // corners light up and a glow becomes a rectangle hanging in the air. The reference client
@@ -96,7 +96,7 @@ test("Э1 fog dims an additive batch instead of mixing the fog colour into it", 
   }
 });
 
-test("Э1 an alpha-blended batch keeps three's own fog", () => {
+test("E-1 an alpha-blended batch keeps three's own fog", () => {
   // The other side of the same switch. Mode 2 composites by source alpha, which is exactly what
   // three's chunk assumes, so nothing is substituted at all.
   const source = compiled(material({ blendMode: 2, materialFlags: MATERIAL_UNLIT })).fragmentShader;
@@ -127,7 +127,7 @@ test("fantasy glow lifts only explicitly spell-owned additive batches in the exi
   assert.throws(() => baseline.onBeforeCompile(malformed, undefined), /exactly one MeshBasic color marker/);
 });
 
-test("Э1 a modulating batch fades towards its own identity rather than towards black", () => {
+test("E-1 a modulating batch fades towards its own identity rather than towards black", () => {
   // Modes 5 and 6 multiply what is already in the frame. Mixing the fog colour in is wrong for the
   // same reason as for an additive card, and dimming towards black is worse still — it would paint
   // the distance out. White is the identity of `DstColor*SrcColor`. Mod2x's identity is strictly
@@ -140,7 +140,7 @@ test("Э1 a modulating batch fades towards its own identity rather than towards 
   }
 });
 
-test("Э1 an additive batch is unlit whether or not the file says so", () => {
+test("E-1 an additive batch is unlit whether or not the file says so", () => {
   // 153 of the 2,625 additive batches under `spells\` do not set `MATERIAL_UNLIT`, and those were
   // built as `MeshStandardMaterial` and multiplied by N·L: a flat glow card that dims as it turns
   // away from the sun, so the effect flickers as the caster turns.
@@ -152,7 +152,7 @@ test("Э1 an additive batch is unlit whether or not the file says so", () => {
     "and mode 7 composites over what is behind it, so it keeps its shading");
 });
 
-test("Э1 a batch that needs two substitutions gets both, because the handler is a chain", () => {
+test("E-1 a batch that needs two substitutions gets both, because the handler is a chain", () => {
   // The mutation this exists to catch is `material.onBeforeCompile = …` written twice: the second
   // assignment throws the first away silently, and one of the two fixes disappears with no error
   // anywhere. A two-unit additive batch needs the layer fold *and* the additive fog.
@@ -165,7 +165,7 @@ test("Э1 a batch that needs two substitutions gets both, because the handler is
   assert.equal(built.customProgramCacheKey(), "wvm-layer2-0|wvm-fog-4");
 });
 
-test("Э1 (legacy artifact) the second texture unit is sampled, and folded the way shaderId says", () => {
+test("E-1 (legacy artifact) the second texture unit is sampled, and folded the way shaderId says", () => {
   // `buildModel` took `batch.textures[0]` and stopped: 528 batches in 207 models under `spells\`
   // drew one layer of two. 0 multiplies, 1 adds, 2 multiplies doubled — and 398 of the 423 batches
   // this path takes are shaderId 0, which is what that reading is worth if it is wrong.
@@ -183,7 +183,7 @@ test("Э1 (legacy artifact) the second texture unit is sampled, and folded the w
   assert.equal(built.alphaMap.channel, 1, "reading the UV set the file gave it");
 });
 
-test("Э1 a second unit with no coordinates of its own is left alone", () => {
+test("E-1 a second unit with no coordinates of its own is left alone", () => {
   // Both units on UV set 0 is not "two layers at the same UVs": outside `spells\` it is the
   // environment reflection, whose coordinates the original client generates from the vertex normal
   // and the eye. `item\` has 3,893 two-unit batches in 3,081 models and 3,608 of them are
@@ -195,7 +195,7 @@ test("Э1 a second unit with no coordinates of its own is left alone", () => {
     "and no handler at all, because an opaque batch needs no fog substitution either");
 });
 
-test("Э1 a batch that names a texture transform gets a texture of its own to move", () => {
+test("E-1 a batch that names a texture transform gets a texture of its own to move", () => {
   // Two batches of one model that name the same file are handed the *same* `THREE.Texture` by the
   // spell loader, which caches by URL — and 176 batches in 98 models under `spells\` share a
   // texture slot with a batch naming a different transform. Writing the matrix into a shared
@@ -233,7 +233,7 @@ test("Э1 a batch that names a texture transform gets a texture of its own to mo
   assert.equal(built.animatedBatches[0].material, moving);
 });
 
-test("Э1 a second UV set has to be filled in and not merely named", () => {
+test("E-1 a second UV set has to be filled in and not merely named", () => {
   // The review's blocker. `uvSets[0] === 1` says a batch samples `uv1`, and the file may say it
   // over vertices whose second set was never written: measured over the archives, 85 batches in 82
   // of the 8,205 readable models under `item\` name it and **43 of them, in 43 models, carry a
@@ -255,7 +255,7 @@ test("Э1 a second UV set has to be filled in and not merely named", () => {
     "and no upper layer is folded in at coordinates that are not there");
 });
 
-test("Э1 the texture matrix turns the way the file's own quaternion turns", () => {
+test("E-1 the texture matrix turns the way the file's own quaternion turns", () => {
   // `Matrix3.setUvTransform`'s `rotation` argument is `Texture.rotation` — the angle the *image*
   // turns by — so the matrix it builds is `S·R(−rotation)`, the inverse of the record's own turn.
   // Passing `2·atan2(z, w)` straight in spun every rune backwards; 80 of the 84 rotation keys in
@@ -307,7 +307,7 @@ test("Э1 the texture matrix turns the way the file's own quaternion turns", () 
   assert.deepEqual(through(1, 0), [1, 1]);
 });
 
-test("Э1 a batch's own texture still becomes the white pixel when its fetch fails", () => {
+test("E-1 a batch's own texture still becomes the white pixel when its fetch fails", () => {
   // A material with a texture transform holds a *clone*, and a clone copies once. The loader turns
   // a 404 into an opaque white pixel afterwards, writing the bytes into the shared `Source` — which
   // the clone does see — and the flag that decides the upload branch into the object the loader
@@ -360,7 +360,7 @@ test("Э1 a batch's own texture still becomes the white pixel when its fetch fai
   assert.deepEqual([map.image.width, map.image.height], [1, 1]);
 });
 
-// --- 05.10-A7a-F2 (6.22, 6.16е, 6.16б): the extended artifact's resolved shader ids. -------------
+// --- 05.10-A7a-F2 (6.22, 6.16f, 6.16b): the extended artifact's resolved shader ids. -------------
 
 /** A resolved id: `(stage0 << 4) | stage1`, `| 8` on a sphere-mapped stage. */
 const id = (op0, op1, sphere0 = false, sphere1 = false) => ((op0 | (sphere0 ? 8 : 0)) << 4) | op1 | (sphere1 ? 8 : 0);
@@ -394,7 +394,7 @@ test("6.22 a pair the client's table does not have falls back to Mod_Mod", () =>
   assert.match(fold(id(MOD, DECAL)), /wvm-combiner: Mod_Mod \*\//, "an unlisted second op is _Mod, not a fallback");
 });
 
-test("6.16е a sphere-mapped second stage samples Diffuse_Env's coordinates, without a second UV set", () => {
+test("6.16f a sphere-mapped second stage samples Diffuse_Env's coordinates, without a second UV set", () => {
   // ARMORREFLECT and its neighbours: coord combo −1 on unit 1. The layer used to be dropped, because
   // folding it at the mesh's UVs would paint a picture of a sky on a sword.
   const built = material({ shaderId: id(OPAQUE, ADD_NA, false, true), textures: [0, 1], uvSets: [0, 0],
@@ -442,7 +442,7 @@ test("6.22 a 0x8000 special id keeps the legacy reading even on a resolved artif
   assert.equal(built.customProgramCacheKey(), "wvm-layer2-32769|wvm-fog-4");
 });
 
-test("6.16б the second stage moves on its own M2TextureTransform", () => {
+test("6.16b the second stage moves on its own M2TextureTransform", () => {
   const key = (components, times, values) => ({
     interpolation: 1, globalSequence: -1, components,
     tracks: [{ sequence: 0, times: Uint32Array.from(times), values: Float32Array.from(values) }],

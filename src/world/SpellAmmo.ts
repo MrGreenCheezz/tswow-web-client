@@ -1,4 +1,4 @@
-// 29.10: the ammo pair of SMSG_SPELL_START / SMSG_SPELL_GO (owner: «у охотника не проигрывается анимация стрельбы»).
+// 29.10: the ammo pair of SMSG_SPELL_START / SMSG_SPELL_GO (owner: "the hunter's shooting animation does not play").
 //
 // The core sets `CAST_FLAG_AMMO` for every spell with `SPELL_ATTR0_REQ_AMMO` or the custom NEEDS_AMMO_DATA
 // (Spell.cpp:4487-4488 for the GO, 4430-4431 for the start) — Auto Shot, Arcane/Steady/Aimed/Multi-Shot,

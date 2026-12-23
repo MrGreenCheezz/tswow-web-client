@@ -37,7 +37,7 @@ export function whoRows(result: WhoResult | undefined): WhoEntry[] {
   return result?.entries ?? [];
 }
 
-/** «Показано 12 из 40» — the row cap is the server's, and it reports both numbers. */
+/** "12 of 40 shown" («Показано 12 из 40») — the row cap is the server's, and it reports both numbers. */
 export function whoSummary(result: WhoResult | undefined): string {
   if (!result) return "Поиск ещё не выполнялся";
   if (result.matched === 0) return "Никого не найдено";

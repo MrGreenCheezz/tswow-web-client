@@ -1,7 +1,7 @@
 /**
  * 6.15 (05.10-A7a-F1): particle twinkle — `twinkleSpeed`, `twinklePercent`, `twinkleScale{Min,Max}`.
  *
- * The reading is benilla's of the 1.12.1 client's particle quad writer (`docs/BENILLA_REFERENCE.ru.md`;
+ * The reading is benilla's of the 1.12.1 client's particle quad writer (`docs/BENILLA_REFERENCE.md`;
  * `CPPClientExample/benilla/crates/benilla-world/src/particles/quads.rs`, citing `0x7b2a50`,
  * `0x7b2a86`, `0x7b2adc` there): each frame a particle samples a 128-entry table of uniform noise at
  * `(floor(clamp(twinkleSpeed · age, 0, 255)) + phase) & 0x7f`, where `phase` is a per-particle hash.

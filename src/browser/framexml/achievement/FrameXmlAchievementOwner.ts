@@ -4,8 +4,8 @@
  * catalog) is FrameXmlAchievementMount.ts.
  *
  * Blizzard_AchievementUI is load-on-demand, and the first open of a session — the micro button,
- * a Lua `ToggleAchievementFrame`, a toast for an achievement just earned, «Сравнить достижения» —
- * loads it through the host path the trainer and auction windows use: the catalog first (the
+ * a Lua `ToggleAchievementFrame`, a toast for an achievement just earned, «Сравнить достижения» (compare achievements)
+ * — loads it through the host path the trainer and auction windows use: the catalog first (the
  * add-on's summary bars read `GetCategoryInfo` in their OnLoad), then AlertFrames.xml, then
  * `boot.loadAddon` → `renderer.addRoots` → `renderer.sync` → gate → `model.owned`. Lua's LoadAddOn is
  * only a status view here, so stock's own `AchievementFrame_LoadUI` callers are routed to this
@@ -351,7 +351,7 @@ export interface FrameXmlAchievementHostActions {
  * Stock's LoD callers, routed to the owner: `ToggleAchievementFrame` (UIParent.lua:351, keeping
  * its own CanShowAchievementUI/HasCompletedAnyAchievement refusal), `AchievementFrame_LoadUI`
  * (UIParent.lua:304; a Lua LoadAddOn is only a status view here) and `InspectAchievements`
- * (UIParent.lua:346, UnitPopup's «Сравнить достижения»). Unbound, each would dereference an
+ * (UIParent.lua:346, UnitPopup's «Сравнить достижения» (compare achievements)). Unbound, each would dereference an
  * AchievementFrame that no Lua call can load.
  */
 export function installFrameXmlAchievementHostGlobals(
@@ -437,7 +437,7 @@ export function installFrameXmlAchievementLinkTooltip(
 export interface FrameXmlLazyAchievementOwner extends FrameXmlAchievementOwner {
   /** Start the load with nothing to show after it (a toast's, a Lua AchievementFrame_LoadUI). */
   begin(): void;
-  /** «Сравнить достижения» for a unit: AchievementFrame_DisplayComparison, loading first. */
+  /** «Сравнить достижения» (compare achievements) for a unit: AchievementFrame_DisplayComparison, loading first. */
   compare(unit: string): boolean;
   /** Teardown: hide the stock window. */
   hide(): void;

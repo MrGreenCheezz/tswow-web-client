@@ -53,7 +53,7 @@ export function visualModelDirectory() {
  * out here is a class that drifts from the one the request already passed. This one was
  * ASCII-only where `validAssetPath` is Unicode — measured, that separates none of the client's
  * 33,512 model paths, and every module path written in the author's own alphabet, which is
- * precisely the case Д6 widened the route to accept.
+ * precisely the case D-6 widened the route to accept.
  *
  * 04.11: `transformModel(model, modelPath, skeleton)` may hand back a refined copy of an M2's mesh
  * (tools/polish-models.mjs); nothing else is published differently.
@@ -109,7 +109,7 @@ export async function publishVisualModel(requestedPath, hash, archives, { transf
     const current = refined || hash === visualModelHash(requestedPath) || hash === visualModelHash(modelPath)
       || hash === visualModelHashIn(PREVIOUS_UNIT_NAMESPACE, requestedPath) || hash === visualModelHashIn(PREVIOUS_UNIT_NAMESPACE, modelPath)
       || hash === visualModelHashIn(PREVIOUS_SPELL_NAMESPACE, requestedPath) || hash === visualModelHashIn(PREVIOUS_SPELL_NAMESPACE, modelPath);
-    // 03.11 (6.16в, 6.34): a unit's clips as Wow.exe chooses them, under `visual-unit-v1` alone: a gateway started before it
+    // 03.11 (6.16c, 6.34): a unit's clips as Wow.exe chooses them, under `visual-unit-v1` alone: a gateway started before it
     // still asks for its `visual-v24` hash and gets exactly the v24 bytes.
     const asWowExe = current && isUnitModelPath(modelPath);
     const animations = m2Animations(m2Data, { asWowExe });
@@ -331,7 +331,7 @@ if (process.argv[1] && resolve(process.argv[1]) === resolve(fileURLToPath(import
     await publishVisualModel(process.argv[2] ?? "", process.argv[3] ?? "", archives);
   } catch (error) {
     // The one failure the caller can do something with, said in the only way that survives the
-    // process boundary: Т6 taught `/texture` to tell a missing file from a dead generator, and
+    // process boundary: T-6 taught `/texture` to tell a missing file from a dead generator, and
     // `sourceMissing()` in `src/gateway/Gateway.ts` reads this code back off the child — a 404 the
     // browser takes as final, where anything else is a 500 it retries. `npm test` pins the two
     // numbers together. The write is synchronous because stderr is a pipe the gateway reads and a

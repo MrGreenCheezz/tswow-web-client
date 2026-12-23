@@ -7,7 +7,7 @@ import {
   ASSET_JOB_FAMILY, createAssetWorkers, parseAssetWorkers,
 } from "../dist/code/gateway/AssetWorkers.js";
 
-// 10.20, М-A10-1: one registry of what the persistent worker runs. The gateway spells the same
+// 10.20, M-A10-1: one registry of what the persistent worker runs. The gateway spells the same
 // list twice — the `AssetWorkerJob` union and `ASSET_JOB_FAMILY` — and all three must agree, or a
 // job is sent that the worker calls unknown, or one runs in the wrong family's process.
 

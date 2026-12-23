@@ -518,9 +518,9 @@ function showPanel(query: LabQuery, character: LabCharacter): void {
     + (appearance.body.length > 0 && !character.atlasComposed ? " · АТЛАС ТЕЛА НЕ СОБРАЛСЯ" : "")
     + (character.template ? "" : " · БЕЗ СКЕЛЕТА");
 
-  // «в модели» has three answers, not two: the id is there, or it is not there and nothing is
+  // "in the model" («в модели») has three answers, not two: the id is there, or it is not there and nothing is
   // drawn, or it is not there and the nearest member of its family was drawn in its place — which
-  // is the whole of Т5 and is invisible in a screenshot. A substituted line is not a fault.
+  // is the whole of T-5 and is invisible in a screenshot. A substituted line is not a fault.
   geosetTable.replaceChildren(
     row(["геосет", "выдан", "в модели", "тр. в файле", "нарисовано"], "head"),
     ...panel.geosets.map((line) => row(

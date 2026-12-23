@@ -1138,8 +1138,8 @@ export class FrameXmlBoot {
     // PetPaperDollFrame_UpdateIsAvailable re-anchors it when the pet tab is hidden
     // (PetPaperDollFrame.lua:54-55: `CharacterFrameTab3:SetPoint("LEFT", "CharacterFrameTab2",
     // "LEFT", 0, 0)`). Without PetPaperDollFrame.xml that code never runs and a one-tab gap
-    // (83 px at 1920x919) stayed between «Персонаж» and «Репутация». Same SetPoint, which replaces
-    // the LEFT anchor exactly as the stock call does; a promoted pet page owns it again.
+    // (83 px at 1920x919) stayed between «Персонаж» (character) and «Репутация» (reputation). Same SetPoint, which
+    // replaces the LEFT anchor exactly as the stock call does; a promoted pet page owns it again.
     if (!realOptional.has("petpaperdollframe.xml")) {
       const tab2 = this.bridge.getFrame("CharacterFrameTab2");
       const tab3 = this.bridge.getFrame("CharacterFrameTab3");
@@ -1236,7 +1236,7 @@ export class FrameXmlBoot {
    * The stock entry points that run as Blizzard's code, with `issecure()` true (FrameXmlSecureCalls.ts):
    * `ActionButton_ShowGrid`/`ActionButton_HideGrid` count a button's `showgrid` only `if ( issecure() )`
    * (ActionButton.lua:275, :291) — the empty slots a held spell is dropped on (ACTIONBAR_SHOWGRID,
-   * MultiActionBars.lua:85-87) — and `UnitPopup_ShowMenu` hides «Выбрать целью» and the raid's main
+   * MultiActionBars.lua:85-87) — and `UnitPopup_ShowMenu` hides «Выбрать целью» (target) and the raid's main
    * tank/assist rows without it (UnitPopup.lua:593, :752, :758). Everywhere else `issecure()` is not
    * secure. Wrapped after the whole load, so the unit frames' load-time menu initializers build
    * exactly the rows (and dropdown buttons) they built before.

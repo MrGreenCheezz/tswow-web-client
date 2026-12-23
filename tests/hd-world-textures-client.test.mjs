@@ -1,4 +1,4 @@
-// 23.10 (7.48 step 2): «Чёткие текстуры мира» in the browser — which URLs carry `hd=` (only with the setting, BC7
+// 23.10 (7.48 step 2): "Sharp world textures" («Чёткие текстуры мира») in the browser — which URLs carry `hd=` (only with the setting, BC7
 // support and a published generation; only ground layers and building textures), how a compressed answer becomes a
 // BC7 texture (and a PNG answer stays the bitmap it always was), the ground array built from compressed layers,
 // what it costs in the accounting, and the setting's plumbing (off by default, off in the comparison profile).
@@ -242,7 +242,7 @@ test("a ground tile: all layers compressed → a BC7 array; one layer without a 
   }
 });
 
-test("«Чёткие текстуры мира»: off by default, in the comparison profile and (opt-in) outside the enhanced preset; sent to the renderer", () => {
+test("'Sharp world textures' («Чёткие текстуры мира»): off by default, in the comparison profile and (opt-in) outside the enhanced preset; sent to the renderer", () => {
   const definition = settingDefinition("experimentalSharpWorldTextures");
   assert.equal(definition?.label, "Чёткие текстуры мира");
   assert.equal(definition?.fallback, false);

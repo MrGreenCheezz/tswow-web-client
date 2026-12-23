@@ -13,7 +13,7 @@
 //
 // Rows keep the files' own record order: the client's list order is not documented anywhere this
 // project can check, and the record order is the one order the tables themselves carry (the dataset's
-// CurrencyCategory ends with «Неактивно», the unused heading).
+// CurrencyCategory ends with «Неактивно» (inactive), the unused heading).
 
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";

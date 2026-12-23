@@ -278,7 +278,7 @@ export function animationPlaysOnUpperBody(animation: number, movementFlags = 0):
  * A held pose that is a one-way motion: play it once and hold its last frame.
  *
  * Death is what a held `Dead` resolves to on the playable rigs (HumanMale carries no 6 and its
- * fallback is 1), and looping it made quest corpses such as «Мертвый солдат» (45801) fall down,
+ * fallback is 1), and looping it made quest corpses such as «Мертвый солдат» (Dead Soldier) (45801) fall down,
  * stand up and fall again for as long as their aura lasted.
  *
  * 05.10-A7a-C-review: Loot is the same kind of clip — the way down to a corpse, ending 0.56 yd lower

@@ -1,6 +1,6 @@
-// 06.10-7.24 — a game object's click box is its model's box as drawn (owner 06.10: «границы, где
-// курсор определяет, можно ли нажать на игровой объект, слишком маленькие, не соответствуют
-// размерам объектов»), not a 10–34 px square over its origin.
+// 06.10-7.24 — a game object's click box is its model's box as drawn (owner 06.10: "the bounds where
+// the cursor detects whether a game object can be clicked are too small and do not match
+// the objects' sizes"), not a 10–34 px square over its origin.
 import assert from "node:assert/strict";
 import test from "node:test";
 import * as THREE from "three";
@@ -124,7 +124,7 @@ test("the model box comes from the WVM header box, a WMO's groups or the legacy 
     "a point box is no box");
 });
 
-// 06.10: ревью 7.24 — the box is worked out only for an object a click can land on. A city holds
+// 06.10: review 7.24 — the box is worked out only for an object a click can land on. A city holds
 // hundreds of game objects in reach (collision hulls, decorations, transports) whose box the click
 // list never takes; asking the renderer for eight corners and projecting them was per-frame waste.
 test("06.10 review: no box is worked out for an object nothing can click", () => {

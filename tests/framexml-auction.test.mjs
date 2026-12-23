@@ -269,7 +269,7 @@ test("QueryAuctionItems maps the stock indices through the client's tables, and 
   call(model, "QueryAuctionItems", "плащ", "10", "", 13, 2, 2, 2, 1, 3);
   assert.deepEqual(world.calls.at(-1), { kind: "search", search: {
     name: "плащ", levelMin: 10, inventoryType: 16, itemClass: 4, itemSubClass: 1, page: 2, quality: 3, usableOnly: true,
-  } }, "Доспехи → class 4, its second visible subclass → Cloth (1), slot row 13 → INVTYPE_CLOAK (16)");
+  } }, "Armor → class 4, its second visible subclass → Cloth (1), slot row 13 → INVTYPE_CLOAK (16)");
   assert.deepEqual(call(model, "CanSendAuctionQuery", "list"), [undefined, undefined], "an answer is outstanding");
   events.advance(6);
   assert.deepEqual(call(model, "CanSendAuctionQuery", "list"), [undefined, undefined],
@@ -286,7 +286,7 @@ test("QueryAuctionItems maps the stock indices through the client's tables, and 
   assert.deepEqual(call(model, "CanSendAuctionQuery", "list"), [true, true]);
   call(model, "QueryAuctionItems", "", "", "", undefined, 4, 1, 0, undefined, -1);
   assert.deepEqual(world.calls.at(-1).search, { name: "", itemClass: 0, itemSubClass: 5, page: 0 },
-    "Расходуемые' first subclass is Food & Drink (5); rarity -1 and nil levels are «any»");
+    "Consumables' first subclass is Food & Drink (5); rarity -1 and nil levels are «any»");
 });
 
 test("the browse list stays empty until stock searches; lists repaint their tabs", () => {

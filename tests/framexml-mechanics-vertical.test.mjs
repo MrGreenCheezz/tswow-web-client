@@ -4,7 +4,7 @@ import test, { after } from "node:test";
 // MPQ-backed: the mechanics the boot census listed as unanswered, reached through the stock Lua
 // over the canned seam — each formerly neutral name resolves to the seam's binding, Constants.lua's
 // class lists are filled, the target frame's threat glow shows, the keyring button appears, the
-// quest log's «Отказаться» goes through StaticPopup to the seam, and the chat window flags round-trip.
+// quest log's «Отказаться» (Abandon) goes through StaticPopup to the seam, and the chat window flags round-trip.
 let clientDirectory;
 try {
   const paths = await import("../tools/paths.mjs");
@@ -154,7 +154,7 @@ test("a key in the keyring shows the stock KeyRingButton on BAG_UPDATE", withCli
   }
 });
 
-test("«Отказаться» in the stock quest log confirms through StaticPopup and abandons the selected row", withClient, async () => {
+test("«Отказаться» (Abandon) in the stock quest log confirms through StaticPopup and abandons the selected row", withClient, async () => {
   const { boot, seam } = await load();
   try {
     const errors = boot.errorCount;

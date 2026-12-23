@@ -58,7 +58,10 @@ export class RenderWorkerSession {
   /** 22.10 (12.14): the clients' status messages for the page's lines, and the page's warm-up asks. */
   readonly #statuses = new RenderWorkerStatusCollector();
   readonly #warmup = new RenderWorkerModelWarmup();
-  /** 25.10: «Ограничение кадров» and the hidden page's rate, pushed with the host values (FrameLimit.ts). */
+  /**
+   * 25.10: "Frame rate limit" («Ограничение кадров») and the hidden page's rate, pushed with the host values
+   * (FrameLimit.ts).
+   */
   readonly #limiter = new FrameLimiter();
 
   constructor(scope: RenderWorkerSessionScope, host: WorkerRenderHost, renderer: WorldRenderer3D) {

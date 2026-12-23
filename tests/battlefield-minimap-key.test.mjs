@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-// Plan item 3.14 (05.10-L17t): Bindings.xml's TOGGLEBATTLEFIELDMINIMAP («Карта зоны», body
+// Plan item 3.14 (05.10-L17t): Bindings.xml's TOGGLEBATTLEFIELDMINIMAP («Карта зоны», the zone map, body
 // `ToggleBattlefieldMinimap();`, FrameXML/Bindings.xml:703-705) on DefaultBindings.wtf's SHIFT-M. The key
 // runs stock UIParent's ToggleBattlefieldMinimap (UIParent.lua:392-397) in the mounted stock UI, which the
 // load-on-demand owner (FrameXmlBattlefieldMinimapLod.ts) hooks: it loads Blizzard_BattlefieldMinimap and

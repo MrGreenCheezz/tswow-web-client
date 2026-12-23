@@ -10,7 +10,7 @@
 // A tile published before this file existed has no list; the `tile-models` job of the tile worker
 // derives it from the tile once (`publishTileModels`) and answers it, so the parse never happens in
 // the gateway. "No file" means "not published yet", as for every member of a family without a
-// version (М-A7b-1).
+// version (M-A7b-1).
 
 import { copyFile, readFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";

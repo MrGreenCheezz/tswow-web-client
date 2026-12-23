@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 
-// М2 «Новый DBC-маршрут», the gateway half (docs/implementation/line-A3.ru.md): the catalog routes
+// M-2 "A new DBC route", the gateway half (docs/implementation/line-A3.md): the catalog routes
 // of gateway/CatalogRoutes.ts through their one connection point in Gateway.ts — 403 for a foreign
 // Origin, 400 for another `?v=`, 200 JSON never cached, 500 on a table that does not match
 // DBCfmt.h with the memo dropped so the next request reads the disk again, and the memo living in

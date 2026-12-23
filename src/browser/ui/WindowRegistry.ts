@@ -2,7 +2,7 @@
  * Which module windows exist, which of them are open, and what Escape should do about it.
  *
  * Deliberately free of the DOM. A window is registered here as a handle — show, hide, update,
- * destroy — and never as an element, so the loader (М6), the chat command that opens a window, the
+ * destroy — and never as an element, so the loader (M-6), the chat command that opens a window, the
  * key binding that toggles one and `Windows.ts`'s Escape list can all reach the registry without
  * dragging `Dom.ts` and its 193 resolved elements in with them. `WindowRender.ts` is what turns a
  * definition into a handle; this file never builds one.
@@ -13,7 +13,7 @@
  *   naming both, not a silent last-one-wins — an anchor, a slash command and a key binding all
  *   resolve through the id, and "which shop" has to have an answer.
  * * **`forget(module)` is exactly the inverse of `register`.** Unloading a module has to leave the
- *   client as it was, which is what М6's hot reload is built on: rebuild one window, put it back
+ *   client as it was, which is what M-6's hot reload is built on: rebuild one window, put it back
  *   under the same element id, and `GameWindowManager` returns it to where the player dragged it.
  */
 
@@ -80,7 +80,7 @@ export class WindowRegistry<T extends RegisteredWindow = RegisteredWindow> {
    * Adds a window, or says why it cannot be added.
    *
    * The refusal names both modules, because the author of the second one is very often not the
-   * author of the first and «id "shop" уже занят» alone sends them looking in their own file.
+   * author of the first and «id "shop" уже занят» (the id is already taken) alone sends them looking in their own file.
    */
   register(window: T): string | undefined {
     const existing = this.#windows.get(window.id);
@@ -191,7 +191,7 @@ export class WindowRegistry<T extends RegisteredWindow = RegisteredWindow> {
    *
    * Called once a frame from `drainWorldState`. A window's own {@link RegisteredWindow.update}
    * decides how much of itself it has to look at; a closed one costs its root conditions and
-   * nothing else, which is what makes «двадцать окон в реестре» affordable.
+   * nothing else, which is what makes "twenty windows in the registry" affordable.
    */
   update(snapshot: ExpressionScope): void {
     for (const window of this.#windows.values()) window.update(snapshot);
@@ -217,7 +217,7 @@ export function closeEscapableWindows(): void {
 }
 
 /* ---------------------------------------------------------------------------------------------
- * Patches — М7
+ * Patches — M-7
  * ------------------------------------------------------------------------------------------- */
 
 /**

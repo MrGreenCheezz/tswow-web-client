@@ -16,12 +16,12 @@
  * band tints highlights, the ambient band tints shadows, and the physical sun elevation decides how
  * golden or how cool the frame reads. Nothing here is a flat global filter.
  *
- * Sun shafts: while the account's «Солнечные лучи» leaf is on, this chain draws them itself (the
+ * Sun shafts: while the account's "Sun rays" («Солнечные лучи») leaf is on, this chain draws them itself (the
  * classic radial pass is skipped): an emission mask of clear sky around the sun at half resolution,
  * a long jittered radial march and a short one over each long step, contrasted against what the
  * same rays would carry through open sky, so beams appear where leaves and towers cut the light.
- * One strength (`setStrength`, the «Сила кинематографичных эффектов» slider) scales grade, bloom,
- * glare, haze and shafts together; `LightParams.Glow` and a smoothed roof factor scale haze and
+ * One strength (`setStrength`, the "Cinematic effects strength" («Сила кинематографичных эффектов») slider) scales
+ * grade, bloom, glare, haze and shafts together; `LightParams.Glow` and a smoothed roof factor scale haze and
  * grade per zone (`cinematicZoneAtmosphere`).
  *
  * DOM-free except for three; the pure functions below are what `tests/cinematic-post.test.mjs`
@@ -103,7 +103,7 @@ export function sameCinematicProfile(a: Readonly<CinematicProfile>, b: Readonly<
 // Strength slider and per-zone atmosphere
 // ---------------------------------------------------------------------------------------------
 
-/** «Сила кинематографичных эффектов»: 1 is the tuned look, 0 neutral, 1.5 the ceiling. */
+/** "Cinematic effects strength" («Сила кинематографичных эффектов»): 1 is the tuned look, 0 neutral, 1.5 the ceiling. */
 export const CINEMATIC_STRENGTH_DEFAULT = 1;
 export const CINEMATIC_STRENGTH_MAX = 1.5;
 
@@ -368,7 +368,7 @@ export function cinematicGrade(input: Readonly<CinematicGradeInput>, target?: Ci
   out.vignette = amount * (0.12 + 0.12 * golden + 0.06 * night);
   // Half what it was: with the shadow maps now taking most of the key light out of a shadow, the
   // lift is what keeps a canopy floor readable, not what keeps every shadow pale.
-  // 12.10-7.21: 0.14 → 0.09 at midday, for a deeper shade (owner: «ещё кинематографичнее»).
+  // 12.10-7.21: 0.14 → 0.09 at midday, for a deeper shade (owner: "even more cinematic").
   out.lift = amount * (0.09 * midday + 0.05 * golden * daylight);
 
   // The golden-hour highlight tint was 0.16 + 0.52: at Booty Bay's sunset band it multiplied red by
@@ -451,7 +451,7 @@ export const SHAFT_AIR_YARDS = 80;
  * 12.10-7.30: volumetric sun light from the sun's own shadow cascades. The radial passes above can
  * only spread light from sky that is on screen, so with the camera level and the sun overhead or to
  * one side — a canopy filling the top of the frame — they had nothing to march and the beams were
- * gone (owner, 12.10: «god rays видны только если непосредственно смотреть на солнце»). This pass
+ * gone (owner, 12.10: "god rays are visible only when looking directly at the sun"). This pass
  * walks each view ray through the air instead and asks the cascades whether each step is in sun:
  * the lit stretches between the shadows of leaves and roofs are the beams, from any view direction.
  * Steps per ray at half resolution, jittered per pixel; the composite's cross blur takes the noise.
@@ -496,7 +496,7 @@ export function volumeScatter(litShare: number, around: number, air: number, for
 
 /**
  * A frame's shaft ceiling as the march multiplies it in: absent, non-finite or negative is off;
- * above one it is the account's «Сила солнечных лучей» over the quality's share, allowed up to
+ * above one it is the account's "Sun ray strength" («Сила солнечных лучей») over the quality's share, allowed up to
  * `GOD_RAY_STRENGTH_SCALE_MAX`. This used to clamp at one, which would have discarded that slider
  * on the cinematic path while the classic pass honoured it.
  */
@@ -1201,7 +1201,7 @@ export interface CinematicFrame {
   /**
    * The sun-shaft leaf's ceiling for this frame, 0..GOD_RAY_STRENGTH_SCALE_MAX: zero while the
    * leaf is off, underwater or without a light table; the lighting quality's share times the
-   * account's «Сила солнечных лучей» otherwise (1 at the slider's 100 %). Needs `depth`.
+   * account's "Sun ray strength" («Сила солнечных лучей») otherwise (1 at the slider's 100 %). Needs `depth`.
    */
   readonly shafts?: number | undefined;
   /**
@@ -1306,7 +1306,8 @@ export const CINEMATIC_TUNING = Object.freeze({
   /**
    * 12.10-7.30: the volumetric march's light (linear: a lit ray of the whole reach among shaded ones,
    * looking into the sun; `volumeScatter`) and the extra at golden hour; scaled by the shafts'
-   * ceiling like the radial passes, so «Сила солнечных лучей» and the lighting quality govern both.
+   * ceiling like the radial passes, so "Sun ray strength" («Сила солнечных лучей») and the lighting quality govern
+   * both.
    */
   volume: 0.35,
   volumeGolden: 0.1,
@@ -1517,7 +1518,7 @@ export class CinematicPost {
     return changed;
   }
 
-  /** «Сила кинематографичных эффектов», as a multiplier (the setting's percent / 100). */
+  /** "Cinematic effects strength" («Сила кинематографичных эффектов»), as a multiplier (the setting's percent / 100). */
   setStrength(value: number): void {
     const next = cinematicStrength(value);
     if (next === this.#strength) return;

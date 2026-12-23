@@ -1,6 +1,6 @@
 /**
  * Combat command language: `/cast`/`/use` with an ID or a name, behind macro options — conditions
- * and a target, `/cast [mod:shift] Огненный шар; [@focus,help] Лечение; Ледяная стрела` — evaluated
+ * and a target, `/cast [mod:shift] Fireball; [@focus,help] Heal; Frostbolt` — evaluated
  * by the evaluator the stock `SecureCmdOptionParse` uses (macro/MacroOptions.ts) against this
  * client's own world ({@link nativeMacroContext}).
  */
@@ -118,7 +118,7 @@ function commandOptions(argument: string, command: "cast" | "use"): string | und
   return match && match[1]!.toLowerCase() === command ? (match[2] ?? "").trim() : undefined;
 }
 
-/** The native window's old form, a `[@unit]` after the name (`/cast Огненный шар [@focus]`), still names the target. */
+/** The native window's old form, a `[@unit]` after the name (`/cast Fireball [@focus]`), still names the target. */
 function withTrailingTarget(chosen: MacroOptionResult): MacroOptionResult {
   if (chosen.target !== undefined) return chosen;
   const match = /^(.*?)\s*\[@([A-Za-z0-9]+)\]\s*(.*)$/.exec(chosen.text);

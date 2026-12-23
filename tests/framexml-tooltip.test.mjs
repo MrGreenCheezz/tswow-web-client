@@ -10,9 +10,9 @@ import { installFakeUiDocument } from "./fixtures/fake-ui-document.mjs";
 // What the stock FrameXML `GameTooltip` is fed: the item and spell content its C-methods paint.
 //
 // The FrameXML HUD reuses the native tooltip builders, so before this the stock tooltip showed the
-// native panels' shape: an equipped chest compared with itself («Сейчас надето: —»), a bag item
+// native panels' shape: an equipped chest compared with itself ("Currently equipped: —", «Сейчас надето: —»), a bag item
 // compared with what is worn (the original only compares in ShoppingTooltip1/2, on Shift), the
-// school as a row of its own, «Если на персонаже: Заклинание 18055» with the spell's number where
+// school as a row of its own, «Если на персонаже: Заклинание 18055» (Equip: Spell 18055) with the spell's number where
 // the original writes what the spell does, and a sell price as words. These pin the stock shape
 // the adapter now asks for, and that the native builders keep theirs.
 
@@ -100,7 +100,7 @@ test("a link to a spell whose row is cached names it before the spellbook module
   try {
     const adapter = createFrameXmlCharacterTooltipAdapter({ actionTooltip: () => undefined });
     const early = adapter.spell(133);
-    assert.equal(early.title, "Огненный шар", "the name, not «Заклинание 133»");
+    assert.equal(early.title, "Огненный шар", "the name, not 'Spell 133' («Заклинание 133»)");
     assert.equal(early.titleRight, "Уровень 1", "so GetSpell has the rank too");
     assert.ok(early.refresh, "and the full tooltip follows");
     const redraws = [];
@@ -179,7 +179,7 @@ test("stock item rows are the 3.3.5 GameTooltip's pairs, colours and prose", wit
   assert.doesNotMatch(all.join("\n"), /Сейчас надето|В стопке|Количество|Заклинание 18055/);
 });
 
-test("an «Использование:» line ends on the row's own cooldown, in the client's units", withGlobalStrings, () => {
+test("an «Использование:» (Use:) line ends on the row's own cooldown, in the client's units", withGlobalStrings, () => {
   const spellLine = (cooldown, categoryCooldown, trigger = 0) => {
     const content = ItemTooltip.itemTooltipContent({ entry: 1, template: template(1, {
       name: "Зелье", spells: [{ spellId: 5, trigger, charges: 1, cooldown, category: 4, categoryCooldown }],
@@ -219,8 +219,8 @@ test("an item's spell is its description once the row lands, and the waiting too
     assert.equal(redraws.length, 1, "the item row's arrival wakes the tooltip");
     assert.equal(redraws[0].title, "Кольцо");
     // The spell's own row is still on its way, and the stock layout writes nothing for it: the
-    // «Если на персонаже: Заклинание 18055» that stood here was a placeholder drawn as the spell
-    // (the recipe report's «Использование: Заклинание 483», `item-tooltip-recipe.test.mjs`).
+    // «Если на персонаже: Заклинание 18055» (Equip: Spell 18055) that stood here was a placeholder drawn as the spell
+    // (the recipe report's «Использование: Заклинание 483», Use: Spell 483, `item-tooltip-recipe.test.mjs`).
     assert.equal(texts(redraws[0]).some((line) => line.startsWith("Если на персонаже")), false, texts(redraws[0]).join(" | "));
     assert.ok(redraws[0].refresh, "and so it waits again");
 

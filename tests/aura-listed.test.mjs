@@ -56,7 +56,7 @@ test("a row cached before the attributes reached the client is not held back by 
 });
 
 // 3.68 (15.11): RequiredAuraVision (Wow.exe 0x0053D580 → 0x004F72E0, .runtime/re-2026-11-15/spell7/s1.c). Rows from the base
-// dataset's Spell.dbc: 26869 «Влюбленный» (vision 1, aura 23) and 44067 «Значок поставщика» (vision 2, Attributes 0x180 — so
+// dataset's Spell.dbc: 26869 «Влюбленный» (In Love) (vision 1, aura 23) and 44067 «Значок поставщика» (a purveyor's badge) (vision 2, Attributes 0x180 — so
 // hidden anyway by 0x80), here with its 0x80 bit off to show the vision step alone.
 test("RequiredAuraVision lists the aura only while bit (v − 1) of the player's aura-vision byte is set", () => {
   const lovesick = { attributes: attr(0, 0x100), effects: [6, 0, 0], effectAura: [23, 0, 0], requiredAuraVision: 1 };

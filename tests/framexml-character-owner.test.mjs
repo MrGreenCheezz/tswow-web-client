@@ -120,13 +120,13 @@ test("host character owner reopens on the paper doll after another tab was selec
     assert.equal(frameXmlCharacterOpen(), false);
     assert.equal(toggleFrameXmlCharacter(), true);
     // Measured before the fix: "true|true|true|false|3" — both pages on screen, tab 3 still
-    // selected (and so disabled), and the next «Персонаж» click closed the frame.
+    // selected (and so disabled), and the next «Персонаж» (Character) click closed the frame.
     assert.equal(characterState(boot), "true|true|false|false|1",
       "reopening shows only the paper doll with tab 1 selected");
-    assert.equal(clickTab(boot, 1), false, "the selected «Персонаж» tab is disabled, as in stock");
+    assert.equal(clickTab(boot, 1), false, "the selected «Персонаж» (Character) tab is disabled, as in stock");
     assert.equal(characterState(boot), "true|true|false|false|1",
-      "clicking the already selected «Персонаж» tab keeps the frame open");
-    assert.equal(clickTab(boot, 3), true, "«Репутация» is enabled again after the reopen");
+      "clicking the already selected «Персонаж» (Character) tab keeps the frame open");
+    assert.equal(clickTab(boot, 3), true, "«Репутация» (Reputation) is enabled again after the reopen");
     assert.equal(characterState(boot), "true|false|true|false|3");
     assert.equal(clickTab(boot, 1), true);
     assert.equal(characterState(boot), "true|true|false|false|1");

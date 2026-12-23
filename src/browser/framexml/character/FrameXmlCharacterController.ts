@@ -115,7 +115,7 @@ type FrameXmlCharacterBridge = Pick<FrameXmlBoot["bridge"],
  *
  * PaperDollFrame_SetStat runs `strupper(select(2, UnitClass("player")))` for every stat row after
  * the first (PaperDollFrame.lua:268-269), and VARIABLES_LOADED/ComputePetBonus do the same. A nil
- * token aborts UpdatePaperdollStats after «Сила» and prints «nil» in the level line — measured on the
+ * token aborts UpdatePaperdollStats after «Сила» (strength) and prints «nil» in the level line — measured on the
  * canned route with UnitClass forced to nil for a TSWoW custom class. The real client never answers
  * nil for an existing player, so the owner below never opens the stock frame without a token.
  */
@@ -149,7 +149,7 @@ function petPageAvailable(vm: FrameXmlCharacterVm): boolean {
  * Showing CharacterFrame and PaperDollFrame directly left whichever subframe the player had last
  * selected visible and PanelTemplates' `selectedTab` on that tab: measured on the canned route,
  * «host show, click Tab3, host hide, host show» gave PaperDollFrame and ReputationFrame both shown
- * with tab 3 selected (and so disabled), and the next «Персонаж» click then *closed* the frame
+ * with tab 3 selected (and so disabled), and the next «Персонаж» (character) click then *closed* the frame
  * because ToggleCharacter saw the paper doll as the current page. `ToggleCharacter(subFrame)` is
  * the one stock entry that sets the tab and hides every other subframe (CharacterFrame.lua:3-31).
  *

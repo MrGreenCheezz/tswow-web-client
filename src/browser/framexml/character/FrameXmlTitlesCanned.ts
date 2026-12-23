@@ -1,7 +1,7 @@
 /**
  * The offline title fixture for the canned world: measured rows of this dataset's CharTitles.dbc
  * (the `/dbc/char-titles` catalog, read through gateway/CharTitleMetadata.ts), three of them known
- * and «Рядовой» worn, over a realm stand-in that answers CMSG_SET_TITLE with the core's own rule
+ * and «Рядовой» (Private) worn, over a realm stand-in that answers CMSG_SET_TITLE with the core's own rule
  * (MiscHandler.cpp HandleSetTitleOpcode: a known mask is worn, anything else clears), so the stock
  * picker can be driven with no server.
  */
@@ -16,7 +16,7 @@ export const CANNED_TITLE_ROWS: readonly CharTitleRow[] = Object.freeze([
   Object.freeze({ id: 63, maskId: 38, name: "%s из Расколотого Солнца", nameFemale: "%s из Расколотого Солнца" }),
 ]);
 
-/** The masks the canned character has earned: «Рядовой», «Разведчик», «защитник Наару». */
+/** The masks the canned character has earned: «Рядовой» (Private), «Разведчик» (Scout), «защитник Наару» (of the Naaru). */
 export const CANNED_KNOWN_TITLES: readonly number[] = Object.freeze([1, 15, 36]);
 /** The one worn at boot. */
 export const CANNED_CHOSEN_TITLE = 1;

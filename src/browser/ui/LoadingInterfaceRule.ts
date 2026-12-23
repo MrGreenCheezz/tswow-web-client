@@ -1,5 +1,5 @@
 /**
- * Owner, 09.12 («Да, держать»): the curtain of a world entry stays up until the stock interface is up.
+ * Owner, 09.12 ("Yes, hold it"): the curtain of a world entry stays up until the stock interface is up.
  *
  * The interface mount starts at the end of `enterWorld` and runs for seconds after the ground under the character has
  * answered. Released by the ground alone, the curtain left the player standing in a world with no interface, drawn in
@@ -10,7 +10,8 @@
 /**
  * The stock interface of the entry under way, as the curtain sees it. `none`: nothing to wait for — no entry is under
  * way, or the limit already let a curtain go while the mount ran on. `loading`: the entry's mount has not finished.
- * `up`: it mounted. `failed`: it did not, and the world is covered by «Интерфейс не загрузился» instead.
+ * `up`: it mounted. `failed`: it did not, and the world is covered by «Интерфейс не загрузился» (the interface did not
+ * load) instead.
  */
 export type EntryInterface = "none" | "loading" | "up" | "failed";
 

@@ -452,7 +452,7 @@ function taurenNpcs(appearanceIndex) {
   return found;
 }
 
-test("Т2 a tauren's skin names the extra texture its horns are painted from, and nobody else's does",
+test("T-2 a tauren's skin names the extra texture its horns are painted from, and nobody else's does",
   withDataset, async () => {
     const appearanceIndex = await load();
     // The one texture slot the tauren has and the other eighteen playable profiles do not:
@@ -485,7 +485,7 @@ test("Т2 a tauren's skin names the extra texture its horns are painted from, an
     assert.match(baked[0].skinExtra, /Tauren(Male|Female)Skin\d\d_\d\d_Extra\.blp$/i);
   });
 
-test("Т4 a bald style closes the top of its own skull, and a mohawk keeps its mohawk", withDataset, async () => {
+test("T-4 a bald style closes the top of its own skull, and a mohawk keeps its mohawk", withDataset, async () => {
   const appearanceIndex = await load();
   const styles = (race, sex, style) => appearanceIndex.forPlayer(race, sex, 0, 0, style, 0, 0).geosets;
 
@@ -514,7 +514,7 @@ test("Т4 a bald style closes the top of its own skull, and a mohawk keeps its m
   //
   // Over the styles `CharHairGeosets` has a row for and not over the ones the form offers: since
   // the review those are two different sets — the creation gate takes 98 of them off the menu —
-  // and Т4 is a statement about every style the appearance byte can name, which includes the ones
+  // and T-4 is a statement about every style the appearance byte can name, which includes the ones
   // an existing character already wears.
   const table = await rawTables();
   let capped = 0;
@@ -530,13 +530,13 @@ test("Т4 a bald style closes the top of its own skull, and a mohawk keeps its m
   // 290 distinct (race, sex, style) triples out of 292 playable rows — two are spelt twice — where
   // the offered list is 191 and the pre-review offered list was 289. The one triple neither list
   // has is BloodElfFemale style 19: `CharHairGeosets` gives it geoset 21 and `CharSections` has no
-  // row for it at any colour, which is the wig Т3 drops rather than draw untextured.
+  // row for it at any colour, which is the wig T-3 drops rather than draw untextured.
   assert.equal(answers, 290, `the playable sweep is 290 answers, not ${answers}`);
   assert.equal(capped, 13, `13 of them are Showscalp styles, not ${capped}`);
   assert.ok(!styles(10, 1, 19).includes(21), "and style 19 of a blood elf female has no row to draw from");
 });
 
-test("Т1 a display that names no appearance gets the plain look of its own race", withDataset, async () => {
+test("T-1 a display that names no appearance gets the plain look of its own race", withDataset, async () => {
   const appearanceIndex = await load();
 
   // The race comes off the path, out of ChrRaces.ClientFileString rather than a table written
@@ -559,7 +559,7 @@ test("Т1 a display that names no appearance gets the plain look of its own race
   assert.equal(appearanceIndex.forModel("HumanMale.m2"), undefined);
 });
 
-test("Т1 no character display is left without an appearance at all", withDataset, async () => {
+test("T-1 no character display is left without an appearance at all", withDataset, async () => {
   const models = await loadCreatureModelMetadata(dbcDirectory);
   const characters = [...models.values()].filter((metadata) => /^Character\\/i.test(metadata.model));
   assert.ok(characters.length > 15_000, `expected fifteen thousand character displays, got ${characters.length}`);
@@ -580,7 +580,7 @@ test("Т1 no character display is left without an appearance at all", withDatase
   assert.match(models.get(59).appearance.skinExtra, /TaurenMaleSkin\d\d_\d\d_Extra\.blp$/i);
 });
 
-test("П2 the display record carries where a rider sits, in model space", withDataset, async () => {
+test("P-2 the display record carries where a rider sits, in model space", withDataset, async () => {
   const models = await loadCreatureModelMetadata(dbcDirectory);
 
   // 1.8657 is `CreatureModelData.MountHeight` of model 216 and also the z of attachment 0
@@ -698,7 +698,7 @@ async function rawTables() {
   return tables;
 }
 
-test("Т3 every look the form offers has a row behind it", withDataset, async () => {
+test("T-3 every look the form offers has a row behind it", withDataset, async () => {
   const appearanceIndex = await load();
   const table = await rawTables();
   // `options()` used to answer the largest index that exists plus one, so a gap inside the range
@@ -785,7 +785,7 @@ test("Т3 every look the form offers has a row behind it", withDataset, async ()
   assert.equal(countedOffered, 10028);
 });
 
-test("Т3 the endpoint lists the indices that exist rather than counting to the largest",
+test("T-3 the endpoint lists the indices that exist rather than counting to the largest",
   withDataset, async () => {
     const appearanceIndex = await load();
     // The night elf is the case that was visible on screen: hair colours 0..7, 10, 11 and 12 for
@@ -850,12 +850,12 @@ test("Т3 the endpoint lists the indices that exist rather than counting to the 
     assert.equal(bare, 29, `29 of the 172 offered variations name no facial geoset at all, not ${bare}`);
   });
 
-test("Т3 the form offers only what the core will let a character be created with", withDataset, async () => {
+test("T-3 the form offers only what the core will let a character be created with", withDataset, async () => {
   const appearanceIndex = await load();
   const table = await rawTables();
   // `Player::ValidateAppearance(create=true)` refuses a section without `SECTION_FLAG_PLAYER` for
   // every class, the death knight included (`Player.cpp:27273-27275`), so a look the flag is
-  // missing from is a look that ends in «Создание отклонено». Measured on the offered rectangle:
+  // missing from is a look that ends in "Creation refused" («Создание отклонено»). Measured on the offered rectangle:
   // 98 hairstyles and 2 hair colours over the twenty profiles were being offered that way.
   const human = appearanceIndex.options(1, 0);
   assert.deepEqual(human.hairStyles, [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
@@ -937,7 +937,7 @@ test("Т3 the form offers only what the core will let a character be created wit
   }
 });
 
-test("Т3 a hairstyle with no row of its own is not drawn, and a mane with a blank row still is",
+test("T-3 a hairstyle with no row of its own is not drawn, and a mane with a blank row still is",
   withDataset, async () => {
     const appearanceIndex = await load();
     // The wig: a night elf at hair colour 8 has no `CharSections` row, so `hair` is empty, and the
@@ -993,7 +993,7 @@ test("Т3 a hairstyle with no row of its own is not drawn, and a mane with a bla
     assert.equal(changed, 48, `48 of the offered cells lose their wig, not ${changed}`);
   });
 
-test("Т3 a race the section table says nothing about keeps the hair the geoset table gives it",
+test("T-3 a race the section table says nothing about keeps the hair the geoset table gives it",
   withDataset, async () => {
     // `forPlayer` is the NPC path as well — `forNpc` calls it — and the "no row means the
     // combination does not exist" rule has to be read as what it is: a statement about a table that

@@ -2,7 +2,7 @@
  * The ownership seam between the stock ItemSocketingFrame (load-on-demand Blizzard_ItemSocketingUI)
  * and the native socketing window (`#socketing-window`, ui/Socketing.ts).
  *
- * The native «Вставить камни» entry asks here first: while the world mount has a usable stock owner
+ * The native "Socket gems" («Вставить камни») entry asks here first: while the world mount has a usable stock owner
  * published, the request goes through the same Lua entry point the stock bags and paper doll use
  * (`SocketInventoryItem`/`SocketContainerItem`), so gem-abilities' hooks see it too. Every answer is
  * false while nothing usable is published — before the mount, after teardown, and after a failed

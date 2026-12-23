@@ -1,4 +1,4 @@
-// Slice В1: what colour a batch is, and whether it is drawn at all.
+// Slice V-1: what colour a batch is, and whether it is drawn at all.
 //
 // Until WVM8 every batch in the game was drawn at colour (1, 1, 1) and opacity 1, because the
 // artifact carried each batch's `colorIndex` and `textureWeight` and neither of the two tables

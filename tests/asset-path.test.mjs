@@ -90,15 +90,15 @@ test("a component field carries one name, not a path", () => {
   assert.equal(validAssetPath("C:Fire", { maxLength: 120, bareName: true }), false);
 });
 
-test("Ж0 the generators behind the routes accept exactly what the routes accept", async () => {
-  // The validator Д6 never counted. Its review found "eight, not six" and looked only under
+test("ZH-0 the generators behind the routes accept exactly what the routes accept", async () => {
+  // The validator D-6 never counted. Its review found "eight, not six" and looked only under
   // `src/`; `tools/generate-texture.mjs` held a ninth — `/^[A-Za-z0-9_ .&()\\-]{1,240}\.blp$/i`,
   // ASCII, no apostrophe, no forward slash, capped twenty characters short of the route's — and
   // `tools/generate-visual-model.mjs` a tenth on its own argv.
   //
-  // The damage was not a 400. Д6 deliberately put the apostrophe *into* the route's class, so the
+  // The damage was not a 400. D-6 deliberately put the apostrophe *into* the route's class, so the
   // route accepted these paths, handed them to a generator that threw a plain `Error`, and a plain
-  // error is exit 1, which is «the generator died», which is a 500 — and Т6's browser-side ladder
+  // error is exit 1, which is «the generator died», which is a 500 — and T-6's browser-side ladder
   // then retried each one three times. Measured against the archives on this machine: of 111,800
   // `.blp` paths, 111,767 pass both classes, 12 fail both, **0 pass the generator alone**, and 21
   // pass the route and were refused here — every one for an apostrophe. Eight boss skins, six

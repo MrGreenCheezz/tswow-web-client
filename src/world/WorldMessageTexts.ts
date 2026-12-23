@@ -7,10 +7,10 @@ import {
 /**
  * 1.32: the world layer's own messages, with names where they used to print ids.
  *
- * Every function takes the name already looked up (`WorldClient.nameOf` and friends, М-A4-4) or
+ * Every function takes the name already looked up (`WorldClient.nameOf` and friends, M-A4-4) or
  * undefined when nobody has it yet, and never writes the number: without a name the sentence is
- * reworded around the thing («Задание отклонено», «Зона атакована!»). Where GlobalStrings.lua has
- * the sentence it is taken by name (`formatGlobalStringByName`); the fallback beside it is this
+ * reworded around the thing («Задание отклонено», quest declined; «Зона атакована!», the zone is under attack). Where
+ * GlobalStrings.lua has the sentence it is taken by name (`formatGlobalStringByName`); the fallback beside it is this
  * client's own wording, used when the generated table does not carry that key (a clean checkout;
  * the generator takes the `ERR_` family and, by name in its `EXTRA_STRINGS`, the `RAID_INSTANCE_*`
  * and `INSTANCE_RESET_*` sentences and `SecondsToTime`'s unit words).
@@ -152,7 +152,10 @@ export function learnedSpellText(spell: string | undefined): string {
     : formatGlobalStringByName("ERR_LEARN_SPELL_S", [spell], "Изучено заклинание «%s».");
 }
 
-/** The subject of a cast-status line: «Заклинание «Огненный шар»», or just «Заклинание». */
+/**
+ * The subject of a cast-status line: «Заклинание «Огненный шар»» (the spell "Fireball"), or just «Заклинание» (the
+ * spell).
+ */
 export function spellSubject(spell: string | undefined): string {
   return `Заклинание${quoted(spell)}`;
 }

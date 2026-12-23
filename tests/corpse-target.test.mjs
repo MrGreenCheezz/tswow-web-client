@@ -1,8 +1,8 @@
-// Л1, after the review: the two ends of «which body still holds loot» that no test held.
+// L-1, after the review: the two ends of «which body still holds loot» that no test held.
 //
 // The plate is covered in `nameplate.test.mjs`, the predicates in `loot.test.mjs` and Tab in
 // `targeting.test.mjs`. What was left running on nothing but the screen was the minimap dot — the
-// bit that decides it and the range that admits it — and the «Обыскать» button, which is marked
+// bit that decides it and the range that admits it — and the "Loot" («Обыскать») button, which is marked
 // rather than disabled and rewrites its own accessible name.
 
 import assert from "node:assert/strict";
@@ -151,7 +151,7 @@ function stubWorld(objects, targetGuid) {
 }
 
 // 03.11: on Wow.exe's frames a lootable body gets no mark on the minimap, whatever its bits say; nor does a target.
-test("Л1 a body and a target get no mark on the minimap", () => {
+test("L-1 a body and a target get no mark on the minimap", () => {
   const previous = game.world;
   const art = game.mapArt;
   game.mapArt = { revision: 0, bitmap: (path) => ({ path }) };
@@ -173,7 +173,7 @@ test("Л1 a body and a target get no mark on the minimap", () => {
   }
 });
 
-test("Л1 «Обыскать» is marked rather than disabled, and says which it is", () => {
+test("L-1 'Loot' («Обыскать») is marked rather than disabled, and says which it is", () => {
   const previous = game.world;
   try {
     const lootButton = document.getElementById("loot-button");
@@ -214,7 +214,7 @@ test("Л1 «Обыскать» is marked rather than disabled, and says which it
   }
 });
 
-test("Л1 a creature that speaks as it dies keeps the bubble, brought down onto the body", () => {
+test("L-1 a creature that speaks as it dies keeps the bubble, brought down onto the body", () => {
   // The fourth of the four filters, and the one that was never about the name: `HeadOverlay` is the
   // anchor for chat bubbles and rising damage numbers. Dropping every dead unit there cut the
   // dying creature's own line off mid-sentence and hid the killing blow's number, which is raised

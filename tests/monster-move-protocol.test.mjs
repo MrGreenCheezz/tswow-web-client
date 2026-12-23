@@ -1,5 +1,5 @@
 // 5.03: SMSG_MONSTER_MOVE — parabola, fall, facing on arrival, orientation rules, animation tier
-// (docs/implementation/line-A4.ru.md, 5.03 and М-A4-1).
+// (docs/implementation/line-A4.md, 5.03 and M-A4-1).
 //
 // Packets come from `monsterMovePacket` (tests/fixtures/world-packets.mjs), written field by field
 // after `PacketBuilder::WriteMonsterMove` (MovementPacketBuilder.cpp:44-145). Expected numbers come

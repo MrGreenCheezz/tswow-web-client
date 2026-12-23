@@ -91,7 +91,7 @@ export function handleSpellCast(client: WorldClient, packet: WorldPacket): boole
     client.cooldowns.clear();
     client.cooldownSnapshots.clear();
     client.cooldownHolds.clear();
-    client.categoryCooldowns.clear(); // 3.37(б): the packet is the whole history, shared lockouts too
+    client.categoryCooldowns.clear(); // 3.37(b): the packet is the whole history, shared lockouts too
     client.categorySnapshots.clear(); // 3.39
     client.holdParts.clear(); // 3.39
     client.pendingCasts.length = 0;

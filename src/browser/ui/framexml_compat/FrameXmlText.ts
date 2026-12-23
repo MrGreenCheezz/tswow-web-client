@@ -5,7 +5,7 @@
  * hyperlinks into it with a pipe escape, and a renderer that hands the string to `textContent`
  * shows the code. Measured on the live glue screen before this existed — `AccountLoginUIText` read
  * `|CFFb90908|r`, both edit-box placeholders read `|cffB5AF80Account Name` / `|cffB5AF80Password`,
- * the save-password label read `|cffDFD8B5Запомнить пароль`, and the three realm-wizard game-type
+ * the save-password label read `|cffDFD8B5Запомнить пароль` (remember password), and the three realm-wizard game-type
  * buttons carried `|cffff0000(PvP)|r` and its two siblings.
  *
  * The set implemented here is the one 3.3.5 defines:

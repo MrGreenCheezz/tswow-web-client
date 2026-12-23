@@ -7,7 +7,7 @@
  * loads from `RaidFrame_LoadUI()` (`UIParentLoadAddOn("Blizzard_RaidUI")`, UIParent.lua:280) on
  * every RAID_ROSTER_UPDATE and at PLAYER_LOGIN in a raid (RaidFrame.lua:30-38). Lua's LoadAddOn is a
  * status view in this host (FrameXmlAddonRuntime.ts): while the files are on their way it answers
- * NOT_READY, and UIParentLoadAddOn would put «Ошибка загрузки (Blizzard_RaidUI)» in the script-error
+ * NOT_READY, and UIParentLoadAddOn would put «Ошибка загрузки (Blizzard_RaidUI)» (load error) in the script-error
  * dialog. So the owner takes `RaidFrame_LoadUI` over at publish: the first call starts the host's
  * load (`boot.loadAddon` → `renderer.addRoots` → sync → gate), every later call is answered by the
  * owner's state, and stock's UIParentLoadAddOn is never reached — not while loading, not after a

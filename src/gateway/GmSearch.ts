@@ -132,7 +132,7 @@ export function indexGmCatalog(catalog: GmCatalog): GmSearchIndex {
 
 /**
  * How well `key` answers `query`: 0 the whole name, 1 its start, 2 the start of a word, 3 anywhere;
- * `undefined` when some word of the query is not in it. Every word must appear — «меч тьмы» finds
+ * `undefined` when some word of the query is not in it. Every word must appear — «меч тьмы» (sword of darkness) finds
  * «Меч тьмы» and «Тёмный меч тьмы» but not «Меч».
  */
 export function matchRank(key: string, query: string, words: readonly string[]): number | undefined {

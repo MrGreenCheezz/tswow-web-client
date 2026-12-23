@@ -41,7 +41,7 @@ import type { FrameXmlWorldSeam } from "../runtime/FrameXmlWorldSeam.js";
  * portraits (UnitFrame_Update calls SetPortraitTexture(self.portrait, self.unit) for all of them,
  * FocusFrameToT's "focus-target" row included) and CharacterFramePortrait's and QuestFramePortrait's
  * header busts. A second canvas here would paint the same head twice. MicroButtonPortrait is not
- * one of them: listed here without a slot of its own, the «Персонаж» button's face stayed blank
+ * one of them: listed here without a slot of its own, the «Персонаж» (character) button's face stayed blank
  * (measured offline: a 17x23 Texture with no picture and no canvas), so its stock call is an
  * ordinary claim.
  */

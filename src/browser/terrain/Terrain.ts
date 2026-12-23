@@ -839,7 +839,7 @@ export class TerrainClient {
         // only where the WDT's MAIN entry has bit 0x1 (CMap::LoadWdt 0x007bf8b0 reads MAIN into
         // 0x00ce88d0; the area walk 0x007b5950 → 0x007d9a20 skips every other cell), and a dungeon
         // that is one WMO (MPHD 0x1: Ragefire Chasm, Wailing Caverns, Molten Core…) has none at all.
-        // This used to raise the red «Terrain tile 389/31/32 не найден» notice with its failure
+        // This used to raise the red «Terrain tile 389/31/32 не найден» (not found) notice with its failure
         // sound for every cell around the arrival. Said like the VMAP tile's own 404, as status.
         this.#resolve(key, null);
         this.onStatus?.(`Terrain tile ${key} не найден`, false);
@@ -1078,7 +1078,7 @@ export class EnvironmentClient {
    * Models whose request did not come back: how many times it has been made, and when to make it
    * again. `after` is `Infinity` for one that will not be made again.
    *
-   * The ledger Т6 gave the body textures and the appearance route, and this path did not get. A
+   * The ledger T-6 gave the body textures and the appearance route, and this path did not get. A
    * model was written off on the *first* failure of any kind — `#models.set(key, null)`, and
    * `#requestedModels` then blocking it from ever being queued again — so a generation lane that
    * was busy for a second cost a building for the life of the tab. Orgrimmar's 92 models were
@@ -2088,7 +2088,7 @@ export class EnvironmentClient {
       }
       // 404 is the gateway saying the archives do not hold this model, and that does not change
       // inside a session; anything else — a generation lane busy, a child that died, a decoder
-      // that threw — is a fact about this second, and Т6's ladder is what it is for. The route
+      // that threw — is a fact about this second, and T-6's ladder is what it is for. The route
       // could not tell the two apart until this same slice, which is why this ledger is worth
       // having only now.
       if (response.status === 404) {

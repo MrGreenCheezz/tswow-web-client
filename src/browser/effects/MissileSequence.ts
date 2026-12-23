@@ -6,7 +6,7 @@
  * model has it and the sequence's flag 0x1 is set, the speed is `duration × speed / distance` — one cycle of the
  * clip stretched over the whole flight — otherwise its own speed. A model without 144 falls back to Stand.
  *
- * Owner, 26.10: «Чародейские стрелы … после сужения вновь расходятся». `Arcane_Missile_Lvl1/Lvl3.m2` author a 1 s
+ * Owner, 26.10: "Arcane Missiles … spread apart again after narrowing". `Arcane_Missile_Lvl1/Lvl3.m2` author a 1 s
  * InFlight (an alias of Stand, flags 0x61) in which three bolts spread and meet again; this client looped Stand at
  * its own speed, so a flight longer than a second converged and spread again. Census of 26.10: 76 of the 1,567 spell
  * models carry 144, 44 of them with the flag.

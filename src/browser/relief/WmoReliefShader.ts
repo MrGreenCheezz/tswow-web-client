@@ -10,7 +10,7 @@ import { WMO_RELIEF_FLAT, WmoReliefMaps, type WmoReliefMapStats } from "./WmoRel
 import { withReliefSource } from "./WmoReliefNeural.js"; // 25.10 (7.47)
 
 /**
- * 22.10 (7.47 stage 2): «Объём зданий» — the ground's relief (stage 1, `TerrainReliefShader.ts`) on
+ * 22.10 (7.47 stage 2): "Building volume" («Объём зданий») — the ground's relief (stage 1, `TerrainReliefShader.ts`) on
  * building surfaces: stone walls, cobbles, brick, roof tiles, planks.
  *
  * Which runs. The WMO artifact names its textures by URL only (`/visual/texture/<hash>-<n>.png`), so
@@ -222,7 +222,7 @@ function setBound(material: THREE.Material, tracked: Tracked, active: boolean): 
       // relief program to nothing (no map, no switch), and it read whatever those units held.
       shader.uniforms["wmoRelief"] = created.relief;
       shader.uniforms["wmoReliefOn"] = created.on;
-      shader.uniforms[RELIEF_STRENGTH_UNIFORM] = RELIEF_STRENGTH; // 24.10 (7.47): «Сила объёма», one value for every program
+      shader.uniforms[RELIEF_STRENGTH_UNIFORM] = RELIEF_STRENGTH; // 24.10 (7.47): "Volume strength" («Сила объёма»), one value for every program
       if (!created.active) return;
       injectWmoRelief(shader, created.variant);
     };

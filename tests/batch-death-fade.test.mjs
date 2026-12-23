@@ -1,4 +1,4 @@
-// 6.16а (05.10-A7a-F1): a batch's opacity under the played Death sequence, worn per unit.
+// 6.16a (05.10-A7a-F1): a batch's opacity under the played Death sequence, worn per unit.
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';

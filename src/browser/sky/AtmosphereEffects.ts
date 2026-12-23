@@ -1,7 +1,7 @@
 /**
  * Wind, weather and ambient life: the renderer's single entry point for the "alive world" leaves.
  *
- * Every leaf here is an account setting that the «Улучшенная графика» preset turns on and the
+ * Every leaf here is an account setting that the "Enhanced graphics" («Улучшенная графика») preset turns on and the
  * comparison profile turns off. With the whole profile OFF (the renderer default and teardown
  * state) nothing is created, nothing is added to a scene, no material is wrapped and the shared
  * uniforms stay at their OFF values — the faithful frame is untouched.
@@ -18,7 +18,7 @@
  *                    night, drifting leaves under trees.
  * - weatherSounds  — nothing is drawn: the controller publishes `audio`, what the weather sounds
  *                    like this frame, and WeatherSound.ts plays the client's own loops and thunder.
- * - zoneAtmosphere — 7.40 «Атмосфера зон» (ZoneAtmosphere.ts): mist and air by the kind of place —
+ * - zoneAtmosphere — 7.40 "Zone atmosphere" («Атмосфера зон») (ZoneAtmosphere.ts): mist and air by the kind of place —
  *                    marsh, forest, coast, cave, cold heights — with `zoneStrength` 0..2. Only on the
  *                    enhanced lighting levels (`AtmosphereFrame.enhanced`); on the faithful ones it is
  *                    released and nothing of it exists.
@@ -64,7 +64,7 @@ export interface AtmosphereProfile {
   readonly lightning: boolean;
   readonly ambientMotes: boolean;
   readonly weatherSounds: boolean;
-  /** 7.40 «Атмосфера зон». */
+  /** 7.40 "Zone atmosphere" («Атмосфера зон»). */
   readonly zoneAtmosphere: boolean;
   /** 7.40: its strength, 0..ZONE_STRENGTH_MAX (1 the tuned look). */
   readonly zoneStrength: number;
@@ -190,7 +190,10 @@ export interface AtmosphereFrame {
   /** 0..1 vegetation around the character, sampled by the renderer about once a second. */
   meadow: number;
   forest: number;
-  /** 7.40: the lighting level is an enhanced one (not «как в оригинале», not «оригинал + тени»). */
+  /**
+   * 7.40: the lighting level is an enhanced one (not "as in the original" («как в оригинале»), not "original + shadows"
+   * («оригинал + тени»)).
+   */
   enhanced?: boolean;
   /** 7.40: the terrain's ground and liquid in WoW world coordinates, for the zone kinds and the mist grid. */
   probe?: ZoneTerrainProbe | undefined;
@@ -256,13 +259,13 @@ export class AtmosphereEffects {
 
   /** 7.40: the zone controller while it runs (diagnostics, tests). */
   get zone(): ZoneAtmosphere | undefined { return this.#zone; }
-  /** 7.40: the sun-shaft multiplier under a canopy; exactly 1 while «Атмосфера зон» is not running. */
+  /** 7.40: the sun-shaft multiplier under a canopy; exactly 1 while "Zone atmosphere" («Атмосфера зон») is not running. */
   get shaftBoost(): number { return this.#zone?.shaftBoost ?? 1; }
 
   /**
    * 7.40: shapes this frame's fogs for the zone kinds, after the rain veil — the scene's and the WMO interior fallback
    * (`room`). Under a roof whose room fog the frame took only the cave acts; outdoors the outdoor kinds and the cave.
-   * Nothing at all while «Атмосфера зон» is not running.
+   * Nothing at all while "Zone atmosphere" («Атмосфера зон») is not running.
    */
   shapeZoneFogs(scene: ZoneFogTarget, room: ZoneFogTarget, roomFogTaken: boolean): void {
     const zone = this.#zone;
@@ -381,7 +384,7 @@ export class AtmosphereEffects {
         this.wind.direction.x * drift, this.wind.direction.y * drift,
         frame.sunDirection, frame.sunColour, this.#light, frame.pixelScale, frame.quality);
     }
-    // 7.40: «Атмосфера зон», on the enhanced levels only; on a faithful one nothing of it is kept.
+    // 7.40: "Zone atmosphere" («Атмосфера зон»), on the enhanced levels only; on a faithful one nothing of it is kept.
     if (profile.zoneAtmosphere && frame.enhanced === true) this.#updateZone(frame);
     else this.#releaseZone();
     const audio = this.audio;

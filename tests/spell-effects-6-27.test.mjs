@@ -21,8 +21,8 @@ import { settingDefinition } from "../dist/code/browser/ui/SettingsModel.js";
 
 // 23.10 (6.27): spell effects — the particle parity found on Seal of Righteousness (Wow.exe 3.3.5a 12340, record
 // flags read at 0x00833c80…0x00833e10, CParticleEmitter2 at 0x0097be80, 0x0097a390, 0x009815c0, 0x00981950,
-// 0x00979bb0, 0x0097e580, 0x0097eb10, corner tables 0x00b2d5b4/0x00b2d5d4) and the enhanced «Живые эффекты
-// заклинаний» look (SpellParticleLook.ts, SpellLights.ts).
+// 0x00979bb0, 0x0097e580, 0x0097eb10, corner tables 0x00b2d5b4/0x00b2d5d4) and the enhanced "Vivid spell effects" («Живые эффекты
+// заклинаний») look (SpellParticleLook.ts, SpellLights.ts).
 
 const IDENTITY = new THREE.Matrix4().elements;
 const VIEW = { rightX: 1, rightY: 0, rightZ: 0, upX: 0, upY: 1, upZ: 0 };
@@ -264,7 +264,7 @@ test("6.27 spell lights follow the drawn glow, saturate, smooth, keep the bright
 });
 
 test("26.10 a crowd's hits on one monster light as one steady glow, not a strobe", () => {
-  // Owner, 26.10: «множество вспышек выглядит как светошоу». Ten players hit one target: an impact every 0.1 s,
+  // Owner, 26.10: "many flashes look like a light show". Ten players hit one target: an impact every 0.1 s,
   // each blooming and fading over 0.3 s, all within a yard of the target's chest.
   const lights = new SpellLights();
   const sample = { position: new THREE.Vector3(), colour: new THREE.Vector3(), radius: 0, intensity: 0 };

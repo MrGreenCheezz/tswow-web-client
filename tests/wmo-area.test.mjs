@@ -293,7 +293,7 @@ test("the route answers through the catalog table with the Origin and version ch
   assert.equal((await run(WMO_AREAS_ROUTE_PATH, "http://evil.test")).status, 403);
 });
 
-// 05.10: ревью A7b-4 — a same-map teleport (hearthstone, a near GM teleport, a flight landing) resets the
+// 05.10: review A7b-4 — a same-map teleport (hearthstone, a near GM teleport, a flight landing) resets the
 // collision; until the tiles around the new point land, the locator used to hold the room it left behind,
 // so the minimap, GetZoneText and the zone sound named the old place.
 test("05.10 review A7b-4: a far move while the collision is not current answers the grid, not the room left behind", () => {

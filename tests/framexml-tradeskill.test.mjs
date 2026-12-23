@@ -347,7 +347,7 @@ test("the selection follows its recipe through collapsed headings, and GetTradeS
   call("ExpandTradeSkillSubClass", 0);
   assert.deepEqual(call("GetNumTradeSkills"), [21]);
 
-  // Row 2, «Тяжелая медная кувалда» (7408): three reagents, one item made, the item's own icon.
+  // Row 2, «Тяжелая медная кувалда» (Heavy Copper Maul, 7408): three reagents, one item made, the item's own icon.
   assert.deepEqual(call("GetTradeSkillIcon", 2), ["Interface\\Icons\\INV_Hammer_18"]);
   assert.deepEqual(call("GetTradeSkillNumMade", 2), [1, 1]);
   assert.deepEqual(call("GetTradeSkillNumReagents", 2), [3]);
@@ -431,7 +431,7 @@ test("DoTradeSkill queues through the native craft path; the queue drives the re
   assert.deepEqual(call("GetTradeskillRepeatCount"), [4]);
   assert.deepEqual(call("GetTradeSkillInfo", 7), ["Грубое грузило", "trivial", 5, false, undefined]);
 
-  // «Создать все» passes numAvailable; a count past the three-digit box is clamped, a bad one is one.
+  // «Создать все» (Create All) passes numAvailable; a count past the three-digit box is clamped, a bad one is one.
   call("DoTradeSkill", 8, 5000);
   call("DoTradeSkill", 8, "x");
   call("DoTradeSkill", 1, 3);
@@ -479,7 +479,7 @@ test("an enchant waits for the item it goes on: the wrong one is refused, the ri
   events.length = 0;
   assert.equal(model.targetItem(FRAMEXML_CANNED_BOOTS_GUID), true, "the click is the cursor's");
   assert.deepEqual(world.calls, [], "boots are not bracers: refused without a packet");
-  // The build's own SPELL_FAILED_BAD_TARGETS («Нельзя применить к этой цели.» on this ruRU client).
+  // The build's own SPELL_FAILED_BAD_TARGETS («Нельзя применить к этой цели.», "Invalid target", on this ruRU client).
   const refusal = globalString("SPELL_FAILED_BAD_TARGETS");
   assert.deepEqual(events, refusal ? [["UI_ERROR_MESSAGE", refusal]] : [], "and says so in the error frame");
   assert.deepEqual(call("SpellCanTargetItem"), [true], "the cursor stays");
@@ -564,7 +564,7 @@ test("the bindings are the seam's, and the prelude resolves ENSCRIBE and the slo
 
 test("tools read as name/has pairs, and a cooldown shows in seconds and repaints when it starts", () => {
   const { call, world, tick, names, events } = fixture();
-  // «Грубое точило» (row 8) given the pre-WotLK Blacksmith Hammer and the hammer TotemCategory (162):
+  // «Грубое точило» (Rough Sharpening Stone, row 8) given the pre-WotLK Blacksmith Hammer and the hammer TotemCategory (162):
   // this dataset's Spell.dbc carries neither (measured), so the fixture writes them in.
   const spell = world.recipes(FRAMEXML_CANNED_BLACKSMITHING).find(({ spell: row }) => row.id === 2660).spell;
   spell.tools = [5956];
@@ -691,7 +691,7 @@ test("SpellIsTargeting and SpellStopTargeting answer for the enchant cursor befo
 
 test("a profession's opener reads as selected exactly while its line's window shows", () => {
   const { model, call } = fixture({ open: null });
-  // Spell.dbc on this dataset: 2018 «Кузнечное дело» and 7411 «Наложение чар» are
+  // Spell.dbc on this dataset: 2018 «Кузнечное дело» (Blacksmithing) and 7411 «Наложение чар» (Enchanting) are
   // SPELL_EFFECT_TRADE_SKILL (47) with SPELL_EFFECT_SKILL (118) naming 164 and 333.
   const [row] = createCannedFrameXmlTradeSkill().world.recipes(FRAMEXML_CANNED_BLACKSMITHING);
   const opener = (id, name, skill) => ({
@@ -713,7 +713,7 @@ test("a profession's opener reads as selected exactly while its line's window sh
 test("GetTradeSkillNumMade answers a stack's range, and a recipe without reagents is always makeable", () => {
   const { model, world, call } = fixture({ open: null });
   const [base] = world.recipes(FRAMEXML_CANNED_BLACKSMITHING);
-  // Spell.dbc 3931 «Низкосортный динамит» (Engineering 202, band 90-105): SPELL_EFFECT_CREATE_ITEM of
+  // Spell.dbc 3931 «Низкосортный динамит» (Rough Dynamite, Engineering 202, band 90-105): SPELL_EFFECT_CREATE_ITEM of
   // 4365 with EffectBasePoints 0 and EffectDieSides 3 — one to three sticks; three 4364 and one linen.
   const dynamite = {
     ...base.spell, id: 3931, name: "Низкосортный динамит", effects: [24, 0, 0], effectItemType: [4365, 0, 0],

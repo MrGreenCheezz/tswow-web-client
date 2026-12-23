@@ -209,7 +209,7 @@ test("GetMacroItem names the item and links it; GetMacroSpell then answers nothi
   assert.match(link, /\|Hitem:6948:/);
   assert.deepEqual(api("GetMacroItem", 4).slice(0, 1), ["Камень возвращения"], "by the backpack's slot");
   assert.deepEqual(api("GetMacroSpell", 1), []);
-  // 5.37 (11.11): positions are alphabetical (Wow.exe 0x00564a80): камень, подсказка, свой значок, слот, ссылка, шар.
+  // 5.37 (11.11): positions are alphabetical (Wow.exe 0x00564a80): «камень», «подсказка», «свой значок», «слот», «ссылка», «шар».
   assert.deepEqual(api("GetMacroItem", 6), [], "a spell macro has no item");
   assert.equal(api("GetMacroItem", 5)[0], "Камень возвращения", "an item link names its id (0x00709de0)");
 });

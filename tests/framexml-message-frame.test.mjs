@@ -375,7 +375,7 @@ test("stock chat geometry methods and lowercase widget names stay bounded", () =
   vm.close();
 });
 
-// 26.10 (owner: «на экране входа табуляция не работает, Enter сбрасывает пароль»): an edit box owns its Enter, and a
+// 26.10 (owner: "on the login screen Tab does not work, Enter clears the password"): an edit box owns its Enter, and a
 // box with its own OnTabPressed owns its Tab, on the modal (login) screens too. Otherwise the press reached the
 // browser after the script: Tab walked on from the password the script had focused to the next button, and Enter
 // arrived as a keypress on the dialog button AccountLogin_Login had just opened and focused — cancelling the login.

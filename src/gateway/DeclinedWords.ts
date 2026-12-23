@@ -2,8 +2,8 @@
 //
 // FrameXmlDeclension.ts (ported from Wow.exe 12340) looks a word up in DeclinedWord.dbc +
 // DeclinedWordCases.dbc before its rule engine, and the two tables are the only source of the
-// special cases 6-10: `|3-6(Огонь)` is «урона от огня», `|3-8(Штормград)` «Штормград подвергается».
-// Without them the browser declines by rules alone, which knows cases 1-5 and single words only.
+// special cases 6-10: `|3-6(Огонь)` is «урона от огня» (fire damage), `|3-8(Штормград)` «Штормград подвергается»
+// (Stormwind is under). Without them the browser declines by rules alone, which knows cases 1-5 and single words only.
 //
 // The files travel as they are, because the browser reads them with the client's own lookup
 // (`frameXmlDeclinedWordsFromDbc`): one body holding DeclinedWord.dbc's length (uint32 LE), then

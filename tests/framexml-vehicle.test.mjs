@@ -622,7 +622,7 @@ test("11.02-F2: the driven vehicle's spells on slots 121-126, pressed as the veh
   assert.ok(f.fired.some(([name]) => name === "UPDATE_BONUS_ACTIONBAR"));
 });
 
-test("3.37(г): the vehicle's slot words (states 8-15) sweep on 121-126, as 0x005a80e0 reads them", () => {
+test("3.37(d): the vehicle's slot words (states 8-15) sweep on 121-126, as 0x005a80e0 reads them", () => {
   const f = fixture();
   f.attach();
   f.sit(SELF, ENGINE, 0);

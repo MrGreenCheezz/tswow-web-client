@@ -1,5 +1,5 @@
 /**
- * 6.09 (line A7a, 05.10-A7a-A): the stock «Показывать плащ / шлем» C API — `ShowingHelm`,
+ * 6.09 (line A7a, 05.10-A7a-A): the stock «Показывать плащ / шлем» (show cloak / helm) C API — `ShowingHelm`,
  * `ShowingCloak`, `ShowHelm`, `ShowCloak` — used by InterfaceOptionsDisplayPanelShowCloak/ShowHelm
  * (InterfaceOptionsPanels.xml:571-645: `GetValue` is `ShowingX() and "1" or "0"`, `SetValue` calls
  * `ShowX(value)` with the string "1"/"0", and PLAYER_FLAGS_CHANGED("player") re-reads the box).

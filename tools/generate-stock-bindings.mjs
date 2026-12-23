@@ -6,7 +6,7 @@ import { interfaceDirectory, sourceClientDirectory } from "./paths.mjs";
 
 /**
  * Emits the tracked `src/generated/stockBindings.ts`: which binding commands the 3.3.5a client
- * (build 12340) knows and which keys it ships on them (М-A5-3, WORK_PLAN 3.11 slice 0).
+ * (build 12340) knows and which keys it ships on them (M-A5-3, WORK_PLAN 3.11 slice 0).
  *
  * Two inputs, because the client keeps the two halves apart:
  *  - `Interface/FrameXML/Bindings.xml` (the dataset's `luaxml`) lists the 275 commands in the

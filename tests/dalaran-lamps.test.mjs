@@ -1,5 +1,5 @@
 // 25.10 (7.51): Dalaran's street lamps light, ahead of their builds, in the cinematic profile. Owner, 25.10:
-// «свет всё ещё подгружается только рядом с персонажем, хотя Штормград работает отлично». The city's lamps
+// "the light still loads only near the character, although Stormwind works perfectly". The city's lamps
 // are `Dalaran_Sconce_Indoor_01/02/03.m2` doodads of `ND_Dalaran.wmo`, whose only light is two GLOWBALL
 // particle emitters (drawn within the 90-yard effect range); the name gate took no sconce, so they had
 // no pool, halo, far glow or prelit light at all.

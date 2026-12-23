@@ -39,7 +39,7 @@ const SYNTHETIC = {
   "docs/b.md": "# Title\n",
   "docs/sub/c.md": "[up](../a.md) [root](../../README.md)\r\n[gone up](../../nowhere.md)\r\n",
   "README.md": "[docs](docs/a.md) [gone](docs/gone.md)\n",
-  "AGENTS.md": "~~~\n[tilde fenced](nope.md)\n~~~\n",
+  "README.ru.md": "~~~\n[tilde fenced](nope.md)\n~~~\n",
   // Not one of the checked documents: never reported.
   "research/x.md": "[bad](zzz.md)\n",
   "web/notes.md": "[bad](zzz.md)\n",
@@ -48,7 +48,7 @@ const SYNTHETIC = {
 test("13.02: the real documents have no broken relative link", () => {
   const result = checkDocLinks({ root });
   assert.deepEqual(result.broken, [], formatDocLinkReport(result));
-  for (const file of ["docs/WORK_PLAN.ru.md", "README.md", "AGENTS.md", "bench/README.md"]) {
+  for (const file of ["docs/WORK_PLAN.md", "README.md", "README.ru.md", "bench/README.md"]) {
     assert.ok(result.files.includes(file), `${file} is checked`);
   }
   assert.ok(result.links > 0);
@@ -59,7 +59,7 @@ test("13.02: a synthetic tree — broken links found, code and schemes skipped, 
   const folder = fixture(SYNTHETIC);
   try {
     assert.deepEqual(docLinkFiles(folder).map((file) => file.slice(folder.length + 1).replaceAll("\\", "/")),
-      ["AGENTS.md", "README.md", "docs/a.md", "docs/b.md", "docs/sub/c.md"]);
+      ["README.md", "README.ru.md", "docs/a.md", "docs/b.md", "docs/sub/c.md"]);
     const result = checkDocLinks({ root: folder });
     assert.deepEqual(result.broken, [
       { file: "README.md", line: 1, target: "docs/gone.md" },

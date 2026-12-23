@@ -196,7 +196,7 @@ export function spellbookOtherClassSpell(id: number, data: SpellbookTabData, act
 
 /**
  * The other classes' tab's label: the character's own class name when its class has no class line
- * of its own — a TSWoW class, whose whole kit is borrowed, reads «Герой» — and «Другие классы»
+ * of its own — a TSWoW class, whose whole kit is borrowed, reads «Герой» (Hero) — and "Other classes" («Другие классы»)
  * beside a stock class's own trees, where the class name would say the opposite of what is in it.
  */
 export function spellbookOtherClassTabName(actorClassName: string | undefined, hasOwnClassLines: boolean): string {

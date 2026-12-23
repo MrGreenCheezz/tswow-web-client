@@ -67,7 +67,7 @@ export function formatAgo(seconds: number): string {
 /**
  * What to call something whose row has not arrived.
  *
- * The interface printed four different things for this — `Spell 1234`, `Item 4306`, `предмет 4306`
+ * The interface printed four different things for this — `Spell 1234`, `Item 4306`, `предмет 4306` (item)
  * and a bare `#1234` — three of them in English, in an interface that is otherwise entirely
  * Russian. A player cannot tell an untranslated label from a missing one, so there is one.
  */

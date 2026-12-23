@@ -1,7 +1,7 @@
 /**
  * 25.10 (7.47, neural maps): `GET /terrain-relief/<layer id>.bin` — a ground layer's height from a neural network
  * (tools/neural-relief.mjs, `NRH1` format), which the browser prefers over the brightness relief while
- * «Нейросетевой объём» is on (TerrainReliefNeural.ts).
+ * "Neural volume" («Нейросетевой объём») is on (TerrainReliefNeural.ts).
  *
  * The id is the `/terrain-layer/<id>.png` id; the file name is built from the validated id only. A map older than
  * its layer PNG (the layer was republished after a patch, the map not yet rebuilt) is not served: the browser then

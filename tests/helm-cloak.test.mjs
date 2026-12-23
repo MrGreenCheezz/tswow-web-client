@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-// 6.09 (line A7a): «Показывать шлем / плащ». The packets themselves are `showing-helm.test.mjs`;
+// 6.09 (line A7a): «Показывать шлем / плащ» (Show Helm / Cloak). The packets themselves are `showing-helm.test.mjs`;
 // this is the stock C API (InterfaceOptionsPanels.xml:571-645) and the look without the hidden piece.
 
 // The fake document of `shapeshift.test.mjs`.

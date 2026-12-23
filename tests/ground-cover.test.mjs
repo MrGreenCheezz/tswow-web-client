@@ -393,7 +393,7 @@ test("prefetch margin does not extend the visible ground-cover radius", () => {
 });
 
 test("the per-chunk reading of Density is the same field, sixty-four times thinner", () => {
-  // The unit is not settled offline and this is the other reading, kept behind «Густая трава»
+  // The unit is not settled offline and this is the other reading, kept behind "Dense grass" («Густая трава»)
   // rather than deleted. A chunk is 64 cells, so each cell carries a sixty-fourth of the row's
   // density and spends the fraction as a coin it tosses for itself — which keeps the field
   // reproducible, unlike thinning it by dropping doodads at draw time.

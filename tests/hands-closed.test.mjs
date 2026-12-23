@@ -1,4 +1,4 @@
-// 12.10 6.24 — «модели персонажей не держат оружие, рука расслабленная». Wow.exe closes a hand round
+// 12.10 6.24 — "character models do not hold the weapon, the hand is relaxed". Wow.exe closes a hand round
 // what hangs on attachment 1 or 2: 0x004eaa70 → 0x004e7700 → `CM2Model::SetBoneSequence(key bones
 // 8–12 / 13–17, HandsClosed)` (0x00832ab0); taking it off (0x004e79a0) or moving it to a sheath point
 // (0x007310a0 → 0x004e7750) hands the fingers back to the model's own sequence. See src/browser/models/HandsClosed.ts.

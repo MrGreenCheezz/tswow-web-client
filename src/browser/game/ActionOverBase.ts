@@ -49,13 +49,13 @@ export const WOW_ATTACK_BEHAVIORS: ReadonlySet<number> = new Set([
 type Names = Readonly<Record<number, string>>;
 type Ids = Readonly<Record<string, number | undefined>>;
 
-const attackCache = new WeakMap<Names, Map<number, boolean>>(); // 05.10: ревью 6.21b
+const attackCache = new WeakMap<Names, Map<number, boolean>>(); // 05.10: review 6.21b
 
 /** An attack-class pose over a falling base goes to the split track even off the list (0x723fc0). */
 export function attackSplitsWhileFalling(animation: number, movementFlags: number,
   names: Names = ANIMATION_NAMES, ids: Ids = ANIMATION_IDS): boolean {
   if ((movementFlags & MOVEMENT_FALLING) === 0) return false;
-  // 05.10: ревью 6.21b — answered once per id: a Fly twin's behaviour is found by slicing its name,
+  // 05.10: review 6.21b — answered once per id: a Fly twin's behaviour is found by slicing its name,
   // which allocated a string every frame a unit fell with such a pose queued.
   let byId = attackCache.get(names);
   if (byId === undefined) {
@@ -95,10 +95,10 @@ export function poseTakesWholeBody(pose: UnitPose, listed: boolean, held: boolea
   return !held && !listed && !unitBaseSeated(pose);
 }
 
-const startedTravelling = new WeakMap<object, boolean>(); // 05.10: ревью 6.21b
+const startedTravelling = new WeakMap<object, boolean>(); // 05.10: review 6.21b
 
 /**
- * 05.10: ревью 6.21b — whether a pose may keep the whole body over the travel the unit is in now.
+ * 05.10: review 6.21b — whether a pose may keep the whole body over the travel the unit is in now.
  * Called for every queued pose the renderer considers, each frame: until the pose starts it notes
  * whether the unit was travelling; once it has started, a pose begun with the unit still is over
  * the moment the unit sets off. Wow.exe keeps such a pose on the whole-model track, the track the

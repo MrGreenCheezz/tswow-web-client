@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-// 4.03 / 6.09: «Отображать шлем / плащ». The core reads one bool byte (CharacterPackets.cpp) and
+// 4.03 / 6.09: «Отображать шлем / плащ» (Show Helm / Cloak). The core reads one bool byte (CharacterPackets.cpp) and
 // answers only through PLAYER_FLAGS, so the client sends the byte and writes nothing locally.
 const { OPCODES } = await import("../dist/code/generated/opcodes.js");
 const { WorldClient } = await import("../dist/code/world/WorldClient.js");

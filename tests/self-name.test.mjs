@@ -1,7 +1,7 @@
-// Ж0: what the target frame calls things — yourself, a stranger, a boar and a mailbox.
+// ZH-0: what the target frame calls things — yourself, a stranger, a boar and a mailbox.
 //
-// The player's report was «при выделении себя показывается не никнейм, а 0000000000000». The
-// string on the screen was `Цель: 0x0000000000000004`: eighteen characters of which sixteen are
+// The player's report was "selecting yourself shows not the nickname but 0000000000000". The
+// string on the screen was `Цель: 0x0000000000000004` (Target): eighteen characters of which sixteen are
 // the digit zero, produced by `WorldClient.displayName`'s fallback for a guid whose name has not
 // been queried — and the player's own guid was the one guid nothing ever queried, because
 // `WorldView` builds its nearby list with `guid !== selfGuid` and asks names only over that list.
@@ -141,13 +141,13 @@ const nameQueries = (sent) => sent
   .filter((packet) => packet.opcode === OPCODES.CMSG_NAME_QUERY)
   .map((packet) => new PacketReader(packet.payload).u64());
 
-test("Ж0 the character's own name is known before any packet goes out", () => {
+test("ZH-0 the character's own name is known before any packet goes out", () => {
   const { world, sent } = session();
   assert.equal(world.displayName(SELF), NAME);
   assert.equal(sent.length, 0, "and it costs no round trip to say so");
 });
 
-test("Ж0 selecting yourself names you rather than printing your GUID", () => {
+test("ZH-0 selecting yourself names you rather than printing your GUID", () => {
   const { world } = session();
   world.targetGuid = SELF;
   showTarget();
@@ -156,7 +156,7 @@ test("Ж0 selecting yourself names you rather than printing your GUID", () => {
   assert.ok(shown.includes(NAME), `the target frame does not name the character: ${shown}`);
 });
 
-test("Ж0 the world loop asks the server for the player's own name, exactly once", () => {
+test("ZH-0 the world loop asks the server for the player's own name, exactly once", () => {
   const { world, sent } = session();
   showWorldState(world.state);
   assert.ok(nameQueries(sent).includes(SELF), "no CMSG_NAME_QUERY was ever sent for the player's own GUID");
@@ -166,7 +166,7 @@ test("Ж0 the world loop asks the server for the player's own name, exactly once
   assert.equal(nameQueries(sent).length, 0, "a query per frame is a query storm, not a name");
 });
 
-test("Ж0 the answer carries the declensions the gossip text needs", () => {
+test("ZH-0 the answer carries the declensions the gossip text needs", () => {
   const { world } = session();
   // The assertion that fails if the query is ever replaced by seeding `NameCache` from the
   // character screen: only `accept()` writes the declined block, and only the server sends one.
@@ -178,14 +178,14 @@ test("Ж0 the answer carries the declensions the gossip text needs", () => {
   assert.equal(world.displayName(SELF), NAME);
 });
 
-test("Ж0 a stranger still falls back to the GUID until their own name lands", () => {
+test("ZH-0 a stranger still falls back to the GUID until their own name lands", () => {
   const { world } = session();
   assert.match(world.displayName(OTHER), /^0x[0-9a-f]{16}$/, "the self branch must not widen to everyone");
   world.names.accept({ guid: OTHER, known: true, name: "Сосед", realm: "", race: 1, gender: 0, classId: 1, declined: [] });
   assert.equal(world.displayName(OTHER), "Сосед");
 });
 
-test("Ж0 a creature is named from the dump and a game object does not borrow that name", () => {
+test("ZH-0 a creature is named from the dump and a game object does not borrow that name", () => {
   const { world } = session();
   assert.equal(unitDisplayName(world.state.objects.get(BOAR)), "Вепрь", "a creature does not go through displayName at all");
 

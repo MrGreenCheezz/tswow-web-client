@@ -1,6 +1,6 @@
 // A7a 6.22 census (05.10): header flag 0x08 + texture_combiner_combos (M2Array<u16> at 0x130),
-// (а) flagged models by family, (б) stage-operation pairs of two-stage batches and the share outside the
-// pixel-shader pairs the note lists, (в) batches the copy pass would change, (г) env batches with coord −1.
+// (a) flagged models by family, (b) stage-operation pairs of two-stage batches and the share outside the
+// pixel-shader pairs the note lists, (c) batches the copy pass would change, (d) env batches with coord −1.
 import { arr, fits, family, inc, top, skinBatches, materials, lookup, textureNames } from "./corpus.mjs";
 
 const OPS = ["Opaque", "Mod", "Decal", "Add", "Mod2x", "Fade", "Mod2xNA", "AddNA"];
@@ -44,7 +44,7 @@ export function createProbe() {
         } else if (!flagged) {
           inc(stages >= 2 ? unflaggedTwo : unflaggedOne, `${fam}:sh${b.shaderId}`);
         }
-        // (г) env layer: a second unit named like a reflection map.
+        // (d) env layer: a second unit named like a reflection map.
         if (stages >= 2) {
           const second = (names[combos[b.textureComboIndex + 1]] ?? "").split("\\").pop() ?? "";
           if (ENV_NAME.test(second)) {
@@ -54,7 +54,7 @@ export function createProbe() {
           }
         }
       }
-      // (в) copy pass: runs if any batch has materialLayer > 0; a batch whose materialIndex equals the
+      // (c) copy pass: runs if any batch has materialLayer > 0; a batch whose materialIndex equals the
       // previous batch's takes its shaderId, textureCount, textureComboIndex, textureTransformComboIndex (chained).
       if (batches.some((b) => b.materialLayer > 0)) {
         t.copyModels++;

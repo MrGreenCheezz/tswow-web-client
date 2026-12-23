@@ -236,7 +236,7 @@ export function buildLeaveChannel(channelId: number, name: string): Uint8Array {
   return new PacketWriter().u32(channelId).cString(name).toUint8Array();
 }
 
-// Every type the parser can produce has a label. The gaps used to print «тип 41» in grey for boss
+// Every type the parser can produce has a label. The gaps used to print "type 41" («тип 41») in grey for boss
 // emotes, battleground announcements and guild achievements — the loudest lines in the game.
 const TYPE_LABELS: Record<number, string> = {
   [CHAT_MSG_SYSTEM]: "Система",

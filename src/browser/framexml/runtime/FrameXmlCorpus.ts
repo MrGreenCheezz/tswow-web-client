@@ -565,7 +565,7 @@ export const FRAMEXML_VERTICAL_TOC: readonly string[] = Object.freeze([
   // of its own; without it the gear manager's buttons raise on every click (FrameXmlEquipmentSets.ts).
   "EquipmentManager.lua",
   "PaperDollFrame.xml",
-  // Stock TOC line 85: the «Питомцы» tab (CharacterFrame tab 2) — the pet page and the Companions
+  // Stock TOC line 85: the «Питомцы» (pets) tab (CharacterFrame tab 2) — the pet page and the Companions
   // and Mounts sub-tabs. Its C API is FrameXmlCompanions.ts; stock PetPaperDollFrame_UpdateIsAvailable
   // now owns the tab's visibility, evaluated once after the session events (FrameXmlBoot.ts).
   // Measured over the canned seam: +2 files (PetPaperDollFrame.xml/.lua), +57,168 B. The tab's
@@ -732,7 +732,7 @@ export const FRAMEXML_VERTICAL_TOC: readonly string[] = Object.freeze([
  * The options chain: stock TOC lines 37-45 without OptionsPanelTemplates.xml (line 39), which the
  * vertical carries for SpellBook's rank filter. It is not load-on-demand in 3.3.5, but nothing in
  * the HUD needs its frames, so FrameXmlOptionsOwner.ts loads it into the running VM on the first
- * open of «Изображение», «Звук» or «Интерфейс» instead of at boot.
+ * open of «Изображение» (video), «Звук» (sound) or «Интерфейс» (interface) instead of at boot.
  *
  * Measured at boot over the MPQ vertical and the canned seam (Node, median of 5 alternating runs):
  * +17 files, +410,196 B, +2,479 widgets, 0 new Lua errors, 2,201 → 2,539 ms (+338 ms, +15.4 %) —

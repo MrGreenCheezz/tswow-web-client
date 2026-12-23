@@ -1,8 +1,8 @@
 /**
  * What a quest giver actually says.
  *
- * A `npc_text` or `quest_template` row is written for whoever happens to be reading it: «Приветствую,
- * $N. Слышишь зов охоты, |3-6($c)?» is one sentence with four decisions in it. Until now two of
+ * A `npc_text` or `quest_template` row is written for whoever happens to be reading it: "Greetings,
+ * $N. Do you hear the call of the hunt, |3-6($c)?" is one sentence with four decisions in it. Until now two of
  * those decisions were made — the name and the line break — and the rest reached the screen as
  * their own markers.
  *

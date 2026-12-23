@@ -1,5 +1,5 @@
 /**
- * The stock GlyphFrame's C API (Blizzard_GlyphUI, the «Символы» tab of PlayerTalentFrame) over the
+ * The stock GlyphFrame's C API (Blizzard_GlyphUI, the «Символы» (glyphs) tab of PlayerTalentFrame) over the
  * player's glyph sockets, and the glyph cursor a glyph item raises.
  *
  * * A socket is the core's zero-based glyph index plus one — the `id` of GlyphFrameGlyph1..6

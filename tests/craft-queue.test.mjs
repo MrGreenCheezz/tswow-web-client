@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-// Q1: «Сделать N» — очередь повторов поверх существующего одиночного каста.
+// Q1: "Make N" («Сделать N») — a queue of repeats over the existing single cast.
 //
 // The queue is only the count: every cast still travels the same `sendProfessionCast` path,
 // the server still owns every verdict, and any refusal or interruption clears it.

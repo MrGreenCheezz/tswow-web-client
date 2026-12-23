@@ -1,4 +1,4 @@
-// A7a 6.16г census (05.10): interpolation types (0 step, 1 linear, 2 hermite, 3 bezier) of bone tracks.
+// A7a 6.16d census (05.10): interpolation types (0 step, 1 linear, 2 hermite, 3 bezier) of bone tracks.
 // A channel counts when any of its sequences has keys; split creature/character vs the rest.
 import { arr, fits, family, inc, top } from "./corpus.mjs";
 
@@ -35,7 +35,7 @@ export function createProbe() {
     },
     report() {
       const share = (m) => { const n = [...m.values()].reduce((a, b) => a + b, 0); return `${[...m].sort().map(([k, v]) => `type${k}x${v}`).join(" ")} (non-linear ${(100 * (n - (m.get(1) ?? 0)) / Math.max(1, n)).toFixed(3)}% of ${n})`; };
-      console.log("== probe-interp (6.16г)");
+      console.log("== probe-interp (6.16d)");
       console.log(`models ${models}, bones ${bones}`);
       console.log("all keyed bone channels:", share(all));
       console.log("creature+character channels:", share(units));

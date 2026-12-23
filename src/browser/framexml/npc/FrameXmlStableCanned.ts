@@ -4,7 +4,7 @@
  *
  * The list has SendStablePet's shape (NPCHandler.cpp:354-416): the pet that is out first with flag
  * 1, then the stabled ones with flag 2; two of three bought slots are taken. The pet that is out
- * matches the canned seam's own pet (CANNED_PET: «Боевой питомец», level 60). The creature entries
+ * matches the canned seam's own pet (CANNED_PET: «Боевой питомец», "battle pet", level 60). The creature entries
  * are real beasts of the four families below (the creature dump's rows 69, 681, 30); the families'
  * names, icons and talent trees are this fixture's, in the client's ruRU wording, not read from DBC.
  */

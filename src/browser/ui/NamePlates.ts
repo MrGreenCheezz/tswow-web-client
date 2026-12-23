@@ -99,7 +99,7 @@ export function plateSource(now: number): (object: WorldObjectState, distance: n
     const table = selfGuid === undefined ? undefined : world.threat.get(object.guid);
     return {
       guid: object.guid,
-      // A player whose name query has not come back yet is «Игрок» rather than its own guid in
+      // A player whose name query has not come back yet is «Игрок» (player) rather than its own guid in
       // hex: the plate is over the body, and the body already says which one it is.
       name: object.typeId === 4
         ? world.names.get(object.guid) ?? "Игрок"

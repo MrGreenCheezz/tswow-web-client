@@ -3,7 +3,7 @@
 // (FloatingChatFrame.xml:718, :729). This seam raises UPDATE_CHAT_WINDOWS when the channel list
 // stock reads changes (a /join, a /leave, a zone crossing), which the client itself does only when
 // chat settings load; with window 1 answering a constant `true`, each of those updates showed
-// ChatFrame1 over a selected «Журнал боя» (w2 S-seam residual).
+// ChatFrame1 over a selected «Журнал боя» (Combat Log) (w2 S-seam residual).
 
 import assert from "node:assert/strict";
 import test, { after } from "node:test";
@@ -52,8 +52,8 @@ test("SetChatWindowShown writes window 1's cached SHOWN flag, window 2 keeps its
   assert.deepEqual(frameXmlGeneralWindowInfo(), ["Общий", 14, 1, 1, 1, 0, true, true, true, false]);
   for (const seam of [liveSeam(), new CannedWorldSeam()]) {
     const kind = seam.constructor.name;
-    assert.equal(call(seam, "GetChatWindowInfo", 1)[6], true, `${kind}: «Общий» is shown by default`);
-    // ChatFrame1's OnHide, when the dock selects «Журнал боя»: SetChatWindowShown(1, nil).
+    assert.equal(call(seam, "GetChatWindowInfo", 1)[6], true, `${kind}: «Общий» (General) is shown by default`);
+    // ChatFrame1's OnHide, when the dock selects «Журнал боя» (Combat Log): SetChatWindowShown(1, nil).
     assert.deepEqual(call(seam, "SetChatWindowShown", 1, undefined), []);
     assert.equal(call(seam, "GetChatWindowInfo", 1)[6], false, `${kind}: the cache answers what ChatFrame1 wrote`);
     // ChatFrame2's OnShow writes 1; the docked combat tab still answers not shown (its shown branch
@@ -69,7 +69,7 @@ test("SetChatWindowShown writes window 1's cached SHOWN flag, window 2 keeps its
     call(seam, "SetChatWindowShown", 11, 1);
     assert.deepEqual(call(seam, "GetChatWindowInfo", 11), [], `${kind}: an unsupported window stays nil`);
     seam.attach(pump());
-    assert.equal(call(seam, "GetChatWindowInfo", 1)[6], true, `${kind}: a new load starts from «Общий»`);
+    assert.equal(call(seam, "GetChatWindowInfo", 1)[6], true, `${kind}: a new load starts from «Общий» (General)`);
     seam.detach();
   }
 });
@@ -142,7 +142,7 @@ const DOCK = `
     point, relative and relative:GetName(), relativePoint`;
 const COMBAT_SELECTED = [0, 1, 1, 1, "LEFT", "ChatFrame1Tab", "RIGHT"];
 
-test("with «Журнал боя» selected, /join, a zone crossing and /leave leave it selected, and «Общий» keeps their lines", withClient, async () => {
+test("with «Журнал боя» (Combat Log) selected, /join, a zone crossing and /leave leave it selected, and «Общий» (General) keeps their lines", withClient, async () => {
   const { client, transport } = await loggedInClient();
   const seam = new LiveWorldSeam({
     world: () => client, store: () => undefined, spell: () => undefined, monotonic: () => 0,
@@ -161,7 +161,7 @@ test("with «Журнал боя» selected, /join, a zone crossing and /leave l
     transport.push(OPCODES.SMSG_CHANNEL_NOTIFY, youJoined("Общий: Элвиннский лес", 0x18, 1));
     await settle();
     click("ChatFrame2Tab");
-    assert.deepEqual(lua(candidate, DOCK, 7), COMBAT_SELECTED, "the click selects «Журнал боя»");
+    assert.deepEqual(lua(candidate, DOCK, 7), COMBAT_SELECTED, "the click selects «Журнал боя» (Combat Log)");
     assert.equal(call(seam, "GetChatWindowInfo", 1)[6], false, "ChatFrame1's OnHide wrote the cache");
     updates.length = 0;
 
@@ -171,7 +171,7 @@ test("with «Журнал боя» selected, /join, a zone crossing and /leave l
     transport.push(OPCODES.SMSG_MESSAGECHAT, channelSay("Мойканал", "всем привет"));
     await settle();
     assert.ok(updates.length >= 1, "the join re-reads the channel list");
-    assert.deepEqual(lua(candidate, DOCK, 7), COMBAT_SELECTED, "after /join «Журнал боя» is still the one shown");
+    assert.deepEqual(lua(candidate, DOCK, 7), COMBAT_SELECTED, "after /join «Журнал боя» (Combat Log) is still the one shown");
 
     // A zone crossing into a shorter zone name: the same id, the list re-read for the new name.
     const before = updates.length;
@@ -186,14 +186,14 @@ test("with «Журнал боя» selected, /join, a zone crossing and /leave l
     await settle();
     assert.deepEqual(lua(candidate, DOCK, 7), COMBAT_SELECTED, "and after /leave");
 
-    // Back to «Общий»: everything that arrived meanwhile is there, and the dock is as stock left it.
+    // Back to «Общий» (General): everything that arrived meanwhile is there, and the dock is as stock left it.
     click("ChatFrame1Tab");
     assert.deepEqual(lua(candidate, "return ChatFrame1:IsShown() and 1 or 0, ChatFrame2:IsShown() and 1 or 0", 2), [1, 0]);
     assert.equal(call(seam, "GetChatWindowInfo", 1)[6], true, "ChatFrame1's OnShow wrote the cache back");
     const lines = general();
     assert.ok(lines.some((line) => line.endsWith("всем привет")), lines.join("\n"));
     assert.ok(lines.some((line) => line.startsWith("|Hchannel:channel:") && line.endsWith("продам руду")),
-      "the shorter zone's line was not swallowed while «Общий» was hidden");
+      "the shorter zone's line was not swallowed while «Общий» (General) was hidden");
     assert.ok(lines.some((line) => line.includes("Мойканал") && line.startsWith("Вы покинули канал")), lines.join("\n"));
     assert.equal(candidate.vm.errors.length, 0, candidate.vm.errors.join("\n"));
   } finally {
@@ -213,7 +213,7 @@ test("the canned dock: repeated UPDATE_CHAT_WINDOWS keep either selection", with
     click("ChatFrame1Tab");
     candidate.bridge.dispatchEvent("UPDATE_CHAT_WINDOWS");
     assert.deepEqual(lua(candidate, DOCK, 7), [1, 0, 0, 1, "LEFT", "ChatFrame1Tab", "RIGHT"],
-      "«Общий» selected: an update leaves ChatFrame2 hidden and its tab beside «Общий»");
+      "«Общий» (General) selected: an update leaves ChatFrame2 hidden and its tab beside «Общий»");
     assert.equal(candidate.vm.errors.length, 0, candidate.vm.errors.join("\n"));
   } finally {
     candidate.close();

@@ -90,7 +90,7 @@ test("the lists apply when the realm category's LocaleMask holds the client loca
     population: 0, characters: 0, timezone, id, build: undefined });
   session.beginSession({ username: "T", sessionKey: new Uint8Array(40), realms: [realm(1, 8), realm(2, 1)] });
   assert.equal(session.nameFilterLocaleMask(), undefined, "no realm chosen");
-  session.changeRealm(2, 1); // category 8 «Английский»
+  session.changeRealm(2, 1); // category 8 «Английский» (English)
   assert.equal(session.nameFilterLocaleMask(), 205);
   assert.equal(glueNameFiltersActive(session.nameFilterLocaleMask(), 8), false);
   session.close();

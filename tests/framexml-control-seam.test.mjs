@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 // `HasFullControl` and PLAYER_CONTROL_LOST/GAINED (FrameXmlControl.ts) over the live seam and a fake
-// world, then over a real WorldClient fed the core's packets. The stock unit menu greys «Обмен» and
-// «Дуэль» by `not HasFullControl()` (UnitPopup.lua:1048, :1092); PetActionBarFrame.lua:47 and
+// world, then over a real WorldClient fed the core's packets. The stock unit menu greys «Обмен» (Trade) and
+// «Дуэль» (Duel) by `not HasFullControl()` (UnitPopup.lua:1048, :1092); PetActionBarFrame.lua:47 and
 // UIParent.lua:800-835 listen to the two events.
 const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
 const { CannedWorldSeam } = await import("../dist/code/browser/framexml/runtime/CannedWorldSeam.js");

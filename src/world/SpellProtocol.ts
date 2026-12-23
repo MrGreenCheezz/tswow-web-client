@@ -195,7 +195,7 @@ export function parseInitialSpells(payload: Uint8Array): InitialSpells {
  *
  * Two things are still paid for the empty unit flag, and neither is invisible:
  * (a) the packet no longer matches what the original client sends when the target is legitimate;
- * (b) with no unit named, «на себя / на выбранную цель» in `WorldClient.castSpell` is a guess —
+ * (b) with no unit named, "on self / on the selected target" in `WorldClient.castSpell` is a guess —
  *     only `SMSG_SPELL_GO` knows where the cast actually went.
  * A third cost — auto-repeat restarting instead of being ignored — is gone. `HandleCastSpellOpcode`
  * (`SpellHandler.cpp:388-398`) drops a repeat of an auto-repeat ranged spell only when the incoming
@@ -743,7 +743,7 @@ export function parseMountResult(payload: Uint8Array): number {
 
 /**
  * The words a refusal says in place of a name no table can give it yet. SkillLine,
- * SpellFocusObject, TotemCategory and SpellMechanic have no gateway route (1.27б), and a stock
+ * SpellFocusObject, TotemCategory and SpellMechanic have no gateway route (1.27b), and a stock
  * template for a result whose data the core never sends (an ammo pouch, a shapeshift) has nothing
  * to fill it with. Words for the thing, never its id.
  */
@@ -763,9 +763,9 @@ const CAST_FAILURE_WORDS = {
  *
  * The wire carries a `SpellCastResult` byte and, for fifteen of them, a tail naming what was
  * missing — the sentence has always been the client's job, and this build's dataset holds 265 of
- * them. What the interface printed instead was «Заклинание 133 отклонено сервером, код 50», into a
- * status line inside the spellbook window, which is hidden unless the player happens to have it
- * open; and after that a template with its `%s` still in it.
+ * them. What the interface printed instead was «Заклинание 133 отклонено сервером, код 50» (spell 133 refused by the
+ * server, code 50), into a status line inside the spellbook window, which is hidden unless the player happens to have
+ * it open; and after that a template with its `%s` still in it.
  *
  * The tail fills the stock template (`formatGlobalString`: positional arguments, the ruRU
  * declension marker, Lua escapes) with the names `names` can give: a zone, an item, a weapon class.
@@ -820,7 +820,7 @@ function fillCastFailure(template: string, cast: CastFailure, names: WorldNameSo
     case SPELL_FAILED_REAGENTS:
       return formatGlobalString(template, [itemName(first)]);
     case SPELL_FAILED_NEED_MORE_ITEMS:
-      // «Требуется: %2$s %1$d.» — the wire is item then count, the template's arguments count then item.
+      // «Требуется: %2$s %1$d.» (requires) — the wire is item then count, the template's arguments count then item.
       return formatGlobalString(template, [second, itemName(first)]);
     case SPELL_FAILED_MIN_SKILL:
       return formatGlobalString(template, [CAST_FAILURE_WORDS.skill, second]);

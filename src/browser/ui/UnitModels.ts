@@ -11,9 +11,9 @@ import type { ItemMetadataClient } from "../data/ItemMetadata.js";
 import { withVirtualWeapons } from "../units/NpcWeapons.js"; // 05.10-A7a-B 6.02
 import { wornSheathes } from "../units/SheathPoints.js"; // 05.10-A7a-G2 6.08
 import { corpseModelFor } from "../units/CorpseModel.js"; // 05.10-A7a-G2 6.05
-import { mirrorImageModelFor } from "../units/MirrorImageModel.js"; // 05.10-A7a-H 6.11б
+import { mirrorImageModelFor } from "../units/MirrorImageModel.js"; // 05.10-A7a-H 6.11b
 import { mountDisplayModel } from "../renderworker/RenderLookups.js"; // 22.10 ARC-2 S2b
-import { UNIT_FLAG2_MIRROR_IMAGE, type MirrorImages } from "../../world/MirrorImages.js"; // 05.10-A7a-H 6.11б
+import { UNIT_FLAG2_MIRROR_IMAGE, type MirrorImages } from "../../world/MirrorImages.js"; // 05.10-A7a-H 6.11b
 import { game } from "../game/Context.js";
 
 const VISIBLE_ITEM_FIRST = UPDATE_FIELDS.PLAYER_VISIBLE_ITEM_1_ENTRYID.offset;
@@ -74,7 +74,7 @@ export function unitModelFor(
   object: WorldObjectState,
   creatureModels: CreatureModelClient | undefined,
   itemMetadata: ItemMetadataClient | undefined,
-  mirrorImages?: MirrorImageSource, // 05.10-A7a-H 6.11б: SMSG_MIRRORIMAGE_DATA replies
+  mirrorImages?: MirrorImageSource, // 05.10-A7a-H 6.11b: SMSG_MIRRORIMAGE_DATA replies
 ): UnitModel | undefined {
   return resolveUnitModel(object, creatureModels, itemMetadata, mirrorImages, false);
 }
@@ -120,7 +120,7 @@ export function unitModelInputs(
   ];
 }
 
-/** 05.10-A7a-H 6.11б: the mirror-image replies; 22.10 ARC-2 S2c: `peek`/`awaitingAfterGet` for the read-only path. */
+/** 05.10-A7a-H 6.11b: the mirror-image replies; 22.10 ARC-2 S2c: `peek`/`awaitingAfterGet` for the read-only path. */
 export type MirrorImageSource = Pick<MirrorImages, "get" | "awaiting"> & Partial<Pick<MirrorImages, "peek" | "awaitingAfterGet">>;
 
 function resolveUnitModel(
@@ -137,7 +137,7 @@ function resolveUnitModel(
   if (!metadata || !creatureModels) return metadata;
   // 05.10-A7a-B 6.02: a creature's UNIT_VIRTUAL_ITEM_SLOT_ID weapons ride `held` (NpcWeapons.ts).
   if (object.typeId !== 4) {
-    // 05.10-A7a-H 6.11б: a mirror image, outfit NPC or NPCBot wears the look its reply describes.
+    // 05.10-A7a-H 6.11b: a mirror image, outfit NPC or NPCBot wears the look its reply describes.
     const flags2 = object.fields.get(UPDATE_FIELDS.UNIT_FIELD_FLAGS_2.offset) ?? 0;
     const worn = mirrorImages !== undefined && (flags2 & UNIT_FLAG2_MIRROR_IMAGE) !== 0
       ? (readOnly // 22.10 ARC-2 S2c: the reply and the wait as they stand after `get` would have asked
@@ -203,7 +203,7 @@ function resolveUnitModel(
 
 /** The live wrapper retains the UI's current clients; replay callers pass the captured ones. */
 export function unitModel(object: WorldObjectState): UnitModel | undefined {
-  return unitModelFor(object, game.creatureModels, game.itemMetadata, game.world?.mirrorImages); // 05.10-A7a-H 6.11б
+  return unitModelFor(object, game.creatureModels, game.itemMetadata, game.world?.mirrorImages); // 05.10-A7a-H 6.11b
 }
 
 /**

@@ -54,7 +54,7 @@ test("beneficial and utility spell logs never manufacture combat voices", () => 
   "damage may use the caster's effort voice; target injury already comes from FLOATING_TEXT");
 });
 
-test("Ж2.1 a sound path has one spelling, and the gateway and the generator agree on it", () => {
+test("ZH-2.1 a sound path has one spelling, and the gateway and the generator agree on it", () => {
   // `SoundEntries` writes the same file several ways: 45 of the 20,642 slots join their directory
   // to their filename with a doubled separator and 26 carry a leading one. Left alone those are
   // 163 paths the archives do not have; normalised, the misses are the 124 that genuinely are not
@@ -70,7 +70,7 @@ test("Ж2.1 a sound path has one spelling, and the gateway and the generator agr
   assert.equal(validSoundPath("Tileset" + SEP + "Grass.blp"), false, "only .wav and .mp3 are sounds");
 });
 
-test("Ж2.1 the sound route serves from disk, and answers 404 for what the client does not have", async () => {
+test("ZH-2.1 the sound route serves from disk, and answers 404 for what the client does not have", async () => {
   const soundDirectory = await mkdtemp(join(tmpdir(), "webclient-sound-"));
   // The kit as the generator would leave it: five variants, all five on disk after one miss.
   const kit = ["A", "B", "C", "D", "E"].map((variant) =>
@@ -148,7 +148,7 @@ test("Ж2.1 the sound route serves from disk, and answers 404 for what the clien
   }
 });
 
-test("Ж2.2 the id a path hashes to is the name the file is published under", () => {
+test("ZH-2.2 the id a path hashes to is the name the file is published under", () => {
   // The gateway hashes the path itself and the generator hashes it again in another process; if
   // the two ever drift, every sound is a permanent 404 and nothing says why.
   const id = soundId(FOOTSTEP);
@@ -158,7 +158,7 @@ test("Ж2.2 the id a path hashes to is the name the file is published under", ()
   assert.equal(id, gatewaySide);
 });
 
-test("Ж2.4 a sub-area with no music of its own borrows the zone's", () => {
+test("ZH-2.4 a sub-area with no music of its own borrows the zone's", () => {
   // A tavern names nothing; the forest around it does. Falling silent indoors would be the
   // opposite of what the table means by a zero.
   const parents = new Map([[87, 12], [12, 0]]);
@@ -173,7 +173,7 @@ test("Ж2.4 a sub-area with no music of its own borrows the zone's", () => {
   assert.equal(zoneMusicOf(1, (id) => looped.get(id), () => 0), 0);
 });
 
-test("Ж2.4 the clock picks the day track between six and eight", () => {
+test("ZH-2.4 the clock picks the day track between six and eight", () => {
   assert.equal(isDaytime(0), false);
   assert.equal(isDaytime(6 * 60 - 1), false);
   assert.equal(isDaytime(6 * 60), true);
@@ -206,7 +206,7 @@ test("zone music metadata carries the pauses that separate its alternative track
     { kit: 7076, silenceMin: 300_000, silenceMax: 1_800_000 });
 });
 
-test("Ж2.5 a creature finds its voice through its model, not only through its display", withDataset, async () => {
+test("ZH-2.5 a creature finds its voice through its model, not only through its display", withDataset, async () => {
   // `CreatureDisplayInfo.SoundID` is an override and only 1,205 of 24,262 rows carry one. The
   // usual answer is on the model the display points at, and following both is the difference
   // between five per cent of creatures being audible and effectively all of them.
@@ -237,7 +237,7 @@ test("Ж2.5 a creature finds its voice through its model, not only through its d
   assert.equal(index.creature(999999), undefined);
 });
 
-test("Ж2.5 the interface asks for its own noises by name", withDataset, async () => {
+test("ZH-2.5 the interface asks for its own noises by name", withDataset, async () => {
   // Names and not ids: `LEVELUP` says what it is and `888` does not, and the mapping is a column
   // of the table rather than a convention.
   const index = await SoundIndex.load(dbcDirectory);
@@ -253,7 +253,7 @@ test("Ж2.5 the interface asks for its own noises by name", withDataset, async (
   assert.equal(index.named("PickUpGold"), undefined);
 });
 
-test("Ж2.5 one request answers about creatures and about the interface at once", withDataset, async () => {
+test("ZH-2.5 one request answers about creatures and about the interface at once", withDataset, async () => {
   // The kits behind both ride back in the same `kits` array, so a client that has the answer has
   // everything it needs to play it without a second round trip.
   const index = await SoundIndex.load(dbcDirectory);
@@ -331,7 +331,7 @@ function weaponDbcs() {
   };
 }
 
-test("Н1а the weapon-sounds route serves the tables whole and the items in batches", async () => {
+test("N-1a the weapon-sounds route serves the tables whole and the items in batches", async () => {
   const dbcDirectory = await mkdtemp(join(tmpdir(), "webclient-weapons-"));
   for (const [table, bytes] of Object.entries(weaponDbcs())) {
     await writeFile(join(dbcDirectory, `${table}.dbc`), bytes);
@@ -393,7 +393,7 @@ test("Н1а the weapon-sounds route serves the tables whole and the items in bat
   }
 });
 
-test("Н1а the sounds route resolves an area's wind into the kits behind it", withDataset, async () => {
+test("N-1a the sounds route resolves an area's wind into the kits behind it", withDataset, async () => {
   // Against the real dataset, because this is the one part of the chain that is a join across
   // three tables: `AreaTable.AmbienceID` to `SoundAmbience` to two `SoundEntries` rows, and the
   // kits have to come back in the same reply or the wind arrives a round trip after the zone.
@@ -439,7 +439,7 @@ test("Н1а the sounds route resolves an area's wind into the kits behind it", w
   }
 });
 
-test("Н1а ten combat events, each naming a row of SoundEntries this client actually has", withDataset, async () => {
+test("N-1a ten combat events, each naming a row of SoundEntries this client actually has", withDataset, async () => {
   // The acceptance live-plan-2 asked for and could not write, because the tables it needed had no
   // definition: for ten events of one fight, name the `SoundEntries` row the client would choose
   // and fail if the dataset does not carry it. Driven through the real selector and the real
@@ -509,7 +509,7 @@ test("Н1а ten combat events, each naming a row of SoundEntries this client act
   assert.equal(impact("deflect", false), "(DONOTRENAME)Combat Miss 1H");
 });
 
-test("Н1а the weapon's own material picks the row, and three subclasses borrow another's", withDataset, async () => {
+test("N-1a the weapon's own material picks the row, and three subclasses borrow another's", withDataset, async () => {
   const weapons = await WeaponSoundIndex.load(dbcDirectory);
   const sounds = await SoundIndex.load(dbcDirectory);
   const tables = weapons.tables();
@@ -598,7 +598,7 @@ test("Н1а the weapon's own material picks the row, and three subclasses borrow
   assert.deepEqual(weaponSoundFor("hit", false, sword, {}, undefined), { swing: 0, impact: 0 });
 });
 
-test("Н1а every weapon that can be heard is heard, and the ones that cannot are named", withDataset, async () => {
+test("N-1a every weapon that can be heard is heard, and the ones that cannot are named", withDataset, async () => {
   // The denominators, pinned so a dataset change is loud rather than quiet. A client that lost the
   // material key would still pass the tests above and fall to the single row of each subclass here.
   const weapons = await WeaponSoundIndex.load(dbcDirectory);
@@ -654,7 +654,7 @@ test("Н1а every weapon that can be heard is heard, and the ones that cannot ar
   assert.deepEqual(whooshes.sort((left, right) => left - right), [233, 234, 235, 236, 237, 238, 7080, 7081]);
 });
 
-test("Н1а walking into a zone starts its wind, and the border crossfades it", async () => {
+test("N-1a walking into a zone starts its wind, and the border crossfades it", async () => {
   // The whole path from an area id to a looping kit, with the player's ears and the gateway
   // stubbed: what is being tested is the decision — which row, which half of the clock, and when
   // to stop — not the Web Audio graph, which is the test below this one.
@@ -887,7 +887,7 @@ test("a cold-cache zone intro owns music until it ends, and stale intro callback
   }
 });
 
-test("Н1а one ambience loop fades into the next rather than cutting to it", async () => {
+test("N-1a one ambience loop fades into the next rather than cutting to it", async () => {
   // A zone border is a line on a map and not a door. What this pins is that the second loop starts
   // at zero and climbs, the first is ridden down and *stopped* — a fade that leaves the old source
   // running is a client that accumulates one loop per zone for the length of the session.
@@ -1054,7 +1054,7 @@ test("music generation ignores an old end and a guarded stale decode", async () 
   }
 });
 
-test("Н1а the client fetches the weapon tables once and the items a batch at a time", async () => {
+test("N-1a the client fetches the weapon tables once and the items a batch at a time", async () => {
   // Against a stubbed `fetch` rather than the gateway, as the area client's test is: Node sends no
   // `Origin` header and the gateway refuses a request without one. What is worth testing here is
   // the batching — one request for everything asked for in a frame, and nothing asked for twice.
@@ -1104,7 +1104,7 @@ test("Н1а the client fetches the weapon tables once and the items a batch at a
     assert.equal(client.itemSound(25), undefined);
     assert.equal(client.itemSound(36), undefined);
     assert.equal(client.itemSound(999999), undefined);
-    // Н1б: not yet an answer, which is what makes a swing wait for it instead of throwing a fist.
+    // N-1b: not yet an answer, which is what makes a swing wait for it instead of throwing a fist.
     assert.equal(client.itemAnswered(25), false);
     assert.equal(client.itemAnswered(0), true, "an empty hand needs no waiting for");
     await new Promise((resolve) => setTimeout(resolve, 0));
@@ -1136,7 +1136,7 @@ test("Н1а the client fetches the weapon tables once and the items a batch at a
   }
 });
 
-test("Н1а a sub-area with no wind of its own borrows the zone's", () => {
+test("N-1a a sub-area with no wind of its own borrows the zone's", () => {
   // The same walk the music does, and for a stronger reason: only 445 of the 2,307 areas carry an
   // `AmbienceID`, so a client that did not inherit would be silent nearly everywhere.
   const parents = new Map([[87, 12], [12, 0]]);
@@ -1150,7 +1150,7 @@ test("Н1а a sub-area with no wind of its own borrows the zone's", () => {
   assert.equal(zoneAmbienceOf(1, (id) => looped.get(id), () => 0), 0);
 });
 
-test("Н1а the zones that name a wind all have one, day and night", withDataset, async () => {
+test("N-1a the zones that name a wind all have one, day and night", withDataset, async () => {
   const sounds = await SoundIndex.load(dbcDirectory);
   const { loadAreaData } = await import("../dist/code/gateway/AreaMetadata.js");
   const areas = await loadAreaData(dbcDirectory);
@@ -1186,7 +1186,7 @@ test("Н1а the zones that name a wind all have one, day and night", withDataset
   assert.notEqual(elwynn.ambienceId, elwynn.zoneMusic);
 });
 
-test("Н1а a creature's whole voice comes back, and every id in it resolves", withDataset, async () => {
+test("N-1a a creature's whole voice comes back, and every id in it resolves", withDataset, async () => {
   // The gateway read four of `CreatureSoundData`'s 38 columns. `injuryCritical` alone doubles what
   // a player hears in a fight, and it costs four bytes on a row that was already being sent.
   const sounds = await SoundIndex.load(dbcDirectory);
@@ -1227,7 +1227,7 @@ test("Н1а a creature's whole voice comes back, and every id in it resolves", w
 });
 
 // ---------------------------------------------------------------------------------------------
-// Н1б — the swing itself: what a blow sounds like, and the one death nothing on the wire says.
+// N-1b — the swing itself: what a blow sounds like, and the one death nothing on the wire says.
 // ---------------------------------------------------------------------------------------------
 
 /**
@@ -1237,7 +1237,7 @@ test("Н1а a creature's whole voice comes back, and every id in it resolves", w
  * between `SMSG_ATTACKERSTATEUPDATE` and the play queue, and a test that needs `Item.dbc` on the
  * machine is a test that does not run on a machine without it. The shape is the real one — ten
  * slots per row, an ordinary array and a critical one, six whooshes and two miss ids — and the
- * choice inside `weaponSoundFor` is checked against the real tables by the Н1а tests above.
+ * choice inside `weaponSoundFor` is checked against the real tables by the N-1a tests above.
  */
 function fakeWeaponTables() {
   const row = (subClass, metal, base) => ({
@@ -1437,8 +1437,8 @@ const swingOf = ({
 } = {}) =>
   ({ hitInfo, attacker, victim, damage, overkill: 0, victimState, blocked: 0, damages: [] });
 
-test("Н1б every outcome of a swing reaches the queue as the row the tables name for it", () => {
-  // The ten events of Н1а's acceptance, driven this time through the packet rather than through
+test("N-1b every outcome of a swing reaches the queue as the row the tables name for it", () => {
+  // The ten events of N-1a's acceptance, driven this time through the packet rather than through
   // the selector: `hitInfo` and `victimState` in, a whoosh at the attacker and a landing at the
   // defender out. 1 holds a metal one-handed sword and a wooden dagger and wears chain, 2 wears
   // plate and holds a wooden mace behind a metal shield, 3 wears chain, 4 wears nothing, 5 swings a
@@ -1501,7 +1501,7 @@ test("Н1б every outcome of a swing reaches the queue as the row the tables nam
   }
 });
 
-test("Н1б the two voices are the fighters' own, and a blow that hurt nobody has none", () => {
+test("N-1b the two voices are the fighters' own, and a blow that hurt nobody has none", () => {
   const world = combatWorld([
     combatUnit(1n, { main: 25, off: 30, chest: 70 }),
     combatUnit(2n, { main: 80, off: 60, chest: 70 }),
@@ -1523,7 +1523,7 @@ test("Н1б the two voices are the fighters' own, and a blow that hurt nobody ha
     // its own end of the blow.
     assert.deepEqual(swing({}), [235, 1002, 2941, 2942]);
     // A critical hit is a different scream. `injuryCritical` is 818 of `CreatureSoundData`'s 1,306
-    // rows and had never been on the wire before Н1а widened the reply.
+    // rows and had never been on the wire before N-1a widened the reply.
     assert.deepEqual(swing({ hitInfo: HITINFO_CRITICAL }), [236, 2002, 2941, 2943]);
     // A parry is a noise without a wound: the old `COMBAT_LOG` handler cried out on every line
     // whatever had happened, which is the defect this replaces.
@@ -1556,7 +1556,7 @@ test("Н1б the two voices are the fighters' own, and a blow that hurt nobody ha
   }
 });
 
-test("Н1б a creature swings what its virtual item slots say, and a fist when they say nothing", () => {
+test("N-1b a creature swings what its virtual item slots say, and a fist when they say nothing", () => {
   // `UNIT_VIRTUAL_ITEM_SLOT_ID` is three words at offset 56 that nothing in this client had ever
   // read, and it is the only thing that says what a creature is holding.
   const armed = combatUnit(10n, { typeId: 3, displayId: 800, main: 25 });
@@ -1587,7 +1587,7 @@ test("Н1б a creature swings what its virtual item slots say, and a fist when t
   }
 });
 
-test("Н1б a wand is silent on purpose, and the two fighters are not", () => {
+test("N-1b a wand is silent on purpose, and the two fighters are not", () => {
   // 339 of `Item.dbc`'s weapons are wands and none of them has a `WeaponImpactSounds` row: a wand
   // fires a spell and the spell has a sound of its own. The silence is the weapon's, though — the
   // arm holding it still grunts and the thing it hit still cries out.
@@ -1603,7 +1603,7 @@ test("Н1б a wand is silent on purpose, and the two fighters are not", () => {
   }
 });
 
-test("Н1б the first swing of a session asks for the weapons, and waits for the answer", () => {
+test("N-1b the first swing of a session asks for the weapons, and waits for the answer", () => {
   // `Item.dbc` is 46,098 rows and is asked about a batch at a time, so what is in a fighter's hand
   // is not known on the frame the first blow lands. Two things have to be true and only the second
   // was: the swing has to *ask*, and it has to hold the steel until the answer comes back.
@@ -1662,7 +1662,7 @@ test("Н1б the first swing of a session asks for the weapons, and waits for the
   }
 });
 
-test("Н1б one swing over the real sound client is one request, and the sword it names", async () => {
+test("N-1b one swing over the real sound client is one request, and the sword it names", async () => {
   // The fake above can prove that a swing waits for what it asked for; only this can prove that it
   // asks at all. Everything here is the client's own — the real `SoundClient`, the real deferral
   // queue, the real `CombatSounds` — with `fetch` and the audio device replaced and `onLoaded`
@@ -1734,7 +1734,7 @@ test("Н1б one swing over the real sound client is one request, and the sword i
   }
 });
 
-test("Н1б the player's own death is an edge on their own health, because no packet announces it", () => {
+test("N-1b the player's own death is an edge on their own health, because no packet announces it", () => {
   // `death` had exactly one caller — `PARTY_KILL`, which the server sends to the killer's party and
   // never to the victim — so the one death a player is guaranteed to care about was the one this
   // client never played.

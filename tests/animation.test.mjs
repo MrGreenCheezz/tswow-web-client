@@ -1014,7 +1014,7 @@ test("the renderer measures stride tempo and replays looping gaits at it", async
   const renderer = await rendererMember("#drawUnit");
   assertGuard(renderer, "unit.admittedAt = now", ["unit.admittedAt === undefined"],
     "the spawn fade starts at first visibility, not at record creation");
-  // 05.10 suite-fix: since 05.10-A7a-H (6.11а) the appearance opacity is first multiplied by the
+  // 05.10 suite-fix: since 05.10-A7a-H (6.11a) the appearance opacity is first multiplied by the
   // display's CreatureModelAlpha into `displayOpacity`; the fade still multiplies, never replaces.
   // 15.11 (6.11): a later change of the display's alpha eases over a second (UnitDisplayFade.ts); it still multiplies.
   // 15.11 (6.11): times a CharProc 14 record's factor, over its time (UnitTints.ts `alphaOf`).
@@ -1092,7 +1092,7 @@ test("a jump is three animations and one flag, so the takeoff and the landing ar
   assert.equal(poseAnimation(air).loop, true);
 });
 
-test("П2 a rider holds the mount pose whatever the mount is doing, and holds it before the fall", () => {
+test("P-2 a rider holds the mount pose whatever the mount is doing, and holds it before the fall", () => {
   const { Mount, Stand, Jump, Run, Swim, Fly } = ANIMATION_IDS;
 
   // Every flag the mount can be carrying, and the answer is the same one each time: the horse
@@ -1157,7 +1157,7 @@ test("П2 a rider holds the mount pose whatever the mount is doing, and holds it
   assert.equal(poseTransition(ground, standing({ movementFlags: MOVEMENT_FLAGS.falling })), ANIMATION_IDS.JumpStart);
 });
 
-test("П2 the seated pose is fetched, not resolved away by a Stand written behind it", () => {
+test("P-2 the seated pose is fetched, not resolved away by a Stand written behind it", () => {
   const { Mount, Stand, Run } = ANIMATION_IDS;
   // What a unit holds the frame it is bound: the 21 base ids that travel inside the artifact, the
   // model's own list of everything it can play, and `merged` still false. That is not a rare state
@@ -1328,8 +1328,8 @@ test("without a measured speed the walking flag still decides", () => {
 
 // ── Slice M1: the legs into the direction of travel ─────────────────────────────────────────────
 //
-// The owner's report: «ноги должны направлять в сторону движения; сейчас анимация бежит вперёд, а
-// персонаж движется под углом». The reference client puts the *model* on the travel heading and
+// The owner's report: "the legs must point where the character is moving; now the animation runs forward while
+// the character moves at an angle". The reference client puts the *model* on the travel heading and
 // counter-rotates the SpineLow key bone by `facingYaw - travelYaw` (`renderer.cpp:1613-1653`,
 // `character_renderer.cpp:2332-2336`); here the model keeps the server's orientation, which the name
 // plate and the camera pivot read, and the lower body is turned instead. Same legs, same torso.

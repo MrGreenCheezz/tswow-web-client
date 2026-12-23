@@ -27,7 +27,7 @@ import type { TooltipContent, TooltipLine, TooltipRefresh, TooltipTone } from ".
 /**
  * The one item tooltip, for the nine places that show one.
  *
- * Nineteen places printed «Предмет N» and seven of them asked for the row that would have replaced
+ * Nineteen places printed «Предмет N» (item N) and seven of them asked for the row that would have replaced
  * it; the loot window, the vendor's shelf, the group roll, the trade offer, the auction and the
  * mail were not among the seven. What every one of them showed instead came from
  * `ItemMetadataClient`, whose ten fields are a name, an icon, a quality, a slot and a stack size —
@@ -76,8 +76,8 @@ const PLAYABLE_RACES: readonly number[] = [1, 2, 3, 4, 5, 6, 7, 8, 10, 11];
  * bullets — class 6, `INVTYPE_AMMO`, `Rough Arrow` (2512) among them, 1–2 damage and a `delay` of
  * 3000 that is a leftover rather than a swing — and the other two are `Throwing Tomahawk` (4959,
  * slot 0) and `Admin Warlord's Claymore` (1700, slot 2, `itemClass` 0). All 55 were getting the
- * weapon block; the arrow's read «Урон: 1 - 2  Скорость 3.00» and «(0.5 ед. урона в секунду)».
- * The reference closes the same block by slot (`wowee/include/game/inventory.hpp:71-84`, used at
+ * weapon block; the arrow's read «Урон: 1 - 2  Скорость 3.00» (damage, speed) and «(0.5 ед. урона в секунду)» (damage
+ * per second). The reference closes the same block by slot (`wowee/include/game/inventory.hpp:71-84`, used at
  * `src/ui/item_tooltip.cpp:297`).
  *
  * 22 is on this list and not on the reference's, whose predicate is there to decide whether two
@@ -116,11 +116,11 @@ const SOCKET_COLORS: ReadonlyArray<readonly [number, string]> = [
 /**
  * `ItemSpelltriggerType` as a line's opening word.
  *
- * Four of the six triggers are «Использование:»: 0 is on use, 4 is a soulstone, 5 is on use with
+ * Four of the six triggers are «Использование:» (use): 0 is on use, 4 is a soulstone, 5 is on use with
  * no delay and 6 teaches a recipe. The reference client keeps the same four together and explains
  * why (`wowee/include/game/item_text.hpp:32-41`); a trigger with nothing to say gives no line at
- * all. A recipe's «Использование: Обучает…» is not one of these lines, though: its two spells —
- * «Изучение» (483) and the craft spell it teaches — both have empty descriptions, and the
+ * all. A recipe's «Использование: Обучает…» (use: teaches…) is not one of these lines, though: its two spells —
+ * «Изучение» (learning, 483) and the craft spell it teaches — both have empty descriptions, and the
  * teaching is the *item's* description (`ITEM_CLASS_RECIPE` below).
  */
 function spellTriggerText(trigger: number): string | undefined {
@@ -134,9 +134,9 @@ function spellTriggerText(trigger: number): string | undefined {
 
 /**
  * `ItemClass` 9, a recipe: the one class whose description the original prints as the green
- * «Использование:» line rather than as the quoted gold line at the bottom. 6328 «Рецепт:
- * острозубый илистый луциан» carries «Обучает приготовлению острозубого илистого луциана.» there,
- * and neither of its spells has a word to say.
+ * «Использование:» (use) line rather than as the quoted gold line at the bottom. 6328 «Рецепт:
+ * острозубый илистый луциан» carries «Обучает приготовлению острозубого илистого луциана.» (a recipe for a fish dish)
+ * there, and neither of its spells has a word to say.
  */
 const ITEM_CLASS_RECIPE = 9;
 /** `ItemSpelltriggerType` 6, `ITEM_SPELLTRIGGER_LEARN_SPELL_ID`: the spell a recipe teaches. */
@@ -164,7 +164,7 @@ function bindingText(bonding: number): string | undefined {
  * A FrameXML string is a `printf` template with two additions, and both are in the strings this
  * file uses: `%1$d` names its argument where the translation reordered them, and
  * `|4one:few:many;` is a plural that agrees with the number written before it. `CONTAINER_SLOTS`
- * is «%2$s (%1$d |4ячейка:ячейки:ячеек;)» and needs both at once. `%c` is not handled here — it
+ * is «%2$s (%1$d |4ячейка:ячейки:ячеек;)» (N slots) and needs both at once. `%c` is not handled here — it
  * is a stat's sign, and the caller puts it in before the rest, because whether a value carries its
  * own sign depends on whether the template asked for one.
  */
@@ -217,9 +217,9 @@ function statText(type: number, value: number, short: boolean): string {
   if (short) return `${signed(value)} ${template}`;
   // Two ways of asking for a sign and both are in the table: seven templates write `%c` and let
   // the caller fill it, and 25 more write the plus into the sentence themselves — «Рейтинг
-  // меткости +%d.» — which read «+-12» for a negative value. The remaining eleven ask for neither
-  // («Увеличивает силу атаки на %d.») and take the number as it comes. Whichever of the two is
-  // there, the sign comes out of the template and the magnitude goes in, so the plural still has
+  // меткости +%d.» (hit rating) — which read «+-12» for a negative value. The remaining eleven ask for neither
+  // («Увеличивает силу атаки на %d.», increases attack power by %d.) and take the number as it comes. Whichever of the
+  // two is there, the sign comes out of the template and the magnitude goes in, so the plural still has
   // a number to agree with. The reference reaches the same place with `%+d`
   // (`wowee/src/ui/item_tooltip.cpp:346`). Unreachable from the shipped TDB — all 21 of its
   // negative `stat_value`s are on types 3–7, which go the short way — and reachable from an
@@ -251,7 +251,7 @@ export interface ItemTooltipContext {
   gemName?: ((entry: number) => string | undefined) | undefined;
   /** How many are in hand: a stack, a loot bundle, a vendor's `buyCount`, a mail attachment. */
   count?: number | undefined;
-  /** The character's level, which is what decides whether «Требуется уровень» is red. */
+  /** The character's level, which is what decides whether «Требуется уровень» (requires level) is red. */
   playerLevel?: number | undefined;
   /** `ITEM_FIELD_DURABILITY`, which only an item the player actually owns has. */
   durability?: number | undefined;
@@ -263,7 +263,7 @@ export interface ItemTooltipContext {
   /** `SkillLine.Name` for the skill an item demands, when the caller has the table. */
   skillName?: ((skillId: number) => string | undefined) | undefined;
   /**
-   * A spell's name, for the native layout's «Использование:» lines (the stock one prints the
+   * A spell's name, for the native layout's «Использование:» (use) lines (the stock one prints the
    * description). Nothing for a row that has nothing to say, or none yet: then there is no line.
    */
   spellName?: ((spellId: number) => string | undefined) | undefined;
@@ -272,16 +272,16 @@ export interface ItemTooltipContext {
   /** True when this tooltip is for an already-equipped item: no worn-comparison is added. */
   equipped?: boolean | undefined;
   /**
-   * False: no «Сейчас надето» lines at all. The stock `GameTooltip` never carries them — the
+   * False: no «Сейчас надето» (currently equipped) lines at all. The stock `GameTooltip` never carries them — the
    * original compares in `ShoppingTooltip1/2`, on Shift — so the FrameXML adapter always says so.
    */
   compare?: boolean | undefined;
   /** "stock": the rows the 3.3.5 `GameTooltip` draws ({@link stockItemTooltipContent}). */
   layout?: "native" | "stock" | undefined;
-  /** A spell's description, filled in: what the stock «Использование:» line says. */
+  /** A spell's description, filled in: what the stock «Использование:» (use) line says. */
   spellDescription?: ((spellId: number) => string | undefined) | undefined;
   /**
-   * `ItemSubClass` in words — «Латы», «Топор» — the right half of the stock slot row. The FrameXML
+   * `ItemSubClass` in words — «Латы» (plate), «Топор» (axe) — the right half of the stock slot row. The FrameXML
    * adapter passes `ItemMetadataClient.tooltipSubclassName` (the gateway's `/dbc/item-subclasses`);
    * a caller without it, or before that table has answered, gets the slot alone.
    */
@@ -294,7 +294,7 @@ export interface ItemTooltipContext {
   /**
    * The row of an item's spell, for what a recipe's learn spell makes and takes: the product is
    * the `EffectItemType` of its `SPELL_EFFECT_CREATE_ITEM` effect, the reagents are the
-   * «Требуется:» line. Nothing for a row not yet cached: the block waits for it.
+   * «Требуется:» (requires) line. Nothing for a row not yet cached: the block waits for it.
    */
   spellRow?: ((spellId: number) => RecipeSpellRow | undefined) | undefined;
   /**
@@ -380,7 +380,7 @@ export function itemTooltipContent(facts: ItemFacts, context: ItemTooltipContext
   if (template) {
     if (template.itemLevel > 0) push(fillTemplate(globalString("ITEM_LEVEL") ?? "", template.itemLevel), "muted");
     if ((template.flags & ITEM_FLAG_HEROIC_TOOLTIP) !== 0) push(globalString("ITEM_HEROIC"), "stat");
-    // `MaxCount` is how many the character may hold: 0 is unlimited, 1 is the plain «Уникальный»,
+    // `MaxCount` is how many the character may hold: 0 is unlimited, 1 is the plain «Уникальный» (unique),
     // and anything above 1 is the count the original prints in brackets.
     if (template.maxCount === 1) push(globalString("ITEM_UNIQUE"), "gold");
     else if (template.maxCount > 1) push(fillTemplate(globalString("ITEM_UNIQUE_MULTIPLE") ?? "", template.maxCount), "gold");
@@ -417,13 +417,13 @@ export function itemTooltipContent(facts: ItemFacts, context: ItemTooltipContext
       push(fillTemplate(globalString("DPS_TEMPLATE") ?? "", (damage.min + damage.max) / 2 / speed), "muted");
     }
     // There is no armour field in 3.3.5: the core writes armour into resistance slot zero on its
-    // way out (`ItemTemplate.cpp:250`), which the dataset confirms by calling that slot «к броне».
+    // way out (`ItemTemplate.cpp:250`), which the dataset confirms by calling that slot «к броне» (to armor).
     const armor = scaling && (scaling.flags & SCALING_ARMOR_FLAGS) !== 0
       ? itemScalingArmor(scaling.row, scaling.flags) : template.resistances[0] ?? 0;
     if (armor > 0) push(fillTemplate(globalString("ARMOR_TEMPLATE") ?? "", armor));
     for (let school = 1; school < template.resistances.length; school++) {
       const value = template.resistances[school] ?? 0;
-      // `ITEM_RESIST_SINGLE` is «%c%d к сопротивлению |3-7(%s)» and that `|3-7` is a grammatical
+      // `ITEM_RESIST_SINGLE` is «%c%d к сопротивлению |3-7(%s)» (resistance) and that `|3-7` is a grammatical
       // case this client has no declension table for, so the school's own name goes in whole, the
       // way the reference writes it (`item_tooltip.cpp:322`).
       if (value > 0) push(`${signed(value)} ${globalString(`RESISTANCE${school}_NAME`) ?? ""}`.trim());
@@ -459,7 +459,7 @@ export function itemTooltipContent(facts: ItemFacts, context: ItemTooltipContext
       if (!hasItemSpell(spell)) continue;
       const trigger = spellTriggerText(spell.trigger);
       if (!trigger) continue;
-      // Only a row the caller can name. «Использование: Заклинание 8690» was the placeholder for
+      // Only a row the caller can name. «Использование: Заклинание 8690» (use: spell 8690) was the placeholder for
       // a row still on its way, drawn as if it were the spell; the row lands, the tooltip is
       // rebuilt, and the line is written then. `itemTooltipFor` names only a row with a
       // description, so a recipe's «Изучение» gets no line here either (see the stock layout).
@@ -512,7 +512,7 @@ export function itemTooltipContent(facts: ItemFacts, context: ItemTooltipContext
         : context.gemMetadataReady ? "Свойств этого камня нет в активной сборке." : "Сведения о камне загружаются…", "muted");
     }
     if (template.startQuest !== 0) push(globalString("ITEM_STARTS_QUEST"), "gold");
-    // A recipe's description is its «Использование:» line above, not a quotation.
+    // A recipe's description is its «Использование:» (use) line above, not a quotation.
     if (!recipe && template.description) push(`«${template.description}»`, "flavour");
     if (template.sellPrice > 0) push(`${globalString("SELL_PRICE") ?? ""}: ${formatMoney(template.sellPrice)}`, "muted");
   }
@@ -541,7 +541,8 @@ export function itemTooltipContent(facts: ItemFacts, context: ItemTooltipContext
 /**
  * `ItemModType`s the original prints as white base-stat rows, in 0x00a262f0's order: strength, agility,
  * stamina, intellect, spirit, health, mana (06.11, 3.12; the table's 8, 9, 2 and 10 have no ITEM_MOD name).
- * The ratings, attack and spell power are «Если на персонаже:» lines in green (0x00a25f78: types 12-48).
+ * The ratings, attack and spell power are «Если на персонаже:» (if on the character) lines in green (0x00a25f78: types
+ * 12-48).
  */
 const WHITE_STAT_ORDER: readonly number[] = [4, 3, 7, 5, 6, 1, 0];
 /** 06.11 (3.12): 0x00a25f78, the green ones: 12..48. */
@@ -594,9 +595,9 @@ const COOLDOWN_UNITS: ReadonlyArray<readonly [number, string]> = [
 ];
 
 /**
- * «(Восстановление: 2 мин.)», the stock tail of an «Использование:» line: the longer of the item
+ * «(Восстановление: 2 мин.)» (2 min cooldown), the stock tail of a «Использование:» (use) line: the longer of the item
  * spell's own cooldown and its category's, in the largest unit it is a whole number of (a
- * 90-second cooldown stays «90 сек.» rather than being rounded to a minute).
+ * 90-second cooldown stays «90 сек.» (90 sec) rather than being rounded to a minute).
  *
  * Only the row's own numbers. This core sends them as the template has them
  * (`ItemTemplate.cpp:262-270`), −1 where the row leaves the cooldown to the spell, and those get
@@ -605,7 +606,7 @@ const COOLDOWN_UNITS: ReadonlyArray<readonly [number, string]> = [
  *
  * Food and drink carry a one-second category cooldown (`spellcategorycooldown_1 = 1000`,
  * category 11) that only stops a double click; the original never writes «(Восстановление:
- * 1 сек.)» under a meal, so a tail shorter than {@link MIN_COOLDOWN_TAIL_SECONDS} is not a
+ * 1 сек.)» (1 sec cooldown) under a meal, so a tail shorter than {@link MIN_COOLDOWN_TAIL_SECONDS} is not a
  * cooldown the player is told about.
  */
 const MIN_COOLDOWN_TAIL_SECONDS = 5;
@@ -625,7 +626,7 @@ function useCooldownText(spell: ItemSpell): string | undefined {
  * stays as it is for the native panels. The original pairs some of them and colours others, and
  * this is that shape: the slot on the left with the armour or weapon type on the right; the damage
  * range with the swing speed; every base stat on its own white row in the item's own order; the
- * ratings and the item's spells as green «Если на персонаже:» / «Использование:» prose, the spell
+ * ratings and the item's spells as green «Если на персонаже:» / «Использование:» (equip/use) prose, the spell
  * by its description rather than its name; empty sockets and an unmatched socket bonus in grey;
  * the item level under the requirements (3.3 prints it there, not under the name); and the sell
  * price as a money row the stock `SetTooltipMoney` can draw as coins. What only the native panels
@@ -775,23 +776,23 @@ export function stockItemTooltipContent(facts: ItemFacts, context: ItemTooltipCo
     }
     const recipe = template.itemClass === ITEM_CLASS_RECIPE;
     // A recipe's description is what it teaches, and the original prints it as the green
-    // «Использование:» line where any other item's description is the quoted gold line at the
+    // «Использование:» (use) line where any other item's description is the quoted gold line at the
     // bottom (`ITEM_CLASS_RECIPE`).
     if (recipe && template.description) push(`${globalString("ITEM_SPELL_TRIGGER_ONUSE") ?? ""} ${template.description}`.trim(), green);
     for (const spell of template.spells) {
       if (!hasItemSpell(spell)) continue;
       const trigger = spellTriggerText(spell.trigger);
       if (!trigger) continue;
-      // The original reads the spell's description here, not its name — «Использование:
-      // Восстанавливает 2148 ед. здоровья», not «Использование: Большое лечебное зелье» — and
+      // The original reads the spell's description here, not its name — "Use:
+      // Restores 2148 health", not "Use: Major Healing Potion" — and
       // writes nothing for a spell with no description. The name fallback the reference takes
-      // (`wowee/src/ui/item_tooltip.cpp:374-377`) put «Использование: Изучение» on every recipe,
-      // and the «Использование: Заклинание 483» in the report was the placeholder for that row
+      // (`wowee/src/ui/item_tooltip.cpp:374-377`) put «Использование: Изучение» (use: learning) on every recipe,
+      // and the «Использование: Заклинание 483» (use: spell 483) in the report was the placeholder for that row
       // while it was still on its way. A row not yet cached is the same nothing: the tooltip is
       // rebuilt when it lands, and the line is written then.
       const text = context.spellDescription?.(spell.spellId);
       if (!text) continue;
-      // An «Использование:» line ends on its cooldown; «Если на персонаже:» and a proc have none.
+      // A «Использование:» (use) line ends on its cooldown; «Если на персонаже:» (equip) and a proc have none.
       const cooldown = spell.trigger === 1 || spell.trigger === 2 ? undefined : useCooldownText(spell);
       push(`${trigger} ${text}${cooldown ? ` ${cooldown}` : ""}`, green);
     }
@@ -839,7 +840,7 @@ interface RecipeTeaching {
 /**
  * The learn spell (trigger 6) of a recipe and what its row says: the product is the
  * `EffectItemType` of its `SPELL_EFFECT_CREATE_ITEM` effect — 7753, taught by 6328, makes 4592
- * «Острозубый илистый луциан» from one 6289 — and the reagents are the row's own. Nothing without
+ * (a cooked fish) from one 6289 — and the reagents are the row's own. Nothing without
  * the row, which `itemTooltipFor` asks for; nothing for an item that teaches nothing.
  */
 function recipeTeaching(template: ItemTemplate, spellRow: ItemTooltipContext["spellRow"]): RecipeTeaching | undefined {
@@ -855,10 +856,10 @@ function recipeTeaching(template: ItemTemplate, spellRow: ItemTooltipContext["sp
 }
 
 /**
- * «Сырой острозубый илистый луциан», «Медный слиток (5), Грубый камень (2)»: each reagent by name,
- * its count in brackets past one, the way the original writes a recipe's «Требуется:» line.
+ * "Copper Bar (5), Rough Stone (2)": each reagent by name,
+ * its count in brackets past one, the way the original writes a recipe's «Требуется:» (requires) line.
  * Nothing until every name is known — `itemTooltipFor` asks for the rows, and the line is written
- * on the redraw they wake — and «Предмет N» only for a row the server says it has not got.
+ * on the redraw they wake — and «Предмет N» (item N) only for a row the server says it has not got.
  */
 function reagentsText(reagents: RecipeTeaching["reagents"], item: ItemTooltipContext["item"]): string | undefined {
   const names: string[] = [];
@@ -874,7 +875,7 @@ function reagentsText(reagents: RecipeTeaching["reagents"], item: ItemTooltipCon
 
 /**
  * A recipe's product as the recipe's context reaches it: the character's level for its own
- * «Требуется уровень», the tables and the words it shares with any hover — never the recipe
+ * «Требуется уровень» (requires level), the tables and the words it shares with any hover — never the recipe
  * instance's enchantments, wear or count — and `nested`, so it draws no price, no flavour text
  * and no block of its own.
  */
@@ -968,7 +969,7 @@ function lateRefresh(entry: number, rebuild: () => TooltipContent): TooltipRefre
   };
 }
 
-/** An item spell's own words, the way the stock «Использование:» line reads them. */
+/** An item spell's own words, the way the stock «Использование:» (use) line reads them. */
 function itemSpellDescription(spellId: number): string | undefined {
   const metadata = game.spells.get(spellId);
   if (!metadata?.description) return undefined;
@@ -995,7 +996,7 @@ export function itemTooltipFor(entry: number, context: ItemTooltipContext = {}):
   // filled in three places — the spellbook, for what the character knows (`Spellbook.ts:523`);
   // the aura strip, for what is on a unit (`Auras.ts:69`); and `ensureSpellNames`, for casts, the
   // command bar and the talent trees (`SpellNames.ts:66`) — and an item's is in none of them, so
-  // reading `game.spells` alone printed «Использование: Заклинание 8690» on the Hearthstone and
+  // reading `game.spells` alone printed «Использование: Заклинание 8690» (use: spell 8690) on the Hearthstone and
   // left it there. 15,811 of the dump's 38,607 rows have at least one such line, over 7,587
   // distinct spells. Ordered here, where the ids are: the answer lands after the tooltip is
   // already up, which is what `refreshTooltip` is for.
@@ -1014,7 +1015,7 @@ export function itemTooltipFor(entry: number, context: ItemTooltipContext = {}):
   if (gemEntries.length) void game.itemMetadata?.load(gemEntries).then((changed) => { if (changed) lateData(); }).catch(() => undefined);
   const gemName = (id: number): string | undefined => world?.itemTemplate(id)?.name || game.itemMetadata?.get(id)?.name;
   // A recipe's block names two more kinds of row: its product's, which *is* the block, and its
-  // reagents', which are the «Требуется:» line. The ids are in the learn spell's row, so they are
+  // reagents', which are the «Требуется:» (requires) line. The ids are in the learn spell's row, so they are
   // asked for on the redraw that row wakes — `world.itemTemplate` sends the query on a miss, once
   // per entry, and the gateway's name may land first — and the tooltip waits once more for them.
   const teaching = template === undefined ? undefined : recipeTeaching(template, (id) => game.spells.get(id));
@@ -1027,7 +1028,7 @@ export function itemTooltipFor(entry: number, context: ItemTooltipContext = {}):
   // The product's rows are the block, so its name alone is not enough.
   if (product !== undefined && product.template === undefined) lateItems.unshift(product.entry);
   if (lateItems.length) void game.itemMetadata?.load(lateItems).then((changed) => { if (changed) lateData(); }).catch(() => undefined);
-  // The product's own spells are its block's «Использование:» lines and, like the recipe's,
+  // The product's own spells are its block's «Использование:» (use) lines and, like the recipe's,
   // nothing else in the client asks for them. Known one answer later than the product itself,
   // which is one redraw more: the block first without that line, then with it.
   const productSpells = namedItemSpells(product?.template);
@@ -1036,11 +1037,11 @@ export function itemTooltipFor(entry: number, context: ItemTooltipContext = {}):
     { entry, metadata: game.itemMetadata?.get(entry), template },
     {
       playerLevel: self?.fields.get(UPDATE_FIELDS.UNIT_FIELD_LEVEL.offset),
-      // `spellName` and not `game.spells.get(id)?.name`, so a ranked spell reads «Взрыв разума
-      // (Ранг 2)» here as it does over a cast bar — and only for a row that is cached and has
+      // `spellName` and not `game.spells.get(id)?.name`, so a ranked spell reads «Взрыв разума (Ранг 2)»
+      // (Mind Blast, Rank 2) here as it does over a cast bar — and only for a row that is cached and has
       // something to say: the native line is the spell's name, but whether there is a line is the
-      // description's call, as it is in the stock layout, so a recipe's «Изучение» gets none and
-      // a row still on its way gets no «Заклинание N» in its place.
+      // description's call, as it is in the stock layout, so a recipe's «Изучение» (learning) gets none and
+      // a row still on its way gets no «Заклинание N» (spell N) in its place.
       spellName: (id) => game.spells.get(id)?.description ? spellName(id) : undefined,
       spellDescription: itemSpellDescription,
       spellRow: (id) => game.spells.get(id),

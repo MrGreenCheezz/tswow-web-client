@@ -2,7 +2,7 @@
 // name (tools/visual-model-key.mjs) and `tools/polish-models.mjs` builds. The passes themselves are tools/model-polish.mjs.
 //
 // - Rounder silhouettes on everything but what is dense already.
-// - Relief on stone alone: on a barrel the iron band wobbles even at gain 0.4 (docs/implementation/model-polish.ru.md).
+// - Relief on stone alone: on a barrel the iron band wobbles even at gain 0.4 (docs/implementation/model-polish.md).
 // - Baked occlusion last, so it sees the surface that is finally drawn. A unit's geosets are chosen per appearance, so
 //   only what it always wears may darken it, and no ground: it does not stand still on one.
 

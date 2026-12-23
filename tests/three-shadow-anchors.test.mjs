@@ -5,7 +5,7 @@ import test from "node:test";
 // P2-01a/P2-01d rest on how three r185's WebGLShadowMap walks and draws: the caster list hands it a
 // synthetic root, `referenceShadowWalk` copies `renderObject`, and the depth-only wrapper relies on
 // every shadow draw going through `renderer.renderBufferDirect`. A three update that moves any of
-// these has to send the reader back to docs/implementation/line-P-P2.ru.md (P2-01).
+// these has to send the reader back to docs/implementation/line-P-P2.md (P2-01).
 const source = readFileSync(new URL("../node_modules/three/build/three.module.js", import.meta.url), "utf8");
 
 function body(start, end) {

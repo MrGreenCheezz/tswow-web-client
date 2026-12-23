@@ -414,7 +414,7 @@ function declinedBody(words, cases) {
 }
 
 test("the page indexes the dictionary a slice at a time and installs it whole; a newer source cancels it", async () => {
-  // 1,100 plain words, then «Огонь» listed twice (the first listing is the one kept) around a word
+  // 1,100 plain words, then «Огонь» (fire) listed twice (the first listing is the one kept) around a word
   // without rows. Built at once, the client's 29,426 words were one 26-32 ms task at world entry.
   const wordRows = [];
   const caseRows = [];

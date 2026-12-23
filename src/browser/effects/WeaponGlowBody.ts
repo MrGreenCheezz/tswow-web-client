@@ -157,7 +157,7 @@ export function disposeGlowBody(anchor: BodyAnchor): void {
   disposeSkinnedInstance(body.skinned);
 }
 
-// 05.10: ревью E2 — a glow goes with the unit it is worn by. The bodies are meshes the unit's fade has to reach
+// 05.10: review E2 — a glow goes with the unit it is worn by. The bodies are meshes the unit's fade has to reach
 // (`#unitOpacityMeshes`: the borrowed faded copies, the warm pass's fade twins), exactly like the blade they sit
 // on; the emitters live in the renderer's world-level effect group, so they are faded and hidden here instead.
 

@@ -183,7 +183,7 @@ test("live inspection: visible items, then the answer's enchantments, talents, h
   assert.deepEqual(call("CheckInteractDistance", seam, "target", 1), [true]);
   assert.deepEqual(call("CheckInteractDistance", seam, "target", 3), [false], "10 yards is past the duel range");
   // 5.18: follow is 28 yards in the client's table, and FollowUnit follows.
-  assert.deepEqual(call("CheckInteractDistance", seam, "target", 4), [true], "UnitPopup's «Следовать» lights up");
+  assert.deepEqual(call("CheckInteractDistance", seam, "target", 4), [true], "UnitPopup's «Следовать» (Follow) lights up");
   const { followTargetGuid, cancelFollow } = await import("../dist/code/browser/input/Follow.js");
   call("FollowUnit", seam, "focus");
   assert.deepEqual(fired.at(-1), ["UI_ERROR_MESSAGE", "ERR_UNIT_NOT_FOUND"], "a token or name that finds nobody");
@@ -349,7 +349,7 @@ test("an open socketing session re-reads its item at most every 0.25 s between a
 
 // ── framexml-ins-native-routes.test.mjs
 {
-// The native owners' step-aside hooks for this lane's stock windows: the native «Вставить камни»
+// The native owners' step-aside hooks for this lane's stock windows: the native "Socket gems" («Вставить камни»)
 // asks the published stock socketing route first (through the Lua entry point gem-abilities hooks),
 // and the native barber window stays shut while the stock BarberShopFrame owns the chair.
 
@@ -370,7 +370,7 @@ test("a native slot maps to the Lua address openSocketingFromLua reads back", ()
   assert.equal(openFrameXmlSocket(255, 0), false, "nothing published: the native window");
 });
 
-test("the native «Вставить камни» takes the stock route while one is published, and its own window otherwise", () => {
+test("the native 'Socket gems' («Вставить камни») takes the stock route while one is published, and its own window otherwise", () => {
   const previous = game.world;
   const item = { guid: 5n, fields: new Map([[UPDATE_FIELDS.OBJECT_FIELD_ENTRY.offset, 40416]]) };
   game.world = { state: { objects: new Map([[5n, item]]) } };

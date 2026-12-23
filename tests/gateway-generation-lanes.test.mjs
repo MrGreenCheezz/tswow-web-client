@@ -85,7 +85,7 @@ test("a unit's skin queued behind minimap tiles is published before them", async
 });
 
 test("a transient failure is refused only briefly, so the browser's first retry runs the generator again", async () => {
-  // The browser retries a 500 at 2 s, 8 s and 30 s (Т6). With the five-minute memory every retry was
+  // The browser retries a 500 at 2 s, 8 s and 30 s (T-6). With the five-minute memory every retry was
   // refused with the same 500, so one crashed generator run lost the texture for the session.
   let runs = 0;
   const box = await gatewayWith(async (path, directory) => {
@@ -105,7 +105,7 @@ test("a transient failure is refused only briefly, so the browser's first retry 
   }
 });
 
-// 10.20 slice 0 (М-A10-3): the lanes live in GenerationLane.ts; promote, laneStats and lanesQuiet
+// 10.20 slice 0 (M-A10-3): the lanes live in GenerationLane.ts; promote, laneStats and lanesQuiet
 // are what 10.22's preloader stands on.
 const lanes = await import("../dist/code/gateway/GenerationLane.js");
 

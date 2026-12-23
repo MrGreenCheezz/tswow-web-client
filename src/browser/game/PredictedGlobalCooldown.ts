@@ -28,8 +28,8 @@
  *   predicted global cooldown runs out on its own. Wow.exe can afford that because 0x0080cce0 refuses
  *   locally, before anything is sent, what this client leaves to the realm (range, sight, facing,
  *   targets, reagents…); the realm (TrinityCore Spell::prepare) never starts its own global cooldown for
- *   a refused cast. Here a refusal therefore takes back the prediction it answers (the plan's «откат
- *   при отказе»), so the client never holds a spell the realm would accept (12.10: category 0 aside, below).
+ *   a refused cast. Here a refusal therefore takes back the prediction it answers (the plan's "roll back
+ *   on refusal"), so the client never holds a spell the realm would accept (12.10: category 0 aside, below).
  * - SMSG_SPELL_GO of the player's own request does not touch the global part: 0x0080e1b0 files the cast's
  *   recovery and category part with the global part 0 (0x0080f8a0…0x0080fc37; 3.39, world/SpellCooldownParts.ts)
  *   and writes a global part on a GO only for the player's pet or charm. L12-review: so the realm's acceptance
@@ -307,8 +307,8 @@ export function globalCooldownEndFor(sink: PredictedGlobalCooldownSink, row: Glo
 /**
  * L13-review 5.30: the length of the global cooldown that `globalCooldownEndFor` holds this row to — what a sweep runs
  * (Wow.exe 0x00807980 answers the holding entry's start and its own length): the 1000-ms 133 entry for a 1500-ms or a
- * timeless 133 row, its own 38 entry for Аура благочестия, 12.10 the 1500-ms category-0 entry for a 0/0 row under
- * Удар смерти. A row without StartRecoveryCategory reads the shared (133) entry its end comes from. 0 — not held, or
+ * timeless 133 row, its own 38 entry for Devotion Aura, 12.10 the 1500-ms category-0 entry for a 0/0 row under
+ * Death Strike. A row without StartRecoveryCategory reads the shared (133) entry its end comes from. 0 — not held, or
  * no length known (no model, a value written by someone else): the caller falls back to the row's own duration.
  * No allocation.
  */

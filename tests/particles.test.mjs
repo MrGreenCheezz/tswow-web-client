@@ -672,7 +672,7 @@ test("a model's emitters become one mesh each, drawn additively and writing no d
   assert.equal(effects.group.children.length, 0, "and it all goes away again");
 });
 
-test("Э1 a ribbon's material flags reach its material, not only its blend mode", () => {
+test("E-1 a ribbon's material flags reach its material, not only its blend mode", () => {
   // `buildModelEffects` passed `material?.blendMode ?? 2` and dropped `material.flags` on the
   // floor, so `MATERIAL_UNFOGGED` never arrived and `MeshBasicMaterial.fog` stayed at its default
   // of `true`. 827 of the 854 ribbons under `spells\` carry that bit.

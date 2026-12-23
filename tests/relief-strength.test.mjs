@@ -1,4 +1,4 @@
-// 24.10 (7.47): «Сила объёма» — one slider over the three relief leaves. The setting (its range, the
+// 24.10 (7.47): "Volume strength" («Сила объёма») — one slider over the three relief leaves. The setting (its range, the
 // presets, the appliers and the render worker), the one uniform every relief program binds, the slider
 // reaching each program only through its tagged lines and gain tokens and the gains being 1 at 100 % (so
 // 100 % is today's look), the gains' bounds, and no program key or material change when the slider moves.
@@ -39,7 +39,7 @@ wmoReliefMaps(new WmoReliefMaps(noMap, 4));
 
 // ---- the setting ---------------------------------------------------------------------------------
 
-test("setting: «Сила объёма, %», 0–300 in steps of 25, 100 by default, next to the three leaves", () => {
+test("setting: 'Volume strength, %' («Сила объёма, %»), 0–300 in steps of 25, 100 by default, next to the three leaves", () => {
   const definition = settingDefinition("reliefStrength");
   assert.ok(definition, "defined");
   assert.equal(definition.label, "Сила объёма, %");

@@ -1,4 +1,4 @@
-// A7a 6.16а census (05.10-A7a-F1): batch colour/alpha/weight tracks of creatures and characters by sequence.
+// A7a 6.16a census (05.10-A7a-F1): batch colour/alpha/weight tracks of creatures and characters by sequence.
 // What the slice needs settled: (1) does any Death sub-track end a batch at zero (a corpse fade), and how
 // much of the model is that batch; (2) how many models move a batch track inside Stand (the desync bucket);
 // (3) how many models paint a batch differently per played sequence at all.

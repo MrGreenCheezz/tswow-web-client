@@ -1,5 +1,5 @@
-// A7a срез 0 (05.10): one single-process pass over the F:/Circle M2 corpus feeding the per-item probes
-// (emitters 6.15, uvtransform 6.16б, interp 6.16г, blend 6.16д, armorreflect 6.16е, combiners 6.22).
+// A7a slice 0 (05.10): one single-process pass over the F:/Circle M2 corpus feeding the per-item probes
+// (emitters 6.15, uvtransform 6.16b, interp 6.16d, blend 6.16e, armorreflect 6.16f, combiners 6.22).
 // Usage: node probe-m2-census.mjs [sample=1] [probe,probe,...]
 import { walkM2 } from "./corpus.mjs";
 

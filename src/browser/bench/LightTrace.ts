@@ -1,7 +1,7 @@
 /**
  * 24.10 (7.50): the light trace of `bench/lookdev.mjs --light-trace` — when each lamp's light first
- * appears while the world streams in. Owner, 24.10: «Крайне сильно заметно, как источники света
- * загораются при подгрузке». Two sequences, both at night on the bench's real renderer:
+ * appears while the world streams in. Owner, 24.10: "It is extremely noticeable how light sources
+ * light up while streaming in". Two sequences, both at night on the bench's real renderer:
  *
  * - `run`: settled at the first waypoint, then the player runs the path at `speed` yards a second,
  *   the camera looking along it. Every light drawn (selected pool, halo or far glow) is keyed by its

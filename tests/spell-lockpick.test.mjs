@@ -1,4 +1,4 @@
-// Plan item 2.05, «Взлом замка»: Pick Lock (1804), Kadgar's picks and the keys are OPEN_LOCK (33) with
+// Plan item 2.05, "Lockpicking": Pick Lock (1804), Kadgar's picks and the keys are OPEN_LOCK (33) with
 // ImplicitTargetA 26 (TARGET_GAMEOBJECT_ITEM_TARGET) and Targets 0 — the gateway's `itemOrObject`
 // (`/dbc/spells?v=14`). The original client ORs TARGET_FLAG_GAMEOBJECT_ITEM (0x4000) into the pending
 // mask for that implicit target (Wow.exe 0x00809610), so the cursor takes a carried item

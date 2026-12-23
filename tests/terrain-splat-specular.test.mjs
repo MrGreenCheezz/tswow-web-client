@@ -1,4 +1,4 @@
-// 05.10-A7b-7Г (7.16 Г): terrain specular. The client keeps a `<name>_s.blp` beside most ground
+// 05.10-A7b-7D (7.16 D): terrain specular. The client keeps a `<name>_s.blp` beside most ground
 // textures — RGB the base texture's, alpha the specular mask its fragment programs multiply the
 // per-vertex `pow(max(N·H, 0), c[27].w) · c[27].rgb` with (Shaders/Vertex/arbvp1/terrain.bls). The
 // `terrain-splat-v2` generation publishes that alpha as a separate grey mask per layer (the layer
@@ -354,7 +354,7 @@ function compiled(specular, worldLight = true) {
   return { material, shader };
 }
 
-test("7.16 Г program: a splat without masks compiles exactly as before", () => {
+test("7.16 D program: a splat without masks compiles exactly as before", () => {
   const plain = compiled(false);
   assert.doesNotMatch(plain.shader.fragmentShader, /splatSpec/);
   assert.doesNotMatch(plain.shader.vertexShader, /vSplatSpecular/);
@@ -368,7 +368,7 @@ test("7.16 Г program: a splat without masks compiles exactly as before", () => 
     "one shared strength object");
 });
 
-test("7.16 Г program: per-vertex pow(N·H, 20), mask blended like the colour, added in display space", () => {
+test("7.16 D program: per-vertex pow(N·H, 20), mask blended like the colour, added in display space", () => {
   for (const shadows of [false, true]) {
     const { shader } = compiled(true);
     const defines = { USE_FOG: "", NUM_DIR_LIGHTS: "1", NUM_DIR_LIGHT_SHADOWS: shadows ? "3" : "0" };
@@ -437,7 +437,7 @@ test("the renderer sets the specular strength with the baked shadow's, once per 
   callArguments(await rendererSource(), "setTerrainSpecularStrength");
 });
 
-// ---------------------------------------------------------------- 05.10 review (7.16 Б/Г)
+// ---------------------------------------------------------------- 05.10 review (7.16 b/d)
 
 test("05.10 review: the specular program with MCCV, micro-normals and shadows — every combination", async () => {
   const { setTerrainSplatMicroNormals } = await import("../dist/code/browser/terrain/TerrainSplat.js");

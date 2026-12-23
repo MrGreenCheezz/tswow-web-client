@@ -18,7 +18,8 @@ export interface CannedCompanionSpell extends FrameXmlCompanionSpell {
 /**
  * Measured (tools/dbc.mjs over the configured dataset, 2026-09-28): `Name_lang` ruRU,
  * `SpellIcon.TextureFilename`, `Effect`, `EffectAura` and `EffectMiscValue` of 458, 580 and 4055.
- * 580 «Большой лесной волк» sorts before 458 «Гнедой конь», so the mount order is the name's, not the id's.
+ * 580 «Большой лесной волк» (Large Timber Wolf) sorts before 458 «Гнедой конь» (Brown Horse), so the mount order is the
+ * name's, not the id's.
  */
 export const CANNED_COMPANION_SPELLS: readonly CannedCompanionSpell[] = Object.freeze([
   Object.freeze({
@@ -40,7 +41,7 @@ export const CANNED_COMPANION_CRITTER_GUID = 0xF130000A6F000C01n;
 
 /**
  * The rest of the canned book, as one known spell that is no companion: the canned bar's
- * «Кровопускание» (CannedWorldSeam.ts). It keeps the known list non-empty after `forgetAll`, so the
+ * «Кровопускание» (Rend) (CannedWorldSeam.ts). It keeps the known list non-empty after `forgetAll`, so the
  * first companion learned afterwards is a learning (COMPANION_LEARNED) and not the initial spell
  * list, which the model publishes as COMPANION_UPDATE alone (FrameXmlCompanions.ts).
  */

@@ -335,7 +335,7 @@ export class FrameXmlCannedPopupsWorld implements FrameXmlPopupsWorld {
     this.logout = undefined;
     this.quitting = false;
   }
-  /** MSG_RAID_READY_CHECK from `initiator`; the player's party is Джайна, Утер and Тралл. */
+  /** MSG_RAID_READY_CHECK from `initiator`; the player's party is Jaina, Uther and Thrall. */
   startReadyCheck(initiator = 0x51n, leader = 0x51n): void {
     this.group = { leaderGuid: leader, ownFlags: 0, members: [{ guid: 0x51n }, { guid: 0x52n }, { guid: 0x53n }] };
     this.readyCheck = { initiatorGuid: initiator, startedAt: this.now(), answers: new Map() };

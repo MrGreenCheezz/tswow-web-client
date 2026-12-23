@@ -52,7 +52,7 @@ test("every CVar Wow.exe registers answers its registered default before anythin
     assert.deepEqual(differing, []);
     // The three disagreements the census of 15.11 settled, named, and what the stock Lua reads from them.
     assert.equal(lua(`__fxNeutralImpl.GetCVar("displayWorldPVPObjectives")`), "1", "0x0051de13: always shown, not «dynamic»");
-    assert.equal(lua(`__fxNeutralImpl.GetCVar("showBattlefieldMinimap")`), "0", "0x0051ee41: «Никогда»");
+    assert.equal(lua(`__fxNeutralImpl.GetCVar("showBattlefieldMinimap")`), "0", "0x0051ee41: «Никогда» (never)");
     assert.equal(lua(`__fxNeutralImpl.GetCVar("lootUnderMouse")`), "1", "0x0051db1b");
     assert.equal(lua(`__fxNeutralImpl.GetCVar("cameraSmoothTrackingStyle")`), "4", "0x00ad1c2c → \"4\"");
     // Sliders of the stock options read these; they were nil (3.27): farclip, the voice volumes, toastDuration, and

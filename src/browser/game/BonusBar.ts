@@ -89,7 +89,7 @@ export function currentBonusBarOffset(): number {
 }
 
 /**
- * Where line A9 (vehicles and possession, М7) plugs in: for one column of the main bar, a 0-based
+ * Where line A9 (vehicles and possession, M-7) plugs in: for one column of the main bar, a 0-based
  * page of the server's twelve that the button and its key use instead of the bonus page, or undefined
  * to leave the stock rule in charge. Per column because stock sends only keys 1–6 to the vehicle bar
  * (`id <= VEHICLE_MAX_ACTIONBUTTONS`, ActionButton.lua:17,31; the vehicle buttons are `alwaysBonus`,

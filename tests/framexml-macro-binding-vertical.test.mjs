@@ -299,7 +299,7 @@ test("the first open loads Blizzard_MacroUI, passes its gate and shows the canne
   const closure = { files: 4, bytes: addonBytesOf("macroui"), widgets: boot.bridge.frames.length - widgets };
   console.log(`[macro/binding] Blizzard_MacroUI closure ${JSON.stringify(closure)}`);
   assert.deepEqual(closure, { files: 4, bytes: MACRO_UI_BYTES, widgets: MACRO_UI_WIDGETS });
-  // The account tab: slot 3 «Привет» and slot 1 «Рывок» at positions 1 and 2 — by name, as Wow.exe sorts a
+  // The account tab: slot 3 «Привет» (hello) and slot 1 «Рывок» (charge) at positions 1 and 2 — by name, as Wow.exe sorts a
   // set (5.37, 0x00564a80); the rest disabled.
   assert.equal(text("MacroButton1Name"), "Привет");
   assert.equal(text("MacroButton2Name"), "Рывок");
@@ -309,7 +309,7 @@ test("the first open loads Blizzard_MacroUI, passes its gate and shows the canne
   assert.equal(text("MacroFrameText"), "/say Привет!\n/wave");
   assert.equal(text("MacroFrameCharLimitText"), "Символы: 18/255", "the counter counts characters, not bytes");
   assert.equal(frame("MacroButton37"), undefined, "36 buttons, the larger of the two sets");
-  // «Удалить» (UIPanelButtonGrayTemplate, no ButtonText) is drawn over its grey plate, as a ButtonText is.
+  // «Удалить» (Delete; UIPanelButtonGrayTemplate, no ButtonText) is drawn over its grey plate, as a ButtonText is.
   assert.equal(labelOf("MacroDeleteButton").style.zIndex, "400");
   // The character tab.
   click("MacroFrameTab2");
@@ -339,7 +339,7 @@ test("MacroFrame writes through the C API: new, rename with an icon, body, delet
     [1, "Рывок", "Interface\\Icons\\Ability_Warrior_Charge"], [2, "Тест", "Interface\\Icons\\Ability_Defend"],
     [3, "Привет", "?"], [37, "Щит", "Interface\\Icons\\Ability_Defend"],
   ], "the lowest free account slot, the icon the popup chose");
-  assert.equal(text("MacroButton3Name"), "Тест", "slot 2, position 3 by name (Привет, Рывок, Тест)");
+  assert.equal(text("MacroButton3Name"), "Тест", "slot 2, position 3 by name («Привет», «Рывок», «Тест»)");
   assert.equal(text("MacroFrameSelectedMacroName"), "Тест");
   // The body: typing (the renderer fires OnTextChanged for typed input) sets textChanged; selecting
   // another macro saves it (MacroFrame_SaveMacro → EditMacro(selected, nil, nil, text)).
@@ -399,7 +399,7 @@ test("the first open loads Blizzard_BindingUI; keys pressed while it is shown bi
   assert.equal(lua('return GetBindingText("NUMPADENTER", "KEY_")')[0], "Enter (цифр. кл.)", "the keypad Enter is named like its neighbours");
   assert.deepEqual(lua('return GetBindingText("NUMPADEQUAL", "KEY_"), GetBindingText("INTLBACKSLASH", "KEY_")', 2),
     ["= (цифр. кл.)", "\\ (ISO)"]);
-  // «По умолчанию» is drawn over its grey plate (the renderer's implicit label, OVERLAY). The frame,
+  // «По умолчанию» (Defaults) is drawn over its grey plate (the renderer's implicit label, OVERLAY). The frame,
   // focused as the modal's first control, draws no browser focus ring: style.css's FrameXML
   // `:focus-visible` rule, not an inline style on this one window.
   assert.equal(labelOf("KeyBindingFrameDefaultButton").style.zIndex, "400");
@@ -495,7 +495,7 @@ test("the first open loads Blizzard_BindingUI; keys pressed while it is shown bi
 
 test("stock entry points reach the owners: ShowMacroFrame, the game menu's two buttons", withClient, async () => {
   await ready();
-  // `/macro` and the chat menu's «Макрос» are stock ShowMacroFrame, re-pointed at the host.
+  // `/macro` and the chat menu's «Макрос» (Macro) are stock ShowMacroFrame, re-pointed at the host.
   lua("ShowMacroFrame()", 0);
   await until(() => shown("MacroFrame"), "ShowMacroFrame opens the stock window");
   lua("HideUIPanel(MacroFrame)", 0);

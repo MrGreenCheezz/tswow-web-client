@@ -606,7 +606,7 @@ export class FrameXmlBindingModel {
 
   /**
    * `SetBindingSpell(key, spell)`, `SetBindingItem(key, item)`, `SetBindingMacro(key, macro)`: the
-   * key casts, uses or runs it. Like a CLICK binding the command (`SPELL Огненный шар`) becomes an
+   * key casts, uses or runs it. Like a CLICK binding the command (`SPELL <spell name>`) becomes an
    * unlisted module action, saved in the module blob; it presses through the mount's runner.
    */
   setBindingCommand(kind: FrameXmlBindingCommandKind, key: unknown, value: unknown): boolean {
@@ -700,8 +700,8 @@ export class FrameXmlBindingModel {
   /**
    * `LoadBindings(which)`: DEFAULT_BINDINGS resets the table (unsaved until SaveBindings, like the
    * client's Reset button); ACCOUNT_BINDINGS and CHARACTER_BINDINGS take back every change made
-   * through this API since the last Save or Load. 5.37: the set not in force (the window's «Привязки
-   * персонажа» switch) is shown from its saved keys instead; the Cancel point is taken first, so the
+   * through this API since the last Save or Load. 5.37: the set not in force (the window's «Привязки персонажа»
+   * switch, character bindings) is shown from its saved keys instead; the Cancel point is taken first, so the
    * window's Cancel (LoadBindings of the set in force) puts the table back.
    */
   load(which: unknown): void {

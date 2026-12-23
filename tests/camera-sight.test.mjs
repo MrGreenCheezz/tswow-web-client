@@ -37,7 +37,7 @@ function wall(at, z = -20, height = 40, size = 40) {
   return quad([at, -size, z], [at, size, z], [at, size, z + height], [at, -size, z + height]);
 }
 
-test("Ж1.3 an open boom is granted in full, and a wall across it is not", () => {
+test("ZH-1.3 an open boom is granted in full, and a wall across it is not", () => {
   const head = { x: 0, y: 0, z: 2 };
   const wanted = { x: -20, y: 0, z: 8 };
   assert.equal(clearBoom(head, wanted, {}), 1, "with nothing to ask, nothing is in the way");
@@ -51,7 +51,7 @@ test("Ж1.3 an open boom is granted in full, and a wall across it is not", () =>
   assert.ok(reach * length < 0.5 * length, "and it stops short rather than at the stone");
 });
 
-test("Ж1.3 the ground stops the camera too, which the collision world cannot", () => {
+test("ZH-1.3 the ground stops the camera too, which the collision world cannot", () => {
   // `CollisionWorld` holds placed models and has never heard of the heightfield, so a boom sinking
   // into an open hillside meets nothing there. This is the half of the answer that is sampled.
   const head = { x: 0, y: 0, z: 10 };
@@ -73,7 +73,7 @@ test("Ж1.3 the ground stops the camera too, which the collision world cannot", 
   assert.ok(reach <= edge + 1e-9 && reach > edge - 0.006, `${reach} against ${edge}`);
 });
 
-test("К1 a hinge under the heightfield means the heightfield is not the ground", () => {
+test("K-1 a hinge under the heightfield means the heightfield is not the ground", () => {
   // A cave, a WMO's basement, the inside of a bridge, the hole a city is dug into: the terrain
   // above the player's head is not something the camera can be «under». Every sample along the
   // boom reads sunk, the scan cuts the arm to nothing, and the camera is pinned to the back of the
@@ -90,7 +90,7 @@ test("К1 a hinge under the heightfield means the heightfield is not the ground"
   assert.ok(clearBoom({ x: 0, y: 0, z: 4 }, { x: -20, y: 0, z: -6 }, { heightAt: ground }) < 1);
 });
 
-test("К1 «under the map» is measured as under the map, not as close to it", () => {
+test("K-1 «under the map» is measured as under the map, not as close to it", () => {
   // The escape used to be `sunk(0)` — the same «below the ground plus the wall clearance» the
   // samples use — which fires 0.65 yards earlier than wowee's rule (`pivot.z < terrain - 0.2f`,
   // camera_controller.cpp:193-197). That gap is exactly where `CAMERA_MIN_PIVOT_HEIGHT` lives:
@@ -115,7 +115,7 @@ test("К1 «under the map» is measured as under the map, not as close to it", (
     "and below it the heightfield is not the ground");
 });
 
-test("К1 a low pivot on flat ground does not read the flat ground as an obstruction", () => {
+test("K-1 a low pivot on flat ground does not read the flat ground as an obstruction", () => {
   // The other half of the shrunken player, and the half the escape depth cannot answer: hinged
   // 0.4 above flat grass, *every* sample of a level boom — the hinge included — sits below
   // `ground + CAMERA_WALL_CLEARANCE`, so the scan cut the arm at its first sample and
@@ -141,7 +141,7 @@ test("К1 a low pivot on flat ground does not read the flat ground as an obstruc
   }
 
   // The cap lowers the clearance and never the other way about: a full-sized pivot is nowhere near
-  // it, so К1's own numbers stand. The boom that dives into the hillside is still cut at the same
+  // it, so K-1's own numbers stand. The boom that dives into the hillside is still cut at the same
   // place, to within the bisection.
   const hillside = (x) => x / 2;
   const dive = clearBoom({ x: 0, y: 0, z: 10 }, { x: 20, y: 0, z: 0 }, { heightAt: (x) => hillside(x) });
@@ -156,14 +156,14 @@ test("К1 a low pivot on flat ground does not read the flat ground as an obstruc
   assert.ok(into < 1 && into * 20 <= 6, `the boom runs into the rise at 6 yards, not ${(into * 20).toFixed(3)}`);
 });
 
-test("К1 the ground is asked about by the yard and a half, however long the arm is", () => {
-  // Six samples however long the boom was is what this replaces: at the boom К1 inherited they
+test("K-1 the ground is asked about by the yard and a half, however long the arm is", () => {
+  // Six samples however long the boom was is what this replaces: at the boom K-1 inherited they
   // stood 4.552 yards apart and at the wheel's maximum they would stand 9.17, so the further the
   // player zoomed out the more hillside the scan marched through without asking. The rule lives
   // with the scan rather than at the call site, because the segment `advanceCameraView` hands over
   // *is* the boom — saying the length twice is one place for the two to disagree.
   assert.equal(boomTerrainSamples(CAMERA_DEFAULT_DISTANCE), 15, "the default boom, 1.421 yards apart");
-  assert.equal(boomTerrainSamples(27.313), 19, "the boom before К1 retuned it");
+  assert.equal(boomTerrainSamples(27.313), 19, "the boom before K-1 retuned it");
   assert.equal(boomTerrainSamples(CAMERA_MAX_DISTANCE), 37);
   assert.equal(boomTerrainSamples(CAMERA_MIN_DISTANCE), 3);
   // Never zero, whatever it is handed: a boom of nothing still has to answer about one point.
@@ -187,14 +187,14 @@ test("К1 the ground is asked about by the yard and a half, however long the arm
     "and six samples 4 yards apart are what stepped over it");
 });
 
-test("Ж1.3 terrain with nothing to say about a point leaves the boom alone", () => {
+test("ZH-1.3 terrain with nothing to say about a point leaves the boom alone", () => {
   // `heightAt` answers `undefined` for a tile that has not landed. Treating that as ground at zero
   // would jam the camera into the character's back for as long as a tile was in flight.
   const reach = clearBoom({ x: 0, y: 0, z: 10 }, { x: 20, y: 0, z: -10 }, { heightAt: () => undefined });
   assert.equal(reach, 1);
 });
 
-test("Ж1.3 the camera stays behind the character however far a wall pushes it in", () => {
+test("ZH-1.3 the camera stays behind the character however far a wall pushes it in", () => {
   // This used to assert `camera.position.x < 0` and pass on arithmetic that only just managed it:
   // the camera aimed at a point seven yards in front of the character and stood behind *that*, so
   // it was behind the character only while the look-ahead was shorter than the boom, and holding
@@ -202,7 +202,7 @@ test("Ж1.3 the camera stays behind the character however far a wall pushes it i
   // and a half in *front*, facing away — the body left the frame and its hit box with it, which is
   // what made it impossible to click on oneself indoors.
   //
-  // К1 makes it structural rather than lucky: the camera is the pivot swung back along its own
+  // K-1 makes it structural rather than lucky: the camera is the pivot swung back along its own
   // axis, so `x = -cos(pitch) * view` for a character facing +x, negative for every positive view
   // with no clamp anywhere. Asserting the identity rather than the sign is the point — the old
   // assertion survives the change while measuring nothing.
@@ -218,8 +218,8 @@ test("Ж1.3 the camera stays behind the character however far a wall pushes it i
   }
 });
 
-test("Ж1.3 an unobstructed camera stands where the numbers say it does", () => {
-  // This used to compare a camera built with an anchor against one built without, which after К1
+test("ZH-1.3 an unobstructed camera stands where the numbers say it does", () => {
+  // This used to compare a camera built with an anchor against one built without, which after K-1
   // are trivially the same object — the anchor left `createCamera` altogether. Against a golden
   // position instead, so that the next time the rig is rebuilt the test has something to say.
   // Measured: default boom 21.31, default pitch -atan2(11,25), pivot 1.6.
@@ -232,7 +232,7 @@ test("Ж1.3 an unobstructed camera stands where the numbers say it does", () => 
   assert.ok(Math.abs(camera.forward.z - Math.sin(CAMERA_DEFAULT_PITCH)) < 1e-12);
 });
 
-test("К1 the camera orbits the character and nothing else", () => {
+test("K-1 the camera orbits the character and nothing else", () => {
   // The defect in one line. The wheel's number was the distance to a point seven yards in front of
   // the character, so the distance to the *character* wandered with the pitch: measured on the old
   // rig, one unchanging asked-for 27.313 gave 25.669 / 23.333 / 21.306 / 20.317 / 21.192 / 23.245
@@ -252,7 +252,7 @@ test("К1 the camera orbits the character and nothing else", () => {
   }
 });
 
-test("К1 the pivot is the point on the optical axis", () => {
+test("K-1 the pivot is the point on the optical axis", () => {
   // Nailed to the middle of the screen at every zoom and every angle — which is what «the camera
   // orbits me» means to look at. The old aim point was a spot in front of the character, so the
   // character themselves was never on the axis and slid about as the view turned.
@@ -274,9 +274,9 @@ test("К1 the pivot is the point on the optical axis", () => {
 /** A HumanMale, measured from Character\Human\Male\HumanMale.m2 in the configured client. */
 const HUMAN_MALE_HEIGHT = 2.1274;
 
-test("К1 the character is framed near the middle of the screen, not near the bottom", () => {
+test("K-1 the character is framed near the middle of the screen, not near the bottom", () => {
   // Measured at 1920x1080 with a 2.1274-yard HumanMale, default boom and pitch, pivot 1.6. Before
-  // К1: feet 777.1, head 683.5, body centre 190 px below the middle of the screen, and at the
+  // K-1: feet 777.1, head 683.5, body centre 190 px below the middle of the screen, and at the
   // closest zoom the feet stood at y=1236, 156 px below the bottom edge of the window.
   const player = { x: 0, y: 0, z: 0, orientation: 0 };
   const camera = createCamera(player, 0, CAMERA_DEFAULT_PITCH, CAMERA_DEFAULT_DISTANCE);
@@ -294,8 +294,8 @@ test("К1 the character is framed near the middle of the screen, not near the bo
   assert.ok(closeFeet && closeFeet.y < 1080, `the feet are at ${closeFeet?.y}, off the bottom of the window`);
 });
 
-test("К1 pitching moves the world rather than the character", () => {
-  // The whole pitch range `Controls` allows, swept the way a drag sweeps it. Measured before К1:
+test("K-1 pitching moves the world rather than the character", () => {
+  // The whole pitch range `Controls` allows, swept the way a drag sweeps it. Measured before K-1:
   // the body centre travelled from 296 px below the middle of the screen to 243 px above it, 539
   // px, half the window. After: 18 px.
   const player = { x: 0, y: 0, z: 0, orientation: 0 };
@@ -314,11 +314,11 @@ test("К1 pitching moves the world rather than the character", () => {
   assert.ok(Math.abs(low - 10.2) < 1 && Math.abs(high - 27.9) < 1, `${low.toFixed(1)}..${high.toFixed(1)}`);
 });
 
-test("К1 the boom is hinged on the pivot, wherever the camera happens to be", () => {
+test("K-1 the boom is hinged on the pivot, wherever the camera happens to be", () => {
   // `advanceCameraView` scans the boom from this point outwards, and it is written as «walk the
   // boom forwards from the camera» rather than as «the character plus a height» — which is only
   // the pivot because the camera was built by swinging the pivot back along the same axis. Before
-  // К1 the same expression landed on the aim point seven yards in front of the character, so the
+  // K-1 the same expression landed on the aim point seven yards in front of the character, so the
   // scan started in front of them and the floor behind them was never asked about.
   const player = { x: 4, y: -2, z: 9.75, orientation: 2.1 };
   for (const pivotHeight of [CAMERA_DEFAULT_PIVOT_HEIGHT, 0.823, 2.667]) {
@@ -337,7 +337,7 @@ test("К1 the boom is hinged on the pivot, wherever the camera happens to be", (
   }
 });
 
-test("К1 a squeezed boom is not first person, and stands its granted distance from the pivot", () => {
+test("K-1 a squeezed boom is not first person, and stands its granted distance from the pivot", () => {
   // Two numbers that must not be confused. `CAMERA_MIN_WALL_DISTANCE` floors a squeeze at 0.75 so
   // a tight corner can never reach zero, and zero is what first person means: `draw` reads the
   // distance the wheel asked for, never the one the wall granted. So a camera drawn at 0.75 stands
@@ -352,7 +352,7 @@ test("К1 a squeezed boom is not first person, and stands its granted distance f
   assert.ok(projectPoint({ x: 0, y: 0, z: HUMAN_MALE_HEIGHT }, squeezed, 1280, 720), "and so is the head");
 });
 
-test("К1 the wall clearance clears the near plane", () => {
+test("K-1 the wall clearance clears the near plane", () => {
   // `CAMERA_WALL_CLEARANCE` exists to stop the camera parking so close to a wall that the near
   // plane cuts the wall away and puts the room behind it on screen. Until now that reasoning was
   // in a comment and in nothing executable, so raising the near plane — which R5 did to the far
@@ -383,7 +383,7 @@ const wvmOf = (body) => ({
   ],
 });
 
-test("К1 the pivot comes from the model's own shoulder, then from its height, then from a constant", () => {
+test("K-1 the pivot comes from the model's own shoulder, then from its height, then from a constant", () => {
   // Three deep, not two. `unitHeight` is not a body height until a real model has been applied —
   // until then it is the clamped combat reach the stand-in capsule was shaped to — so the constant
   // is reached exactly when the drawn height would be a lie.
@@ -410,7 +410,7 @@ test("К1 the pivot comes from the model's own shoulder, then from its height, t
     CAMERA_DEFAULT_EYE_HEIGHT);
 });
 
-test("К1 a degenerate attachment falls through to the body, not past it to the constant", () => {
+test("K-1 a degenerate attachment falls through to the body, not past it to the constant", () => {
   // Three deep means three deep. `attachment ?? bodyHeight * share` reads the attachment as
   // *present* when it is 0 or NaN and then throws the whole chain at the constant — 1.6 yards,
   // which on a gnome (drawn 1.524) is above its own head, with the gnome's own drawn body standing
@@ -428,7 +428,7 @@ test("К1 a degenerate attachment falls through to the body, not past it to the 
     CAMERA_DEFAULT_PIVOT_HEIGHT);
 });
 
-test("К1 which of the two heights is in force is decided by the wheel, not by the wall", () => {
+test("K-1 which of the two heights is in force is decided by the wheel, not by the wall", () => {
   // `cameraPivotHeight` is read by four separate places that build a camera in the same frame —
   // the world, the plates, the bubbles and the picker — and they have to agree, so the switch is
   // asked once and in one place. What it must not read is `view`: a corner tight enough to squeeze
@@ -460,8 +460,8 @@ test("К1 which of the two heights is in force is decided by the wheel, not by t
   }
 });
 
-test("К1 the first-person eye is the helm point, and a gnome's is not a tauren's", () => {
-  // Until К1 the eye stood at a flat `player.z + 2` for every race: 0.476 yards above a gnome's
+test("K-1 the first-person eye is the helm point, and a gnome's is not a tauren's", () => {
+  // Until K-1 the eye stood at a flat `player.z + 2` for every race: 0.476 yards above a gnome's
   // own head (drawn 1.5237) and below a tauren's shoulders (drawn 3.1437). A decision, not a side
   // effect of moving the pivot — the eye is a different point on the body from the orbit centre.
   const golden = { HumanMale: 2.0272, GnomeMale: 1.1458, TaurenMale: 2.6713, TrollMale: 2.8238 };
@@ -475,7 +475,7 @@ test("К1 the first-person eye is the helm point, and a gnome's is not a tauren'
   }
 });
 
-test("К1 the pivot height is clamped, because a model may be absurd and a scale may be tiny", () => {
+test("K-1 the pivot height is clamped, because a model may be absurd and a scale may be tiny", () => {
   assert.equal(cameraBodyHeight(9, undefined, CAMERA_PIVOT_BODY_SHARE, CAMERA_DEFAULT_PIVOT_HEIGHT), CAMERA_MAX_PIVOT_HEIGHT);
   assert.equal(cameraBodyHeight(0.01, undefined, CAMERA_PIVOT_BODY_SHARE, CAMERA_DEFAULT_PIVOT_HEIGHT), CAMERA_MIN_PIVOT_HEIGHT);
   // A model that says its shoulder is on the floor is saying nothing, and gets the constant.
@@ -485,7 +485,7 @@ test("К1 the pivot height is clamped, because a model may be absurd and a scale
   assert.equal(cameraBodyHeight(undefined, 3.19152, CAMERA_EYE_BODY_SHARE, CAMERA_DEFAULT_EYE_HEIGHT), CAMERA_MAX_PIVOT_HEIGHT);
 });
 
-test("К1 CollisionHeight is not the source of the pivot, however handy it is on the wire", () => {
+test("K-1 CollisionHeight is not the source of the pivot, however handy it is on the wire", () => {
   // `/dbc/creature-models` already carries `CollisionHeight` and the physics already reads it, so
   // it is the field somebody will reach for. It is the water-depth threshold `Unit::GetCollision
   // Height` builds, not a body height: measured over the 20 playable displays, with the display
@@ -529,7 +529,7 @@ function withWorld(objects, collisionWorld) {
   };
 }
 
-test("Ж1.2 a wall between the camera and a unit takes the click away from it", () => {
+test("ZH-1.2 a wall between the camera and a unit takes the click away from it", () => {
   const self = unit(1n, 0, 0);
   const mob = unit(2n, 20, 0);
   const world = new CollisionWorld();
@@ -549,7 +549,7 @@ test("Ж1.2 a wall between the camera and a unit takes the click away from it", 
   } finally { restore(); }
 });
 
-test("Ж1.2 a unit standing against a wall is still clickable", () => {
+test("ZH-1.2 a unit standing against a wall is still clickable", () => {
   // Its own doorway, bridge or building is within arm's reach of its chest, and a line drawn all
   // the way to the chest meets it. Stopping short is what separates «behind that» from «beside it».
   const self = unit(1n, 0, 0);
@@ -562,7 +562,7 @@ test("Ж1.2 a unit standing against a wall is still clickable", () => {
   } finally { restore(); }
 });
 
-test("Ж1.2 nothing known yet is not a reason to refuse a click", () => {
+test("ZH-1.2 nothing known yet is not a reason to refuse a click", () => {
   // The collision world streams in. A veto that fired on missing data would make the client
   // unclickable for the first seconds in a zone, which is when a player clicks most.
   const self = unit(1n, 0, 0);
@@ -600,7 +600,7 @@ const clear = (state) => ({
   pivotZ: CAMERA_DEFAULT_PIVOT_HEIGHT, floorZ: CAMERA_FEET_CLEARANCE,
 });
 
-test("К2 a notch of the wheel glides to where it asked for, and lands inside half a second", () => {
+test("K-2 a notch of the wheel glides to where it asked for, and lands inside half a second", () => {
   // The wheel used to write the drawn distance itself, so every notch was a jump of its whole
   // length. Measured on the default boom: one 100-unit notch is 2.5572 yards.
   const asked = zoomedDistance(CAMERA_DEFAULT_DISTANCE, 100, CAMERA_MAX_DISTANCE);
@@ -635,7 +635,7 @@ test("К2 a notch of the wheel glides to where it asked for, and lands inside ha
   assert.equal(state.view, asked, "and it arrives rather than approaching for ever");
 });
 
-test("К2 the arm the world is asked about covers wherever the camera may be drawn", () => {
+test("K-2 the arm the world is asked about covers wherever the camera may be drawn", () => {
   // Zooming *in*, the eased camera is still outside the wheel's new number for a third of a
   // second. An arm scanned only as far as `distance` would have nothing to say about a wall
   // standing between the two, and the camera would be drawn through it for those frames.
@@ -659,7 +659,7 @@ test("К2 the arm the world is asked about covers wherever the camera may be dra
   assert.equal(state.view, 40);
 });
 
-test("К2 the crossing into first person is the one thing the wheel still does at once", () => {
+test("K-2 the crossing into first person is the one thing the wheel still does at once", () => {
   // First person is decided by `distance` alone, so easing across the boundary is frames with the
   // body hidden and the camera still yards behind it — or, coming back, with the body on the lens.
   const state = rig({ distance: CAMERA_MIN_DISTANCE, zoom: CAMERA_MIN_DISTANCE, view: CAMERA_MIN_DISTANCE });
@@ -674,7 +674,7 @@ test("К2 the crossing into first person is the one thing the wheel still does a
   assert.equal(state.view, CAMERA_MIN_DISTANCE, "and the way back out is not eased either");
 });
 
-test("К2 a wall takes the camera in at once and lets it back out on Wow.exe's two-second cosine", () => {
+test("K-2 a wall takes the camera in at once and lets it back out on Wow.exe's two-second cosine", () => {
   const state = rig();
   const squeezed = { ...clear(state), wall: 5 };
   advanceCameraRig(state, squeezed, FRAME);
@@ -723,7 +723,7 @@ test("5.33 a wall still holding the camera keeps restarting the ease, every fram
   assert.equal(state.view, 5.05);
 });
 
-test("К2 «nothing in the way» is a state, not a number that happens to equal the arm", () => {
+test("K-2 «nothing in the way» is a state, not a number that happens to equal the arm", () => {
   // This is what keeps a zoom out from being governed by the recovery instead of by the wheel.
   // A limit standing at the old twenty-one yards and easing towards the new twenty-four over its
   // own four tenths of a second is the slowest of the three easings, and `min` picks it.
@@ -747,7 +747,7 @@ test("К2 «nothing in the way» is a state, not a number that happens to equal 
   assert.equal(state.view, CAMERA_DEFAULT_DISTANCE, "and the camera is back where the wheel put it");
 });
 
-test("К2 the ground is eased on a clock of its own, and coming in it is not a wall", () => {
+test("K-2 the ground is eased on a clock of its own, and coming in it is not a wall", () => {
   // A wall is a plane and answers the same thing twice running. A hillside marched every yard and
   // a half gives a new number every frame, and passing that straight through is a shudder.
   //
@@ -773,7 +773,7 @@ test("К2 the ground is eased on a clock of its own, and coming in it is not a w
   assert.equal(walled.view, 5, "and the wall on the same frame is already there");
 });
 
-test("К2 a walk down a hillside stops being a series of nudges", () => {
+test("K-2 a walk down a hillside stops being a series of nudges", () => {
   // The whole ground falls away towards +y, so a character running that way has the hill behind
   // them and the camera over ground higher than they are standing on; the ripple is what makes it
   // a hillside rather than a ramp — the boom's fifteen samples land somewhere different every
@@ -805,7 +805,7 @@ test("К2 a walk down a hillside stops being a series of nudges", () => {
     return { biggest, travel, last: previous };
   };
 
-  // The rule К2 replaces, for the sake of the message: one number for both, in at once and out at
+  // The rule K-2 replaces, for the sake of the message: one number for both, in at once and out at
   // a flat fourteen yards a second.
   let linear = CAMERA_DEFAULT_DISTANCE;
   const before = walk((limits) => {
@@ -836,7 +836,7 @@ test("К2 a walk down a hillside stops being a series of nudges", () => {
     `the eased camera ends at ${after.last.toFixed(3)} against the unsmoothed ${before.last.toFixed(3)}`);
 });
 
-test("К2 the camera does not go under the character's own feet, whatever the drag asks for", () => {
+test("K-2 the camera does not go under the character's own feet, whatever the drag asks for", () => {
   const player = { x: 0, y: 0, z: 0, orientation: 0 };
   const floorZ = player.z + CAMERA_FEET_CLEARANCE;
   // Measured unclamped at the default boom: -15.093 at pitch 0.9, -19.400 at 1.4, -19.629 at the
@@ -872,9 +872,9 @@ test("К2 the camera does not go under the character's own feet, whatever the dr
     > cameraFloorPitch(1.4, CAMERA_DEFAULT_PIVOT_HEIGHT, CAMERA_DEFAULT_DISTANCE, floorZ));
 });
 
-test("К2 holding the camera off the floor does not take the pivot off the optical axis", () => {
+test("K-2 holding the camera off the floor does not take the pivot off the optical axis", () => {
   // The reference lifts the camera's own z (`camera_controller.cpp:1943-1948`). This client turns
-  // the tilt down instead, and the reason is К1: the boom's hinge is recovered by walking the boom
+  // the tilt down instead, and the reason is K-1: the boom's hinge is recovered by walking the boom
   // forwards from the camera (`boomAnchor`), and the plates and the bubbles are projected through
   // the same camera the world was drawn with. A camera lifted off its axis is no longer hinged on
   // the character — the scan would start in mid-air and the body would slide down the screen.
@@ -901,7 +901,7 @@ test("К2 holding the camera off the floor does not take the pivot off the optic
     `a lifted camera hinges its boom ${Math.abs(strayed.z - pivot.z).toFixed(2)} yards off the body`);
 });
 
-test("К2 one sensitivity for both axes, and the reference's pitch band", () => {
+test("K-2 one sensitivity for both axes, and the reference's pitch band", () => {
   // wowee's 0.2 deg/px (`camera_controller.hpp:342`), against the 0.006 across and 0.004 up this
   // replaces: measured, a 100-pixel drag used to turn the view 34.38 degrees and lift it 22.92,
   // so the diagonal turned half as far again as it lifted, for no reason anybody wrote down.
@@ -920,7 +920,7 @@ test("К2 one sensitivity for both axes, and the reference's pitch band", () => 
     CAMERA_DEFAULT_DISTANCE, CAMERA_FEET_CLEARANCE), -CAMERA_PITCH_LIMIT);
 });
 
-test("К2 flying camera gets the upward pitch the feet fallback used to block", () => {
+test("K-2 flying camera gets the upward pitch the feet fallback used to block", () => {
   const player = { x: 0, y: 0, z: 100, orientation: 0 };
   const state = rig({ pitch: 1.2 });
   // No collision floor is known under a flying mover. The synthetic feet plane must not be
@@ -944,7 +944,7 @@ test("К2 flying camera gets the upward pitch the feet fallback used to block", 
   assert.equal(firstPerson.viewPitch, 0, "first person also rejects a malformed pitch");
 });
 
-test("К2 movement toggles open the flight camera before self flags catch up", () => {
+test("K-2 movement toggles open the flight camera before self flags catch up", () => {
   assert.equal(cameraAllowsUpwardOrbit(0), false);
   assert.equal(cameraAllowsUpwardOrbit(0, { canFly: true }), true,
     "SMSG_MOVE_SET_CAN_FLY is effective immediately");
@@ -956,7 +956,7 @@ test("К2 movement toggles open the flight camera before self flags catch up", (
     "ordinary movement does not inherit flight mode");
 });
 
-test("К2 flying camera still respects a real collision floor", () => {
+test("K-2 flying camera still respects a real collision floor", () => {
   const player = { x: 0, y: 0, z: 10, orientation: 0 };
   const floor = new CollisionWorld();
   floor.set(1, new CollisionMesh(quad([-40, -40, 0], [40, -40, 0], [40, 40, 0], [-40, 40, 0])));
@@ -971,10 +971,10 @@ test("К2 flying camera still respects a real collision floor", () => {
   assert.ok(Number.isFinite(state.viewPitch));
 });
 
-test("К2 the wheel stops where the player's own ceiling says, not where the constant does", () => {
+test("K-2 the wheel stops where the player's own ceiling says, not where the constant does", () => {
   // 5.14: the original's cameraDistanceMax (15) × cameraDistanceMaxFactor (1–2), in percent.
   const definition = settingDefinition("cameraDistancePercent");
-  assert.ok(definition, "«Максимальная дистанция камеры» has to exist to be applied");
+  assert.ok(definition, "'Maximum camera distance' («Максимальная дистанция камеры») has to exist to be applied");
   assert.equal(settingDefinition("cameraMaxDistance"), undefined, "the yard ceiling is gone, migrated");
   assert.equal(definition.kind, "number");
   assert.equal(definition.group, "Игра");
@@ -1011,7 +1011,7 @@ test("К2 the wheel stops where the player's own ceiling says, not where the con
   assert.equal(zoomedDistance(CAMERA_FIRST_PERSON_DISTANCE, 100, 15), CAMERA_MIN_DISTANCE);
 });
 
-test("К2 the boom's two answers are measured apart, and the ground behind the wall as well", () => {
+test("K-2 the boom's two answers are measured apart, and the ground behind the wall as well", () => {
   // They are eased on different clocks, so they have to be measured separately — and the ground
   // has to be measured even on the frames a wall is nearer. The scan used to stop where the wall
   // was, so the ground's eased limit had nothing to be eased from while the player stood behind a
@@ -1032,7 +1032,7 @@ test("К2 the boom's two answers are measured apart, and the ground behind the w
   assert.equal(clearBoom(head, wanted, options), limits.wall);
 });
 
-test("К2 a limit is let go of by the arm that was scanned, not by the number on the wheel", () => {
+test("K-2 a limit is let go of by the arm that was scanned, not by the number on the wheel", () => {
   // Zooming *in*, the two part company: the wheel's number drops on the frame it is turned and the
   // drawn camera takes a third of a second to follow it, so the scan covers `boomLength` — the
   // longer of the two — and a wall standing between them is measured on every one of those frames.
@@ -1080,7 +1080,7 @@ test("К2 a limit is let go of by the arm that was scanned, not by the number on
   assert.equal(state.view, 12, "a wall is still a wall when the wheel asks for more arm than it grants");
 });
 
-test("К2 the tilt the floor grants is the tilt the rig writes, not one the caller has to remember", () => {
+test("K-2 the tilt the floor grants is the tilt the rig writes, not one the caller has to remember", () => {
   // The clamp is a pure function and was tested as one, which left the wiring — the line in the
   // per-frame step that puts its answer into `viewPitch` — unmeasured: taking that line out left
   // every other test in this file passing. This is that line. The camera built here is the camera
@@ -1102,7 +1102,7 @@ test("К2 the tilt the floor grants is the tilt the rig writes, not one the call
   assert.ok(state.viewPitch < state.pitch);
 });
 
-test("К2 a floor no tilt can reach is left alone rather than answered with a flip", () => {
+test("K-2 a floor no tilt can reach is left alone rather than answered with a flip", () => {
   const player = { x: 0, y: 0, z: 0, orientation: 0 };
   const options = { pivotHeight: CAMERA_DEFAULT_PIVOT_HEIGHT };
   const pivotZ = CAMERA_DEFAULT_PIVOT_HEIGHT;
@@ -1138,7 +1138,7 @@ test("К2 a floor no tilt can reach is left alone rather than answered with a fl
   assert.ok(Math.abs(clamped.position.z - 8.35) < 1e-9, `${clamped.position.z} against a floor at 8.35`);
 });
 
-test("К2 the floor is asked about under the camera the frame draws, not under the arm it asked for", () => {
+test("K-2 the floor is asked about under the camera the frame draws, not under the arm it asked for", () => {
   // A character in a street with a building four yards behind them and its first floor four yards
   // up. The wall cuts the arm to 4.259 yards (3.920 before 5.33), so the camera is drawn at (-3.90, 0, 3.32) — outside
   // the building, with nothing under it at all. Asked under a camera built at the *full* arm, the
@@ -1183,7 +1183,7 @@ test("К2 the floor is asked about under the camera the frame draws, not under t
   }
 });
 
-test("К2 walking a corner does not flash the view over for a frame", () => {
+test("K-2 walking a corner does not flash the view over for a frame", () => {
   // A wall comes into the boom all at once — that is the point of taking the camera in without
   // easing — so the arm can go from 21.31 yards to 3.92 between two frames. Whatever answers «how
   // low may the camera stand» has to be answering about the arm of *this* frame: asked under the

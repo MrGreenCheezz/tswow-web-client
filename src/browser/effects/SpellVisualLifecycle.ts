@@ -20,7 +20,7 @@ import type {
   SpellVisualEffectTransform, SpellVisualKitRecord, SpellVisualMetadata,
 } from "../../gateway/SpellVisual.js";
 import { QUEST_MARK_ATTACHMENT, QUEST_MARK_SEQUENCE } from "../ui/QuestMarks.js"; // 03.11 6.37
-import { DynamicObjectAreas } from "./DynamicObjectVisual.js"; // 05.10-A7a-G2 6.05б
+import { DynamicObjectAreas } from "./DynamicObjectVisual.js"; // 05.10-A7a-G2 6.05b
 import { allocateRenderId } from "../renderworker/RenderCommandIds.js"; // 22.10 ARC-2 S4a
 import {
   AmmoMissileWaits, castAmmoForVisual, castReleasesRangedWeapon, skinAmmoMissiles, withAmmoMissile, type AmmoModelSource,
@@ -100,7 +100,7 @@ export interface SpellVisualLifecycleWorld {
     readonly objects: ReadonlyMap<bigint, {
       position: (Point & { orientation?: number }) | undefined;
       targetGuid: bigint | undefined;
-      /** 05.10-A7a-G2 6.05б: what a DynamicObject is read from (DynamicObjectVisual.ts); absent in pure fakes. */
+      /** 05.10-A7a-G2 6.05b: what a DynamicObject is read from (DynamicObjectVisual.ts); absent in pure fakes. */
       typeId?: number | undefined;
       fields?: ReadonlyMap<number, number>;
     }>;
@@ -403,7 +403,7 @@ export class SpellVisualCoordinator {
   #stateVisualsDue = false;
   #questMarks: ReadonlyMap<bigint, string> = new Map(); // 03.11 6.37
   #lastRenderer: SpellVisualLifecycleRenderer | undefined;
-  /** 05.10-A7a-G2 6.05б: the areas of DynamicObjects no seen cast draws (DynamicObjectVisual.ts). */
+  /** 05.10-A7a-G2 6.05b: the areas of DynamicObjects no seen cast draws (DynamicObjectVisual.ts). */
   readonly #areas = new DynamicObjectAreas({
     visual: (spellId) => this.#getVisual(spellId),
     renderer: () => this.#renderer(),
@@ -615,7 +615,7 @@ export class SpellVisualCoordinator {
     this.#askUnresolvedSpells();
     this.#expireQueues(now);
     this.#drainSounds(now);
-    if (this.#world) this.#areas.sync(this.#world.state.objects, now); // 05.10-A7a-G2 6.05б
+    if (this.#world) this.#areas.sync(this.#world.state.objects, now); // 05.10-A7a-G2 6.05b
     if (this.#starts.size === 0) return;
     for (const [guid, active] of this.#starts) {
       // The end packet finishes a cast; the local clock only bounds a lost one (CAST_END_GRACE_MS).
@@ -646,7 +646,7 @@ export class SpellVisualCoordinator {
 
   #clearEffects(): void {
     const renderer = this.#renderer();
-    this.#areas.clear(); // 05.10-A7a-G2 6.05б
+    this.#areas.clear(); // 05.10-A7a-G2 6.05b
     for (const active of this.#starts.values()) this.#cancelStart(active);
     this.#starts.clear();
     this.#pending.go.length = 0;
@@ -841,7 +841,7 @@ export class SpellVisualCoordinator {
       this.#cancelStart(active);
       this.#starts.delete(active.casterGuid);
     }
-    this.#areas.noteCast(cast.casterUnit !== 0n ? cast.casterUnit : cast.casterGuid, cast.spellId, now); // 05.10-A7a-G2 6.05б: its area is this cast's
+    this.#areas.noteCast(cast.casterUnit !== 0n ? cast.casterUnit : cast.casterGuid, cast.spellId, now); // 05.10-A7a-G2 6.05b: its area is this cast's
     const visual = this.#getVisual(cast.spellId);
     const key = `go:${receipt}:${cast.casterGuid}:${cast.casterUnit}:${cast.spellId}`;
     // Snapshot anchor positions at receipt. Metadata may arrive after the unit has moved, but the

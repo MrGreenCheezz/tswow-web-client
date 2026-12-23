@@ -1,5 +1,5 @@
-// 10.30 (15.11) — «Новая запись» / «Смена пароля» on the stock login screen (GlueAccountScreens.ts): loaded into
-// the real GlueXML of the client on this machine, opened by the stock «Учетная запись» button, reporting through
+// 10.30 (15.11) — "New account" («Новая запись») / "Change password" («Смена пароля») on the stock login screen (GlueAccountScreens.ts): loaded into
+// the real GlueXML of the client on this machine, opened by the stock «Учетная запись» (Account) button, reporting through
 // the stock GlueDialog. The account client is a stand-in; the gateway side is account-self-service.test.mjs.
 import assert from "node:assert/strict";
 import test from "node:test";
@@ -65,7 +65,7 @@ async function loginScreen(accounts) {
   return { runtime, chain, lua, shown, launched, luaErrors };
 }
 
-test("the stock «Учетная запись» button opens «Новая запись», which registers and hands the name to the login form", withClient, async () => {
+test("the stock «Учетная запись» (Account) button opens 'New account' («Новая запись»), which registers and hands the name to the login form", withClient, async () => {
   const accounts = fakeAccounts(true);
   const { runtime, chain, lua, shown, launched, luaErrors } = await loginScreen(accounts);
   try {
@@ -110,7 +110,7 @@ test("the stock «Учетная запись» button opens «Новая зап
   }
 });
 
-test("«Смена пароля» asks for the old password and shows the login's own refusal", withClient, async () => {
+test("'Change password' («Смена пароля») asks for the old password and shows the login's own refusal", withClient, async () => {
   const accounts = fakeAccounts(true);
   const { runtime, chain, lua, shown, luaErrors } = await loginScreen(accounts);
   try {

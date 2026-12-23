@@ -606,7 +606,7 @@ test("V4 visual cleanup and cancellation are ownership-scoped", async () => {
     "movement moves a running pose to the filtered upper layer at its own phase");
 });
 
-test("Ж4.3 nothing is ranked into the scene only to be drawn as a stand-in", () => {
+test("ZH-4.3 nothing is ranked into the scene only to be drawn as a stand-in", () => {
   // The two radii used to be 180 and 230; the live exterior radius is now 300, and the old gap was
   // a band where a placement was selected, kept and then drawn as a grey cone because its model was never
   // fetched. Probed across the world that band held a stand-in on 67% of points and averaged 36
@@ -626,8 +626,8 @@ test("Ж4.3 nothing is ranked into the scene only to be drawn as a stand-in", ()
   }
 });
 
-test("Ж0 a building with no model yet is drawn as nothing — not as a box, not as a hull", async () => {
-  // The player's «серый куб в Оргриммаре». Both halves are here because both had to go: the box
+test("ZH-0 a building with no model yet is drawn as nothing — not as a box, not as a hull", async () => {
+  // The player's "grey cube in Orgrimmar". Both halves are here because both had to go: the box
   // was what a placement with `bounds` and no model was drawn as, and the collision hull was what
   // it was drawn as when the model request came back with something unusable.
   //
@@ -659,7 +659,7 @@ test("Ж0 a building with no model yet is drawn as nothing — not as a box, not
   // vertices and indices, no textures, no groups, no `visual` flag — and the environment path drew
   // whatever came back, so a failed `/visual/model` for Orgrimmar painted 283,165 vertices and
   // 379,079 triangles of collision shell in flat tan. The game-object path has refused that since
-  // «серые коробки больше не рисуются вовсе»; now one predicate answers for both.
+  // "grey boxes are no longer drawn at all"; now one predicate answers for both.
   assert.equal(drawableModel({ vertices: [0, 0, 0], indices: [0, 0, 0] }), false, "a collision hull is not art");
   assert.equal(drawableModel(undefined), false, "and neither is a model that has not come back");
   assert.equal(drawableModel({ vertices: [], indices: [], visual: true }), false,
@@ -695,7 +695,7 @@ test("server-invisible units hide only their synthetic capsule", () => {
     "first person still hides the player's authored body");
 });
 
-test("Ж4.2 the game-object budget is a budget and not a radius", () => {
+test("ZH-4.2 the game-object budget is a budget and not a radius", () => {
   // The radius was a bare literal inside a filter and there was no budget at all, so the worst
   // measured circle in a city built and posed 739 nodes on every frame.
   assert.ok(GAMEOBJECT_RANGE > 0);
@@ -708,7 +708,7 @@ test("Ж4.2 the game-object budget is a budget and not a radius", () => {
   assert.ok(DOODAD_ANIMATION_BUDGET < GAMEOBJECT_BUDGET);
 });
 
-test("Ж4.4 a rig is what a doodad needs, and the gate asks for exactly that", () => {
+test("ZH-4.4 a rig is what a doodad needs, and the gate asks for exactly that", () => {
   // Every doodad is built with the skinned flag off, so a model with a wing-flap in it is drawn
   // in its bind pose and stands there. The gate is deliberately the weakest test that means
   // anything: bones, and something to play.
@@ -732,7 +732,7 @@ test("Ж4.4 a rig is what a doodad needs, and the gate asks for exactly that", (
     "a clip that shipped with the model counts, even when the declaration list is empty");
 });
 
-test("Ж4.1 game-object metadata is asked for in batches the route will accept", async () => {
+test("ZH-4.1 game-object metadata is asked for in batches the route will accept", async () => {
   // The caller used to cap the whole nearby list at forty, so this was never handed more than
   // forty ids. The moment game objects got a list of their own — because in a city forty of
   // *everything* is creatures and players before a door is reached — an unchunked request would
@@ -760,7 +760,7 @@ test("Ж4.1 game-object metadata is asked for in batches the route will accept",
   }
 });
 
-test("Ж4.2 frustum culling is asked only of things that have geometry", async () => {
+test("ZH-4.2 frustum culling is asked only of things that have geometry", async () => {
   // `Frustum.intersectsObject` reads `object.geometry.boundingSphere` for anything that carries no
   // `boundingSphere` of its own — so a `THREE.Group` throws a TypeError rather than answering.
   // Every game-object node is a Group, and the call sat inside `draw`, which is one call inside a

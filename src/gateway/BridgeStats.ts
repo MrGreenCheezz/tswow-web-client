@@ -15,7 +15,7 @@
  * (a stream that is paused can deliver at most the chunk already in flight, so this is a guard
  * against a bug rather than a threshold anyone should meet).
  *
- * The thresholds are a hypothesis (WORK_PLAN 10.14 is tagged [гип.]): nobody has measured the real
+ * The thresholds are a hypothesis (WORK_PLAN 10.14 is tagged [hyp.]): nobody has measured the real
  * peak on a remote player's line. `GATEWAY_LOG_BACKPRESSURE=1` prints one line per closed bridge with
  * the peak and the pauses so the owner can take that measurement before tuning them.
  */

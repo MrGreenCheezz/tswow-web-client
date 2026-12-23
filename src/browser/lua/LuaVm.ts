@@ -1,7 +1,7 @@
 /**
  * ARC-4: the Lua API every module of the glue and FrameXML runtimes imports — PUC Lua 5.1.5 in
  * WebAssembly (`LuaWasm.ts`) behind the facade `LuaApi.ts`, typed by `LuaShapes.ts`
- * (`docs/implementation/line-ARC4.ru.md`). Until stage A6 (12.10) this module also chose between that VM
+ * (`docs/implementation/line-ARC4.md`). Until stage A6 (12.10) this module also chose between that VM
  * and fengari (Lua 5.3 in JS, `?luavm=fengari`); the wasm VM is the only one now.
  */
 

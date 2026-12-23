@@ -155,8 +155,8 @@ export function emitterDistanceScale(distance: number): number {
 }
 
 /**
- * 11.11 (6.15): the «Плотность частиц» option (CVar `particleDensity`, 0.1–1.0, default 1). Its callback
- * (0x0078d860) passes the value to 0x00980f70, which keeps it clamped to [0, 1] in the one global (0x00b2d678)
+ * 11.11 (6.15): the «Плотность частиц» (particle density) option (CVar `particleDensity`, 0.1–1.0, default 1). Its
+ * callback (0x0078d860) passes the value to 0x00980f70, which keeps it clamped to [0, 1] in the one global (0x00b2d678)
  * EmitNewParticles (0x0097d8c0) reads through 0x00980ed0: every emitter's rate × it, before the distance thinning.
  * The pool (Sync 0x0097edf0) is not scaled.
  */
@@ -496,8 +496,9 @@ export interface ParticleSystem {
   /** 13.10 6.15: the pool Wow.exe would give this emitter (`particleCapacity`); spawning stops when it is full. */
   readonly capacity: number;
   /**
-   * 26.10 (6.27, test): «Плотные эффекты заклинаний» — how many times the authored emission this system spawns, and
-   * the share of the authored opacity each particle keeps (`SPELL_DENSITY`). 1 and 1 (absent) is the client's.
+   * 26.10 (6.27, test): "Dense spell effects" («Плотные эффекты заклинаний») — how many times the authored emission
+   * this system spawns, and the share of the authored opacity each particle keeps (`SPELL_DENSITY`). 1 and 1 (absent)
+   * is the client's.
    */
   readonly density?: number;
   readonly alphaScale?: number;

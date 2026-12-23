@@ -425,7 +425,7 @@ test("7.04 GLSL check catches the faults that cost a white frame (self-test)", (
   assert.throws(() => checkProgram("c", CLOUD_VERTEX_SHADER, reordered, cloudUniforms), /before it is defined/);
 });
 
-// 05.10: ревью A7b-6. The «one sun» rule: the client-placed sun quad gives way only to a pass that
+// 05.10: review A7b-6. The «one sun» rule: the client-placed sun quad gives way only to a pass that
 // actually draws a sun. CinematicPost injects its disc in the bloom leaf alone (prefilter and
 // composite, `sunDisc.x` ∝ strength); the classic radial shafts draw their source blob at
 // `godRaySunDirection` whenever their scale is above zero and the cinematic chain is off.
@@ -482,7 +482,7 @@ test("05.10 review: the sun quad hides only when another pass really draws a sun
   assert.equal(classic(LIGHTING_QUALITY_COMPARISON, true, undefined), false, "no sample yet");
 });
 
-// 05.10: ревью A7b-6. An old gateway (v4 body, skyChannels = false) must keep today's skybox clip
+// 05.10: review A7b-6. An old gateway (v4 body, skyChannels = false) must keep today's skybox clip
 // time: the only new assignment in `#updateSkyboxAnimation` sits behind the skyChannels gate, after
 // the original `skyboxAnimationTimeMs` line, and before the mixer reads the value.
 test("05.10 review: v4 keeps the skybox clip timing line untouched", async () => {

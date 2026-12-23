@@ -200,7 +200,7 @@ function build(): MinimapParts {
   showControlState(out, into, rotate);
 
   root.append(clock, canvas, controls, zone, subzone);
-  // The two places a module may reach on the minimap (М7): the button row, which a patch fills
+  // The two places a module may reach on the minimap (M-7): the button row, which a patch fills
   // beside the zoom and tracking buttons, and the clock, which it may hide. Declared here rather
   // than at module load because the whole frame is built at runtime.
   slot("minimap/buttons", controls);

@@ -1,5 +1,5 @@
-// 06.10-doodad-light — owner, 06.10, Goldshire inn «Гордость льва»: warm walls, but every piece of
-// furniture blue/teal, and «мебель любит менять цвет». The instanced bucket of room-lit WMO doodads
+// 06.10-doodad-light — owner, 06.10, Goldshire inn «Гордость льва» (Lion's Pride): warm walls, but every piece of
+// furniture blue/teal, and "the furniture likes to change color". The instanced bucket of room-lit WMO doodads
 // stored the MODD light bytes through three's normalized `setXYZ`, which expects 0…1 and stores
 // round(v * 255) into a Uint8Array — 256 - v per channel. Real bytes from the inn below.
 import assert from "node:assert/strict";

@@ -17,7 +17,7 @@ import type { GameTooltipUnitFacts, GameTooltipUnitLevelSlots, GameTooltipUnitQu
 
 const TYPEID_UNIT = 3;
 const TYPEID_PLAYER = 4;
-/** CreatureType 10, «Не указано»: no word in the class slot (0x00621712). */
+/** CreatureType 10, «Не указано» (not specified): no word in the class slot (0x00621712). */
 const CREATURE_TYPE_NOT_SPECIFIED = 10;
 /** Creature type flags (CreatureCache +0xc): BOSS_MOB, HIDE_FACTION_TOOLTIP, TREAT_AS_RAID_UNIT, TAMEABLE, EXOTIC. */
 const TYPE_FLAG_BOSS = 0x4;
@@ -106,7 +106,8 @@ export function frameXmlUnitLevelSlots(
   const dead = frameXmlUnitTooltipDead(object);
   let level = (readField(object, "UNIT_FIELD_LEVEL") ?? 0) | 0;
   const type = sources.creatureTypeId;
-  // The creature type word: not «Не указано», the player not friendly with it, not a raid unit (0x00715df0).
+  // The creature type word: not «Не указано» (not specified), the player not friendly with it, not a raid unit
+  // (0x00715df0).
   let typeName: string | undefined;
   if (type !== undefined && type !== CREATURE_TYPE_NOT_SPECIFIED && self && sources.playerRank !== undefined
     && sources.playerRank < REACTION_FRIENDLY_RANK && (flags & TYPE_FLAG_TREAT_AS_RAID_UNIT) === 0) {

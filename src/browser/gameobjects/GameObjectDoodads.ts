@@ -1,4 +1,4 @@
-// 12.10 6.25: «есть проблемы рендера парусов» — the doodads of a WMO drawn as a game object.
+// 12.10 6.25: "there are problems with the rendering of sails" — the doodads of a WMO drawn as a game object.
 //
 // Every transport's sails, propellers and paddle wheel are M2 doodads of its WMO's set 0, not WMO
 // geometry: TransportShip_Sails.m2 on Transport_Ship.wmo (display 3015 — the Bravery, the Lady Mehley,

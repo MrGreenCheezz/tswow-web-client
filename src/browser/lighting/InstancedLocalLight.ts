@@ -1,5 +1,5 @@
 // 06.10-doodad-light — owner, 06.10, the Goldshire inn: warm walls, blue/teal furniture,
-// «мебель любит менять цвет».
+// "furniture likes to change color".
 //
 // The instanced bucket of room-lit WMO doodads keeps each copy's MODD light in a normalized
 // `Uint8Array` attribute. three's `BufferAttribute.setXYZ` on a normalized attribute expects 0…1

@@ -19,8 +19,8 @@ import { spellTextBlock, spellTextVariable, spellTextVariables, type SpellTextVa
 /**
  * What a spell description says, once its markers have been worked out.
  *
- * A `Spell.dbc` description is not a sentence — it is a template. «Наносит противнику $s1 ед.
- * урона от магии льда» is what 22,599 of the 31,749 spells with a Russian description look like.
+ * A `Spell.dbc` description is not a sentence — it is a template. «Наносит противнику $s1 ед. урона от магии
+ * льда» (deals $s1 Frost damage) is what 22,599 of the 31,749 spells with a Russian description look like.
  *
  * DOM-free on purpose, like `ChatLink` and `EmoteRules`: this is the half with the grammar in it
  * and it has to be testable without a page.
@@ -100,7 +100,7 @@ export interface SpellDescriptionContext {
 
 /**
  * How long, in the words the client's own `GlobalStrings.lua` uses for it. 12.10: exactly what `$d`
- * writes (SpellTextWowRules.ts spellTextDuration: 90 s is «1.50 мин»), and "" for nothing at all.
+ * writes (SpellTextWowRules.ts spellTextDuration: 90 s is «1.50 мин» (1.50 min)), and "" for nothing at all.
  */
 export function formatDuration(milliseconds: number): string {
   return milliseconds <= 0 ? "" : spellTextDuration(milliseconds, globalString);

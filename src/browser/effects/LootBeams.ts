@@ -1,7 +1,8 @@
 /**
- * 26.10: «Лучи над добычей» — a small golden beam over every body the server marks as lootable for this viewer.
+ * 26.10: "Beams over loot" («Лучи над добычей») — a small golden beam over every body the server marks as lootable for
+ * this viewer.
  *
- * Owner, 26.10: «тела что можно обыскать выглядят не броско». The mark is `UNIT_DYNFLAG_LOOTABLE` (`isLootable`,
+ * Owner, 26.10: "bodies that can be looted do not stand out". The mark is `UNIT_DYNFLAG_LOOTABLE` (`isLootable`,
  * Fields.ts), which the core already writes per viewer, so a beam shows exactly where the loot cursor would: a
  * body someone else may loot shows nothing. Indication only, like the bit itself — the click never reads it.
  *
@@ -10,9 +11,9 @@
  * mark arrives and out when it leaves (the body looted, or out of sight), never cuts. Not Wow.exe's: off in the
  * comparison profile.
  *
- * 06.11 (6.41, owner 04.11: «чуть заметнее, особенно у боссов и редких противников»): every beam a little taller and
- * brighter, and a body's beam grows with its creature's rank (`CreatureTemplate.classification`, RenderInputs.ts
- * `lootRanks`): an elite's a fifth, a rare's half again, a boss's nearly twice — and never shorter than
+ * 06.11 (6.41, owner 04.11: "a little more noticeable, especially on bosses and rare enemies"): every beam a little
+ * taller and brighter, and a body's beam grows with its creature's rank (`CreatureTemplate.classification`,
+ * RenderInputs.ts `lootRanks`): an elite's a fifth, a rare's half again, a boss's nearly twice — and never shorter than
  * {@link LOOT_BEAM_OVER_BODY} of the body's standing height, so a dragon's body does not swallow its own beam.
  */
 import * as THREE from "three";

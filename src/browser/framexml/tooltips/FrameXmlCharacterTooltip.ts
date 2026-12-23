@@ -140,7 +140,7 @@ function loadSpellbook(): void {
 
 /**
  * Everything the FrameXML item paths share: the stock rows, never a worn comparison, and the
- * `ItemSubClass` word for the right half of the slot row («Двуручное» | «Топор»). That word comes
+ * `ItemSubClass` word for the right half of the slot row («Двуручное» | «Топор», two-hand | axe). That word comes
  * from the gateway's `/dbc/item-subclasses`, asked once per session on first use; until it has
  * answered — or on a gateway process that predates the route — the row is the slot alone, as before.
  */
@@ -287,8 +287,8 @@ function itemContent(entry: number, link?: string): TooltipContent | undefined {
 /**
  * An item by entry with no world: what the seam itself knows of it — its fixture (a template, or a
  * name and quality), else the GetItemInfo prefix it serves the corpus — so a link on a canned route
- * names its item instead of «Предмет N / Описание загружается…». Undefined when the seam knows
- * nothing either.
+ * names its item instead of «Предмет N / Описание загружается…» (item N, description loading). Undefined when the seam
+ * knows nothing either.
  */
 function seamItemContent(
   source: FrameXmlWorldSeam & FrameXmlInventoryTooltipSeam, entry: number,

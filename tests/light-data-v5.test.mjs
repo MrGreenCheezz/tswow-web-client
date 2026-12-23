@@ -12,7 +12,7 @@ import { UNDERWATER_LAKE_TINT, UNDERWATER_SURFACE_HANDOFF, underwaterFogStrength
 
 // ── light-data-v5.test.mjs
 {
-// 05.10-A7b-5 — slice 5 of line A7b, «Свет: данные»: the light payload v5 (7.04 slice 0: all 18
+// 05.10-A7b-5 — slice 5 of line A7b, "Light: data": the light payload v5 (7.04 slice 0: all 18
 // LightIntBand and 6 LightFloatBand channels, HighlightSky, CloudTypeID, LightSkybox.Flags; 7.15:
 // slot 4, the death light; 7.10: the light LiquidType.LightID names — a LightParams set since 06.11 (7.65) —
 // and the darkening columns), the LiquidType v2 table (7.09 data) and the ghost fade.

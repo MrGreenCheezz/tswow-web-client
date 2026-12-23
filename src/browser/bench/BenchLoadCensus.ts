@@ -1,7 +1,7 @@
 /**
- * 25.10 (perf): what one frame of a timed scene carried — the load the owner asked to compare under («нагрузка всех
- * объектов, NPC и эффекты»): draws of the main pass and of the shadow pass, skinned units, instanced scenery and its
- * instances, particle meshes and their quads, other meshes, triangles. One frame, drawn by `drawOnce` with three's
+ * 25.10 (perf): what one frame of a timed scene carried — the load the owner asked to compare under ("the load of all
+ * the objects, NPCs and effects"): draws of the main pass and of the shadow pass, skinned units, instanced scenery and
+ * its instances, particle meshes and their quads, other meshes, triangles. One frame, drawn by `drawOnce` with three's
  * submit observed; written so the baselines' harness can carry the same file unchanged.
  */
 

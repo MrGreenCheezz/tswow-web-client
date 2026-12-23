@@ -9,7 +9,7 @@
  *   1. a CONTESTED_GUARD template against a PvP-contested player: hostile (1) — 0x007253ca;
  *   2. a forced rank the player holds for the unit's faction (SMSG_SET_FORCED_REACTIONS, 0x005d06a0): that rank;
  *   3. a faction that keeps a reputation (0x00718b30): the player's rank with it, base + standing (0x005d0600) —
- *      «Уважение», «Почтение», «Превознесение» and the rest, which the three reactions could not tell apart;
+ *      honored, revered, exalted and the rest, which the three reactions could not tell apart;
  *   4. otherwise the unit's template against the player's (0x00715440): hostile 1, neutral 3, friendly 4.
  * Undefined outside the world or before the faction table has landed (no guess).
  *

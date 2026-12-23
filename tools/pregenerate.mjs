@@ -119,7 +119,7 @@ export async function playerModelPaths(dbc) {
   return paths;
 }
 
-/** 03.11 (6.16в): the creature and character models of CreatureModelData, as `/visual/model` is asked for them. */
+/** 03.11 (6.16c): the creature and character models of CreatureModelData, as `/visual/model` is asked for them. */
 export async function unitModelPaths(directory) {
   const models = await openDbcFile(directory, "CreatureModelData");
   const paths = new Map();

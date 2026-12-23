@@ -28,7 +28,7 @@
  * reads `attacking` for PLAYER_ENTER_COMBAT.
  */
 
-/** `SPELL_EFFECT_ATTACK` (`SharedDefines.h:884`), the first effect of «Атака» (6603). */
+/** `SPELL_EFFECT_ATTACK` (`SharedDefines.h:884`), the first effect of «Атака» (Attack) (6603). */
 export const SPELL_EFFECT_ATTACK = 78;
 
 export const START_AUTOREPEAT_SPELL = "START_AUTOREPEAT_SPELL";

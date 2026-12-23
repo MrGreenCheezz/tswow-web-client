@@ -480,8 +480,8 @@ test("the live pet book: SMSG_PET_SPELLS' spell list in order, its tab token, ca
   const fixture = bookFixture();
   const { model, world, calls, pump } = fixture;
   model.attach(pump);
-  assert.deepEqual(model.book(), { count: 4, token: "PET" }, "no template yet: «Питомец»");
-  assert.deepEqual(bookFixture({ creatureType: 3 }).model.book(), { count: 4, token: "DEMON" }, "CREATURE_TYPE_DEMON: «Демон»");
+  assert.deepEqual(model.book(), { count: 4, token: "PET" }, "no template yet: «Питомец» (Pet)");
+  assert.deepEqual(bookFixture({ creatureType: 3 }).model.book(), { count: 4, token: "DEMON" }, "CREATURE_TYPE_DEMON: «Демон» (Demon)");
   assert.deepEqual(bookFixture({ creatureType: 1 }).model.book(), { count: 4, token: "PET" });
   assert.deepEqual(model.bookSpell(1), {
     spellId: BITE, state: ACT_ENABLED, name: "Укус", rank: "Уровень 1",

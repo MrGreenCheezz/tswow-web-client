@@ -1,5 +1,5 @@
 /**
- * Stock Blizzard_GlyphUI as the «Символы» tab of the stock PlayerTalentFrame: the preloads, the gate
+ * Stock Blizzard_GlyphUI as the «Символы» (glyphs) tab of the stock PlayerTalentFrame: the preloads, the gate
  * and the load-on-demand extension the lazy talent owner (FrameXmlWorldMount.ts
  * `createLazyFrameXmlTalentOwner`) runs around its own Blizzard_TalentUI load. The C API is
  * FrameXmlGlyph.ts.
@@ -9,7 +9,7 @@
  * it through `PlayerTalentFrame_ShowGlyphFrame` (Blizzard_TalentUI.lua:201-219, :371-377). Every
  * stock path begins with `GlyphFrame_LoadUI()` = `UIParentLoadAddOn("Blizzard_GlyphUI")`
  * (UIParent.lua:316-318), and Lua's LoadAddOn is only a status view in this host (FrameXmlBoot.ts):
- * called before the files are here it would put «Ошибка загрузки (Blizzard_GlyphUI)» in the
+ * called before the files are here it would put «Ошибка загрузки (Blizzard_GlyphUI)» (load error) in the
  * script-error dialog. So the add-on is loaded by the host right after Blizzard_TalentUI passed its
  * gate and before the talent frame is first shown, and three UIParent entry points are taken over
  * at publication:

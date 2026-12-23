@@ -3,7 +3,7 @@
  *
  * A material's program is created and linked the first time it is submitted, and on the machines
  * this client is judged on that link costs tens of milliseconds of driver time inside
- * `render.submit` — the hitch ring shows the shape of it exactly: `[сабмит: шейдеры +4]` with no
+ * `render.submit` — the hitch ring shows the shape of it exactly: `[сабмит: шейдеры +4]` (submit: shaders +4) with no
  * texture or geometry uploads at all. This class hands the same work to the driver earlier. The
  * freshly built objects are mirrored by cheap stand-ins in a private scene, `renderer.compile`
  * initialises their programs with the world pass's own lights, fog and environment, and the

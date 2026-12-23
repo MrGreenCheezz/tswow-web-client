@@ -132,7 +132,7 @@ function row(spellId, usable, requiredLevel = 1, extra = {}) {
   };
 }
 
-/** A mage's lines: Огонь (8), Магия льда (6), Тайная магия (237). */
+/** A mage's lines: «Огонь» (Fire, 8), «Магия льда» (Frost, 6), «Тайная магия» (Arcane, 237). */
 const LINES = { 8: "Огонь", 6: "Магия льда", 237: "Тайная магия" };
 const SPELLS = {
   133: { name: "Огненный шар", rank: "Уровень 1", line: 8 },
@@ -140,7 +140,7 @@ const SPELLS = {
   2136: { name: "Огненный взрыв", rank: "Уровень 1", line: 8 },
   116: { name: "Ледяная стрела", rank: "Уровень 1", line: 6 },
   1459: { name: "Чародейский интеллект", rank: "Уровень 1", line: 237 },
-  // A learning spell: the trainer sells 5000, which teaches 1460 (Тайная магия).
+  // A learning spell: the trainer sells 5000, which teaches 1460 («Тайная магия», Arcane).
   5000: { name: "Чародейский интеллект", rank: "Уровень 2" },
   1460: { name: "Чародейский интеллект", rank: "Уровень 2", line: 237 },
   // No SkillLineAbility row for the class: the client leaves it out.
@@ -198,7 +198,7 @@ test("the list expands every line on a new list; Collapse/Expand take a header r
   assert.deepEqual(list.info(1), ["Магия льда", "", "header", true]);
   assert.deepEqual(list.info(2), ["Ледяная стрела", "Уровень 1", "available", true]);
   assert.equal(list.selectionIndex(), 2);
-  assert.equal(list.setExpanded(3, false), true, "row 3 is the Огонь header");
+  assert.equal(list.setExpanded(3, false), true, "row 3 is the Fire header");
   assert.deepEqual(list.info(3), ["Огонь", "", "header", false]);
   assert.equal(list.count(), 5);
   assert.equal(list.setExpanded(2, false), false, "a service row is not a header");
@@ -217,7 +217,7 @@ test("before the tables land the list stays the flat packet order, without heade
   assert.deepEqual(describe(list.entries()), ["1459", "133", "116"]);
 });
 
-/** The learn-effect answer the route serves: 5000 teaches 1460; 2018 is a SKILL_STEP for Кузнечное дело (164). */
+/** The learn-effect answer the route serves: 5000 teaches 1460; 2018 is a SKILL_STEP for «Кузнечное дело» (Blacksmithing, 164). */
 const EFFECTS = spellLearnEffectsFrom({
   version: 2,
   // SkillRaceClassInfo: the three mage lines open to the mage (class 8) of every race.
@@ -261,7 +261,7 @@ test("SkillRaceClassInfo and the exclude flags decide the SkillLineAbility row (
   // even when its SkillLineAbility row has no class mask (a talent's row).
   const hero = { ...requirementSource(), classId: () => 13,
     spellAbilities: (id) => (SPELLS[id]?.line ? [{ skillLine: SPELLS[id].line, raceMask: 0, classMask: 0 }] : []) };
-  assert.equal(frameXmlTrainerServiceGroup(133, hero), 0, "Огонь is the mage's line only");
+  assert.equal(frameXmlTrainerServiceGroup(133, hero), 0, "Fire is the mage's line only");
   assert.equal(frameXmlTrainerSkillLine({ spellId: 133, requiredSkillLine: 0, requiredSkillRank: 0, requiredAbilities: [] }, hero), undefined);
   assert.equal(frameXmlTrainerServiceGroup(133, { ...hero, classId: () => 8 }), 8, "the mage keeps it");
   assert.equal(frameXmlTrainerServiceGroup(133, { ...hero, skillAllowed: () => undefined }), 8,
@@ -327,9 +327,9 @@ test("the live seam lists headers, collapses a line and buys the spell of the ro
     assert.deepEqual(call("GetNumTrainerServices"), [7]);
     assert.deepEqual([1, 2, 3, 4, 5, 6].map((index) => call("GetTrainerServiceInfo", index)[0]),
       ["Магия льда", "Ледяная стрела", "Огонь", "Огненный шар", "Тайная магия", "Чародейский интеллект"],
-      "the services the line sorts first; 5000 (level 14) after 1459 in Тайная магия");
+      "the services the line sorts first; 5000 (level 14) after 1459 in Arcane");
     assert.deepEqual(call("GetTrainerServiceInfo", 7), ["Чародейский интеллект", "Уровень 2", "available", true]);
-    assert.deepEqual(call("GetTrainerSelectionIndex"), [4], "the first available service: Огненный шар");
+    assert.deepEqual(call("GetTrainerSelectionIndex"), [4], "the first available service: Fireball");
     fired.length = 0;
     call("CollapseTrainerSkillLine", 3);
     assert.deepEqual(fired, [[FRAMEXML_SEAM_EVENTS.trainerUpdate]]);
@@ -489,8 +489,8 @@ test("the route's version, path and validator agree with the gateway", { skip: !
   assert.ok(taught.length > 300, `learning spells with a taught spell: ${taught.length}`);
   assert.ok(table.effects(taught[0][0]).some((effect) => effect.effect === 36 && effect.triggerSpell > 0));
   assert.deepEqual(table.effects(133), [], "Fireball has neither effect");
-  // SkillRaceClassInfo (0x810ed0): the owner's HERO (class 13) human has Верховая езда (762), not the
-  // mage's Тайная магия (237), which the mage keeps.
+  // SkillRaceClassInfo (0x810ed0): the owner's HERO (class 13) human has «Верховая езда» (Riding, 762), not the
+  // mage's «Тайная магия» (Arcane, 237), which the mage keeps.
   assert.ok(catalog.skillRaceClass.length > 100 && catalog.skillRaceClass.length < 2000, `SRCI rows: ${catalog.skillRaceClass.length}`);
   assert.equal(table.skillAllowed(762, 1, 13), true);
   assert.equal(table.skillAllowed(237, 1, 13), false);
@@ -568,8 +568,8 @@ test("the hidden rows stay after the visible ones in the qsort's order, not pack
   const rows = [row(133, 0, 1), row(143, 0, 4), row(116, 0, 4), row(1459, 0, 1)];
   const sorted = frameXmlTrainerSort(rows, source(), new Set([8]));
   assert.equal(sorted.visible, 5);
-  // Laid out 133 143 116 1459 [Магия льда] [Огонь] [Тайная магия]; shortsort of 7 leaves the collapsed
-  // Огонь services reversed behind the visible rows.
+  // Laid out 133 143 116 1459 [Frost] [Fire] [Arcane]; shortsort of 7 leaves the collapsed
+  // Fire services reversed behind the visible rows.
   assert.deepEqual(describe(sorted.entries),
     ["[Магия льда]", "116", "[Огонь +]", "[Тайная магия]", "1459", "143", "133"]);
   assert.equal(frameXmlTrainerSortedSelection(sorted), 116);
@@ -586,7 +586,7 @@ test("an index past the visible rows reaches a hidden row; «everything» stops 
   const rows = [row(133, 0, 1), row(143, 0, 4), row(116, 0, 4), row(1459, 0, 1)];
   const list = new FrameXmlTrainerList({ ...source(), rows: () => rows, describable: () => true, grouped: () => true });
   list.listChanged();
-  assert.equal(list.setExpanded(3, false), true, "row 3 is the Огонь header");
+  assert.equal(list.setExpanded(3, false), true, "row 3 is the Fire header");
   assert.equal(list.count(), 5, "GetNumTrainerServices: the visible rows");
   assert.deepEqual(list.info(6), ["Огненный шар", "Уровень 2", "available", true], "GetTrainerServiceInfo(6)");
   assert.equal(list.service(7)?.spellId, 133, "BuyTrainerService(7) and the cost/icon lookups reach 133");
@@ -603,11 +603,11 @@ test("a state change keeps the collapse, the line filter and the array's order; 
   const list = new FrameXmlTrainerList({ ...source(), rows: () => rows, describable: () => true, grouped: () => true });
   list.listChanged();
   list.setExpanded(3, false);
-  assert.equal(list.setSkillLineFilter(2, false, false), true, "Тайная магия off");
+  assert.equal(list.setSkillLineFilter(2, false, false), true, "Arcane off");
   assert.deepEqual(describe(list.entries()), ["[Магия льда]", "116", "[Огонь +]"]);
   rows = [row(133, 0, 1), row(143, 0, 4), row(116, 2, 4), row(1459, 0, 1)]; // 116 learned: a new packet object
   list.stateChanged();
-  assert.deepEqual(describe(list.entries()), ["[Огонь +]"], "116 used and filtered; Огонь still collapsed, the line still off");
+  assert.deepEqual(describe(list.entries()), ["[Огонь +]"], "116 used and filtered; Fire still collapsed, the line still off");
   assert.equal(list.skillLineFilter(2), false);
   list.listChanged();
   assert.deepEqual(describe(list.entries()), ["[Огонь]", "133", "143", "[Тайная магия]", "1459"],
@@ -1207,7 +1207,7 @@ function row(spellId, usable, requiredLevel = 1) {
   };
 }
 
-/** A mage's lines, sorted by name: Магия льда (6), Огонь (8), Тайная магия (237). */
+/** A mage's lines, sorted by name: «Магия льда» (Frost, 6), «Огонь» (Fire, 8), «Тайная магия» (Arcane, 237). */
 const LINES = { 8: "Огонь", 6: "Магия льда", 237: "Тайная магия" };
 const SPELLS = {
   133: { name: "Огненный шар", rank: "Уровень 1", line: 8 },
@@ -1255,7 +1255,7 @@ test("the mask: a bit per sorted line, cleared, set alone, every line; position 
 });
 
 test("a line filtered out takes its header and services; the names keep every line; a new list turns all on", () => {
-  // 116 used: hidden by the type filter, so Магия льда shows no header — but stays in GetTrainerSkillLines.
+  // 116 used: hidden by the type filter, so «Магия льда» (Frost) shows no header — but stays in GetTrainerSkillLines.
   const rows = [row(133, 0), row(2136, 1, 4), row(116, 2), row(1459, 0), row(1460, 0, 20)];
   const trainer = list(rows);
   trainer.listChanged();
@@ -1264,14 +1264,14 @@ test("a line filtered out takes its header and services; the names keep every li
   assert.equal(trainer.skillLineFilter(-1), true);
   assert.equal(trainer.skillLineFilter(2), true);
   assert.equal(trainer.skillLineFilter(3), undefined, "past the last line");
-  assert.equal(trainer.selectionIndex(), 2, "Огненный шар");
-  assert.equal(trainer.setSkillLineFilter(1, false, false), true, "Огонь off");
+  assert.equal(trainer.selectionIndex(), 2, "Fireball");
+  assert.equal(trainer.setSkillLineFilter(1, false, false), true, "Fire off");
   assert.deepEqual(names(trainer), ["[Тайная магия]", "1459", "1460"]);
-  assert.equal(trainer.selectionIndex(), 2, "the rebuild reselected: Чародейский интеллект 1");
+  assert.equal(trainer.selectionIndex(), 2, "the rebuild reselected: Arcane Intellect 1");
   assert.equal(trainer.skillLineFilter(1), false);
   assert.equal(trainer.skillLineFilter(-1), false, "not every line on");
   assert.deepEqual(trainer.skillLineNames(), ["Магия льда", "Огонь", "Тайная магия"], "a hidden line keeps its name");
-  assert.equal(trainer.setSkillLineFilter(0, true, true), true, "Магия льда alone");
+  assert.equal(trainer.setSkillLineFilter(0, true, true), true, "Frost alone");
   assert.deepEqual(names(trainer), [], "its one service is used and filtered by type");
   assert.equal(trainer.setSkillLineFilter(3, true, false), false, "past the last line changes nothing");
   assert.equal(trainer.setSkillLineFilter(-1, false, false), true, "every line");
@@ -1328,7 +1328,7 @@ test("the stock C API: names, filter reads and writes, its errors, TRAINER_UPDAT
     fired.length = 0;
     call("SetTrainerSkillLineFilter", 2, 0);
     assert.deepEqual(fired, [[FRAMEXML_SEAM_EVENTS.trainerUpdate]]);
-    assert.deepEqual(call("GetNumTrainerServices"), [5], "Огонь's header and Огненный шар are gone");
+    assert.deepEqual(call("GetNumTrainerServices"), [5], "Fire's header and Fireball are gone");
     assert.deepEqual(call("GetTrainerSkillLineFilter", 2), [undefined]);
     assert.deepEqual(call("GetTrainerSkillLineFilter", "1"), [1], "a numeric string is a number");
     assert.deepEqual(call("GetTrainerSkillLineFilter", 0), [undefined]);
@@ -1359,18 +1359,18 @@ test("BuyTrainerService(0) buys every visible available row in turn; nil is a us
     assert.throws(() => call("BuyTrainerService", undefined), /Usage/);
     assert.throws(() => call("BuyTrainerService", "x"), /Usage/);
     assert.deepEqual(buys(), [], "slotOf's 0 is never «everything»");
-    // Rows: [Магия льда], 116 (unavailable), [Огонь], 133, [Тайная магия], 1459, 1460; 2136 is used (hidden).
+    // Rows: [Frost], 116 (unavailable), [Fire], 133, [Arcane], 1459, 1460; 2136 is used (hidden).
     call("BuyTrainerService", 0);
     assert.deepEqual(buys(), [133, 1459, 1460], "headers, unavailable and hidden rows buy nothing");
     call("SetTrainerSkillLineFilter", 2, 0);
     call("BuyTrainerService", -1.5);
-    assert.deepEqual(buys().slice(3), [1459, 1460], "only what shows: Огонь is filtered out");
+    assert.deepEqual(buys().slice(3), [1459, 1460], "only what shows: Fire is filtered out");
     call("BuyTrainerService", "3");
-    assert.deepEqual(buys().slice(5), [], "row 3 of the filtered list is the Тайная магия header");
+    assert.deepEqual(buys().slice(5), [], "row 3 of the filtered list is the Arcane header");
     call("BuyTrainerService", "4");
     assert.deepEqual(buys().slice(5), [1459], "row 4, a numeric string");
     call("BuyTrainerService", 2.9);
-    assert.deepEqual(buys().slice(6), [], "row 2 is Ледяная стрела, unavailable (2.9 truncates to 2)");
+    assert.deepEqual(buys().slice(6), [], "row 2 is Frostbolt, unavailable (2.9 truncates to 2)");
     call("BuyTrainerService", 4.6);
     assert.deepEqual(buys().slice(6), [1459], "4.6 is row 4 (cvttsd2si), not row 5");
   } finally {
@@ -1394,10 +1394,10 @@ test("the canned trainer with skill lines answers through the same list: headers
       "Защита||header", "Оборонительная стойка||available",
       "Неистовство||header", "Боевой крик|Уровень 1|available",
       "Оружие||header", "Рывок||available", "Кровопускание||unavailable",
-    ], "lines by name, services by level; the used Удар героя is filtered");
+    ], "lines by name, services by level; the used Heroic Strike is filtered");
     assert.deepEqual(call(grouped, "GetTrainerSkillLines"), ["Защита", "Неистовство", "Оружие"]);
     assert.deepEqual(call(grouped, "GetTrainerSelectionIndex"), [2]);
-    assert.deepEqual(call(grouped, "GetTrainerServiceCost", 6), [1250, 0, 0], "row 6 is Рывок");
+    assert.deepEqual(call(grouped, "GetTrainerServiceCost", 6), [1250, 0, 0], "row 6 is Charge");
     call(grouped, "CollapseTrainerSkillLine", 5);
     assert.deepEqual(call(grouped, "GetTrainerServiceInfo", 5), ["Оружие", "", "header", false]);
     assert.deepEqual(call(grouped, "GetNumTrainerServices"), [5]);
@@ -1405,7 +1405,7 @@ test("the canned trainer with skill lines answers through the same list: headers
     call(grouped, "SetTrainerSkillLineFilter", 1, 0);
     assert.deepEqual(rows().slice(0, 2), ["Неистовство||header", "Боевой крик|Уровень 1|available"]);
     call(grouped, "BuyTrainerService", 0);
-    assert.deepEqual(grouped.trainerBuyRequests, [6673, 100], "every visible available row; Защита is filtered out");
+    assert.deepEqual(grouped.trainerBuyRequests, [6673, 100], "every visible available row; Protection is filtered out");
     call(grouped, "BuyTrainerService", 1);
     assert.deepEqual(grouped.trainerBuyRequests, [6673, 100], "a header buys nothing");
     grouped.closeTrainer();

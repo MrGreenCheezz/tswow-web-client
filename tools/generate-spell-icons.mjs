@@ -1,6 +1,6 @@
 // The picture beside a spell's name, and the one a hunter pet family shows on its tab.
 //
-// Three modes. `--all` is the operator's bulk pass out of `bat\22 Сборка - ресурсы.bat`: every row of both
+// Three modes. `--all` is the operator's bulk pass out of `bat\22 Build - assets.bat`: every row of both
 // tables, an index beside them, and anything left over from an older dataset swept away. A run
 // named with ids is what the gateway spawns on a cache miss, the same way `/item-icon` spawns
 // `generate-item-icon.mjs` — because a module that adds a `SpellIcon` row used to show nothing at

@@ -1,7 +1,7 @@
 /**
  * The micro buttons' hints from the binding table (WORK_PLAN 4.10).
  *
- * The page markup carried each button's key in a static title attribute («Персонаж (C)») and
+ * The page markup carried each button's key in a static title attribute («Персонаж (C)», character) and
  * `aria-keyshortcuts="C"`, which lied as soon as a key was rebound and already lied for the buttons
  * whose action had a key the markup did not mention. The stock buttons build the same text at run
  * time — `MicroButtonTooltipText(NAME, "COMMAND")` (MainMenuBarMicroButtons.lua:11): the name, and

@@ -77,7 +77,7 @@ test("auction bid and buyout ask first, with the sum, and send once on accept; t
     social.setAuctionTab("bids");
     const again = social.auctionEntryBox(entry, false, world);
     again.children.filter((child) => child.tagName === "BUTTON")[0].listeners.get("click")();
-    assert.equal(bids.length, 3, "the bids tab's «Ставка» does not ask (Blizzard_AuctionUI.xml:1238)");
+    assert.equal(bids.length, 3, "the bids tab's «Ставка» (Bid) does not ask (Blizzard_AuctionUI.xml:1238)");
     assert.equal(asked.length, 2);
   } finally {
     globalThis.document = previous;

@@ -150,7 +150,7 @@ export function showWorldState(state: WorldState): void {
       .map((object) => object.fields.get(UPDATE_FIELDS.OBJECT_FIELD_ENTRY.offset) ?? 0), state);
     // A player's name is not in its object at all — it is a query, and nothing was ever asking it
     // for the people standing next to the character. Every plate over a player therefore said
-    // «Игрок». `requestName` sends at most one query per GUID for the life of the session.
+    // «Игрок» (player). `requestName` sends at most one query per GUID for the life of the session.
     if (game.world) {
       // The character's own guid is not in `nearby` — that list is built with `guid !== selfGuid` —
       // so the one name never asked for was the player's own. Measured before this line: two queries

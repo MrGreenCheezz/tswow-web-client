@@ -4,8 +4,8 @@
  * SMSG_GROUP_LIST would replace `WorldClient.group`.
  *
  * The canned party's four (FrameXmlFriendsCanned.ts `groupList`) and the player fill group 1; five
- * guildmates of «Стражи Элвинна» fill group 2. The flags are the wire's (Group.h): Альфа assists,
- * Бета is the main tank, Хельга the main assist, Аэлинда the master looter; Дельта is offline.
+ * guildmates of «Стражи Элвинна» (Guards of Elwynn) fill group 2. The flags are the wire's (Group.h): «Альфа» assists,
+ * «Бета» is the main tank, «Хельга» the main assist, «Аэлинда» the master looter; «Дельта» is offline.
  * The player (0x42) leads, so the grid's leader-only affordances show. Only the raid model reads this
  * group: CannedWorldSeam's own party answers (`IsPartyLeader`, `GetLootMethod`) stay those of its
  * fixed party, and the canned world has no `changeSubGroup`, so a drag snaps back (FrameXmlRaidLodApi.ts).

@@ -47,7 +47,7 @@ export interface SheetContext {
   readonly catalog: CharacterStatCatalog | undefined;
   /** The player's SKILL_DEFENSE entry (ui/Skills.ts `readSkills`). */
   readonly defenseSkill: DefenseSkill | undefined;
-  /** Stock `UnitHasMana("player")`: the mana row says «НЕТ» otherwise. */
+  /** Stock `UnitHasMana("player")`: the mana row says «НЕТ» (none) otherwise. */
   readonly hasMana: boolean;
   /** A ranged item in slot 18 and no relic slot (PaperDollFrame_SetRangedDamage's test). */
   readonly rangedWeapon: boolean;
@@ -363,13 +363,13 @@ export interface TitleSource {
 }
 
 export interface TitleChoice {
-  /** The CharTitles mask, or -1 for «Нет». */
+  /** The CharTitles mask, or -1 for «Нет» (none). */
   readonly value: number;
   readonly label: string;
 }
 
 /**
- * PlayerTitleFrame_UpdateTitles (PaperDollFrame.lua): «Нет» (-1) first, then every known title by its
+ * PlayerTitleFrame_UpdateTitles (PaperDollFrame.lua): «Нет» (none, -1) first, then every known title by its
  * trimmed name in byte order (`PlayerTitleSort`, Lua's `<`); nothing at all when no title is known
  * (the stock frame hides itself below two rows). `current` is GetCurrentTitle's -1 or the worn mask.
  */

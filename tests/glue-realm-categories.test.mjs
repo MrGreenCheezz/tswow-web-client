@@ -40,13 +40,13 @@ test("the chosen realm's category decides the name alphabets", () => {
   const glue = session(() => TABLE);
   assert.equal(glue.nameAlphabetMask(), 0, "no realm chosen: every alphabet");
   glue.selectCategory(2);
-  glue.changeRealm(2, 1); // realm 1, category 12 «Русский»: Cyrillic only
+  glue.changeRealm(2, 1); // realm 1, category 12 «Русский» (Russian): Cyrillic only
   assert.equal(glue.selectedRealm?.id, 1);
   assert.equal(glue.nameAlphabetMask(), 4);
   // 0x7e18c0: no allowed alphabet holds the first letter — its code 5, 0x7e1e90 → CHAR_NAME_INVALID_CHARACTER.
   assert.equal(checkCharacterName("Arthas", { alphabetMask: glue.nameAlphabetMask() }), 92, "Latin refused");
   assert.equal(checkCharacterName("Артас", { alphabetMask: glue.nameAlphabetMask() }), 87);
-  glue.changeRealm(1, 1); // realm 2, category 1 «Разработка» (TrinityCore's default): mask 0, as before
+  glue.changeRealm(1, 1); // realm 2, category 1 «Разработка» (Development, TrinityCore's default): mask 0, as before
   assert.equal(glue.selectedRealm?.id, 2);
   assert.equal(glue.nameAlphabetMask(), 0);
   assert.equal(checkCharacterName("Arthas", { alphabetMask: glue.nameAlphabetMask() }), 87);

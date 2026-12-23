@@ -1292,7 +1292,7 @@ export const CAMERA_WALL_CLEARANCE = 0.45;
  * `CAMERA_MIN_WALL_DISTANCE`: measured, the whole 21.31-yard boom collapsed to 0.75 yards for
  * every pitch below 2.02 degrees, and snapped back to 21.31 above it. A pivot that is legitimately
  * low cannot be allowed to declare the flat ground it is standing on an obstruction; a pivot at
- * the ordinary 1.6 is nowhere near the cap and every number К1 measured is untouched.
+ * the ordinary 1.6 is nowhere near the cap and every number K-1 measured is untouched.
  */
 export const CAMERA_TERRAIN_ESCAPE_DEPTH = 0.2;
 
@@ -1304,7 +1304,7 @@ export const CAMERA_TERRAIN_SAMPLE_SPACING = 1.5;
  *
  * By spacing rather than by a fixed count, because the segment scanned is the boom itself and the
  * wheel makes that anything from 3.5 to 55 yards: six samples stood 4.552 yards apart at the boom
- * К1 inherited and would stand 9.17 at the wheel's maximum, so the longer the arm the more
+ * K-1 inherited and would stand 9.17 at the wheel's maximum, so the longer the arm the more
  * hillside it marched through unasked. At a yard and a half the default 21.31-yard boom takes 15
  * samples 1.421 yards apart, near wowee's 1.25-yard march (`camera_controller.cpp:199-202`).
  */
@@ -1344,7 +1344,7 @@ export interface BoomOptions {
  * about a line, and then bisected — a coarse scan alone makes the camera step in and out in
  * visible jumps as the player turns.
  *
- * They come back apart because since slice К2 they are *eased* apart, on two different time
+ * They come back apart because since slice K-2 they are *eased* apart, on two different time
  * constants: a wall is a plane and answers the same thing twice running, while a hillside marched
  * every yard and a half gives a new number every frame, and passing that straight through is a
  * shudder (wowee `camera_controller.cpp:1754-1773`). Which is also why the ground scan no longer
@@ -1426,7 +1426,7 @@ export function boomLimits(head: Vector3, wanted: Vector3, options: BoomOptions 
  * The same scan as one number: what a boom may reach is the nearer of what the walls grant and
  * what the ground does.
  *
- * Nothing in `src/` calls it any more — the camera was the only caller and since К2 it eases the
+ * Nothing in `src/` calls it any more — the camera was the only caller and since K-2 it eases the
  * two halves apart, so it takes them apart. It is kept because it is the surface the eleven tests
  * that predate the split are written against, and because the tests of each half check themselves
  * against it. Not dead code to be deleted, and not the loop's path to be added to.

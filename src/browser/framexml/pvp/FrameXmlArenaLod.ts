@@ -7,7 +7,7 @@
  * Localization.lua). UIParent's PLAYER_ENTERING_WORLD calls `Arena_LoadUI()` —
  * `UIParentLoadAddOn("Blizzard_ArenaUI")` — when `IsInInstance()` says "arena" (UIParent.lua:335-336,
  * :666-669). This host's LoadAddOn only reports a state (FrameXmlAddonRuntime.ts): UIParentLoadAddOn
- * would put «Ошибка загрузки» in the error dialog while the files are on their way
+ * would put «Ошибка загрузки» (load error) in the error dialog while the files are on their way
  * (UIParent.lua:234-243). So, as FrameXmlRaidLod.ts does for RaidFrame_LoadUI, the owner takes
  * `Arena_LoadUI` over at publish; its first call starts the host's load (`boot.loadAddon` →
  * `renderer.addRoots` → sync → gate) and every later call is answered by the owner's state. The

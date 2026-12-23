@@ -1,4 +1,4 @@
-// 26.10 (6.27, test version, owner: «Шлейфы снарядов… Интересно»): a soft glowing ribbon behind each missile with
+// 26.10 (6.27, test version, owner: "Missile trails… Interesting"): a soft glowing ribbon behind each missile with
 // particles, in their colour, fading over a quarter of a second; none for arrows and bullets; off by default.
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";

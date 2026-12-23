@@ -19,8 +19,8 @@ export interface PlayerName {
    * The five Russian cases of the name, when the player filled them in at creation.
    *
    * Empty for almost everyone, and that is fine — it is what the original client falls back on
-   * too. It matters for one thing only: an emote sentence reads «машет рукой |3-2(%s)», and a
-   * name left in the nominative there is the difference between «машет рукой Ивану» and «Иван».
+   * too. It matters for one thing only: an emote sentence reads «машет рукой |3-2(%s)» (waves at), and a
+   * name left in the nominative there is the difference between «машет рукой Ивану» (the dative of Ivan) and «Иван».
    */
   declined: string[];
 }

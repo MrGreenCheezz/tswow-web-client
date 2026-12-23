@@ -157,7 +157,7 @@ export interface VisualInstance {
    */
   ignoreDistance?: true;
   /**
-   * 26.10 (6.27, owner: «болезнь логически не должна светить»): an effect of a disease, a poison or a curse
+   * 26.10 (6.27, owner: "logically a disease must not give light"): an effect of a disease, a poison or a curse
    * (`dispelType`, {@link spellGivesNoLight}) gives no light in the enhanced profile; a fire debuff or a holy
    * buff still does. Its model and particles are drawn as before.
    */
@@ -262,9 +262,10 @@ export function spellGivesNoLight(dispelType: number | undefined): boolean {
 
 /**
  * 26.10 (6.27): an effect model that is a disease, a plague, a poison, a curse or a blight by its own file name gives
- * no light either. The owner's case: the wolves' «Поражение болезнью» (71764) is a cosmetic dummy aura — physical
- * school, DispelType 0 — and only its model, `SpellsBestowDisease_Impact_Chest.m2` (325 spells draw it), says what it
- * is. The names are the art's own; the cures of these (`NullifyPoison`, `CurePoison`, `AbolishDisease`…) still light.
+ * no light either. The owner's case: the wolves' «Поражение болезнью» (afflicted with disease) (71764) is a cosmetic
+ * dummy aura — physical school, DispelType 0 — and only its model, `SpellsBestowDisease_Impact_Chest.m2` (325 spells
+ * draw it), says what it is. The names are the art's own; the cures of these (`NullifyPoison`, `CurePoison`,
+ * `AbolishDisease`…) still light.
  */
 const NO_LIGHT_MODEL = /(?:disease|plague|poison|venom|curse|blight)/i;
 const CURE_MODEL = /(?:nullify|cure|abolish|remove|cleanse|purif)/i;
@@ -542,7 +543,7 @@ function addAreaKit(
   if (kit.sound > 0) plan.sounds.push({ sound: kit.sound, point: { ...at }, at: startedAt });
 }
 
-/** 05.10-A7a-G2 6.05б: a DynamicObject's PersistentAreaKit at its point, held until the object goes (DynamicObjectVisual.ts). */
+/** 05.10-A7a-G2 6.05b: a DynamicObject's PersistentAreaKit at its point, held until the object goes (DynamicObjectVisual.ts). */
 export function planPersistentArea(visual: SpellVisualMetadata, at: Point, now: number): SpellVisualPlan {
   const plan: SpellVisualPlan = { instances: [], animations: [], sounds: [] };
   addAreaKit(plan, visual.persistentArea, at, now, Number.POSITIVE_INFINITY, false, "hold");
@@ -773,7 +774,7 @@ export function planSpellVisual(
  * (SpellCastDirected/Omni), which this loops for the channel; whether the native client does the
  * same is not verified. (05.10-6.21: "212/85" is not reproducible; measured on this dataset: 184 rows
  * with a pose on the cast kit and none on the channel kit among channelled spells, 88 of them
- * SpellCast*; or 45/24 counting SpellVisual rows with a ChannelKit — docs/implementation/line-A10.ru.md.)
+ * SpellCast*; or 45/24 counting SpellVisual rows with a ChannelKit — docs/implementation/line-A10.md.)
  */
 export function planSpellCastStart(visual: SpellVisualMetadata, cast: SpellCast, now: number): SpellVisualPlan {
   const plan: SpellVisualPlan = { instances: [], animations: [], sounds: [] };

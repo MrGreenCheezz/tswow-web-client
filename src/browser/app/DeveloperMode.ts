@@ -4,7 +4,7 @@
  * What only someone working on this client needs — the diagnostics window and the module window
  * editor it opens — is reachable only with it. Without it neither has a key, a game-menu entry or a
  * row in either bindings window, so the default layout is the stock one: O is TOGGLESOCIAL, as
- * DefaultBindings.wtf ships it, not «Диагностика». Nothing is removed; with the flag both work as
+ * DefaultBindings.wtf ships it, not "Diagnostics" («Диагностика»). Nothing is removed; with the flag both work as
  * they did.
  *
  * `?dev=1` in the page address turns it on and `?dev=0` off; without the parameter this browser's

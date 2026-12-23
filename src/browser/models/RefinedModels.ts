@@ -1,4 +1,4 @@
-// 04.11 (7.62): «Сглаженные модели» — the browser half of the refined copies the gateway publishes.
+// 04.11 (7.62): "Smoothed models" («Сглаженные модели») — the browser half of the refined copies the gateway publishes.
 //
 // A model's URL asks for its refined copy only while the setting is on in this realm (the renderer's: the worker or the
 // page), only for a path that has one, and only once the gateway said it serves them (`refinedModelGeneration`). With the

@@ -1,8 +1,8 @@
-# Сравнение кадров оригинального клиента и WebClient
+# Comparing frames of the original client and WebClient
 
-`compare-parity-png.mjs` сравнивает PNG с одинаковым разрешением. Первый кадр оригинала служит основой для `overlay.png` (смешивание 50/50) и `heatmap.png` (красный цвет, яркость усилена в 4 раза). `metrics.json` содержит показатели для всего кадра и заданных областей. Оригинальные кадры и результат держите, например, в `research/`: каталог исключён из Git. Не добавляйте изображения из оригинального клиента в репозиторий.
+`compare-parity-png.mjs` compares PNGs of the same resolution. The first original frame is the base for `overlay.png` (a 50/50 blend) and `heatmap.png` (red, with brightness amplified 4 times). `metrics.json` holds the figures for the whole frame and for the given regions. Keep the original frames and the result in `research/`, for example: that directory is excluded from Git. Do not add images from the original client to the repository.
 
-Пример из корня проекта:
+An example from the project root:
 
 ```powershell
 node tools/compare-parity-png.mjs `
@@ -14,7 +14,7 @@ node tools/compare-parity-png.mjs `
   --out-dir research/compared/goldshire
 ```
 
-Файл областей — массив прямоугольников в пикселях. Области могут пересекаться; полный кадр добавляется автоматически:
+The regions file is an array of rectangles in pixels. Regions may overlap; the full frame is added automatically:
 
 ```json
 [
@@ -23,6 +23,6 @@ node tools/compare-parity-png.mjs `
 ]
 ```
 
-Метрики каждой области: нормализованная средняя абсолютная ошибка RGB (`meanAbsoluteErrorRgb`, 0–1), нормализованная среднеквадратичная ошибка RGB, доля пикселей с отклонением хотя бы одного канала больше `--threshold` (по умолчанию 16) и максимальное отклонение канала (0–255). Прозрачные PNG сравниваются как изображение на чёрном фоне. `webclientToOriginal` содержит результат против каждого кадра оригинала; `originalRepeatPairs` — все попарные различия кадров оригинала. Поля `webclientMaeRange` и `originalRepeatMaeRange` дают минимум, медиану и максимум этих ошибок. При одном кадре оригинала оценка естественного разброса равна `null`.
+The metrics of each region: the normalized mean absolute RGB error (`meanAbsoluteErrorRgb`, 0–1), the normalized root mean square RGB error, the share of pixels where at least one channel deviates by more than `--threshold` (16 by default), and the maximum channel deviation (0–255). Transparent PNGs are compared as an image on a black background. `webclientToOriginal` holds the result against each original frame; `originalRepeatPairs` — all pairwise differences between the original frames. The fields `webclientMaeRange` and `originalRepeatMaeRange` give the minimum, median and maximum of these errors. With a single original frame the estimate of the natural spread is `null`.
 
-Перед съёмкой закрепите разрешение, DPR, UI scale, персонажа, позу, камеру, время суток, погоду и графический профиль. Сделайте повторы оригинала в одном состоянии, затем соответствующий кадр WebClient. Проверка совпадения размеров не выравнивает камеру или анимацию. Наложение помогает найти сдвиг, области — отделить мир от интерфейса. `--threshold` задаёт только диагностическую долю отличающихся пикселей; утилита не выставляет статус «принято». Даже при малой ошибке отсутствующий объект может быть критичен, а различия рендера могут дать большую ошибку без игрового дефекта. Критерии принятия задаются после просмотра кадров и калибровки на повторах оригинала.
+Before capturing, fix the resolution, DPR, UI scale, character, pose, camera, time of day, weather and graphics profile. Take the repeats of the original in one state, then the matching WebClient frame. The check that the sizes match does not align the camera or the animation. The overlay helps to find a shift, the regions help to separate the world from the interface. `--threshold` sets only the diagnostic share of differing pixels; the tool does not issue an "accepted" status. Even with a small error a missing object can be critical, while rendering differences can give a large error without a gameplay defect. Acceptance criteria are set after looking at the frames and calibrating on repeats of the original.

@@ -1,12 +1,12 @@
-// A recipe as the 3.3.5 GameTooltip draws it, against the report «рецепты неправильно работают».
+// A recipe as the 3.3.5 GameTooltip draws it, against the report "recipes work incorrectly".
 //
-// The screenshot was 6328 «Рецепт: острозубый илистый луциан» reading «Использование: Заклинание
-// 483» and «Использование: Заклинание 7753» over «Обучает приготовлению…» in quotes: the two lines
+// The screenshot was 6328 «Рецепт: острозубый илистый луциан» (a cooking recipe) reading «Использование: Заклинание
+// 483» and «Использование: Заклинание 7753» (Use: Spell N) over «Обучает приготовлению…» (Teaches you to cook…) in quotes: the two lines
 // were the placeholders for spell rows still on their way, and once they had landed the name
-// fallback wrote «Использование: Изучение» — a line the original never draws. The original writes
+// fallback wrote «Использование: Изучение» (Use: Learning) — a line the original never draws. The original writes
 // an on-use line only for a spell with a description; a recipe's description is its green
-// «Использование:» line; and under it, after a blank row, comes what the recipe makes — the
-// product's name in its quality colour and its own rows — then what it takes, «Требуется: …»,
+// «Использование:» (Use:) line; and under it, after a blank row, comes what the recipe makes — the
+// product's name in its quality colour and its own rows — then what it takes, «Требуется: …» (Requires),
 // and the recipe's own price. Every number here is the live world DB's and the gateway's
 // (`/dbc/spells?ids=483,7753,434,439`): 7753 makes 4592 out of one 6289.
 
@@ -73,7 +73,7 @@ const rawSnapper = () => template(6289, {
   name: "Сырой острозубый илистый луциан", itemClass: 7, subClass: 8, itemLevel: 15, requiredLevel: 5, stackable: 20,
   sellPrice: 1, spells: [itemSpell(433, 0, 0, 11, 1000)],
 });
-/** 118 «Крохотный флакон с лечебным зельем»: on use 439, a minute's category cooldown. */
+/** 118 «Крохотный флакон с лечебным зельем» (Minor Healing Potion): on use 439, a minute's category cooldown. */
 const potion = () => template(118, {
   name: "Крохотный флакон с лечебным зельем", itemClass: 0, subClass: 1, itemLevel: 5, stackable: 20, sellPrice: 5,
   spells: [itemSpell(439, 0, 0, 4, 60_000)],
@@ -179,12 +179,12 @@ test("a consumable keeps its Use line; a spell with an empty description, or non
     "Цена продажи: 5м",
   ]);
 
-  // 483 «Изучение» on a plain item: cached, and with nothing to say.
+  // 483 «Изучение» (Learning) on a plain item: cached, and with nothing to say.
   const silent = itemTooltipContent({ entry: 1, template: template(1, { spells: [itemSpell(483, 0)] }) },
     stockContext(rows, new Map()));
   assert.deepEqual(texts(silent), []);
 
-  // A row still on its way: nothing, not «Использование: Заклинание 439». The redraw draws it.
+  // A row still on its way: nothing, not «Использование: Заклинание 439» (Use: Spell 439). The redraw draws it.
   const early = itemTooltipContent({ entry: 118, template: potion() },
     stockContext(rows, new Map(), { spellDescription: () => undefined, spellName: () => "Лечебное зелье" }));
   assert.deepEqual(texts(early), ["Цена продажи: 5м"]);
@@ -199,7 +199,7 @@ test("a consumable keeps its Use line; a spell with an empty description, or non
   assert.doesNotMatch(texts(nativeRecipe).join("\n"), /«|Изучение|Заклинание/);
 });
 
-test("the block waits for what it names, and says «Предмет N» only for a row the server has not got", withGlobalStrings, () => {
+test("the block waits for what it names, and says 'Item N' («Предмет N») only for a row the server has not got", withGlobalStrings, () => {
   const rows = spells();
   // The learn spell's row not yet cached: the recipe's own rows, and nothing it cannot know yet.
   const early = itemTooltipContent({ entry: 6328, template: recipe() },
@@ -289,7 +289,7 @@ test("live: the learn spell's row wakes the tooltip, which then asks for the pro
     assert.ok(redraws[0].refresh, "so it waits again");
 
     // The wire answers both; the item cache's change wakes it once more. The product's rows are
-    // drawn, all but its own «Использование:» — its spell's row is one answer further, and
+    // drawn, all but its own «Использование:» (Use:) — its spell's row is one answer further, and
     // nothing else in the client would ever ask for it.
     redraws[0].refresh.watch((next) => redraws.push(next));
     templates.set(4592, snapper());
@@ -306,7 +306,7 @@ test("live: the learn spell's row wakes the tooltip, which then asks for the pro
     assert.equal(redraws[2].refresh, undefined, "nothing left to wait for");
 
     // The native panels' tooltip of the same recipe: its description as the Use line, and no
-    // line for «Изучение» — a row with nothing to say is named by neither layout.
+    // line for «Изучение» (Learning) — a row with nothing to say is named by neither layout.
     const native = texts(itemTooltipFor(6328));
     assert.ok(native.includes("Использование: Обучает приготовлению острозубого илистого луциана."), native.join(" | "));
     assert.doesNotMatch(native.join("\n"), /Изучение|Заклинание|«/);

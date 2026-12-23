@@ -18,8 +18,8 @@
  *   on a Wintergrasp invite), so a resend would only add traffic.
  * * UPDATE_WORLD_STATES (0x1d0) comes with the world-state packets (0x526530 cases 0x2c2/0x2c3) and
  *   a phase change (0x513960) only.
- * Type 3 is the countdown row: the dataset's two are Wintergrasp's 208 «Время: %3781k» and 212
- * «Следующий бой: %4354k» (map 571, area 4197), and they are the only rows with a %Nk token. Their
+ * Type 3 is the countdown row: the dataset's two are Wintergrasp's 208 «Время: %3781k» (time) and 212
+ * «Следующий бой: %4354k» (next battle) (map 571, area 4197), and they are the only rows with a %Nk token. Their
  * text moves every second; the timer event is what re-reads it, so the UPDATE_WORLD_STATES
  * comparison leaves a Type-3 row's texts out.
  */

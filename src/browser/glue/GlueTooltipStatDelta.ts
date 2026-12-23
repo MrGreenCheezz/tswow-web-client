@@ -1,8 +1,8 @@
 /**
  * Plan item 3.12 (04.10, L4): the stat difference a shopping tooltip draws under the equipped item
- * — «Если вы замените этот предмет, произойдут следующие изменения характеристик:» and one row per
- * changed stat — as Wow.exe 3.3.5a 12340 builds it (read-only Ghidra, 2026-10-04, described here in
- * this file's own words):
+ * — «Если вы замените этот предмет, произойдут следующие изменения характеристик:» (if you replace this item, the
+ * following stat changes will occur) and one row per changed stat — as Wow.exe 3.3.5a 12340 builds it (read-only
+ * Ghidra, 2026-10-04, described here in this file's own words):
  *
  * * `SetHyperlinkCompareItem` (0x00631850) draws it only when it was handed the anchor tooltip; the
  *   difference (0x00631590) is the hovered item's table less the equipped item's (0x0061dbc0), and

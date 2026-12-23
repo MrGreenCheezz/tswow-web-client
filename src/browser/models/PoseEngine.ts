@@ -13,7 +13,7 @@ import {
 } from "./PoseEngineCore.js";
 
 /**
- * Crowd poses on a Web Worker (PERF_STATUS «Шаг 17»).
+ * Crowd poses on a Web Worker (PERF_STATUS "Step 17").
  *
  * The main thread keeps everything about a pose that is cheap or that other code observes: the
  * mixer's clock, the actions' times, weights, fades and their events, and the decision which path

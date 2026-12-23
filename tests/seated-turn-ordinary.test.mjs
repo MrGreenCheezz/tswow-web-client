@@ -45,7 +45,7 @@ const DECK_Z = 2;
 // - `const seatedAim = …`: `false`, which makes `(movementBlocked() !== undefined && !seatedAim)` the old term;
 // - an `if` that asks `ownMovementServerControlled()` and holds a call into SeatedTurn.ts: its condition `false`, the
 //   same as the block not being there (none of them has an `else`).
-// What stood there before is what is left (docs/WORK_PLAN.ru.md 11.02). The check that replaces «no other 11.02-input
+// What stood there before is what is left (docs/WORK_PLAN.md 11.02). The check that replaces «no other 11.02-input
 // line»: no call into SeatedTurn.ts or to `heldMovementAction` is left alive in the baseline (outside an `if (false)`
 // or a module function nothing alive calls). The stripping is `stripSeatedHooks` in tests/source-pins-w2-input.mjs.
 const MOVEMENT_DIST = new URL("../dist/code/browser/input/Movement.js", import.meta.url);

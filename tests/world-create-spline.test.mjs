@@ -1,4 +1,4 @@
-// 5.02: the spline a create block carries (docs/implementation/line-A4.ru.md, 5.02 and М-A4-1).
+// 5.02: the spline a create block carries (docs/implementation/line-A4.md, 5.02 and M-A4-1).
 //
 // The server sends a unit's path exactly once — `MoveSplineInit::Launch` broadcasts its
 // SMSG_MONSTER_MOVE at launch — so a unit that comes into view mid-path is only ever told about

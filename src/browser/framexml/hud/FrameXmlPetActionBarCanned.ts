@@ -34,7 +34,7 @@ export interface CannedPetActionSpell extends FrameXmlPetActionSpell {
 /**
  * Measured (tools/dbc.mjs over the configured dataset's Spell.dbc/SpellIcon.dbc, 2026-09-28):
  * Name_lang, NameSubtext_lang, the icon's TextureFilename, the two recovery times and the passive
- * bit — «Рефлексы кобры» (61682) is the wolf's passive talent, Attributes 0x150.
+ * bit — Cobra Reflexes (61682) is the wolf's passive talent, Attributes 0x150.
  */
 export const CANNED_PET_ACTION_SPELLS: readonly CannedPetActionSpell[] = Object.freeze([
   Object.freeze({ id: 17253, name: "Укус", rank: "Уровень 1", iconPath: "Interface\\Icons\\Ability_Druid_FerociousBite", cooldownMs: 0, passive: false }),

@@ -210,13 +210,13 @@ export interface MapLighting {
    * row 1 when it has not.
    *
    * Measured on this dataset, 9 of the 73 maps with any lighting at all carry no default row —
-   * 33, 37, 129, 169, 209, 451, 489, 572 and 573. It was 53 until Ж0 stopped requiring a default
+   * 33, 37, 129, 169, 209, 451, 489, 572 and 573. It was 53 until ZH-0 stopped requiring a default
    * row's falloff to be zero as well as its position; Northrend was one of the 44 that regained
    * one, which is what split its 97 `Light.dbc` rows into 96 volumes and a default (row 752).
    * Without a last resort those 96 would have left nine tenths of the continent with no sky: they
    * reach 8.1% of it — 5,851 of 72,384 sample points, an 8x8 grid over each of the 1,131 tiles
    * Northrend ships, and the same 1,131 whether they are counted from the map files or from the
-   * client's own minimap. (9.3% stood here from the slice that first read these tables until З1's
+   * client's own minimap. (9.3% stood here from the slice that first read these tables until Z-1's
    * sign-off remeasured it; no grid this repository can build reproduces that number.) The row
    * that stopped being one of the 96 took nothing off the share — it is a 1.28-yard circle at the
    * corner of the tile grid, and putting it back leaves both counts to the point.
@@ -510,7 +510,7 @@ async function loadLightTables(dbcDirectory: string): Promise<LightIndex> {
       if (entry.fallback !== undefined) continue;
       // The last resort needs its storm set as much as a volume does: without this the weather
       // would change the light only inside a volume and snap back the moment the player walked out
-      // of one. Ж0 cut the maps that need this from 53 of 73 to 9 by no longer requiring the
+      // of one. ZH-0 cut the maps that need this from 53 of 73 to 9 by no longer requiring the
       // default row's falloff to be zero; the nine left are 33, 37, 129, 169, 209, 451, 489, 572
       // and 573.
       entry.fallback = globalSet;

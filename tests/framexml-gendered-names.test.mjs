@@ -192,7 +192,7 @@ test("GetRaidRosterInfo: the name cache's sex, else the member's own object", ()
       ],
     };
     const { seam } = liveSeam({
-      // Аня's object says male, her name answer says female: the cache is what 0x573690 reads.
+      // The object of «Аня» says male, her name answer says female: the cache is what 0x573690 reads.
       objects: [playerObject(0x21n, 4, 5, 0), playerObject(0x22n, 4, 5, 1)],
       names: [[0x21n, "Аня", { race: 4, gender: 1, classId: 5 }], [0x22n, "Вика"]],
       extra: { group },
@@ -281,7 +281,7 @@ test("06.11 (9.05): GetArenaTeamRosterInfo names a class in the name cache entry
     roster.attach({ fire: () => 1 });
     world.events.emit("ARENA_TEAM_CHANGED", { teamId: 77 });
     const className = (index) => [...FRAMEXML_ARENA_ROSTER_BINDINGS.GetArenaTeamRosterInfo({ arenaRoster: roster }, [2, index])][3];
-    assert.deepEqual([1, 2, 3].map(className), ["Жрица", "Тест-м", "Тест"], "Аня, Боря, Вика by name; Вика has no entry");
+    assert.deepEqual([1, 2, 3].map(className), ["Жрица", "Тест-м", "Тест"], "«Аня», «Боря», «Вика» by name; «Вика» has no entry");
   } finally {
     forgetCreationNames();
   }

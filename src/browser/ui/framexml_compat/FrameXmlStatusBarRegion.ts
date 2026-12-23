@@ -6,7 +6,7 @@
  * The name plate's two bars are built this way (FrameXmlNamePlateFrame.ts; the stand's recording
  * `F:\WowOracle\runs\plates-probe3.txt` lists, for every plate bar, exactly one region — the bar texture — and its path
  * `UI-TargetingFrame-BarFill`). The texture is anchored TOPLEFT/BOTTOMLEFT on its bar and as wide as the bar's value
- * makes it, its picture cut at the same fraction rather than squeezed (measured 03.11, nameplates-original.ru.md), and
+ * makes it, its picture cut at the same fraction rather than squeezed (measured 03.11, nameplates-original.md), and
  * the bar's colour is its vertex colour.
  *
  * The bar pushes onto its texture only what the bar itself changed — its value or range (the cut and the width), its

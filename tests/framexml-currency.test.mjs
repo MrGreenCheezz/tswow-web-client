@@ -43,7 +43,7 @@ test("the catalog is the dataset's CurrencyTypes and CurrencyCategory, in record
   assert.deepEqual(catalog.types.find((row) => row.itemId === 40752), { id: 101, itemId: 40752, categoryId: 22, bitIndex: 10 });
   // Bits are unique: each is one PLAYER_FIELD_KNOWN_CURRENCIES flag.
   assert.equal(new Set(catalog.types.map((row) => row.bitIndex)).size, catalog.types.length);
-  // The browser side accepts exactly what the gateway serializes, and the unused heading is «Неактивно».
+  // The browser side accepts exactly what the gateway serializes, and the unused heading is «Неактивно» (Unused).
   const parsed = parseFrameXmlCurrencyCatalog(JSON.parse(JSON.stringify(catalog)));
   assert.equal(parsed.types.length, 26);
   assert.equal(frameXmlUnusedCurrencyCategory(parsed), 3);
@@ -131,7 +131,7 @@ test("collapse, unused and backpack are the client's session view state", () => 
   call("ExpandCurrencyList", seam, 1, 1);
   assert.deepEqual(call("GetCurrencyListSize", seam), [6]);
 
-  // Emblem of Valor → «Неактивно», which the table flags; it keeps its amount and leaves its heading.
+  // Emblem of Valor → «Неактивно» (Unused), which the table flags; it keeps its amount and leaves its heading.
   call("SetCurrencyUnused", seam, 6, 1);
   assert.deepEqual(call("GetCurrencyListSize", seam), [7]);
   assert.deepEqual(call("GetCurrencyListInfo", seam, 6), ["Неактивно", true, true, false, false]);
@@ -195,7 +195,7 @@ test("events wait for release, then follow the known set and the amounts", () =>
   world.honor = 1600;
   model.tick();
   assert.equal(fired.length, 3);
-  // Bit 1 is 37711, whose heading «Разное» comes first: a new known type.
+  // Bit 1 is 37711, whose heading «Разное» (Miscellaneous) comes first: a new known type.
   world.knownMask |= 1n;
   model.tick();
   assert.deepEqual(fired.at(-1), ["KNOWN_CURRENCY_TYPES_UPDATE"]);
@@ -204,7 +204,7 @@ test("events wait for release, then follow the known set and the amounts", () =>
   world.knownMask |= 1n << 5n;
   model.tick();
   assert.deepEqual(fired, [], "an unknown bit is no currency");
-  // Moving a currency under «Неактивно» is not a new known type.
+  // Moving a currency under «Неактивно» (Unused) is not a new known type.
   model.setUnused(model.rows().findIndex((row) => row.type?.itemId === 40753) + 1, 1);
   model.tick();
   assert.deepEqual(fired, []);

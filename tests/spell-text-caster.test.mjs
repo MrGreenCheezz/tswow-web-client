@@ -29,21 +29,21 @@ const common = {
   targets: 0, equippedItemClass: -1, equippedItemSubclass: 0, durationPerLevel: 0,
 };
 
-/** Spell.dbc 133, «Огненный шар» rank 1. */
+/** Spell.dbc 133, «Огненный шар» (Fireball) rank 1. */
 const FIREBALL = {
   ...common, id: 133, effects: [2, 6, 0], effectAura: [0, 3, 0], effectBasePoints: [13, 0, 0], effectDieSides: [9, 1, 0],
   effectRealPointsPerLevel: [Math.fround(0.6), 0, 0], effectPeriod: [0, 2000, 0], baseLevel: 1, maxLevel: 5,
   duration: 4000, maxDuration: 4000, spellClassSet: 3, spellClassMask: [1, 0, 8], stackAmount: 0,
   attributes: [0, 0, 0, 0, 0, 0, 0, 0],
 };
-/** Spell.dbc 17, «Слово силы: Щит» rank 1 (aura 69, SCHOOL_ABSORB: neither damage nor rounded). */
+/** Spell.dbc 17, «Слово силы: Щит» (Power Word: Shield) rank 1 (aura 69, SCHOOL_ABSORB: neither damage nor rounded). */
 const SHIELD = {
   ...common, id: 17, effects: [6, 0, 0], effectAura: [69, 0, 0], effectBasePoints: [43, 0, 0], effectDieSides: [1, 0, 0],
   effectRealPointsPerLevel: [Math.fround(0.8), 0, 0], effectPeriod: [0, 0, 0], baseLevel: 6, maxLevel: 11,
   duration: 30000, maxDuration: 30000, spellClassSet: 6, spellClassMask: [1, 0, 0x400], stackAmount: 0,
   attributes: [0, 0, 0x280000, 0, 0, 0, 0, 0],
 };
-/** Spell.dbc 58567, «Раскол брони» (the debuff): CumulativeAura 5, `$s1` = -4. */
+/** Spell.dbc 58567, «Раскол брони» (the Sunder Armor debuff): CumulativeAura 5, `$s1` = -4. */
 const SUNDER = {
   ...common, id: 58567, effects: [6, 63, 0], effectAura: [101, 0, 0], effectBasePoints: [-5, 0, 0], effectDieSides: [1, 0, 0],
   effectRealPointsPerLevel: [0, 0, 0], effectPeriod: [0, 0, 0], baseLevel: 10, maxLevel: 0,

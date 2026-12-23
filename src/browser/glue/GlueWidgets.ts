@@ -361,8 +361,9 @@ export interface GameTooltipWidgetAdapter extends GameTooltipExtrasAdapter {
   readonly spell?: (id: number) => TooltipContent | undefined;
   /**
    * A buff or debuff by its spell id: the spell's `AuraDescription` as the 3.3.5 buff bar shows it
-   * («Сила атаки увеличена на 15.» where the spellbook says «Воин издает боевой крик.»). The aura
-   * setters prefer it and fall back to `spell` when it is absent or answers nothing.
+   * («Сила атаки увеличена на 15.», "Attack power increased by 15.", where the spellbook says «Воин издает боевой
+   * крик.», "The warrior shouts…"). The aura setters prefer it and fall back to `spell` when it is absent or answers
+   * nothing.
    */
   readonly aura?: (id: number, slot?: GameTooltipAuraSlot) => TooltipContent | undefined;
   /**
@@ -1423,7 +1424,7 @@ export class GlueWidgetBinder implements LuaAddonRuntime {
    * - an add-on's `SetScript` handler, a Lua function taking `(self, cost)`: that handler runs.
    * - the template's own body, fired like any handler now that `FRAME_XML_SCRIPT_PARAMETERS` names
    *   its `cost, maxcost` (before, the body read a global `cost` and was called around instead):
-   *   `SetTooltipMoney` with the stock «Цена продажи:», and every `HookScript` on the script after
+   *   `SetTooltipMoney` with the stock «Цена продажи:» (sell price), and every `HookScript` on the script after
    *   it (no Lua or XML in the client's 29 `Interface\AddOns` folders hooks it; the one hit is the
    *   copy of `UI.xsd` WCollections ships).
    * - the template's body on an unnamed tooltip, where `frame:GetName().."MoneyFrame"` raises — one
@@ -1544,7 +1545,7 @@ export class GlueWidgetBinder implements LuaAddonRuntime {
             else this.setGameTooltipLine(frame, row.left, "Left", row.leftColor, row.wrap);
           }
           Object.assign(state, identity);
-          // The same thing, now by the name the answer brought: a link drawn as «Предмет 40001»
+          // The same thing, now by the name the answer brought: a link drawn as «Предмет 40001» (item 40001)
           // answered `GetItem` with that placeholder for as long as it stayed up.
           if (state.item) state.item = { ...state.item, name: next.title };
           if (state.spell) state.spell = { ...state.spell, name: next.title, rank: next.titleRight ?? state.spell.rank };
@@ -1714,7 +1715,8 @@ export class GlueWidgetBinder implements LuaAddonRuntime {
    *
    * The words are the aura's own (`GameTooltipWidgetAdapter.aura`, the spell's `AuraDescription`)
    * where the adapter has them, and the cast description (`spell`) only without: spell 6673's row
-   * says «Сила атаки увеличена на $s1.» for the buff and «Воин издает боевой крик.» for the book.
+   * says «Сила атаки увеличена на $s1.» (attack power increased) for the buff and «Воин издает боевой крик.» (the
+   * warrior shouts) for the book.
    */
   private setGameTooltipAura(frame: FrameXmlFrame, query: string, args: readonly unknown[]): boolean {
     const values = this.callGlobal(query, [args[0], args[1], args[2]], 11);
@@ -1756,7 +1758,7 @@ export class GlueWidgetBinder implements LuaAddonRuntime {
     return this.setGameTooltipContent(frame, aura(content));
   }
 
-  /** «Осталось: 12 минут» for a positive number of seconds, from the VM's own GlobalStrings. */
+  /** «Осталось: 12 минут» (12 minutes remaining) for a positive number of seconds, from the VM's own GlobalStrings. */
   private auraTimeRemaining(seconds: number): string | undefined {
     let key = "SPELL_TIME_REMAINING_SEC";
     let count = Math.floor(seconds);
@@ -1784,7 +1786,7 @@ export class GlueWidgetBinder implements LuaAddonRuntime {
 
   /**
    * REFUND_TIME_REMAINING's time, as 0x006277f0 writes it: 3660-7199 s (the stamp 1-3540 s before
-   * the played time) is «1 ч» + TIME_UNIT_DELIMITER + the whole minutes past the hour; anything else
+   * the played time) is «1 ч» (1 h) + TIME_UNIT_DELIMITER + the whole minutes past the hour; anything else
    * goes through 0x0061a9e0 in seconds rounded down — days, hours (24 → a day), minutes or seconds
    * of INT_SPELL_DURATION_*.
    */
@@ -1819,7 +1821,7 @@ export class GlueWidgetBinder implements LuaAddonRuntime {
    * with (`FRAME_XML_TOOLTIP_LAYOUT`), for Lua that asks `GetWidth`/`GetHeight` before the next
    * paint. Each line is measured in its own font through the bridge's text measure — the renderer's
    * canvas once one is mounted — instead of the old 7 units per character, which was 5 units short
-   * on the 14px header («Боевой крик» 82 against 77) and 28 long on 12px body text. The renderer
+   * on the 14px header («Боевой крик», Battle Shout, 82 against 77) and 28 long on 12px body text. The renderer
    * writes back what it actually drew; this is only the answer until then.
    */
   private sizeGameTooltip(frame: FrameXmlFrame): void {
@@ -1976,7 +1978,7 @@ export class GlueWidgetBinder implements LuaAddonRuntime {
        * `AddLine` alone — `Minimap_SetTooltip` re-runs `SetOwner(MinimapZoneTextButton,
        * "ANCHOR_LEFT")` + `AddLine(zoneName)` on every zone change while it is shown — and without
        * it the lines of whatever the tooltip showed before stayed above them. Measured on the
-       * minimap probe: the zone button's tooltip read «Мои спутники», the companions button's text.
+       * minimap probe: the zone button's tooltip read «Мои спутники» (my companions), the companions button's text.
        */
       SetOwner: ({ frame, args }) => {
         const requested = args[0];
@@ -2015,7 +2017,7 @@ export class GlueWidgetBinder implements LuaAddonRuntime {
       // release alone does not reach: over an empty action slot `SetAction` has hidden it already,
       // the OnLeave `Hide()` then fired no OnHide, and `ActionButton_Update` (`ActionButton.lua:265`,
       // `GetOwner() == self`) put the next page's spell up under a pointer that had left. Measured
-      // before this on the dev page: `shownAfterUpdate=true`, «Глухая оборона». The release comes
+      // before this on the dev page: `shownAfterUpdate=true`, «Глухая оборона» (Shield Wall). The release comes
       // after the hide, so OnHide scripts of a shown tooltip still see its owner as before.
       Hide: hideTooltip,
       // `UnitFrame_OnLeave` (`UnitFrame.lua:136-141`) fades the unit tooltip out unless newbie tips
@@ -2326,8 +2328,8 @@ export class GlueWidgetBinder implements LuaAddonRuntime {
        * `SetOwner(self, "ANCHOR_RIGHT")` + `SetTracking()` and nothing else, so without this the
        * button showed no tooltip at all (a recorded stub on an emptied tooltip). What it lists is
        * the stock tracking API's own answer: the active trackers' names from `GetTrackingInfo`,
-       * the first as the title, or the client's `MINIMAP_TRACKING_TOOLTIP_NONE` («Выбор объекта
-       * слежения») while nothing is tracked. Whether the live client adds the tracking spell's
+       * the first as the title, or the client's `MINIMAP_TRACKING_TOOLTIP_NONE` («Выбор объекта слежения»,
+       * choose what to track) while nothing is tracked. Whether the live client adds the tracking spell's
        * description under an active tracker is not known here; `GetTrackingInfo` gives no spell id.
        */
       SetTracking: ({ frame }) => {
@@ -3083,7 +3085,7 @@ export class GlueWidgetBinder implements LuaAddonRuntime {
        * (left, right, top, bottom): the padding the typed text sits inside, which is what
        * `<TextInsets>` declares and the renderer draws as the input's padding. `ChatEdit_UpdateHeader`
        * ends with `SetTextInsets(15 + header:GetWidth(), 13, 0, 0)` (ChatFrame.lua:3627) to start the
-       * text after «Сказать:»; as a recorded stub the text sat over the header.
+       * text after «Сказать:» (say:); as a recorded stub the text sat over the header.
        */
       SetTextInsets: ({ frame, self, args }) => {
         const insets = { left: num(args[0]), right: num(args[1]), top: num(args[2]), bottom: num(args[3]) };

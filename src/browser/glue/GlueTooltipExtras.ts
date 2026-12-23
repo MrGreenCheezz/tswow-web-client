@@ -15,16 +15,16 @@
  *   the selected log quest's / the open quest dialog's reward spell (cache offset 0x3c).
  * * `SetTotem(slot)` 0x006205c0: for an active totem, its name, then the time left in the client's
  *   own words (SPELL_TIME_REMAINING_*).
- * * `SetEquipmentSet(name)` 0x00622dd0: the set's name with «N предметов» right of it (gold), then
- *   «N предметов экипировано» (gold), «N предметов в сумках» (white), «N ячеек пропущено» (grey), and
- *   «<slot> отсутствует» (red) for each piece the character no longer has.
+ * * `SetEquipmentSet(name)` 0x00622dd0: the set's name with «N предметов» (N items) right of it (gold), then
+ *   «N предметов экипировано» (N equipped, gold), «N предметов в сумках» (N in bags, white), «N ячеек пропущено» (N
+ *   slots ignored, grey), and «<slot> отсутствует» (missing, red) for each piece the character no longer has.
  * * `SetGlyph(socket[, group])` 0x00625d00 → 0x00622ba0: the glyph's spell name (white) or, for an
  *   empty socket, GLYPH_INACTIVE (grey) / GLYPH_LOCKED (red); MAJOR_GLYPH or MINOR_GLYPH (#66bbff);
  *   the spell's description (gold, wrapped) and GLYPH_SLOT_REMOVE_TOOLTIP (grey), or for an empty
  *   socket GLYPH_EMPTY_DESC / GLYPH_SLOT_TOOLTIP<n> (gold, wrapped). A `glyph:` link draws the same
  *   without the remove hint.
  * * `SetTalent(tab, index[, inspect[, pet[, group[, preview]]]])` 0x0062f740 → 0x00626e20: the rank's
- *   spell name (white), TOOLTIP_TALENT_RANK «Уровень r/m», the unmet requirements, the current rank's
+ *   spell name (white), TOOLTIP_TALENT_RANK «Уровень r/m» (rank r/m), the unmet requirements, the current rank's
  *   description (gold, wrapped), and for a next rank a blank line, TOOLTIP_TALENT_NEXT_RANK and its
  *   description. A `talent:<id>[:<rank>]` link draws the same for that rank.
  * * `SetHyperlink("quest:<id>...")` 0x0062dae0 → 0x00622960: the title (gold), QUEST_TOOLTIP_ACTIVE
@@ -128,7 +128,7 @@ export interface GameTooltipExtrasHost {
   /** Clear, write these rows, size and show. */
   rows(frame: FrameXmlFrame, rows: readonly GameTooltipRow[]): boolean;
   hide(frame: FrameXmlFrame): void;
-  /** «Осталось: …» for a positive number of seconds (the aura rows' own formatting). */
+  /** «Осталось: …» (remaining) for a positive number of seconds (the aura rows' own formatting). */
   timeRemaining(seconds: number): string | undefined;
   formatTemplate(template: string, ...values: readonly unknown[]): string;
   /** 3.12 (04.10, L4): the item link a GameTooltip passed as `anchor` shows; undefined for anything else. */

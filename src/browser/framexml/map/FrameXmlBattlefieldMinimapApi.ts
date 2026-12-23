@@ -15,7 +15,7 @@
  * * `ShowMiniWorldMapArrowFrame(show)` (0x00543540): shows or hides it.
  * * `UpdateWorldMapArrowFrames()` (0x00545fe0 → 0x005449f0) turns all four arrows to the player's
  *   facing; the world map's binding turns its own, and this wraps it to turn the mini arrow too.
- * * `PlayerIsPVPInactive(unit)` (0x00612e20): the unit carries aura 43681 («Неактивен», the battleground
+ * * `PlayerIsPVPInactive(unit)` (0x00612e20): the unit carries aura 43681 («Неактивен», inactive, the battleground
  *   AFK debuff) — a unit in view from its aura list (0x007282a0), a party or raid member out of view from
  *   the member-stats auras.
  */

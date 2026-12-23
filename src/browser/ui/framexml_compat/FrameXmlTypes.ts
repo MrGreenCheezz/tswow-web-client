@@ -105,7 +105,7 @@ export interface FrameXmlRect {
  *
  * A wrapped line does widen the box up to that cap, on purpose. The stricter rule, where wrapped
  * lines add no width (`width: 0; min-width: 100%`) and the box is only its widest unwrapped row,
- * draws a spell tooltip as narrow as its name. Measured on the dev page for «Боевой крик» plus a
+ * draws a spell tooltip as narrow as its name. Measured on the dev page for «Боевой крик» (Battle Shout) plus a
  * 92-character description: that rule gives a 102×144 box with the description 82 units wide and
  * 108 tall; this one gives 360×60, with the description on 2 lines 340 wide.
  */

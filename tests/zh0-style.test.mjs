@@ -35,7 +35,7 @@ const materialOf = (flags, blend) => buildModel(quad(flags, blend), {
   modelPath: "X.M2", baseUrl: "", loadTexture: () => new THREE.Texture(),
 }).materials[0];
 
-test("Ж0.3 the 0x10 bit bans the depth write, it does not switch the depth test off", () => {
+test("ZH-0.3 the 0x10 bit bans the depth write, it does not switch the depth test off", () => {
   // There is no point light in this scene and no shadow map, so "torchlight through the wall" was
   // never light: it was the flame card. Read as a depth-test switch, 0x10 did two wrong things to
   // it at once — drew the quad over the stone in front of it, and, because the write was left on,
@@ -86,7 +86,7 @@ async function walk(directory) {
   return found;
 }
 
-test("Ж0.4 no bar is shorter than the number written inside it", async () => {
+test("ZH-0.4 no bar is shorter than the number written inside it", async () => {
   // The skills window was 10.88px of text in an 8px track: the baseline fell half a pixel past the
   // bottom edge and the digits stood at 1.99:1 against the gold fill. Windows that wanted a thin
   // bar wrote a height without knowing whether anything was written inside it, which is why the
@@ -131,7 +131,7 @@ test("Ж0.4 no bar is shorter than the number written inside it", async () => {
   }
 });
 
-test("Ж0.5 the scrollbars are declared once, and not twice in ways that cancel", async () => {
+test("ZH-0.5 the scrollbars are declared once, and not twice in ways that cancel", async () => {
   // Not one of the client's scrolling surfaces named a colour and nothing declared `color-scheme`,
   // so every one of them took the light system look: a white trough down a black panel.
   const css = bare(await readFile(CSS, "utf8"));

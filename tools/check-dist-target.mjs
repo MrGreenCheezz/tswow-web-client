@@ -1,5 +1,5 @@
 // Checks a production build for class members that esbuild lowered below ES2022 (MEM-1,
-// docs/implementation/line-P-P1.ru.md P1-01): the `#private` helpers (`__privateGet/Set/Add/Method`,
+// docs/implementation/line-P-P1.md P1-01): the `#private` helpers (`__privateGet/Set/Add/Method`,
 // recognised by their error texts — the "Cannot " prefix is joined inside the helper at run time, so
 // the literal "Cannot read from private field" never appears) and the `__publicField` helper of class
 // fields. A build made with `build.target: "es2022"` (vite.config.mjs) has none of them.

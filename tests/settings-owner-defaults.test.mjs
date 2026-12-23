@@ -1,4 +1,4 @@
-// The defaults the owner ruled on 12.10 (WORK_PLAN «Решения владельца»): the stock interface for every
+// The defaults the owner ruled on 12.10 (WORK_PLAN "The owner's decisions"): the stock interface for every
 // player (0.4a, 0.4h), AutoQuality off (0.4d, 12.15) and the highest lighting quality (0.4e). A saved
 // choice still wins over each of them. The TSWoW modules' addons (0.4b, 9.02) have no switch at all.
 

@@ -172,7 +172,7 @@ test("name query responses decode and the cache asks only once per guid", () => 
 });
 
 test("declined names ride the name query and reach the cache", () => {
-  // Only a ruRU character has them, and only the emote sentences ask: «машет рукой |3-2(%s)» is
+  // Only a ruRU character has them, and only the emote sentences ask: «машет рукой |3-2(%s)» (waves at %s) is
   // the dative, and without the five cases it reads «машет рукой Тралл».
   const cases = ["Тралла", "Траллу", "Тралла", "Траллом", "Тралле"];
   const payload = bytes(

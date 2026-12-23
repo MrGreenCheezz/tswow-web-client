@@ -146,7 +146,7 @@ test("helm and cloak follow PLAYER_FLAGS, send on change, and are not reverted b
   await settle();
 });
 
-test("title picker: hidden until a title is known and named; «Нет» first; a choice sends CMSG_SET_TITLE", async () => {
+test("title picker: hidden until a title is known and named; «Нет» (None) first; a choice sends CMSG_SET_TITLE", async () => {
   const { world, set, sent } = makeWorld();
   game.world = world;
   sheet.showCharacterSheet();
@@ -240,7 +240,7 @@ test("review: an unrelated PLAYER_FLAGS change (AFK, resting) does not undo a cl
   assert.equal(helm.checked, false);
 });
 
-test("review: the mana row follows UnitHasMana — a druid in bear form (rage displayed) says «НЕТ»", async () => {
+test("review: the mana row follows UnitHasMana — a druid in bear form (rage displayed) says «НЕТ» (N/A)", async () => {
   const { world, set } = makeWorld();
   set("UNIT_FIELD_MAXPOWER1", 5000);
   set("UNIT_FIELD_BYTES_0", 1 | (11 << 8) | (1 << 24));

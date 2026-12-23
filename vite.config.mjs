@@ -87,7 +87,7 @@ function keepBuildLocalOnly() {
 /**
  * Keeps the production build's source maps beside it, in `dist/sourcemaps/`, instead of in it.
  *
- * The freeze recording (`O` → «Записать фризы») samples JS stacks as positions in the minified
+ * The freeze recording (`O` → "Record freezes", «Записать фризы») samples JS stacks as positions in the minified
  * bundle; `bench/analyze-live-profile.mjs` turns them back into source files and lines with these
  * maps. `dist/web` is what the Electron version packs and the players' server hands out, so the
  * maps leave it; `hidden` maps carry no `sourceMappingURL` comment pointing at a missing file.
@@ -152,7 +152,7 @@ export const CROSS_ORIGIN_ISOLATION_HEADERS = Object.freeze({
 });
 
 /**
- * Lets the freeze recording (`O` → «Записать фризы», `src/browser/game/PerformanceCapture.ts`) run
+ * Lets the freeze recording (`O` → "Record freezes", `src/browser/game/PerformanceCapture.ts`) run
  * the JS Self-Profiling API, which Chromium only allows on a page served with this policy. The
  * profiler samples only while a recording runs. `WEB_JS_PROFILING=0` leaves the header out.
  */

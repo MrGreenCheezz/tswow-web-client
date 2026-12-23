@@ -10,7 +10,7 @@
  * (0x00585990).
  *
  * The third value of GameTooltip:SetInventoryItem and the second of SetBagItem — the `repairCost`
- * PaperDollFrame.lua:1346 and ContainerFrame.lua:775 add as «Стоимость ремонта» while InRepairMode —
+ * PaperDollFrame.lua:1346 and ContainerFrame.lua:775 add as «Стоимость ремонта» (repair cost) while InRepairMode —
  * are {@link FrameXmlRepairModel.itemRepairCost}, reached through LiveWorldSeam's
  * `inventoryItemRepairCost`/`containerItemRepairCost` and the GameTooltip adapter (glue/GlueWidgets.ts).
  */

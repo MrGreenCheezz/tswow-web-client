@@ -25,9 +25,9 @@ import { game } from "./Context.js";
  * not enter into it. What does is that the spell is one the character knows
  * (`HandleCastSpellOpcode`, SpellHandler.cpp), and the client picks it the way the dataset pairs
  * them: the `EffectMiscValue` beside effect 95 is the skill it answers — 0 skinning (six ranks,
- * 8613 … 50305), 1 «Сбор трав» (32605), 2 «Горное дело» (32606), 3 «Инженерное дело» (49383).
- * A herbalist at a beast is therefore told what the beast wants rather than sent to cast «Сбор
- * трав» at it.
+ * 8613 … 50305), 1 «Сбор трав» (Herb Gathering, 32605), 2 «Горное дело» (Mining, 32606), 3 «Инженерное дело»
+ * (Engineering, 49383). A herbalist at a beast is therefore told what the beast wants rather than sent to cast Herb
+ * Gathering at it.
  *
  * Pure world state and `game.spells`, no DOM: the click (`ui/Npc.ts`) and the cursor
  * (`input/Controls.ts`) ask the same questions here, and the rules are testable without a page.
@@ -49,7 +49,7 @@ export type GatherSkill = 0 | 1 | 2 | 3;
 
 /**
  * The skills' own names (SkillLine.dbc 393, 182, 186, 202) — not the spells': 32605 is «Сбор трав»,
- * the skill it needs is «Травничество», which is also how `gameObjectLockHint` names it.
+ * the skill it needs is «Травничество» (Herbalism), which is also how `gameObjectLockHint` names it.
  */
 const SKILL_NAMES: Readonly<Record<GatherSkill, string>> = {
   0: "Снятие шкур",
@@ -92,8 +92,8 @@ function gathers(row: GatherSpellRow, skill: GatherSkill): boolean {
  * Of several ranks the highest wins, by the order the spellbook's rank chains use (`SpellRanks.ts`):
  * `SpellLevel` first, then the id, a later rank having been authored later. The level alone decides
  * nothing here — all nine effect-95 rows of this dataset have `SpellLevel` 0 — and the ids run in
- * the rank strings' own order, «Ученик» 8613 to «Великий мастер» 50305. A spell whose row has not
- * arrived is not guessed at.
+ * the rank strings' own order, «Ученик» (Apprentice) 8613 to «Великий мастер» (Grand Master) 50305. A spell whose row
+ * has not arrived is not guessed at.
  */
 export function gatherSpellFor(
   knownSpells: readonly Pick<KnownSpell, "id">[],

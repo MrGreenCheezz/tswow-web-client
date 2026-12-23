@@ -1,7 +1,7 @@
 /**
  * The ownership seam for stock WorldStateScoreFrame (3.24, 12.10): TOGGLEWORLDSTATESCORES (Actions.ts), `/score`
- * (Chat.ts), the native menu's «Таблица боя» (GameMenu.ts) and Escape (Windows.ts) ask the published owner
- * first; with none — no stock interface, or a refused gate (FrameXmlScoreboardOwner.ts) — the native
+ * (Chat.ts), the native menu's "Battle scoreboard" («Таблица боя») (GameMenu.ts) and Escape (Windows.ts) ask the
+ * published owner first; with none — no stock interface, or a refused gate (FrameXmlScoreboardOwner.ts) — the native
  * #scoreboard-window (ui/Scoreboard.ts) is the route.
  */
 

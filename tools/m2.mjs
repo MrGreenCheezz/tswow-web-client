@@ -291,7 +291,7 @@ export function parseM2(model, skin) {
       used.push(slot !== undefined && slot < textures.length ? slot : -1);
     }
     const material = materials[materialIndex] ?? { flags: 0, blendMode: 0 };
-    // 05.10-A7a-F2 (6.22, 6.16е, 6.16б): the units' raw coord combos — 0xFFFF is the sphere-map
+    // 05.10-A7a-F2 (6.22, 6.16f, 6.16b): the units' raw coord combos — 0xFFFF is the sphere-map
     // stage that `uvSets` below still folds into UV set 0 for the legacy artifact — the shader id
     // the client resolves at load, and the second unit's own texture transform.
     const rawTextureCount = skin.readUInt16LE(at + 14);
@@ -737,7 +737,7 @@ export function readLights(model) {
  * already had; `movingSpeed`, `variationNext` and `variationIndex` ride the optional extras table
  * appended after the clips (`tools/wvm.mjs`, "WVX1").
  *
- * 03.11 (6.16в, 6.34): `options.asWowExe` answers the way `CM2Model::SetBoneSequence` (0x00832ab0) does. An animation is the
+ * 03.11 (6.16c, 6.34): `options.asWowExe` answers the way `CM2Model::SetBoneSequence` (0x00832ab0) does. An animation is the
  * sequence the model's lookup table finds, not the first record with its id: on 18 of 1,227 unit models they differ
  * (RidingHorse's JumpStart is 467 ms, its first record 833). And every record on that sequence's `variationNext` chain
  * comes too, with `variation`, `frequency` and `replayMin`/`replayMax`: the head first, so an id's first clip stays the one it
@@ -955,7 +955,7 @@ export function parseM2Skeleton(model, options = {}) {
       variationIndex: animation.variationIndex,
       // 6.31: carried for the generator, which writes it only where it opts in (`sequenceFlags`, tools/wvm.mjs).
       m2Flags: animation.flags,
-      // 03.11 (6.16в): only under `asWowExe`, and the extras table grows for them (tools/wvm.mjs).
+      // 03.11 (6.16c): only under `asWowExe`, and the extras table grows for them (tools/wvm.mjs).
       ...(animation.variation !== undefined ? {
         variation: animation.variation, frequency: animation.frequency,
         replayMin: animation.replayMin, replayMax: animation.replayMax,

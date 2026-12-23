@@ -1,7 +1,7 @@
 /**
  * 22.10 (7.36): the soft halo around a lit fixture — the light seen in the night air around a
  * lantern, brazier or campfire, which the pool on the ground alone does not give (owner, 22.10:
- * «мягкий ореол»). Cinematic profile only.
+ * "a soft halo"). Cinematic profile only.
  *
  * One instanced quad per selected fixture light, drawn additively in the scene after the opaque
  * world: a tight bright core and a wide faint skirt (the haze the light scatters in), both fading

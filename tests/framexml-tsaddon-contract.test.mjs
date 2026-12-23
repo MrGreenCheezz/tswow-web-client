@@ -209,7 +209,7 @@ test("a module in the generated block raises its own stock dialog and error line
     assert.equal(dialog.visible, true, "StaticPopup_Show from the module opened StaticPopup1");
     assert.equal(boot.bridge.getFrame("StaticPopup1Text").text, "Сбросить ветку Огонь? Все вложенные очки вернутся.");
     assert.equal(boot.bridge.Click(boot.bridge.getFrame("StaticPopup1Button1"), "LeftButton", false) !== false, true);
-    assert.equal(boot.vm.getGlobal("ContractResets"), 1, "«Да» answered the module");
+    assert.equal(boot.vm.getGlobal("ContractResets"), 1, "«Да» (Yes) answered the module");
     assert.equal(dialog.visible, false);
     entrypoints = discoverFrameXmlAddonEntrypoints(boot);
     const warn = entrypoints.commands.find((command) => command.name === "contractwarn");

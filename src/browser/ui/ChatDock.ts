@@ -575,7 +575,7 @@ setNativeChatInputOwner({
   },
   insertLink: insertIntoNativeChat,
   reply() {
-    // The native parser has no `/r`; `/w Имя ` is the same draft the sender-name click writes.
+    // The native parser has no `/r`; `/w Name ` is the same draft the sender-name click writes.
     const name = lastWhisperSender();
     if (!name) return;
     chatInput.value = `/w ${name} `;
@@ -589,7 +589,7 @@ setNativeChatInputOwner({
  *
  * Deferred to a microtask because a redraw of two hundred lines would otherwise fire two hundred
  * requests, and the metadata client answers with a boolean rather than an event: when it says
- * something new arrived, the pane is drawn again so the names replace «Предмет 4306».
+ * something new arrived, the pane is drawn again so the names replace «Предмет 4306» (item 4306).
  */
 function flushItemRequests(): void {
   if (itemFetchQueued || wantedItems.size === 0) return;

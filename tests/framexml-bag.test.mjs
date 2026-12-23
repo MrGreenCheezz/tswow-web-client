@@ -76,7 +76,7 @@ test("without a gated owner the caller keeps the native fallback", () => {
 {
 // The bag gate's stand-ins (FrameXmlWorldMount.ts frameXmlBagGate): a hidden, unnamed bridge frame
 // answers InterfaceOptionsFrame/BankFrame/MerchantFrame/StackSplitFrame while the real frame is not
-// loaded. The options chain loads later, on the first «Интерфейс» (FrameXmlOptionsOwner.ts), and its
+// loaded. The options chain loads later, on the first «Интерфейс» (Interface) (FrameXmlOptionsOwner.ts), and its
 // real InterfaceOptionsFrame takes the global over. Releasing the bag owner must then leave it:
 // a global is released only while it still holds the frame the gate put there.
 const { installOwnedGlobals, releaseOwnedGlobals } = await import("../dist/code/browser/framexml/items/FrameXmlBagCompat.js");

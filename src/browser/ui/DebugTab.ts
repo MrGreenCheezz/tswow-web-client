@@ -11,11 +11,11 @@ import { diagnosticsDebug, diagnosticsWindow } from "./Dom.js";
 import type { ResolvedColour } from "../lighting/LightTypes.js";
 
 /**
- * The diagnostics window's «Отладка» pane: the time of day and the weather forced on the picture,
+ * The diagnostics window's "Debug" («Отладка») pane: the time of day and the weather forced on the picture,
  * what light the frame was resolved to, where the character stands, and the render switches.
  *
  * Everything here is local to the page (game/DebugOverrides.ts): the server is never told, and
- * «Как на сервере» gives the frame back to it. The same controls are in the console as
+ * "As on the server" («Как на сервере») gives the frame back to it. The same controls are in the console as
  * `webclientDebug`, for a harness or for a key a person would rather type.
  */
 

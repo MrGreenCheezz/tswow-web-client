@@ -94,7 +94,7 @@ export function spellAttributeWords(spellId: number): readonly number[] | undefi
 /**
  * L13, 11.02-D: Wow.exe 0x005d4210 casts a pet-bar spell through its own cast path — CMSG_PET_CAST_SPELL from the
  * bar's unit — also when the spell has `AttributesEx4 & 0x20`, whatever the unit (an ordinary pet too). 76 rows on
- * this dataset (Холод 33395 of the water elemental, Огненный ливень, Движение…), mostly area spells the realm
+ * this dataset (Freeze 33395 of the water elemental, a rain of fire, a movement spell…), mostly area spells the realm
  * never casts from CMSG_PET_ACTION (PetHandler.cpp:290-294). Not known (no row yet): false — CMSG_PET_ACTION.
  */
 export function petSpellCastsAsUnit(spellId: number, attributes = spellId > 0 ? spellAttributes?.(spellId) : undefined): boolean {

@@ -35,15 +35,15 @@ function filler(abilities, skillLine, classMask, count, from) {
 
 function talentData() {
   const abilities = {
-    48063: [row(56, 1 << (PRIEST - 1))], // Великое исцеление: Holy, the priest's
-    51328: [row(772, 0)], // Взрыв трупа: a DK talent spell, maskless in Unholy
-    58753: [row(373, 0)], // Тотем каменной кожи: maskless in Enhancement
-    133: [row(8, 1 << (MAGE - 1))], // Огненный шар: Fire, the mage's
-    11366: [row(8, 0)], // Огненная глыба: a mage talent spell, maskless in Fire
-    20599: [row(754, 0, 1 << (HUMAN - 1))], // Дипломатия: the human racial line (category 9)
-    2550: [row(185, 0)], // Кулинария: a secondary skill
-    458: [row(777, 0)], // Гнедой конь: a mount, maskless in category-7 Mounts
-    6603: [row(183, 0)], // Автоматическая атака: GENERIC (DND)
+    48063: [row(56, 1 << (PRIEST - 1))], // «Великое исцеление» (Greater Heal): Holy, the priest's
+    51328: [row(772, 0)], // «Взрыв трупа» (Corpse Explosion): a DK talent spell, maskless in Unholy
+    58753: [row(373, 0)], // «Тотем каменной кожи» (Stoneskin Totem): maskless in Enhancement
+    133: [row(8, 1 << (MAGE - 1))], // «Огненный шар» (Fireball): Fire, the mage's
+    11366: [row(8, 0)], // «Огненная глыба» (Pyroblast): a mage talent spell, maskless in Fire
+    20599: [row(754, 0, 1 << (HUMAN - 1))], // «Дипломатия» (Diplomacy): the human racial line (category 9)
+    2550: [row(185, 0)], // «Кулинария» (Cooking): a secondary skill
+    458: [row(777, 0)], // «Гнедой конь» (brown horse): a mount, maskless in category-7 Mounts
+    6603: [row(183, 0)], // «Автоматическая атака» (Auto Attack): GENERIC (DND)
   };
   filler(abilities, 56, 1 << (PRIEST - 1), 12, 900000);
   filler(abilities, 772, 1 << (DK - 1), 11, 910000);
@@ -166,7 +166,7 @@ test("the stock book draws General, then the HERO's tab under the class name, la
   assert.equal(resolvers.spellTabFor(51328), 2);
 });
 
-test("beside a stock class's trees and its own lines, «Другие классы» is the last tab", async () => {
+test("beside a stock class's trees and its own lines, 'Other classes' («Другие классы») is the last tab", async () => {
   const talent = await loadedTalents();
   const selfGuid = 0x10n;
   const fields = new Map([[UPDATE_FIELDS.UNIT_FIELD_BYTES_0.offset, HUMAN | (MAGE << 8)]]);

@@ -11,7 +11,7 @@
  * `--frame name=halfMinute,yaw,pitch,orbit[,weather:intensity][,@x/y]` may repeat; weather is
  * `rain`, `snow`, `thunder`, `fog` or `sand`; `@x/y` stands the player at those world coordinates
  * (movement scenario); `@x/y/map` on the first frame also loads that map (1: Kalimdor). The camera yaw is relative to the player, who faces west (orientation π):
- * yaw 4.712 looks west, toward the setting sun, and 1.571 east, toward the rising one. `--settings enhanced` is the «Улучшенная графика» preset over
+ * yaw 4.712 looks west, toward the setting sun, and 1.571 east, toward the rising one. `--settings enhanced` is the "Enhanced graphics" preset («Улучшенная графика») over
  * the defaults; a path reads a settings file the way `bench/run.mjs --settings` does. `--population`
  * caps the city crowd (default 12: the crowd is not what a still is for). `--frames` is how many
  * frames each still lets run before its pixels are read (default 90; rain needs ~300 for its veil).
@@ -29,7 +29,7 @@
  *
  * 23.10 (7.48): `--hd-textures [dir]` serves effect textures from the HD sets `tools/upscale-textures.mjs` built
  * (default `.runtime/hd-textures`) straight off the disk, as a gateway with them would, so HD stills need no gateway
- * restart. The page is told an HD generation; it asks with `hd=` only while «Чёткие текстуры эффектов» is on
+ * restart. The page is told an HD generation; it asks with `hd=` only while "Sharp effect textures" («Чёткие текстуры эффектов») is on
  * (`--settings enhanced`, or `--set experimentalSharpEffectTextures=false` for the originals in the same setup).
  * 23.10/24.10 (7.48 steps 2–3): the world set's BC7 copies too — ground layers, building textures and (step 3) the
  * scenery models' `/texture` textures — while `--set experimentalSharpWorldTextures=true`.
@@ -131,7 +131,7 @@ async function main() {
   config.viewFrames = Number(value('--frames', 90));
   const settingsArg = value('--settings');
   if (settingsArg === 'enhanced') {
-    // The preset the page applies with «Улучшенная графика» (src/browser/ui/EnhancedGraphics.ts),
+    // The preset the page applies with "Enhanced graphics" (src/browser/ui/EnhancedGraphics.ts),
     // read from the compiled module so the stills use the same leaves the player gets.
     // 23.10 (6.27): a worktree has no dist/code; the preset is then bundled from the source.
     const { ENHANCED_GRAPHICS_OVERRIDES } = await import('../dist/code/browser/ui/EnhancedGraphics.js')
@@ -590,7 +590,7 @@ async function main() {
       console.log(`${frame.name}: ${path} (${png.length} bytes) shadows ${JSON.stringify(shadows)}`);
       if (lightPools) console.log(`  light pools: ${JSON.stringify(lightPools)}`);
       if (m2Relief) console.log(`  doodad relief: ${JSON.stringify(m2Relief)}`);
-      // 15.11 (7.40): «Атмосфера зон» — the kinds' weights at the still and what they were read from.
+      // 15.11 (7.40): "Zone atmosphere" («Атмосфера зон») — the kinds' weights at the still and what they were read from.
       const zone = await page.evaluate(() => window.__bench.zoneAtmosphereState?.());
       if (zone) console.log(`  zone atmosphere: ${JSON.stringify(zone)}`);
       // 23.10 (7.47 stage 3): `--leaf-cost <hook> --leaf-rounds N` — a leaf's cost at this still, off and on

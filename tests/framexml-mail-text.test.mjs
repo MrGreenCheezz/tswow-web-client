@@ -39,7 +39,7 @@ test("the body by the letter's type, an empty body by its template (0x00570bd0)"
 test("the profanity filter: on by the CVar, each matched byte masked, the cycle kept across calls", () => {
   const chat = [glueNameFilterRegExp("брань"), glueNameFilterRegExp("\\<bad\\>")];
   resetFrameXmlMailProfanityCycle();
-  // Cyrillic letters are two bytes each: «брань» is ten symbols.
+  // Cyrillic letters are two bytes each: «брань» (abuse) is ten symbols.
   assert.equal(frameXmlMailProfanityFiltered("одна брань и ещё брань", chat), "одна !@#$%^&*!@ и ещё #$%^&*!@#$");
   assert.equal(frameXmlMailProfanityFiltered("BAD badge Bad", chat), "%^& badge *!@", "ASCII caseless, \\< \\> word bounds; the cycle went on");
   resetFrameXmlMailProfanityCycle();

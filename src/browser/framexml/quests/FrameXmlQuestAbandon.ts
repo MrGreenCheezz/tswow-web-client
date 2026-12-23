@@ -5,7 +5,7 @@
  *
  * * `QuestLog_SetSelection` calls `SelectQuestLogEntry(index)` and then `SetAbandonQuest()`
  *   (QuestLogFrame.lua:612-615): the abandon quest is whatever is selected at that moment.
- * * `QuestLogControlPanel_UpdateState` enables «Отказаться» only while `GetAbandonQuestName()` is
+ * * `QuestLogControlPanel_UpdateState` enables «Отказаться» (abandon) only while `GetAbandonQuestName()` is
  *   non-nil (QuestLogFrame.lua:863-867); the button's OnClick calls `SetAbandonQuest()` again and
  *   shows ABANDON_QUEST_WITH_ITEMS when `GetAbandonQuestItems()` answers, else ABANDON_QUEST, both
  *   titled with `GetAbandonQuestName()` (QuestLogFrame.xml:146-153). Either popup's OnAccept is

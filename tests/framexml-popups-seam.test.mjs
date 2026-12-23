@@ -209,7 +209,7 @@ test("Quit: PLAYER_QUITING instead of PLAYER_CAMPING, ForceQuit leaves only for 
   assert.equal(world.calls.length, 1, "a probe never quits");
 });
 
-test("DELETE_ITEM: the native «Разрушить» and a world drop ask stock; DeleteCursorItem destroys once", () => {
+test("DELETE_ITEM: the native 'Destroy' («Разрушить») and a world drop ask stock; DeleteCursorItem destroys once", () => {
   const { model, world, take } = scripted();
   assert.equal(model.destroyItem(255, 23), false, "unpublished: the native confirmation keeps it");
   assert.equal(world.cursor, undefined, "and the item stays in the bag, not on the stock cursor");
@@ -458,7 +458,7 @@ test("the spirit healer's confirmation: CONFIRM_XP_LOSS, the sickness it quotes,
   assert.deepEqual(call(model, "CheckSpiritHealerDist"), [false], "nobody is asking any more");
 });
 
-test("over LiveWorldSeam: «Разрушить» puts the bag item on the one stock cursor; DeleteCursorItem destroys it", async () => {
+test("over LiveWorldSeam: 'Destroy' («Разрушить») puts the bag item on the one stock cursor; DeleteCursorItem destroys it", async () => {
   const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
   const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
   const place = (fields, offset, guid) => {

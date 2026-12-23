@@ -100,13 +100,13 @@ export interface SkinnedTemplate {
   /** Per-clip upper-body variants used by locomotion-preserving transient actions. */
   overlayClips?: Map<number, THREE.AnimationClip>;
   /**
-   * 03.11 (6.16в): the variations of an animation, the one in `clips` first, for an artifact that carries them. Absent otherwise,
+   * 03.11 (6.16c): the variations of an animation, the one in `clips` first, for an artifact that carries them. Absent otherwise,
    * and `drawClipVariation` then has nothing to draw. See {@link drawClipVariation}.
    */
   variations?: Map<number, ClipVariation[]>;
 }
 
-/** 03.11 (6.16в): one variation of an animation on a template. */
+/** 03.11 (6.16c): one variation of an animation on a template. */
 export interface ClipVariation {
   readonly variation: number;
   readonly clip: THREE.AnimationClip;
@@ -117,7 +117,7 @@ export interface ClipVariation {
   readonly replayMax: number;
 }
 
-/** 03.11 (6.16в): keeps a compiled clip among its animation's variations, in the file's order of them. */
+/** 03.11 (6.16c): keeps a compiled clip among its animation's variations, in the file's order of them. */
 function rememberVariation(template: Pick<SkinnedTemplate, "variations">, source: WvmSkeletonClip,
   clip: THREE.AnimationClip, overlay: THREE.AnimationClip | undefined): void {
   if (source.variation === undefined) return;
@@ -136,7 +136,7 @@ function rememberVariation(template: Pick<SkinnedTemplate, "variations">, source
   list.splice(at, 0, entry);
 }
 
-/** 03.11 (6.16в): the CRT's `rand`, which is what Wow.exe draws with, seeded the same every run so a benchmark replays the same bones. */
+/** 03.11 (6.16c): the CRT's `rand`, which is what Wow.exe draws with, seeded the same every run so a benchmark replays the same bones. */
 let variationSeed = 0x7ee1;
 function nextRand(): number {
   variationSeed = (Math.imul(variationSeed, 0x343fd) + 0x269ec3) | 0;
@@ -171,7 +171,7 @@ export interface DrawnClip {
 }
 
 /**
- * 03.11 (6.16в): what a start of this animation plays, as Wow.exe 0x00832ab0 asked for no particular variation does: one by
+ * 03.11 (6.16c): what a start of this animation plays, as Wow.exe 0x00832ab0 asked for no particular variation does: one by
  * frequency, over its replays. Measured on HumanMale's Stand, 3 plays of the 3.4 % fidget in 180 s, each on a cycle's boundary,
  * and the same on a rider's Mount. Undefined when the template has no variations of it. `keep` is the clip of a pose being moved
  * between the whole body and the split track, which stays what it is.
@@ -185,13 +185,13 @@ export function drawClipVariation(template: Pick<SkinnedTemplate, "variations">,
   return { clip: entry.clip, overlay: entry.overlay, replays: clipReplays(entry, nextRand()) };
 }
 
-/** 03.11 (6.16в): how long an action runs before it hands over, in seconds: a replayed one-shot is a finite repeat. */
+/** 03.11 (6.16c): how long an action runs before it hands over, in seconds: a replayed one-shot is a finite repeat. */
 export function playedSeconds(action: THREE.AnimationAction): number {
   const times = action.loop === THREE.LoopRepeat && Number.isFinite(action.repetitions) ? action.repetitions : 1;
   return action.getClip().duration * times;
 }
 
-/** 03.11 (6.16в): whether an action plays as asked, a replayed one-shot counting as one. */
+/** 03.11 (6.16c): whether an action plays as asked, a replayed one-shot counting as one. */
 export function playsAs(action: THREE.AnimationAction, wanted: THREE.AnimationActionLoopStyles): boolean {
   return action.loop === wanted
     || (wanted === THREE.LoopOnce && action.loop === THREE.LoopRepeat && Number.isFinite(action.repetitions));
@@ -749,7 +749,7 @@ export function buildSkinnedTemplateFrom(
   const variations: Pick<SkinnedTemplate, "variations"> = {};
   for (const source of skeleton.clips) {
     const { clip, overlay } = compiledClip(shared, source, skeleton);
-    // 03.11 (6.16в): a later variation shares its id with the first, which alone answers `clips`.
+    // 03.11 (6.16c): a later variation shares its id with the first, which alone answers `clips`.
     if ((source.variation ?? 0) === 0) {
       if (clip) clips.set(source.animationId, clip);
       if (overlay) overlayClips.set(source.animationId, overlay);
@@ -967,7 +967,7 @@ export function mergeSkinnedClips(template: SkinnedTemplate, clips: readonly Wvm
     progress.attempted++;
     attempted++;
     const source = clips[at]!;
-    // 03.11 (6.16в): a later variation shares its id with the first, which alone answers `clips`.
+    // 03.11 (6.16c): a later variation shares its id with the first, which alone answers `clips`.
     const later = (source.variation ?? 0) > 0;
     if (later || !template.clips.has(source.animationId)) {
       const compiled = shared
@@ -1363,7 +1363,7 @@ function buildClip(clip: ModelClip | WvmSkeletonClip, skeleton: { parents: Int16
   if (movingSpeed !== undefined && Number.isFinite(movingSpeed) && movingSpeed !== 0) {
     built.userData["movingSpeed"] = Math.abs(movingSpeed);
   }
-  // 05.10-A7a-F1 (6.16а): the clip's sequence-table slot, which the batch colour tracks are keyed by
+  // 05.10-A7a-F1 (6.16a): the clip's sequence-table slot, which the batch colour tracks are keyed by
   // (`BatchDeathFade.ts`); absent for an artifact written before the extras table carried it.
   const variationIndex = "variationIndex" in clip ? clip.variationIndex : undefined;
   if (variationIndex !== undefined) built.userData["variationIndex"] = variationIndex;
@@ -2342,7 +2342,7 @@ const STRAFE_YAW_MAX_STEP_SECONDS = 0.25;
  * on certain vehicle seats and mounts, and for a rig with neither key bone; a fall is *not* among them,
  * so a strafe jump keeps its turn (11.10: was excluded). A hover or fly tier keeps its own ladder.
  *
- * 03.11: in the saddle too, as recorded on Wow.exe (docs/implementation/mount-strafe.ru.md). A horse, a ram, a raptor, a
+ * 03.11: in the saddle too, as recorded on Wow.exe (docs/implementation/mount-strafe.md). A horse, a ram, a raptor, a
  * mammoth and a skeletal gryphon on the ground all turn by this table with the rider on them; the rider's legs stay on
  * the saddle and the upper body turns back toward the facing (`applyStrafeYaw`, `seated`). The mounts Wow.exe exempts
  * are those whose model record has flag 0x200 or 0x1000: one model of 1467, not a mount, so that is not modelled.
@@ -3453,7 +3453,7 @@ export function animatesAsDoodad(skeleton: WvmSkeleton | undefined): boolean {
  *
  * The three cases are not obvious from either end. A clip that is here plays. A clip the model
  * does not claim at all is gone — nothing is coming and holding the record would leave a unit
- * waiting on a fetch that will never be made. The one in the middle is the whole of Ж5.3: the
+ * waiting on a fetch that will never be made. The one in the middle is the whole of ZH-5.3: the
  * model *says* it can do this and the keyframes are still in flight, and that is not a reason to
  * throw the emote away.
  *

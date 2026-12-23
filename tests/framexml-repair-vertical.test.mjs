@@ -175,7 +175,7 @@ test("stock MerchantFrame repair over the live seam: buttons, the repair cursor,
       GameTooltip:Hide()
     `, "tooltips");
     assert.equal(boot.vm.getGlobal("__costs"), "1632,428", "10·0.8·204 for the helm, 5·0.8·107 for the sword");
-    assert.equal(boot.vm.getGlobal("__line"), true, "the paper doll's tooltip carries «Стоимость ремонта»");
+    assert.equal(boot.vm.getGlobal("__line"), true, "the paper doll's tooltip carries «Стоимость ремонта» (repair cost)");
     assert.deepEqual(failures(), [], "the tooltips");
 
     lua(`PickupContainerItem(0, 1); __held = CursorHasItem() and true or false`, "bag-click");

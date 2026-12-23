@@ -1,4 +1,4 @@
-// 5.01, network half (docs/implementation/line-A4.ru.md): the knock back acknowledgement says the
+// 5.01, network half (docs/implementation/line-A4.md): the knock back acknowledgement says the
 // character is falling, and a relayed knock back is drawn as the arc it is (with 5.04).
 import assert from "node:assert/strict";
 import test from "node:test";

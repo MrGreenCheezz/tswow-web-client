@@ -1,9 +1,10 @@
 import { cameraTerrainTiltCVar } from "./CameraCVars.js";
 
 /**
- * 5.14 (11.11): the stock «Следование рельефу» — `cameraTerrainTilt` (default "0", 0x005fd910) — as Wow.exe 3.3.5a
- * (12340) does it. Read-only notes: .runtime/re-2026-11-11/camera/ (c1.c, c1.data.txt, refs1.txt) with 0x00603a10 and
- * 0x00601b70 in .runtime/re-2026-10-04/l8-movement/g1.c, 0x00604490 in .runtime/re-2026-10-03/l1102gf3/r2.c.
+ * 5.14 (11.11): the stock «Следование рельефу» (follow terrain) — `cameraTerrainTilt` (default "0", 0x005fd910) — as
+ * Wow.exe 3.3.5a (12340) does it. Read-only notes: .runtime/re-2026-11-11/camera/ (c1.c, c1.data.txt, refs1.txt) with
+ * 0x00603a10 and 0x00601b70 in .runtime/re-2026-10-04/l8-movement/g1.c, 0x00604490 in
+ * .runtime/re-2026-10-03/l1102gf3/r2.c.
  *
  * Every camera frame (0x00603d30 ends with both calls):
  * - 0x00603a10 measures the ground ahead, at most every 100 ms: from the subject's feet raised 1.6667 yards (0x00a0b634)

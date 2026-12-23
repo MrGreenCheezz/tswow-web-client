@@ -1,8 +1,8 @@
 // Plan item 3.33 (13.10), MPQ vertical: the stock talent frame with the talent preview on, over a canned
-// mage (CANNED_TALENT_SNAPSHOT: Огненный удар 1/2, three free points) and the preview model the live seam
+// mage (CANNED_TALENT_SNAPSHOT: «Огненный удар» (a Fire talent) 1/2, three free points) and the preview model the live seam
 // uses (FrameXmlTalentPreview.ts). Blizzard_TalentUI.lua: a left click previews a point
 // (PlayerTalentFrameTalent_OnClick :442-456), the preview bar and its buttons (PlayerTalentFrame_UpdateControls
-// :494-514), «Изучить» → CONFIRM_LEARN_PREVIEW_TALENTS → LearnPreviewTalents (:1-8, :571). And Wow.exe's
+// :494-514), «Изучить» (Learn) → CONFIRM_LEARN_PREVIEW_TALENTS → LearnPreviewTalents (:1-8, :571). And Wow.exe's
 // previewTalents CVar callback (0x005127d0): every SetCVar of it clears the preview and signals
 // PREVIEW_TALENT_POINTS_CHANGED(0, 0, 0, -points), which the frame refreshes on (:322-326).
 import assert from "node:assert/strict";
@@ -37,7 +37,7 @@ const bar = (boot) => lua(boot, `
   return PlayerTalentFramePreviewBar:IsShown() and 1 or 0, PlayerTalentFrameLearnButton:IsEnabled(),
     GetGroupPreviewTalentPointsSpent(), PlayerTalentFrameTalent1Rank:GetText()`, 4);
 
-test("the stock talent frame previews a point, the CVar's every write clears it, «Изучить» learns it", withClient, async () => {
+test("the stock talent frame previews a point, the CVar's every write clears it, «Изучить» (Learn) learns it", withClient, async () => {
   const base = CANNED_TALENT_SNAPSHOT;
   const learned = [];
   const model = new FrameXmlTalentPreviewModel({
@@ -69,10 +69,10 @@ test("the stock talent frame previews a point, the CVar's every write clears it,
     const root = boot.bridge.getFrame("PlayerTalentFrame");
     boot.bridge.Show(root);
     assert.equal(root.visible, true);
-    assert.deepEqual(bar(boot), [1, 0, 0, "1"], "the preview bar, «Изучить» off, nothing previewed, rank 1");
+    assert.deepEqual(bar(boot), [1, 0, 0, "1"], "the preview bar, «Изучить» (Learn) off, nothing previewed, rank 1");
 
     assert.equal(boot.bridge.Click(boot.bridge.getFrame("PlayerTalentFrameTalent1"), "LeftButton", false), true);
-    assert.deepEqual(bar(boot), [1, 1, 1, "2"], "a left click previews a point: rank 2, «Изучить» on");
+    assert.deepEqual(bar(boot), [1, 1, 1, "2"], "a left click previews a point: rank 2, «Изучить» (Learn) on");
     assert.deepEqual(fired.at(-1), ["PREVIEW_TALENT_POINTS_CHANGED", 1, 1, 1, 1]);
 
     // The callback runs on the same value too, before the write; the frame refreshes on its event.

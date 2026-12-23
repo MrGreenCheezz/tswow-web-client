@@ -1,6 +1,6 @@
 /**
- * 5.14 (11.11): the stock «Покачивание камеры» — `cameraBobbing` (default "0", flags 0, 0x005fd910) with
- * `cameraBobbingSmoothSpeed` ("0.8") — as Wow.exe 3.3.5a (12340) does it. 3.3.5 has no other bobbing CVar (the
+ * 5.14 (11.11): the stock «Покачивание камеры» (camera bobbing) — `cameraBobbing` (default "0", flags 0, 0x005fd910)
+ * with `cameraBobbingSmoothSpeed` ("0.8") — as Wow.exe 3.3.5a (12340) does it. 3.3.5 has no other bobbing CVar (the
  * cameraHeadMovement* family is later); the amplitudes and the rate are plain floats set beside the registration.
  * Read-only notes: .runtime/re-2026-11-11/camera/ (c1.c 0x00600030, c2.c 0x005ffe50/0x00600090/0x009829b0,
  * c2.data.txt), 0x005ffd20 in .runtime/re-2026-10-04/l8-movement/g1.c, 0x00602f30 in .runtime/re-2026-10-03/l1102gf3/r3.c.

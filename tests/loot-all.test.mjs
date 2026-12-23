@@ -15,7 +15,7 @@ import {
   settingDefinition,
 } from "../dist/code/browser/ui/SettingsModel.js";
 
-// G1: «Забрать всё» / авто-лут / shift-клик.
+// G1: "Take all" («Забрать всё») / auto-loot / shift-click.
 //
 // `takeAllLoot` is a thin loop over the existing guards: money through `takeLootMoney`,
 // slots through `takeLootSlot`, so locked / roll-ongoing / taken slots never move.
@@ -90,7 +90,7 @@ test("takeAllLoot sends nothing for an error window, an empty window or a closed
   assert.deepEqual(shut.sent, [], "a closed client stays silent");
 });
 
-test("autoLoot is a declared Игра switch, off by default", () => {
+test("autoLoot is a declared 'Game' («Игра») switch, off by default", () => {
   const definition = settingDefinition("autoLoot");
   assert.ok(definition, "the setting exists so the window can draw it");
   assert.equal(definition.group, "Игра");

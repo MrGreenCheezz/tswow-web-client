@@ -15,7 +15,7 @@ import { tgaToPng } from "./tga-png.mjs";
 import { clientArchives } from "./mpq.mjs";
 import { clientDirectory } from "./paths.mjs";
 import { stampGenerated, stampSidecar, writeFileAtomic } from "./source-stamp.mjs";
-// The route's own validator, out of the build rather than copied into a ninth regex. Д6 merged six
+// The route's own validator, out of the build rather than copied into a ninth regex. D-6 merged six
 // of these and its review found an eighth; this file held the one nobody counted, and the two
 // classes had drifted far enough to matter — see `validTexturePath` below.
 //
@@ -34,7 +34,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
  *
  * Any other exit code is a run that failed on its way — a decoder that threw, a chain that would
  * not open, a child that was killed — and the gateway turns the two into different status codes:
- * a missing source is a 404 the browser takes as final, everything else a 500 it retries on Т6's
+ * a missing source is a 404 the browser takes as final, everything else a 500 it retries on T-6's
  * backoff. Before this every failure of `/texture` answered 404, so one dead child cost a
  * character his legs for the life of the tab.
  *
@@ -62,10 +62,10 @@ export function textureDirectory() {
  * models, Sha'keer), six are achievement icons, and seven are world-map tiles for Eversong Woods,
  * Ghostlands and Hellfire, which `WorldMap.ts` fetches for a shipped feature.
  *
- * The damage was not a 400. Д6 deliberately put the apostrophe *into* the gateway's class, so the
+ * The damage was not a 400. D-6 deliberately put the apostrophe *into* the gateway's class, so the
  * route accepts these paths and hands them here, and a generator that throws a plain `Error` exits
  * 1 rather than `SOURCE_MISSING_EXIT` — which the route reads as "the generator died" and answers
- * 500, and Т6's browser-side ladder then retries three times. Measured on the live gateway before
+ * 500, and T-6's browser-side ladder then retries three times. Measured on the live gateway before
  * this change: `Kel'Thuzad.blp` 500 in 0.52 s, `Sha'keerSkinTan.blp` 500 in 0.63 s, three doomed
  * child processes per path per session.
  */

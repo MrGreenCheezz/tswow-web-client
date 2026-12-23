@@ -1,5 +1,5 @@
 /**
- * 25.10: options the «Улучшенная графика» preset gained after players had already pressed it.
+ * 25.10: options the "Enhanced graphics" («Улучшенная графика») preset gained after players had already pressed it.
  *
  * The blob keeps only what differs from the defaults (SettingsModel.ts `serialiseSettings`), so a
  * player who applied the preset before an option joined it keeps that option at its default — off,

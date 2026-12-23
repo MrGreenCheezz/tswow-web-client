@@ -1,4 +1,4 @@
-// 29.10: a ranged shot's release and its ammo in flight (owner: «у охотника не проигрывается анимация стрельбы»).
+// 29.10: a ranged shot's release and its ammo in flight (owner: "the hunter's shooting animation does not play").
 //
 // The release: every SMSG_SPELL_GO with CAST_FLAG_AMMO and an ammo display is a ranged weapon release — the core
 // sets the flag exactly for SPELL_ATTR0_REQ_AMMO spells (Spell.cpp:4487-4488, world/SpellAmmo.ts). Before this only

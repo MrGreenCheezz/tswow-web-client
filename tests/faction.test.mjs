@@ -97,7 +97,7 @@ test("the real table loads, and says what the game says about the two capitals",
 });
 
 test("factions arrive with their names, keyed the way the wire numbers them", withDataset, async () => {
-  // The character sheet could only say «Фракция 21», because the reputation block of a character's
+  // The character sheet could only say "Faction 21" («Фракция 21»), because the reputation block of a character's
   // own fields is 128 slots and the number in one is a `ReputationIndex` — not a faction id, and
   // the names live in the other table entirely. On this dataset 105 of the slots are filled.
   const data = await loadFactionData(dbcDirectory);

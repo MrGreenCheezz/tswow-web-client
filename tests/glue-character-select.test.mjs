@@ -11,7 +11,7 @@ import { genderedNames } from "../dist/code/gateway/CharacterCreation.js";
 import { buildDeclinedNames } from "../dist/code/world/CharacterProtocol.js";
 
 /**
- * 10.09 — character select: names by sex, «Выход», the Russian declension step, «Модификации».
+ * 10.09 — character select: names by sex, «Выход» (Exit), the Russian declension step, «Модификации» (AddOns).
  */
 
 const DECLINED = 0x02000000;
@@ -108,7 +108,7 @@ async function glue(api = {}, characters = [summary(1, "Артас"), summary(2,
 
 const settle = async () => { for (let round = 0; round < 6; round++) await new Promise((resolve) => setImmediate(resolve)); };
 
-/* --- (b) «Выход» ---------------------------------------------------------------------------- */
+/* --- (b) «Выход» (Exit) ---------------------------------------------------------------------------- */
 
 test("QuitGame asks the host to close, once per call; without a host it stays a stub", async () => {
   let quits = 0;
@@ -229,7 +229,7 @@ test("a Latin name on a ruRU client enters without the frame", async () => {
   }
 });
 
-/* --- (d) «Модификации» ---------------------------------------------------------------------- */
+/* --- (d) «Модификации» (AddOns) ---------------------------------------------------------------------- */
 
 function memoryStorage(initial = {}) {
   const data = new Map(Object.entries(initial));
@@ -282,7 +282,7 @@ test("the add-on list answers AddonList.lua per character and keeps what OK save
     assert.equal(info(4), "NeedsOld:nil:DEP_INTERFACE_VERSION");
     assert.equal(info(5), "Old:nil:INTERFACE_VERSION");
     assert.equal(info(6), "Quiet:nil:DISABLED", "DefaultState: disabled and no character names it");
-    // Артас's own file has MSBT off; Arthas has none (no account file either): mixed over the two.
+    // The own file of «Артас» has MSBT off; Arthas has none (no account file either): mixed over the two.
     assert.equal(evaluate("return GetAddOnEnableState('Артас', 3)"), 0);
     assert.equal(evaluate("return GetAddOnEnableState('Arthas', 3)"), 0, "no line of its own: the others' state");
     assert.equal(evaluate("return GetAddOnEnableState(nil, 1)"), 2);
@@ -318,7 +318,7 @@ test("the add-on list answers AddonList.lua per character and keeps what OK save
     assert.equal(handed.character, "Arthas");
     assert.equal(handed.checkAddonVersion, false);
     assert.equal(handed.enabled.get("anyidtooltip"), false);
-    assert.equal(handed.enabled.get("mikscrollingbattletext"), true, "Arthas has no line: Артас enables it");
+    assert.equal(handed.enabled.get("mikscrollingbattletext"), true, "Arthas has no line: «Артас» enables it");
     assert.equal(handed.enabled.get("quiet"), false);
 
     // 3.46 (11.11): the world's switches act on the same table (0x00511840 … 0x00511a40, FrameXmlWorldAddonApi.ts).

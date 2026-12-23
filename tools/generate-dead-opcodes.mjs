@@ -50,116 +50,117 @@ const SILENT = new Set([
 
 const FAMILIES = [
   {
-    title: "Голосовой чат",
+    title: "Voice chat",
     match: (name) => /VOICE|COMSAT|ECHO_PARTY_SQUELCH/.test(name),
-    why: "Встроенный голосовой чат Blizzard: клиент 3.3.5 умеет его целиком, сервер — ни в одной "
-      + "строке. TrinityCore никогда не реализовывал ни голосовой сервер (comsat), ни сессии, ни "
-      + "заглушение участника. Опкоды объявлены, чтобы номера совпадали с клиентскими, и только.",
+    why: "Blizzard's built-in voice chat: the 3.3.5 client supports all of it, the server not a single "
+      + "line. TrinityCore never implemented the voice server (comsat), the sessions or the muting of "
+      + "a party member. The opcodes are declared only to keep the numbers in step with the client's.",
   },
   {
-    title: "Наблюдение за ареной",
+    title: "Arena spectating",
     match: (name) => name.includes("COMMENTATOR"),
-    why: "Режим комментатора: отдельный клиент, который смотрит арену со стороны и получает "
-      + "позиции и здоровье обеих команд. Он существовал только в турнирных сборках Blizzard, и "
-      + "серверная половина в открытые исходники не попадала.",
+    why: "The commentator mode: a separate client that watches an arena from the side and receives the "
+      + "positions and health of both teams. It existed only in Blizzard's tournament builds, and its "
+      + "server half never reached any public source.",
   },
   {
-    title: "Танцевальная студия",
+    title: "Dance Studio",
     match: (name) => name.includes("DANCE"),
-    why: "Dance Studio из 3.x: игрок сочинял танец из движений и сохранял его. Функция была "
-      + "показана, отложена и вырезана; в клиенте от неё остались опкоды и пустые окна, в ядре — "
-      + "ничего.",
+    why: "The Dance Studio of 3.x: a player composed a dance out of moves and saved it. The feature was "
+      + "shown, postponed and cut; what is left of it is opcodes and empty windows in the client and "
+      + "nothing in the core.",
   },
   {
-    title: "Мини-игры",
+    title: "Minigames",
     match: (name) => name.includes("MINIGAME"),
-    why: "Каркас мини-игр (шахматы в Каражане — единственное, что до него добралось). Ядро водит "
-      + "фигуры обычными юнитами и заклинаниями, так что протокол мини-игры ему не нужен.",
+    why: "The minigame framework (the chess event in Karazhan is the only thing that ever used it). The "
+      + "core moves the pieces as ordinary units with spells, so it needs no minigame protocol.",
   },
   {
-    title: "Объявлено устаревшим самим клиентом",
+    title: "Declared obsolete by the client itself",
     match: (name) => name.includes("OBSOLETE") || name === "SMSG_GOGOGO_OBSOLETE" || name === "SMSG_LOTTERY_RESULT_OBSOLETE",
-    why: "Имя опкода само говорит, что он мёртв: Blizzard оставила номер занятым, чтобы не "
-      + "сдвинуть таблицу, и перестала его отправлять. Ядро следует за клиентом.",
+    why: "The opcode's own name says it is dead: Blizzard kept the number taken so that the table would "
+      + "not shift, and stopped sending it. The core follows the client.",
   },
   {
-    title: "Отладка, читы и инструменты ГМ",
+    title: "Debugging, cheats and GM tools",
     match: (name) => /CHEAT|DEBUG|GODMODE|DBLOOKUP|DUMP_OBJECTS|FORCEACTIONSHOW|FORCE_DISPLAY_UPDATE|FORCE_SEND_QUEUED_PACKETS|GAMESPEED_SET|GAMETIME|CHECK_FOR_BOTS|AFK_MONITOR|EXPECTED_SPAM_RECORDS|SERVER_BUCK_DATA|TEST_DROP_RATE|DAMAGE_CALC_LOG|SEND_ALL_COMBAT_LOG|DEBUGAURAPROC|SCRIPT_MESSAGE|PROFILEDATA|CHARACTER_PROFILE|SERVER_INFO_RESPONSE|SERVERINFO|GM_PLAYER_INFO|CHEAT_PLAYER_LOOKUP|FORCE_ANIM|SUSPEND_COMMS|SERVERTIME/.test(name),
-    why: "Инструменты разработчика и ГМ: сдвинуть время, выключить откаты, выгрузить объекты, "
-      + "посмотреть чужой профиль. Ядро делает то же самое чат-командами через `.` — они не "
-      + "требуют ни одного опкода, потому что ответ приходит обычным системным сообщением.",
+    why: "Developer and GM tools: shift the time, turn cooldowns off, dump objects, look at someone "
+      + "else's profile. The core does the same with `.` chat commands, which need no opcode at all, "
+      + "because the answer arrives as an ordinary system message.",
   },
   {
-    title: "Отброшено ядром в пользу полей обновления",
+    title: "Dropped by the core in favour of update fields",
     match: (name) => /HEALTH_UPDATE|SET_FACTION_ATWAR|PET_MODE|PET_RENAMEABLE|FORCE_SET_VEHICLE_REC_ID|INSPECT_RESULTS_UPDATE|RESET_RANGED_COMBAT_TIMER|SPELL_UPDATE_CHAIN_TARGETS/.test(name),
-    why: "То же самое ядро сообщает полями обновления объекта, а не отдельным пакетом. Клиент "
-      + "принял бы и то и другое; ядро выбрало одно, и второе осталось объявленным.",
+    why: "The core reports the same thing through an object's update fields rather than in a packet of "
+      + "its own. The client would accept either; the core chose one, and the other stayed declared.",
   },
   {
-    title: "Пакетные и сжатые формы, которые ядро не собирает",
+    title: "Batched and compressed forms the core does not build",
     match: (name) => /MULTIPLE_PACKETS|COMPRESSED_MOVES|ITEM_QUERY_MULTIPLE_RESPONSE|FORCE_SEND|SERVER_BUCK/.test(name),
-    why: "Оптимизации трафика: несколько пакетов в одном, сжатая пачка движений, ответ сразу на "
-      + "несколько предметов. Ядро всегда шлёт по одному — заметно проще и заметно медленнее, но "
-      + "это его выбор, а не отсутствие возможности.",
+    why: "Traffic optimisations: several packets in one, a compressed batch of movements, one answer for "
+      + "several items. The core always sends them one by one, which is much simpler and much slower, "
+      + "but that is its choice and not a missing capability.",
   },
   {
-    title: "Battle.net и учётные записи",
+    title: "Battle.net and accounts",
     match: (name) => /AUTH_SRP6|REDIRECT_CLIENT|INVALID_PROMOTION_CODE|REFER_A_FRIEND|KICK_REASON|CHARACTER_LOGIN_FAILED|PLAY_TIME_WARNING|TOGGLE_XP_GAIN|RWHOIS/.test(name),
-    why: "Плумбинг учётной записи: переадресация на другой мир, промокоды, «пригласи друга», "
-      + "родительский контроль игрового времени. Часть этого в 3.3.5 живёт на сервере "
-      + "аутентификации, часть не жила нигде.",
+    why: "Account plumbing: redirection to another world server, promotion codes, refer-a-friend, "
+      + "parental control of play time. Part of it lives on the authentication server in 3.3.5, and "
+      + "part never lived anywhere.",
   },
   {
-    title: "Звук, который ядро не проигрывает",
+    title: "A sound the core does not play",
     match: (name) => name === "SMSG_PET_DISMISS_SOUND",
-    why: "Звук отпускаемого питомца. Соседний `SMSG_PET_ACTION_SOUND` ядро шлёт — примерно раз на "
-      + "десять команд призванному питомцу, — а этот не шлёт никогда: роспуск озвучивается "
-      + "визуальным эффектом самого заклинания.",
+    why: "The sound of a dismissed pet. The core does send its neighbour `SMSG_PET_ACTION_SOUND`, about "
+      + "once per ten commands to a summoned pet, but never this one: the dismissal is voiced by the "
+      + "visual effect of the spell itself.",
   },
   {
-    title: "Боевой лог, которого клиент не показывает",
+    title: "A combat log the client does not show",
     match: (name) => /AURACASTLOG|RESISTLOG|SPELLBREAKLOG|SPELL_CHANCE|COMBAT_EVENT_FAILED|NOTIFY_DEST_LOC_SPELL_CAST|RESUME_CAST_BAR/.test(name),
-    why: "Подробный боевой лог времён ванильной версии: отдельные пакеты на сопротивление, на "
-      + "срабатывание эффекта, на прерывание. К 3.3.5 всё это уехало в `SMSG_SPELLLOGEXECUTE` и "
-      + "`SMSG_SPELLNONMELEEDAMAGELOG`, которые ядро шлёт и которые закрыты срезом П1.",
+    why: "The detailed combat log of the vanilla days: separate packets for a resist, for an effect that "
+      + "triggers, for an interrupt. By 3.3.5 all of it had moved into `SMSG_SPELLLOGEXECUTE` and "
+      + "`SMSG_SPELLNONMELEEDAMAGELOG`, which the core sends and which slice P-1 closed.",
   },
   {
-    title: "Очереди PvP: ядро ведёт их одним опкодом",
+    title: "PvP queues: the core runs them with one opcode",
     match: (name) => /JOINED_BATTLEGROUND_QUEUE|REMOVED_FROM_PVP_QUEUE|BATTLEGROUND_INFO_THROTTLED|BATTLEFIELD_PORT_DENIED|PVP_QUEUE_STATS|REPORT_PVP_AFK_RESULT|BATTLEFIELD_MGR_EJECT_PENDING|BATTLEFIELD_MGR_STATE_CHANGE|ARENA_TEAM_CHANGE_FAILED/.test(name),
-    why: "Специализированные уведомления очереди — «вы встали», «вас убрали», «слишком часто "
-      + "спрашиваете». Ядро ведёт всю очередь одним `SMSG_BATTLEFIELD_STATUS` (срез П7), включая "
-      + "выход из неё, и ни одного из этих вариантов не строит.",
+    why: "Specialised queue notices: \"you have joined\", \"you have been removed\", \"you are asking too "
+      + "often\". The core runs the whole queue with one `SMSG_BATTLEFIELD_STATUS` (slice P-7), leaving "
+      + "it included, and builds none of these variants.",
   },
   {
-    title: "Поиск группы до 3.3",
+    title: "Looking for group before 3.3",
     match: (name) => /UPDATE_LFG_LIST|OPEN_LFG_DUNGEON_FINDER/.test(name),
-    why: "Ручной список «ищу группу» из более ранних версий. Его заменил подземный искатель, "
-      + "закрытый срезом П5, и старый список ядро не поддерживает.",
+    why: "The manual \"looking for group\" list of earlier versions. The Dungeon Finder, closed by slice "
+      + "P-5, replaced it, and the core does not support the old list.",
   },
   {
-    title: "Тикеты ГМ: ветки, которых у ядра нет",
+    title: "GM tickets: branches the core does not have",
     match: (name) => /GMRESPONSE_CREATE_TICKET|GMRESPONSE_DB_ERROR|GM_TICKET_STATUS_UPDATE|GMTICKETSYSTEM_TOGGLE/.test(name),
-    why: "Оставшиеся ветки системы тикетов: создание от лица ГМ, ошибка базы, смена состояния "
-      + "чужого тикета. Ядро отвечает игроку пятью опкодами (срез П8) и остальными не пользуется. "
-      + "`CMSG_GMTICKETSYSTEM_TOGGLE` — при этом единственный опкод во всём протоколе, объявленный "
-      + "серверным под именем `CMSG_`: имя ошибочно, направление настоящее.",
+    why: "The remaining branches of the ticket system: creation on behalf of a GM, a database error, a "
+      + "state change of someone else's ticket. The core answers a player with five opcodes (slice P-8) "
+      + "and uses none of the others. `CMSG_GMTICKETSYSTEM_TOGGLE` is also the only opcode in the whole "
+      + "protocol that is declared as the server's under a `CMSG_` name: the name is wrong, the "
+      + "direction is real.",
   },
   {
-    title: "Отказы, которые ядро заменяет строкой в чат",
+    title: "Refusals the core replaces with a line of chat",
     match: (name) => /_ERROR|_FAILED|_DENIED|_THROTTLED|NOT_IN_PARTY|NPC_WONT_TALK|PLAYERBINDERROR|BINDZONEREPLY|DISMOUNTRESULT|GROUP_CANCEL|GUILD_DECLINE|SUMMON_CANCEL|PET_BROKEN|PET_UNLEARN_CONFIRM|QUEST_FORCE_REMOVE|QUESTUPDATE_FAILED|CHANGEPLAYER_DIFFICULTY_RESULT|CHARACTER_PROFILE_REALM_CONNECTED/.test(name),
-    why: "Отказы, у которых в клиенте есть своё окно или своя строка: «вы не в группе», «этот NPC "
-      + "с вами не говорит», «привязка не удалась». Ядро почти везде отвечает системным "
-      + "сообщением в чат — оно короче в написании и одинаково для всех отказов сразу.",
+    why: "Refusals that have a window or a line of their own in the client: \"you are not in a group\", "
+      + "\"this NPC will not talk to you\", \"binding failed\". The core answers almost everywhere with a "
+      + "system message in chat, which is shorter to write and the same for every refusal.",
   },
   {
     // Named one by one on purpose. A `() => true` here would make this the bucket every future
     // dead opcode silently falls into, and the whole value of this file is that it cannot happen.
-    title: "Уточнения, о которых ядро молчит",
+    title: "Details the core is silent about",
     match: (name) => SILENT.has(name),
-    why: "Последняя группа, и признак у неё отрицательный: ядро просто не сообщает об этом ничего "
-      + "и полагается на то, что клиент увидит результат в полях обновления или в следующем "
-      + "пакете. Тряска камеры, открытие контейнера, «с трупа сняли шкуру», поворот объекта по "
-      + "запросу, карта зоны — всё это клиент 3.3.5 умеет и ни разу не получает.",
+    why: "The last group, and what marks it is negative: the core simply reports nothing about these and "
+      + "relies on the client seeing the result in update fields or in the next packet. A camera shake, "
+      + "an opened container, a skinned corpse, an object's rotation on request, a zone map: the 3.3.5 "
+      + "client can handle all of it and never receives any.",
   },
 ];
 
@@ -195,35 +196,34 @@ function render(grouped, total, liveCount) {
     return `## ${family.title} (${family.opcodes.length})\n\n${family.why}\n\n${list}\n`;
   }).join("\n");
 
-  return `# Мёртвые входящие опкоды
+  return `# Dead inbound opcodes
 
-Создаётся `+ "`tools/generate-dead-opcodes.mjs`" + `. Не редактировать руками — правьте таблицу семейств в самом генераторе.
+Generated by `+ "`tools/generate-dead-opcodes.mjs`" + `. Do not edit by hand: change the table of families in the generator itself.
 
-Это явный список того, чего клиент **не** обрабатывает, и почему это не работа, а факт об этой
-сборке ядра.
+This is the explicit list of what the client does **not** handle, and of why that is not work left
+undone but a fact about this build of the core.
 
-Всего объявлено входящих: **${total + liveCount}**. Живых: **${liveCount}** — все обработаны.
-Мёртвых: **${total}**.
+Inbound opcodes declared: **${total + liveCount}**. Live: **${liveCount}**, all of them handled.
+Dead: **${total}**.
 
-Обоснование у всех мёртвых одно и то же, и оно измеряется заново на каждом запуске
-\`npm run protocol:generate\`: опкод объявлен в \`Opcodes.h\`, диспетчеризован в \`Opcodes.cpp\` и
-**не назван больше нигде** — ни в одном из примерно 1400 исходников ядра вне этих двух файлов.
-Значит, эта сборка не может его собрать, а клиент этой сборки — получить.
+The grounds are the same for every dead one and are measured again on each run of
+\`npm run protocol:generate\`: the opcode is declared in \`Opcodes.h\`, dispatched in \`Opcodes.cpp\` and
+**named nowhere else**, in none of the roughly 1400 sources of the core outside those two files.
+So this build cannot construct it, and a client of this build cannot receive it.
 
-Обратное неверно и стоило нам целого семейства: «сервер не принимает опкод от клиента» не значит
-«сервер его не отправляет». Двадцать два \`MSG_\` объявлены \`Handle_NULL\` и всё равно строятся
-ядром; отчёт читал отказ как отсутствие и не видел их. Поэтому признак смерти здесь — отсутствие
-ссылки, а не статус обработчика.
+The reverse is not true, and that cost us a whole family: "the server does not accept the opcode from a
+client" does not mean "the server does not send it". Twenty-two \`MSG_\` opcodes are declared
+\`Handle_NULL\` and are built by the core all the same; the report read the refusal as absence and did not
+see them. That is why the sign of death here is the absence of a reference and not the handler's status.
 
-Ловушка ровно одна, и она в другую сторону: скан ищет имя по \`.cpp\` и \`.h\` и **не отличает
-комментарий от кода**. Закомментированное упоминание делает опкод «живым». Так вышло с
-\`SMSG_PET_GUIDS\` и с четырьмя из семейства \`MSG_MOVE_*\` — они названы в клиенте и не разбираются,
-потому что разбирать нечего. Смещение сознательное: ложное «живо» стоит одной строки реестра,
-ложное «мертво» — игрока, застывшего на месте у соседей на экране.
+There is exactly one trap, and it works the other way: the scan looks for the name in \`.cpp\` and \`.h\`
+files and **does not tell a comment from code**. A commented-out mention makes an opcode "live". That
+happened to \`SMSG_PET_GUIDS\` and to four of the \`MSG_MOVE_*\` family: the client names them and does not
+parse them, because there is nothing to parse. The bias is deliberate: a false "live" costs one line in
+the registry, a false "dead" costs a player frozen in place on the screens of those around them.
 
-Ниже — разбивка по семействам. Каждое семейство объясняет, зачем опкод вообще существует и почему
-его здесь нет. Опкод, не попавший ни в одно семейство, роняет генератор: список, в который можно
-что-то тихо добавить, никто не читает.
+The families follow. Each explains why the opcode exists at all and why it is absent here. An opcode
+that belongs to no family fails the generator: nobody reads a list that things can quietly be added to.
 
 ${sections}`;
 }

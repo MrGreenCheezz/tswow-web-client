@@ -3,7 +3,7 @@
  *
  * `SMSG_LFG_QUEUE_STATUS` carries every wait in seconds (`int32`, LFGHandler.cpp:464-474; the time
  * in queue is `currTime - joinTime`, LFGQueue.cpp:596): the native panel divided them by 60000 as
- * if they were milliseconds and always printed «0 мин». Stock (LFDFrame.lua:1133-1143): the time in
+ * if they were milliseconds and always printed «0 мин» (0 min). Stock (LFDFrame.lua:1133-1143): the time in
  * queue is `TIME_IN_QUEUE` with `SecondsToTime(elapsed)` from a minute on and
  * `LESS_THAN_ONE_MINUTE` before it; a wait is `TIME_UNKNOWN` at -1, else `SecondsToTime(wait, false,
  * false, 1)` — one abbreviated unit (UIParent.lua:2271-2325).

@@ -27,11 +27,11 @@ const SPELL_ATTR0_DISABLED_WHILE_ACTIVE = 0x02000000;
 /**
  * `SPELL_ATTR0_ON_NEXT_SWING` and `_ON_NEXT_SWING_2`, which the core documents as handled
  * identically by server and client (SharedDefines.h:409, 417): the strike replaces the next melee
- * swing, and the tooltip's cast row says so («Следующая атака», `SPELL_ON_NEXT_SWING`).
+ * swing, and the tooltip's cast row says so («Следующая атака», next melee, `SPELL_ON_NEXT_SWING`).
  */
 const SPELL_ATTR0_ON_NEXT_SWING = 0x00000004;
 const SPELL_ATTR0_ON_NEXT_SWING_2 = 0x00000400;
-/** `SPELL_ATTR1_CHANNELED_1` and `_2` (SharedDefines.h:446, 450): «Потоковое» on the cast row. */
+/** `SPELL_ATTR1_CHANNELED_1` and `_2` (SharedDefines.h:446, 450): «Потоковое» (channeled) on the cast row. */
 const SPELL_ATTR1_CHANNELED_1 = 0x00000004;
 const SPELL_ATTR1_CHANNELED_2 = 0x00000040;
 /** `SPELL_ATTR2_AUTOREPEAT_FLAG`: the spell occupies the ranged repeat container. */
@@ -133,18 +133,18 @@ export interface SpellMetadata {
   description: string;
   /**
    * `AuraDescription_lang`: what the 3.3.5 client shows on a buff or debuff's tooltip, which is
-   * not the cast description. «Боевой крик» (6673) casts as «Воин издает боевой крик, увеличивающий
-   * силу атаки всех участников группы…» and sits on the buff bar as «Сила атаки увеличена на $s1.».
+   * not the cast description. Battle Shout (6673) casts as "The warrior shouts, increasing the
+   * attack power of all party members…" and sits on the buff bar as "Attack power increased by $s1.".
    * Measured on this dataset: 17,443 of 72,029 rows carry one and 13,553 of those differ from the
    * description. Empty where the row has none; absent from a gateway older than the browser's
    * v=13 key, which the browser reads as «use the description».
    */
   auraDescription?: string;
-  /** `SPELL_ATTR0_ON_NEXT_SWING` or `_2` (434 rows, «Удар героя» among them): «Следующая атака». */
+  /** `SPELL_ATTR0_ON_NEXT_SWING` or `_2` (434 rows, Heroic Strike among them): «Следующая атака» (next melee). */
   onNextSwing?: boolean;
   /**
-   * `SPELL_ATTR1_CHANNELED_1` or `_2`: «Потоковое». 1,961 rows, 1,745 of them with a cast time of 0
-   * — «Чародейские стрелы» (5143) is one — which is why `castTime` alone read them as instant.
+   * `SPELL_ATTR1_CHANNELED_1` or `_2`: «Потоковое» (channeled). 1,961 rows, 1,745 of them with a cast time of 0
+   * — Arcane Missiles (5143) is one — which is why `castTime` alone read them as instant.
    */
   channeled?: boolean;
   iconId: number;
@@ -174,7 +174,7 @@ export interface SpellMetadata {
   requiredTargetMask?: SpellRequiredTargetMask;
   requiredTargetMode?: SpellRequiredTargetMode;
   /**
-   * OPEN_LOCK (33) with ImplicitTargetA 26, TARGET_GAMEOBJECT_ITEM_TARGET: «Взлом замка» (1804), the
+   * OPEN_LOCK (33) with ImplicitTargetA 26, TARGET_GAMEOBJECT_ITEM_TARGET: Pick Lock (1804), the
    * lock picks and the keys — 19 rows on this dataset, all with Targets 0. The original client ORs
    * TARGET_FLAG_GAMEOBJECT_ITEM into the pending mask for that implicit target (Wow.exe 0x00809610),
    * so its cursor takes a carried item or a game object (0x0080bc80). Since the browser's `v=14`.
@@ -196,7 +196,7 @@ export interface SpellMetadata {
   debuffType?: string;
   /**
    * The name the aura tooltip writes right of the aura's title (Wow.exe 0x00625350, `SetUnitAura`):
-   * the `SpellDispelType.dbc` row's localised `Name` («Магия», «Проклятие», «Исступление»…) when
+   * the `SpellDispelType.dbc` row's localised `Name` («Магия» magic, «Проклятие» curse, «Исступление» enrage…) when
    * DispelType is not 0 and the row's `ImmunityPossible` is set. Absent otherwise. Since `v=15`.
    */
   dispelName?: string;
@@ -268,8 +268,8 @@ export interface SpellMetadata {
   /**
    * `ManaCostPct`, a percentage of the caster's base power — and in 3.3.5 it is how a caster's
    * spell is priced at all. Measured on this dataset: of the 7,369 spells that reach the book,
-   * **6,728 have `ManaCost = 0`, and 1,543 of those carry a non-zero `ManaCostPct`** («Огненный
-   * шар» rank 1 is 8%, rank 16 is 19%, «Кара» 9%, «Малое исцеление» 16%). Without this column the
+   * **6,728 have `ManaCost = 0`, and 1,543 of those carry a non-zero `ManaCostPct`** (Fireball
+   * rank 1 is 8%, rank 16 is 19%, Smite 9%, Lesser Heal 16%). Without this column the
    * cost line is missing from every spell a mage, a priest, a warlock, a druid or a shaman owns.
    *
    * The base it multiplies is the caster's, not the spell's: `Spell::CalcPowerCost` takes
@@ -285,7 +285,7 @@ export interface SpellMetadata {
   cooldownStartedOnEvent: boolean;
   /**
    * The level the spell itself is written for — `SpellLevel`, not `BaseLevel` and not the level a
-   * trainer asks for. It orders a rank chain: «Огненный шар» runs 1, 6, 12, 18 … 78 across its
+   * trainer asks for. It orders a rank chain: Fireball runs 1, 6, 12, 18 … 78 across its
    * sixteen ranks, and the ranks are the only thing in the table that says which of two rows with
    * the same name is the later one.
    */
@@ -295,7 +295,7 @@ export interface SpellMetadata {
    * talent's «affects your Fire spells» is matched against. Carried here because the book has no
    * other way to tell two spells of the same name apart from two ranks of one spell: `SpellChain`
    * does not exist in 3.3.5a, and `SkillLineAbility.SupercededBySpell` is filled on 1,059 of
-   * 10,220 rows — none of the sixteen «Огненный шар» rows among them.
+   * 10,220 rows — none of the sixteen Fireball rows among them.
    */
   spellClassSet: number;
   spellClassMask: number[];
@@ -505,7 +505,7 @@ const TARGET_GAMEOBJECT_ITEM_TARGET = 26;
 
 /**
  * `itemOrObject`: an OPEN_LOCK effect whose ImplicitTargetA is TARGET_GAMEOBJECT_ITEM_TARGET — the
- * 19 rows of this dataset («Взлом замка» 1804, the picks 491/857/10165/10166, the keys 19646…). «Открывание»
+ * 19 rows of this dataset (Pick Lock 1804, the picks 491/857/10165/10166, the keys 19646…). «Открывание» (Opening)
  * (3365, 21651: target 23) is the object-click autocast and gets no cursor.
  */
 export function opensLockOnItemOrObject(effects: readonly number[], implicitTargetA: readonly number[]): boolean {

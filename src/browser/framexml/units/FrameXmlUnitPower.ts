@@ -24,7 +24,7 @@ import type { WorldObjectState } from "../../../world/WorldState.js";
  * Why it matters: stock AlternatePowerBar.lua:62 shows PlayerFrameAlternateManaBar (the druid's
  * mana in a form) while `UnitPowerType(unit) ~= 0 and UnitPowerMax(unit, 0) ~= 0`, and fills it
  * with `UnitPower(unit, 0)`. Answered without the type, a rogue's UnitPowerMax("player", 0) was its
- * 100 energy: a blue «Мана» bar appeared under the energy bar and moved like energy. The real
+ * 100 energy: a blue «Мана» (mana) bar appeared under the energy bar and moved like energy. The real
  * UNIT_FIELD_MAXPOWER1 of a class without mana is 0 (Player::UpdateMaxPower, StatSystem.cpp:472).
  *
  * 3.41 (11.11, `.runtime/re-2026-11-11/api4/d1.c`): UnitPower (0x0060ed40, not UnitPowerMax 0x0060ef40)

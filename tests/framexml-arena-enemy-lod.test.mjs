@@ -294,7 +294,7 @@ test("a failed load stays silent: no dialog, no second attempt", { skip }, async
     seam.arena.tick();
     await settle(() => false, 5);
     assert.equal(run.addonReads().length, reads, "demoted for good: nothing is read again");
-    assert.equal(run.messages(), "", "no «Ошибка загрузки» dialog");
+    assert.equal(run.messages(), "", "no «Ошибка загрузки» (loading error) dialog");
     assert.match(run.warnings.join("\n"), /Blizzard_ArenaUI/);
   } finally {
     run.close();

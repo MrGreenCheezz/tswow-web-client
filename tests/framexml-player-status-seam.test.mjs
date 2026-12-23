@@ -244,7 +244,7 @@ test("UnitIsAFK/UnitIsDND: a player in view by its flags, a party member out of 
   assert.deepEqual(call("UnitIsAFK", "target"), [], "a creature has no PLAYER_FLAGS");
   assert.deepEqual(call("UnitIsDND", "target"), []);
 
-  // Анна is in the group list but not in view: only SMSG_PARTY_MEMBER_STATS' status byte says.
+  // «Анна» is in the group list but not in view: only SMSG_PARTY_MEMBER_STATS' status byte says.
   world.group = group({ members: [member(0x21n, "Анна"), member(0x22n, "Борис")] });
   world.partyStats.set(0x21n, { guid: 0x21n, flags: 0, status: MEMBER_STATUS_AFK });
   world.partyStats.set(0x22n, { guid: 0x22n, flags: 0, status: MEMBER_STATUS_DND });

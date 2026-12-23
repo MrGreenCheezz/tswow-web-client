@@ -162,7 +162,7 @@ export interface ScatterOptions {
    * three per chunk (`:1864-1865`), so its own number is a budget rather than a reading, and its
    * grass path uses the density as a yes-or-no only (`src/pipeline/grass_terrain.cpp:106`).
    *
-   * So the per-cell reading is the default, the per-chunk one is «Густая трава» turned off, and
+   * So the per-cell reading is the default, the per-chunk one is "Dense grass" («Густая трава») turned off, and
    * thirty seconds in Elwynn settles it: a field of clumps you can walk through is the first, a
    * lawn with no ground showing (or a frame that collapses) is the second.
    */

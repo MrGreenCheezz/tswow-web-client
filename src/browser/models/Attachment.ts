@@ -249,7 +249,7 @@ function mountSeatGuess(wvm: WvmModel): number {
  * back. Written once, and as a pair, because the failure mode of getting one of them without the
  * other is a giant on a normal horse or the reverse — and both look deliberate.
  *
- * Neither argument can be zero: the gateway clamps a display scale to 0.01…50, and П1's
+ * Neither argument can be zero: the gateway clamps a display scale to 0.01…50, and P-1's
  * `unitObjectScale` clamps the wire's own multiplier the way `Unit::RecalculateObjectScale` does.
  */
 export function mountNesting(unitScale: number, mountScale: number): { mount: number; rider: number } {

@@ -164,7 +164,7 @@ test("stock AmmoSlot and bags over the live seam: CMSG_SET_AMMO out, PLAYER_AMMO
     assert.deepEqual(failures(), [], "PLAYER_AMMO_ID delivered");
 
     // The hover: PaperDollItemSlotButton_OnEnter asks GameTooltip:SetInventoryItem("player", 0), and
-    // only a refusal falls back to the slot's own «Боеприпасы» label.
+    // only a refusal falls back to the slot's own «Боеприпасы» (Ammo) label.
     const hover = boot.vm.execute(`
       PaperDollItemSlotButton_OnEnter(CharacterAmmoSlot)
       __tip = GameTooltipTextLeft1:GetText()

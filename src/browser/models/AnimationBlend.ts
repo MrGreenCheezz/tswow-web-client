@@ -1,5 +1,5 @@
 // 03.11 (6.33): how Wow.exe 3.3.5a 12340 mixes two clips, measured off its own bone palette, frame by frame, to 0.1° on
-// HumanMale (docs/implementation/anim-blends.ru.md):
+// HumanMale (docs/implementation/anim-blends.md):
 //
 // * the weight of the incoming clip is 3x² − 2x³ of x = time / the incoming clip's blend time, not a straight line;
 // * the outgoing clip's clock keeps running under the blend, and the incoming one starts from zero;

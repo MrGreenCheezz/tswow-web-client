@@ -1,4 +1,4 @@
-// 03.11 (6.16в, 6.34): a unit's clips as Wow.exe chooses them. The table finds an animation's sequence (0x00832ab0), a start draws a
+// 03.11 (6.16c, 6.34): a unit's clips as Wow.exe chooses them. The table finds an animation's sequence (0x00832ab0), a start draws a
 // variation by frequency and how many times over it runs (0x00826b00), and a loop draws again at its end. Measured on the stand:
 // RidingHorse's JumpStart runs 467 ms, its second record; HumanMale's Stand plays its 3.4 % fidget on cycle boundaries.
 import assert from "node:assert/strict";

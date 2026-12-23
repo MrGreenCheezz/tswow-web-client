@@ -2,7 +2,7 @@
 // has already compiled gets that program back, with no `onBeforeCompile` and with the uniforms of the material's LAST compile
 // (`materialProperties.uniforms`). So a hook whose key turns over at run time must put its uniforms into every compile, drawn or
 // not: kept to the "on" compile, on → off → on left the reused program uploading nothing to them. That was the owner's report:
-// the buildings' relief «порой» gone after a setting or the lighting level was flipped, until the materials were rebuilt.
+// the buildings' relief "at times" gone after a setting or the lighting level was flipped, until the materials were rebuilt.
 // What this does NOT prove: what a driver draws; `bench/lookdev.mjs --flip wmoRelief=false --flip wmoRelief=true` does.
 
 import assert from "node:assert/strict";
@@ -76,7 +76,7 @@ test("the buildings' relief: on, off, on — the reused program still finds its 
     assert.equal(again.program, on.program);
     assert.equal(again.uniforms.wmoRelief?.value.image.width, 4, "the map");
     assert.ok(again.uniforms.wmoReliefOn?.arrived, "the switch");
-    assert.equal(again.uniforms.reliefStrength, RELIEF_STRENGTH, "«Сила объёма»");
+    assert.equal(again.uniforms.reliefStrength, RELIEF_STRENGTH, "'Volume strength' («Сила объёма»)");
     material.dispose();
   } finally {
     setWmoReliefActive(false);
@@ -104,7 +104,7 @@ test("the ground's relief: on, off, on — the reused program still finds its ma
   const again = draw();
   assert.equal(again.compiled, 2);
   assert.equal(again.uniforms.splatRelief?.value, relief);
-  assert.equal(again.uniforms.reliefStrength, RELIEF_STRENGTH, "«Сила объёма»");
+  assert.equal(again.uniforms.reliefStrength, RELIEF_STRENGTH, "'Volume strength' («Сила объёма»)");
 });
 
 test("a room's lamps: on, off, on — the reused program still finds the lamps", () => {

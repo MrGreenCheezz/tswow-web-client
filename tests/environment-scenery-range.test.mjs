@@ -205,7 +205,7 @@ test("over the real Elwynn forest the canopy is drawn to its leash from the air"
   assert.ok(scenery.length < ENVIRONMENT_SCENERY_BUDGET, `the quota is a safety net (${scenery.length})`);
 });
 
-test("«Дальность прорисовки объектов» is the stock environmentDetail slider in percent, pushed to the renderer", async () => {
+test("'Object draw distance' («Дальность прорисовки объектов») is the stock environmentDetail slider in percent, pushed to the renderer", async () => {
   const definition = SETTING_DEFINITIONS.find(({ id }) => id === "objectDistance");
   assert.deepEqual([definition?.group, definition?.fallback, definition?.min, definition?.max, definition?.step],
     ["Графика", 100, ENVIRONMENT_DETAIL_MIN * 100, ENVIRONMENT_DETAIL_MAX * 100, 25]);

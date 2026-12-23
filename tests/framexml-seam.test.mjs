@@ -312,7 +312,7 @@ test("the action bar vertical runs on the client's own corpus", withClient, asyn
   const cooldown = frame("ActionButton10Cooldown");
   assert.ok(cooldown, "the Cooldown widget exists");
   assert.equal(cooldown.visible, true, "CooldownFrame_SetTimer showed it");
-  assert.equal(cooldown.cooldown.duration, 60, "Блок щитом's own recovery time, in seconds");
+  assert.equal(cooldown.cooldown.duration, 60, "Shield Block's own recovery time, in seconds");
   assert.ok(cooldown.cooldown.start > 0);
   assert.equal(frame("ActionButton1Cooldown").visible, false, "and hid the ones with no cooldown");
 

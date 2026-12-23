@@ -12,7 +12,7 @@ import { WorldClient } from "../dist/code/world/WorldClient.js";
 
 // ── mirror-image.test.mjs
 {
-// 6.11б (line A7a, slice H, 05.10): SMSG_MIRRORIMAGE_DATA. TrinityCore SpellHandler.cpp:607-800 answers
+// 6.11b (line A7a, slice H, 05.10): SMSG_MIRRORIMAGE_DATA. TrinityCore SpellHandler.cpp:607-800 answers
 // CMSG_GET_MIRRORIMAGE_DATA (0x401, a u64 guid) with guid, displayId, race, gender, class, skin, face,
 // hair, hair colour, facial hair, guild id and eleven ItemDisplayInfo ids in the order HEAD, SHOULDERS,
 // BODY, CHEST, WAIST, LEGS, FEET, WRISTS, HANDS, BACK, TABARD (CreatureOutfit.h, the player branch and
@@ -30,7 +30,7 @@ function reply({ guid = 0xf130000000000042n, displayId = 49, race = 1, gender = 
   return bytes;
 }
 
-test("6.11б the 68-byte reply: every field where TrinityCore writes it", () => {
+test("6.11b the 68-byte reply: every field where TrinityCore writes it", () => {
   const data = parseMirrorImageData(reply({ items: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], guild: 77 }));
   assert.equal(data.guid, 0xf130000000000042n);
   assert.deepEqual([data.displayId, data.race, data.gender, data.classId, data.skin, data.face, data.hair,
@@ -38,11 +38,11 @@ test("6.11б the 68-byte reply: every field where TrinityCore writes it", () => 
   assert.deepEqual(data.equipmentDisplayIds, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
 });
 
-test("6.11б the request is the bare guid", () => {
+test("6.11b the request is the bare guid", () => {
   assert.deepEqual([...buildGetMirrorImageData(0x0102030405060708n)], [8, 7, 6, 5, 4, 3, 2, 1]);
 });
 
-test("6.11б the eleven words become worn items; BACK is word 9 and TABARD word 10, empty words drop", () => {
+test("6.11b the eleven words become worn items; BACK is word 9 and TABARD word 10, empty words drop", () => {
   const worn = mirrorImageEquipment([100, 0, 0, 104, 0, 0, 0, 0, 0, 109, 110]);
   assert.deepEqual(worn.map((item) => [item.slot, item.inventoryType, item.displayId]), [
     [0, 1, 100], [4, 5, 104], [14, 16, 109], [18, 19, 110],
@@ -51,7 +51,7 @@ test("6.11б the eleven words become worn items; BACK is word 9 and TABARD word 
 
 // 13.10 6.11: Wow.exe asks once (0x00730100 → 0x00716f10, bit 0x20000 at CGUnit_C +0xa30) and never again
 // until answered — no timed retries; this was three tries five seconds apart.
-test("6.11б asked once per guid and display, and not again however long the answer takes", () => {
+test("6.11b asked once per guid and display, and not again however long the answer takes", () => {
   const sent = [];
   let now = 0;
   const images = new MirrorImages((guid) => sent.push(guid), () => now);
@@ -76,7 +76,7 @@ test("6.11б asked once per guid and display, and not again however long the ans
   assert.equal(images.get(guid, 49, 0), undefined, "the flag gone, the look is not applied");
 });
 
-test("6.11б a reply for another display is not worn, and the new display is asked about", () => {
+test("6.11b a reply for another display is not worn, and the new display is asked about", () => {
   const sent = [];
   const images = new MirrorImages((guid) => sent.push(guid), () => 0);
   images.receive(parseMirrorImageData(reply({ guid: 7n, displayId: 49 })));
@@ -88,7 +88,7 @@ test("6.11б a reply for another display is not worn, and the new display is ask
   assert.equal(images.get(7n, 49, 0), undefined);
 });
 
-test("6.11б the look: race, gender (not class), the five bytes, the worn list and the class", () => {
+test("6.11b the look: race, gender (not class), the five bytes, the worn list and the class", () => {
   const calls = [];
   const appearance = { body: [], geosets: [0], attached: [], hair: "", cloak: "" };
   const creatureModels = {
@@ -120,7 +120,7 @@ test("6.11б the look: race, gender (not class), the five bytes, the worn list a
 // ── mirror-image-review.test.mjs
 {
 /*
- * 05.10 review H of 6.11б (SMSG_MIRRORIMAGE_DATA). NPCBots carry UNIT_FLAG2_MIRROR_IMAGE from their
+ * 05.10 review H of 6.11b (SMSG_MIRRORIMAGE_DATA). NPCBots carry UNIT_FLAG2_MIRROR_IMAGE from their
  * template (bot_ai.cpp:445-451) and keep it in every form: a druid bot's bear form, a hexed or
  * polymorphed bot and the bot's "update visual" trick (spell 24753, SPELL_AURA_TRANSFORM to creature
  * 15219 for 500 ms, bot_ai.cpp:8710-8718) all move UNIT_FIELD_DISPLAYID off the character display,

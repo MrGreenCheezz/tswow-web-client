@@ -2,7 +2,7 @@
  * Sharing a quest with the party: `GetQuestLogPushable`, `QuestLogPushQuest` and the sharer's
  * lines for `MSG_QUEST_PUSH_RESULT`.
  *
- * Stock callers: `QuestLogFrame.lua:871` enables «Поделиться» by
+ * Stock callers: `QuestLogFrame.lua:871` enables «Поделиться» (share) by
  * `GetQuestLogPushable() and (GetNumPartyMembers() > 0 or GetNumRaidMembers() > 0)`,
  * `WatchFrame.lua:1089` asks with the watched quest's log index, and the button and the tracker menu
  * call `QuestLogPushQuest()`.

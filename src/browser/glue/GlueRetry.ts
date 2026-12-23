@@ -92,7 +92,7 @@ export interface LoadFailureScreenOptions {
   readonly heading?: string;
   /** What went wrong, as the failure said it. */
   readonly detail: string;
-  /** What «Повторить» does. `location.reload()` in the page: a half-built stage is not reusable. */
+  /** What "Retry" («Повторить») does. `location.reload()` in the page: a half-built stage is not reusable. */
   readonly onRetry: () => void;
   readonly document?: Document;
 }
@@ -141,8 +141,8 @@ export interface UnavailableScreenOptions {
 }
 
 /**
- * «Сервер недоступен» with a countdown, a «Повторить» button and an automatic retry every
- * `intervalMs` (10 s) — paused while the tab is hidden, so an abandoned tab does not poll forever.
+ * "Server unavailable" («Сервер недоступен») with a countdown, a "Retry" («Повторить») button and an automatic retry
+ * every `intervalMs` (10 s) — paused while the tab is hidden, so an abandoned tab does not poll forever.
  * Returns a function that stops it.
  */
 export function showGlueServerUnavailable(options: UnavailableScreenOptions): () => void {

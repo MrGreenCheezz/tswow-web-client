@@ -1,6 +1,6 @@
 // 6.24 (12.10): a hand that holds an item closes round it, as Wow.exe 3.3.5a 12340 closes it.
 //
-// Owner: «модели персонажей не держат оружие, рука расслабленная». Wow.exe hangs every hand item
+// Owner: "character models do not hold their weapons, the hand is relaxed". Wow.exe hangs every hand item
 // through one routine, 0x004eaa70 (reached from the hang 0x004eacd0: character select 0x004e4207, a
 // corpse 0x00705e7b, a creature's virtual items 0x00725177, a player's slots 0x0072de7b/0x0072b8e6).
 // Once the item model is on its point (0x00831630), point 1 calls 0x004e7700(model, 0) and point 2

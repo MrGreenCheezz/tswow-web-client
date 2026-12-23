@@ -18,7 +18,7 @@ import { classSpellFamily } from "./UnitSnapshot.js"; // 3.43 (11.11)
  * 12.10: the description context of a live session — the active player Wow.exe's writer reads
  * (SpellTextPlayer.ts), the rows already fetched, and the hearthstone's area for `$z`. One builder
  * for every surface that writes a spell description (the spellbook, the stock tooltips, an item's
- * «Использование:» line, the trade skill window), so none of them falls back to Wow.exe's
+ * «Использование:» (use) line, the trade skill window), so none of them falls back to Wow.exe's
  * «no active player» rules while a player is in the world.
  */
 

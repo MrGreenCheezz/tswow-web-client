@@ -90,7 +90,7 @@ export const COMPARISON_GRAPHICS_OVERRIDES: Readonly<SettingValues> = Object.fre
   autoQuality: false,
   // 05.10-7.20: the reference install runs extShadowQuality 5, so the comparison frame has shadows
   // (the earlier reading "shadowLevel=0" was the old key). Quality 1/2 add this renderer's own warm/
-  // cool grade, so the profile takes level 3 «сравнение»: the classic frame plus quality 1's pass.
+  // cool grade, so the profile takes level 3 "comparison" («сравнение»): the classic frame plus quality 1's pass.
   // objectDistance 150 and grassRadius 140 are the same file's environmentDetail and groundEffectDist.
   ...comparisonOverridesFromConfigValues(COMPARISON_CONFIG_WTF),
   characterAtlasAnisotropy: false,
@@ -103,7 +103,8 @@ export const COMPARISON_GRAPHICS_OVERRIDES: Readonly<SettingValues> = Object.fre
   experimentalLootBeams: false, // 26.10
   experimentalWmoRelief: false, // 22.10 (7.47 stage 2)
   experimentalModelRelief: false, // 23.10 (7.47 stage 3)
-  // 24.10 (7.47) neutral: the three relief leaves are off above, so this only pins «Сила объёма» to its default.
+  // 24.10 (7.47) neutral: the three relief leaves are off above, so this only pins "Volume strength" («Сила объёма») to
+  // its default.
   reliefStrength: 100,
   experimentalWaterFresnel: false,
   experimentalWaterMicroWaves: false,

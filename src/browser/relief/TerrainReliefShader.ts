@@ -6,7 +6,8 @@ import {
 } from "./ReliefStrength.js"; // 24.10 (7.47)
 
 /**
- * 22.10 (7.47): «Объём земли» — parallax occlusion mapping and derived normals on the splatted ground.
+ * 22.10 (7.47): "Ground volume" («Объём земли») — parallax occlusion mapping and derived normals on the splatted
+ * ground.
  *
  * The ground textures' relief maps (`TerrainReliefDerive.ts`: RG normal, B height, one layer per
  * splat layer, the same slots) are marched along the view ray in the texture's own tangent space,
@@ -105,7 +106,7 @@ export function setTerrainSplatRelief(
     binding.previousCompile.call(material, shader, renderer);
     shader.uniforms["splatRelief"] = binding.relief;
     // 04.11 (7.64): in every compile, as `splatRelief`: three reuses this material's "on" program under the uniforms of its last compile.
-    shader.uniforms[RELIEF_STRENGTH_UNIFORM] = RELIEF_STRENGTH; // 24.10 (7.47): «Сила объёма», one value for every program
+    shader.uniforms[RELIEF_STRENGTH_UNIFORM] = RELIEF_STRENGTH; // 24.10 (7.47): "Volume strength" («Сила объёма»), one value for every program
     if (!binding.active) return;
     injectTerrainRelief(shader);
   };

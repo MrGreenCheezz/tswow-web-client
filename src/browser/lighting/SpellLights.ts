@@ -1,5 +1,5 @@
 /**
- * 23.10 (6.27): light from spell effects — the enhanced profile's «Живые эффекты заклинаний».
+ * 23.10 (6.27): light from spell effects — the enhanced profile's "Living spell effects" («Живые эффекты заклинаний»).
  *
  * A fireball or a seal's flash lights what is around it through the same fixture-light path the 7.36
  * cinematic lamps use (`LocalLightSelection`, `WORLD_LIGHT_BODY`): no new pass, no shader variant. Wow.exe
@@ -13,7 +13,7 @@
  * keeps a flickering emitter from strobing the street. At most `SPELL_LIGHT_LIMIT` lights at once, the
  * brightest ones.
  *
- * 26.10 (owner: «множество вспышек выглядит как светошоу»): a crowd hitting one monster gave every impact a
+ * 26.10 (owner: "a lot of flashes look like a light show"): a crowd hitting one monster gave every impact a
  * light of its own, each rising from nothing in a tenth of a second while the brightest two swapped places — a
  * strobe. Impacts and held effects within `SPELL_LIGHT_GATHER` yards of each other are now one light: their
  * intensities combine as coverages do (1 − Π(1 − i/peak)), so ten hits are no brighter than one saturated

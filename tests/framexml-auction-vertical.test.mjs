@@ -252,7 +252,7 @@ test("item names take their quality colour: browse and bid rows and the sell slo
     world.deliverList();
     assert.equal(tinted("BrowseButton", "list", 8, "BrowseScrollFrame"), "1;1;1;1;1;1;2;2",
       "quality up: six common lots, then the uncommon ones in green");
-    // The Bids tab with an uncommon lot (Тигровый глаз).
+    // The Bids tab with an uncommon lot («Тигровый глаз», Tigerseye).
     world.deliverBidder({ searchDelay: 300, totalCount: 2, entries: [world.search({}).entries[4], world.search({}).entries[1]] });
     lua(boot, "AuctionFrameTab_OnClick(AuctionFrameTab2)", 0);
     assert.equal(tinted("BidButton", "bidder", 9, "BidScrollFrame"), "1;2");
@@ -279,13 +279,13 @@ test("browse: the filter tree, a search, bid and buyout behind their popups, pag
     world.deliverOwner();
     assert.deepEqual(lua(boot, "return AuctionFilterButton1:GetText(), AuctionFilterButton2:GetText(), AuctionFilterButton12:GetText(), AuctionFilterButton13:IsShown() and 1 or 0", 4),
       ["Оружие", "Доспехи", "Задания", 0]);
-    // Доспехи → Тканевые: the subclass rows, then the Cloth slot rows with Back last.
+    // «Доспехи» → «Тканевые» (Armor → Cloth): the subclass rows, then the Cloth slot rows with Back last.
     lua(boot, "AuctionFrameFilter_OnClick(AuctionFilterButton2) AuctionFrameFilter_OnClick(AuctionFilterButton4)", 0);
     const shown = lua(boot, `local out = {} for i = 1, 15 do local b = _G["AuctionFilterButton"..i] if b:IsShown() then out[#out + 1] = b:GetText() end end return table.concat(out, ";")`)[0]
       .replace(/\|c[0-9a-f]{8}/gi, "").replace(/\|r/g, "");
     assert.equal(shown, `Оружие;Доспехи;Разное;Тканевые;${lua(boot, `return INVTYPE_HEAD, INVTYPE_SHOULDER, INVTYPE_CHEST, INVTYPE_WAIST,
       INVTYPE_LEGS, INVTYPE_FEET, INVTYPE_WRIST, INVTYPE_HAND, INVTYPE_CLOAK`, 9).join(";")};Кожаные;Кольчужные`,
-    "Доспехи open, Тканевые open with its nine slots and Back last; the list scrolls past the fifteenth row");
+    "Armor open, Cloth open with its nine slots and Back last; the list scrolls past the fifteenth row");
     lua(boot, `for i = 1, 15 do local b = _G["AuctionFilterButton"..i] if b:IsShown() and b.type == "invtype" and b.index == 13 then AuctionFrameFilter_OnClick(b) end end`, 0);
     lua(boot, `BrowseName:SetText("плащ") BrowseMinLevel:SetText("10") IsUsableCheckButton:SetChecked(1) UIDropDownMenu_SetSelectedValue(BrowseDropDown, 2) AuctionFrameBrowse_Search()`, 0);
     assert.deepEqual(world.calls.at(-1), { kind: "search", search: {
@@ -361,7 +361,7 @@ test("Bids and Auctions tabs: statuses, a sell slot, the deposit, a multisell wi
     assert.deepEqual(lua(boot, `return AuctionsItemButtonName:GetText(), AuctionsItemButtonCount:GetText(), AuctionsStackSizeEntry:GetNumber(),
       AuctionsNumStacksEntry:GetNumber(), MoneyInputFrame_GetCopper(StartPrice), AuctionsCreateAuctionButton:IsEnabled(),
       AuctionsDepositMoneyFrame.staticMoney`, 7), ["Льняной материал", "47", 20, 1, 390, 1, 100]);
-    // «Максимум»: 20 × 2 of 47, and the deposit follows (the post-hook for OnTextChanged).
+    // «Максимум» (Max): 20 × 2 of 47, and the deposit follows (the post-hook for OnTextChanged).
     lua(boot, "AuctionsNumStacksMaxButton:Click()", 0);
     assert.deepEqual(lua(boot, "return AuctionsStackSizeEntry:GetNumber(), AuctionsNumStacksEntry:GetNumber(), AuctionsDepositMoneyFrame.staticMoney", 3),
       [20, 2, 156], "floor(5 × 13 × 40 / 100) × 6");
@@ -382,7 +382,7 @@ test("Bids and Auctions tabs: statuses, a sell slot, the deposit, a multisell wi
       [{ guid: 0x4000_0101n, count: 10 }], [{ guid: 0x4000_0101n, count: 10 }], [{ guid: 0x4000_0102n, count: 10 }],
     ]);
     assert.equal(lua(boot, "return AuctionsItemButtonName:GetText()")[0], "", "the slot is empty again");
-    // Cancel the linen lot Торвальд bid on: CANCEL_AUCTION with the 5% cut, then the request.
+    // Cancel the linen lot «Торвальд» bid on: CANCEL_AUCTION with the 5% cut, then the request.
     lua(boot, "AuctionsButton_OnClick(AuctionsButton2)", 0);
     assert.deepEqual(lua(boot, "return AuctionsCancelAuctionButton:IsEnabled(), AuctionFrameAuctions.cancelPrice", 2), [1, 13]);
     lua(boot, "AuctionsCancelAuctionButton:Click()", 0);

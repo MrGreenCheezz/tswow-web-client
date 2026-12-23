@@ -144,13 +144,13 @@ test("POP_OUT_CHAT on a whisper name opens a temporary chat window, docked and n
       frame.isDocked and 1 or 0, tab:IsShown() and 1 or 0, tab:GetText()`, 8);
   assert.deepEqual(popped, [1, 11, "Торвин", 1, "WHISPER", 1, 1, "Торвин"]);
   assert.equal(boot.errorCount, errors, `no Lua error (was floatingchatframe.lua:804): ${JSON.stringify(boot.errors.slice(-1))}`);
-  // Torvin's next whisper lands in his window and no longer in «Общий» (ChatFrame_ExcludePrivateMessageTarget).
+  // Torvin's next whisper lands in his window and no longer in «Общий» (General) (ChatFrame_ExcludePrivateMessageTarget).
   const counts = () => lua(boot, "return ChatFrame1:GetNumMessages(), ChatFrame11:GetNumMessages()", 2);
   const [general, whisper] = counts();
   boot.bridge.dispatchEvent("CHAT_MSG_WHISPER", "привет", "Торвин", "", "", "", "", 0, 0, "", 0, 7, "");
   assert.deepEqual(counts(), [general, whisper + 1]);
   boot.bridge.dispatchEvent("CHAT_MSG_WHISPER", "эй", "Бранд", "", "", "", "", 0, 0, "", 0, 8, "");
-  assert.deepEqual(counts(), [general + 1, whisper + 1], "another sender stays in «Общий»");
+  assert.deepEqual(counts(), [general + 1, whisper + 1], "another sender stays in «Общий» (General)");
   assert.equal(boot.errorCount, errors, `no Lua error: ${JSON.stringify(boot.errors.slice(-1))}`);
   // A second one grows the count again; the first is still in use.
   assert.deepEqual(lua(boot, `local frame = FCF_OpenTemporaryWindow("WHISPER", "Бранд", ChatFrame1, true)
@@ -158,7 +158,7 @@ test("POP_OUT_CHAT on a whisper name opens a temporary chat window, docked and n
   assert.equal(boot.errorCount, errors);
 });
 
-test("in a raid GetNumRaidMembers counts the player, and PlayerFrame shows its «Группа N»", withClient, async () => {
+test("in a raid GetNumRaidMembers counts the player, and PlayerFrame shows its «Группа N» (Group N)", withClient, async () => {
   const { boot, seam } = await shared();
   const errors = boot.errorCount;
   assert.deepEqual(lua(boot, "return GetNumRaidMembers(), PlayerFrameGroupIndicator:IsShown() and 1 or 0", 2), [0, 0]);

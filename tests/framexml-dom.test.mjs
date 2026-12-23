@@ -304,7 +304,7 @@ test("renderer resolves relative anchors when the host exposes layout rectangles
 });
 
 test("an anchor reaches a frame in another branch, because FrameXML's anchors are not parented", () => {
-  // The owner's login screen declares "Запомнить логин и пароль" inside an anonymous, sizeless
+  // The owner's login screen declares "Remember login and password" («Запомнить логин и пароль») inside an anonymous, sizeless
   // `<Frame>` (`AccountLogin.xml:631`) and anchors it to the checkbox two branches over. Measured
   // on the live corpus: 13 of its 853 cross-frame anchors point at a frame that is not inside the
   // anchored one's own parent. Walking up from the target alone never reaches that parent, and the
@@ -734,7 +734,7 @@ test("an anchor to a centre-anchored frame lands on where that frame is painted"
   // `left: 50%` plus `translateX(-50%)`, because the renderer does not know its width in advance —
   // and a transform does not move layout, so `offsetLeft` reports the pre-transform edge.
   //
-  // `RealmList.xml:340` anchors the header plate `point="TOP"` and `:352` anchors «Выбор мира»
+  // `RealmList.xml:340` anchors the header plate `point="TOP"` and `:352` anchors «Выбор мира» (Realm Selection)
   // `point="TOP" relativeTo="RealmListHeader"`: the title was placed against a centre half the
   // plate's 256 units too far right, and sat beside the notch instead of in it. `:147` anchors each
   // column's sort arrow `point="LEFT" relativeTo="$parentText" relativePoint="RIGHT"`, and the
@@ -1023,7 +1023,7 @@ test("frame strata order the screen, and a button's state texture fills the butt
   assert.equal(scene < ui, true, `LOW ${scene} must be under MEDIUM ${ui}`);
 
   // A state texture with neither anchors nor a size fills its button rather than drawing at the
-  // picture's own dimensions вЂ” measured at 747x219 over the login screen before this.
+  // picture's own dimensions — measured at 747x219 over the login screen before this.
   const normal = bridge.getFrame("Big").stateTextures.get("NORMAL");
   assert.ok(normal);
   assert.equal(normal.setAllPoints, true);
@@ -1105,7 +1105,7 @@ test("a button draws the one picture its state calls for, not all six at once", 
     ["NORMAL", "PUSHED", "DISABLED", "HIGHLIGHT"]);
 
   // Resting: the normal picture and nothing else. Measured on the owner's own chain, this is the
-  // whole of "чёрные кнопки без материала" — `Glue-Panel-Button-Highlight` is opaque (α 255 over
+  // whole of "black buttons without a material" — `Glue-Panel-Button-Highlight` is opaque (α 255 over
   // 100 % of its crop, mean RGB 22/3/0), and it used to be painted over every button, always.
   assert.equal(shown("NORMAL"), true);
   assert.equal(shown("PUSHED"), false);

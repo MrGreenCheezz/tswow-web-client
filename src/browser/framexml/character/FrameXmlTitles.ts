@@ -11,9 +11,9 @@
  * * `IsTitleKnown(i) ~= 0` is the test at :2605 — a number, never a boolean.
  * * `GetTitleName(i)` is the row by the player's sex (`Name1_lang` is the declined female form,
  *   filled where the language has one) with the `%s` name placeholder taken out, spaces and all:
- *   :2608 and :2680 `strtrim` exactly that leftover («Рядовой » → «Рядовой»). The placeholder is
- *   what `UnitPVPName` fills: «Рядовой Игрок», «Игрок, Чемпион Наару».
- * * `GetCurrentTitle()` is -1 for none: the picker's «Нет» row carries -1 (:2601) and choosing it
+ *   :2608 and :2680 `strtrim` exactly that leftover («Рядовой » → «Рядовой», "Private"). The placeholder is
+ *   what `UnitPVPName` fills: «Рядовой Игрок» (Private Player), «Игрок, Чемпион Наару» (Player, Champion of the Naaru).
+ * * `GetCurrentTitle()` is -1 for none: the picker's «Нет» (none) row carries -1 (:2601) and choosing it
  *   sends `SetCurrentTitle(-1)`; the core clears the field on anything it cannot wear
  *   (MiscHandler.cpp HandleSetTitleOpcode, «-1 at none»). CMSG_SET_TITLE carries an int32.
  * * KNOWN_TITLES_UPDATE when the known words or the catalog change, UNIT_NAME_UPDATE("player")
@@ -33,7 +33,7 @@ export const FRAMEXML_TITLE_EVENTS = Object.freeze({
 export const FRAMEXML_KNOWN_TITLE_WORDS = 6;
 /** `MAX_TITLE_INDEX` (Player.h): the mask the core refuses at and above. */
 export const FRAMEXML_MAX_TITLE_INDEX = 32 * FRAMEXML_KNOWN_TITLE_WORDS;
-/** What `GetCurrentTitle` answers for a bare name: the picker's «Нет» row (PaperDollFrame.lua:2601). */
+/** What `GetCurrentTitle` answers for a bare name: the picker's «Нет» (none) row (PaperDollFrame.lua:2601). */
 export const FRAMEXML_NO_TITLE = -1;
 const NAME_PLACEHOLDER = "%s";
 
@@ -162,7 +162,7 @@ export class FrameXmlTitleModel {
   }
 
   /**
-   * `UnitPVPName`: the name in the worn title's placeholder («Рядовой Игрок»), for any player
+   * `UnitPVPName`: the name in the worn title's placeholder («Рядовой Игрок», Private Player), for any player
    * object whose fields the caller read; the bare name without a title or a catalog.
    */
   displayName(name: string, wearer: FrameXmlTitleWearer): string {

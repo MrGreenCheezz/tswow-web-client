@@ -9,7 +9,7 @@ import {
 } from "../dist/code/browser/glue/GlueSavedPassword.js";
 
 /**
- * 12.10 — the owner's decision «стоит сохранять пароль»: the stock login screen's «remember» box
+ * 12.10 — the owner's decision "the password should be saved": the stock login screen's «remember» box
  * keeps the password of an accepted login beside the account name, and the screen gets it back.
  */
 

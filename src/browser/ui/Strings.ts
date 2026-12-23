@@ -1,5 +1,5 @@
 /**
- * The client's own words for the native interface (WORK_PLAN 4.10, М-A5-4).
+ * The client's own words for the native interface (WORK_PLAN 4.10, M-A5-4).
  *
  * `GlobalStrings.lua` of the dataset already says, in the realm's locale, most of what the native
  * panels spell out by hand. `nativeString` reads it through the generated table

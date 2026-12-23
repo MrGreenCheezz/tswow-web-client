@@ -1,5 +1,5 @@
 /**
- * Stock Blizzard_TokenUI — CharacterFrame's «Валюта» (TokenFrame, subframe id 5) and the backpack's
+ * Stock Blizzard_TokenUI — CharacterFrame's «Валюта» (currency) (TokenFrame, subframe id 5) and the backpack's
  * token strip (BackpackTokenFrame) — loaded on demand and fed by the currency model
  * (FrameXmlCurrency.ts).
  *
@@ -9,7 +9,7 @@
  * `TokenFrame_LoadUI()` (`UIParentLoadAddOn("Blizzard_TokenUI")`, UIParent.lua:312-313), then calls
  * `TokenFrame_Update()` and `BackpackTokenFrame_Update()` at once (MainMenuBar.lua:224-235). This
  * host's LoadAddOn only reports a state (FrameXmlAddonRuntime.ts), so that synchronous sequence would
- * put «Ошибка загрузки» in the error dialog and call a nil TokenFrame_Update. Instead:
+ * put «Ошибка загрузки» (load error) in the error dialog and call a nil TokenFrame_Update. Instead:
  *
  * 1. The model holds both events and says, through `onDemand`, when the player knows a currency.
  * 2. The owner loads the add-on (`boot.loadAddon`), and its TokenFrame replaces the inert

@@ -187,8 +187,8 @@ export function installFrameXmlFriendsRoutes(boot: Pick<FrameXmlBoot, "vm">, rou
  * And one module this client does not ship: RaidFrame_OnEvent calls `RaidFrame_LoadUI()` on every
  * RAID_ROSTER_UPDATE and on PLAYER_LOGIN in a raid (RaidFrame.lua:32, :36), which is
  * `UIParentLoadAddOn("Blizzard_RaidUI")` (UIParent.lua:280). The add-on runtime does not know that
- * load-on-demand module, so LoadAddOn answers false, "MISSING" and stock put «Ошибка загрузки
- * (Blizzard_RaidUI): Отсутствует» in the script-error dialog the first time the player was in a raid
+ * load-on-demand module, so LoadAddOn answers false, "MISSING" and stock put «Ошибка загрузки (Blizzard_RaidUI):
+ * Отсутствует» (load error: missing) in the script-error dialog the first time the player was in a raid
  * (measured over the canned raid). While LoadAddOn answers MISSING the load is skipped; any other
  * answer — the module registered, loaded, or failing for another reason — keeps the stock path.
  * LoadAddOn only reports status here (FrameXmlBoot), so the extra call starts no load.

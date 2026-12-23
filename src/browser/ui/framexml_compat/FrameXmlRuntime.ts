@@ -804,7 +804,7 @@ export class FrameXmlUiBridge implements FrameXmlUiApi {
     const autoTextWidth = frame.type === "FontString" && (!Number.isFinite(declaredWidth) || declaredWidth === 0);
     // A string with no height of its own is as tall as its text, as `GetStringHeight` already said:
     // `OpenMail_Update` stacks the attachment rows under `OpenMailAttachmentText:GetHeight()`
-    // (MailFrame.lua:612), and a 0 put «Забрать приложения:» 14 units low, under the letter button.
+    // (MailFrame.lua:612), and a 0 put «Забрать приложения:» (take attachments) 14 units low, under the letter button.
     const autoTextHeight = frame.type === "FontString" && (!Number.isFinite(declaredHeight) || declaredHeight === 0);
     return {
       width: width ?? (autoTextWidth ? this.measureText(frame) : Number.isFinite(declaredWidth) ? declaredWidth : 0),
@@ -1013,7 +1013,7 @@ export class FrameXmlUiBridge implements FrameXmlUiApi {
    * stock profession and trainer lists is `ClassTrainerSkillButtonTemplate`, a bare `<ButtonText>`
    * over `<NormalFont style="GameFontNormalLeft"/>` that Lua re-fonts per row
    * (`SetNormalFontObject(TradeSkillTypeColor[…].font)`, all `…Left`); with the label kept at its
-   * CENTER default the recipe names, the headings and the collapse-all «Все» were drawn centred.
+   * CENTER default the recipe names, the headings and the collapse-all «Все» (all) were drawn centred.
    */
   syncButtonLabelFont(frame: FrameXmlFrame, announce = true): boolean {
     const button = this.own(frame);
@@ -1811,7 +1811,7 @@ export class FrameXmlUiBridge implements FrameXmlUiApi {
         // A Button has one font string. A second `<ButtonText>` — the instance's, after its template's
         // (`TradeFrameTradeButton inherits="UIPanelButtonTemplate"` with `<ButtonText text="TRADE"/>`,
         // TradeFrame.xml:501-519) — describes that same string, so it is merged into it: measured on
-        // the MPQ vertical, 2 buttons drew their label twice («Обмен» over «Обмен») before this.
+        // the MPQ vertical, 2 buttons drew their label twice («Обмен», trade, over itself) before this.
         const existing = this.own(frame.stateTextures.get("BUTTONTEXT"));
         if (existing && existing.parent === frame) {
           this.mergeButtonText(existing, element);

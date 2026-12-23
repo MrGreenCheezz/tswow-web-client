@@ -460,7 +460,7 @@ test("06.11 (3.12): a carried item's link and tooltip name its random suffix (0x
   assert.deepEqual(seam.containerItemTooltip(0, 1)?.random, { id: -10, slots: [2804, 0, 0, 0, 0] });
 });
 
-/** The suffix rows the next tests name items with: -10 is «со знаком гориллы». */
+/** The suffix rows the next tests name items with: -10 is «со знаком гориллы» (of the Gorilla). */
 const GORILLA_TABLES = {
   property: () => undefined, points: () => undefined, enchantment: () => undefined,
   suffix: (id) => (id === 10 ? { name: "со знаком гориллы", enchantments: [0, 0, 0, 0, 0], allocation: [0, 0, 0, 0, 0] } : undefined),

@@ -2,10 +2,10 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { isolatedUi } from "./fixtures/isolated-ui.mjs";
 
-// 2.04 (г) / 1.28 part 1: the native talent window's «Сбросить». The core's MSG_TALENT_WIPE_CONFIRM
+// 2.04 (d) / 1.28 part 1: the native talent window's "Reset" («Сбросить»). The core's MSG_TALENT_WIPE_CONFIRM
 // handler keeps no pending state (SkillHandler.cpp:61-93): an answer naming a trainer in range resets
 // the talents and takes the money at once. So the button never sends on its own — it asks with the
-// quote the trainer sent (`WorldClient.talentWipeConfirm`), and only that question's «Принять» answers.
+// quote the trainer sent (`WorldClient.talentWipeConfirm`), and only that question's "Accept" («Принять») answers.
 const { PacketWriter } = await import("../dist/code/protocol/PacketWriter.js");
 const { OPCODES } = await import("../dist/code/generated/opcodes.js");
 const { UPDATE_FIELDS } = await import("../dist/code/generated/updateFields.js");
@@ -97,7 +97,7 @@ async function talentWindow() {
     },
   });
   ui.toggleTalentsWindow();
-  /** The header's «Сбросить»: the header is the panel body's first child. */
+  /** The header's "Reset" button («Сбросить»): the header is the panel body's first child. */
   const reset = () => panels[0].body.children[0].children
     .find((button) => button.children.some((part) => part.textContent === "Сбросить"));
   const sent = () => connection.sent.filter((packet) => packet.opcode === OPCODES.MSG_TALENT_WIPE_CONFIRM);
@@ -108,7 +108,7 @@ async function talentWindow() {
   };
 }
 
-test("without the trainer's quote «Сбросить» sends nothing, even with the trainer targeted and its gossip open", async () => {
+test("without the trainer's quote 'Reset' («Сбросить») sends nothing, even with the trainer targeted and its gossip open", async () => {
   const window = await talentWindow();
   try {
     window.world.targetGuid = TRAINER;
@@ -126,7 +126,7 @@ test("without the trainer's quote «Сбросить» sends nothing, even with 
   }
 });
 
-test("with the quote «Сбросить» asks with the price; only «Принять» answers, once, with the quote's guid and 8 bytes", async () => {
+test("with the quote 'Reset' («Сбросить») asks with the price; only 'Accept' («Принять») answers, once, with the quote's guid and 8 bytes", async () => {
   const window = await talentWindow();
   try {
     await window.push(new PacketWriter().u64(TRAINER).u32(50_000).toUint8Array());

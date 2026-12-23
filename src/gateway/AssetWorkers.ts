@@ -3,7 +3,7 @@ import { resolve } from "node:path";
 import { AssetWorker, type AssetWorkerJob } from "./AssetWorker.js";
 
 /**
- * The persistent generator workers of one gateway, by family (10.20, М-A10-1).
+ * The persistent generator workers of one gateway, by family (10.20, M-A10-1).
  *
  * `tools/asset-jobs.mjs` says which family a job belongs to; this side decides which families get a
  * worker at all (`ASSET_WORKERS`) and keeps one `AssetWorker` per worker. A family without one goes

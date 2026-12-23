@@ -92,7 +92,7 @@ const inside = (box) => [box.x + box.width / 2, box.y + box.height / 2];
 /** Six pixels off the left edge: outside the box, well inside the 12px slop. */
 const nearMiss = (box) => [box.x - 6, box.y + box.height / 2];
 
-test("Ж0.1 the player's own body is a click target, except from inside its own head", () => {
+test("ZH-0.1 the player's own body is a click target, except from inside its own head", () => {
   const self = unit(1n, { typeId: 4 });
   const scene = frame([self]);
   assert.equal(scene.pick(...inside(boxOf(self.position))), 1n,
@@ -106,7 +106,7 @@ test("Ж0.1 the player's own body is a click target, except from inside its own 
   }
 });
 
-test("Н3 one's own body stays clickable through the tightest squeeze a wall can make", () => {
+test("N-3 one's own body stays clickable through the tightest squeeze a wall can make", () => {
   // «I cannot select myself indoors» is the report this exists for, and the arithmetic that used
   // to cause it is gone rather than patched: with the camera hung on the character there is no
   // look-ahead left to run past them. This drives the real `SimpleScene.draw` down the whole range
@@ -130,7 +130,7 @@ test("Н3 one's own body stays clickable through the tightest squeeze a wall can
   }
 });
 
-test("Ж0.1 one's own box takes an exact click and never wins a near miss", () => {
+test("ZH-0.1 one's own box takes an exact click and never wins a near miss", () => {
   // The player stands in the middle of the screen on every frame. If its box joined the forgiving
   // pass, every click that missed a mob by a few pixels would be dragged home — the player would
   // attack themselves out of every near miss, which is worse than not being selectable at all.
@@ -149,7 +149,7 @@ test("Ж0.1 one's own box takes an exact click and never wins a near miss", () =
   assert.equal(scene.pick(...nearMiss(mobBox)), 2n);
 });
 
-test("Ж0.2 a unit the server marked unselectable is not in the hit list at all", () => {
+test("ZH-0.2 a unit the server marked unselectable is not in the hit list at all", () => {
   // Spell triggers, totem aura anchors and quest bunnies stand invisibly all over a zone. Plates
   // skip them and Tab skips them; only the click walked into them, and with a 12px slop they no
   // longer even had to be under the cursor to take it.
@@ -188,7 +188,7 @@ test("a spell dynamic object is a marker only in the Canvas fallback", () => {
     "a Corpse WebGL draws as its body needs no marker painted through it");
 });
 
-test("Ж0.2 the click mask is not Tab's, because 0x02 is the innkeeper", () => {
+test("ZH-0.2 the click mask is not Tab's, because 0x02 is the innkeeper", () => {
   // `UNIT_FLAG_NON_ATTACKABLE` — `UNIT_FLAG_SPAWNING` in the core — is worn by vendors, flight
   // masters, quest givers and anything mid-spawn. Tab is right to skip them; a click is not.
   assert.notEqual(UNIT_FLAGS_UNTARGETABLE & UNIT_FLAG_NON_ATTACKABLE, 0, "Tab does skip it");
@@ -199,7 +199,7 @@ test("Ж0.2 the click mask is not Tab's, because 0x02 is the innkeeper", () => {
   assert.equal(scene.pick(...inside(boxOf(vendor.position))), 2n);
 });
 
-test("Ж0.2 the forgiving pass resolves a tie the way the strict one does", () => {
+test("ZH-0.2 the forgiving pass resolves a tie the way the strict one does", () => {
   // Two mobs on one spawn point is an ordinary sight — a totem inside its owner, two patrols
   // meeting, a pet standing in its master. Their boxes are then bit-identical, so every point
   // outside is exactly the same distance from both and the tie-break decides the answer on its
@@ -220,7 +220,7 @@ test("Ж0.2 the forgiving pass resolves a tie the way the strict one does", () =
     "a click beside two stacked bodies has to select the same one a click on them would");
 });
 
-test("Ж0.2 an object the server marked unselectable is not a click target either", () => {
+test("ZH-0.2 an object the server marked unselectable is not a click target either", () => {
   // `gameObjectAction` has always refused `GO_FLAG_NOT_SELECTABLE`, and the hit list never knew.
   // So the empty collision hulls a city is full of could be picked, become the target and wear a
   // selection ring, and then silently refuse every interaction offered to them.

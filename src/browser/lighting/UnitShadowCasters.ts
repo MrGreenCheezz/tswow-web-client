@@ -1,5 +1,5 @@
-// 06.10-shadow (7.20, owner's live report 06.10 on level 3 «сравнение»: «тени очень любят прыгать …
-// пропадают и появляются резко»). Which units cast into the sun cascades, decided so that a shadow
+// 06.10-shadow (7.20, owner's live report 06.10 on level 3, "comparison" («сравнение»): "shadows really like to jump …
+// they disappear and appear abruptly"). Which units cast into the sun cascades, decided so that a shadow
 // does not come and go while nothing about its caster changed.
 //
 // Below every lighting level with a shadow pass the only per-frame casters are units (the scenery

@@ -215,7 +215,7 @@ test("the native prompts step aside for the stock popups but keep the completion
 });
 
 // 4.14: one server question, one prompt. The native finder window carries its own proposal box with
-// «Принять»/«Отклонить» (Windows.ts lfgAccept/lfgDecline), so while it is up the prompts panel does
+// "Accept"/"Decline" («Принять»/«Отклонить») (Windows.ts lfgAccept/lfgDecline), so while it is up the prompts panel does
 // not ask the same thing; closed, the next frame brings the question back here. The lines name the
 // dungeon and the battleground instead of their ids.
 test("the proposal is asked once beside the native finder, and the prompts name the dungeon and the battleground", () => {

@@ -252,7 +252,7 @@ export function cloudCoverThreshold(density: number): number {
 }
 
 /**
- * 05.10: ревью A7b-6. Whether another pass draws a sun at the renderer's own sun direction, so the
+ * 05.10: review A7b-6. Whether another pass draws a sun at the renderer's own sun direction, so the
  * client-placed sun quad must give way («one sun»). The classic radial shafts draw their source at
  * `godRaySunDirection` while their slider is up. 22.10 (7.30): under the cinematic chain no pass
  * draws a disc over the sky (`CinematicSky.ts`); the quad and its glare move there (`sunAt`).

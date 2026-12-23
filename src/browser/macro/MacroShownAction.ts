@@ -45,7 +45,7 @@ const SHOW = /^#show/i;
 const SHOW_TOOLTIP = /^#showtooltip/i;
 /** `reset=…` before a sequence's first entry. */
 const SEQUENCE_RESET = /^reset=\S+\s*/i;
-/** A rank in the name: `Огненный шар(Уровень 3)`. */
+/** A rank in the name: `Огненный шар(Уровень 3)` (Fireball, Rank 3). */
 const RANK = /\s*\([^)]*\)\s*$/;
 const DIGIT = /^[0-9]/;
 

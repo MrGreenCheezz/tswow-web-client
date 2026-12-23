@@ -136,7 +136,7 @@ test("the renderer wires the transport range, quota and WMO viewer into #updateG
   assert.deepEqual(callArguments(body, "transportWmoViewer").slice(0, 3), ["rendered.wmo.modelToWorld", "rendered.node", "player"]);
 });
 
-// 05.10: ревью 7.05 — a zeppelin's hull (transport_zeppelin.wmo, exterior group 77.8 × 37.9 × 55.8
+// 05.10: review 7.05 — a zeppelin's hull (transport_zeppelin.wmo, exterior group 77.8 × 37.9 × 55.8
 // yd, diagonal 102.9 < WMO_SHELL_FAR_MIN_DIAGONAL 120) kept the 250-yard near shell leash, so a
 // zeppelin admitted at 300–750 yards drew no room at all; whether it got the far leash depended on
 // the yaw it happened to be built at (its rotated box reaches 128.5 yd at 45°). A moving transport's

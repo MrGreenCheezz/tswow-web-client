@@ -1,4 +1,4 @@
-// "The archives do not hold this", said the one way every generator says it (10.20, М-A10-1).
+// "The archives do not hold this", said the one way every generator says it (10.20, M-A10-1).
 //
 // A generator run as its own process says it with an exit code, a generator run inside the
 // persistent worker (`tools/asset-worker.mjs`) with `missing: true` in its answer; either way the

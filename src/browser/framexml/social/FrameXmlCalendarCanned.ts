@@ -10,7 +10,7 @@
  * an event already past, a raid save that resets in four days, and four holidays — Brewfest and the
  * weekly fishing contest from their real Holidays.dbc words, and the Darkmoon Faire and Children's
  * Week placed around today. Names, levels and classes are the fixture's; icons are real LFGDungeons
- * rows of this dataset (measured: Наксрамас 159/227, Мертвые копи 6, Крепость Утгард 202).
+ * rows of this dataset (measured: Naxxramas 159/227, The Deadmines 6, Utgarde Keep 202).
  */
 
 import {
@@ -38,7 +38,7 @@ interface CannedPerson {
   readonly guildRank?: number;
 }
 
-/** The canned player is the canned seam's (UnitGUID("player") is 0x1, «Игрок», warrior 60). */
+/** The canned player is the canned seam's (UnitGUID("player") is 0x1, «Игрок» (player), warrior 60). */
 export const FRAMEXML_CANNED_CALENDAR_SELF = 0x1n;
 
 const PEOPLE: readonly CannedPerson[] = Object.freeze([

@@ -24,7 +24,7 @@ export interface FrameXmlSpellBookTabSource {
  */
 const GENERAL_TAB_TEXTURE = "Interface\\Icons\\INV_Misc_Book_09";
 
-/** `GENERAL_SPELLS` in the client's GlobalStrings, the General tab's tooltip; ruRU's is «Общие». */
+/** `GENERAL_SPELLS` in the client's GlobalStrings, the General tab's tooltip; ruRU's is «Общие» (general). */
 const generalTabName = (): string => globalString("GENERAL_SPELLS") ?? "Общие";
 
 export interface FrameXmlSpellBookTabResolvers {

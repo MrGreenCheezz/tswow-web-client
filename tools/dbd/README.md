@@ -132,7 +132,7 @@ losing its glow.
 
 `SoundAmbience`, `WeaponImpactSounds`, `WeaponSwingSounds2`, `ItemSubClass`, `Item` and
 `UISoundLookups` were written here for the same reason as `EmotesTextData`: fetching them needs the
-network, and slice Н1а needs them offline. Every one is checked against the real header by
+network, and slice N-1a needs them offline. Every one is checked against the real header by
 `tests/dbc.test.mjs`, and for a fixed build that is decisive — measured on this dataset,
 `SoundAmbience` is 3 fields of 12 bytes, `WeaponImpactSounds` 23 of 92, `WeaponSwingSounds2` 4 of
 16, `ItemSubClass` 44 of 176, `Item` 8 of 32 and `UISoundLookups` 3 of 12.
@@ -191,8 +191,10 @@ stores a `CategoryID`, while this table supplies the localized `Name_lang` and t
 records, which is exactly `int ID`, one 17-slot localized string, and `int SortIndex`; the sort
 field is read from the DBC rather than inferred from category ids or a web-client order.
 
-The shipped Russian rows are ids 5–12 (`Характеристики`, `Оружейные навыки`, `Классовые навыки`,
-`Доспехи`, `Вспомогательные навыки`, `Языки`, `Профессии`, `Не отображается`) with sort indices
+The shipped Russian rows are ids 5–12 ("Attributes" «Характеристики», "Weapon Skills" «Оружейные
+навыки», "Class Skills" «Классовые навыки», "Armor Proficiencies" «Доспехи», "Secondary Skills"
+«Вспомогательные навыки», "Languages" «Языки», "Professions" «Профессии», "Not Displayed" «Не
+отображается») with sort indices
 1–8. `Not Displayed` is intentionally delivered as metadata too: the stock UI decides whether to
 hide it, while consumers must not silently reinterpret it as a visible category. The gateway
 publishes these rows alongside `skillLines`, and `TalentClient` exposes a monotonic revision so a
@@ -217,7 +219,8 @@ locked game object is the CursorName of the lock's first LockType (Wow.exe 0x007
 dataset may add lock types of its own, so the gateway's `/dbc/locks` carries the column. The header
 settles it: 22 records of 53 fields and 212 bytes, which is `int ID`, three 17-slot localised
 strings and one string — nothing else fits 53 words. Read that way, the first string is the type's
-name («Взлом замков», «Травничество», «Горное дело» …) and the last is a cursor file name: `PickLock`
+name ("Lockpicking" «Взлом замков», "Herbalism" «Травничество»,
+"Mining" «Горное дело» …) and the last is a cursor file name: `PickLock`
 for 1, `GatherHerbs` for 2, `Mine` for 3, `FishingCursor` for 19, `Mine` for the dataset's own
 1000, empty for the rest. TrinityCore does not load this table. Column names follow WoWDBDefs'
 spelling as far as this repository knows it; `tests/dbc.test.mjs` checks the layout against the
@@ -230,6 +233,6 @@ names each liquid's vertex format. The dataset's file is 57 bytes: 3 records of 
 bytes, a one-byte string block — `int ID` and two integers. Read in WoWDBDefs' order (`LVF`, then
 `Flags`), row 1 is format 0 with flag 1, row 2 format 1 with flag 0 and row 3 format 0 with flag 1;
 `LiquidType` points Water/Ocean at 1, Magma/Slime at 2 (whose map chunks carry height and UV,
-format 1) and «Basic Procedural Water» at 3, which agrees. TrinityCore does not load this table.
+format 1) and "Basic Procedural Water" at 3, which agrees. TrinityCore does not load this table.
 `tests/dbc.test.mjs` checks the layout against the real file, and `node tools/fetch-dbd.mjs` may
 replace it with the upstream version.

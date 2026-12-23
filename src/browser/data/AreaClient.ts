@@ -49,9 +49,9 @@ export class AreaClient {
       try {
         // `v` is the cache-buster this route has instead of a hash: the reply is held for an hour,
         // and a field added to `AreaInfo` would otherwise be missing for that hour. Bumped to 3 by
-        // М6, which added `MapInfo.instanceType`: without it a module window asking «am I in an
+        // M-6, which added `MapInfo.instanceType`: without it a module window asking «am I in an
         // instance» would read `undefined` for an hour after an upgrade and answer «no». Bumped to
-        // 4 by Н1а, which added `AreaInfo.ambienceId`: a reply cached from before it leaves every
+        // 4 by N-1a, which added `AreaInfo.ambienceId`: a reply cached from before it leaves every
         // zone without wind for that hour, which is silence rather than a wrong answer.
         // Bumped to 5 for `ContinentInfo.worldMapId` and WorldMapTransforms: without them the
         // hierarchy collapses every continent onto Cosmic and projects virtual-map zones in the

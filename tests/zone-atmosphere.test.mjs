@@ -203,7 +203,7 @@ function atmosphereFrame(enhanced, probe) {
   };
 }
 
-test("7.40: «Атмосфера зон» runs on the enhanced levels only and leaves nothing behind on a faithful one", () => {
+test("7.40: 'Zone atmosphere' («Атмосфера зон») runs on the enhanced levels only and leaves nothing behind on a faithful one", () => {
   const scene = new THREE.Scene();
   const atmosphere = new AtmosphereEffects(scene, () => undefined);
   const swamp = { groundAt: () => 10, liquidAt: () => ({ height: 11, type: 0x01 }) };

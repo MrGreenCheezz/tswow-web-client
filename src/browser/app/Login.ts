@@ -49,8 +49,9 @@ import { adoptWorldConnection } from "./WorldAdoption.js";
  * `clearWorldContext` had no caller anywhere in `src/` before this list existed. The half of it
  * that hurt was the modules: `enterWorld` builds a fresh loader and overwrites `game.modules`, so
  * the previous session's windows stayed in the registry and the second login in one tab refused
- * every one of them as a duplicate — measured, 0 windows and «окно "proverochnyy-ekran" уже
- * зарегистрировано модулем «test»» — while `/testUI` went on toggling the first session's handle.
+ * every one of them as a duplicate — measured, 0 windows and «окно "proverochnyy-ekran" уже зарегистрировано модулем
+ * «test»» (the window is already registered by the module "test") — while `/testUI` went on toggling the first
+ * session's handle.
  *
  * Deliberately does **not** close the socket: the GlueXML screens open it and only *lend* it to the
  * world. Closing here would take a live realm connection away from the glue session that is about

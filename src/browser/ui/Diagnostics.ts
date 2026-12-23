@@ -76,7 +76,7 @@ export function showStandIns(): void {
   );
 }
 
-/** The «Патчи» line; built on first use, above the capsule counter. */
+/** The "Patches" («Патчи») line; built on first use, above the capsule counter. */
 let patchLine: HTMLParagraphElement | undefined;
 let patchCheckedAt = Number.NEGATIVE_INFINITY;
 let patchPending = false;
@@ -170,7 +170,7 @@ export function showUnhandledOpcodes(): void {
 }
 
 /**
- * The «Пакеты» pane: what the tswow modules on this realm are saying.
+ * The "Packets" («Пакеты») pane: what the tswow modules on this realm are saying.
  *
  * Separate from the list above because a custom packet is counted there exactly once, as
  * `CMSG_EMOTE`, whichever module message it was — the number that identifies it is inside the
@@ -252,7 +252,7 @@ tabs.onSelect = (id) => {
 diagnosticsTabs.replaceChildren(tabs.root);
 
 /* ---------------------------------------------------------------------------------------------
- * The «Окна» pane
+ * The "Windows" («Окна») pane
  * ------------------------------------------------------------------------------------------- */
 
 /** Whatever the last parse had to say. Kept here because a window that failed has no handle. */
@@ -293,7 +293,7 @@ let examplePatch: string | undefined;
 const EXAMPLE_PATCH_MODULE = "example";
 
 /**
- * The example patch, applied and taken off again by the same button (М7).
+ * The example patch, applied and taken off again by the same button (M-7).
  *
  * A toggle rather than an «apply», because the half of a patch that is worth watching is the half
  * that undoes it: pressing it twice has to leave the target frame exactly as it was, and that is
@@ -301,7 +301,7 @@ const EXAMPLE_PATCH_MODULE = "example";
  *
  * The stylesheet goes on and comes off with it. Without that the button did two of the file's three
  * edits — the line went, the button appeared — and the third, the re-skin, put a class on the frame
- * with no rule anywhere behind it, so the one thing the plan's «перекрашивает окно» names showed
+ * with no rule anywhere behind it, so the one thing the plan's "re-skins the window" names showed
  * nothing at all.
  */
 async function togglePatchExample(): Promise<void> {
@@ -331,7 +331,7 @@ moduleWindowExample.addEventListener("click", () => { void openExample("example.
 moduleWindowStudio.addEventListener("click", () => { void openExample("proverochnyy-ekran.json", "test"); });
 modulePatchExample.addEventListener("click", () => { void togglePatchExample(); });
 moduleWindowBuilder.addEventListener("click", () => { toggleWindowBuilder(); });
-// Offered from here rather than from the editor's own module scope, so that «есть такая команда»
+// Offered from here rather than from the editor's own module scope, so that "there is such a command"
 // does not depend on somebody having pressed the button: this file is loaded by the render loop on
 // every session, and the editor's panel is still built only on the first press. The action ships
 // unbound — the player gives it a key in the bindings window if they want one. 4.11: a developer's
@@ -351,7 +351,7 @@ let drawnWindows = "";
 let watchedModules: ModuleLoader | undefined;
 
 /**
- * The «Окна» pane's once-a-frame cue, guarded exactly as the «Пакеты» pane's is.
+ * The "Windows" («Окна») pane's once-a-frame cue, guarded exactly as the "Packets" («Пакеты») pane's is.
  *
  * It also owns the hot-reload poll, and that is deliberate: re-reading the index every two seconds
  * is a directory scan on the other side of a socket, and the one moment it is worth paying for is

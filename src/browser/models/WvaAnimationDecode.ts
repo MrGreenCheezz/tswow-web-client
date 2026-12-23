@@ -172,7 +172,7 @@ export function unpackWvaAnimations(packed: WvaPackedAnimations): WvmSkeletonCli
     if (!Number.isNaN(variationIndex)) clip.variationIndex = variationIndex;
     const sequenceFlags = clipTable[at + WVA_CLIP_SEQUENCE_FLAGS]!; // 6.31
     if (!Number.isNaN(sequenceFlags)) clip.sequenceFlags = sequenceFlags;
-    const variation = clipTable[at + WVA_CLIP_VARIATION]!; // 03.11 6.16в
+    const variation = clipTable[at + WVA_CLIP_VARIATION]!; // 03.11 6.16c
     if (!Number.isNaN(variation)) {
       clip.variation = variation;
       clip.frequency = clipTable[at + WVA_CLIP_FREQUENCY]!;

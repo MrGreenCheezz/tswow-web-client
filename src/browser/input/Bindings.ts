@@ -148,7 +148,7 @@ export type BindingPair = readonly [string, string];
  *
  * One extra key stays: `NumpadEnter` beside Enter, which the client cannot tell apart from Enter
  * anyway. This client's own two actions ship unbound: the bindings window opens from the game menu
- * («Назначение клавиш», as in the original), and diagnostics is a developer's (DeveloperMode.ts).
+ * («Назначение клавиш», key bindings, as in the original), and diagnostics is a developer's (DeveloperMode.ts).
  *
  * Until 4.11 six of these held stock keys for this client's own ideas (F focus, G interact, B every
  * bag, Shift+B keyring, K bindings window, O diagnostics) and the stock rows that wanted them shipped
@@ -207,7 +207,7 @@ const CORE_DEFAULT_BINDINGS: Readonly<Record<CoreInputAction, BindingPair>> = {
   // The GM console (ui/GmConsole.ts), the other developer's window: unbound for the same reason.
   toggleGmConsole: ["", ""],
   // TOGGLEFPS (ToggleFramerate) is CTRL-R; NativeAppShell keeps the browser's reload off it, and the
-  // settings window's «Показывать FPS» is the same switch.
+  // settings window's "Show FPS" («Показывать FPS») is the same switch.
   toggleFps: ["Ctrl+KeyR", ""],
   openChat: ["Enter", "NumpadEnter"],
   // OPENCHATSLASH: `/` and `.` in DefaultBindings.wtf.
@@ -496,10 +496,10 @@ let byChord = new Map<string, string>();
  * none free.
  */
 export interface ModuleAction {
-  /** Unique across modules; the loader builds it as `module:<модуль>:<binding>`. */
+  /** Unique across modules; the loader builds it as `module:<module>:<binding>`. */
   readonly action: string;
   readonly module: string;
-  /** Which group the bindings window lists it under. «Модули» for everything the loader adds. */
+  /** Which group the bindings window lists it under. "Modules" («Модули») for everything the loader adds. */
   readonly group: string;
   readonly label: string;
   run(): void;
@@ -819,7 +819,7 @@ export function bindKey(action: string, slot: 0 | 1, chord: string): void {
 
 export function resetBindings(): void {
   bindings = { ...DEFAULT_BINDINGS };
-  // The module rows go back to unbound too: «вернуть стандартные» means every key on that screen,
+  // The module rows go back to unbound too: "restore defaults" means every key on that screen,
   // and a module's key left standing would be the one row the button did not answer for.
   moduleBindings = {};
   reindex();

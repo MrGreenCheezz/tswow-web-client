@@ -102,7 +102,7 @@ export function tradeItemList(
   const rows: HTMLElement[] = offer.items.map((item) => {
     const row = document.createElement("div");
     // A trade offer never ordered a row of its own, so what the other side is offering read as
-    // «Предмет 4306» unless the player happened to own one already.
+    // «Предмет 4306» (item 4306) unless the player happened to own one already.
     const template = item.itemId === 0 ? undefined : game.world?.itemTemplate(item.itemId);
     const metadata = item.itemId === 0 ? undefined : game.itemMetadata?.get(item.itemId);
     row.className = `trade-item quality-${template?.quality ?? metadata?.quality ?? 0}`;
@@ -456,7 +456,7 @@ function lfgDungeonLabel(name: string, minLevel: number, maxLevel: number): stri
 }
 
 function lfgHeroicPrefix(name: string, heroic: boolean): string {
-  // Stock `HEROIC_PREFIX`: `«Героик: %s»`.
+  // Stock `HEROIC_PREFIX`: `«Героик: %s»` (heroic).
   return heroic ? `Героик: ${name}` : name;
 }
 
@@ -501,7 +501,7 @@ function currentLfgFilter(): LfgDungeonFilter {
   };
 }
 
-/** `12 из 258 · выбрано 3`: what the filters keep, what the DOM cap shows, what is checked. */
+/** `12 из 258 · выбрано 3` (12 of 258 · 3 selected): what the filters keep, what the DOM cap shows, what is checked. */
 function lfgCatalogStatusText(total: number): string {
   const shown = lfgVisibleDungeons.length;
   const capped = lfgFilteredCount > shown ? " (показаны первые)" : "";
@@ -1015,7 +1015,7 @@ export function auctionEntryBox(
   bidButton.textContent = `Ставка ${formatMoney(next)}`;
   // 4.07: stock asks before money leaves (Blizzard_AuctionUI.lua:192-222, the browse tab's
   // StaticPopup_Show("BID_AUCTION"/"BUYOUT_AUCTION"), Blizzard_AuctionUI.xml:841, 859); the bids
-  // tab's «Ставка» raises a bid without asking (:1238), its «Выкуп» asks (:1220). The lot and the
+  // tab's "Bid" («Ставка») raises a bid without asking (:1238), its "Buyout" («Выкуп») asks (:1220). The lot and the
   // sum stay in the closure: the list is rebuilt whole while the question is up.
   const auctionId = entry.auctionId;
   bidButton.addEventListener("click", () => {
@@ -1048,7 +1048,7 @@ export function auctionEntryBox(
 }
 
 /** Which auction list the window shows. Explicit since the bids tab: `own ?? auctions` used
- * to pin the window to whichever list arrived last, so «Искать» went dead after «Мои лоты». */
+ * to pin the window to whichever list arrived last, so "Search" («Искать») went dead after "My lots" («Мои лоты»). */
 export type AuctionTab = "search" | "own" | "bids";
 let auctionTab: AuctionTab = "search";
 let auctionOwnerPage = 0;
@@ -1104,7 +1104,7 @@ export function showAuctions(): void {
   if (entries.length === 0) {
     const empty = document.createElement("p");
     empty.className = "muted";
-    // The window opens before anything has been asked for, and «Ничего не найдено» over an empty
+    // The window opens before anything has been asked for, and «Ничего не найдено» (nothing found) over an empty
     // list the player has not searched yet reads as an answer to a question nobody put.
     empty.textContent = list ? "Ничего не найдено"
       : auctionTab === "own" ? "Нажмите «Мои лоты»."

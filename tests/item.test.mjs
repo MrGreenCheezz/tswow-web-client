@@ -124,8 +124,8 @@ test("item push result decodes the whole Player::SendNewItem body", () => {
 /**
  * The one item tooltip, checked against a real `SMSG_ITEM_QUERY_SINGLE_RESPONSE`.
  *
- * The packet is built here rather than mocked because the whole point of slice Л2 is that the
- * template was arriving and being thrown away: nine windows printed «Предмет N» while
+ * The packet is built here rather than mocked because the whole point of slice L-2 is that the
+ * template was arriving and being thrown away: nine windows printed "Item N" («Предмет N») while
  * `WorldClient.itemTemplates` held sixty fields for that entry. So every fixture goes through
  * `parseItemQueryResponse` first, and what the builder sees is exactly what the wire carries.
  *
@@ -309,7 +309,7 @@ test("a weapon's lines come out in the reference client's order", withGlobalStri
 
 test("armour is resistance zero, and the other six are named schools", withGlobalStrings, () => {
   // There is no armour field in 3.3.5: `ItemTemplate.cpp:250` writes Armor into
-  // `Resistance[SPELL_SCHOOL_NORMAL]`, and the dataset agrees — `RESISTANCE0_NAME` is «к броне».
+  // `Resistance[SPELL_SCHOOL_NORMAL]`, and the dataset agrees — `RESISTANCE0_NAME` is «к броне» (to armor).
   const content = itemTooltipContent({
     entry: 16963,
     template: template({
@@ -343,7 +343,7 @@ test("an empty spell slot is not a spell, and a trigger with no word is not a li
     { spellName: () => "Возвращение" });
   assert.equal(texts(unnamed).some((line) => line.includes("Возвращение")), false);
 
-  // A spell whose row has not arrived gives no line. «Если на персонаже: Заклинание 8690» stood
+  // A spell whose row has not arrived gives no line. «Если на персонаже: Заклинание 8690» (Equip: Spell 8690) stood
   // here until the recipe report (`item-tooltip-recipe.test.mjs`): a placeholder drawn as if it
   // were the spell, and the tooltip is rebuilt when the row lands (`refreshTooltip`,
   // `lateRefresh`), which is when the line is written.
@@ -381,11 +381,11 @@ test("«any class» is a mask of ones, not a restriction", withGlobalStrings, ()
   assert.ok(texts(plate).includes("Расы: Орк"));
 });
 
-test("Л2 a mask never names a class or a race this build does not have", withGlobalStrings, () => {
+test("L-2 a mask never names a class or a race this build does not have", withGlobalStrings, () => {
   // −1 is not the only way the dump spells «anyone», and walking all 32 bits of the other ways
   // invented names. Measured over all 38,607 `item_template` rows of
   // `TDB_full_world_335.24081_2024_08_17.sql` put through the built builder: 4,406 rows printed a
-  // «Класс N» and 4,732 a «Раса N» — every mount and every fish among them. There is no class 10
+  // "Class N" («Класс N») and 4,732 a "Race N" («Раса N») — every mount and every fish among them. There is no class 10
   // and no race 9 in 3.3.5, and the reference walks its own list of the real ten and stops
   // (`wowee/src/ui/item_tooltip.cpp:63-78` and `:80-97`).
   const line = (mask, prefix) => texts(itemTooltipContent({
@@ -416,10 +416,10 @@ test("Л2 a mask never names a class or a race this build does not have", withGl
   assert.equal(classes(0b1010_0000_0000), undefined);
 });
 
-test("Л2 ammunition has no swing, so it gets no damage line", withGlobalStrings, () => {
-  // 2512 «Грубая стрела»: class 6, `INVTYPE_AMMO`, damage 1–2 and `delay` 3000 — a leftover, not a
+test("L-2 ammunition has no swing, so it gets no damage line", withGlobalStrings, () => {
+  // 2512 «Грубая стрела» (Rough Arrow): class 6, `INVTYPE_AMMO`, damage 1–2 and `delay` 3000 — a leftover, not a
   // swing timer. The pair «has damage, has a delay» was the test, and it printed «Урон: 1 - 2
-  // Скорость 3.00» and a DPS line on every arrow and bullet in the game. Measured over the dump:
+  // Скорость 3.00» (damage, speed) and a DPS line on every arrow and bullet in the game. Measured over the dump:
   // 4,395 rows carry both, and 55 of them are worn in no weapon slot — 53 ammunition, plus 4959
   // «Throwing Tomahawk» (slot 0) and 1700 «Admin Warlord's Claymore» (slot 2). The reference
   // closes the block by slot (`wowee/include/game/inventory.hpp:71-84`).
@@ -453,11 +453,11 @@ test("Л2 ammunition has no swing, so it gets no damage line", withGlobalStrings
   assert.ok(shield.includes("Броня: 4000"));
 });
 
-test("Л2 an item's spell is asked for, because nothing else in the client asks for it", withGlobalStrings, async () => {
+test("L-2 an item's spell is asked for, because nothing else in the client asks for it", withGlobalStrings, async () => {
   // `game.spells` is filled by the spellbook (what the character knows), the aura strip (what is
   // on a unit) and `ensureSpellNames` (casts, the command bar, the talent trees). An item's spell
   // is in none of the three, so reading the map without ordering the row printed «Использование:
-  // Заклинание 8690» on the Hearthstone and left it there for the session. 15,811 of the dump's
+  // Заклинание 8690» (Use: Spell 8690) on the Hearthstone and left it there for the session. 15,811 of the dump's
   // 38,607 rows carry at least one such line, over 7,587 distinct spells.
   clearSpellNames();
   game.spells.clear();
@@ -473,7 +473,7 @@ test("Л2 an item's spell is asked for, because nothing else in the client asks 
   };
   try {
     const first = texts(itemTooltipFor(6948));
-    // No line before the row lands: the «Использование: Заклинание 8690» that stood here was a
+    // No line before the row lands: the «Использование: Заклинание 8690» (Use: Spell 8690) that stood here was a
     // placeholder drawn as if it were the spell (the recipe report's «Использование: Заклинание 483»).
     assert.equal(first.some((line) => line.startsWith("Использование:")), false, first.join(" | "));
 
@@ -492,7 +492,7 @@ test("Л2 an item's spell is asked for, because nothing else in the client asks 
   }
 });
 
-test("Л2 an item's spell keeps its rank, the way a cast bar does", withGlobalStrings, async () => {
+test("L-2 an item's spell keeps its rank, the way a cast bar does", withGlobalStrings, async () => {
   clearSpellNames();
   game.spells.clear();
   game.spells.set(43_185, { name: "Рунное лечебное зелье", rank: "Ранг 1", description: "Восполняет 2700 ед. здоровья." });
@@ -511,12 +511,12 @@ test("Л2 an item's spell keeps its rank, the way a cast bar does", withGlobalSt
   }
 });
 
-test("Л2 a negative rating reads as a minus, not as «+-»", withGlobalStrings, () => {
+test("L-2 a negative rating reads as a minus, not as «+-»", withGlobalStrings, () => {
   const stat = (type, value) => texts(itemTooltipContent({
     entry: 6948, template: template({ stats: [[type, value]] }),
   })).find((line) => !line.startsWith("Уникальный") && !line.startsWith("Становится"));
 
-  // 25 of the 43 long templates write the plus themselves — «Рейтинг меткости +%d.» — and a
+  // 25 of the 43 long templates write the plus themselves — «Рейтинг меткости +%d.» (hit rating) — and a
   // negative value read «Рейтинг меткости +-12.». Seven ask for the sign with `%c` and eleven ask
   // for neither. The reference reaches the same place with `%+d` (`item_tooltip.cpp:346`).
   assert.equal(stat(31, 12), "Рейтинг меткости +12.");
@@ -608,7 +608,7 @@ test("an item nobody has heard of says so instead of showing a number as a name"
 });
 
 test("a container counts its slots, and the count decides the Russian ending", withGlobalStrings, () => {
-  // `CONTAINER_SLOTS` is «%2$s (%1$d |4ячейка:ячейки:ячеек;)» — a reordered argument and a plural
+  // `CONTAINER_SLOTS` is «%2$s (%1$d |4ячейка:ячейки:ячеек;)» (slots) — a reordered argument and a plural
   // in one string, and both are the dataset's rather than this client's.
   const bag = (containerSlots) => texts(itemTooltipContent({
     entry: 14156,

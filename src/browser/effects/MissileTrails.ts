@@ -2,7 +2,8 @@ import * as THREE from "three";
 import type { WvmModel } from "../models/Wvm.js";
 
 /**
- * 26.10 (6.27, test version, owner: «Шлейфы снарядов… Интересно»): «Шлейфы снарядов (опыт)».
+ * 26.10 (6.27, test version, owner: "Projectile trails… Interesting"): "Projectile trails (experiment)" («Шлейфы
+ * снарядов (опыт)»).
  *
  * A Fireball, a Frostbolt or a Shadow Bolt is a small sprite cluster in flight; whatever trail it has is what its
  * own emitters leave, which at speed is a few separate puffs. This draws behind each glowing missile a soft

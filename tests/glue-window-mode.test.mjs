@@ -4,7 +4,7 @@ import { GlueRuntime } from "../dist/code/browser/glue/GlueRuntime.js";
 import { createFixtureProvider } from "../dist/code/browser/glue/GlueLoader.js";
 
 /**
- * 10.28 (11.11): the login screen's «Оконный режим» (GlueXML VideoOptionsResolutionPanelWindowed, cvar gxWindow)
+ * 10.28 (11.11): the login screen's «Оконный режим» (Windowed Mode; GlueXML VideoOptionsResolutionPanelWindowed, cvar gxWindow)
  * is the page's full screen, as the world's check box is: GetCVar answers the live state, and the stock panel's
  * SetCVar switches it.
  */

@@ -6,7 +6,7 @@
  * it along with the handler (GlueScriptRefs.ts reproduces that). What the client itself does around
  * a frame is C++, and no add-on can take it off. Our glue around stock frames — the StaticPopup
  * text measure and the popup counter, the dialog layer over the native windows (StaticPopup1-4,
- * ReadyCheckFrame), DressUpFrame's model wake, the auction «Максимум» buttons' revalidation, the
+ * ReadyCheckFrame), DressUpFrame's model wake, the auction «Максимум» (maximum) buttons' revalidation, the
  * reason tooltips of the options the client cannot offer — was Lua hooks, so an add-on's
  * `StaticPopup1:SetScript("OnShow", f)` silently dropped it. It is held by the host now
  * (FrameXmlRuntime `HookScript`'s list, which Lua's `SetScript` leaves alone, as the portraits and

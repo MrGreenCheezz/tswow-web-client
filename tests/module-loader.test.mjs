@@ -178,7 +178,7 @@ function loaderFor(options = {}) {
 }
 
 /* ---------------------------------------------------------------------------------------------
- * Message schemas — what М3 loaded, still loading
+ * Message schemas — what M-3 loaded, still loading
  * ------------------------------------------------------------------------------------------- */
 
 test("the loader registers every module's schemas and unloading leaves the registry as it was", async () => {
@@ -335,9 +335,9 @@ test("two modules that call their screen the same thing are refused by name, and
   }
 });
 
-test("Ж0 entering the world a second time in one tab registers the same window, not a duplicate", async () => {
-  // Measured before this: the second login in one tab gave 0 windows and the refusal «окно
-  // "proverochnyy-ekran" уже зарегистрировано модулем «test»», while `/testUI` went on toggling
+test("ZH-0 entering the world a second time in one tab registers the same window, not a duplicate", async () => {
+  // Measured before this: the second login in one tab gave 0 windows and the refusal "window
+  // 'proverochnyy-ekran' is already registered by module 'test'", while `/testUI` went on toggling
   // the first session's handle. `enterWorld` builds a fresh loader and overwrites `game.modules`,
   // so nothing ever took the previous session's windows out of the registry — `clearWorldContext`
   // is what does that, and it had no caller anywhere in `src/`.
@@ -376,7 +376,7 @@ test("Ж0 entering the world a second time in one tab registers the same window,
   }
 });
 
-test("Ж0 every way out of a world drops what the realm owned", async () => {
+test("ZH-0 every way out of a world drops what the realm owned", async () => {
   // The mechanism above is only worth having if somebody calls it, and for the whole life of
   // `clearWorldContext` nobody did — a grep over `src/`, `tests/`, `tools/` and `index.html` found
   // the definition and one comment. Every way out goes through `Login.ts`.
@@ -403,7 +403,7 @@ test("Ж0 every way out of a world drops what the realm owned", async () => {
   }
 });
 
-test("Ж0 a picture a window could not fetch is a problem the «Окна» pane can print", () => {
+test("ZH-0 a picture a window could not fetch is a problem the 'Windows' («Окна») pane can print", () => {
   // `setIconSource` turned a failed fetch into an `error` event nobody listened for, so a window
   // whose every picture was a 400 reported nothing at all — `loader.problems` was `[]` in the same
   // run that made two of them. The ring is deduplicated because a window is rebuilt whenever it is
@@ -423,7 +423,7 @@ test("a definition the schema refuses is skipped and the rest of the module stil
   const gateway = fakeGateway({
     "/modules/index": index(entry("shop", { windows: [{ file: "bad.json" }, { file: "good.json" }] })),
     // `kind` is neither of the two words a `content/ui/` file may carry, which is the schema's
-    // first refusal. Not "patch": that is the other real kind (М7) and goes to the other parser.
+    // first refusal. Not "patch": that is the other real kind (M-7) and goes to the other parser.
     "/modules/ui/shop/bad.json": { ...windowFile("bad"), kind: "screen" },
     "/modules/ui/shop/good.json": windowFile("good"),
   });
@@ -700,7 +700,7 @@ test("a module stylesheet is scoped to the module, so body { display: none } can
   assert.ok(!scoped.css.includes('[data-module="shop"]body'), scoped.css);
   // Two selectors, each prefixed twice: under the mark, and attached to it. Prefixing only the
   // first would let `.cell` reach the whole page; leaving out the attached form would mean a module
-  // could style everything inside its own window except the window (М7).
+  // could style everything inside its own window except the window (M-7).
   assert.ok(scoped.css.includes(
     '[data-module="shop"] .row, [data-module="shop"].row,'
     + ' [data-module="shop"] .cell, [data-module="shop"].cell {'), scoped.css);
@@ -757,7 +757,7 @@ test("@scope and any at-rule this client cannot scope are dropped rather than le
 });
 
 test("a window's own stylesheet is replaced on a reload and taken away with the file", async () => {
-  // `params.css` is listed under a name no index can hold — `<окно>.inline` — so the ordinary drop
+  // `params.css` is listed under a name no index can hold — `<window>.inline` — so the ordinary drop
   // never reaches it. Without a drop of its own the rules were appended to the module's `<style>`
   // again on every save, which on a two-second poll is once every two seconds for as long as
   // somebody is editing; and deleting the file left them on the page.

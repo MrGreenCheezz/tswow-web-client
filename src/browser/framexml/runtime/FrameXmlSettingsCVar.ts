@@ -80,21 +80,24 @@ const FRAME_XML_SETTINGS_CVAR_ROWS: FrameXmlSettingsCVarDefinition[] = [
   { cvar: "lootUnderMouse", setting: "lootUnderMouse", kind: "boolean" },
   // The stock Combat panel's STOP_AUTO_ATTACK; WorldClient.selectTarget reads it (5.05).
   { cvar: "stopAutoAttackOnTargetChange", setting: "stopAutoAttackOnTargetChange", kind: "boolean" },
-  // L18 5.05: the stock Combat panel's «Ближний/дальний бой» (default "1", 0x0051dbd3); the world client's
-  // autoRangedCombat hook reads the setting (EnterWorld.ts, world/AutoRangedCombat.ts).
+  // L18 5.05: the stock Combat panel's «Ближний/дальний бой» (auto attack / auto shot) (default "1", 0x0051dbd3); the
+  // world client's autoRangedCombat hook reads the setting (EnterWorld.ts, world/AutoRangedCombat.ts).
   { cvar: "autoRangedCombat", setting: "autoRangedCombat", kind: "boolean" },
-  // 5.05 (11.11): the stock options' «Автоматически спешиваться» pair (defaults "1"/"0", 0x0051da52/0x0051da77);
-  // the world client's autoDismount hooks (EnterWorld.ts, world/MountedCastRule.ts) and IsUsableAction read them.
+  // 5.05 (11.11): the stock options' «Автоматически спешиваться» (auto dismount) pair (defaults "1"/"0",
+  // 0x0051da52/0x0051da77); the world client's autoDismount hooks (EnterWorld.ts, world/MountedCastRule.ts) and
+  // IsUsableAction read them.
   { cvar: "autoDismount", setting: "autoDismount", kind: "boolean" },
   { cvar: "autoDismountFlying", setting: "autoDismountFlying", kind: "boolean" },
   // 5.05 (15.11): autoStand (default "1"); the world client's sitting-cast rule reads it (world/CastPreflightRule.ts).
   { cvar: "autoStand", setting: "autoStand", kind: "boolean" },
-  // DEC-A 3.11: the stock Combat panel's «Автоматическая помощь» (ASSIST_ATTACK, default "0" at 0x009e14a0);
-  // native ASSISTTARGET (input/Actions.ts settingOn) and the stock AssistUnit (FrameXmlTargetingApi.ts) read it.
+  // DEC-A 3.11: the stock Combat panel's «Автоматическая помощь» (auto assist) (ASSIST_ATTACK, default "0" at
+  // 0x009e14a0); native ASSISTTARGET (input/Actions.ts settingOn) and the stock AssistUnit (FrameXmlTargetingApi.ts)
+  // read it.
   { cvar: "assistAttack", setting: "assistAttack", kind: "boolean" },
   // The stock Controls panel's BLOCK_TRADES; WorldClient answers a trade offer with it (5.25).
   { cvar: "blockTrades", setting: "blockTrades", kind: "boolean" },
-  // The stock Features panel's «Использовать менеджер экипировки»; PaperDollFrame reads it on VARIABLES_LOADED.
+  // The stock Features panel's «Использовать менеджер экипировки» (use the equipment manager); PaperDollFrame reads it
+  // on VARIABLES_LOADED.
   { cvar: "equipmentManager", setting: "equipmentManager", kind: "boolean" },
   { cvar: "Sound_MasterVolume", setting: "volumeMaster", kind: "volume" },
   { cvar: "Sound_SFXVolume", setting: "volumeEffects", kind: "volume" },
@@ -106,9 +109,11 @@ const FRAME_XML_SETTINGS_CVAR_ROWS: FrameXmlSettingsCVarDefinition[] = [
   { cvar: "Sound_EnableMusic", setting: "musicEnabled", kind: "boolean" },
   { cvar: "Sound_EnableAmbience", setting: "ambienceEnabled", kind: "boolean" },
   { cvar: "groundEffectDist", setting: "grassRadius", kind: "number" },
-  // «Детализация ландшафта», 0.5–1.5: the same multiplier as the browser's object distance, in percent.
+  // «Детализация ландшафта» (environment detail), 0.5–1.5: the same multiplier as the browser's object distance, in
+  // percent.
   { cvar: "environmentDetail", setting: "objectDistance", kind: "percent" },
-  // 11.11 (6.15): «Плотность частиц», 0.1–1.0 (0x0078d860, default "1.0"): the emission-rate factor in percent.
+  // 11.11 (6.15): «Плотность частиц» (particle density), 0.1–1.0 (0x0078d860, default "1.0"): the emission-rate factor
+  // in percent.
   { cvar: "particleDensity", setting: "particleDensity", kind: "percent" },
   { cvar: "uiscale", setting: "uiScale", kind: "percent" },
   // 5.14: the stock Camera, Mouse and Controls panels. The slider-derived cameraPitchSmoothSpeed
@@ -240,8 +245,8 @@ function cvarFromSetting(
 /**
  * 5.37 (15.11): `GetCVarDefault` of a stock row is the default string Wow.exe registers the CVar with
  * (WowCVarRegistry.ts, 0x00767fc0's fourth argument), whatever this client's own setting starts at — what an add-on
- * and the stock panels' «По умолчанию» read in the original. The settings model's default stands only where Wow.exe
- * registers none: a computed default (ffxGlow, mouseSpeed), a name it does not register (the four action-bar
+ * and the stock panels' «По умолчанию» (defaults) read in the original. The settings model's default stands only where
+ * Wow.exe registers none: a computed default (ffxGlow, mouseSpeed), a name it does not register (the four action-bar
  * switches, which are SetActionBarToggles' in Wow.exe), and the `webclient_` rows.
  */
 function registeredDefault(binding: FrameXmlSettingsCVarDefinition): string | undefined {
@@ -276,9 +281,9 @@ export function cvarTextOfSettings(binding: FrameXmlSettingsCVarDefinition, valu
 }
 
 /**
- * 10.28 (26.10): the stock Video options' «Оконный режим» is the page's full screen (app/Fullscreen.ts) — live
- * state, not a stored setting: "1" in a window, "0" filling the screen; a write switches it (an unchanged value,
- * which the stock «Окей» writes back for every control, does nothing).
+ * 10.28 (26.10): the stock Video options' «Оконный режим» (windowed mode) is the page's full screen (app/Fullscreen.ts)
+ * — live state, not a stored setting: "1" in a window, "0" filling the screen; a write switches it (an unchanged value,
+ * which the stock «Окей» (okay) writes back for every control, does nothing).
  */
 const GX_WINDOW = "gxwindow";
 
@@ -307,7 +312,7 @@ export function createFrameXmlSettingsCVar(host: FrameXmlSettingsCVarHost): Fram
       const definition = binding ? modelDefinition(binding) : undefined;
       if (!binding || !definition) return false;
       const next = settingFromCVar(binding, value);
-      // 5.14 (11.11): a write of the value the setting already has (the stock «Окей» writes every control back)
+      // 5.14 (11.11): a write of the value the setting already has (the stock «Окей» (okay) writes every control back)
       // stores and applies nothing; it used to go through the setter, which stores and re-applies the whole model.
       const values = host.getSettings();
       const current = coerceSetting(definition, values[binding.setting] === undefined ? definition.fallback : values[binding.setting]);

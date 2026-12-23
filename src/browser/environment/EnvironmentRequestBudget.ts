@@ -1,4 +1,4 @@
-// One ceiling for environment requests on the wire (10.21 (c), mechanism М-A10-6).
+// One ceiling for environment requests on the wire (10.21 (c), mechanism M-A10-6).
 //
 // `EnvironmentClient` (Terrain.ts) loads three kinds of environment payloads through three lanes —
 // models (4), WMO groups (4) and animation sidecars (2) — and before this each lane counted only

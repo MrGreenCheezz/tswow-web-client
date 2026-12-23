@@ -437,7 +437,7 @@ test("gateway serves validated local terrain tiles to allowed origins", async ()
   await writeFile(join(dbcDirectory, "SpellIcon.dbc"), spellFiles.icons);
   // The two side tables a description's `$d` and `$a` are resolved through. Written here rather
   // than tolerated as missing: a gateway that quietly answered zero for every duration would take
-  // «Оглушение цели на $d» to «Оглушение цели на » and look finished.
+  // «Оглушение цели на $d» (Stuns the target for $d) to «Оглушение цели на » and look finished.
   await writeFile(join(dbcDirectory, "SpellDuration.dbc"), spellFiles.durations);
   await writeFile(join(dbcDirectory, "SpellRadius.dbc"), spellFiles.radii);
   await writeFile(join(dbcDirectory, "SpellCategory.dbc"), spellFiles.categories);
@@ -843,7 +843,7 @@ test("Spell DBC metadata resolves localized names, icon paths and cooldowns", ()
     cooldownStartedOnEvent: true,
     // The rank chain's key, which is the only thing in 3.3.5a that says two rows of one name are
     // two ranks of one spell: `SpellChain.dbc` does not exist and `SupercededBySpell` is filled on
-    // 1,059 of 10,220 `SkillLineAbility` rows, none of them the sixteen «Огненный шар» ones.
+    // 1,059 of 10,220 `SkillLineAbility` rows, none of them the sixteen «Огненный шар» (Fireball) ones.
     spellLevel: 1,
     spellClassSet: 3,
     spellClassMask: [1, 0, 0],
@@ -1022,8 +1022,8 @@ test("a failed generation is remembered, so one broken asset stops re-entering t
   }
 });
 
-test("Ж0 a model the client does not hold is a 404, and a generator that died is a 500", async () => {
-  // The twin of the `/texture` split Т6 made, on the route that was left without it. Every way of
+test("ZH-0 a model the client does not hold is a 404, and a generator that died is a 500", async () => {
+  // The twin of the `/texture` split T-6 made, on the route that was left without it. Every way of
   // failing here answered 404 — and `EnvironmentClient` takes a 404 as final and never asks again,
   // so one dead generator child cost a building for the life of the tab. In Orgrimmar, whose 92
   // models were published over 130.8 s of the owner's own session at 1.42 s apiece, that is a long
@@ -1145,7 +1145,7 @@ test("a format bump rebuilds one artifact at a time and deletes nothing", async 
 });
 
 test("the two artifact namespaces move independently and never collide", () => {
-  // R5.1 takes WMO to 17 and Э1's WVM9 follows at 16. The families invalidate independently while
+  // R5.1 takes WMO to 17 and E-1's WVM9 follows at 16. The families invalidate independently while
   // their generation numbers remain unambiguous to readers and diagnostics.
   assert.equal(visualModelCacheNamespace("World\\Tree.m2"), "visual-v24"); // 05.10-A7a-F2; 12.10 6.24: v24
   assert.equal(visualModelCacheNamespace("World\\Stormwind.WMO"), "visual-wmo-v27"); // 05.10-A7b-1; 13.10 7.11; 22.10 (7.37)
@@ -1696,11 +1696,11 @@ test("an HD-to-classic patch switch blocks every paired visual/profile route unt
 });
 
 test("a texture the client does not hold is a 404, and a generator that died is a 500", async () => {
-  // The review's finding, and the half of Т6 that was resting on a status this route never sent.
+  // The review's finding, and the half of T-6 that was resting on a status this route never sent.
   // The browser retries a 5xx on the 2 s / 8 s / 30 s backoff and takes a 404 as final — but every
   // way of failing here used to answer 404, so one generator child that died removed that layer,
   // or the whole unit for a baked NPC whose only layer it was, for the life of the tab. That is
-  // precisely the failure Т6 was written to end, and Т7 makes it likelier to matter: the first
+  // precisely the failure T-6 was written to end, and T-7 makes it likelier to matter: the first
   // spelling the gateway offers is now one its own listing found in the archives.
   assert.equal(SOURCE_MISSING_EXIT, generatorMissingExit,
     "the gateway and the generator have to mean the same number by it, or every crash reads as 404");
@@ -1986,7 +1986,7 @@ test("the index grew windows and stylesheets beside messages, and each kind has 
   await writeFile(join(moduleRoot, "shop", "content", "ui", "shop.json"), screen);
   await writeFile(join(moduleRoot, "shop", "content", "css", "shop.css"), sheet);
   await writeFile(join(moduleRoot, "shop", "content", "messages", "shop.json"), schema);
-  // A module that ships only a window is still a module. М3's index left out anything with no
+  // A module that ships only a window is still a module. M-3's index left out anything with no
   // `messages/` directory, and that rule would have hidden every screen on this machine:
   // `test/content/ui/` is the one such directory a module here actually has.
   await mkdir(join(moduleRoot, "screens-only", "content", "ui"), { recursive: true });
@@ -2010,7 +2010,7 @@ test("the index grew windows and stylesheets beside messages, and each kind has 
     const listed = await (await fetch(at("/modules/index"), { headers })).json();
     assert.deepEqual(listed.modules.map((entry) => entry.module), ["screens-only", "shop"]);
     const shop = listed.modules.find((entry) => entry.module === "shop");
-    // Only added keys: a browser written against М3's answer still finds `messages` where it was.
+    // Only added keys: a browser written against M-3's answer still finds `messages` where it was.
     assert.deepEqual(shop.messages.map((file) => file.file), ["shop.json"]);
     assert.deepEqual(shop.windows.map((file) => file.file), ["shop.json"]);
     assert.deepEqual(shop.css.map((file) => file.file), ["shop.css"]);
@@ -2108,7 +2108,7 @@ test("PUT is refused unless the write flag is set, and then it writes into the d
     // Into the *first* root, which is the drafts directory. A gateway that could overwrite a file
     // inside the tswow install would let a web page rewrite a module's shipped source.
     assert.equal(await readFile(join(draftRoot, "shop", "ui", "drafted.json"), "utf8"), body);
-    // And it is served straight back, so the builder overlay (М8) can save and reload in one step.
+    // And it is served straight back, so the builder overlay (M-8) can save and reload in one step.
     assert.deepEqual(await (await fetch(at("/modules/ui/shop/drafted.json"), { headers })).json(), JSON.parse(body));
 
     // The name rules are the GET route's, and the ceiling is the same 256 KiB.
@@ -2164,8 +2164,8 @@ test("PUT is refused unless the write flag is set, and then it writes into the d
 test("the write route answers the preflight, or no browser could ever reach it", async () => {
   // The page is on :5173 and this gateway is on :8090, so every request to it is cross-origin — and
   // `PUT` is not one of the three methods a browser may send without asking first. Without this
-  // answer the request is blocked *before it is sent*: М6's write route existed and no page could
-  // reach it, and М8's builder would have reported «шлюз недоступен» for every export.
+  // answer the request is blocked *before it is sent*: M-6's write route existed and no page could
+  // reach it, and M-8's builder would have reported "gateway unavailable" («шлюз недоступен») for every export.
   const draftRoot = await mkdtemp(join(tmpdir(), "webclient-drafts-"));
   const roots = [{ root: draftRoot, inner: "", source: "draft" }];
   const gateway = await startGateway({
@@ -2249,7 +2249,7 @@ test("a gateway with no module directories does not answer the module routes at 
 });
 
 test("the creation route serves a race and a class this client was never compiled with", async () => {
-  // Д3. `RACE_NAMES` and `CLASS_NAMES` in the browser hold ten entries each, and the creation form
+  // D-3. `RACE_NAMES` and `CLASS_NAMES` in the browser hold ten entries each, and the creation form
   // was built from exactly those — so a module that adds a race or a class could name it, colour
   // it and give it an icon, and nobody could pick it. `ChrRaces`, `ChrClasses` and `CharBaseInfo`
   // are what the original client builds that screen from, and they were read by nothing.
@@ -2288,7 +2288,7 @@ test("the creation route serves a race and a class this client was never compile
     assert.equal(data.races[0].baseLanguage, 7);
     // G1. The two columns the creation preview is drawn from. They have been in the vendored
     // `ChrRaces` layout all along and nothing read them, so a race a module adds had no model the
-    // form could name — which is the same gap `RACE_NAMES` had before Д3 filled it for names.
+    // form could name — which is the same gap `RACE_NAMES` had before D-3 filled it for names.
     assert.deepEqual(data.races.map((race) => [race.maleDisplayId, race.femaleDisplayId]),
       [[49, 50], [0, 0], [30666, 30667], [41000, 41001]]);
 

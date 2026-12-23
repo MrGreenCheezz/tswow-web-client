@@ -11,7 +11,7 @@ import {
  * The native bags' share of gift wrapping (plan item 2.05 slice E, lane L1; game/GiftWrap.ts holds
  * the paper), in Wow.exe's order:
  *
- * - Using wrapping paper — the native bag's double click or its «Использовать» entry, the native
+ * - Using wrapping paper — the native bag's double click or its "Use" («Использовать») entry, the native
  *   UseContainerItem — arms it instead of sending CMSG_USE_ITEM (`Item::Use` 0x00708c20 → 0x006d67e0),
  *   unless the item is a wrapped gift, which opens.
  * - With paper waiting, a plain click on a container item — the backpack, a carried bag's contents,

@@ -78,8 +78,8 @@ function character(
  *
  * Human picks `UI_Human`, night elf `UI_NightElf`, and the death knight `UI_DeathKnight` whatever
  * race she is — which is the one rule in `glueBackgroundModelFor` that is about the class and not
- * the race, so the fake covers it. The zones are real ids from this dataset: 12 «Элвиннский лес»,
- * 141 «Тельдрассил», 4298 «Чумные земли: Анклав Алого ордена».
+ * the race, so the fake covers it. The zones are real ids from this dataset: 12 Elwynn Forest,
+ * 141 Teldrassil, 4298 Plaguelands: The Scarlet Enclave.
  *
  * Nobody is wearing anything: `SMSG_CHAR_ENUM`'s equipment is 23 display ids and inventing them
  * would put invented armour on the acceptance screenshot. A bare character is what a freshly

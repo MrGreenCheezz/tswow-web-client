@@ -243,9 +243,9 @@ test("friends are online first by name; GetFriendInfo takes an index or a name; 
   assert.ok(FRAMEXML_SEAM_PRELUDE.includes(FRAMEXML_FRIENDS_PRELUDE), "the seam prelude carries the social half");
   call(friends, "SetSelectedFriend", 2);
   assert.deepEqual(call(friends, "GetSelectedFriend"), [2]);
-  // The selection follows its friend when Анна goes offline and the order moves.
+  // The selection follows its friend when «Анна» goes offline and the order moves.
   world.contacts.contacts[2].status = 0;
-  assert.deepEqual(call(friends, "GetSelectedFriend"), [1], "Борис is now the only one online");
+  assert.deepEqual(call(friends, "GetSelectedFriend"), [1], "«Борис» is now the only one online");
   assert.deepEqual(call(friends, "GetNumIgnores"), [2]);
   assert.deepEqual([call(friends, "GetIgnoreName", 1), call(friends, "GetIgnoreName", 2)], [["Борис"], ["Злой"]],
     "a contact that is both friend and ignored is in both lists");
@@ -405,7 +405,7 @@ test("guild: membership, GetGuildInfo, rank rights, sort and filter with a selec
     "status bits 1|AFK answer code 1");
   call(friends, "SetGuildRosterSelection", 4);
   call(friends, "SortGuildRoster", "online");
-  assert.deepEqual(call(friends, "GetGuildRosterSelection"), [2], "Игрок follows to row 2: online, after Ас by name");
+  assert.deepEqual(call(friends, "GetGuildRosterSelection"), [2], "«Игрок» follows to row 2: online, after Ас by name");
   assert.deepEqual(call(friends, "WebClientGuildRosterInfo", 3)[0], "Вик", "offline by time since logout");
   call(friends, "SetGuildRosterShowOffline", undefined);
   assert.deepEqual(call(friends, "GetNumGuildMembers"), [2]);

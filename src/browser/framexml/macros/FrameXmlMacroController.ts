@@ -2,7 +2,7 @@
  * The ownership seam between the stock MacroFrame (load-on-demand Blizzard_MacroUI) and the native
  * `#macro-window`.
  *
- * `Macros.ts`'s toggle/open/close ask here first, so the game menu's «Макросы», the `/macro`
+ * `Macros.ts`'s toggle/open/close ask here first, so the game menu's «Макросы» (macros), the `/macro`
  * command, the chat menu and stock ShowMacroFrame reach the stock window once the world mount has
  * published its owner, and the native Panel otherwise. Every answer is false while nothing usable is
  * published — before the mount, after teardown, and after a failed load or gate.

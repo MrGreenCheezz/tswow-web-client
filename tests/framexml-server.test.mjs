@@ -7,7 +7,7 @@ import { isolatedUi } from "./fixtures/isolated-ui.mjs";
 
 // ── framexml-server-confirmations.test.mjs
 {
-// М1 «Серверное подтверждение» (docs/implementation/line-A3.ru.md) as three questions: the
+// M-1 "Server confirmation" (docs/implementation/line-A3.md) as three questions: the
 // innkeeper (2.03, SMSG_BINDER_CONFIRM → CMSG_BINDER_ACTIVATE), the trainer's talent wipe (2.04,
 // MSG_TALENT_WIPE_CONFIRM both ways) and the instance lock (2.09, SMSG_INSTANCE_LOCK_WARNING_QUERY →
 // CMSG_INSTANCE_LOCK_RESPONSE). The bytes; a real WorldClient fed packets through a fake connection;
@@ -428,7 +428,7 @@ test("2.03 model: CONFIRM_BINDER waits for publication, names the place, answers
   next.detach();
 });
 
-test("2.03 model: the place is the player's sub-zone, else the zone — never the server's stale area — else «Это место»; GetBindLocation", () => {
+test("2.03 model: the place is the player's sub-zone, else the zone — never the server's stale area — else «Это место» (this place); GetBindLocation", () => {
   const { model, world, clock, take } = scripted({ playerAreaName: undefined });
   model.popupsOwned = true;
   // SMSG_INIT_WORLD_STATES comes on a zone change only: its area is where the zone was entered.

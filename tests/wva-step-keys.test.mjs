@@ -1,4 +1,4 @@
-// 6.16г (05.10-A7a-F2): a bone channel the file marks as stepped (interpolation 0) holds its value
+// 6.16d (05.10-A7a-F2): a bone channel the file marks as stepped (interpolation 0) holds its value
 // until the next key. The byte has been in every artifact since the first WVM; the decoder now
 // expands such a channel into keys a linear track plays as a step, in both decoders.
 
@@ -38,7 +38,7 @@ for (const [label, decode] of [
   ["object decoder", (data) => decodeWvaAnimations(data, 2)],
   ["packed decoder", (data) => unpackWvaAnimations({ ...decodeWvaAnimationsPacked(data, 2), digest: "x", cost: {} })],
 ]) {
-  test(`6.16г a stepped channel holds its value until the next key (${label})`, () => {
+  test(`6.16d a stepped channel holds its value until the next key (${label})`, () => {
     const [clip] = decode(block());
     const [stepped, linear, rotation] = clip.channels;
     assert.equal(stepped.times.length, 5, "three keys become five: two held copies");

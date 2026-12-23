@@ -1,4 +1,4 @@
-// Т7: the gateway decides which spelling of a component texture to offer, against the archives.
+// T-7: the gateway decides which spelling of a component texture to offer, against the archives.
 //
 // `ItemDisplayInfo` names a component texture's stem and the artist decided whether it shipped as
 // `_M`/`_F` or as `_U`; the gateway used to offer the gendered spelling first and be wrong three
@@ -93,7 +93,7 @@ test("the listing is read the way the child writes it, and a failed listing is n
   assert.equal(index?.size, 1);
 });
 
-test("Т7 the archives' listing agrees with asking them path by path", withClient, async () => {
+test("T-7 the archives' listing agrees with asking them path by path", withClient, async () => {
   // The listing is the cheap half of a trade and it is only worth having if it is the same answer.
   // Measured over the whole of `Item\TextureComponents\`: 57,540 spellings, 57,540 agreements.
   const index = await realTextures();
@@ -113,7 +113,7 @@ test("Т7 the archives' listing agrees with asking them path by path", withClien
   assert.equal(await archives.has(absent), false);
 });
 
-test("Т7 the first path offered for a leg exists, for two hundred leg displays", withBoth, async () => {
+test("T-7 the first path offered for a leg exists, for two hundred leg displays", withBoth, async () => {
   // The plan's acceptance. It asks for 200 real `INVTYPE_LEGS` items; the sample here is 200
   // displays that name a `LegUpperTexture`, worn as `INVTYPE_LEGS`, because the world database's
   // item dump is machine-local and git-ignored and a test that skips on this machine is no test.
@@ -151,7 +151,7 @@ test("Т7 the first path offered for a leg exists, for two hundred leg displays"
     }
     for (const layer of legUpper(knowing.forPlayer(1, 0, 0, 0, 0, 0, 0, worn))) {
       if (!index.has(layer.path)) { after++; stillMissing.push(layer.path); }
-      // Whichever spelling it chose, the pair is still on the wire for a page built before Т7.
+      // Whichever spelling it chose, the pair is still on the wire for a page built before T-7.
       assert.equal(layer.candidates[0], layer.path);
     }
   }
@@ -162,7 +162,7 @@ test("Т7 the first path offered for a leg exists, for two hundred leg displays"
   assert.ok(after <= 5, `${after} first paths still missing: ${stillMissing.join(", ")}`);
 });
 
-test("Т7 the spelling the archives hold leads, and both are still offered", withBoth, async () => {
+test("T-7 the spelling the archives hold leads, and both are still offered", withBoth, async () => {
   const { knowing } = await both();
   const index = await realTextures();
   // A garment measured in the report as shipping only as `_U`, and one that ships as `_M` and `_F`
@@ -182,7 +182,7 @@ test("Т7 the spelling the archives hold leads, and both are still offered", wit
       assert.equal(layer.alternate, layer.candidates[1]);
       assert.ok(layer.candidates.length <= 2, "there are only ever two spellings to choose between");
       for (const candidate of layer.candidates) assert.match(candidate, /_[MFU]\.blp$/);
-      // And the assertion the review found missing: everything above is true of the pre-Т7
+      // And the assertion the review found missing: everything above is true of the pre-T-7
       // ordering too, so this test used to pass on a `#paint` that never opened the listing at
       // all. Whenever any spelling of this stem is in the client, the one offered first has to be
       // one that is — the slice's whole claim, stated per layer rather than in aggregate.
@@ -194,7 +194,7 @@ test("Т7 the spelling the archives hold leads, and both are still offered", wit
   assert.ok(checked >= 500, `expected 500 component layers to check, got ${checked}`);
 });
 
-test("Т6 an extended display whose bake is not in the client still gets a body", withBoth, async () => {
+test("T-6 an extended display whose bake is not in the client still gets a body", withBoth, async () => {
   // A bake replaces every other layer, so any missing bake used to leave a one-element body that
   // resolved to nothing — and the browser rebuilt that nothing sixty times a second. The exact
   // count is intentionally not fixed here: optional visual patches can add some of the files while
@@ -250,7 +250,7 @@ test("Т6 an extended display whose bake is not in the client still gets a body"
   assert.match(baked.body[0].path, /BakedNpcTextures/);
 });
 
-test("Т7 the listing is shared, and an archive move closes the visual profile", withDataset, async () => {
+test("T-7 the listing is shared, and an archive move closes the visual profile", withDataset, async () => {
   // Through the whole gateway, because both properties belong there: the two appearance indexes
   // share one archive listing, and a later archive generation must not be paired with the visual
   // DBC/profile selected when the gateway started.
@@ -320,7 +320,7 @@ test("Т7 the listing is shared, and an archive move closes the visual profile",
   }
 });
 
-test("Т7 the listing costs one child, and the gateway holds only its answer", withClient, async () => {
+test("T-7 the listing costs one child, and the gateway holds only its answer", withClient, async () => {
   // The trade this design is: 762 ms of a child process that dies with its 62 MB of StormLib heap,
   // against a gateway that opens the archives itself and carries that heap for days. The numbers
   // here are the ones in the comments, taken again.

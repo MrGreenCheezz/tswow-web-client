@@ -1,11 +1,11 @@
 // Frame cadence of live recordings in display periods (capture version 2: `webclientRecordFreezes()`
-// in DevTools, or O → «Записать фризы (60 с)»). Read-only: reads capture files, loads nothing from src/.
+// in DevTools, or O → "Record freezes (60 s)", «Записать фризы (60 с)»). Read-only: reads capture files, loads nothing from src/.
 //
 //   node bench/live-periods.mjs <capture.json>... [--period 6.944] [--json out.json] [--vs <capture.json>...]
 //
 // At 144 Hz a frame lasts a whole number of periods P = 1000/144 = 6.944 ms, so an interval counts as
 // k = round(interval / P) periods and K2 is the share of frames with k ≤ 2 — the frame goal of
-// docs/implementation/line-P.ru.md §3 (13.9 ms = 2 periods). Per file: intervals in ms and periods and
+// docs/implementation/line-P.md §3 (13.9 ms = 2 periods). Per file: intervals in ms and periods and
 // how many sit within ±0.7 ms of a period multiple; the period histogram; callback CPU against the
 // two-period budget, the hidden cost H and CPU buckets; the delay from the frame's rAF time to the
 // callback start; 10-s windows; the JS heap (growth, drops ≥ 20 MB with the long intervals that ended
@@ -33,11 +33,11 @@ export const FREEZE_INTERVAL_MS = 100;
 /** A fall of the used JS heap between two checkpoints this large is a full collection, not churn. */
 export const HEAP_DROP_MB = 20;
 export const WINDOW_MS = 10_000;
-/** The window the frame goal is set for (line-P.ru.md §3); other sizes are not comparable with it. */
+/** The window the frame goal is set for (line-P.md §3); other sizes are not comparable with it. */
 export const GOAL_VIEWPORT = Object.freeze({ width: 1920, height: 1080 });
-/** Callback CPU buckets, ms: the table of line-P.ru.md §3, with two more below 8 ms. */
+/** Callback CPU buckets, ms: the table of line-P.md §3, with two more below 8 ms. */
 export const CPU_BUCKET_EDGES_MS = Object.freeze([0, 6, 8, 10, 12, 14, 17, 21, 28, Infinity]);
-/** The frame goal (line-P.ru.md §3): K2 ≥ 95 %, p99 ≤ 3 periods (20.8 ms), no interval over 100 ms. */
+/** The frame goal (line-P.md §3): K2 ≥ 95 %, p99 ≤ 3 periods (20.8 ms), no interval over 100 ms. */
 export const GOAL = Object.freeze({ k2: 0.95, p99Periods: 3, framesOver100: 0 });
 const GRAPHICS_KEYS = ['renderScale', 'lightingQuality', 'grassRadius', 'grassDensity', 'godRays', 'fullscreenGlow'];
 const PERCENTILES = [['p50', 0.5], ['p90', 0.9], ['p95', 0.95], ['p99', 0.99], ['p999', 0.999]];
@@ -150,7 +150,7 @@ function packetRow(row) {
 }
 
 // ---------------------------------------------------------------------------------------------
-// P1-04 telemetry. The field shapes follow line-P-P1.ru.md P1-04; readers accept what they
+// P1-04 telemetry. The field shapes follow line-P-P1.md P1-04; readers accept what they
 // recognise and report null otherwise, so older captures and partial fields never fail.
 
 function drawPhaseSummary(drawPhases) {
@@ -316,7 +316,7 @@ export function analyzeCapture(capture, { periodMs = DEFAULT_PERIOD_MS, name = '
   if (finite(viewport?.width) !== null && finite(viewport?.height) !== null
     && (viewport.width !== GOAL_VIEWPORT.width || viewport.height !== GOAL_VIEWPORT.height)) {
     warnings.push(`viewport ${viewport.width}×${viewport.height}: the goal is set for ${GOAL_VIEWPORT.width}×${GOAL_VIEWPORT.height}`
-      + ' (line-P.ru.md §3), so these frames are not comparable with it');
+      + ' (line-P.md §3), so these frames are not comparable with it');
   }
   if (finite(viewport?.dpr) !== null && viewport.dpr !== 1) {
     warnings.push(`devicePixelRatio ${viewport.dpr}: not comparable with the goal (DPR 1)`);

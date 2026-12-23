@@ -40,8 +40,8 @@ export class EmoteClient {
         this.#data = value;
         this.onLoaded?.(value);
       } catch (error) {
-        // Left unfetched rather than retried: emote commands answer «список эмоций ещё не
-        // загружен» until a reconnection, and nothing else in the client depends on this.
+        // Left unfetched rather than retried: emote commands answer «список эмоций ещё не загружен»
+        // (the emote list is not loaded yet) until a reconnection, and nothing else in the client depends on this.
         this.onStatus?.(`эмоции: ${error instanceof Error ? error.message : String(error)}`, true);
       }
     })();

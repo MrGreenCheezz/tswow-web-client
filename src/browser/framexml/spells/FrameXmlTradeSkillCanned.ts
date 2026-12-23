@@ -22,7 +22,10 @@ import {
 
 export const FRAMEXML_CANNED_BLACKSMITHING = 164;
 export const FRAMEXML_CANNED_ENCHANTING = 333;
-/** Carried equipment an enchant can go on: «Медные наручи» (wrist) and «Сапоги книжника» (feet). */
+/**
+ * Carried equipment an enchant can go on: «Медные наручи» (Copper Bracers, wrist) and «Сапоги книжника» (scholar's
+ * boots, feet).
+ */
 export const FRAMEXML_CANNED_BRACERS_GUID = 0x4000_1001n;
 export const FRAMEXML_CANNED_BOOTS_GUID = 0x4000_1002n;
 

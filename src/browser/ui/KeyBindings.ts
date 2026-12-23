@@ -104,8 +104,8 @@ function stockLabel(action: (typeof INPUT_ACTIONS)[number]["action"], label: str
 /**
  * The rows under one heading per group, groups in the order they first appear. The stock rows of
  * 3.11 (input/StockActions.ts) follow the original table in `INPUT_ACTIONS` but belong to the same
- * «Цель» or «Интерфейс» the player already knows, so a second heading of the same name would be
- * the window lying about its own layout.
+ * "Target" («Цель») or "Interface" («Интерфейс») the player already knows, so a second heading of the same name would
+ * be the window lying about its own layout.
  */
 export function groupedRows<Row extends { readonly group: string }>(rows: readonly Row[]): Row[] {
   const groups = new Map<string, Row[]>();
@@ -179,7 +179,7 @@ function build(): Panel {
 
 /**
  * The window entry points ask the stock KeyBindingFrame's route first (FrameXmlBindingController.ts):
- * once the world mount has published it, the game menu's «Назначение клавиш» and the bindings action
+ * once the world mount has published it, the game menu's «Назначение клавиш» (key bindings) and the bindings action
  * (unbound by default since 4.11, as the client has no key for it) open the stock
  * window over the same table, and this Panel is the fallback before that or after a failed load.
  */

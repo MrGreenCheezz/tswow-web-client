@@ -27,7 +27,7 @@ import { attachedOf, weaponMetadataPending } from "../dist/code/browser/units/Np
 import { isBaseIdle } from "../dist/code/browser/models/AnimatedModel.js"; // 05.10-A7a-C
 import { UNIT_FLAG_STUNNED, syncFlagPoses } from "../dist/code/browser/units/UnitFlagPoses.js"; // 05.10-A7a-C 6.07
 import { extendSidecarWait, poseExitClips, sidecarClaims } from "../dist/code/browser/models/SidecarWait.js"; // 05.10-A7a-G2 6.19
-import { poseTakesWholeBody, wholeBodyOutlivesBase } from "../dist/code/browser/game/ActionOverBase.js"; // 05.10-6.21b; ревью 6.21b
+import { poseTakesWholeBody, wholeBodyOutlivesBase } from "../dist/code/browser/game/ActionOverBase.js"; // 05.10-6.21b; review 6.21b
 import { // 12.10 6.03/6.07: the renderer's playback modes
   PLAYBACK_BACKWARD, PLAYBACK_FORWARD, PLAYBACK_HOLD_LAST, applyPlayback, fallbackPlayback, playbackHolds, wantedPlayback,
 } from "../dist/code/browser/models/AnimationPlayback.js";
@@ -328,7 +328,7 @@ function executor({ moving = false, overrides = {}, legless = false } = {}) {
     ANIMATION_IDS: { Stand: 0 }, poseAnimation: () => ({ wanted: [state.moving ? RUN : 0] }),
     isBaseIdle: () => !state.moving, // 05.10-A7a-C: #settleUnitAction asks isBaseIdle
     poseTakesWholeBody, // 05.10-6.21b
-    wholeBodyOutlivesBase, // 05.10: ревью 6.21b
+    wholeBodyOutlivesBase, // 05.10: review 6.21b
     isTerminalUnitPose: (pose) => pose.dead === true, isUnitMoving: () => state.moving,
     pendingActionExpired: () => false, pendingActionFate: () => "drop",
     weaponPose: () => "unarmed", actionAnimation: () => [],
@@ -511,7 +511,7 @@ test("executor: a one-shot off the list takes the whole body on the run, then th
   assert.equal(frame(handBack), undefined, "then the pose is over");
   assert.equal(unit.animationId, RUN, "and the gait is back");
   assert.equal(queue.size, 0, "nothing stuck in the queue");
-  // 05.10: ревью 6.21b — started standing, then running: the pose shares Wow.exe's whole-model track
+  // 05.10: review 6.21b — started standing, then running: the pose shares Wow.exe's whole-model track
   // with the base, and the run the base switches to when the unit sets off replaces it (A10 6.21
   // "until movement re-sets the animation"). It gives way as before 6.21b; the legs do not slide
   // locked in the pose for the rest of the clip.
@@ -635,7 +635,7 @@ test("executor: the start deadlines do not cut short a shot that started late", 
   assert.equal(frame(1_200 + 1 * 1_000), undefined, "then hands back");
 });
 
-/* --- 03.11 6.16в: variations ---------------------------------------------------------------- */
+/* --- 03.11 6.16c: variations ---------------------------------------------------------------- */
 
 /** Stand with a fidget and an attack with two swings, and draws answered from a script. */
 function varied() {

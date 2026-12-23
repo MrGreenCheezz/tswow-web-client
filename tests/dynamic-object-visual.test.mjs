@@ -7,7 +7,7 @@ import {
 } from "../dist/code/browser/effects/DynamicObjectVisual.js";
 import { planPersistentArea } from "../dist/code/browser/effects/SpellVisuals.js";
 
-// 6.05б (line A7a, slice G2, 05.10): a DynamicObject (type 6) shows its spell's PersistentAreaKit for
+// 6.05b (line A7a, slice G2, 05.10): a DynamicObject (type 6) shows its spell's PersistentAreaKit for
 // as long as it exists — unless the cast that made it already shows the area. Wow.exe 0x00705230
 // (CGDynamicObject_C create) asks 0x00804cc0 whether (caster, spell, cast time) is a cast the client
 // saw, and 0x00704f60 draws the object's own area only when it is not.
@@ -126,7 +126,7 @@ test("the coordinator hooks: noteCast on SPELL_GO, sync on tick, clear with the 
   assert.deepEqual(callArguments(await familyMember(LIFECYCLE, "#clearEffects"), "this.#areas.clear"), []);
 });
 
-// 05.10: ревью G2 — per-frame cost. An object whose spell row is still on its way (or answered "no
+// 05.10: review G2 — per-frame cost. An object whose spell row is still on its way (or answered "no
 // visual", which `get` keeps answering as undefined) is looked at again every frame; that look must be
 // the spell word and a lookup, not a parse of every word (a BigInt caster, a float) and a key string.
 test("an object still without its visual row costs one word per frame, not a parse", () => {

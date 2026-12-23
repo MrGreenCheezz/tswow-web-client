@@ -1,4 +1,4 @@
-// 29.10: hunter shots (owner: «у охотника не проигрывается анимация стрельбы») — SMSG_SPELL_GO/START's CAST_FLAG_AMMO
+// 29.10: hunter shots (owner: "the hunter's shooting animation does not play") — SMSG_SPELL_GO/START's CAST_FLAG_AMMO
 // pair (world/SpellAmmo.ts), the ranged release of every ammo GO and the ammo flying as Wow.exe 0x00732ff0 →
 // 0x004eab50 draws it (browser/effects/AmmoMissile.ts, AmmoModelClient.ts, gateway/AmmoModels.ts).
 import assert from "node:assert/strict";

@@ -46,7 +46,7 @@ const GUILD_MASTER_RANK = 0;
  * (`Guild::_GetMemberRemainingMoney`, Guild.cpp:2606-2618): the master is unlimited whatever is stored
  * (`SetBankMoneyPerDay` forces it, :333-336); any other rank takes gold only with the withdraw-gold or
  * the withdraw-for-repair right, up to its limit read as int32 (Guild.h:485), so 0 and anything from
- * 2^31 up leave nothing to take. The old line printed the raw word: «лимит золота: 4294967295».
+ * 2^31 up leave nothing to take. The old line printed the raw word: «лимит золота: 4294967295» (gold limit).
  */
 export function withdrawGoldLimitText(rankId: number, rights: number, limit: number): string {
   if (rankId === GUILD_MASTER_RANK) return "снятие золота без ограничений";

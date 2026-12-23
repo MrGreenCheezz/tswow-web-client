@@ -21,8 +21,8 @@ let settingsList: HTMLElement | undefined;
 let settingsNote: HTMLElement | undefined;
 let settingsNavigation: SettingsNavigation | undefined;
 /**
- * Where the list was left, per tab (and one slot for search results): «Эффекты» is long enough to
- * scroll, and switching to «Звук» and back must not throw the player to its top.
+ * Where the list was left, per tab (and one slot for search results): "Effects" («Эффекты») is long enough to
+ * scroll, and switching to "Sound" («Звук») and back must not throw the player to its top.
  */
 const SEARCH_VIEW = "\u0000search";
 const scrollByView = new Map<string, number>();
@@ -45,8 +45,8 @@ export function closeSettingsWindow(): void {
 }
 
 /**
- * Open the native window on one section: the fallback of the stock GameMenuFrame's «Изображение»,
- * «Звук» and «Интерфейс» while their Video/Audio/InterfaceOptionsFrame are not published or failed
+ * Open the native window on one section: the fallback of the stock GameMenuFrame's «Изображение» (video),
+ * «Звук» (sound) and «Интерфейс» (interface) while their Video/Audio/InterfaceOptionsFrame are not published or failed
  * to load (FrameXmlOptionsOwner.ts).
  */
 export function openSettingsSection(group: SettingGroup): void {
@@ -58,7 +58,7 @@ export function openSettingsSection(group: SettingGroup): void {
 }
 
 /**
- * `/settings` and the native menu's «Настройки»: the stock InterfaceOptionsFrame on its «WebClient»
+ * `/settings` and the native menu's "Settings" («Настройки»): the stock InterfaceOptionsFrame on its "WebClient"
  * category once the FrameXML interface has published it, which carries every setting of this window.
  */
 export function toggleSettingsWindow(): void {

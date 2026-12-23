@@ -511,9 +511,9 @@ export class GlueSession {
    *
    * `showScreenWhenConnected` is ChangeRealm — the player's own choice of a realm — and that one
    * waits in the stock CANCEL dialog the client puts up for it (FUN_004d8bd0, FUN_004dab40):
-   * «Соединение...», «Авторизация», the realm's queue with the button relabelled «Выбор мира», the
-   * list being fetched, and closed as the list arrives. A reconnect behind a screen that is already
-   * up (after the world, `?fake=`) does not announce itself.
+   * «Соединение...» (connecting), «Авторизация» (authenticating), the realm's queue with the button relabelled «Выбор
+   * мира» (realm list), the list being fetched, and closed as the list arrives. A reconnect behind a screen that is
+   * already up (after the world, `?fake=`) does not announce itself.
    */
   async connect(realm: RealmInfo, showScreenWhenConnected = false): Promise<void> {
     if (!canSelectRealm(realm)) return;

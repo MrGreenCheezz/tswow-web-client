@@ -3,7 +3,7 @@
  * `#calendar-window`.
  *
  * `ui/Calendar.ts`'s toggle/open/close ask here first, so GameTimeFrame (the clock's calendar button,
- * stock ToggleCalendar), `/calendar`, the native game menu's «Календарь» and the HUD's calendar button
+ * stock ToggleCalendar), `/calendar`, the native game menu's "Calendar" («Календарь») and the HUD's calendar button
  * reach the stock window once the world mount has published its owner, and the native Panel otherwise.
  * Every answer is false while nothing usable is published — before the mount, after teardown, and
  * after a failed load or gate.

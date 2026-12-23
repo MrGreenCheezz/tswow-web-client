@@ -26,7 +26,7 @@ let logoutCountdownTimer: ReturnType<typeof setInterval> | undefined;
 const LOGOUT_TICK_MS = 250;
 const LOGOUT_ANNOUNCE_EVERY_S = 5;
 
-/** Writes the line for the time left: the stock CAMP/QUIT text, then «Ожидание сервера…» at 0. */
+/** Writes the line for the time left: the stock CAMP/QUIT text, then «Ожидание сервера…» (waiting for the server) at 0. */
 function tickLogoutCountdown(): void {
   // A panel taken down some other way stops its own clock on the next tick.
   if (!logoutCountdown?.visible) {
@@ -58,7 +58,7 @@ function stopLogoutTicks(): void {
   logoutCountdownTimer = undefined;
 }
 /**
- * Stock «Выход из игры» (`Quit()`). A browser tab cannot quit the game; the nearest equivalent is
+ * Stock «Выход из игры» (exit game) (`Quit()`). A browser tab cannot quit the game; the nearest equivalent is
  * what quitting leaves behind — the character logged out by the server and the account signed
  * out. So Quit asks for the ordinary logout and, when the server completes it, leaves to the
  * account login screen (`leaveWorld("relogin")`) instead of the character list a plain Logout
@@ -188,7 +188,7 @@ export function logoutIsQuit(): boolean {
 }
 
 /**
- * `ForceQuit()`, QUIT's «Выйти сейчас»: leave for the login screen now rather than when the server
+ * `ForceQuit()`, QUIT's «Выйти сейчас» (exit now): leave for the login screen now rather than when the server
  * completes the logout — the client closes at once and leaves the character to the server's
  * countdown. Only a Quit this module is counting leaves early; the Quit intent is spent.
  */
@@ -203,14 +203,14 @@ export function forceQuitToLogin(): void {
 // which the world seam imports without pulling the native UI in.
 registerFrameXmlQuitIntent({ quitting: logoutIsQuit, forceQuit: forceQuitToLogin });
 
-/** «Диагностика»: the native diagnostics window and its unhandled-opcode list. */
+/** "Diagnostics" («Диагностика»): the native diagnostics window and its unhandled-opcode list. */
 export function openDiagnosticsWindow(): void {
   diagnosticsWindow.hidden = false;
   showUnhandledOpcodes();
   playUiSound("windowOpen");
 }
 
-/** «Сбросить раскладку окон»: every movable window back to its default place. */
+/** "Reset window layout" («Сбросить раскладку окон»): every movable window back to its default place. */
 export function resetWindowLayout(): void {
   gameWindows.resetLayout();
 }

@@ -4,7 +4,7 @@ import { openDbc } from "./Dbc.js";
 import { validAssetPath } from "./AssetPath.js";
 import { CharacterAppearanceIndex, type CharacterAppearance } from "./CharacterAppearance.js";
 import type { CharacterTextureIndex } from "./CharacterTextures.js";
-import { attachParticleColors, parseParticleColors } from "./ParticleColors.js"; // 05.10-A7a-H 6.11а
+import { attachParticleColors, parseParticleColors } from "./ParticleColors.js"; // 05.10-A7a-H 6.11a
 
 export interface CreatureModelMetadata {
   /** CreatureDisplayInfo id, which is what UNIT_FIELD_DISPLAYID carries. */
@@ -48,12 +48,12 @@ export interface CreatureModelMetadata {
    */
   appearance?: CharacterAppearance;
   /**
-   * 05.10-A7a-A 6.11а: `CreatureModelAlpha / 255`, only where the column is not 255 (1,264 of the
+   * 05.10-A7a-A 6.11a: `CreatureModelAlpha / 255`, only where the column is not 255 (1,264 of the
    * dataset's displays; 128 on 440 of them, 0 on seven). Absent means opaque.
    */
   alpha?: number;
   /**
-   * 05.10-A7a-A 6.11а: `CreatureGeosetData` as stored, only where non-zero — one nibble per geoset
+   * 05.10-A7a-A 6.11a: `CreatureGeosetData` as stored, only where non-zero — one nibble per geoset
    * group, decoded by `browser/units/CreatureGeosetData.ts`.
    */
   geosetData?: number;
@@ -63,10 +63,10 @@ export interface CreatureModelMetadata {
    * sphere around the unit (Wow.exe 0x006fbff0; 2 of the dataset's 1,331 rows, 3088 and 3091).
    */
   missileCollision?: readonly [number, number, number];
-  /** 05.10-A7a-A 6.11а: `ParticleColorID` (a `ParticleColor.dbc` row), only where positive. */
+  /** 05.10-A7a-A 6.11a: `ParticleColorID` (a `ParticleColor.dbc` row), only where positive. */
   particleColor?: number;
   /**
-   * 05.10-A7a-H 6.11а: that `ParticleColor.dbc` row's nine `0xAARRGGBB` words (Start[3], MID[3],
+   * 05.10-A7a-H 6.11a: that `ParticleColor.dbc` row's nine `0xAARRGGBB` words (Start[3], MID[3],
    * End[3]), where the row exists — `gateway/ParticleColors.ts`, applied by `browser/units/CreatureDisplayLook.ts`.
    */
   particleColors?: number[];
@@ -82,7 +82,7 @@ export interface CreatureModelMetadata {
 const MODEL_FLAG_NO_MOUNT_SPECIAL = 0x400;
 
 /**
- * 05.10-A7a-A 6.11а: the three display columns a creature's look takes beside its model, each only
+ * 05.10-A7a-A 6.11a: the three display columns a creature's look takes beside its model, each only
  * where it says something (absent fields keep the payload of the 22,000 ordinary displays as it was).
  */
 export function creatureDisplayFields(alphaByte: number, geosetData: number, particleColor: number):
@@ -194,7 +194,7 @@ export function parseCreatureModelMetadata(displayInfo: Uint8Array, modelData: U
       // the tallest seat in the table is 17.145, so a `* scale` here would put a rider in orbit.
       mountHeight: model.mountHeight,
       textures: textureSlots(skins),
-      // 05.10-A7a-A 6.11а
+      // 05.10-A7a-A 6.11a
       ...creatureDisplayFields(displays.int(row, "CreatureModelAlpha"),
         displays.int(row, "CreatureGeosetData"), displays.int(row, "ParticleColorID")),
     };
@@ -216,14 +216,14 @@ export async function loadCreatureModelMetadata(dbcDirectory: string,
     readFile(join(visualDbcDirectory, "CreatureDisplayInfo.dbc")),
     readFile(join(visualDbcDirectory, "CreatureModelData.dbc")),
     // Its own index rather than the route's, because this map is built once and held: the appearance
-    // of every display is baked into it. The archives' listing is the shared half — Т7 puts the
+    // of every display is baked into it. The archives' listing is the shared half — T-7 puts the
     // spelling that exists first, and the eight displays whose bake is not in the client get the
     // body `forPlayer` assembled instead of an empty one.
     CharacterAppearanceIndex.load(
       dbcDirectory, textures, visualDbcDirectory, coordinatedVisuals).catch(() => undefined),
   ]);
   const metadata = parseCreatureModelMetadata(displayInfo, modelData, characters);
-  // 05.10-A7a-H 6.11а: the colour rows, from the overlay when it has the file, else the dataset; none
+  // 05.10-A7a-H 6.11a: the colour rows, from the overlay when it has the file, else the dataset; none
   // readable leaves the displays as they were.
   const colors = await readFile(join(visualDbcDirectory, "ParticleColor.dbc"))
     .catch(() => readFile(join(dbcDirectory, "ParticleColor.dbc"))).catch(() => undefined);

@@ -32,7 +32,7 @@ function bodyHarness(budget = new FrameBuildBudget(2, 2, () => 0)) {
   const Harness = methods(["#attachSkinnedModel", "#updateMount", "#composeBodyAhead"], {
     CharacterAtlasClient: class { get() {} compose() {} },
     characterSlots: () => new Map(), worldCharacterGeosets: () => new Set([0]),
-    creatureGeosetChoice: (_model, choice) => choice, // 05.10-A7a-H 6.11а: geoset data is not this test's subject
+    creatureGeosetChoice: (_model, choice) => choice, // 05.10-A7a-H 6.11a: geoset data is not this test's subject
     TEXTURE_TYPE_BODY: 1, M2_TO_SCENE: new THREE.Quaternion(),
     modelKey: (model, textures) => model,
     mountInstanceMatches: (current, wanted) => current === wanted,
@@ -254,7 +254,7 @@ async function actionHarness() {
     narrowedActionDisplay, // 11.02 (15.11, vehicle9): #settleUnitAction narrows the display on a seat; the real rule
     animationPlaysOnUpperBody: () => true, ANIMATION_IDS: { Stand: 0 }, poseAnimation: () => ({ wanted: [0] }),
     isBaseIdle: () => true, // 05.10-A7a-C: #settleUnitAction asks isBaseIdle
-    wholeBodyOutlivesBase: () => true, // 05.10: ревью 6.21b — #settleUnitAction notes the travel a pose began in
+    wholeBodyOutlivesBase: () => true, // 05.10: review 6.21b — #settleUnitAction notes the travel a pose began in
     ACTION_CLIP_WAIT: 900, ACTION_SIDECAR_WAIT: 3000,
     isUnitMoving: () => false, isTerminalUnitPose: pose => pose.dead === true,
     weaponPose: () => "unarmed", actionAnimation: () => [7],

@@ -95,7 +95,7 @@ test("class colours are a sparse table, and index 10 is a hole in it", () => {
   assert.equal(classColor(CLASS_DRUID), "#ff7d0a");
   assert.equal(classColor(CLASS_WARLOCK), "#9482c9");
   // The hole is still a hole — reading the table as a dense ten would hand the druid the
-  // warlock's purple, which is what this test has always been for. What changed in Д3 is what
+  // warlock's purple, which is what this test has always been for. What changed in D-3 is what
   // happens *past* the ten: 3.3.5 has no DBC source for class colours, so a class a module adds
   // had none at all, and an uncoloured nameplate reads as a bug rather than as a class nobody
   // wrote a colour for. Id 10 is not a class this dataset has, but it is a number the wire can

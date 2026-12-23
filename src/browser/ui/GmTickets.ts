@@ -23,7 +23,7 @@ let pending = false;
 let message = "";
 
 /**
- * 8.17: the stock help frame's «Сообщить о задержке» page (HelpFrame.xml, the BUTTON_LAG_* buttons,
+ * 8.17: the stock help frame's «Сообщить о задержке» (report lag) page (HelpFrame.xml, the BUTTON_LAG_* buttons,
  * ruRU GlobalStrings.lua:1153-1168), in STATIC_CONSTANTS order Loot = 1 … Spell = 6; HelpReportLag
  * (HelpFrame.lua:455) sends GMReportLag and shows LAG_SUCCESS (HELPFRAME_REPORTLAG_TEXT1).
  */

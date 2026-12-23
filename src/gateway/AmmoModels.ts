@@ -1,4 +1,4 @@
-// 29.10: the model an ammo display flies as (owner: «у охотника не проигрывается анимация стрельбы»).
+// 29.10: the model an ammo display flies as (owner: "the hunter's shooting animation does not play").
 //
 // SMSG_SPELL_GO's `CAST_FLAG_AMMO` pair names an `ItemDisplayInfo` id and an inventory type (world/SpellAmmo.ts).
 // Wow.exe turns it into a model in 0x004eab50 (read in .runtime/re-2026-10-05/A7a-H/h6.c:1074-1170), which the

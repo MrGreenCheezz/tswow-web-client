@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 /**
- * The same fake document the widget tests use, for the same reason: the «Пакеты» tab is a handful
+ * The same fake document the widget tests use, for the same reason: the "Packets" («Пакеты») tab is a handful
  * of nodes and the only way to know it builds them is to build them.
  *
  * It answers what `PacketsTab.ts` uses and nothing else, so anything that file starts using shows
@@ -86,7 +86,7 @@ test("the packets view names a claimed opcode and shows hex for one nothing decl
   assert.equal(unclaimed.kind, "unclaimed");
 });
 
-test("a schema that has carried nothing yet is still a row, and one this client only sends is not «схемы нет»", () => {
+test("a schema that has carried nothing yet is still a row, and one this client only sends is not 'no schema' («схемы нет»)", () => {
   const sent = [];
   const registry = new CustomPacketRegistry({ send: (opcode, body) => sent.push([opcode, body.byteLength]) });
   registry.define([
@@ -110,8 +110,8 @@ test("a schema that has carried nothing yet is still a row, and one this client 
   assert.equal(rows.get(4002).counts, "отправлено 1 (4 Б)");
   assert.equal(rows.get(4002).kind, "message");
   assert.equal(rows.get(4003).kind, "error");
-  // «без схемы» is the count of opcodes nobody owns, and both of these have an owner — a status
-  // line asking «can anything decode it» instead would report a loaded module's message as
+  // "without a schema" («без схемы») is the count of opcodes nobody owns, and both of these have an owner — a status
+  // line asking "can anything decode it" instead would report a loaded module's message as
   // schemaless in the very line that says how many schemas loaded.
   assert.equal(view.status, "Пакеты модулей: 0 файлов схем · опкодов 3 · принято 1 · ошибок 1");
   // Loaded and silent, which is what every schema is until the first packet: the first question a

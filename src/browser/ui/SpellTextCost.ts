@@ -16,7 +16,7 @@ import { spellTextRoundEven } from "./SpellTextWowRules.js";
  *    the unit's vtable +0x13c over 5 — for the active player its skill line for the spell (0x006dc330,
  *    SpellTextCaster.ts), for another unit UNIT_FIELD_LEVEL capped at MaxLevel (0x0071aa70). No clamp at 0 here.
  * 2. + ManaCostPct (+0x230) × the base power of PowerType (0x0071b770) / 100, truncated.
- * 3. AttributesEx4 0x400 (SPELL_ATTR4_SPELL_VS_EXTEND_COST, «Отравляющий укол») and the unit is the active player
+ * 3. AttributesEx4 0x400 (SPELL_ATTR4_SPELL_VS_EXTEND_COST, Shiv) and the unit is the active player
  *    (0x004cee50): + a weapon speed / 100, unsigned — the CombatRoundTime (+0x18) of the player's SpellShapeshiftForm
  *    row when it has one (0x0071af70: UNIT_FIELD_BYTES_2 byte 3); else the hand's item (EQUIPMENT_SLOT_MAINHAND, or
  *    OFFHAND with SPELL_ATTR3_REQ_OFFHAND 0x1000000): 2000 for an empty slot, an unusable item (0x006d71a0) or a
@@ -27,9 +27,9 @@ import { spellTextRoundEven } from "./SpellTextWowRules.js";
  * 6. A unit that is not a player with SPELL_ATTR0 0x80000 and a SpellLevel: × gtNPCManaCostScaler(unit level) /
  *    gtNPCManaCostScaler(SpellLevel) (0x007f6990 with table 6, row = level − 1), when both are above 0 — served since
  *    15.11 as `/dbc/npc-mana-cost-scaler` (npcScaledCost; the unit is then a pet, SpellTextPetCost.ts).
- * 7. A player with an effect 97 (SPELL_EFFECT_CAST_BUTTON, «Зов Стихий»): + the cost of every spell on the action
- *    buttons MiscValue … MiscValue + MiscValueB − 1 of the multi-cast bar (0-based 132 on; MiscValue < 12, the run
- *    within 12) whose row has SPELL_ATTR7_SUMMON_PLAYER_TOTEM, each by this same function (0x005a8c30 per button).
+ * 7. A player with an effect 97 (SPELL_EFFECT_CAST_BUTTON, Call of the Elements): + the cost of every spell on the
+ *    action buttons MiscValue … MiscValue + MiscValueB − 1 of the multi-cast bar (0-based 132 on; MiscValue < 12, the
+ *    run within 12) whose row has SPELL_ATTR7_SUMMON_PLAYER_TOTEM, each by this same function (0x005a8c30 per button).
  * 8. Not below 0. Without a unit the function answers 0xffffffff.
  *
  * 0x007ff100: ManaPerSecond (+0xb0) + ManaPerSecondPerLevel (+0xb4) × (level − BaseLevel); above 0, SPELLMOD_COST's

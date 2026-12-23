@@ -22,7 +22,7 @@ test("enhanced lighting can be enabled and saved without resetting player prefer
   const baseline = comparisonGraphicsSettings(enhanced);
   assert.equal(baseline.experimentalAerialHeightFog, false);
   assert.equal(baseline.godRays, false);
-  // 05.10-7.20: the baseline is level 3 «сравнение» (the classic frame plus quality 1's shadow
+  // 05.10-7.20: the baseline is level 3 "comparison" («сравнение») (the classic frame plus quality 1's shadow
   // pass, because the reference install runs extShadowQuality 5), not quality 0.
   assert.equal(LIGHTING_QUALITY_COMPARISON, 3);
   assert.equal(baseline.lightingQuality, LIGHTING_QUALITY_COMPARISON);

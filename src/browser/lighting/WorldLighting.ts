@@ -193,8 +193,8 @@ export function createWorldLightUniforms(
  * Light.dbc's diffuse band is a deep orange at every hour — Elwynn and Stormwind hold rgb(255,103,0)
  * at 06:00, (255,114,0) at 08:00 and (255,136,0) at noon over an ambient of about (100,128,155).
  * Kept through the pair's headroom, sunlit ground at noon was lit (244,183,109) and the sunlit half
- * of every morning and noon frame turned orange (owner, 12.10: «утро и полдень будто сильно желтым
- * цветом отдают»). The client itself saturates the sum per channel (`terrain.bls`: `ADD c[25]` →
+ * of every morning and noon frame turned orange (owner, 12.10: "morning and noon seem to have a strong yellow
+ * tint"). The client itself saturates the sum per channel (`terrain.bls`: `ADD c[25]` →
  * `MIN …, 1`), (255,255,154) at an Elwynn noon, which in the lookdev stills reads lime on grey
  * cobbles under the enhanced arc's high sun. What the enhanced grade does with the weight is
  * `HIGH_SUN_KEY_NEUTRAL`; the dawn and the night the owner liked keep the authored pair.

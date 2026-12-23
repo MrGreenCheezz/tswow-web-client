@@ -149,7 +149,7 @@ test("the studio's own screen parses with no problems at all", () => {
   assert.equal(parsed.screen.movable, true);
   assert.equal(parsed.screen.hidden, true);
   assert.equal(parsed.screen.titleTexture, true);
-  // The backdrop is resolved to the client's own files here, so М5 has nothing left to look up.
+  // The backdrop is resolved to the client's own files here, so M-5 has nothing left to look up.
   assert.equal(parsed.screen.backdrop.bgFile, "Interface\\DialogFrame\\UI-DialogBox-Background");
   assert.equal(parsed.screen.backdrop.edgeSize, 32);
   assert.deepEqual(parsed.screen.backdrop.insets, { left: 11, right: 12, top: 12, bottom: 11 });
@@ -267,8 +267,8 @@ test("all twelve widget types parse, and one this client has not got is dropped 
 });
 
 test("a custom backdrop keeps the insets the studio lets its author edit", () => {
-  // The studio seeds `backdropCustom.insets` (`web/designer.mjs:739`), offers «Отступ слева/справа»
-  // and «Отступ сверху/снизу» (`:743`), and merges the whole object into `SetBackdrop`
+  // The studio seeds `backdropCustom.insets` (`web/designer.mjs:739`), offers "Inset left/right"
+  // and "Inset top/bottom" (`:743`), and merges the whole object into `SetBackdrop`
   // (`addon.mjs:139`). Dropped here, the same file drew an 8-pixel border where the Lua addon drew
   // 20, with nothing recorded — the divergence a forward anchor is refused for, arriving quietly.
   const backdropCustom = {
@@ -355,7 +355,7 @@ test("all eighteen studio conditions compile to an expression over the published
     const condition = widget.conditions[0];
     assert.equal(condition.when, option.name);
     assert.equal(condition.then, "hide");
-    // Inert, like every other tree here, and reading only roots М6 has promised to publish.
+    // Inert, like every other tree here, and reading only roots M-6 has promised to publish.
     assert.deepEqual(JSON.parse(JSON.stringify(condition.test)), condition.test, option.name);
     for (const root of expressionRoots(condition.test)) {
       assert.ok(WINDOW_STATE_ROOTS.includes(root), `${option.name} reads "${root}", which nothing publishes`);
@@ -452,7 +452,7 @@ test("the studio's `valueFrom` reads the named input's published state", () => {
   assert.equal(evaluate(action.fields[0].value, { state: { "input-1": 17 } }), 17);
 
   // What that path holds is a contract with two strict readers, so the parse says which it is: a
-  // box marked «только числа» publishes a number, any other publishes its text. `encodeField`
+  // box marked "numbers only" («только числа») publishes a number, any other publishes its text. `encodeField`
   // refuses anything but a number for an `f64` (`CustomCodec.ts:270`) and `compare` refuses to
   // order "17" against 10, so a packet reading a text box is a throw when the button is pressed.
   // The studio settles it with `Number(ui.X.GetText()) || 0` (`addon.mjs:191`); this grammar has no
@@ -490,7 +490,7 @@ test("the studio's `valueFrom` reads the named input's published state", () => {
   assert.ok(nested.problems[0].includes("только числа"), nested.problems[0]);
 
   // A `state` key that is not an input at all is nobody's business here: `params.state` holds
-  // numbers as often as text, and М6 is what fills it.
+  // numbers as often as text, and M-6 is what fills it.
   const plain = parse(window({
     children: [{ id: "send", type: "Button", width: 10, height: 10, action: { type: "sendPacket", valueFrom: "page" } }],
   }, { packets: { enabled: true, opcodeIn: 0, opcodeOut: 4001 }, state: { page: 1 } }));
@@ -632,7 +632,7 @@ test("`inherits` is refused out loud, because there is no FrameXML here", () => 
 });
 
 test("a message that could never be sent refuses the window, naming the field it outgrows at", () => {
-  // Reuses М2's own rule: a fixed outbound message over CUSTOM_MAX_SEND_BODY can only ever close
+  // Reuses M-2's own rule: a fixed outbound message over CUSTOM_MAX_SEND_BODY can only ever close
   // the socket, so the complaint belongs at load time.
   const fields = Array.from({ length: 11 }, (_value, index) => ({
     name: `pad${index}`, type: "array", capacity: 255, of: { type: "u32" },
@@ -645,7 +645,7 @@ test("a message that could never be sent refuses the window, naming the field it
   assert.ok(result.problems[0].includes("pad10"), result.problems[0]);
   assert.ok(result.problems[0].includes("10229"), result.problems[0]);
 
-  // A message that fits loads, and comes back on the window for М6 to register.
+  // A message that fits loads, and comes back on the window for M-6 to register.
   const fine = parse(window({}, {
     messages: { messages: [{ name: "probe.State", opcode: 4002, direction: "in", fields: [{ name: "gold", type: "u32" }] }] },
   }));
@@ -814,7 +814,7 @@ test("the root frame plays by that rule too, and dropping the root is refusing t
 
 test("a widget anchored to one that was dropped is named too, and falls back to its parent", () => {
   // The second half of dropping a widget. The anchor was checked against the ids the *file*
-  // declares, so the drop was recorded and its consequence was not — leaving М5 to place an orphan
+  // declares, so the drop was recorded and its consequence was not — leaving M-5 to place an orphan
   // somewhere without being told why.
   const result = parse(window({
     children: [
@@ -841,7 +841,7 @@ test("a widget anchored to one that was dropped is named too, and falls back to 
 });
 
 test("a slash command may be written in the alphabet the realm speaks", () => {
-  // The studio is a Russian tool for a Russian realm, and `/магазин` is the first thing a real file
+  // The studio is a Russian tool for a Russian realm, and `/магазин` (shop) is the first thing a real file
   // will ask for. Nothing downstream objects: `submitChat` takes whatever follows the slash,
   // lowercases it and looks it up (`Chat.ts:363-390`). An ASCII-only filter turned «магазин» into
   // the empty string and «shop-магазин» into a different, working-looking `/shop-`, both in silence.
@@ -850,7 +850,7 @@ test("a slash command may be written in the alphabet the realm speaks", () => {
   assert.equal(shop.window.slash, "магазин", "the leading slash goes, the case goes, the letters stay");
   assert.equal(shop.window.binding, "КлавишаЖ", "a binding keeps its case: it is a key name, not a command");
 
-  // What is still dropped is named, so that the author and М9's `modules:check` both see it.
+  // What is still dropped is named, so that the author and M-9's `modules:check` both see it.
   const spaced = parse(window({}, { slash: "открыть лавку!" }));
   assert.equal(spaced.window.slash, "открытьлавку");
   assert.equal(spaced.problems.length, 1);

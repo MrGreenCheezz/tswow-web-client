@@ -325,7 +325,7 @@ test("one module's handler throwing does not silence the next, and the message s
   client.onPacketError = (opcode, error) => errors.push(`0x${opcode.toString(16)} ${error.message}`);
   const ran = [];
   // A schema that has fallen behind its livescript makes `decodeCustom` throw exactly this, which
-  // is why it is the ordinary case rather than an exotic one: М3 builds every handler from JSON.
+  // is why it is the ordinary case rather than an exotic one: M-3 builds every handler from JSON.
   client.onCustomPacket(4100, () => {
     ran.push("A");
     throw new RangeError("gold: Packet underflow at 0: need 4, have 1");

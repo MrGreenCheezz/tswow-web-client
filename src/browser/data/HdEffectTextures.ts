@@ -1,4 +1,4 @@
-// 23.10 (7.48): «Чёткие текстуры эффектов» — the browser half of the HD texture sets.
+// 23.10 (7.48): "Sharp effect textures" («Чёткие текстуры эффектов») — the browser half of the HD texture sets.
 //
 // `tools/upscale-textures.mjs --set effects` upscales the textures of every spell model (×4 up to 128 px a
 // side, ×2 at 256 px, never past 512) on the GPU; the gateway serves them to a `/texture` request carrying

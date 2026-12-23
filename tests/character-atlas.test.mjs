@@ -13,7 +13,7 @@ import * as THREE from "three";
 
 // ── character-atlas.test.mjs
 {
-// Т6: an atlas that cannot be painted is remembered, and a request that failed is made again.
+// T-6: an atlas that cannot be painted is remembered, and a request that failed is made again.
 //
 // The three permanent failures the capsule ledger was built to tell apart. Before this, a look that
 // composed to nothing allocated a fresh 512x512 canvas on every frame for ever, a layer whose
@@ -200,7 +200,7 @@ test("a look whose pictures arrive and paint nothing is remembered, canvas and a
 });
 
 test("a 404 is taken as final and a 500 is retried on the backoff", async () => {
-  // The two answers mean different things and Т7 is why: the gateway now asks the archives which
+  // The two answers mean different things and T-7 is why: the gateway now asks the archives which
   // spelling exists before it offers one, so a 404 is the client not holding the file at all. A 500
   // is the generation lane busy or a child that died, which is a fact about this second.
   let status = broken;
@@ -276,9 +276,9 @@ test("a picture that comes back on the retry finishes the body it was holding up
   }
 });
 
-test("Т6 a body that painted without its trousers gets them when the retry lands", async () => {
-  // The review's finding, and the shape of the player report that opened the plan: «у кого-то не
-  // видно ног» is a body with no trousers, not a capsule. Such a unit *is* built — `applied` is
+test("T-6 a body that painted without its trousers gets them when the retry lands", async () => {
+  // The review's finding, and the shape of the player report that opened the plan: "someone's legs
+  // are not visible" is a body with no trousers, not a capsule. Such a unit *is* built — `applied` is
   // set — so the renderer never asks the atlas about that look again, and before this the layer's
   // own backoff could never fire: `compose` returned the cached partial atlas on the first line.
   // `refresh` is the driver, and the repaint has to land in the canvas the material already holds.
@@ -358,7 +358,7 @@ test("a due capsule failure does not defeat the partial-atlas refresh guard", as
   }
 });
 
-test("Т6 a layer that never comes back leaves the body it painted alone", async () => {
+test("T-6 a layer that never comes back leaves the body it painted alone", async () => {
   // The other end of the same ledger: four requests over forty seconds and then the entry is inert.
   // A body missing a layer for good must not be recomposed once a frame for the rest of the tab —
   // that is the fault this slice removed from the capsule path, and `refresh` must not reinvent it.
@@ -401,7 +401,7 @@ test("Т6 a layer that never comes back leaves the body it painted alone", async
   }
 });
 
-test("Т6 the renderer is what drives that repaint, once a frame", async () => {
+test("T-6 the renderer is what drives that repaint, once a frame", async () => {
   // A unit whose body painted at all has `applied` set and is never handed to the atlas again, so
   // the call above has exactly one caller in the client and no other path to it. Read out of the
   // source because the alternative is standing up WebGL for one line.
@@ -452,7 +452,7 @@ test("the ledger of unpaintable looks is bounded and forgets the oldest first", 
   }
 });
 
-test("Т7 a layer the gateway decided costs one request where a guessed one costs two", async () => {
+test("T-7 a layer the gateway decided costs one request where a guessed one costs two", async () => {
   const page = stubPage((path) => (path.endsWith("_U.blp") ? found : missing));
   try {
     const atlas = new CharacterAtlasClient("http://gateway", () => 0);
@@ -484,7 +484,7 @@ test("Т7 a layer the gateway decided costs one request where a guessed one cost
   }
 });
 
-test("Т7 a layer's spellings come from candidates, and from the old pair when there are none", () => {
+test("T-7 a layer's spellings come from candidates, and from the old pair when there are none", () => {
   const both = { path: "a_M.blp", alternate: "a_U.blp" };
   assert.deepEqual([...layerPaths(both)], ["a_M.blp", "a_U.blp"]);
   assert.deepEqual([...layerPaths({ path: "b.blp" })], ["b.blp"]);
@@ -496,8 +496,8 @@ test("Т7 a layer's spellings come from candidates, and from the old pair when t
   assert.deepEqual([...layerPaths({ ...both, candidates: [] })], ["a_M.blp", "a_U.blp"]);
 });
 
-test("Т6 a look whose appearance did not answer is asked for again, and the capsule count falls", async () => {
-  // The third permanent failure, and the one the ledger reports as «внешность не вернулась». The
+test("T-6 a look whose appearance did not answer is asked for again, and the capsule count falls", async () => {
+  // The third permanent failure, and the one the ledger reports as "the appearance did not come back" («внешность не вернулась»). The
   // frame loop here is the renderer's in miniature: ask for the look, and note a capsule when it is
   // not there yet.
   const answers = [];
@@ -551,7 +551,7 @@ test("Т6 a look whose appearance did not answer is asked for again, and the cap
   }
 });
 
-test("Т6 the fifth capsule reason is permanent because the file says so, not because it is cached", () => {
+test("T-6 the fifth capsule reason is permanent because the file says so, not because it is cached", () => {
   // The plan asked for `buildSkinnedTemplateFrom` to be re-attempted when the held-back animations
   // arrive. It already is — and one step earlier than the retry it asked for: a rig whose whole
   // set was held back counts as a rig, so no such unit ever reaches a null template to cache. This
@@ -576,7 +576,7 @@ test("Т6 the fifth capsule reason is permanent because the file says so, not be
   assert.equal(buildSkinnedTemplateFrom(new THREE.BufferGeometry(), { ...bone, clips: [], animations: [] }, 2), undefined);
 });
 
-test("Т6 an appearance that never comes back is asked for four times and then left alone", async () => {
+test("T-6 an appearance that never comes back is asked for four times and then left alone", async () => {
   const original = globalThis.fetch;
   let asked = 0;
   globalThis.fetch = async () => { asked++; throw new Error("gateway unreachable"); };

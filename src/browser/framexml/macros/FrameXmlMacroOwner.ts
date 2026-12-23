@@ -110,7 +110,7 @@ export function frameXmlMacroGate(
 }
 
 /**
- * The «Символы: N/255» counter under the macro text. Two widget-layer gaps meet here: an EditBox's
+ * The «Символы: N/255» (characters) counter under the macro text. Two widget-layer gaps meet here: an EditBox's
  * GetNumLetters answers nil (measured: the counter printed «Символы: NaN/255»), and SetText does not
  * fire OnTextChanged, where the client fires it (so the counter kept the previous macro's count after
  * MacroFrame_Update's SetText). MacroFrameText gets a GetNumLetters of its own that counts UTF-8

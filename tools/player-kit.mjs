@@ -1,11 +1,12 @@
-// The kit to send to playtesters, assembled after the player app build (bat\30, «Игроки - собрать
-// набор»): dist\Для игроков\ with
+// The kit to send to playtesters, assembled after the player app build (bat\30 Players - build
+// kit.bat): dist\For players\ with
 //   WoWWebClient.zip   the player app (a copy of dist\player\WoWWebClient.zip);
+// (what a player reads is in Russian, like the game itself)
 //   Как начать.txt     what this is, the two ways in (the app; the browser at
 //                      http://PUBLIC_HOST:PUBLIC_WEB_PORT/ from .env), a line for the login and
 //                      password, the keys;
-//   Плейтест.txt       docs/PLAYTEST.ru.md as plain text;
-// and the same folder as dist\Для игроков.zip beside it, so one file can be sent.
+//   Плейтест.txt       docs/PLAYTEST.ru.md as plain text (docs/PLAYTEST.md is its translation);
+// and the same folder as dist\For players.zip beside it, so one file can be sent.
 //
 //   node tools/player-kit.mjs [--url=http://host:port/] [--open]
 //
@@ -24,7 +25,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 const { PLAYER_ZIP } = createRequire(import.meta.url)("../electron/player-update.cjs");
 
-export const KIT_FOLDER = "Для игроков";
+export const KIT_FOLDER = "For players";
 export const KIT_ZIP = `${KIT_FOLDER}.zip`;
 export const START_FILE = "Как начать.txt";
 export const PLAYTEST_FILE = "Плейтест.txt";
@@ -90,7 +91,7 @@ export function playerLink(env, argv) {
   return new URL(`http://${host}${port === 80 ? "" : `:${port}`}/`).href;
 }
 
-/** «Как начать.txt»: the short guide that goes with the app. */
+/** START_FILE, «Как начать.txt» ("How to start"): the short guide that goes with the app. */
 export function startGuide(link) {
   return [
     "WoW WebClient — плейтест",

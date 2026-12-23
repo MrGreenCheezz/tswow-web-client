@@ -30,7 +30,7 @@ const SPELLS = new Map([
     powerType: 0, powerCost: 100, powerCostPercent: 0, schoolMask: 4, spellClassSet: 3, spellClassMask: [1, 0, 0],
     effectAura: [0, 0, 0], effectMiscValue: [0, 0, 0], attributes: [0x10000, 0, 0, 0, 0, 0, 0, 0],
     recoveryTime: 0, categoryRecoveryTime: 0, startRecoveryTime: 1500 }],
-  // 8676 «Внезапный удар»'s words: ShapeshiftMask form 30, SPELL_ATTR0_ONLY_STEALTHED.
+  // 8676 «Внезапный удар» (Ambush), its words: ShapeshiftMask form 30, SPELL_ATTR0_ONLY_STEALTHED.
   [8676, { id: 8676, name: "Внезапный удар", rank: "", iconPath: "Interface\\Icons\\Ability_Rogue_Ambush", passive: false,
     powerType: 3, powerCost: 60, powerCostPercent: 0, schoolMask: 1, spellClassSet: 8, spellClassMask: [0x200, 0, 0],
     effectAura: [0, 0, 0], effectMiscValue: [0, 0, 0], attributes: [0x270010, 0x8000200, 0x100000, 0x400, 0, 0, 0, 0],

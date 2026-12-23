@@ -5,7 +5,7 @@
  * * `$/N;` and `$*N;` before a marker scale it. 0x00579e50 reads N with the client's atoi
  *   (0x0076f0d0: an optional `-`, then digits; anything else stops it, nothing at all is 0) and
  *   multiplies by it or by its reciprocal, in floats; an N of 0 leaves the factor 1. The factor
- *   reaches only `s S m M o O e f F`: «на $/1000;S1 сек.» is a talent's 500 ms written in seconds,
+ *   reaches only `s S m M o O e f F`: «на $/1000;S1 сек.» (by … sec) is a talent's 500 ms written in seconds,
  *   «$/10;s2 ед. ярости» rage in tenths. On every other marker the prefix is read and ignored.
  *   12.10: a negative N is a negative factor, as atoi gives it (11.10 left it as written; stock
  *   Spell.dbc has none, 19 different positive ones over 654 markers).
@@ -114,7 +114,7 @@ export function spellTextPluralIndex(locale: string, count: number): number {
 /**
  * 0x00576ef0: the form at `index` of `$l…;`'s colon-separated forms (`forms` is the text between the
  * `l` and the `;`), leading spaces skipped and trailing ones cut. 12.10: past the last form it walks
- * into the `;` and copies nothing — «$lсекунду:секунд;» after a 5 is empty in the client, not
+ * into the `;` and copies nothing — «$lсекунду:секунд;» (second:seconds) after a 5 is empty in the client, not
  * «секунд» as 11.10 had it.
  */
 export function spellTextPluralForm(forms: string, index: number): string {

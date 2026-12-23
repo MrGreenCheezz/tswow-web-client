@@ -136,7 +136,7 @@ test("texture slots are declared, not resolved", withClient, async () => {
     "only the own slot names a file");
 });
 
-test("Э1 the texture transforms are read, and the batches that name one are found", withClient, async () => {
+test("E-1 the texture transforms are read, and the batches that name one are found", withClient, async () => {
   // Header slot 0x60 was counted into `unsupported` and never parsed, so a batch's
   // `textureTransform` index — decoded since v4 — pointed at a table that was not in the artifact.
   // `sunwell_fire_barrier.m2` is one of the four models under `spells\` with eight records, and all
@@ -171,7 +171,7 @@ test("Э1 the texture transforms are read, and the batches that name one are fou
   assert.equal(model.textureTransforms.length, 8, "and parseM2 hands the table on");
 });
 
-test("Э1 a texture transform's rotation is four floats, on a model that actually turns", withClient, async () => {
+test("E-1 a texture transform's rotation is four floats, on a model that actually turns", withClient, async () => {
   // The decision this pins is that the rotation is a plain `Quaternion` and not the `M2CompQuat` a
   // bone track uses — four floats, not four int16 — which is the difference between a turning rune
   // and one frozen at a nonsense angle. It cannot be pinned on a model with no rotation keys, and

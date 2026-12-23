@@ -6,7 +6,7 @@
  * `publish` is called after `boot.load()` (the stock globals it re-points exist by then) and
  * returns the cleanup the mount runs before destroying the VM.
  *
- * The routes: stock `ShowMacroFrame` (the `/macro` slash command, the chat menu's «Макрос» and
+ * The routes: stock `ShowMacroFrame` (the `/macro` slash command, the chat menu's «Макрос» (macro) and
  * GameMenuButtonMacros) and GameMenuButtonKeybindings reach the host's open functions, which ask
  * these owners first and open the native windows otherwise. In Lua, `LoadAddOn` is only a status
  * view, so the stock `MacroFrame_LoadUI(); MacroFrame_Show()` pair would answer «not loaded».

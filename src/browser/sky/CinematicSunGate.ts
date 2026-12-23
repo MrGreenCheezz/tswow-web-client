@@ -1,6 +1,6 @@
 /**
  * 22.10 (7.30): the cinematic chain's sun effects only where the client draws a sun. Owner, 22.10:
- * «в некоторых местах солнце лишнее». The beams (the radial shafts and the volume march), the sun's
+ * "in some places the sun is out of place". The beams (the radial shafts and the volume march), the sun's
  * glare and disc in the bloom and the sun's share of the haze (its warmth and glare) all follow
  * one factor, faded rather than switched.
  *

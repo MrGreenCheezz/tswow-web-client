@@ -229,8 +229,8 @@ function buildHeader(header: HTMLElement, info: TalentsInfo | undefined, petMask
 }
 
 /**
- * «Сбросить» (1.28, part 1). The original talent frame has no reset button: the trainer's «Забыть
- * таланты» makes the server send its quote (MSG_TALENT_WIPE_CONFIRM, `WorldClient.talentWipeConfirm`)
+ * "Reset" («Сбросить», 1.28, part 1). The original talent frame has no reset button: the trainer's «Забыть таланты»
+ * (unlearn talents) makes the server send its quote (MSG_TALENT_WIPE_CONFIRM, `WorldClient.talentWipeConfirm`)
  * and only accepting that question answers. The core keeps no pending state (SkillHandler.cpp:61-93):
  * an answer naming a trainer in range resets and charges at once — so this button never sends on its
  * own. With a quote it asks with the price; without one it is marked unavailable and says where to go.
@@ -295,8 +295,8 @@ function drawTree(
 ): void {
   // Nothing was ever asking for these. A talent row carries no name and no icon of its own — both
   // belong to the spell it teaches — and the only spell rows the client fetched were the ones the
-  // character already knows, so an unlearned tree was a grid of blank squares reading «Талант
-  // 1234». Asked for once per session per spell, and the tree is redrawn when they land.
+  // character already knows, so an unlearned tree was a grid of blank squares reading «Талант 1234»
+  // (talent 1234). Asked for once per session per spell, and the tree is redrawn when they land.
   ensureSpellNames(talents.map((talent) => talent.ranks[0] ?? 0), showTalents);
   const inTab = learnedInTab(talents, learned);
   const cells = talentTreeState(talents, inTab, unspent, pointsPerTier);
@@ -357,7 +357,7 @@ function talentButton(cell: TalentCell, pointsPerTier: number): HTMLButtonElemen
   attachTooltip(button, () => {
     // Read at the moment the tooltip opens rather than when the cell was drawn: the rows arrive
     // from the gateway a moment after the tree does, and a tooltip built with the button would
-    // have said «Талант 1234» for the rest of the session.
+    // have said «Талант 1234» (talent 1234) for the rest of the session.
     const row = game.spells.get(spellId);
     const why = cell.blockedBy === "tier" ? `Нужно ${tierRequirement(cell.talent.tier, pointsPerTier)} очков в этой ветке`
       : cell.blockedBy === "prerequisite" ? "Требуется предыдущий талант"
@@ -407,12 +407,12 @@ function drawGlyphs(glyphRow: HTMLElement, info: TalentsInfo | undefined): void 
       label.textContent = id > 0 ? String(id) : "—";
       button.append(label);
     }
-    // An empty socket is marked rather than disabled, so «Пустая ячейка символа» — which is the
+    // An empty socket is marked rather than disabled, so «Пустая ячейка символа» (empty glyph slot) — which is the
     // only thing it has to say — can actually be read.
     if (id === 0) button.setAttribute("aria-disabled", "true");
     attachTooltip(button, () => {
       const row = glyph ? game.spells.get(glyph.spellId) : undefined;
-      // L7 1.28: a socket the level has not opened says so (PLAYER_GLYPHS_ENABLED, stock «Заблокировано»).
+      // L7 1.28: a socket the level has not opened says so (PLAYER_GLYPHS_ENABLED, stock «Заблокировано», locked).
       const self = game.world?.state.selfGuid === undefined ? undefined : game.world.state.objects.get(game.world.state.selfGuid);
       const mask = self?.fields.get(UPDATE_FIELDS.PLAYER_GLYPHS_ENABLED.offset);
       const locked = mask !== undefined && ((mask >>> slot) & 1) === 0;

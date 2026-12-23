@@ -62,7 +62,7 @@ export interface GlueHttpProviderOptions {
  * frames and no explanation.
  *
  * A 409 `client_patch_chain_changed` is the gateway saying a TSWoW build replaced the patches it
- * booted with: that one raises the page's «Патчи TSWoW обновились» banner and throws
+ * booted with: that one raises the page's "TSWoW patches updated" («Патчи TSWoW обновились») banner and throws
  * `PatchChainChangedError`, so the screen that failed can say why instead of «returned 409».
  *
  * A network failure or 500/502/503/504 is retried (`GlueRetry.ts`, 10.16) and, once the ladder

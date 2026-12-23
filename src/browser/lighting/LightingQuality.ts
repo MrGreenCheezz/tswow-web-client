@@ -101,7 +101,7 @@ export function withToneShoulder(chunk: string): string {
 export type LightingQuality = 0 | 1 | 2 | 3;
 
 /**
- * 05.10-7.20: «сравнение», the level the original client is compared against. Owner decision 05.10:
+ * 05.10-7.20: "comparison" («сравнение»), the level the original client is compared against. Owner decision 05.10:
  * the classic, authored frame of quality 0 — no grade, no fixture pools, no shafts, the client's key
  * light, baked MCSH, the lit coloured horizon — with quality 1's shadow pass on top, because the
  * reference install runs `extShadowQuality 5` (real-time shadows). It is 3 rather than a slot between
@@ -255,7 +255,7 @@ const PROFILES: Readonly<Record<LightingQuality, Omit<LightingProfile,
     shadowDistance: 200,
     shadowFarRefreshFrames: 30,
   },
-  // 05.10-7.20 «сравнение»: quality 0's tonal fields. Its shadow pass is quality 1's, read from that
+  // 05.10-7.20 "comparison" («сравнение»): quality 0's tonal fields. Its shadow pass is quality 1's, read from that
   // row by `lightingProfile` (one source for the numbers), so the zeros below are never used.
   3: {
     exposure: 1,
@@ -284,7 +284,7 @@ export function normaliseLightingQuality(value: unknown): LightingQuality {
 }
 
 /**
- * Upper bound of «Сила солнечных лучей» as a multiplier: the account's percentage over the
+ * Upper bound of "Sun ray strength" («Сила солнечных лучей») as a multiplier: the account's percentage over the
  * profile's `godRayStrength` ceiling, on both shaft paths (the classic radial pass and the
  * cinematic march). The slider itself stops at 3; the bound above it is for a hand-edited settings
  * file (`bench/run.mjs --settings`), so no unbounded value reaches a display-space additive

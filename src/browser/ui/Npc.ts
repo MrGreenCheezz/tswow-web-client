@@ -745,8 +745,8 @@ export function showLoot(): void {
   // function is called from three places that have nothing to do with looting: `EnterWorld.ts:635`
   // and `Login.ts:274,365` paint the empty window on the way into the world and on the way out, so
   // the player heard the loot chime for entering the game. A refused search (`LootError`) is the
-  // second half: the server says «здесь нечего обыскивать» and the client answered with the sound
-  // of a full bag. The third is a repaint — taking a slot already called this again, and slice Л2
+  // second half: the server says «здесь нечего обыскивать» (there is nothing to loot here) and the client answered with
+  // the sound of a full bag. The third is a repaint — taking a slot already called this again, and slice L-2
   // added a fourth caller, the item query landing while the corpse is still open.
   else if (loot !== chimedFor) {
     chimedFor = loot;
@@ -755,7 +755,7 @@ export function showLoot(): void {
 
   lootMoney.hidden = loot.gold <= 0;
   lootMoney.textContent = `Забрать деньги: ${formatMoney(loot.gold)}`;
-  // «Забрать всё» is shown whenever there is anything to take with one pass: money or at
+  // "Take all" («Забрать всё») is shown whenever there is anything to take with one pass: money or at
   // least one freely takeable slot. Locked / roll-ongoing slots never count.
   const takeableCount = loot.error === undefined
     ? loot.slots.filter((slot) => isLootSlotTakeable(slot)).length : 0;
@@ -935,7 +935,7 @@ export function showVendor(): void {
       const button = document.createElement("button");
       button.type = "button";
       // The same two sources as the loot window, and for the same reason: the shelf never asked
-      // the gateway for anything, so «Предмет 4306» was the whole of what a vendor sold.
+      // the gateway for anything, so «Предмет 4306» (item 4306) was the whole of what a vendor sold.
       const template = world.itemTemplate(item.itemId);
       const metadata = game.itemMetadata?.get(item.itemId);
       button.className = `vendor-item quality-${template?.quality ?? metadata?.quality ?? 0}`;
@@ -959,7 +959,7 @@ export function showVendor(): void {
       // made every emblem/honor item unbuyable; the balance precheck stays server-side.
       const sellable = item.leftInStock !== 0;
       // Marked rather than `disabled`: the explanation lived on a control that cannot be hovered,
-      // and «особая цена» on its own says nothing about what the price is.
+      // and «особая цена» (special price) on its own says nothing about what the price is.
       if (!sellable) button.setAttribute("aria-disabled", "true");
       attachTooltip(button, () => itemTooltipFor(item.itemId, {
         count: item.buyCount,

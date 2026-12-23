@@ -247,7 +247,7 @@ test("nobody is offered a kick on themselves", () => {
 
 test("a solo group has no loot rules, and the menu does not pretend it does", () => {
   // SMSG_GROUP_LIST writes the loot block only when there are members; with none, all three
-  // fields read zero, which would print «Свободно для всех, бедное качество».
+  // fields read zero, which would print «Свободно для всех, бедное качество» (free for all, poor quality).
   const solo = group({ members: [] });
   assert.equal(hasLootRules(solo), false);
   const rows = groupMenuItems({ group: solo, selfGuid: SELF, targetGuid: OTHER, targetName: "И2" });

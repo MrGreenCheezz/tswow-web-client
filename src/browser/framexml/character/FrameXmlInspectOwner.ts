@@ -1,7 +1,7 @@
 /**
  * Stock InspectFrame as the inspection window: the preload, the gate and the lazy, load-on-demand
  * owner. The C API is FrameXmlInspect.ts; the stock entry point (`InspectUnit`: the unit menus'
- * «Осмотреть», `/inspect`) is routed here by FrameXmlInspectMount.ts.
+ * «Осмотреть» (inspect), `/inspect`) is routed here by FrameXmlInspectMount.ts.
  *
  * Blizzard_InspectUI is load-on-demand. The first InspectUnit of a session loads it through the host
  * path the trainer and the auction house use (`boot.loadAddon` → `renderer.addRoots` → `renderer.sync`

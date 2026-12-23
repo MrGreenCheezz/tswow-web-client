@@ -251,10 +251,10 @@ test("the lab reads a look out of the query string the way the client spells one
   // written out in three places — the client, the lab and here — and the first bump would have
   // left the lab asking an older question and reading it out of the browser's own cache.
   const version = `v=${CHARACTER_APPEARANCE_VERSION}`;
-  // 4 rather than 3: the review found that Т3 and Т4 changed what the route answers without a
+  // 4 rather than 3: the review found that T-3 and T-4 changed what the route answers without a
   // field being added, and the constant's rule now says "changes what it answers", not "gains a
   // field". A returning browser would otherwise have drawn an hour more of green beards. 5 rather
-  // than 4: Т7 puts the spelling the archives really hold first, which changes `path` itself on
+  // than 4: T-7 puts the spelling the archives really hold first, which changes `path` itself on
   // three layers in four of a dressed character. 6 adds the optional ranged weapon subclass;
   // 7 selects installed visual DBC rows, 8 publishes the patch's garment geosets, and 9 selects
   // the foot-capable HumanMale/Tauren boot meshes and profile-scoped belt selection. 11 seeds the
@@ -370,7 +370,7 @@ test("the lab takes the gateway from the page, as the login screen does", () => 
   assert.equal(texturePathOf("http://x/texture?path=Character%5CHuman%5CHair.blp"), "Character\\Human\\Hair.blp");
 });
 
-test("Т3 a gateway older than the bundle hides the appearance controls instead of breaking them", () => {
+test("T-3 a gateway older than the bundle hides the appearance controls instead of breaking them", () => {
   // The page and the gateway ship separately, and the `v=` in the query is a cache-buster rather
   // than a handshake: an older gateway ignores it and answers the counts. That answer used to go
   // straight into `fillLook`, where `values.entries()` on a number throws inside a `void`ed

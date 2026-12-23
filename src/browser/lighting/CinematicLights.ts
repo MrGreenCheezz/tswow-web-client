@@ -1,6 +1,6 @@
 /**
- * 22.10 (7.36): cinematic fixture light — the enhanced profile's answer to «источники света должны
- * освещать окрестности далеко и тепло, не просто маленькое пятно рядом» (owner, 22.10).
+ * 22.10 (7.36): cinematic fixture light — the enhanced profile's answer to "light sources must
+ * light the surroundings far and warmly, not just a small spot next to them" (owner, 22.10).
  *
  * Wow.exe's own M2 light (6.17, `m2LightFalloff`) falls to a quarter of its colour by five yards,
  * and with the outdoor shader's `pow( light, 2.2 )` that is barely a lift on night cobbles. The
@@ -75,7 +75,7 @@ export function cinematicPoolNightWeight(daylight: number): number {
  * The weight of a selected light `distance` yards from the camera when the nearest light left out
  * stands `cut` yards away (or the selection's range when none was). Two lights trade places
  * exactly when their distances meet, and there both weigh zero, so the nearest-N set can reshuffle
- * as the camera moves without a pool switching on or off (owner, 06.10: «мебель любит менять цвет»).
+ * as the camera moves without a pool switching on or off (owner, 06.10: "furniture likes to change color").
  */
 export function localLightSelectionFade(distance: number, cut: number, band = LOCAL_LIGHT_FADE_BAND): number {
   if (!Number.isFinite(distance) || !Number.isFinite(cut) || !(band > 0)) return 0;

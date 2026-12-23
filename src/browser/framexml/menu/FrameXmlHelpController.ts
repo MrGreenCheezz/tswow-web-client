@@ -1,8 +1,9 @@
 /**
  * 3.24 (12.10): the ownership seam between stock HelpFrame (with KnowledgeBaseFrame, its start page) and the native
  * GM ticket window (ui/GmTickets.ts). The world mount publishes the owner once its gate passed
- * (FrameXmlHelpOwner.ts); while it is published the help micro button, the native menu's «Помощь игрового мастера»
- * and Escape ask stock (ToggleHelpFrame, UIParent.lua:431-441), and the native window is the route only without it.
+ * (FrameXmlHelpOwner.ts); while it is published the help micro button, the native menu's "Game master help" («Помощь
+ * игрового мастера») and Escape ask stock (ToggleHelpFrame, UIParent.lua:431-441), and the native window is the route
+ * only without it.
  */
 
 export interface FrameXmlHelpOwner {

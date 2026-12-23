@@ -49,7 +49,7 @@ export const targetPanel = element<HTMLElement>("target-panel");
 export const targetIcon = element<HTMLImageElement>("target-icon");
 export const targetName = element<HTMLElement>("target-name");
 export const targetDetails = element<HTMLElement>("target-details");
-/** The target frame's button row — and the `target-frame/actions` slot a patch fills (М7). */
+/** The target frame's button row — and the `target-frame/actions` slot a patch fills (M-7). */
 export const targetActions = element<HTMLElement>("target-actions");
 export const targetHealthBar = element<HTMLElement>("target-health-bar");
 export const targetHealthText = element<HTMLElement>("target-health-text");
@@ -84,15 +84,15 @@ export const customPacketStatus = element<HTMLElement>("custom-packet-status");
 export const customPacketModules = element<HTMLDivElement>("custom-packet-modules");
 export const customPacketList = element<HTMLDivElement>("custom-packet-list");
 export const customPacketWarnings = element<HTMLDivElement>("custom-packet-warnings");
-/** The «Окна» pane: which module windows are live, and the two that can be tried without a module. */
+/** The "Windows" («Окна») pane: which module windows are live, and the two that can be tried without a module. */
 export const diagnosticsWindows = element<HTMLDivElement>("diagnostics-windows");
-/** The «Отладка» pane (DebugTab.ts): time of day, weather, light readout, render switches. */
+/** The "Debug" («Отладка») pane (DebugTab.ts): time of day, weather, light readout, render switches. */
 export const diagnosticsDebug = element<HTMLDivElement>("diagnostics-debug");
 export const moduleWindowStatus = element<HTMLElement>("module-window-status");
 export const moduleWindowExample = element<HTMLButtonElement>("module-window-example");
 export const moduleWindowStudio = element<HTMLButtonElement>("module-window-studio");
 export const modulePatchExample = element<HTMLButtonElement>("module-patch-example");
-/** Opens М8's editor. The same overlay the unbound `toggleWindowBuilder` action reaches. */
+/** Opens M-8's editor. The same overlay the unbound `toggleWindowBuilder` action reaches. */
 export const moduleWindowBuilder = element<HTMLButtonElement>("module-window-builder");
 export const moduleWindowList = element<HTMLDivElement>("module-window-list");
 export const moduleWindowProblems = element<HTMLDivElement>("module-window-problems");

@@ -1,17 +1,17 @@
 import assert from "node:assert/strict";
 import test, { after } from "node:test";
 
-// MPQ-backed: the stock character window's «Питомцы» tab (PetPaperDollFrame.xml/.lua in the vertical)
+// MPQ-backed: the stock character window's «Питомцы» (Pets) tab (PetPaperDollFrame.xml/.lua in the vertical)
 // driven only through its own buttons over the canned seam's companions (FrameXmlCompanionsCanned.ts:
 // the mounts 458/580, the critter 4055). CharacterFrameTab2 opens the page, PetPaperDollFrameTab2/Tab3
-// switch the «Спутники»/«Транспорт» sub-tabs, the twelve CompanionButtons show GetCompanionInfo's
+// switch the «Спутники»/«Транспорт» (Companions/Mounts) sub-tabs, the twelve CompanionButtons show GetCompanionInfo's
 // entries in the model's order (by name: the wolf 580 before the horse 458), a CompanionButton pick and
 // CompanionSummonButton reach the stand-in realm (`companionWorld.sent`), and the realm's summon flips
 // that button's text as stock PetPaperDollFrame_UpdateCompanions does — 0 new Lua errors throughout.
 // The tab's own geometry is tests/framexml-custom-class-vertical.test.mjs's (B13), the C API
 // tests/framexml-companions.test.mjs's.
 //
-// Memory rule (docs/archive/parity/handoff-2026-09-28.ru.md): no bridge frame ever reaches an assert — only
+// Memory rule (docs/archive/parity/handoff-2026-09-28.ru.md, at commit a6ea642f): no bridge frame ever reaches an assert — only
 // the primitives read off one (`?.enabled`, texture paths, Lua return values).
 let clientDirectory;
 try {
@@ -53,8 +53,8 @@ const SLOT = Object.freeze({
 /**
  * GetCompanionInfo's `creatureID, spellID, icon` and the name CompanionSelectedName shows, per
  * button, in the order the page lists them: the canned rows (FrameXmlCompanionsCanned.ts, measured),
- * the mounts by the locale's collation of their names — «Большой лесной волк» (580) before
- * «Гнедой конь» (458), the reverse of the ids. Literal on purpose: the order is what this pins.
+ * the mounts by the locale's collation of their names — «Большой лесной волк» (the timber wolf, 580) before
+ * «Гнедой конь» (the brown horse, 458), the reverse of the ids. Literal on purpose: the order is what this pins.
  */
 const CRITTERS = Object.freeze([[2671, 4055, "Interface\\Icons\\INV_Crate_01", "Механическая белка"]]);
 const MOUNTS = Object.freeze([
@@ -185,7 +185,7 @@ function assertSelected(boot, label, index, name, creatureID) {
 
 const summonText = (boot) => lua(boot, "return CompanionSummonButton:GetText()")[0];
 
-test("CharacterFrameTab2 opens the pet page and its «Спутники»/«Транспорт» sub-tabs list the canned companions in the model's order", withClient, async () => {
+test("CharacterFrameTab2 opens the pet page and its «Спутники» (Companions)/«Транспорт» (Mounts) sub-tabs list the canned companions in the model's order", withClient, async () => {
   const { boot, seam, reads } = await load();
   try {
     assert.ok(reads.includes("interface/framexml/petpaperdollframe.lua"), "the stock page is read from the MPQ chain");
@@ -196,7 +196,7 @@ test("CharacterFrameTab2 opens the pet page and its «Спутники»/«Тр�
     lua(boot, "ShowUIPanel(CharacterFrame)", 0);
     assertNoNewErrors(boot, guard, "ShowUIPanel(CharacterFrame)");
     assert.equal(shown(boot, "PaperDollFrame"), true);
-    assert.equal(shown(boot, "CharacterFrameTab2"), true, "the canned hunter's pet and companions keep the «Питомцы» tab");
+    assert.equal(shown(boot, "CharacterFrameTab2"), true, "the canned hunter's pet and companions keep the «Питомцы» (Pets) tab");
     click(boot, guard, "CharacterFrameTab2");
     assert.equal(shown(boot, "PetPaperDollFrame"), true, "CharacterFrameTab_OnClick → ToggleCharacter('PetPaperDollFrame')");
     assert.equal(shown(boot, "PaperDollFrame"), false);
@@ -272,7 +272,7 @@ test("a CompanionButton pick and CompanionSummonButton call and dismiss through 
     assert.equal(summonText(boot), TEXT.MOUNT);
     assert.deepEqual(companionButtons(boot).slice(0, 2).map((row) => [row.active, row.glow]), [[false, false], [false, false]]);
 
-    // «Спутники»: the squirrel is the page's selection; CRITTER's own texts.
+    // «Спутники» (Companions): the squirrel is the page's selection; CRITTER's own texts.
     click(boot, guard, "PetPaperDollFrameTab2");
     assertSubTab(boot, "«Спутники»", "CRITTER", 2, TEXT.COMPANIONS);
     assert.equal(summonText(boot), TEXT.SUMMON);

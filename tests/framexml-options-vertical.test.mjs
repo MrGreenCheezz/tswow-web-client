@@ -54,7 +54,7 @@ async function load({ settings = {}, hide = [] } = {}) {
   });
   const inventory = await boot.load();
   // What the world mount does around the load: the presentation uvar set before the exercise
-  // (beforeExercise) and the stock clock (loadFrameXmlStockClock), whose «Часы» switch the Display
+  // (beforeExercise) and the stock clock (loadFrameXmlStockClock), whose «Часы» (Clock) switch the Display
   // panel's first PLAYER_ENTERING_WORLD reaches.
   boot.vm.setGlobal("WORLD_PVP_OBJECTIVES_DISPLAY", "1");
   const clock = await boot.loadAddon("Blizzard_TimeManager");
@@ -139,7 +139,7 @@ test("loaded late: 17 files, no Lua error or diagnostic, nothing written, the st
   // the never-set 0 wrote the minimum (0x0096c470 does not re-apply an unset value; GlueWidgets.ts).
   const initial = { ...defaultSettings(), actionBarBottomLeft: true };
   assert.deepEqual([...writes].filter(([id, value]) => initial[id] !== value), [], "opening the options changes no setting");
-  assert.deepEqual(messages, [], "no «Ошибка загрузки» dialog (Blizzard_CombatText, Blizzard_TimeManager)");
+  assert.deepEqual(messages, [], "no «Ошибка загрузки» (loading error) dialog (Blizzard_CombatText, Blizzard_TimeManager)");
   assert.equal(result.disabled, FRAMEXML_OPTIONS_UNAVAILABLE.size, "every unavailable control exists and is greyed");
   const [categories, addOns, secure, window] = lua(boot, `
     InterfaceOptionsFrame:Show()
@@ -181,7 +181,7 @@ test("the audio panel is the browser's sound: sliders and switches read the sett
   boot.bridge.SetValue(master, 0.36, true);
   lua(boot, "AudioOptionsSoundPanelEnableSound:Click()", 0);
   assert.deepEqual(writes.slice(from), [["volumeMaster", 40], ["soundEnabled", false]], "a drag snaps to the stock 0.1 step");
-  // «Звуковые эффекты» enables its three children as it switches back on (BlizzardOptionsPanel_
+  // «Звуковые эффекты» (Sound Effects) enables its three children as it switches back on (BlizzardOptionsPanel_
   // SetupDependentControl); the two the browser cannot honour stay grey.
   lua(boot, "AudioOptionsSoundPanelSoundEffects:Click() AudioOptionsSoundPanelSoundEffects:Click()", 0);
   assert.deepEqual(writes.slice(from + 2), [["soundEffectsEnabled", false], ["soundEffectsEnabled", true]]);
@@ -195,9 +195,9 @@ test("the audio panel is the browser's sound: sliders and switches read the sett
 
 test("the video panel writes on Okay: glow, grass radius in yards, interface size; the rest is greyed with a reason", withClient, async () => {
   const { boot, writes, values, cvars } = await loaded();
-  // Radius 70 and no glow are the «Низкое» preset's own values, and the unavailable sliders rest at
+  // Radius 70 and no glow are the «Низкое» (Low) preset's own values, and the unavailable sliders rest at
   // their minimums — that preset too, but for TextureResolution (1 from BaseMip 0). The browser has no
-  // quality levels, and the stock detection agrees: «Вручную» (6), never a preset it could apply.
+  // quality levels, and the stock detection agrees: «Вручную» (Custom, 6), never a preset it could apply.
   cvars.set("groundEffectDist", 70);
   cvars.set("ffxGlow", "0");
   assert.deepEqual(lua(boot, `ShowUIPanel(VideoOptionsFrame)
@@ -225,7 +225,7 @@ test("the video panel writes on Okay: glow, grass radius in yards, interface siz
   assert.equal(boot.bridge.getFrame("VideoOptionsFrame").visible, false);
 });
 
-test("the video «По умолчанию» resets the grass radius, the glow and the interface size when confirmed", withClient, async () => {
+test("the video «По умолчанию» (Defaults) resets the grass radius, the glow and the interface size when confirmed", withClient, async () => {
   const { boot, writes, values, cvars } = await loaded();
   cvars.set("groundEffectDist", 150);
   cvars.set("ffxGlow", "0");
@@ -242,7 +242,7 @@ test("the video «По умолчанию» resets the grass radius, the glow an
       VideoOptionsResolutionPanelUIScaleSlider:GetValue()`, 4), [1, 80, 1, 1]);
   assert.deepEqual(writes.slice(from).sort(), [["fullscreenGlow", true], ["grassRadius", 80], ["uiScale", 100]]);
   lua(boot, "VideoOptionsFrameOkay:Click()", 0);
-  assert.equal(writes.length, from + 3, "«Окей» has nothing left to write");
+  assert.equal(writes.length, from + 3, "«Окей» (Okay) has nothing left to write");
   assert.deepEqual([values().grassRadius, values().fullscreenGlow, values().uiScale], [80, true, 100]);
   assert.equal(boot.bridge.getFrame("VideoOptionsFrame").visible, false);
 });
@@ -267,9 +267,9 @@ test("the interface panels: bars switch the stock multibars at once, FCT keeps i
   assert.deepEqual(lua(boot, "return MultiBarBottomRight:IsShown() and 1 or 0, InterfaceOptionsFrame:IsShown() and 1 or 0", 2), [0, 0]);
 });
 
-// 26.10 (owner: «все настройки находятся в отдельном меню webclient»): graphics and effects are categories of the stock
-// «Видео» window; only what has no stock window (interface, chat) stays under «WebClient» in «Интерфейс». A choice shows
-// its name, not its number (owner: «ползунки путают, особенно свет и качество, где 3 значение вообще путает»).
+// 26.10 (owner: "all the settings are in a separate webclient menu"): graphics and effects are categories of the stock
+// «Видео» (Video) window; only what has no stock window (interface, chat) stays under "WebClient" in «Интерфейс» (Interface). A choice shows
+// its name, not its number (owner: "the sliders are confusing, especially light and quality, where value 3 is confusing altogether").
 test("the WebClient category: every control a live stock control, Cancel reverts, Defaults leaves the interface switch alone", withClient, async () => {
   const { boot, writes, values } = await loaded();
   const from = writes.length;
@@ -314,7 +314,7 @@ test("the WebClient category: every control a live stock control, Cancel reverts
   lua(boot, "InterfaceOptionsFrameOkay:Click()", 0);
 });
 
-test("the WebClient «Эффекты» panel is one column under its subsections, scrolled inside the frame", withClient, async () => {
+test("the WebClient 'Effects' («Эффекты») panel is one column under its subsections, scrolled inside the frame", withClient, async () => {
   const { boot, writes } = await loaded();
   const from = writes.length;
   const [count, inChild, columns, fits, headings, graphicsScroll, wheel, childHeight] = lua(boot, `ShowUIPanel(VideoOptionsFrame)
@@ -345,7 +345,7 @@ test("the WebClient «Эффекты» panel is one column under its subsections
   assert.equal(columns, "16,22", "one column: checks at 16, sliders at 22 — no second column past the frame's edge");
   assert.equal(fits, 1, `the scroll child (${childHeight}) holds the lowest control`);
   assert.equal(headings, "Свет и атмосфера|Вода|Тени и рельеф|Погода и ветер");
-  // 22.10 (12.14): «Где рисуется мир» made the graphics panel outgrow the frame, so it scrolls like Effects.
+  // 22.10 (12.14): the "Where the world is drawn" setting («Где рисуется мир») made the graphics panel outgrow the frame, so it scrolls like Effects.
   assert.equal(graphicsScroll, 1, "a panel that outgrows the frame scrolls inside it");
   assert.equal(wheel, 1, "the stock scroll template's OnMouseWheel scrolls it");
   assert.deepEqual(writes.slice(from), [], "opening and cancelling writes nothing");
@@ -357,7 +357,7 @@ const WEBCLIENT_CONTROL = `local function webclientControl(cvar)
   end
 end`;
 
-test("a preset is an edit: «Отмена» takes it back with the edits before it, «Окей» keeps it", withClient, async () => {
+test("a preset is an edit: «Отмена» (Cancel) takes it back with the edits before it, «Окей» (Okay) keeps it", withClient, async () => {
   const { boot, writes, values, cvars } = await loaded();
   cvars.set("ffxGlow", "0");
   const start = values();
@@ -371,7 +371,7 @@ test("a preset is an edit: «Отмена» takes it back with the edits before 
     local rays, light = webclientControl("webclient_godRays"), webclientControl("webclient_lightingQuality")
     return rays:GetChecked() and 1 or 0, light:GetValue(), VideoOptionsWebClientGraphicsPanel1:GetValue()`, 3),
   [1, 2, 70], "the controls it moved show it; the edit before it stays");
-  // The fullscreen glow is the same window's stock control now: «Отмена» puts it back with the rest.
+  // The fullscreen glow is the same window's stock control now: «Отмена» (Cancel) puts it back with the rest.
   lua(boot, "VideoOptionsFrameCancel:Click()", 0);
   assert.deepEqual(values(), start, "the preset and the unsaved edits before it, all reverted");
   assert.equal(boot.bridge.getFrame("VideoOptionsFrame").visible, false);
@@ -382,7 +382,7 @@ test("a preset is an edit: «Отмена» takes it back with the edits before 
   assert.deepEqual(values(), comparisonGraphicsSettings(start), "a kept preset is the next open's baseline");
 });
 
-test("the WebClient «Чат» settings are greyed with the reason while the stock chat has replaced the native dock", withClient, async () => {
+test("the WebClient 'Chat' («Чат») settings are greyed with the reason while the stock chat has replaced the native dock", withClient, async () => {
   const { boot, writes, values, chat } = await loaded();
   const open = () => lua(boot, `ShowUIPanel(InterfaceOptionsFrame) InterfaceOptionsFrame_OpenToCategory(InterfaceOptionsWebClientChatPanel)
     local enabled, reasons = 0, 0
@@ -445,7 +445,7 @@ test("the lazy owner loads on the menu's first click, returns to the menu on Esc
     lua(boot, "HideUIPanel(GameMenuFrame)", 0);
     assert.equal(controller.toggleFrameXmlOptions("webclient"), true);
     assert.deepEqual(lua(boot, "return VideoOptionsFramePanelContainer.displayedPanel:GetName(), GameMenuFrame:IsShown() and 1 or 0", 2),
-      ["VideoOptionsWebClientPanel", 0], "/settings opens the graphics page in «Видео», with no menu to return to");
+      ["VideoOptionsWebClientPanel", 0], "/settings opens the graphics page in «Видео» (Video), with no menu to return to");
     assert.equal(controller.toggleFrameXmlOptions("webclient"), true);
     assert.equal(boot.bridge.getFrame("VideoOptionsFrame").visible, false);
     assert.equal(boot.errorCount, errors);
@@ -478,7 +478,7 @@ test("a chain that cannot load demotes the route and opens the native window the
   }
 });
 
-test("3.19: «Статус-текст» of the player shows the bar numbers at once through CVAR_UPDATE", withClient, async () => {
+test("3.19: «Статус-текст» (Status Text) of the player shows the bar numbers at once through CVAR_UPDATE", withClient, async () => {
   const { boot } = await loaded();
   assert.deepEqual(lua(boot, `return PlayerFrameHealthBar.TextString:IsShown() and 1 or 0`), [0]);
   lua(boot, `ShowUIPanel(InterfaceOptionsFrame) InterfaceOptionsFrame_OpenToCategory(InterfaceOptionsStatusTextPanel)
@@ -490,7 +490,7 @@ test("3.19: «Статус-текст» of the player shows the bar numbers at o
   assert.deepEqual(lua(boot, `return GetCVar("playerStatusText"), PlayerFrameHealthBar.TextString:IsShown() and 1 or 0`, 2), ["0", 0]);
 });
 
-// L18 5.05: the stock Combat panel's «Ближний/дальний бой» (autoRangedCombat, Wow.exe default "1" at
+// L18 5.05: the stock Combat panel's «Ближний/дальний бой» (Auto Attack/Auto Shot; autoRangedCombat, Wow.exe default "1" at
 // 0x0051dbd3) and STOP_AUTO_ATTACK (stopAutoAttackOnTargetChange) are live controls over the settings.
 test("L18 5.05: the Combat panel's auto-range and stop-on-target-change checkboxes read the settings and write them", withClient, async () => {
   const { boot, writes, values } = await loaded();
@@ -512,7 +512,7 @@ test("L18 5.05: the Combat panel's auto-range and stop-on-target-change checkbox
   assert.equal(values().stopAutoAttackOnTargetChange, false);
 });
 
-// DEC-A 3.11 (04.10, owner decision 4): the Combat panel's «Автоматическая помощь» (AttackOnAssist, cvar
+// DEC-A 3.11 (04.10, owner decision 4): the Combat panel's «Автоматическая помощь» (attack on assist; AttackOnAssist, cvar
 // "assistAttack", InterfaceOptionsPanels.xml) reads the assistAttack setting — off by default, as Wow.exe
 // registers it with "0" — and writes it at once; Cancel reverts, Okay keeps.
 test("DEC-A 3.11: the Combat panel's AttackOnAssist checkbox reads the assistAttack setting and writes it", withClient, async () => {
@@ -535,7 +535,7 @@ test("DEC-A 3.11: the Combat panel's AttackOnAssist checkbox reads the assistAtt
   assert.equal(values().assistAttack, false);
 });
 
-// 05.10-A7a-A 6.09: the Display panel's «Показывать шлем/плащ» (InterfaceOptionsPanels.xml:571-645) read
+// 05.10-A7a-A 6.09: the Display panel's «Показывать шлем/плащ» (show helm/cloak; InterfaceOptionsPanels.xml:571-645) read
 // ShowingHelm/ShowingCloak and their click is ShowHelm("1"/"0") — CMSG_SHOWING_HELM/CLOAK only when the
 // flag says otherwise; the flag stays the server's (FrameXmlHelmCloak.ts).
 test("6.09: the Display panel's helm and cloak boxes read PLAYER_FLAGS and send the packet on a click", withClient, async () => {

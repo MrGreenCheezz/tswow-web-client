@@ -156,7 +156,7 @@ test("a group dragged out of the Raid tab becomes a pullout of its members, and 
     [1, `${lua(boot, "return GROUP")[0]} 1`, "TOP:BOTTOMLEFT:500:400"]);
     assert.equal(boot.bridge.getFrame("RaidPullout1").moving, true, "StartMoving: the window follows the cursor");
     // Group 1: the four canned party members and the player, by UnitName over `raidN` (Blizzard_RaidUI.lua:917).
-    // Дельта is offline: stock greys her row (Blizzard_RaidUI.lua:933-943). The player's row is `raid10`, the last.
+    // «Дельта» is offline: stock greys her row (Blizzard_RaidUI.lua:933-943). The player's row is `raid10`, the last.
     assert.equal(shownRows(boot, "RaidPullout1"), "Альфа:3600,Бета:2200,Гамма:2500,Дельта:1,Игрок:4230");
     // RaidPulloutStopMoving (Blizzard_RaidUI.lua:1161-1177): ClearAllPoints, then GetCenter/GetTop re-anchor it there.
     const before = lua(boot, "return RaidPullout1:GetLeft(), RaidPullout1:GetTop()", 2);

@@ -26,7 +26,7 @@ function quest(questId, sortId, level, title, extra = {}) {
   return { questId, sortId, level, title, type: 0, flags: 0, suggestedPlayers: 0, startItem: 0, objectives: [], ...extra };
 }
 
-/** Slots in field order: 0 Elwynn L10, 1 Westfall L12, 2 «Особые» L5, 3 Elwynn L8, 4 Westfall L12 «А…». */
+/** Slots in field order: 0 Elwynn L10, 1 Westfall L12, 2 «Особые» (Special) L5, 3 Elwynn L8, 4 Westfall L12 «А…». */
 function fixture(overrides = {}) {
   const templates = new Map([
     [101, quest(101, 12, 10, "Волки")],
@@ -246,7 +246,7 @@ test("review: the name compare folds as 0x0076e7a0/0x0076eab0 do — to upper ca
 
 test("review: a header that leaves the log forgets its collapse (0x005e6940 carries bits only for the previous headers)", () => {
   const { model, rows } = fixture();
-  model.setCollapsed(1, true); // [Западный Край]: 102, 105
+  model.setCollapsed(1, true); // [Westfall]: 102, 105
   const saved = rows.splice(0, rows.length, ...rows.filter((row) => row.questId !== 102 && row.questId !== 105));
   assert.deepEqual(shape(model).slice(0, 1), ["[Особые]"]);
   rows.splice(0, rows.length, ...saved);
@@ -256,7 +256,7 @@ test("review: a header that leaves the log forgets its collapse (0x005e6940 carr
 test("review: GetQuestTimers/GetQuestIndexForTimer walk every row, the collapsed tail included (0x005e6240, 0x005e4fb0)", async () => {
   const { FRAMEXML_MECHANICS_BINDINGS } = await import("../dist/code/browser/framexml/runtime/FrameXmlMechanics.js");
   const { model } = fixture();
-  model.setCollapsed(1, true); // [Западный Край +] [Особые] 103 [Элвиннский лес] 104 101 | 105* 102*
+  model.setCollapsed(1, true); // [Westfall +] [Special] 103 [Elwynn Forest] 104 101 | 105* 102*
   const host = {
     questLogEntryCount: () => model.counts(),
     questLogTimeLeft: (index) => model.entryAt(index)?.questId === 102 ? 42 : undefined,
@@ -326,7 +326,7 @@ test("the live seam indexes the displayed log: headers, selection by quest, watc
   const fired = [];
   seam.attach({ fire: (event, ...args) => { fired.push([event, ...args]); return 1; }, now: () => 1 });
   const call = (name, ...args) => FRAMEXML_SEAM_BINDINGS[name](seam, args);
-  // [Западный Край] 102 [Элвиннский лес] 104 101
+  // [Westfall] 102 [Elwynn Forest] 104 101
   assert.deepEqual(call("GetNumQuestLogEntries"), [5, 3]);
   assert.deepEqual(call("GetQuestLogTitle", 1).slice(0, 6), ["Западный Край", 0, undefined, 0, true, false]);
   assert.deepEqual(call("GetQuestLogTitle", 4)[8], 104);
@@ -337,7 +337,7 @@ test("the live seam indexes the displayed log: headers, selection by quest, watc
   fired.length = 0;
   call("CollapseQuestHeader", 1);
   assert.deepEqual(fired, [[FRAMEXML_SEAM_EVENTS.questLogUpdate]]);
-  // [Западный Край +] [Элвиннский лес] 104 101 | 102
+  // [Westfall +] [Elwynn Forest] 104 101 | 102
   assert.deepEqual(call("GetNumQuestLogEntries"), [4, 3]);
   assert.deepEqual(call("GetQuestLogSelection"), [4], "the selection follows its quest");
   assert.deepEqual(call("GetQuestLogQuestText"), ["D101", "O101"]);
@@ -392,7 +392,7 @@ test("canned quests with zones: the client's headers, counts, watch indices and 
   assert.ok(fired.includes("QUEST_LOG_UPDATE"));
   assert.deepEqual(call(seam, "GetNumQuestLogEntries"), [4, 3]);
   assert.deepEqual(titles(), ["#Западный Край", "#Элвиннский лес", "Кабаны", "Волки", "Бандиты"], "the collapsed tail");
-  // 3.13: the selection is the quest (Кабаны, 104), as the live seam and Wow.exe keep it: its row moved up.
+  // 3.13: the selection is the quest («Кабаны», Boars, 104), as the live seam and Wow.exe keep it: its row moved up.
   assert.deepEqual(call(seam, "GetQuestLogSelection"), [3], "the selected quest's new row");
   assert.equal(call(seam, "GetQuestLogTitle", call(seam, "GetQuestLogSelection")[0])[8], 104);
   call(seam, "ExpandQuestHeader", 0);
@@ -465,7 +465,7 @@ function quest(questId, sortId, level, title) {
   };
 }
 
-/** Slots 0 «Волки» (Elwynn), 1 «Бандиты» (Westfall), 2 «Кабаны» (Elwynn); a party of one other player. */
+/** Slots 0 «Волки» (Wolves, Elwynn), 1 «Бандиты» (Bandits, Westfall), 2 «Кабаны» (Boars, Elwynn); a party of one other player. */
 function fixture() {
   const selfGuid = 0x101n;
   const base = UPDATE_FIELDS.PLAYER_QUEST_LOG_1_1.offset;
@@ -512,13 +512,13 @@ function fixture() {
 
 test("collapsing the selected quest's own zone keeps it selected: abandon and share act on it", () => {
   const { call, setSelection, abandon, selectedQuest, calls } = fixture();
-  // [Западный Край] 102 [Элвиннский лес] 104 101
+  // [Westfall] 102 [Elwynn Forest] 104 101
   setSelection(5);
   assert.equal(selectedQuest(), 101);
   setSelection(3);
-  // [Западный Край] 102 [Элвиннский лес +] | 104 101
+  // [Westfall] 102 [Elwynn Forest +] | 104 101
   assert.deepEqual(call("GetNumQuestLogEntries"), [3, 3]);
-  assert.deepEqual(call("GetQuestLogSelection"), [5], "still «Волки», now in the collapsed tail (0x5debd0)");
+  assert.deepEqual(call("GetQuestLogSelection"), [5], "still «Волки» (Wolves), now in the collapsed tail (0x5debd0)");
   assert.deepEqual(call("GetQuestLogQuestText"), ["D101", "O101"], "the details pane still shows it");
   assert.equal(call("GetQuestLogTitle", 3)[5], true, "the header stays collapsed: QuestLog_Update finds a selection");
   call("QuestLogPushQuest");
@@ -531,12 +531,12 @@ test("collapsing a zone above the selection moves its row, not the selection", (
   setSelection(4);
   assert.equal(selectedQuest(), 104);
   setSelection(1);
-  // [Западный Край +] [Элвиннский лес] 104 101 | 102
+  // [Westfall +] [Elwynn Forest] 104 101 | 102
   assert.deepEqual(call("GetQuestLogSelection"), [3]);
   assert.equal(selectedQuest(), 104);
   assert.equal(abandon(), "Кабаны");
   assert.deepEqual(calls, [["abandon", 2]]);
-  // Expanding again puts every row back; the selection follows «Кабаны».
+  // Expanding again puts every row back; the selection follows «Кабаны» (Boars).
   setSelection(1);
   assert.deepEqual(call("GetQuestLogSelection"), [4]);
 });
@@ -560,7 +560,7 @@ test("WatchFrame_AbandonQuest: the watched quest is the one abandoned, the selec
   const { call, setSelection, selectedQuest, calls } = fixture();
   setSelection(5);
   setSelection(3);
-  // WatchFrame.lua:992-1007 with «Волки» selected in a collapsed zone; watch 2 is slot 1, «Бандиты».
+  // WatchFrame.lua:992-1007 with «Волки» (Wolves) selected in a collapsed zone; watch 2 is slot 1, «Бандиты» (Bandits).
   const lastQuest = call("GetQuestLogSelection")[0];
   call("SelectQuestLogEntry", call("GetQuestIndexForWatch", 2)[0]);
   call("SetAbandonQuest");

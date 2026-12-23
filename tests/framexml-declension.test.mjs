@@ -52,17 +52,17 @@ function wdbc(rows) {
 
 test("the rule engine declines by the longest ending, capitalises, and knows its three sets", () => {
   D.setFrameXmlDeclensionSource(undefined);
-  // Feminine -а: rule 32, suffix row 44.
+  // Feminine «-а»: rule 32, suffix row 44.
   assert.deepEqual(D.declineFrameXmlName("Аэлинда", 2), ["Аэлинды", "Аэлинде", "Аэлинду", "Аэлиндой", "Аэлинде"]);
   // No ending matches: the masculine default, rule 35 → row 47.
   assert.deepEqual(D.declineFrameXmlName("Артас", 2), ["Артаса", "Артасу", "Артаса", "Артасом", "Артасе"]);
-  // -й after a vowel, first rule of the two equal-length ones (gender 0) wins for gender 2.
+  // «-й» after a vowel, first rule of the two equal-length ones (gender 0) wins for gender 2.
   assert.deepEqual(D.declineFrameXmlName("Николай", 2), ["Николая", "Николаю", "Николая", "Николаем", "Николае"]);
-  // Gender filters the rules: the feminine -ай rule's set 0 is row 0, which declines nothing.
+  // Gender filters the rules: the feminine «-ай» rule's set 0 is row 0, which declines nothing.
   assert.deepEqual(D.declineFrameXmlName("Николай", 1), Array(5).fill("Николай"));
   // The executable's own case mapping: everything lowered, then the first letter raised.
   assert.deepEqual(D.declineFrameXmlName("АРТАС", 2), ["Артаса", "Артасу", "Артаса", "Артасом", "Артасе"]);
-  // -ок with a fleeting vowel (rule 3, row 2) and indeclinable -о (rule 24, row 0).
+  // «-ок» with a fleeting vowel (rule 3, row 2) and indeclinable «-о» (rule 24, row 0).
   assert.deepEqual(D.declineFrameXmlName("Волчок", 2), ["Волчка", "Волчку", "Волчка", "Волчком", "Волчке"]);
   assert.deepEqual(D.declineFrameXmlName("Бордо", 2), Array(5).fill("Бордо"));
   // Rule 32's sets are (44, 0, 71): the second declines nothing, the third does not exist, and a

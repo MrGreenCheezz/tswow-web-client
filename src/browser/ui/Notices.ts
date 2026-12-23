@@ -38,7 +38,8 @@ export function notice(text: string, kind: NoticeKind = "error"): void {
   if (!settingOn("notices")) return;
   pushNotice(notices, text, kind, performance.now());
   // Drawn now rather than on the next frame: a frame that throws before `updateNotices` is exactly
-  // when «Кадр не рисуется» has to be read. The frame does not draw it again (`updateNotices`).
+  // when «Кадр не рисуется» (the frame is not being drawn) has to be read. The frame does not draw it again
+  // (`updateNotices`).
   drawNotices();
 }
 

@@ -16,8 +16,8 @@
  * splash at a time.
  *
  * 12.10-7.21: and a splash stays where it landed. Each slot's place used to be an offset from the
- * character, so every ring on the ground slid along with a running character (owner, 12.10: «дождь
- * буквально следует за персонажем, а не оставляет капли на земле»). It is now a point of a lattice
+ * character, so every ring on the ground slid along with a running character (owner, 12.10: "the rain
+ * literally follows the character instead of leaving drops on the ground"). It is now a point of a lattice
  * laid over the world with the period of the field's window (`splashWindowOffset`), drawn at the
  * copy nearest the character: moving shifts the window, not the splash, and a slot only reappears
  * on the far side where the window's edge crosses it — where the rim fade has it at zero alpha.

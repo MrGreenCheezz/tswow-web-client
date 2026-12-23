@@ -396,7 +396,7 @@ test("a texture whose path empties lets go of the last picture and asks for noth
     live.update(snapshot({ target: true }));
     assert.equal(image.hidden, false);
     // `.blp` is the renderer's doing and not the author's: a window definition spells a path the
-    // way Lua does, and `/texture` wants a file. See «Ж0 …» below.
+    // way Lua does, and `/texture` wants a file. See «ZH-0 …» below.
     assert.equal(image.src, "/texture?path=Interface\\Boar.blp");
 
     live.update(snapshot({ target: false }));
@@ -411,7 +411,7 @@ test("a texture whose path empties lets go of the last picture and asks for noth
   }
 });
 
-test("Ж0 a texture path with no extension is completed, and one that has an extension is not", () => {
+test("ZH-0 a texture path with no extension is completed, and one that has an extension is not", () => {
   // The reason `/testUI` opened an empty window. A definition spells its pictures the way the
   // game's own interface code does — `Interface\DialogFrame\UI-DialogBox-Background` — and the
   // gateway's `/texture` refuses a name with no extension, so every picture in every module window
@@ -454,7 +454,7 @@ test("Ж0 a texture path with no extension is completed, and one that has an ext
   }
 });
 
-test("Ж0 a picture that does not arrive says so, with its path and the answer it got", async () => {
+test("ZH-0 a picture that does not arrive says so, with its path and the answer it got", async () => {
   // What made the bug above survive as long as module windows have existed: `setIconSource` turns
   // a failed fetch into an `error` event on the `<img>`, `textureImage` listens for none, and the
   // loader's problem list was empty in the very run that made two 400s. `modules:check` then
@@ -494,7 +494,7 @@ test("Ж0 a picture that does not arrive says so, with its path and the answer i
   }
 });
 
-test("Ж0 a window rendered with no gateway behind it reports nothing", () => {
+test("ZH-0 a window rendered with no gateway behind it reports nothing", () => {
   // The diagnostics pane renders its two example windows through the same host with no session, so
   // `textureUrl` is undefined and no request is made. Nothing was asked for, so nothing failed —
   // and a pane that cried "2 problems" every time a button was pressed would be worse than silence.
@@ -645,7 +645,7 @@ test("rendering the same definition twice gives the same tree", () => {
   // could hardly come out differently; the repeated rows are the one part that is built *later*,
   // out of a growing list, and a list kept anywhere but on the window it belongs to would leave
   // the second window's rows in the first window's container. That is the shape of the bug this
-  // assertion is for, and М6's hot reload — build the new window, destroy the old — walks into it.
+  // assertion is for, and M-6's hot reload — build the new window, destroy the old — walks into it.
   const window = parse(definition([
     { id: "panel", type: "Frame", width: 200, height: 80, backdrop: "dialog",
       anchor: anchor("TOPLEFT", "parent", "TOPLEFT", 8, -8),
@@ -716,7 +716,7 @@ test("a window's own state is readable by its own expressions", () => {
   }
 });
 
-test("a button records the press and says it did nothing, because actions arrive in М6", () => {
+test("a button records the press and says it did nothing, because actions arrive in M-6", () => {
   const window = parse(definition([
     { id: "press", type: "Button", width: 90, height: 22, text: { ru: "Жать", en: "" },
       action: { type: "chat", text: { ru: "/say привет", en: "" } },
@@ -758,7 +758,7 @@ test("an input publishes what the player typed under the window's state", () => 
     input.value = "17";
     input.listeners.get("input")();
     live.update(snapshot());
-    assert.equal(live.state.qty, 17, "«только числа» publishes a number, because f64 refuses text");
+    assert.equal(live.state.qty, 17, "'numbers only' («только числа») publishes a number, because f64 refuses text");
     assert.equal(byWidget(live.element, "echo").textContent, "17");
   } finally {
     live.destroy();
@@ -940,7 +940,7 @@ test("a condition on the root may not reopen a window the player closed", () => 
   try {
     assert.equal(hud.visible(), false);
     hud.update(snapshot({ combat: true }));
-    assert.equal(hud.visible(), true, "«показать в бою» is how a definition writes a HUD that comes and goes");
+    assert.equal(hud.visible(), true, "'show in combat' («показать в бою») is how a definition writes a HUD that comes and goes");
   } finally {
     hud.destroy();
   }
@@ -1091,7 +1091,7 @@ test("a target's reaction reaches the hostile condition, and no target reaches n
 });
 
 /* ---------------------------------------------------------------------------------------------
- * The roots М6 filled in
+ * The roots M-6 filled in
  * ------------------------------------------------------------------------------------------- */
 
 /** A member of a group, a raid, a boss list or an arena, as `groupUnitView` shapes one. */
@@ -1388,7 +1388,7 @@ test("a root read only inside a repeated row is registered before the window is"
 test("a press inside a repeated row carries the row it was drawn from", () => {
   // The row lives in the scope the update pass folds and nowhere else, so a press has to be told
   // which row it is on. It was not, and `selectTarget("{row.guid}")` on a repeated button therefore
-  // evaluated to `undefined` — which clears the player's target and says «Цель сброшена».
+  // evaluated to `undefined` — which clears the player's target and says "Target cleared" («Цель сброшена»).
   const seen = [];
   const live = renderWindow(parse(definition([
     { id: "pick", type: "Button", width: 90, height: 20, text: "{row.name}",
@@ -1434,8 +1434,8 @@ test("the bundled example screen parses and draws", () => {
   assert.deepEqual(result.problems, [], "the example a modder is told to copy has to be clean");
   const live = renderWindow(result.window);
   try {
-    // The owner's screens are saved closed — `hidden: true` on the root is the studio's «окно
-    // закрыто при входе» — so the pane's button opens it, and nothing under a closed root is drawn.
+    // The owner's screens are saved closed — `hidden: true` on the root is the studio's "window
+    // closed on login" — so the pane's button opens it, and nothing under a closed root is drawn.
     assert.equal(live.visible(), false);
     live.show();
     live.update(snapshot({ health: 70, maxHealth: 100, target: false }));
@@ -1474,7 +1474,7 @@ test("the owner's screen draws with its texture, its title and its model placeho
     assert.equal(texture.style.top, "24px");
     assert.equal(texture.children[0].className, "wnd-texture-image");
     // The owner's file writes the path Lua-style, as the studio's picker offers it; the renderer
-    // is what turns it into a file the route will serve. Before Ж0 this exact request was the 400
+    // is what turns it into a file the route will serve. Before ZH-0 this exact request was the 400
     // that made his `/testUI` window open empty.
     assert.equal(texture.children[0].src,
       "/texture?path=Interface%5CCharacterFrame%5CTemporaryPortrait.blp");
@@ -1496,7 +1496,7 @@ test("the owner's screen draws with its texture, its title and its model placeho
   }
 });
 
-test("the «Окна» pane says how many windows are live and that it is watching their files", () => {
+test("the 'Windows' («Окна») pane says how many windows are live and that it is watching their files", () => {
   const empty = windowsView([], []);
   assert.equal(empty.statusKind, "muted");
   assert.ok(empty.status.includes("ни одного окна"));
@@ -1508,7 +1508,7 @@ test("the «Окна» pane says how many windows are live and that it is watchi
     assert.equal(view.rows.length, 1);
     assert.equal(view.rows[0].open, true);
     assert.equal(view.rows[0].widgets, 2, "the root frame counts too");
-    // М6 turned this sentence around: it used to say why a press did nothing, and now that presses
+    // M-6 turned this sentence around: it used to say why a press did nothing, and now that presses
     // run it says that the files behind these windows are re-read while the pane is open — which is
     // the one thing about the pane an author cannot find out by looking at it.
     assert.ok(view.status.includes("2 с"), "and the pane says it is watching the files");
@@ -1518,12 +1518,12 @@ test("the «Окна» pane says how many windows are live and that it is watchi
   }
 });
 
-test("the «Окна» pane redraws when a button is pressed and not on a frame that moved nothing", () => {
-  // The pane is redrawn only when its signature moves — the same guard the «Пакеты» pane uses, and
+test("the 'Windows' («Окна») pane redraws when a button is pressed and not on a frame that moved nothing", () => {
+  // The pane is redrawn only when its signature moves — the same guard the "Packets" («Пакеты») pane uses, and
   // it has to be, since these counters are read on the frame tick. A press that the signature did
-  // not carry left «нажатий 0» standing on screen after the button had been pressed, which reads
+  // not carry left "presses 0" («нажатий 0») standing on screen after the button had been pressed, which reads
   // as "not even noticed" rather than "noticed and not run" — the one thing this pane is here to
-  // say until М6 runs actions.
+  // say until M-6 runs actions.
   const window = parse(definition([
     // A bound label as well as the button, so that the frame below really does move `stats`:
     // a signature that carried the per-frame counters would redraw the pane on it.

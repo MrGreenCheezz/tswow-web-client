@@ -4,8 +4,8 @@
 // The realm carries numbers only: `PLAYER_CHOSEN_TITLE` is a CharTitles `Mask_ID`, and the six
 // words from `PLAYER__FIELD_KNOWN_TITLES` hold one bit per Mask_ID (`Player::SetTitle`:
 // word MaskID / 32, bit MaskID % 32; `SMSG_TITLE_EARNED` names the same number). The words the
-// picker shows — «Рядовой %s», «%s, Чемпион Наару» — and their female forms are CharTitles.dbc,
-// which the browser asks for once, the first time a stock world mounts (FrameXmlTitlesLive.ts).
+// picker shows — «Рядовой %s» (Private), «%s, Чемпион Наару» (Champion of the Naaru) — and their female forms are
+// CharTitles.dbc, which the browser asks for once, the first time a stock world mounts (FrameXmlTitlesLive.ts).
 //
 // CharTitles is not in the generated DBC_LAYOUTS; it is read with the layout TrinityCore declares
 // for build 12340 (DBCfmt.h `CharTitlesEntryfmt = "nxssssssssssssssssxssssssssssssssssxi"`), and

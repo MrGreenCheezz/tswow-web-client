@@ -1,4 +1,4 @@
-// 6.05б (line A7a, slice G2, 05.10): a DynamicObject (object type 6) shows its spell's area.
+// 6.05b (line A7a, slice G2, 05.10): a DynamicObject (object type 6) shows its spell's area.
 //
 // The server makes one for a lasting ground spell — Rain of Fire, Blizzard, Consecration, Death and
 // Decay, a hunter's Flare — and destroys it when the area ends (TrinityCore
@@ -27,7 +27,7 @@
 //
 // Per-frame cost: one pass over the world's objects comparing `typeId` (the renderer makes several
 // such passes), one Map read per area object; an object still waiting for its row reads its spell word
-// and asks for the row, and is parsed only while a seen cast is in the window (05.10: ревью G2).
+// and asks for the row, and is parsed only while a seen cast is in the window (05.10: review G2).
 
 import { UPDATE_FIELDS } from "../../generated/updateFields.js";
 import type { SpellVisualMetadata } from "../../gateway/SpellVisual.js";
@@ -113,7 +113,7 @@ export class DynamicObjectAreas {
         drawn.mark = mark;
         continue;
       }
-      // 05.10: ревью G2 — an object waiting for its row comes back every frame: read the spell word only,
+      // 05.10: review G2 — an object waiting for its row comes back every frame: read the spell word only,
       // and parse the rest (a BigInt caster, a key string) only while some seen cast is in the window.
       const spellId = object.fields?.get(SPELL_ID) ?? 0;
       if (!object.position || spellId <= 0) continue;

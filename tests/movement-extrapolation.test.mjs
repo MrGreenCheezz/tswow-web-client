@@ -1,4 +1,4 @@
-// 5.04 — other players between their movement packets (docs/implementation/line-A4.ru.md, М-A4-2).
+// 5.04 — other players between their movement packets (docs/implementation/line-A4.md, M-A4-2).
 // Times are passed explicitly; nothing here touches the network.
 import assert from "node:assert/strict";
 import test from "node:test";

@@ -313,7 +313,7 @@ export function sampleFixtureLight(
  * 12.10-6.17: lit with the client's falloff (`m2LightFalloff`, `client`), out to `M2_LIGHT_REACH`
  * yards times the placement scale. The reach used to be the file's `attenuationEnd` — 1.89 yd on
  * the guard tower's lanterns, 0.97 on a campfire — which the client does not use as one, so the
- * pools were a yard or two across (owner, 12.10: «свет заметен, но слабоват»).
+ * pools were a yard or two across (owner, 12.10: "the light is noticeable but rather weak").
  */
 function sampleM2Light(
   fixture: FixtureLight,

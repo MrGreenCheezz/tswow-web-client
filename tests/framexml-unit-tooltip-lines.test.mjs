@@ -71,9 +71,9 @@ test("summon title: owner by CHARMEDBY then CREATEDBY, the owner's owner, the cr
   const spells = new Map([[688, [56, 0, 0]], [31687, [28, 0, 0]]]);
   const sources = { spellEffects: (id) => spells.get(id) };
   assert.deepEqual(frameXmlUnitSummonTitle(w, pet, sources), { globalName: "UNITNAME_SUMMON_TITLE1", ownerName: "Охотник" },
-    "a beast: «Питомец»");
+    "a beast: «Питомец» (Pet)");
   assert.deepEqual(frameXmlUnitSummonTitle(w, imp, sources), { globalName: "UNITNAME_SUMMON_TITLE3", ownerName: "Охотник" },
-    "SUMMON_PET (56) is no summon effect: the default, a demon is «Прислужник»");
+    "SUMMON_PET (56) is no summon effect: the default, a demon is «Прислужник» (Minion)");
   // A charmer comes before the creator.
   const charmed = object(0xf130000456000060n, 3, { OBJECT_FIELD_ENTRY: 0x4560, UNIT_FIELD_CHARMEDBY: 0x11n, UNIT_FIELD_CREATEDBY: HUNTER });
   const w2 = world([charmed], { names: new Map([[0x11n, "Жрец"], [HUNTER, "Охотник"]]), templates });
@@ -394,9 +394,9 @@ test("L13 summon title: SummonProperties.Title from the v=17 spell row; 0 none, 
   const { frameXmlSummonPropertiesTitle } = await import("../dist/code/browser/framexml/tooltips/FrameXmlUnitTooltipExtras.js");
   const { game } = await import("../dist/code/browser/game/Context.js");
   // The dataset's rows (Spell.dbc + SummonProperties.dbc, read 2026-10-04).
-  const totem = { id: 63, control: 1, faction: 0, title: 4, slot: 1, flags: 2 }; // Опаляющий тотем 3599
-  const wolfSpirit = { id: 1161, control: 2, faction: 0, title: 1, slot: 0, flags: 18432 }; // Дух дикого волка 51533
-  const mirror = { id: 1021, control: 1, faction: 0, title: 0, slot: 0, flags: 512 }; // Зеркальное изображение 58833
+  const totem = { id: 63, control: 1, faction: 0, title: 4, slot: 1, flags: 2 }; // «Опаляющий тотем» (Searing Totem) 3599
+  const wolfSpirit = { id: 1161, control: 2, faction: 0, title: 1, slot: 0, flags: 18432 }; // «Дух дикого волка» (Feral Spirit) 51533
+  const mirror = { id: 1021, control: 1, faction: 0, title: 0, slot: 0, flags: 512 }; // «Зеркальное изображение» (Mirror Image) 58833
   assert.equal(frameXmlSummonPropertiesTitle({ startRecoveryCategory: 133, summonProperties: [totem, null, null] }, 0), 4);
   assert.equal(frameXmlSummonPropertiesTitle({ startRecoveryCategory: 0, summonProperties: [null, null, null] }, 0), -1,
     "the effect names no row: the default (0x0061e943)");
@@ -426,7 +426,7 @@ test("L13 summon title: SummonProperties.Title from the v=17 spell row; 0 none, 
   try {
     const sources = { spellEffects: (id) => game.spells.get(id)?.effects };
     const line = (unit) => frameXmlUnitSummonTitle(w, unit, sources)?.globalName;
-    assert.equal(line(units.totem), "UNITNAME_SUMMON_TITLE4", "«Тотем»");
+    assert.equal(line(units.totem), "UNITNAME_SUMMON_TITLE4", "«Тотем» (Totem)");
     assert.deepEqual(frameXmlUnitSummonTitle(w, units.totem, sources), { globalName: "UNITNAME_SUMMON_TITLE4", ownerName: "Охотник" });
     assert.equal(line(units.wolf), "UNITNAME_SUMMON_TITLE1");
     assert.equal(line(units.mirror), undefined, "Title 0: no line");

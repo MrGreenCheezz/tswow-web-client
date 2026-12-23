@@ -1,295 +1,297 @@
-# Лаунчеры WebClient
+# WebClient launchers
 
-Все bat-файлы проекта — в этой папке. Номер в имени — группа: `0x` играть, `1x` шлюз, `2x` сборка,
-`3x` другие игроки. Запускать двойным щелчком; параметры — из консоли, например
-`"bat\02 Играть - приложение (разработка).bat" --priority=high`. Каждый скрипт сам переходит в
-папку WebClient, берёт Node.js из `WEBCLIENT_NODE_DIR` или встроенного `.runtime\node` (иначе —
-системный), а при ошибке оставляет окно открытым.
+**English** · [Русский](README.ru.md)
 
-| Файл | Что делает | Параметры |
+All the project's bat files are in this folder. The number in the name is the group: `0x` play, `1x` gateway, `2x` build,
+`3x` other players. Start them with a double click; pass parameters from a console, for example
+`"bat\02 Play - app (dev).bat" --priority=high`. Each script changes to the
+WebClient folder itself, takes Node.js from `WEBCLIENT_NODE_DIR` or the bundled `.runtime\node` (otherwise
+the system one), and keeps the window open on an error.
+
+| File | What it does | Parameters |
 | --- | --- | --- |
-| `01 Играть - браузер.bat` | разработка в браузере в один клик: запускает шлюз в своём окне, если он не работает, затем Vite dev-сервер с горячей перезагрузкой и открывает http://127.0.0.1:5173/, когда оба ответят. Если Vite уже запущен, второй не стартует: скрипт только откроет страницу | `--no-browser` — не открывать браузер (так его запускает `02`) |
-| `02 Играть - приложение (разработка).bat` | разработка в окне Electron: недостающие Vite (через `01 --no-browser`) и шлюз (`10`) — в отдельных окнах, затем окно Electron. Шлюзом считается только то, что отвечает на `/health`: если порт 8090 занят другой программой, скрипт так и скажет. Пока шлюз собирается, окно пишет «Шлюз не запущен» и открывает игру, как только тот заработает | параметры оболочки (ниже), например `--priority=high`, `--webclient-url=…`, `--web-dir=dist\web` |
-| `03 Играть - приложение (собранное).bat` | собранная Electron-версия `dist\electron\WoWWebClient.exe` (её собирает `21`): сама раздаёт страницу на 5173 и сама запускает шлюз, если его нет | параметры оболочки, например `--allow-stale` |
-| `10 Шлюз - запустить.bat` | собрать и запустить шлюз (`npm run gateway:dev`). Лаунчеры `01`/`02` делают это сами | — |
-| `11 Шлюз - перезапустить.bat` | остановить работающий шлюз и запустить снова — после сборки TSWoW, которая поменяла патчи клиента. Пересоберёт шлюз, если его собственные исходники новее сборки (`tools\build-gateway.mjs --check`); правка страницы шлюз не пересобирает | `build` — пересобрать всегда |
-| `12 Шлюз - остановить.bat` | остановить шлюз на 8090; если это раздача для игроков (`32`), останавливается и её страница. Чужую программу на порту не трогает | `--dry-run` — только сказать, что было бы остановлено |
-| `20 Сборка - игра.bat` | сборка веб-версии (`npm run build`): `dist\web\` — страница, `dist\code\` — шлюз | — |
-| `21 Сборка - приложение.bat` | полная сборка Electron-версии: веб-версия, затем упаковка (`electron\build.mjs`) в `dist\electron\` | — |
-| `22 Сборка - ресурсы.bat` | один раз: извлечь из клиента иконки заклинаний и семейств, имена предметов и существ, иконки предметов. Остальное шлюз делает сам по запросу | — |
-| `23 Страница - собранная.bat` | раздать собранную `dist\web\` на http://127.0.0.1:5173/ без пересборки (`npm run preview`); шлюз запустите сами | — |
-| `30 Игроки - собрать набор.bat` | приложение для игроков `dist\player\WoWWebClient.zip` и набор `dist\Для игроков\` (+ `dist\Для игроков.zip`), в конце открывает папку набора | `--url=http://…:8091/` — другой адрес для этой сборки |
-| `31 Игроки - проверить у себя.bat` | проверка всей связки у себя: тот же сервер, что у `32`, но только на `127.0.0.1`, и то же приложение из `dist\player` против него | `browser` — та же страница в браузере |
-| `32 Игроки - начать раздачу.bat` | раздать игру: сайт для игроков и игру (`dist\web`) на порту 8091, шлюз на 8090, на всех сетевых интерфейсах | `build` — пересобрать игру всегда |
+| `01 Play - browser.bat` | development in the browser in one click: starts the gateway in its own window if it is not running, then the Vite dev server with hot reload, and opens http://127.0.0.1:5173/ once both answer. If Vite is already running, a second one does not start: the script only opens the page | `--no-browser`: do not open the browser (this is how `02` starts it) |
+| `02 Play - app (dev).bat` | development in an Electron window: the missing Vite (through `01 --no-browser`) and gateway (`10`) in separate windows, then the Electron window. Only something that answers on `/health` counts as the gateway: if port 8090 is taken by another program, the script says so. While the gateway is being built, the window says "The gateway is not running" («Шлюз не запущен») and opens the game as soon as it is up | shell parameters (below), for example `--priority=high`, `--webclient-url=…`, `--web-dir=dist\web` |
+| `03 Play - app (built).bat` | the built Electron version `dist\electron\WoWWebClient.exe` (built by `21`): it serves the page on 5173 itself and starts the gateway itself if there is none | shell parameters, for example `--allow-stale` |
+| `10 Gateway - start.bat` | build and start the gateway (`npm run gateway:dev`). The launchers `01`/`02` do this themselves | — |
+| `11 Gateway - restart.bat` | stop the running gateway and start it again, after a TSWoW build that changed the client's patches. Rebuilds the gateway if its own sources are newer than the build (`tools\build-gateway.mjs --check`); a change to the page does not rebuild the gateway | `build`: always rebuild |
+| `12 Gateway - stop.bat` | stop the gateway on 8090; if it is the one serving players (`32`), its page is stopped too. It does not touch someone else's program on the port | `--dry-run`: only say what would be stopped |
+| `20 Build - game.bat` | build the web version (`npm run build`): `dist\web\` is the page, `dist\code\` is the gateway | — |
+| `21 Build - app.bat` | the full build of the Electron version: the web version, then packaging (`electron\build.mjs`) into `dist\electron\` | — |
+| `22 Build - assets.bat` | once: extract from the client the icons of spells and families, the names of items and creatures, the icons of items. The gateway does the rest itself on request | — |
+| `23 Page - built.bat` | serve the built `dist\web\` on http://127.0.0.1:5173/ without a rebuild (`npm run preview`); start the gateway yourself | — |
+| `30 Players - build kit.bat` | the players' app `dist\player\WoWWebClient.zip` and the kit `dist\For players\` (+ `dist\For players.zip`); opens the kit's folder at the end | `--url=http://…:8091/`: another address for this build |
+| `31 Players - test locally.bat` | check the whole setup on your own machine: the same server as in `32`, but only on `127.0.0.1`, and the same app from `dist\player` against it | `browser`: the same page in the browser |
+| `32 Players - start serving.bat` | serve the game: the players' site and the game (`dist\web`) on port 8091, the gateway on 8090, on all network interfaces | `build`: always rebuild the game |
 
-`01`, `03` и `23` занимают один порт 5173 — запускайте что-то одно: шлюз по умолчанию принимает
-страницу только с http://127.0.0.1:5173/.
+`01`, `03` and `23` take the same port 5173, so run only one of them: by default the gateway accepts
+a page only from http://127.0.0.1:5173/.
 
-Внутри bat-файлов только латиница: cmd читает их в кодировке консоли, и русский текст там
-превратился бы в мусор. Поэтому сообщения скриптов английские, а друг друга скрипты находят по
-номеру — переименовывать файлы можно, номера и пробел после них надо сохранить.
+Inside the bat files there are only Latin letters: cmd reads them in the console's encoding, and Russian text there
+would turn into garbage. That is why the scripts' messages are in English, and the scripts find each other by
+number: the files can be renamed, but the numbers and the space after them must be kept.
 
-## Чёткие текстуры эффектов
+## Sharp effect textures
 
-Настройка «Чёткие текстуры эффектов» (улучшенная графика) берёт текстуры заклинаний, заранее увеличенные нейросетью
-на видеокарте. Набор лежит в `.runtime\hd-textures\effects\` (в git не попадает) и собирается из вашего клиента
-одной командой из папки WebClient, около минуты:
+The setting "Sharp effect textures" («Чёткие текстуры эффектов», enhanced graphics) takes spell textures upscaled in advance by a neural network
+on the video card. The set lies in `.runtime\hd-textures\effects\` (it does not go into git) and is built from your client
+with one command from the WebClient folder, in about a minute:
 
 ```
 .runtime\node\node.exe tools\upscale-textures.mjs --set effects
 ```
 
-- Нужна программа Real-ESRGAN в `.runtime\tools\realesrgan\` (уже скачана). Пока команда работает, видеокарта занята.
-- Повторный запуск доделывает только недостающее. Запускайте его, если патч клиента поменял текстуры заклинаний: до этого
-  шлюз отдаёт для изменённых текстур оригиналы. После обычной сборки TSWoW шлюз сам переподписывает набор за секунды.
-- `--dry-run` — только сказать, что будет сделано; `--max-side 256` — увеличивать слабее (меньше памяти).
-- Шлюз увидит новый набор без перезапуска; отключить набор — `HD_TEXTURES=0` в `.env`. Раздача игрокам (`32`)
-  набор не отдаёт, пока в `.env` не стоит `PUBLIC_HD_TEXTURES=1`.
+- The program Real-ESRGAN is needed in `.runtime\tools\realesrgan\` (already downloaded). While the command runs, the video card is busy.
+- A repeated run does only what is missing. Run it if a client patch changed the spell textures: until then
+  the gateway gives out the originals for the changed textures. After an ordinary TSWoW build the gateway re-signs the set itself in seconds.
+- `--dry-run`: only say what will be done; `--max-side 256`: upscale less (less memory).
+- The gateway sees a new set without a restart; to turn the set off, put `HD_TEXTURES=0` in `.env`. Serving to players (`32`)
+  does not give the set out unless `.env` has `PUBLIC_HD_TEXTURES=1`.
 
-## Чёткие текстуры мира
+## Sharp world textures
 
-Настройка «Чёткие текстуры мира» (улучшенная графика) берёт текстуры земли, зданий и (с 24.10) предметов обстановки,
-деревьев и неба, увеличенные нейросетью вдвое и сжатые в формат видеокарты BC7 (видеопамяти столько же, сколько у
-обычных). Существа, персонажи, предметы экипировки, миникарта, иконки и вода не увеличиваются: 04.11 существ и предметы
-попробовали, на экране разницы почти нет (0,0–0,1 % пикселей), набор убран. Набор лежит в
-`.runtime\hd-textures\world\` (в git не попадает) и собирается из вашего клиента одной командой из папки WebClient, с
-нуля около полутора часов:
+The setting "Sharp world textures" («Чёткие текстуры мира», enhanced graphics) takes textures of the ground, buildings and (since 24.10) furnishings,
+trees and the sky, upscaled twice by a neural network and compressed into the video card's BC7 format (as much video memory as
+the ordinary ones take). Creatures, characters, equipment, the minimap, icons and water are not upscaled: on 04.11 creatures and items
+were tried, there is almost no difference on the screen (0.0–0.1% of pixels), and the set was removed. The set lies in
+`.runtime\hd-textures\world\` (it does not go into git) and is built from your client with one command from the WebClient folder, from
+scratch in about an hour and a half:
 
 ```
 .runtime\node\node.exe tools\upscale-textures.mjs --set world
 ```
 
-- Сначала работает видеокарта (сеть realesrgan-x4plus, около 50 минут чистого времени, партиями), потом процессор
-  сжимает текстуры (4 потока, около 15 минут). Пока команда работает, компьютер нагружен — не запускайте её во время игры.
-- `--compress-only` — только пересжать (без видеокарты), `--workers 2` — меньше потоков процессора.
-- Повторный запуск доделывает только недостающее; после обычной сборки TSWoW шлюз сам переподписывает набор.
-  Одна текстура (статуя водопада в Ревущем фьорде) каждый раз не проходит проверку и остаётся оригиналом — это нормально.
-- Набор занимает около 8,7 ГБ (PNG и BC7 примерно поровну, 12 670 текстур). Игрокам идёт только BC7, PNG нужны лишь для
-  пересборки. Шлюз отдаёт набор только браузеру с поддержкой BC7 и только при включённой настройке; `HD_TEXTURES=0` и
-  раздача игрокам (`32` без `PUBLIC_HD_TEXTURES=1`) его не отдают.
+- First the video card works (the realesrgan-x4plus network, about 50 minutes of net time, in batches), then the processor
+  compresses the textures (4 threads, about 15 minutes). While the command runs, the computer is loaded, so do not start it while playing.
+- `--compress-only`: only recompress (without the video card), `--workers 2`: fewer processor threads.
+- A repeated run does only what is missing; after an ordinary TSWoW build the gateway re-signs the set itself.
+  One texture (the statue at the waterfall in Howling Fjord) fails the check every time and stays the original; this is normal.
+- The set takes about 8.7 GB (PNG and BC7 roughly in half, 12,670 textures). Players get only the BC7, the PNGs are needed only for
+  a rebuild. The gateway gives the set out only to a browser with BC7 support and only with the setting on; `HD_TEXTURES=0` and
+  serving to players (`32` without `PUBLIC_HD_TEXTURES=1`) do not give it out.
 
-## Сглаженные модели
+## Smoothed models
 
-Настройка «Сглаженные модели» (улучшенная графика) берёт копии предметов обстановки и существ с более круглыми контурами,
-мягкой тенью в складках и настоящим рельефом на скалах. Как это устроено и сколько стоит:
-`docs\implementation\model-polish.ru.md`. Копии лежат рядом с обычными моделями в `data\visual-models\`. Шлюз сам делает
-недостающую по первому запросу и сам переделывает устаревшую после обновления патчей. Собрать все заранее (один поток,
-около 26 минут, около 1 ГБ):
+The setting "Smoothed models" («Сглаженные модели», enhanced graphics) takes copies of furnishings and creatures with rounder outlines,
+a soft shadow in the creases and real relief on rocks. How it works and what it costs:
+`docs\implementation\model-polish.md`. The copies lie next to the ordinary models in `data\visual-models\`. The gateway makes
+a missing one itself on the first request, and remakes an outdated one itself after the patches are updated. To build them all in advance (one thread,
+about 26 minutes, about 1 GB):
 
 ```
 .runtime\node\node.exe tools\polish-models.mjs --all
 ```
 
-`REFINED_MODELS=0` в `.env` отключает копии. Раздача игрокам (`32`) их не отдаёт, пока в `.env` не стоит
-`PUBLIC_REFINED_MODELS=1`. Новая страница для игроков собирается скриптом `20`.
+`REFINED_MODELS=0` in `.env` turns the copies off. Serving to players (`32`) does not give them out unless `.env` has
+`PUBLIC_REFINED_MODELS=1`. A new page for players is built by the script `20`.
 
-## Electron-версия: разработка и собранная
+## The Electron version: development and built
 
-Перед первым запуском: `npm install` в папке `electron` (ставит Electron).
+Before the first start: `npm install` in the `electron` folder (installs Electron).
 
-`02` запускает недостающее в отдельных окнах и открывает окно Electron. F11 — полный экран,
-F12 — DevTools, Ctrl+R — перезагрузка.
+`02` starts what is missing in separate windows and opens the Electron window. F11 is full screen,
+F12 is DevTools, Ctrl+R reloads.
 
-Собранная версия (`21`, затем `03` или сам `dist\electron\WoWWebClient.exe`):
+The built version (`21`, then `03` or `dist\electron\WoWWebClient.exe` itself):
 
-1. Vite **не** должен быть запущен: собранная версия сама раздаёт страницу на
-   http://127.0.0.1:5173/ — единственном адресе, который шлюз принимает по умолчанию.
-2. Шлюз отдельно запускать не нужно. Если на 127.0.0.1:8090 никто не отвечает, exe сам запускает
-   его из папки WebClient и останавливает при закрытии окна (журнал
-   `.runtime\logs\electron-gateway.log`). Уже запущенный шлюз (`10`, `11`, `32`) он использует как
-   есть и не останавливает.
-3. Если `dist\code` старше исходников шлюза, exe его не запускает: окно пишет «Шлюз собран из
-   старых исходников» и ждёт, пока вы запустите `10` (он пересоберёт шлюз). Запустить прежнюю
-   сборку как есть: `03 … --allow-stale` или `WoWWebClient.exe --allow-stale`.
+1. Vite must **not** be running: the built version serves the page itself on
+   http://127.0.0.1:5173/, the only address the gateway accepts by default.
+2. The gateway does not have to be started separately. If nobody answers on 127.0.0.1:8090, the exe starts
+   it itself from the WebClient folder and stops it when the window is closed (the log is
+   `.runtime\logs\electron-gateway.log`). A gateway that is already running (`10`, `11`, `32`) is used as
+   it is and is not stopped.
+3. If `dist\code` is older than the gateway's sources, the exe does not start it: the window says "The gateway was built from
+   old sources" («Шлюз собран из старых исходников») and waits until you start `10` (it will rebuild the gateway). To start the previous
+   build as it is: `03 … --allow-stale` or `WoWWebClient.exe --allow-stale`.
 
-`dist\electron\` распространять нельзя — в нём страница, собранная из данных вашего клиента.
-Игрокам отправляется набор из `30`. Код оболочки, выбор страницы и все параметры запуска описаны
-в [`../electron/README.md`](../electron/README.md#параметры-запуска).
+`dist\electron\` must not be distributed: it contains a page built from the data of your client.
+Players are sent the kit from `30`. The shell's code, the choice of the page and all launch parameters are described
+in [`../electron/README.md`](../electron/README.md#launch-parameters).
 
-## Для других игроков
+## For other players
 
-Ваш компьютер раздаёт игру по сети, а игроки подключаются к нему. У игрока два способа:
+Your computer serves the game over the network, and the players connect to it. A player has two ways:
 
-- **браузер** — открыть ссылку `http://<PUBLIC_HOST>:8091/`;
-- **приложение** — распаковать присланный `WoWWebClient.zip` и запустить `WoWWebClient.exe`.
-  Это Electron-окно с той же страницей с вашего сервера.
+- **a browser**: open the link `http://<PUBLIC_HOST>:8091/`;
+- **the app**: unpack the `WoWWebClient.zip` they were sent and run `WoWWebClient.exe`.
+  It is an Electron window with the same page from your server.
 
-В обоих случаях World of Warcraft у игрока не нужен: страница, текстуры, модели и звуки идут с
-вашего компьютера, игровое соединение — через ваш шлюз к вашим authserver и worldserver.
+In both cases the player does not need World of Warcraft: the page, textures, models and sounds come from
+your computer, and the game connection goes through your gateway to your authserver and worldserver.
 
-### Плейтест со знакомыми: по шагам
+### A playtest with people you know, step by step
 
-1. **Порты.** На роутере (или там, куда смотрит ваш внешний адрес) проброшены на этот компьютер
-   TCP **8091** (страница) и **8090** (шлюз). Больше ничего открывать не нужно: 3724 и 8085 остаются
-   внутри машины. При первом запуске раздачи разрешите Node.js доступ к сети в окне Windows.
-2. **Учётные записи.** Каждому тестеру — своя запись на вашем authserver (в консоли worldserver:
-   `account create <логин> <пароль>`, в игре от ГМ — `.account create <логин> <пароль>`). Без неё не
-   войти ни через браузер, ни через приложение.
-3. **Серверы игры.** authserver и worldserver запущены, как для вашей обычной игры.
-4. **Набор.** `30 Игроки - собрать набор.bat` → папка `dist\Для игроков\` и рядом
-   `dist\Для игроков.zip`. Проверьте у себя: `31 Игроки - проверить у себя.bat` (только
-   `127.0.0.1`, снаружи не видно).
-5. **Раздача.** `32 Игроки - начать раздачу.bat` — держите окно открытым, пока идёт тест.
-6. **Отправить тестерам** `Для игроков.zip` (или файлы из папки) и каждому — его логин и пароль:
-   впишите их в строку «Логин: ______ Пароль: ______» файла `Как начать.txt` или пришлите отдельно.
-7. **После теста** закройте окно раздачи (или `12 Шлюз - остановить.bat`); `11 Шлюз -
-   перезапустить.bat` вернёт обычный локальный шлюз.
+1. **Ports.** On the router (or wherever your external address points), TCP **8091** (the page) and **8090** (the gateway)
+   are forwarded to this computer. Nothing else has to be opened: 3724 and 8085 stay
+   inside the machine. On the first start of serving, allow Node.js network access in the Windows prompt.
+2. **Accounts.** Each tester gets their own account on your authserver (in the worldserver console:
+   `account create <login> <password>`, in the game as a GM: `.account create <login> <password>`). Without one
+   there is no way in, neither through the browser nor through the app.
+3. **The game servers.** authserver and worldserver are running, as for your ordinary play.
+4. **The kit.** `30 Players - build kit.bat` → the folder `dist\For players\` and next to it
+   `dist\For players.zip`. Check it on your own machine: `31 Players - test locally.bat` (only
+   `127.0.0.1`, not visible from outside).
+5. **Serving.** `32 Players - start serving.bat`: keep the window open while the test goes on.
+6. **Send the testers** `For players.zip` (or the files from the folder), and each one their login and password:
+   write them into the line "Login: ______ Password: ______" («Логин: ______ Пароль: ______») of the file `Как начать.txt` ("How to start") or send them separately.
+7. **After the test** close the serving window (or `12 Gateway - stop.bat`); `11 Gateway -
+   restart.bat` brings back the ordinary local gateway.
 
-### Набор для игроков
+### The player kit
 
-`30` сначала собирает приложение, затем `tools\player-kit.mjs` складывает в `dist\Для игроков\`:
+`30` first builds the app, then `tools\player-kit.mjs` puts together in `dist\For players\`:
 
-| Файл | Что это |
+| File | What it is |
 | --- | --- |
-| `WoWWebClient.zip` | приложение игрока (копия `dist\player\WoWWebClient.zip`) |
-| `Как начать.txt` | что это, два способа войти (приложение; браузер по ссылке `http://<PUBLIC_HOST>:<PUBLIC_WEB_PORT>/` из `.env`), строка для логина и пароля, клавиши |
-| `Плейтест.txt` | [`docs/PLAYTEST.ru.md`](../docs/PLAYTEST.ru.md) простым текстом: что проверить и как сообщать о проблемах |
+| `WoWWebClient.zip` | the player's app (a copy of `dist\player\WoWWebClient.zip`) |
+| `Как начать.txt` | "How to start": what this is, the two ways in (the app; the browser by the link `http://<PUBLIC_HOST>:<PUBLIC_WEB_PORT>/` from `.env`), a line for the login and password, the keys |
+| `Плейтест.txt` | "Playtest": [`docs/PLAYTEST.ru.md`](../docs/PLAYTEST.ru.md) as plain text: what to check and how to report problems |
 
-Рядом — `dist\Для игроков.zip` с этой же папкой, чтобы отправить один файл. Текстовые файлы — в
-UTF-8 с BOM и переводами строк Windows: Блокнот откроет их правильно. Настоящий адрес попадает
-только в эти локальные файлы (`dist` в git не идёт). Без `dist\player\WoWWebClient.zip` или без
-`PUBLIC_HOST` в `.env` (и без `--url=`) набор не собирается — скрипт скажет почему.
+Next to it is `dist\For players.zip` with the same folder, so that one file can be sent. The text files are in
+UTF-8 with a BOM and Windows line endings: Notepad opens them correctly. The real address gets
+only into these local files (`dist` does not go into git). Without `dist\player\WoWWebClient.zip` or without
+`PUBLIC_HOST` in `.env` (and without `--url=`) the kit is not built, and the script says why.
 
-### Проверить у себя, прежде чем отправлять
+### Check on your own machine before sending
 
-1. `30` — собрать приложение и набор.
-2. `31` — запустить сервер для игроков в отдельном окне и открыть против него собранное
-   приложение. `31 … browser` открывает ту же страницу в браузере (http://127.0.0.1:8091/).
-3. Закрыть окно сервера (или `12`) — проверка окончена.
+1. `30`: build the app and the kit.
+2. `31`: start the players' server in a separate window and open the built
+   app against it. `31 … browser` opens the same page in the browser (http://127.0.0.1:8091/).
+3. Close the server's window (or `12`): the check is over.
 
-Сервер при этом слушает только `127.0.0.1`: снаружи его не видно, даже если порты проброшены.
-Приложение то же, что уйдёт игрокам; адрес сервера ему подменяет параметр `--server-url`.
+The server listens only on `127.0.0.1` here: it is not visible from outside, even if the ports are forwarded.
+The app is the same one that will go to the players; its server address is replaced by the parameter `--server-url`.
 
-Одно отличие от настоящего адреса: `127.0.0.1` браузер считает безопасным, поэтому вход в
-браузере здесь идёт через Web Crypto, а у игроков — через встроенный SHA-1. Этот путь покрыт
-тестом `tests/sha1-fallback.test.mjs`.
+There is one difference from the real address: a browser considers `127.0.0.1` secure, so login in
+the browser goes through Web Crypto here, and through the built-in SHA-1 for the players. That path is covered
+by the test `tests/sha1-fallback.test.mjs`.
 
-### Настройка (один раз)
+### Setup (once)
 
-1. В `.env` указан адрес, по которому игроки видят ваш компьютер: `PUBLIC_HOST`. Порт страницы —
-   `PUBLIC_WEB_PORT` (по умолчанию 8091). Всё остальное берётся из обычных настроек.
-2. Наружу должны быть проброшены на этот компьютер TCP-порты **8091** (страница) и **8090** (шлюз).
-   Порты 3724 и 8085 игрокам WebClient не нужны: к authserver и worldserver подключается шлюз на
-   этой же машине.
-3. При первом запуске `32` Windows спросит, разрешить ли Node.js доступ к сети. Нужно разрешить,
-   иначе извне никто не подключится.
+1. `.env` has the address at which players see your computer: `PUBLIC_HOST`. The page's port is
+   `PUBLIC_WEB_PORT` (8091 by default). Everything else is taken from the ordinary settings.
+2. TCP ports **8091** (the page) and **8090** (the gateway) must be forwarded from outside to this computer.
+   WebClient players do not need ports 3724 and 8085: the gateway on this same machine connects to
+   the authserver and the worldserver.
+3. On the first start of `32` Windows asks whether to allow Node.js network access. Allow it,
+   otherwise nobody can connect from outside.
 
-### Запуск раздачи
+### Starting to serve
 
-`32 Игроки - начать раздачу.bat`:
+`32 Players - start serving.bat`:
 
-1. останавливает шлюз, работающий только для этой машины;
-2. пересобирает игру, если `src\` новее сборки (`32 … build` — пересобрать всегда);
-3. запускает страницу и шлюз для игроков в одном окне.
+1. stops a gateway that works only for this machine;
+2. rebuilds the game if `src\` is newer than the build (`32 … build` always rebuilds);
+3. starts the page and the gateway for players in one window.
 
-По адресу `http://<PUBLIC_HOST>:8091/` игроки видят сайт (папка `site\`): скачать приложение,
-зарегистрироваться, играть в браузере. Сама игра — `http://<PUBLIC_HOST>:8091/play/`; приложение
-игрока открывает её сразу, минуя сайт, и уже установленные приложения тоже. Регистрация открыта для
-всех: она создаёт учётную запись в базе `auth` из `worldserver.conf` (как `account create`), пароль
-не покидает браузер — на сервер уходят только соль и верификатор SRP6. Ограничения: 3 учётки в час с
-одного адреса, 30 в час всего. `PUBLIC_REGISTRATION=0` в `.env` закрывает регистрацию; созданные
-учётки видны в окне раздачи строкой `Registered account …`.
+At `http://<PUBLIC_HOST>:8091/` players see a site (the folder `site\`): download the app,
+register, play in the browser. The game itself is `http://<PUBLIC_HOST>:8091/play/`; the player's app
+opens it directly, past the site, and so do the apps already installed. Registration is open to
+everyone: it creates an account in the `auth` database from `worldserver.conf` (like `account create`), and the password
+does not leave the browser: only the salt and the SRP6 verifier go to the server. The limits: 3 accounts an hour from
+one address, 30 an hour in total. `PUBLIC_REGISTRATION=0` in `.env` closes registration; the accounts
+created are visible in the serving window as a line `Registered account …`.
 
-Закройте окно (или `12`), чтобы прекратить раздачу. Разработка на этой машине в это время работает
-через тот же шлюз: Vite, `02` и `WoWWebClient.exe` его подхватят. После сборки TSWoW шлюз
-перезапустится сам (`GATEWAY_RESTART_ON_PATCH`): сразу, если никто не подключён, иначе не позже чем
-через 5 минут — игроки видят обратный отсчёт и сообщение «Сервер перезапускается после обновления»
-(`GATEWAY_RESTART_DEADLINE_MIN`, `0` — ждать игроков сколько угодно). `11` вернёт обычный
-локальный режим, и раздачу придётся запустить снова.
+Close the window (or run `12`) to stop serving. Development on this machine works at the same time
+through the same gateway: Vite, `02` and `WoWWebClient.exe` pick it up. After a TSWoW build the gateway
+restarts by itself (`GATEWAY_RESTART_ON_PATCH`): at once if nobody is connected, otherwise no later than
+in 5 minutes; players see a countdown and the message "The server is restarting after an update" («Сервер перезапускается после обновления»)
+(`GATEWAY_RESTART_DEADLINE_MIN`, `0` means wait for the players as long as needed). `11` brings back the ordinary
+local mode, and serving will have to be started again.
 
-Изменения игры доходят до игроков без пересборки приложения: они получают страницу и ресурсы с
-сервера. Пересобрать приложение нужно при изменении самой оболочки (`electron\`) — тогда
-установленные приложения обновятся сами (см. «Обновление приложения») — и при смене `PUBLIC_HOST`
-или `PUBLIC_WEB_PORT`. Смену адреса обновление не доставит: установленное приложение хранит свой
-`server.json` со старым адресом, новый архив игрокам придётся прислать.
+Changes to the game reach the players without rebuilding the app: they get the page and the assets from
+the server. The app has to be rebuilt when the shell itself changes (`electron\`), and then
+the installed apps update by themselves (see "Updating the app"), and when `PUBLIC_HOST`
+or `PUBLIC_WEB_PORT` changes. An update will not deliver a change of address: an installed app keeps its own
+`server.json` with the old address, and the players will have to be sent a new archive.
 
-### Приложение для игроков
+### The app for players
 
-`30` собирает `..\dist\player\WoWWebClient\` и архив `WoWWebClient.zip` (~130 МБ). Внутри:
+`30` builds `..\dist\player\WoWWebClient\` and the archive `WoWWebClient.zip` (~130 MB). Inside:
 
 - Electron;
-- оболочка `electron\main.cjs`;
-- `server.json` с адресом страницы;
-- `update.json` с версией приложения и открытым ключом обновлений;
-- `README.txt` с инструкцией для игрока.
+- the shell `electron\main.cjs`;
+- `server.json` with the page's address;
+- `update.json` with the app's version and the public update key;
+- `README.txt` with instructions for the player.
 
-Страницы, шлюза и файлов клиента WoW в архиве нет.
+The archive has no page, no gateway and no files of the WoW client.
 
-Чем приложение отличается от браузера:
+How the app differs from a browser:
 
-- **Вход по http.** Адрес сервера помечен как безопасный. Поэтому работают Web Crypto и
-  cross-origin isolation, как на `127.0.0.1`.
-- **Сервер недоступен.** Окно пишет «Нет связи с сервером» и подключается само, когда сервер
-  заработает.
-- **Процессор.** Приложение не закрепляет процессы за ядрами и не запускает PowerShell: неподписанный
-  exe с PowerShell слишком похож на то, что ловят антивирусы. `--cpu-class=fastest` включает
-  закрепление вручную.
-- **Предупреждение Windows.** Windows может показать «Система Windows защитила ваш компьютер»,
-  потому что у exe нет цифровой подписи. Об этом написано в `README.txt` игрока и в `Как начать.txt`.
-- **Обновления.** Новую версию приложение находит и ставит само (ниже).
+- **Login over http.** The server's address is marked as secure. That is why Web Crypto and
+  cross-origin isolation work, as on `127.0.0.1`.
+- **The server is unavailable.** The window says "No connection to the server" («Нет связи с сервером») and connects by itself when the server
+  is up.
+- **The processor.** The app does not pin processes to cores and does not start PowerShell: an unsigned
+  exe with PowerShell looks too much like what antiviruses catch. `--cpu-class=fastest` turns
+  pinning on by hand.
+- **The Windows warning.** Windows may show "Windows protected your PC" («Система Windows защитила ваш компьютер»),
+  because the exe has no digital signature. This is explained in the player's `README.txt` and in `Как начать.txt`.
+- **Updates.** The app finds and installs a new version itself (below).
 
-### Обновление приложения
+### Updating the app
 
-Новый архив рассылать не нужно: установленные приложения обновляются сами.
+There is no need to send out a new archive: the installed apps update by themselves.
 
-1. **Версия.** Каждая сборка `30` получает следующий номер: `0.1.0.<N>`, где `0.1.0` — версия из
-   `electron\package.json`, а `N` — счётчик сборок для игроков на этой машине. Править номер не
-   нужно. Версии сравниваются как числа по частям: `0.1.0.10` новее `0.1.0.9`. Первые три числа
-   можно поднять, понизить нельзя — сборка откажется.
-2. **Подписанное описание.** Рядом с архивом сборка кладёт `dist\player\latest.json` — версию,
-   размер, SHA-256 и имя архива — и `latest.json.sig`, подпись Ed25519 точных байтов
-   `latest.json` (одна строка base64).
-3. **Раздача.** `32` отдаёт их вместе со страницей: `/player/latest.json`,
-   `/player/latest.json.sig`, `/player/WoWWebClient.zip` — только чтение, с ETag и `no-cache`.
-   Новую сборку сервер подхватывает сразу, без перезапуска, а при запуске пишет, какую версию
-   предлагает.
-4. **Проверка в приложении.** Когда страница сервера открылась, приложение один раз запрашивает
-   `latest.json` и подпись (3 секунды; при любой ошибке молчит). Если подпись сходится с ключом,
-   встроенным в приложение, и версия новее, в правом верхнем углу окна появляется «Доступна новая
-   версия N» с кнопками «Обновить» и «Позже».
-   - **«Обновить».** Архив скачивается с прогрессом. Размер и SHA-256 сверяются с подписанным
-     `latest.json`, затем архив распаковывается во временную папку (`tar` из Windows). Небольшой
-     `update.cmd` ждёт, пока приложение закроется, и копирует новые файлы поверх его папки.
-     `server.json` игрока и его собственные файлы в папке остаются. Затем приложение запускается
-     снова. Журнал — `update.log` рядом с exe.
-   - **Не получилось.** Если папка приложения закрыта для записи (например, `Program Files`) или
-     что-то не удалось, окно пишет почему и предлагает «Скачать в браузере».
-   - **«Позже».** Закрывает окно до следующего запуска, ничего не запоминая.
+1. **The version.** Each build of `30` gets the next number: `0.1.0.<N>`, where `0.1.0` is the version from
+   `electron\package.json` and `N` is the counter of player builds on this machine. The number does not
+   have to be edited. Versions are compared as numbers, part by part: `0.1.0.10` is newer than `0.1.0.9`. The first three numbers
+   can be raised but not lowered: the build will refuse.
+2. **The signed description.** Next to the archive the build puts `dist\player\latest.json`, with the version,
+   size, SHA-256 and name of the archive, and `latest.json.sig`, an Ed25519 signature of the exact bytes of
+   `latest.json` (one line of base64).
+3. **Serving.** `32` gives them out together with the page: `/player/latest.json`,
+   `/player/latest.json.sig`, `/player/WoWWebClient.zip`, read-only, with an ETag and `no-cache`.
+   The server picks a new build up at once, without a restart, and on start it writes which version
+   it offers.
+4. **The check in the app.** When the server's page has opened, the app requests
+   `latest.json` and the signature once (3 seconds; on any error it stays silent). If the signature matches the key
+   built into the app and the version is newer, the upper right corner of the window shows "A new
+   version N is available" («Доступна новая версия N») with the buttons "Update" («Обновить») and "Later" («Позже»).
+   - **"Update".** The archive is downloaded with a progress display. Its size and SHA-256 are compared with the signed
+     `latest.json`, then the archive is unpacked into a temporary folder (`tar` from Windows). A small
+     `update.cmd` waits until the app closes and copies the new files over its folder.
+     The player's `server.json` and their own files in the folder stay. Then the app starts
+     again. The log is `update.log` next to the exe.
+   - **It did not work.** If the app's folder is closed for writing (for example, `Program Files`) or
+     something failed, the window says why and offers "Download in the browser" («Скачать в браузере»).
+   - **"Later".** Closes the prompt until the next start and remembers nothing.
 
-#### Ключ подписи
+#### The signing key
 
-- Создаётся при первой сборке `30` в `..\.runtime\player-update-key\`: `private.pem`, `public.pem`
-  и `release.json` со счётчиком версий. Папка `.runtime` в git не попадает.
-- Открытый ключ встраивается в каждое собранное приложение, закрытый остаётся только на этой
-  машине. Поэтому по обычному http обновление не подменить: приложение примет только `latest.json`,
-  подписанный этим ключом, и только архив с подписанными размером и суммой.
-- Сохраните копию этой папки. Без неё новые сборки получат другой ключ, а установленные приложения
-  их не примут — игрокам придётся один раз скачать архив вручную.
-- Приложения, собранные до появления обновлений, сами не обновятся: им новый архив нужно прислать
-  один раз.
+- It is created on the first build of `30` in `..\.runtime\player-update-key\`: `private.pem`, `public.pem`
+  and `release.json` with the version counter. The `.runtime` folder does not go into git.
+- The public key is built into every app, the private one stays only on this
+  machine. So an update cannot be forged over plain http: the app accepts only a `latest.json`
+  signed with this key, and only an archive with the signed size and checksum.
+- Keep a copy of this folder. Without it new builds will get another key, and the installed apps
+  will not accept them: the players will have to download the archive by hand once.
+- Apps built before updates existed will not update by themselves: they need to be sent a new archive
+  once.
 
-#### Проверить обновление у себя
+#### Check an update on your own machine
 
-1. `30` и скопировать `..\dist\player\WoWWebClient` в другую папку: это «установленное»
-   приложение.
-2. `30` ещё раз — версия станет на единицу больше.
-3. `31 … browser` (сервер только на `127.0.0.1`; браузер можно закрыть) и скопированное
-   приложение с параметром `--server-url=http://127.0.0.1:8091/`. Оно предложит новую версию, а после
-   обновления запустится с тем же `--server-url`.
+1. Run `30` and copy `..\dist\player\WoWWebClient` into another folder: this is the "installed"
+   app.
+2. Run `30` once more: the version goes up by one.
+3. Run `31 … browser` (the server is only on `127.0.0.1`; the browser can be closed) and the copied
+   app with the parameter `--server-url=http://127.0.0.1:8091/`. It offers the new version, and after
+   the update it starts with the same `--server-url`.
 
-### Ограничения
+### Limitations
 
-- **Без HTTPS.** Страница идёт по обычному http. SRP6-вход и игровые пакеты защищены так же, как
-  у оригинального клиента: пароль не передаётся, заголовки пакетов шифруются, содержимое (например,
-  чат) — нет. В браузере по http нет Web Crypto — для входа используется встроенный SHA-1
-  (`src/auth/Sha1.ts`) — и нет cross-origin isolation, поэтому позы толпы считаются в основном
-  потоке. В приложении этих ограничений нет.
-- **Файлы клиента доступны всем.** Любой, кто откроет ссылку, получает файлы клиента WoW с вашего
-  компьютера. Прежний README проекта называл публичное размещение неподдерживаемым; кого пускать,
-  решаете вы.
-- **Лимит соединений.** Не больше 8 WebSocket-соединений с одного адреса и 256 всего. Если
-  переадресация скрывает настоящие адреса игроков, все они делят один лимит — это примерно 4–8
-  одновременных игроков.
-- **Нагрузка на сервер.** Первые игроки запускают извлечение ресурсов на сервере: кеши в `data\`
-  заполняются по мере игры. Сжатия и ограничения частоты запросов нет (см.
-  [`docs/DISTRIBUTION_PLAN.ru.md`](../docs/DISTRIBUTION_PLAN.ru.md)).
+- **No HTTPS.** The page goes over plain http. The SRP6 login and the game packets are protected the same way as
+  in the original client: the password is not sent, packet headers are encrypted, the contents (for example,
+  chat) are not. In a browser over http there is no Web Crypto, so login uses the built-in SHA-1
+  (`src/auth/Sha1.ts`), and there is no cross-origin isolation, so crowd poses are computed on the main
+  thread. The app does not have these limitations.
+- **The client's files are available to everyone.** Anyone who opens the link gets files of the WoW client from your
+  computer. The project's former README called public hosting unsupported; whom to let in
+  is your decision.
+- **The connection limit.** No more than 8 WebSocket connections from one address and 256 in total. If
+  the forwarding hides the players' real addresses, they all share one limit, which is about 4–8
+  simultaneous players.
+- **Load on the server.** The first players start asset extraction on the server: the caches in `data\`
+  fill up as people play. There is no compression and no rate limit on requests (see
+  [`docs/DISTRIBUTION_PLAN.md`](../docs/DISTRIBUTION_PLAN.md)).

@@ -8,7 +8,7 @@ import { RetryingCatalogClient, type CatalogState, type RetryingCatalogOptions }
  * INSTANCE_LOCK dialog's C API and the native prompt. A gateway process older than the route
  * answers 404 until the owner restarts it; the catalog client retries on its own schedule
  * (CatalogClient.ts), and until the table lands `encounters()` is undefined — the stock dialog is
- * then not asked (its «Убито боссов: %d/%d» would be invented) and the native prompt keeps the
+ * then not asked (its «Убито боссов: %d/%d» (bosses killed) would be invented) and the native prompt keeps the
  * question, saying only the killed count.
  */
 

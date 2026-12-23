@@ -2,7 +2,7 @@
  * ARC-4: the Lua API the glue and FrameXML runtimes call (`lua`, `lauxlib`, `lualib`, `to_luastring`,
  * `to_jsstring`, `push`/`tojs`; shapes in `LuaShapes.ts`, the names fengari's, which the runtimes were
  * first written against) over PUC Lua 5.1.5 in WebAssembly (`LuaWasm.ts`). First written as the P2-12
- * prototype (`.runtime/perf-step23/arc4/fengari-facade.mjs`); see `docs/implementation/line-ARC4.ru.md`.
+ * prototype (`.runtime/perf-step23/arc4/fengari-facade.mjs`); see `docs/implementation/line-ARC4.md`.
  *
  * Representation:
  * - A `LuaState` is a JS object `{ p, l_G }` per `lua_State` pointer (one per main state, one per

@@ -13,7 +13,7 @@ import { attachedGlow } from "../dist/code/browser/data/ItemEnchantments.js";
 import { attachGlowAnchors, detachGlowAnchors, glowAnchorsOf, glowEmitterEntries, glowPlacement } from "../dist/code/browser/effects/WeaponGlow.js";
 import {
   glowHasMesh, makeGlowBody, mountGlowBodies, pinGlowBuilds, poseGlowBodies,
-  fadeGlowEmitters, glowBodyMeshes, glowShown, // 05.10: ревью E2 — the unit's opacity and visibility
+  fadeGlowEmitters, glowBodyMeshes, glowShown, // 05.10: review E2 — the unit's opacity and visibility
 } from "../dist/code/browser/effects/WeaponGlowBody.js";
 import { NpcWeaponClient, heldWeapons } from "../dist/code/browser/units/NpcWeapons.js";
 import { UPDATE_FIELDS } from "../dist/code/generated/updateFields.js";
@@ -224,7 +224,7 @@ test("the renderer's hooks: bodies mount, pose, pin, and the display id reaches 
   assert.match(functionSource(await readSource("browser/game/Loop.ts"), "frame"), /enchantments: enchantClient\b/);
 });
 
-// 05.10: ревью E2 — a glow follows the unit the way the blade it sits on does: faded with it (stealth,
+// 05.10: review E2 — a glow follows the unit the way the blade it sits on does: faded with it (stealth,
 // invisibility, ghost, spawn fade) and gone with it (a unit turned away, a first-person rider).
 test("review E2: the bodies are among the meshes a unit's fade reaches", () => {
   const mesh = weaponWithAnchors();
@@ -319,7 +319,7 @@ test("review E2: the renderer's hooks fade and hide the glows with their unit", 
   assert.match(effects, /modelAlpha: entry\.fade\b/);
 });
 
-// 05.10-A7a-G2 (ревью E2, pre-existing): a unit's own model emitters went with neither its visibility nor its
+// 05.10-A7a-G2 (review E2, pre-existing): a unit's own model emitters went with neither its visibility nor its
 // opacity — a stealthed rogue, an invisible mage or a first-person rider still drew the model's particles.
 test("05.10-A7a-G2: a unit's own emitters hide and fade with the unit, as its glows do", async () => {
   const effects = await rendererMember("#updateEffects");

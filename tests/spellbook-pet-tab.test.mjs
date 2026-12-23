@@ -123,7 +123,7 @@ function useWorld(world) {
 
 const tabLabels = () => spellbookTabs.children[0].children.map((tab) => tab.children.at(-1).textContent);
 
-test("a hunter's pet book is the last tab, «Питомец (3)», its rows in the realm's order", () => {
+test("a hunter's pet book is the last tab, «Питомец (3)» (Pet), its rows in the realm's order", () => {
   const { world } = petWorld([
     { spellId: GROWL, active: ACT_DISABLED }, { spellId: BITE, active: ACT_ENABLED }, { spellId: AVOIDANCE, active: ACT_PASSIVE },
   ]);
@@ -168,7 +168,7 @@ test("a book spell dragged onto the pet bar takes an empty slot with its state; 
   assert.match(petBar, /getData\(PET_SPELL_DRAG_FORMAT\)[\s\S]{0,200}nativePetBook\(\)\.placeSpell\(index \+ 1, spellId\)/);
 });
 
-test("a demon's book is «Демон»; a temporary pet (no list) has no tab and a selected pet tab falls back", () => {
+test("a demon's book is «Демон» (Demon); a temporary pet (no list) has no tab and a selected pet tab falls back", () => {
   const { world } = petWorld([{ spellId: BITE, active: ACT_ENABLED }], 3);
   useWorld(world);
   selectSpellbookTab(SPELLBOOK_PET_TAB);

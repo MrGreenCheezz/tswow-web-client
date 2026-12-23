@@ -193,7 +193,7 @@ test("22.10 (7.30): a thin volume beam fades, a wide one is kept", () => {
 });
 
 test("22.10 (7.30): the sun's effects fade where the client draws no sun", async () => {
-  // Owner, 22.10: «в некоторых местах солнце лишнее». Hellfire (HellfireSkyBox, flags 0), owner
+  // Owner, 22.10: "in some places the sun does not belong". Hellfire (HellfireSkyBox, flags 0), owner
   // settings: mean luma 40.7 -> 31.5 with the sun's glare and haze warmth gone; Elwynn unchanged.
   const { clientDrawsSun, stepSunShown, SUN_SHOWN_RATE } = await import("../dist/code/browser/sky/CinematicSunGate.js");
   const { skyboxCoversSky } = await import("../dist/code/browser/sky/SkyCelestials.js");

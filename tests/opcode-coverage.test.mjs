@@ -126,7 +126,7 @@ const DISPATCH_CHAIN_IGNORED = ["MSG_MOVE_ROOT", "MSG_MOVE_UNROOT", "MSG_MOVE_SE
   "MSG_MOVE_UPDATE_CAN_TRANSITION_BETWEEN_SWIM_AND_FLY", "MSG_MOVE_TIME_SKIPPED"];
 
 test("5.29 every ignored opcode is an inbound opcode with a reason, and a plan item when planned", async () => {
-  const plan = await readFile(join(sourceDir, "..", "docs", "WORK_PLAN.ru.md"), "utf8");
+  const plan = await readFile(join(sourceDir, "..", "docs", "WORK_PLAN.md"), "utf8");
   for (const [name, entry] of IGNORED_OPCODES) {
     const reach = INBOUND_OPCODES.get(name);
     assert.ok(reach !== undefined, `${name} is not an inbound opcode`);
@@ -185,7 +185,7 @@ test("5.29 the registry only shrinks, and the accounting in OpcodeBacklog.ts is 
   // 38 → 36 on 2026-10-02: SMSG_SPELLLOGEXECUTE and SMSG_ENCHANTMENTLOG feed the combat log (3.01).
   // 36 → 31 on 2026-10-02: five 5.22 handlers got their Wow.exe reaction (SERVER_FIRST_ACHIEVEMENT
   // stays, reclassified by design: its only effect is a chat line).
-  // 05.10-A7a-H: 31 → 30 — SMSG_MIRRORIMAGE_DATA struck off, it now dresses the unit (6.11б).
+  // 05.10-A7a-H: 31 → 30 — SMSG_MIRRORIMAGE_DATA struck off, it now dresses the unit (6.11b).
   assert.ok(IGNORED_OPCODES.size <= 30, `${IGNORED_OPCODES.size} ignored opcodes, more than the 30 recorded on 2026-10-05`);
   const liveNames = live();
   const ignoredLive = [...IGNORED_OPCODES].filter(([name]) => INBOUND_OPCODES.get(name) === "live");
@@ -202,5 +202,5 @@ test("5.29 the registry only shrinks, and the accounting in OpcodeBacklog.ts is 
   assert.ok(claim, "OpcodeBacklog.ts states the accounting in the measured form");
   assert.deepEqual({
     live: Number(claim[1]), effect: Number(claim[2]), byDesign: Number(claim[3]), planned: Number(claim[4]), unplanned: Number(claim[5]),
-  }, measured, "update the numbers in the OpcodeBacklog.ts header (and docs/CLIENT_PARITY_PLAN.ru.md §2)");
+  }, measured, "update the numbers in the OpcodeBacklog.ts header (and docs/CLIENT_PARITY_PLAN.md §2)");
 });

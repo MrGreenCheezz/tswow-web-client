@@ -98,7 +98,7 @@ export interface GlueApiOptions {
    */
   readonly session?: Omit<GlueSessionOptions, "fireEvent" | "setGlueScreen" | "glueString" | "hasDialogType">;
   /**
-   * «Вход в игровой мир» — where the character-select screen hands the player over.
+   * «Вход в игровой мир» (enter world) — where the character-select screen hands the player over.
    *
    * The glue runtime does no world work of its own: it names the character it is showing and stops
    * there. A host without this option gets the honest dialog instead, which is what `glue.html` —
@@ -126,11 +126,11 @@ export interface GlueApiOptions {
    */
   readonly video?: GlueVideoCaps;
   /**
-   * `QuitGame()` — «Выход» on the login screen (`AccountLogin_Exit`). The host closes its window;
+   * `QuitGame()` — «Выход» (exit) on the login screen (`AccountLogin_Exit`). The host closes its window;
    * without it the call stays a recorded stub.
    */
   readonly onQuit?: () => void;
-  /** «Модификации» (10.09): the gateway's add-on list and this browser's switches; else stubs. */
+  /** «Модификации» (add-ons; 10.09): the gateway's add-on list and this browser's switches; else stubs. */
   readonly addons?: GlueAddonList;
   /** 1.19 (11.11): the compiled `/dbc/name-filters` lists, undefined until they land (`GlueNameFilters.ts`). */
   readonly nameFilters?: () => GlueNameFilterCatalog | undefined;

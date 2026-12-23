@@ -5,7 +5,7 @@ import { FrameXmlBoot } from "../dist/code/browser/framexml/runtime/FrameXmlBoot
 
 // WORK_PLAN 3.60: FCFTab_OnUpdate (FloatingChatFrame.lua:1181) ends a chat frame's drag on the first
 // frame `IsMouseButtonDown(self.dragButton)` is false. Unanswered, it was false always, so the frame
-// moved only until the next frame: the owner's «короткие рывки».
+// moved only until the next frame: the owner's "short jerks".
 
 async function booted() {
   const boot = new FrameXmlBoot({

@@ -14,7 +14,7 @@ import { buildForLab, labSummary } from "../dist/code/browser/lab/LabReport.js";
 import { appearanceKey } from "../dist/code/browser/models/CharacterAtlas.js";
 import { CharacterAppearanceIndex } from "../dist/code/gateway/CharacterAppearance.js";
 
-// The whole of Т1 and Т2 is about what a real model does with a real appearance, so both come
+// The whole of T-1 and T-2 is about what a real model does with a real appearance, so both come
 // from this machine: the twenty playable `.m2`s out of the client archives and the DBCs out of the
 // tswow dataset. The model goes through `encodeWvm9`/`decodeWvm9` rather than being read straight,
 // because that is the artifact the gateway publishes and the browser decodes — a test on the raw
@@ -147,7 +147,7 @@ function openEdgesBelow(model, choice, share) {
   return open;
 }
 
-test("Т1 a character with no appearance draws a body, not a torso with no legs in it", withClient, async () => {
+test("T-1 a character with no appearance draws a body, not a torso with no legs in it", withClient, async () => {
   // `WorldRenderer3D` fell back to `BODY_ONLY` — geoset 0 and nothing else — for a character model
   // that arrived without an appearance, and that is the one path in this client that really does
   // take a character's legs away. The shins (501), thighs (1301), hands (401), ears (702) and
@@ -179,7 +179,7 @@ test("Т1 a character with no appearance draws a body, not a torso with no legs 
   assert.deepEqual([...unitGeosets(dressed, false).explicit].sort((left, right) => left - right), [0, 101, 1301]);
 });
 
-test("Т1 a no-appearance creature draws every authored M2 body submesh", withClient, async () => {
+test("T-1 a no-appearance creature draws every authored M2 body submesh", withClient, async () => {
   // These are deliberately three different families, not a path-name special case. The child
   // model is the visible regression (its legs are 401/501/503), while the peasant and ogre show the
   // same rule on bespoke non-character models whose authored ids are different.
@@ -203,7 +203,7 @@ test("Т1 a no-appearance creature draws every authored M2 body submesh", withCl
   }
 });
 
-test("Т1 the bare-character list closes the body below the waist on every playable model", withClient, async () => {
+test("T-1 the bare-character list closes the body below the waist on every playable model", withClient, async () => {
   // Position-matched boundary edges below 60% of each model's own height — the ankle-to-hip band.
   // The exact seam count belongs to the model generation. Keep the useful part of this check: the
   // fallback is only geoset 0, while the selected body includes every default lower-body family the
@@ -227,8 +227,8 @@ test("Т1 the bare-character list closes the body below the waist on every playa
   assert.equal(measured, 20, `all twenty playable models have to be measured, got ${measured}`);
 });
 
-test("Т2 a naked tauren has no batch left painting itself flat green", withBoth, async () => {
-  // The whole of Т2 in one number. Built through the same `characterSlots`, `geosetList` and
+test("T-2 a naked tauren has no batch left painting itself flat green", withBoth, async () => {
+  // The whole of T-2 in one number. Built through the same `characterSlots`, `geosetList` and
   // `buildModel` the renderer uses, with the body atlas supplied the way the renderer supplies it.
   const index = await loadAppearanceIndex();
   const build = async (profile, appearance) => {
@@ -270,7 +270,7 @@ test("Т2 a naked tauren has no batch left painting itself flat green", withBoth
   assert.ok(panel.triangles > 0, "the human body remains drawable");
 });
 
-test("Т3 not one look the form offers draws a batch with nothing in its slot", withBoth, async () => {
+test("T-3 not one look the form offers draws a batch with nothing in its slot", withBoth, async () => {
   // The contact sheet, without a browser. Every (style, colour) the options endpoint offers for
   // every playable profile, built through the real path, and not one of them may come out flat.
   // It used to be 3,278 cells with 48 of them a green night-elf wig — the colours 8 and 9 that
@@ -343,8 +343,8 @@ test("Т3 not one look the form offers draws a batch with nothing in its slot", 
   assert.ok(facials >= PROFILES.length, `the active visual DBC offers facial-hair variations, got ${facials}`);
 });
 
-test("Т4 a model with no geoset 1 draws the same with the id in the list and without it", withClient, async () => {
-  // Т4's fourth acceptance clause, which nothing pinned: the gateway sends the scalp cap to
+test("T-4 a model with no geoset 1 draws the same with the id in the list and without it", withClient, async () => {
+  // T-4's fourth acceptance clause, which nothing pinned: the gateway sends the scalp cap to
   // everybody whose style asks for it, and nine of the twenty playable models do not carry it —
   // OrcMale, OrcFemale, DwarfMale, NightElfMale, NightElfFemale, ScourgeMale, ScourgeFemale,
   // TaurenFemale, TrollFemale. Adding an id a file does not have has to be exactly nothing, or the
@@ -387,8 +387,8 @@ test("Т4 a model with no geoset 1 draws the same with the id in the list and wi
     `${absent} of the twenty active models omit geoset 1`);
 });
 
-test("Т1 nothing about transparency or culling can hide a leg", withBoth, async () => {
-  // The regression test the plan parks in Т1. Before the geoset arithmetic was believed, the two
+test("T-1 nothing about transparency or culling can hide a leg", withBoth, async () => {
+  // The regression test the plan parks in T-1. Before the geoset arithmetic was believed, the two
   // other ways a limb can vanish had to be ruled out: a batch drawn in the transparent pass can be
   // sorted behind the body, and one that does not write depth can be painted over by it. Measured
   // over all twenty naked playable characters, and it is one rule with one exception.
@@ -441,7 +441,7 @@ test("Т1 nothing about transparency or culling can hide a leg", withBoth, async
     `transparent unlit geometry stays a small face/glow subset: ${glowTriangles}/${triangles}`);
 });
 
-test("Т2 two looks that differ only in the extra skin are two different builds", () => {
+test("T-2 two looks that differ only in the extra skin are two different builds", () => {
   // `#unitKey` names a build by the appearance's resolved files, and everything downstream — the
   // composed atlas, the geometry, the materials, the rigged template — is cached under that name.
   // A field that is used to build and absent from the name gives two looks one build, which is
@@ -459,7 +459,7 @@ function presentGeosets(model) {
   return new Set(model.submeshes.filter((submesh) => submesh.indexCount > 0).map((submesh) => submesh.geosetId));
 }
 
-test("Т5 a geoset the model does not carry is drawn as the nearest one it does", withClient, async () => {
+test("T-5 a geoset the model does not carry is drawn as the nearest one it does", withClient, async () => {
   // The reference client's rule (`geoset_rules.hpp:81-100`): the id if the model has it, nothing
   // if the id means "none" — variant 0 or 1 — and otherwise the lowest member of the same family
   // the file does carry. The tauren is what pays for it: family 5 exists on both tauren models as
@@ -509,7 +509,7 @@ test("Т5 a geoset the model does not carry is drawn as the nearest one it does"
   assert.equal(resolveGeosets(BODY_ONLY, tauren).choice, BODY_ONLY);
 });
 
-test("Т5 the hair, the beard and the eye glow are not variants of anything and are left alone",
+test("T-5 the hair, the beard and the eye glow are not variants of anything and are left alone",
   withClient, async () => {
     // Three families the rule must not touch, all three found by the review by looking outside the
     // outfit sweep, which pins the hairstyle and the facial hair at zero.
@@ -558,7 +558,7 @@ test("Т5 the hair, the beard and the eye glow are not variants of anything and 
     assert.equal(resolveGeosetId(702, new Set([0, 701])), 701);
   });
 
-test("Т5 every id a dressed character draws is one its own model has", withBoth, async () => {
+test("T-5 every id a dressed character draws is one its own model has", withBoth, async () => {
   // The sweep the plan asks for, over every distinct outfit the gateway can emit: all 57,988
   // `ItemDisplayInfo` rows against the ten inventory types that move a geoset, on all twenty
   // playable models — 1,220 distinct (model, outfit) pairs on this dataset. After resolving, every
@@ -630,7 +630,7 @@ test("Т5 every id a dressed character draws is one its own model has", withBoth
   }
 });
 
-test("Т5 nothing a player can choose about his own head is ever substituted", withBoth, async () => {
+test("T-5 nothing a player can choose about his own head is ever substituted", withBoth, async () => {
   // The sweep above dresses the character and leaves his head alone — `hairStyle 0, hairColor 0,
   // facialHair 0` on every call — so it never sees the families the appearance bytes drive. This
   // is the other rectangle: every (style, colour, facial-hair) the form offers, on every playable
@@ -663,8 +663,8 @@ test("Т5 nothing a player can choose about his own head is ever substituted", w
   assert.deepEqual([...moved], [], "a look the form offers draws exactly the ids it names");
 });
 
-test("Т5 the model draws the substitute, and the panel says so", withBoth, async () => {
-  // Through the real build, because Т5 is about triangles on the screen. Item display 220 has
+test("T-5 the model draws the substitute, and the panel says so", withBoth, async () => {
+  // Through the real build, because T-5 is about triangles on the screen. Item display 220 has
   // `GeosetGroup[0] = 1`, so the gateway emits boot variant 502 — which is what 471 of the 1,327
   // boot displays in this dataset do — and a tauren carries only 505.
   const index = await loadAppearanceIndex();
@@ -1104,7 +1104,7 @@ function submeshHeightRanges(model, geosetId) {
   return ranges;
 }
 
-test("HD-1 Жмых keeps the authored waist bridge instead of mixing classic appearance with HD geometry",
+test("HD-1 «Жмых» keeps the authored waist bridge instead of mixing classic appearance with HD geometry",
   withPatchW, async () => {
     const profile = PROFILES.find((candidate) => candidate.race === 4 && candidate.sex === 0);
     const model = await modelOf(profile);
@@ -1141,7 +1141,7 @@ test("HD-1 Жмых keeps the authored waist bridge instead of mixing classic ap
   });
 
 test("HD-1 the coordinated pack's own foot mesh is named by whoever needs one", withPatchW, async () => {
-  // The owner's «ноги пропали», measured. Ten of the twenty active profiles have taken the foot out
+  // The owner's "the legs are gone", measured. Ten of the twenty active profiles have taken the foot out
   // of geoset 0 and authored it as a family-20 mesh — the active HumanMale's geoset 0 spans z
   // 0.71..2.02 where the classic one spans -0.00..1.96, and the 630 triangles between 0.00 and 0.13
   // are geoset 2001. Nothing emitted family 20, so those ten stood on bare stumps in the world and

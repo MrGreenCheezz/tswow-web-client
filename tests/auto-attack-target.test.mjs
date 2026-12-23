@@ -269,12 +269,12 @@ test("5.05 review: the action-bar Attack (6603) obeys the mounted rules of start
 });
 
 /*
- * 5.05 (12.10, owner: «да»): a fight carried to a new selection turns nobody. Wow.exe SetTarget 0x00524bf0 →
+ * 5.05 (12.10, owner: "yes"): a fight carried to a new selection turns nobody. Wow.exe SetTarget 0x00524bf0 →
  * StartAttack 0x006e4950 → swing 0x006e2610: the stand-up, CMSG_ATTACKSWING, the sheath setter 0x00736d30(1, 1, 0)
  * (the visible weapon; CMSG_SETSHEATHED 0x1e0 only on a change, for the active player), 0x0072ed80 (ends a ranged
  * cast's visual: +0xa38 bit 0x400, 0x0072afe0), 0x00807560(1), 0x0073ac30(0x40) (an animation) — no movement packet
  * anywhere (.runtime/re-2026-10-01/a4-world/d4.c, re-2026-10-02/a9-p2/r8.c, re-2026-10-11/glue-1110/a505-3.txt).
- * 5.35 (26.10, owner: «камеру резко поворачивает к противнику»): the player's own start turns nobody either; the
+ * 5.35 (26.10, owner: "the camera turns sharply to the enemy"): the player's own start turns nobody either; the
  * fixture still lets movement go out, so a turn would show.
  */
 

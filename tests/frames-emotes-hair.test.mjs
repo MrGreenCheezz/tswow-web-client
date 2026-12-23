@@ -24,13 +24,13 @@ const withClassIconData = {
   skip: CLASS_ICON_DATA_AVAILABLE ? false : "no locally generated class-icon data",
 };
 
-test("Ж5.3 an emote whose clip is still in flight waits instead of being thrown away", () => {
+test("ZH-5.3 an emote whose clip is still in flight waits instead of being thrown away", () => {
   // The clip is here: play it, as it always did.
   assert.equal(pendingActionFate({ hasClip: true, promised: true, now: 0, waitUntil: 100 }), "play");
   // The model does not claim the pose at all. Nothing is coming and holding the record would leave
   // the unit waiting on a request that will never be made.
   assert.equal(pendingActionFate({ hasClip: false, promised: false, now: 0, waitUntil: 100 }), "drop");
-  // The model claims it and the keyframes are on their way. This is the whole of Ж5.3: the request
+  // The model claims it and the keyframes are on their way. This is the whole of ZH-5.3: the request
   // goes out on this frame and does not come back on this frame, so deleting the record here threw
   // the emote away before its own clip could possibly have arrived — and then did it again on the
   // next emote, because the fetch was still in flight for that one too.
@@ -39,7 +39,7 @@ test("Ж5.3 an emote whose clip is still in flight waits instead of being thrown
   assert.equal(pendingActionFate({ hasClip: false, promised: true, now: 100, waitUntil: 100 }), "drop");
 });
 
-test("Ж5.3 almost every emote in the table needs the fetch that used to lose it", withAnimationData, () => {
+test("ZH-5.3 almost every emote in the table needs the fetch that used to lose it", withAnimationData, () => {
   // The measurement the fix rests on. If most emotes shipped with their models, dropping the
   // record would have cost a handful of gestures; they do not, so it cost nearly all of them.
   const base = new Set(BASE_ANIMATIONS);
@@ -60,7 +60,7 @@ test("Ж5.3 almost every emote in the table needs the fetch that used to lose it
     + "if that were most of them the dropped record would not have mattered");
 });
 
-test("Ж5.1 the class portrait picks a cell of the client's own atlas", withClassIconData, () => {
+test("ZH-5.1 the class portrait picks a cell of the client's own atlas", withClassIconData, () => {
   // The frame carried a literal `/icons/2273.png` — the generic humanoid glyph — and nothing ever
   // wrote to it, so 66 of its 279 usable pixels said the same thing to every character in the game.
   // `UI-Classes-Circles.blp` is 256x256 with ten 64px cells in it, laid out the way the original
@@ -86,11 +86,11 @@ test("Ж5.1 the class portrait picks a cell of the client's own atlas", withClas
   assert.equal(classIconOffset(undefined, size), undefined);
 });
 
-test("Ж5.2 the top-left corner is a column and not a stack of guessed offsets", async () => {
+test("ZH-5.2 the top-left corner is a column and not a stack of guessed offsets", async () => {
   // Five blocks lived at hard `top` values that each assumed how tall the others were. The player
   // aura budget is 24 icons, which at 34px and a 4px gap inside 300px is three rows and 110px —
   // so a fully buffed character's strip ran straight through the swing warning. Combat history is
-  // intentionally absent here now: it is the chat's «Бой» tab, not another overlay over the world.
+  // intentionally absent here now: it is the chat's "Combat" («Бой») tab, not another overlay over the world.
   const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
   const css = await readFile(new URL("../src/browser/style.css", import.meta.url), "utf8");
 
@@ -115,7 +115,7 @@ test("Ж5.2 the top-left corner is a column and not a stack of guessed offsets",
   }
 });
 
-test("В a character is created with the appearance the form chose, not with five zeros", () => {
+test("C a character is created with the appearance the form chose, not with five zeros", () => {
   // `buildCreateCharacter` always defaulted the five bytes to zero and the form never supplied
   // them, so every character made here was born skin 0, face 0, hair 0 — and for a human male
   // hair 0 is `CharHairGeosets` row 21: geoset 0, three empty texture slots, bald by data. The
@@ -133,7 +133,7 @@ test("В a character is created with the appearance the form chose, not with fiv
   assert.deepEqual([...bald.slice(2)], [1, 1, 0, 0, 0, 0, 0, 0, 0]);
 });
 
-test("В the form is offered the choices the client's own tables have", withDataset, async () => {
+test("C the form is offered the choices the client's own tables have", withDataset, async () => {
   const index = await CharacterAppearanceIndex.load(dbcDirectory);
   const human = index.options(1, 0);
   // Listed, not counted, and per race *and* per sex: nothing about these is uniform.
@@ -156,7 +156,7 @@ test("В the form is offered the choices the client's own tables have", withData
   assert.equal(woman.facialHairs.length, 7);
 });
 
-test("В a hairstyle the table has never had falls back to the race's own bald head", withDataset, async () => {
+test("C a hairstyle the table has never had falls back to the race's own bald head", withDataset, async () => {
   const index = await CharacterAppearanceIndex.load(dbcDirectory);
   // The byte comes off the wire and the core never checks it against `CharHairGeosets`, so a
   // character made by any tool that guessed can carry a variation this race has never had.
@@ -169,7 +169,7 @@ test("В a hairstyle the table has never had falls back to the race's own bald h
   assert.match(bald.hair, /^Character\\Human\\Hair\d\d_00\.blp$/);
   // And a style that does exist still adds its own geoset and its own texture.
   //
-  // Which geoset, not how many. Since Т4 the bald head carries one of its own — geoset 1, the cap
+  // Which geoset, not how many. Since T-4 the bald head carries one of its own — geoset 1, the cap
   // over the crown that `Showscalp` asks for and that nothing used to draw — so the two lists are
   // the same length now, and comparing lengths measured nothing about either of them.
   const real = index.forPlayer(1, 0, 4, 11, 3, 0, 6);

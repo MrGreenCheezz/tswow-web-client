@@ -7,8 +7,8 @@
  *
  * * `ActionButton_ShowGrid`/`ActionButton_HideGrid` count a button's `showgrid` only
  *   `if ( issecure() )` (ActionButton.lua:275, :291) — the empty slots a held spell is dropped on;
- * * `UnitPopup_HideButtons` hides «Выбрать целью» (TARGET, UnitPopup.lua:593) and the raid menu's
- *   «Главный танк»/«Главный помощник» (RAID_MAINTANK/RAID_MAINASSIST, :752, :758) when
+ * * `UnitPopup_HideButtons` hides «Выбрать целью» (target) (TARGET, UnitPopup.lua:593) and the raid menu's
+ *   «Главный танк»/«Главный помощник» (main tank/main assist:RAID_MAINTANK/RAID_MAINASSIST, :752, :758) when
  *   `not issecure()`, and `UIDropDownMenu_CreateInfo` (UIDropDownMenu.lua:167) picks its secure info
  *   table by the same answer — so the whole `UnitPopup_ShowMenu` entry (UnitPopup.lua:190) runs
  *   secure, not only its HideButtons half.

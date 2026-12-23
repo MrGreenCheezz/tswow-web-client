@@ -1,5 +1,5 @@
 // One entry point for running tests with the limits the 2026-09-28 memory incident taught
-// (docs/implementation/stage-0.ru.md, item 0.3): named files run one at a time, the whole suite at
+// (docs/implementation/stage-0.md, item 0.3): named files run one at a time, the whole suite at
 // most four at a time, every test process capped at a 4 GB JS heap and watched by
 // tools/test-memory-guard.mjs, the whole run bounded by a total timeout. The suite is the explicit
 // list tests/*.test.mjs: Node's default discovery would also pick up the rejected experiments kept

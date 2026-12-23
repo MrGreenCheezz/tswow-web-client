@@ -66,18 +66,18 @@ function shown(model) {
 
 test("a subgroup move after the list keeps every slot: the kept index gives to the name shown", () => {
   const { world, model, calls } = harness();
-  // Packet order Дельта, Бета: both in subgroup 0, so slots 1 and 2; the player is first in subgroup 1.
+  // Packet order «Дельта», «Бета»: both in subgroup 0, so slots 1 and 2; the player is first in subgroup 1.
   world.masterLootCandidates = [4n, 2n, SELF];
   model.tick();
   const before = shown(model);
   assert.deepEqual([...before], [[1, "Дельта"], [2, "Бета"], [6, "Сам"]]);
-  // The CONFIRM_LOOT_DISTRIBUTION popup keeps index 1 («Дельта») while the leader moves Дельта to subgroup 3;
+  // The CONFIRM_LOOT_DISTRIBUTION popup keeps index 1 («Дельта») while the leader moves her to subgroup 3;
   // the realm sends a new group list (a new object), no new SMSG_LOOT_MASTER_LIST.
   world.group = raid([[2n, 0], [3n, 1], [4n, 3]]);
   model.tick();
   assert.deepEqual([...shown(model)], [...before], "the slots are the list's, not the new roster's (0x6fa690)");
   model.giveMasterLoot(1, 1);
-  assert.deepEqual(calls, [[0, 4n]], "Дельта, whose name the popup showed — not Бета");
+  assert.deepEqual(calls, [[0, 4n]], "«Дельта», whose name the popup showed — not «Бета»");
 });
 
 test("a new SMSG_LOOT_MASTER_LIST places the slots again, by the roster of that moment", () => {
@@ -149,7 +149,7 @@ test("the table: packet order out of a raid; in one, packed per subgroup in pack
   ] };
   const table = frameXmlMasterLootTable([4n, 2n, 77n, SELF, 9n], raid);
   assert.deepEqual([table[0], table[1], table[5], table[6], table[7], table[35]], [2n, undefined, 4n, SELF, undefined, 9n],
-    "Дельта came before the player in the packet; 77 is not on the roster; subgroup 7 starts at 35");
+    "«Дельта» came before the player in the packet; 77 is not on the roster; subgroup 7 starts at 35");
   const full = frameXmlMasterLootTable([11n, 12n, 13n, 14n, 15n, 16n],
     { selfGuid: SELF, ownSubGroup: 0, members: [11n, 12n, 13n, 14n, 15n, 16n].map((guid) => ({ guid, subGroup: 0 })) });
   assert.deepEqual(full.slice(0, 6), [11n, 12n, 13n, 14n, 15n, undefined], "a sixth in a full subgroup has no place");

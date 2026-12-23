@@ -1,5 +1,5 @@
 // 4.08: an equipment set's slots that it leaves alone travel as the raw guid 1 (the server's
-// IgnoreMask, CharacterHandler.cpp:1544-1556), and «Записать» keeps them instead of saving what is worn.
+// IgnoreMask, CharacterHandler.cpp:1544-1556), and "Save" («Записать») keeps them instead of saving what is worn.
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
@@ -28,7 +28,7 @@ test("a saved set's mask comes back from its pieces, and the save carries 01 01 
   assert.deepEqual([...slots.subarray(0, 6)], [0x02, 0x01, 0x00, 0x00, 0x01, 0x01]);
 });
 
-test("«Записать» saves with the set's own mask; «Ячейки…» opens the per-slot list", async () => {
+test("'Save' («Записать») saves with the set's own mask; 'Slots…' («Ячейки…») opens the per-slot list", async () => {
   const source = await readFile(new URL("../src/browser/ui/EquipmentSets.ts", import.meta.url), "utf8");
   assert.match(source, /saveSet\(set\.setId, set\.name, set\.guid, ignoredSlotsOf\(set\.pieces\)\)/);
   assert.match(source, /const pieces = equipmentSetPieces\(\(slot\) => inventory\.equipment\[slot\]\?\.guid, ignored\);/);

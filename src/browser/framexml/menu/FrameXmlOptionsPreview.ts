@@ -67,7 +67,7 @@ export async function openFrameXmlOptionsPreview(
   preview: FrameXmlOptionsPreview,
 ): Promise<"open" | "native" | "closed"> {
   let native = false;
-  // The world mount's stock clock (loadFrameXmlStockClock): the Display panel's «Часы» switch calls
+  // The world mount's stock clock (loadFrameXmlStockClock): the Display panel's «Часы» (clock) switch calls
   // TimeManager_LoadUI on its first PLAYER_ENTERING_WORLD, which reports a missing add-on otherwise.
   const clock = await boot.loadAddon("Blizzard_TimeManager");
   if (clock.ok && clock.roots.length > 0) renderer.addRoots(clock.roots);

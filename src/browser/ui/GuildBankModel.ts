@@ -101,7 +101,7 @@ export function bankItemAt(content: GuildBankContent | undefined, slot: number):
   return content?.items.find((item) => item.slot === slot && item.itemId !== 0);
 }
 
-/** «осталось 3 предмета» / «без ограничений» — the −1 that means unlimited, said out loud. */
+/** «осталось 3 предмета» (3 items left) / «без ограничений» (unlimited) — the −1 that means unlimited, said out loud. */
 export function withdrawText(remaining: number): string {
   return remaining === GUILD_WITHDRAW_UNLIMITED ? "без ограничений" : `осталось ${Math.max(0, remaining)}`;
 }

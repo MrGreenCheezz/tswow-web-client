@@ -2,8 +2,8 @@ import * as THREE from "three";
 import "./ShapedFogChunk.js"; // the stock fog chunks this material includes call `wowFogFactor`; installed on import
 
 /**
- * 7.40 «Атмосфера зон»: dust hanging in a cave's or mine's still air — a few hundred specks round the camera, slowly
- * sinking and drifting, dimly lit by the room's own light. Not in Wow.exe; the enhanced levels only.
+ * 7.40 "Zone atmosphere" («Атмосфера зон»): dust hanging in a cave's or mine's still air — a few hundred specks round
+ * the camera, slowly sinking and drifting, dimly lit by the room's own light. Not in Wow.exe; the enhanced levels only.
  *
  * One draw of points. The specks live in a box that wraps round the camera (the weather cloud's trick), so nothing is
  * rebuilt as the player walks; their positions move in the vertex shader from a clock the CPU keeps small.

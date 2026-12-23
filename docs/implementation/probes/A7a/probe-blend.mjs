@@ -1,4 +1,4 @@
-// A7a 6.16д census (05.10): batches drawn with BLEND_ALPHA (2) — by family, and how many also keep depth write.
+// A7a 6.16e census (05.10): batches drawn with BLEND_ALPHA (2) — by family, and how many also keep depth write.
 import { family, inc, top, materials, skinBatches, textureNames, lookup } from "./corpus.mjs";
 
 export function createProbe() {
@@ -29,7 +29,7 @@ export function createProbe() {
       if (any) { alphaModels++; inc(alphaModelsFam, family(path)); }
     },
     report() {
-      console.log("== probe-blend (6.16д)");
+      console.log("== probe-blend (6.16e)");
       console.log(`batches ${batches}; blend modes: ${[...blend].sort((a, b) => a[0] - b[0]).map(([k, v]) => `${k}x${v}`).join(" ")}; >6: ${over6}`);
       console.log(`BLEND_ALPHA batches ${alpha} in ${alphaModels} models; with material flag 0x20 (no depth write) ${alphaNoDepthWrite}`);
       console.log("  by family (batches):", top(alphaFam), "| (models):", top(alphaModelsFam));

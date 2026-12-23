@@ -122,9 +122,9 @@ test("the dataset's ItemSubClass words, served whole by /dbc/item-subclasses", w
     const spells = await fetch(`http://127.0.0.1:${gateway.port}/dbc/spells?ids=78,5143,6673,133&v=14`, { headers });
     assert.equal(spells.status, 200);
     const byId = new Map((await spells.json()).map((row) => [row.id, row]));
-    assert.equal(byId.get(78).onNextSwing, true, "«Удар героя» replaces the next swing");
+    assert.equal(byId.get(78).onNextSwing, true, "«Удар героя» (Heroic Strike) replaces the next swing");
     assert.equal(byId.get(78).channeled, false);
-    assert.equal(byId.get(5143).channeled, true, "«Чародейские стрелы» channel with a cast time of 0");
+    assert.equal(byId.get(5143).channeled, true, "«Чародейские стрелы» (Arcane Missiles) channel with a cast time of 0");
     assert.equal(byId.get(5143).castTime, 0);
     assert.equal(byId.get(6673).auraDescription, "Сила атаки увеличена на $s1.");
     assert.equal(byId.get(133).onNextSwing, false);
@@ -156,7 +156,7 @@ test("the subclass word is asked once, answers after it lands, and a 404 is retr
     assert.equal(requests.length, 2, "the restarted gateway is asked again after the wait");
     assert.equal(client.tooltipSubclassName(2, 1), "Топор");
     assert.equal(client.tooltipSubclassName(4, 4), "Латы");
-    assert.equal(client.tooltipSubclassName(4, 0), undefined, "armour «Разное» (rings, necks, trinkets) prints nothing");
+    assert.equal(client.tooltipSubclassName(4, 0), undefined, "armour «Разное» (Miscellaneous) (rings, necks, trinkets) prints nothing");
     assert.equal(client.tooltipSubclassName(9, 9), undefined);
     assert.equal(requests.length, 2, "one table per session");
     client.dispose();
@@ -196,7 +196,7 @@ test("v=14 spell rows: the new fields are optional, and an old-shape batch is as
 
 // ---------------------------------------------------------------- the stock tooltips
 
-test("the stock cast row says «Следующая атака» and «Потоковое», and a buff shows its aura text", () => {
+test("the stock cast row says «Следующая атака» (Next melee) and «Потоковое» (Channeled), and a buff shows its aura text", () => {
   reset();
   game.spells = new Map([
     [78, spell(78, "Удар героя", "Уровень 1", { onNextSwing: true, description: "Мощная атака." })],

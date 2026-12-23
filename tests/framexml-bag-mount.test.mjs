@@ -350,7 +350,7 @@ test("the real MPQ options chain replaces the InterfaceOptionsFrame stand-in, an
     const stand = boot.vm.getGlobal("InterfaceOptionsFrame");
     assert.equal(stand?.type, "Frame", "a stand-in answers IsOptionFrameOpen() meanwhile");
     assert.equal(String(stand?.name).startsWith("__framexml_"), true, "an anonymous bridge frame");
-    // The first «Интерфейс»: the lazy chain loads into the same VM, and its frame wins the global.
+    // The first «Интерфейс» (the game menu's Interface): the lazy chain loads into the same VM, and its frame wins the global.
     const loaded = await loadFrameXmlOptionsChain(boot, { preset() {}, storageNote: () => "" });
     assert.equal(loaded.ok, true, loaded.message);
     const options = boot.bridge.getFrame("InterfaceOptionsFrame");

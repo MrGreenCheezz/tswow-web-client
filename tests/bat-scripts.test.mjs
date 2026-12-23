@@ -1,6 +1,5 @@
 // The launchers in bat\: their names, their line ends, and that every script one of them names
-// exists. cmd reads a .bat in the console code page, so the Cyrillic names never appear inside a
-// script: a script finds another by its number (`for %%F in ("%~dp010 *.bat")`), and Node code
+// exists. A script never holds the full name of another one: it finds it by its number (`for %%F in ("%~dp010 *.bat")`), and Node code
 // that starts one names it in full.
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
@@ -12,19 +11,19 @@ const root = fileURLToPath(new URL("..", import.meta.url));
 const folder = join(root, "bat");
 
 const EXPECTED = [
-  "01 Играть - браузер.bat",
-  "02 Играть - приложение (разработка).bat",
-  "03 Играть - приложение (собранное).bat",
-  "10 Шлюз - запустить.bat",
-  "11 Шлюз - перезапустить.bat",
-  "12 Шлюз - остановить.bat",
-  "20 Сборка - игра.bat",
-  "21 Сборка - приложение.bat",
-  "22 Сборка - ресурсы.bat",
-  "23 Страница - собранная.bat",
-  "30 Игроки - собрать набор.bat",
-  "31 Игроки - проверить у себя.bat",
-  "32 Игроки - начать раздачу.bat",
+  "01 Play - browser.bat",
+  "02 Play - app (dev).bat",
+  "03 Play - app (built).bat",
+  "10 Gateway - start.bat",
+  "11 Gateway - restart.bat",
+  "12 Gateway - stop.bat",
+  "20 Build - game.bat",
+  "21 Build - app.bat",
+  "22 Build - assets.bat",
+  "23 Page - built.bat",
+  "30 Players - build kit.bat",
+  "31 Players - test locally.bat",
+  "32 Players - start serving.bat",
 ];
 
 const scripts = readdirSync(folder).filter((name) => name.toLowerCase().endsWith(".bat")).sort();
@@ -71,7 +70,7 @@ test("Node code that names a launcher names one that exists", () => {
   let named = 0;
   for (const file of files) {
     const text = readFileSync(join(root, file), "utf8");
-    for (const [match] of text.matchAll(/\d\d [А-Яа-яЁё]+ - [А-Яа-яЁё ()]+?\.bat/g)) {
+    for (const [match] of text.matchAll(/\d\d [A-Z][a-z]+ - [A-Za-z ()]+?\.bat/g)) {
       assert.ok(scripts.includes(match), `${file} names ${match}`);
       named += 1;
     }

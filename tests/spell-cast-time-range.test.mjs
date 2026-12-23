@@ -3,11 +3,11 @@
 // pet (0x008012f0 step 6, SpellTextCost.ts and SpellTextPetCost.ts) and the multi-cast step's macro buttons
 // (SpellTextActionSpell.ts). Rows are the base dataset's, read from the running gateway (`/dbc/spells?v=22`) and its
 // Spell.dbc / SpellCastTimes.dbc on 2026-11-15:
-// 2166 «Укрепленный кожаный доспех» (SpellCastTimes 35: 12500, −250 a level, minimum 5000; Attributes 0x10020),
-// 133 «Огненный шар» (1500; Attributes 0x10000; family 3, mask [1, 0, 8]), 56641 «Верный выстрел» (SpellCastTimes 16:
-// 1500, minimum 1500; Attributes 0x410012; ranged range row 0–35), 3044 «Чародейский выстрел» (SpellCastTimes 18:
-// −1000000; Attributes 0x10002), 78 «Удар героя» (melee range row), 9053 «Огненный шар» of a creature (ManaCost 90,
-// SpellLevel 20, Attributes 0x90000), 66842 «Зов Стихий» and 3599 «Опаляющий тотем» (7 % of base mana, AttributesExG 0x20).
+// 2166 «Укрепленный кожаный доспех» (a leatherworking recipe) (SpellCastTimes 35: 12500, −250 a level, minimum 5000; Attributes 0x10020),
+// 133 «Огненный шар» (Fireball, 1500; Attributes 0x10000; family 3, mask [1, 0, 8]), 56641 «Верный выстрел» (Steady Shot, SpellCastTimes 16:
+// 1500, minimum 1500; Attributes 0x410012; ranged range row 0–35), 3044 «Чародейский выстрел» (Arcane Shot, SpellCastTimes 18:
+// −1000000; Attributes 0x10002), 78 «Удар героя» (Heroic Strike, melee range row), 9053 «Огненный шар» of a creature (ManaCost 90,
+// SpellLevel 20, Attributes 0x90000), 66842 «Зов Стихий» (Call of the Elements) and 3599 «Опаляющий тотем» (Searing Totem, 7 % of base mana, AttributesExG 0x20).
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import test from "node:test";
@@ -80,7 +80,7 @@ test("a ranged spell: + 500, then × RangedAttackTime / the ranged weapon's Dela
 test("GetSpellInfo's range: melee 0/0, a ranged row's min 5 + RangeMin, RangedModRange and SPELLMOD_RANGE (0x00540a30)", () => {
   const player = unitOf({});
   assert.deepEqual(spellInfoRangeFor({ rangeFlags: 1, rangeMin: 0, rangeMax: 5, attributes: [327700] }, player, false, () => undefined),
-    [0, 0], "78 «Удар героя»: a melee row");
+    [0, 0], "78 «Удар героя» (Heroic Strike): a melee row");
   assert.deepEqual(spellInfoRangeFor(STEADY, player, false, () => undefined), [5, 35]);
   assert.deepEqual(spellInfoRangeFor(STEADY, player, false, () => 110), [5, Math.fround(Math.fround(110 * Math.fround(0.01)) * 35)],
     "SPELL_ATTR0 0x2 on a player: the ranged weapon's percent");

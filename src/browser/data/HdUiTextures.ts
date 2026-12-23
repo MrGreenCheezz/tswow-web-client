@@ -1,4 +1,4 @@
-// 3.63: «Чёткий интерфейс» — the browser half of the `ui` HD texture set.
+// 3.63: "Sharp interface" («Чёткий интерфейс») — the browser half of the `ui` HD texture set.
 //
 // `tools/upscale-textures.mjs --set ui` upscales the stock interface's pictures (Real-ESRGAN x4plus, the model the
 // owner chose from the samples on 03.11). The stock windows draw them through `/texture`, and a request that carries

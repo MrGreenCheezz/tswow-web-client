@@ -28,7 +28,7 @@ import { moduleDirectories, repositoryRoot } from "./paths.mjs";
  * is standing right here.
  *
  * Three checks are this file's own, and all three are about a collision between two files rather
- * than about one file: two windows that answer the same `/команда`, two windows with the same id,
+ * than about one file: two windows that answer the same `/command`, two windows with the same id,
  * and two *patches* with the same id. The client refuses the second of each at load — the chat
  * table by name, `WindowRegistry.register` by id, `PatchRegistry.register` by id — so a module that
  * ships any of them would be running with something silently missing.
@@ -42,11 +42,11 @@ import { moduleDirectories, repositoryRoot } from "./paths.mjs";
  *
  * The studio's own switch, and `ModuleLoader.ts:737` returns on it before registering anything:
  * «выключенный там экран не должен появляться здесь — иначе выключатель ничего не значит вне
- * студии». So a switched-off draft claims no id, no `/команда` and no opcode, defines no message,
+ * студии». So a switched-off draft claims no id, no `/command` and no opcode, defines no message,
  * and is not a place a `{"do": "open"}` may land. Judging one anyway was wrong in both directions at
  * once: it failed the build over a screen nobody loads, *and* it let a live button that opens a
  * switched-off window pass as though the window were there. What is switched off is counted and
- * said out loud in the summary, so «проверка ничего не нашла» never quietly means «не смотрела».
+ * said out loud in the summary, so "the check found nothing" never quietly means "it did not look".
  *
  * ## Why a missing `dist/` is not a failure
  *
@@ -121,17 +121,17 @@ export async function checkModules(roots) {
   const readJson = async (kind, module, file, where) => {
     const result = await readModuleFile(roots, kind, module, file);
     if (result.kind === "too-large") {
-      problems.push(problem(where, `файл ${result.bytes} Б — больше того, что шлюз отдаёт модулю`));
+      problems.push(problem(where, `the file is ${result.bytes} bytes, more than the gateway serves to a module`));
       return undefined;
     }
     if (result.kind === "missing") {
-      problems.push(problem(where, "файл перечислен в индексе и не читается"));
+      problems.push(problem(where, "the file is listed in the index and cannot be read"));
       return undefined;
     }
     try {
       return JSON.parse(result.data.toString("utf8"));
     } catch (error) {
-      problems.push(problem(where, `JSON не читается: ${error instanceof Error ? error.message : String(error)}`));
+      problems.push(problem(where, `the JSON cannot be parsed: ${error instanceof Error ? error.message : String(error)}`));
       return undefined;
     }
   };
@@ -190,16 +190,16 @@ export async function checkModules(roots) {
   const byPatchId = new Map();
   for (const { where, window } of windows) {
     const heldId = byId.get(window.id);
-    if (heldId) problems.push(problem(where, `окно "${window.id}" уже объявлено в ${heldId}`));
+    if (heldId) problems.push(problem(where, `window "${window.id}" is already declared in ${heldId}`));
     else byId.set(window.id, where);
     if (!window.slash) continue;
     const heldSlash = bySlash.get(window.slash);
-    if (heldSlash) problems.push(problem(where, `команда /${window.slash} уже занята окном из ${heldSlash}`));
+    if (heldSlash) problems.push(problem(where, `the command /${window.slash} is already taken by a window from ${heldSlash}`));
     else bySlash.set(window.slash, where);
   }
   for (const { where, patch } of patches) {
     const held = byPatchId.get(patch.id);
-    if (held) problems.push(problem(where, `правка "${patch.id}" уже объявлена в ${held}`));
+    if (held) problems.push(problem(where, `patch "${patch.id}" is already declared in ${held}`));
     else byPatchId.set(patch.id, where);
   }
 
@@ -241,7 +241,7 @@ async function main() {
   } catch (error) {
     // `moduleDirectories()` throws when it cannot find the tswow install, and that is a fact about
     // this machine rather than about anybody's module files — the same reason a missing `dist/` is
-    // not a failure here. Said out loud and skipped, because «модули сломаны» would be a lie.
+    // not a failure here. Said out loud and skipped, because "the modules are broken" would be a lie.
     console.log(`modules:check skipped: ${error instanceof Error ? error.message : String(error)}`);
     return;
   }

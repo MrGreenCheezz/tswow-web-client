@@ -141,7 +141,7 @@ test("4.15 (11.11) the client's reach: 3D distance against the unit's combat rea
   assert.equal(wait.beyondClientReach({ x: 0, y: 0, z: 0 }, { x: 4, y: 0, z: 4 }, 1.5), true, "height counts");
 });
 
-test("near an NPC that never answers: «NPC не отвечает»; an answer in time is left alone", (t) => {
+test("near an NPC that never answers: 'The NPC does not answer' («NPC не отвечает»); an answer in time is left alone", (t) => {
   t.mock.timers.enable({ apis: ["setTimeout"] });
   const world = npcWorld({ npcAt: { x: 5, y: 0, z: 0 } });
   game.world = world;

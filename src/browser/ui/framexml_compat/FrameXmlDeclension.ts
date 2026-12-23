@@ -14,7 +14,7 @@
  *   else reads the `3` itself as the number); one `(` is skipped; the word runs to the first `)`
  *   — no nesting — or to the end of the string, and is replaced by `0x7E0A50`'s answer.
  * - `0x7E0A50` declines one word, in this order: a word that opens with `|` keeps its escapes and
- *   declines only the text after them (up to `]` or `|`, so `|cff…Имя|r` and `|H…|h[Имя]|h` work);
+ *   declines only the text after them (up to `]` or `|`, so `|cff…Name|r` and `|H…|h[Name]|h` work);
  *   a word whose first character is not in U+0400–U+04FF comes back unchanged (`0x76E270`); for
  *   cases 1–5 the player and pet name caches answer first with the declined names the server sent;
  *   then `DeclinedWord.dbc` + `DeclinedWordCases.dbc` (exact match, `strncmp`) — a listed word with

@@ -92,8 +92,8 @@ import { frameXmlCannedRaid } from "./social/FrameXmlRaidLodCanned.js";
  *   `?trade=1`            the stock TradeFrame with the canned partner's offer and one own item;
  *                         `?trade=accept` also shows the partner's accept highlight
  *   `?tradeskill=1`       the load-on-demand TradeSkillFrame on the canned Blacksmithing, through the
- *                         world mount's lazy owner; `?tradeskill=makeable` ticks «Есть материалы»,
- *                         `enchanting` opens the canned Enchanting, `target` also presses «Зачаровать»
+ *                         world mount's lazy owner; `?tradeskill=makeable` ticks «Есть материалы» (have materials),
+ *                         `enchanting` opens the canned Enchanting, `target` also presses «Зачаровать» (enchant)
  *   `?npc=gossip`         the NPC windows, gated and published as the world mount does: `gossip` the
  *                         canned innkeeper's GossipFrame, `confirm` its paid row's GOSSIP_CONFIRM,
  *                         `bank` the stock BankFrame, `taxi` TaxiFrame at Stormwind with a route

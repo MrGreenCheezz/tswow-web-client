@@ -15,7 +15,7 @@
  * - `UI_NightElf`: `RaceLights.NIGHTELF` is one ambient, 0.2 x (0.451, 0.451, 0.851) = (0.090, 0.090,
  *   0.170), the model's own record #2 — and the moonlight is point #1, (0.769, 0.875, 1) x 2.5 above
  *   the mark at z 5.59, with #3 x 0.7 beside it. Without them the figure stood in near black: the
- *   owner's «при выборе персонажа будто нет освещения, сильно видно на ночных эльфах»;
+ *   owner's "in character selection there seems to be no lighting, very noticeable on night elves";
  * - `UI_Scourge`: ambient 0.2 only, the figure lit by points #0 x 2 and #2 x 0.25 and a torch #1
  *   (x 0.6, flickering on global sequence 1);
  * - `UI_Orc`, `UI_Draenei`, `UI_CharacterSelect`: one or two weaker points beside their keys.

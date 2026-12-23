@@ -19,7 +19,7 @@ import {
  *
  * tswow used to allocate message ids out of an `ids.txt`; the allocator went with `75357fa8` along
  * with the rest of the `@Message` machinery, and the owner's own content studio replaced it with a
- * comment in the Lua it generates — «Опкоды должны быть уникальны на весь сервер», beside the two
+ * comment in the Lua it generates — "Opcodes must be unique across the whole server", beside the two
  * constants it writes (`tswow-content-studio/server/codegen/addon.mjs:1171-1176`). So the numbers
  * are hand-allocated, collisions are a matter of time, and this refusal is the whole of what is
  * left of the allocator. It names both modules because the module that loaded second is not
@@ -144,7 +144,7 @@ export interface CustomOpcodeSummary {
    * Split from {@link claimed} because the two questions gave the same answer for every message
    * except an outbound one, and got that one backwards twice over: the ring evicted a module's own
    * `"out"` opcode as if it were noise from a stray script, and the window painted it in the
-   * no-schema colour under the heading «схемы нет» — for a message whose schema is loaded and whose
+   * no-schema colour under the heading "no schema" («схемы нет») — for a message whose schema is loaded and whose
    * name is printed on the same line.
    */
   readonly declared: boolean;
@@ -380,7 +380,7 @@ export class CustomPacketRegistry {
       defined.push(message);
     }
     // Deliberately not pushed into `problems`: that list is the wire log, and everything on it is
-    // reported to `onPacketError`, which writes into the world status line as «пакет 0x102: …».
+    // reported to `onPacketError`, which writes into the world status line as "packet 0x102: …" («пакет 0x102: …»).
     // A collision between two files on disk is not a packet, and saying it was would put a load
     // error where the player looks for a network one. The loader keeps its own list and the
     // diagnostics tab shows both.
@@ -395,7 +395,7 @@ export class CustomPacketRegistry {
    * * **The traffic counters.** They are facts about the wire rather than about the module, and an
    *   opcode that keeps arriving after its module was unloaded is exactly what somebody debugging a
    *   hot reload needs to see. It reads as unclaimed from here on, which is what it is.
-   * * **The subscriptions by name.** A subscriber is a window, not a schema, and М6's hot reload is
+   * * **The subscriptions by name.** A subscriber is a window, not a schema, and M-6's hot reload is
    *   `forget` followed by `define` — dropping them here would silently disconnect every window the
    *   reload did not happen to rebuild. They come off through the function `on` returned.
    *
@@ -435,7 +435,7 @@ export class CustomPacketRegistry {
    *
    * The name form is bound late — the handler is looked up when a packet arrives, not when it is
    * registered — so a window may subscribe before its module's schema has loaded and keep working
-   * across a hot reload that drops and redefines the message. The raw form is what М1's
+   * across a hot reload that drops and redefines the message. The raw form is what M-1's
    * `WorldClient.onCustomPacket` is, and a module that would rather read its own bytes uses it.
    */
   on(opcode: number, handler: CustomRawHandler): () => void;
@@ -580,7 +580,7 @@ export class CustomPacketRegistry {
    * The silent rows are there because the first question a module author asks is not «how many»
    * but «did the client load my file at all, and on which number» — and a message that has not
    * carried anything yet appeared in no list on the screen: not here, because nothing had arrived,
-   * and not in the file lines, which name files rather than messages. It reads as «тишина», with
+   * and not in the file lines, which name files rather than messages. It reads as "silence", with
    * every counter at zero and `firstSeen` still 0, because none of those are facts yet.
    */
   summary(): CustomOpcodeSummary[] {
@@ -615,7 +615,7 @@ export class CustomPacketRegistry {
   /**
    * How many times anything here changed: a message, a counter, a value, a problem.
    *
-   * The diagnostics window's «Пакеты» pane is redrawn from the render loop and there is nothing
+   * The diagnostics window's "Packets" («Пакеты») pane is redrawn from the render loop and there is nothing
    * else to redraw it: a message on an opcode a schema claims never reaches the unhandled-opcode
    * list that used to be the pane's only cue, so the counters the pane exists to show stood still
    * while packets arrived, and the author had to close and reopen the window after each one.

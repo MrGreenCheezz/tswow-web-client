@@ -15,7 +15,7 @@ function node(tag = "div") {
   return n;
 }
 
-test("«Предложить цели» sends one offer to a selected player and nothing without one", async () => {
+test("'Offer to target' («Предложить цели») sends one offer to a selected player and nothing without one", async () => {
   const previous = globalThis.document;
   globalThis.document = { createElement: node };
   try {

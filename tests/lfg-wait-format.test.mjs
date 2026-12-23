@@ -1,5 +1,5 @@
 // 4.14: the dungeon finder's waits are seconds on the wire (LFGHandler.cpp:464-474) and read in
-// stock LFDFrame.lua's words; the native panel used to divide them by 60000 and print «0 мин».
+// stock LFDFrame.lua's words; the native panel used to divide them by 60000 and print "0 min" («0 мин»).
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";

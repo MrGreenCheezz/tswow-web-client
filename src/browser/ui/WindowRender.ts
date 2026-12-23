@@ -3,7 +3,7 @@
  *
  * The shell is the kit's own `Panel` (`Widgets.ts`), so a module window is the same
  * `<section class="game-window">` every built-in window is: `GameWindowManager` gives it the
- * cascade on first show, the drag handle, the raise-on-click and — the part that matters for М6's
+ * cascade on first show, the drag handle, the raise-on-click and — the part that matters for M-6's
  * hot reload — a remembered position keyed on the element id, so a window rebuilt from a changed
  * file comes back exactly where the player dragged it.
  *
@@ -67,7 +67,7 @@ export interface WindowActionContext {
    */
   readonly row?: Readonly<Record<string, unknown>> | undefined;
   /**
-   * The slot this widget was drawn into, when it came from a patch file (М7).
+   * The slot this widget was drawn into, when it came from a patch file (M-7).
    *
    * `{name, …parameters}` — `slot.questId` on a quest card, `slot.bag` on a bag window — folded
    * into the scope a press runs against for the same reason {@link WindowActionContext.row} is: the
@@ -80,7 +80,7 @@ export interface WindowActionContext {
    *
    * A window's widgets are found through the registry, by the window's id. A patch has no window,
    * so it hands over the subtree it drew instead — without it those three verbs would answer
-   * «виджета нет» for a widget that is on the screen.
+   * «виджета нет» (no such widget) for a widget that is on the screen.
    */
   readonly root?: HTMLElement | undefined;
 }
@@ -108,7 +108,7 @@ export interface WindowRenderHost {
    *
    * Nothing was ever told. `setIconSource` turns a failed fetch into an `error` event on the
    * `<img>`, `textureImage` attaches no listener, so a window whose every picture answered 400 had
-   * an empty `problems` list, a status line reading «модули: окон 1» and a `modules:check` that
+   * an empty `problems` list, a status line reading «модули: окон 1» (modules: 1 window) and a `modules:check` that
    * printed "No problems" and exited 0 — while the two requests it had just made were both 400s.
    * That silence is what hid {@link textureAssetPath}'s bug for as long as module windows have
    * existed, so the two ship together.
@@ -404,8 +404,8 @@ function makeElement(tag: string, className: string, context: BuildContext, widg
   const element = document.createElement(tag);
   element.className = className;
   // Both attributes on every node the renderer makes: `data-module` is what a module's own CSS is
-  // scoped by (М6 prefixes every rule with it, so `body { display: none }` in a module stylesheet
-  // cannot reach the client), and `data-widget` is how the builder overlay (М8) and a `hide`
+  // scoped by (M-6 prefixes every rule with it, so `body { display: none }` in a module stylesheet
+  // cannot reach the client), and `data-widget` is how the builder overlay (M-8) and a `hide`
   // action find one widget again.
   element.dataset["module"] = context.module;
   element.dataset["widget"] = widget.id;
@@ -738,7 +738,7 @@ function buildBody(widget: ParsedWidget, context: BuildContext, bindings: Bound[
       ]);
       if (widget.backdrop.edgeSize > 0) {
         // The edge is a colour, not a nine-slice of `edgeFile`. Slicing a BLP border into nine
-        // pieces is real work with no visible payoff until М8 lets an author see it; the colour
+        // pieces is real work with no visible payoff until M-8 lets an author see it; the colour
         // keeps a frame's outline where the definition says it is and says so here rather than
         // pretending the art is drawn.
         element.style.border = `1px solid ${rgba(widget.borderColor)}`;
@@ -753,7 +753,8 @@ function buildBody(widget: ParsedWidget, context: BuildContext, bindings: Bound[
       element.style.overflow = "hidden";
       const path = staticText(widget.texture);
       if (widget.solid) {
-        // `solid` is the studio's «залить цветом»: the colour is the picture, and there is no file.
+        // `solid` is the studio's "fill with a color" («залить цветом»): the colour is the picture, and there is no
+        // file.
         element.style.backgroundColor = rgba(widget.color);
         return element;
       }
@@ -1028,7 +1029,7 @@ function iconSource(value: unknown): string {
   return number !== undefined && number > 0 ? `/icons/${Math.floor(number)}.png` : "";
 }
 
-/** The studio writes a drop-down's choices as one newline-separated string; a list is М6's. */
+/** The studio writes a drop-down's choices as one newline-separated string; a list is M-6's. */
 function optionList(value: unknown): string[] {
   if (Array.isArray(value)) return value.map((entry) => formatExpressionValue(entry));
   const text = formatExpressionValue(value);
@@ -1131,7 +1132,7 @@ function updateRepeat(repeat: RepeatState, scope: ExpressionScope, helpers: Expr
  * Draws one parsed definition and hands back the live window.
  *
  * The same definition rendered twice gives two identical trees — nothing here reads a clock, a
- * random number or anything about the page — which is what makes М6's hot reload a matter of
+ * random number or anything about the page — which is what makes M-6's hot reload a matter of
  * building the new one and destroying the old.
  */
 export function renderWindow(definition: ParsedWindow, host: WindowRenderHost = {}): LiveWindow {
@@ -1283,8 +1284,8 @@ export function renderWindow(definition: ParsedWindow, host: WindowRenderHost = 
   // is known" rather than from whatever the markup happened to hold — and so that a `show`/`hide`
   // condition on the root has been asked once before the first frame.
   //
-  // `hidden` on the root frame is the studio's «окно закрыто при входе» — the owner's own screen
-  // says so — and `Panel` starts hidden anyway, so the flag only decides whether the window is
+  // `hidden` on the root frame is the studio's "the window is closed on entry" («окно закрыто при входе») — the owner's
+  // own screen says so — and `Panel` starts hidden anyway, so the flag only decides whether the window is
   // opened now. `show` redraws from the last snapshot, so a window opened later is never a frame
   // behind the rest of the interface.
   live.update({});
@@ -1293,7 +1294,7 @@ export function renderWindow(definition: ParsedWindow, host: WindowRenderHost = 
 }
 
 /* ---------------------------------------------------------------------------------------------
- * One widget in a built-in window's slot — М7
+ * One widget in a built-in window's slot — M-7
  * ------------------------------------------------------------------------------------------- */
 
 /** Which slot a patch's widget landed in, as the widget's own expressions read it. */

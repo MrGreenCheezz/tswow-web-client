@@ -99,3 +99,7 @@ CPPClientExample/
 /.vite-cache/
 /research/
 New Text Document.txt
+
+# Local instructions for coding agents; every machine keeps its own.
+/AGENTS.md
+/CLAUDE.md

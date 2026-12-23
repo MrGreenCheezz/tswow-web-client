@@ -303,8 +303,9 @@ export class FrameXmlCannedSocialWorld implements FrameXmlFriendsWorld {
 }
 
 /**
- * A canned model over its own scripted world. The canned player (0x42, «Игрок», the canned seam's
- * name) leads «Стражи Элвинна» and the canned party of four; `world.groupList(true)` makes it a raid.
+ * A canned model over its own scripted world. The canned player (0x42, «Игрок» (player), the canned seam's
+ * name) leads «Стражи Элвинна» (Guards of Elwynn) and the canned party of four; `world.groupList(true)` makes it a
+ * raid.
  */
 export function createCannedFrameXmlFriends(): {
   readonly model: FrameXmlFriendsModel; readonly world: FrameXmlCannedSocialWorld;
@@ -322,7 +323,8 @@ export function createCannedFrameXmlFriends(): {
     classInfo: (classId) => FRAMEXML_CANNED_CLASSES[classId],
     raceName: (raceId) => RACES[raceId],
     mapInfo: (mapId) => MAPS[mapId],
-    // The canned party's classes (CannedWorldSeam's Альфа/Бета/Гамма/Дельта); the player is a warrior.
+    // The canned party's classes (CannedWorldSeam's «Альфа», «Бета», «Гамма», «Дельта»: Alpha to Delta); the player is
+    // a warrior.
     memberFacts: (guid) => {
       const index = world.group?.members.findIndex((row) => row.guid === guid) ?? -1;
       return { level: 60, classId: [1, 5, 4, 7][index] ?? 1, areaId: 12 };

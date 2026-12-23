@@ -196,7 +196,7 @@ export function createFrameXmlLfdOwner(
  * browser's door. LFRFrame.xml loads only because LFGFrame.lua touches it, and TrinityCore 3.3.5
  * has no SearchLFG protocol behind it; stock ToggleLFRParentFrame (UIParent.lua:423) — reached from
  * SlashCmdList.RAIDBROWSER (ChatFrame.lua:2107: /raidbrowser, /lfr, /rb, /пр, /ищр,
- * /просмотррейдов) and the eye's "listed" click — opened an empty 425x527 «Список рейдов» that the
+ * /просмотррейдов) and the eye's "listed" click — opened an empty 425x527 «Список рейдов» (raid browser) that the
  * native Escape chain did not know (measured). It now does nothing, like the rest of the raid
  * browser API (FrameXmlLfd.ts answers "nothing listed"), and says so once in the console.
  */

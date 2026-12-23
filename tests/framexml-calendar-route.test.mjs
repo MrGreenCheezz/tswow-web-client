@@ -136,7 +136,7 @@ test("a native window opened before the stock owner was published steps aside: o
     assert.deepEqual(stock.log, ["show"], "the next press is the stock window's");
     assert.equal(nativeVisible(), false);
     closeCalendar();
-    // Open (the game menu's «Календарь») hands over to the stock window.
+    // Open (the game menu's «Календарь», Calendar) hands over to the stock window.
     openNativeCalendar();
     openCalendar();
     assert.equal(stock.open, true);

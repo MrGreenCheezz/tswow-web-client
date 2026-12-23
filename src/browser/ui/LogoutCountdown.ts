@@ -8,8 +8,8 @@
  * let out at once (`instant`, MiscHandler.cpp:488-489, 514-518): there is nothing to count.
  *
  * The text is stock's (StaticPopup.lua:3321-3335): `ceil` of what is left, seconds under a minute
- * and minutes above it, in `CAMP_TIMER` «До выхода в меню выбора персонажа: %d %s.» or, for
- * `Quit()`, `QUIT_TIMER` «До выхода из игры осталось %d %s».
+ * and minutes above it, in `CAMP_TIMER` «До выхода в меню выбора персонажа: %d %s.» (until the character selection
+ * menu) or, for `Quit()`, `QUIT_TIMER` «До выхода из игры осталось %d %s» (until you quit the game).
  */
 
 import { nativeString } from "./Strings.js";

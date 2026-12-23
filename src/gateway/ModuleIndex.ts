@@ -7,16 +7,16 @@ import { dirname, join } from "node:path";
  *
  * A module author edits a file on disk; the browser has no way to see a disk. This is the routes in
  * between — an index that says what exists, a reader that hands one file over, and a writer that
- * is switched off — and nothing else. М3 shaped it so that М6 could only ever *add* keys, and М6
+ * is switched off — and nothing else. M-3 shaped it so that M-6 could only ever *add* keys, and M-6
  * did exactly that: a `ModuleEntry` grew `windows` and `css` beside `messages`, and a browser
- * written against М3's JSON goes on working.
+ * written against M-3's JSON goes on working.
  *
  * ## Why the index is rebuilt on every request
  *
  * Because the point of it is to notice an edit. Every other index in this gateway is memoised for
  * the life of the process (`Gateway.ts`'s `??=` holders), which is right for a DBC that only
  * changes when the dataset is rebuilt and wrong for a file the author is editing while looking at
- * the game: М6 re-polls this index every two seconds and rebuilds the window whose sha1 moved.
+ * the game: M-6 re-polls this index every two seconds and rebuilds the window whose sha1 moved.
  * Measured on this machine, warm, median of 20 runs — and then the whole procedure four times over,
  * because a single median of a directory scan is not reproducible to the digit: the scan of
  * `data/ui` plus the configured TSWoW modules as measured — two modules, no schema
@@ -51,7 +51,7 @@ export interface ModuleFileEntry {
 export interface ModuleEntry {
   readonly module: string;
   readonly messages: ModuleFileEntry[];
-  /** `content/ui/*.json` — one window definition each. Added by М6; `messages` kept as it was. */
+  /** `content/ui/*.json` — one window definition each. Added by M-6; `messages` kept as it was. */
   readonly windows: ModuleFileEntry[];
   /** `content/css/*.css` — module stylesheets, scoped to `[data-module]` by the loader. */
   readonly css: ModuleFileEntry[];
@@ -198,7 +198,7 @@ export function moduleFileDirectory(root: ModuleRoot, module: string, kind: stri
  * `shop/shop.json` — which is what this did until the review caught it — published one entry whose
  * sha1 the route would never return, made the loader fetch the same URL twice, and had the second
  * copy refused by the registry as a collision *with its own module*: «module "shop": shop.State is
- * already defined by module "shop"». М6 would have taken the phantom sha1 as a permanent change
+ * already defined by module "shop"». M-6 would have taken the phantom sha1 as a permanent change
  * and rebuilt that window on every two-second poll, forever.
  *
  * So: one entry per module, one file entry per name, taken from the first root that has that name,
@@ -323,7 +323,7 @@ export type ModuleWriteResult =
  * Writes one definition file into the **first** root, which is the drafts directory.
  *
  * First rather than "wherever the file is now", and that is the safety property rather than a
- * convenience: the builder overlay (М8) saves what somebody is editing, and a gateway that could
+ * convenience: the builder overlay (M-8) saves what somebody is editing, and a gateway that could
  * overwrite a file inside the configured TSWoW modules would be able to rewrite a module's
  * shipped source from a web page. A draft shadows the module's copy for reading — see
  * {@link readModuleFile} — so the edit takes effect immediately and the module's own file is still

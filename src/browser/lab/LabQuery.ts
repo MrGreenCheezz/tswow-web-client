@@ -79,7 +79,7 @@ export function parseLabGlow(spec: string): Record<number, number> {
  * The ids rather than the model paths, on purpose: handed to `/dbc/creature-models` they walk the
  * same CreatureDisplayInfo → CreatureModelData path the renderer walks for a real player, so the
  * lab cannot be looking at a file the client would never have loaded. There is no route yet that
- * enumerates races — Д3 adds one — and until there is, this table is what the lab has.
+ * enumerates races — D-3 adds one — and until there is, this table is what the lab has.
  */
 export const PLAYABLE_RACE_DISPLAYS: Readonly<Record<number, readonly [number, number]>> = {
   1: [49, 50], 2: [51, 52], 3: [53, 54], 4: [55, 56], 5: [57, 58],

@@ -19,7 +19,7 @@ import { CUSTOM_MAX_SEND_BODY } from "./CustomPacket.js";
  *
  * ## The JSON a module ships
  *
- * `modules/<mod>/content/messages/<name>.json`, loaded by М3. Either a `{ "messages": [...] }`
+ * `modules/<mod>/content/messages/<name>.json`, loaded by M-3. Either a `{ "messages": [...] }`
  * object or a bare array of message objects:
  *
  * ```json
@@ -41,7 +41,7 @@ import { CUSTOM_MAX_SEND_BODY } from "./CustomPacket.js";
  * ```
  *
  * `name` is module-qualified and unique across the client, `opcode` is a `uint16` the module
- * author allocates by hand (tswow's `ids.txt` allocator died with `75357fa8`, so М3's loader
+ * author allocates by hand (tswow's `ids.txt` allocator died with `75357fa8`, so M-3's loader
  * refusing two modules that claim the same number is the whole of the substitute), and `direction`
  * is `"in"`, `"out"` or `"both"` — a message declared `"in"` is never encoded, and vice versa.
  *

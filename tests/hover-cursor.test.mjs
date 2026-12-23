@@ -1,4 +1,4 @@
-// Л1, after the review: the cursor under the pointer — what it says, and when it is allowed to
+// L-1, after the review: the cursor under the pointer — what it says, and when it is allowed to
 // say it. Two findings live here, and neither had a test.
 //
 // The clock is stubbed rather than real: the throttle is what is being tested, and a test that
@@ -114,7 +114,7 @@ function scene() {
 const move = (x) => pointerMove({ buttons: 0, clientX: x, clientY: 10, movementX: 0, movementY: 0 });
 const settle = () => new Promise((resolve) => setTimeout(resolve, HOVER_INTERVAL * 2));
 
-test("Л1/5.17 the cursor is the client's choice: the loot hand over a body with loot, the default elsewhere", () => {
+test("L-1/5.17 the cursor is the client's choice: the loot hand over a body with loot, the default elsewhere", () => {
   // 5.17 (Wow.exe 0x004F7A50): a unit this character cannot attack or deal with answers the default
   // Point; a body with loot answers Pickup (LootAll only with auto-loot). Before the pictures land
   // (no texture route here) the keyword stands in: "pointer" for Pickup, the stylesheet's for Point.
@@ -132,7 +132,7 @@ test("Л1/5.17 the cursor is the client's choice: the loot hand over a body with
   // The review's second finding. An emptied body used to fall into the same branch as a miss and
   // get the bare ground's `crosshair` — but `pick` had answered with it, `#pushUnitHit` gives it a
   // box, the right button still sends the loot request and the target frame still offers
-  // «Обыскать» with a working click. The bit is per viewer and arrives a packet late under a
+  // "Loot" («Обыскать») with a working click. The bit is per viewer and arrives a packet late under a
   // group's round-robin (`LootHandler.cpp:430` is the only forced resend, and only in one branch),
   // so the window where a body is clickable and unmarked is one the slice itself describes.
   // 5.17: the original's cursor over a spent body is the default — nothing in 0x004F7A50 answers
@@ -147,7 +147,7 @@ test("Л1/5.17 the cursor is the client's choice: the loot hand over a body with
   assert.equal(worldCanvas.style.cursor, "", "left to the stylesheet until Point's picture lands");
 });
 
-test("Л1 a quest giver introduces itself at any range, unless flagged not selectable", () => {
+test("L-1 a quest giver introduces itself at any range, unless flagged not selectable", () => {
   const objects = new Map([
     [1n, unit(1n, { typeId: 4 })],
     [5n, {
@@ -190,7 +190,7 @@ test("Л1 a quest giver introduces itself at any range, unless flagged not selec
     "NOT_SELECTABLE stays the flag that hides the tooltip");
 });
 
-test("Л1 the last sample of a flick is taken, not dropped", async () => {
+test("L-1 the last sample of a flick is taken, not dropped", async () => {
   // A pure leading-edge throttle loses the end of every gesture: the player sweeps from a mob onto
   // the body lying beside it and stops, the last `pointermove` arrives less than 16 ms after the
   // one before, and there is no next event to make up for it. At a mouse speed of 1000 px/s that
@@ -209,7 +209,7 @@ test("Л1 the last sample of a flick is taken, not dropped", async () => {
   assert.equal(hoverCursorName(), "Pickup", "and the tail lands on it");
 });
 
-test("Л1 a tail pass is dropped when the pointer has already moved on", async () => {
+test("L-1 a tail pass is dropped when the pointer has already moved on", async () => {
   scene();
   clock += 1_000;
   move(100);

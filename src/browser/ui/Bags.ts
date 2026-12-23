@@ -83,7 +83,7 @@ export function clearBagSearch(): void {
   if (input) input.value = "";
 }
 
-// The inventory window is markup, so a patch's `class:` can reach it from here (М7).
+// The inventory window is markup, so a patch's `class:` can reach it from here (M-7).
 skinnable("inventory-window", inventoryWindow);
 
 export function showItemMessage(): void {

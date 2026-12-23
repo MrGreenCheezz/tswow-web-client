@@ -6,13 +6,13 @@
 // or waiting for the next frame's construction budget.
 //
 // Three of the five used to be permanent after a single failure, and that is what made the ledger's
-// first reading so useful — it said which. Т6 made all three recoverable: the appearance fetch and
+// first reading so useful — it said which. T-6 made all three recoverable: the appearance fetch and
 // each layer's picture are asked for again on a backoff, and a look that paints nothing is
 // remembered rather than rebuilt sixty times a second. So a count that falls between two frames is
 // now a retry landing, and a count that will not fall is a fact about the client's own files.
 //
 // The reasons answer "why", and {@link StandInWearing} answers "instead of what": a pill, or
-// the model this unit wore before the display id moved. The second column was added by П1 because
+// the model this unit wore before the display id moved. The second column was added by P-1 because
 // the ledger was silent on the one fault it had been built to name — see the type's own comment.
 //
 // It is deliberately free of three.js and of the DOM: the renderer fills it, the diagnostics
@@ -44,9 +44,9 @@ export type StandInReason = "display" | "appearance" | "artifact" | "atlas" | "t
  * the player is looking at the shape their character was a moment ago. That case never reached
  * this ledger — the renderer only wrote a reason down when the capsule mesh was still there, and
  * `#clearUnitNode` drops that mesh the first time a real model goes in — so the single most
- * reported shapeshift fault produced a report reading «капсул: ни одной».
+ * reported shapeshift fault produced a report reading "capsules: none" («капсул: ни одной»).
  *
- * Counted apart rather than folded in, because «капсул: 4» has to keep meaning four pills.
+ * Counted apart rather than folded in, because "capsules: 4" («капсул: 4») has to keep meaning four pills.
  */
 export type StandInWearing = "capsule" | "model";
 
@@ -105,8 +105,8 @@ export const STAND_IN_SAMPLE_LIMIT = 8;
  * The limit is shared and the fill order is the unit walk's, so a frame that meets its stale
  * models first used to fill all eight with them and leave the pills nameless. Reproduced against
  * the built `dist`: eight `note(…, "display", undefined, "model")` on eight display ids, then one
- * `note(99n, 21935, "artifact", …, "capsule")`, printed «Капсул: 1 · модель не пришла 1 · в
- * прежней модели: 8» over eight sample rows of which **none** was the capsule — 21935 being the
+ * `note(99n, 21935, "artifact", …, "capsule")`, printed "Capsules: 1 · model did not arrive 1 · in
+ * the previous model: 8" over eight sample rows of which **none** was the capsule — 21935 being the
  * one display id the reader opened the window for. Half the places are now held for each column,
  * and either takes the other's unused ones, so a frame of nothing but pills still names eight.
  */

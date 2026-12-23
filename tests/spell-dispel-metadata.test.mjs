@@ -49,11 +49,11 @@ test("served dispelType matches Spell.dbc on every row, debuffType follows it", 
   assert.equal(rows, tableRows, `${rows} of ${tableRows} rows checked`);
   assert.ok(rows >= 49_839, `${rows} rows checked`);
   const pick = (id) => [metadata.get(id).dispelType, metadata.get(id).debuffType];
-  assert.deepEqual(pick(118), [1, "Magic"], "Превращение");
-  assert.deepEqual(pick(172), [1, "Magic"], "Порча");
-  assert.deepEqual(pick(1126), [1, "Magic"], "Знак дикой природы");
-  assert.deepEqual(pick(702), [2, "Curse"], "Проклятие слабости");
-  assert.deepEqual(pick(55095), [3, "Disease"], "Озноб");
+  assert.deepEqual(pick(118), [1, "Magic"], "Polymorph");
+  assert.deepEqual(pick(172), [1, "Magic"], "Corruption");
+  assert.deepEqual(pick(1126), [1, "Magic"], "Mark of the Wild");
+  assert.deepEqual(pick(702), [2, "Curse"], "Curse of Weakness");
+  assert.deepEqual(pick(55095), [3, "Disease"], "a disease");
   assert.deepEqual(pick(2818), [4, "Poison"]);
   assert.deepEqual(pick(3034), [4, "Poison"]);
   assert.deepEqual(pick(18499), [9, ""], "an enrage: the stock DebuffTypeColor[\"\"]");

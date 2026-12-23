@@ -4,7 +4,7 @@
  * `FrameXmlPetActionBarLive` already answers the stock SpellBookFrame's "pet" book — `HasPetSpells`,
  * `GetSpellName(i, "pet")`, `CastSpell(i, "pet")`, `ToggleSpellAutocast(i, "pet")` — over the live
  * WorldClient: the rows are SMSG_PET_SPELLS' spell list in the realm's order, a temporary pet (no list)
- * and a vehicle or possessed unit's bar have no book, the tab is «Демон» for a demon and «Питомец»
+ * and a vehicle or possessed unit's bar have no book, the tab is «Демон» for a demon and «Питомец» (pet)
  * otherwise, a passive spell is never sent, and a book spell dropped on the pet bar becomes
  * CMSG_PET_SET_ACTION with the spell's book state. The native book and the native pet bar read that
  * same instance, so the two interfaces answer the same.

@@ -1,5 +1,5 @@
 // Tries the setup for other players on this machine alone, before anything is sent
-// (bat\31 Игроки - проверить у себя.bat): the server of bat\32 Игроки - начать раздачу.bat, but
+// (bat\31 Players - test locally.bat): the server of bat\32 Players - start serving.bat, but
 // listening on 127.0.0.1 only, so nothing is reachable from outside, and the very player app from
 // dist\player (or the browser) pointed at it. A players' server that already runs is used as it is.
 //
@@ -27,7 +27,7 @@ if (process.env.NODE_TEST_CONTEXT) {
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 /** The players' server launcher; Node starts it by its full name (cmd could not read it from a .bat). */
-const serverScript = `${root}bat\\32 Игроки - начать раздачу.bat`;
+const serverScript = `${root}bat\\32 Players - start serving.bat`;
 const webPort = Number.parseInt(process.env.PUBLIC_WEB_PORT ?? "8091", 10);
 const gatewayPort = Number.parseInt(process.env.GATEWAY_PORT ?? "8090", 10);
 const pageUrl = `http://127.0.0.1:${webPort}/`;
@@ -47,7 +47,7 @@ function listening(port) {
 }
 
 if (!browser && !existsSync(app)) {
-  console.error("The player app is not built yet: run bat\\30 Игроки - собрать набор.bat first.");
+  console.error("The player app is not built yet: run bat\\30 Players - build kit.bat first.");
   process.exit(1);
 }
 

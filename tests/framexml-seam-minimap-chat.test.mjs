@@ -42,7 +42,7 @@ function events() {
   };
 }
 
-/** `Poiск трав` and `Поиск минералов`, as `/dbc/spells` serves them on this dataset. */
+/** `Poiск трав` and `Поиск минералов` (Find Herbs, Find Minerals), as `/dbc/spells` serves them on this dataset. */
 const SPELLS = new Map([
   [2383, { id: 2383, name: "Поиск трав", iconPath: "Interface\\Icons\\INV_Misc_Flower_02", effectAura: [45, 0, 0], effectMiscValue: [2, 0, 0], iconId: 1216 }],
   [2580, { id: 2580, name: "Поиск минералов", iconPath: "Interface\\Icons\\Spell_Nature_Earthquake", effectAura: [45, 0, 0], effectMiscValue: [3, 0, 0], iconId: 66 }],
@@ -171,7 +171,7 @@ test("SetMapToCurrentZone raises WORLD_MAP_UPDATE even when the zone is already 
 
 test("the stock tracking C API reads the known tracking spells and the player's tracking words", () => {
   const { seam, player, fired, pump, cancelled, casts } = liveFixture();
-  assert.deepEqual(call(seam, "GetNumTrackingTypes"), [2 + 13], "Огненный шар is not a tracker; the town trackers follow");
+  assert.deepEqual(call(seam, "GetNumTrackingTypes"), [2 + 13], "Fireball is not a tracker; the town trackers follow");
   assert.deepEqual(call(seam, "GetTrackingInfo", 1),
     ["Поиск трав", "Interface\\Icons\\INV_Misc_Flower_02", false, "spell"]);
   assert.deepEqual(call(seam, "GetTrackingInfo", 3).slice(1), ["Interface\\Minimap\\Tracking\\Repair", false, "other"]);

@@ -275,7 +275,7 @@ test("an item the dump has never heard of names itself, and finds its icon by di
     assert.equal(item.quality, 4);
     assert.equal(item.inventoryType, 13);
     assert.equal(item.displayId, 70000);
-    // The four Н1б needs and the dump does not carry.
+    // The four N-1b needs and the dump does not carry.
     assert.equal(item.itemClass, 2);
     assert.equal(item.subClass, 7);
     assert.equal(item.soundOverrideSubclass, -1);

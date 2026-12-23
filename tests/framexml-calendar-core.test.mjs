@@ -430,7 +430,7 @@ test("the snapshot fills the grid: the player's invitation, a guild event with n
   assert.deepEqual(call("CalendarGetNumDayEvents", 0, 18), [1]);
   assert.deepEqual(call("CalendarGetDayEvent", 0, 18, 1), [
     "Наксрамас", 19, 30, "PLAYER", "", 1, "NAXXRAMAS", "", 1, "Тралл", 1, 1, 1, 1, "25 игроков",
-  ], "title, time, calendar type, raid (1), its icon, invited (1), by Тралл, difficulty, normal invite, the MapDifficulty name");
+  ], "title, time, calendar type, raid (1), its icon, invited (1), by «Тралл», difficulty, normal invite, the MapDifficulty name");
   assert.deepEqual(call("CalendarGetFirstPendingInvite", 0, 18), [1]);
   // A guild event nobody invited the player to: «not signed up», a sign-up invite, the creator as inviter.
   assert.deepEqual(call("CalendarGetDayEvent", 0, 20, 1).slice(3, 12), ["GUILD_EVENT", "", 4, "", "", 8, "Утер", 0, 2]);

@@ -24,7 +24,7 @@ import { frameXmlClassHasRelicSlot } from "../items/FrameXmlRelicSlot.js";
  * `CheckInteractDistance` indices: 1 inspect at 28 yards (`INSPECT_DISTANCE`, ObjectDefines.h), 2
  * trade at 11.11 (`TRADE_DISTANCE`), 3 duel at 9.9, 4 follow at 28 — the client's own table. 5.18:
  * `FollowUnit` follows now (input/Follow.ts), so index 4 answers and UnitPopup_OnUpdate enables its
- * «Следовать» by it (UnitPopup.lua:1041).
+ * «Следовать» (follow) by it (UnitPopup.lua:1041).
  */
 export const FRAMEXML_INTERACT_DISTANCES: Readonly<Record<number, number>> = Object.freeze({ 1: 28, 2: 11.11, 3: 9.9, 4: 28 });
 

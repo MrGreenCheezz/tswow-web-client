@@ -135,7 +135,7 @@ test("the stock menu shows and hides cleanly with its ruRU labels; Mac options s
   }
 });
 
-test("4.11: «Диагностика» and «GM-консоль» are extras only with the developer flag; «Сбросить раскладку окон» always", () => {
+test("4.11: 'Diagnostics' («Диагностика») and 'GM console' («GM-консоль») are extras only with the developer flag; 'Reset window layout' («Сбросить раскладку окон») always", () => {
   assert.deepEqual(frameXmlGameMenuExtras(false).map((extra) => extra.name), ["GameMenuButtonWebClientResetLayout"]);
   assert.deepEqual(frameXmlGameMenuExtras(true).map((extra) => extra.name),
     ["GameMenuButtonWebClientDiagnostics", "GameMenuButtonWebClientGmConsole", "GameMenuButtonWebClientResetLayout"]);
@@ -166,7 +166,7 @@ test("without the developer flag the menu gets the one extra under Quit and no d
 
 test("adapters reach the native owners, the extras sit between Quit and Continue, and the menu grows by their step", withClient, async () => {
   const { boot } = await load();
-  // All three extras: the developer flag (4.11) is what shows «Диагностика» and «GM-консоль».
+  // All three extras: the developer flag (4.11) is what shows "Diagnostics" («Диагностика») and "GM console" («GM-консоль»).
   useDeveloperMode(true);
   try {
     const errors = boot.errorCount;

@@ -73,7 +73,7 @@ interface GlueServiceScreen {
  * The client's result handlers for the paid services. Unlike creation, none of them reads the
  * response table for every code: each names a few and prints its screen's own failure for all the
  * others — 48 included, which the core answers from all three (CharacterHandler.cpp:1181, 1422,
- * 1678) and which would otherwise read «Ошибка создания персонажа».
+ * 1678) and which would otherwise read «Ошибка создания персонажа» (error creating the character).
  */
 const SERVICE_SCREENS: Readonly<Record<"customize" | "faction" | "rename", GlueServiceScreen>> = {
   // FUN_004d9190, SMSG_CHAR_CUSTOMIZE: 50.

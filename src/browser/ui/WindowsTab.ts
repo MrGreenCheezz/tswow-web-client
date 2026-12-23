@@ -1,8 +1,8 @@
 /**
- * The «Окна» pane of the diagnostics window, and the two buttons that open a module window with no
+ * The "Windows" («Окна») pane of the diagnostics window, and the two buttons that open a module window with no
  * module on disk.
  *
- * A renderer nobody can look at is a renderer nobody can check. Until М6 brings the gateway route
+ * A renderer nobody can look at is a renderer nobody can check. Until M-6 brings the gateway route
  * and the loader, the only way to see one of these windows would be to write a livescript, and the
  * point of this pane is that the answer to "does the renderer draw the owner's screen" is a button
  * press rather than a server round trip.
@@ -66,7 +66,7 @@ export function windowsView(
   }));
   // A patch reads as a window with no window: its «open» is whether any built-in has actually given
   // it a place yet, which is the first thing an author asks — a patch of `quest-log/entry-actions`
-  // is live and has nowhere to be until the log is opened, and a row saying «мест 0» says so.
+  // is live and has nowhere to be until the log is opened, and a row saying «мест 0» (0 places) says so.
   rows.push(...patches.map((patch): ModuleWindowRow => ({
     id: patch.id,
     module: patch.module,
@@ -127,7 +127,7 @@ export function drawWindowsTab(hosts: WindowsTabHosts, view: WindowsView): void 
  *
  * The press counters are in it and `stats` is not, and the line between the two is the point. A
  * press is something the player did, and saying what happened to it is this pane's whole job until
- * М6 runs actions — a signature without it left «нажатий 0» standing after the button had been
+ * M-6 runs actions — a signature without it left «нажатий 0» (0 presses) standing after the button had been
  * pressed, which reads as "the press was not even noticed" rather than "noticed and not run".
  * `stats` moves on nearly every frame, so putting it here would redraw the pane sixty times a
  * second and there would be no guard left at all.
@@ -160,7 +160,7 @@ export interface WindowLoadResult {
  *
  * Several URLs rather than one, tried in turn, because there are two places the same file lives:
  * `examples/module-example/ui/…` beside the client (which the dev server hands over as it stands)
- * and `/modules/ui/<mod>/<file>` from the gateway, which is М6's route and does not exist yet.
+ * and `/modules/ui/<mod>/<file>` from the gateway, which is M-6's route and does not exist yet.
  * Trying both means this button keeps working the day the route lands, and the failure message
  * names every address it tried rather than the last one.
  */
@@ -176,8 +176,8 @@ export async function loadModuleWindow(
   const parsed = parseWindowDefinition(raw, { module: options.module });
   problems.push(...parsed.problems);
   if (!parsed.window) return { problems };
-  // Every problem the parse found is kept even when the window loaded: «замечание, окно грузится»
-  // is a real outcome of `WindowSchema`'s three levels, and the pane is where an author reads it.
+  // Every problem the parse found is kept even when the window loaded: «замечание, окно грузится» (a remark, the window
+  // loads) is a real outcome of `WindowSchema`'s three levels, and the pane is where an author reads it.
   return { window: openParsedWindow(parsed.window, options), problems };
 }
 
@@ -186,8 +186,8 @@ export function openParsedWindow(
   definition: ParsedWindow,
   options: { readonly registry: WindowRegistry<LiveWindow>; readonly host: WindowRenderHost },
 ): LiveWindow {
-  // Replaced rather than refused: pressing «Показать пример» twice has to give one window, and
-  // this is the same rebuild-in-place М6's hot reload does — the element id is unchanged, so
+  // Replaced rather than refused: pressing "Show an example" («Показать пример») twice has to give one window, and
+  // this is the same rebuild-in-place M-6's hot reload does — the element id is unchanged, so
   // `GameWindowManager` puts the new one back where the player dragged the old one.
   options.registry.remove(definition.id);
   const live = renderWindow(definition, options.host);
@@ -212,7 +212,7 @@ async function fetchFirst(urls: readonly string[]): Promise<{ raw: unknown; foun
 }
 
 /* ---------------------------------------------------------------------------------------------
- * A patch, without a module either — М7
+ * A patch, without a module either — M-7
  * ------------------------------------------------------------------------------------------- */
 
 export interface PatchLoadResult {
@@ -229,8 +229,8 @@ export interface PatchLoadResult {
  *
  * The stylesheet included, which it was not at first. A patch does three things — hides, adds,
  * re-skins — and the re-skin is a class plus a `data-module` mark with a module's own rules behind
- * it; without the rules the button applied two thirds of the file and the third that «перекрашивает
- * окно» changed no pixel. `setStyle` is a seam and not an import so that this stays testable on the
+ * it; without the rules the button applied two thirds of the file and the third that "re-skins
+ * the window" changed no pixel. `setStyle` is a seam and not an import so that this stays testable on the
  * fake document, and so that a caller with no head to write into can leave it out.
  */
 export async function loadModulePatch(

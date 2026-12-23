@@ -49,7 +49,10 @@ export interface SpellModifierView {
   pct: boolean;
 }
 
-/** One active modifier as a readable line, e.g. «урон заклинаний семейства 3: +15%». */
+/**
+ * One active modifier as a readable line, e.g. «урон заклинаний семейства 3: +15%» (damage of the spells of family 3:
+ * +15%).
+ */
 export function spellModifierText(modifier: SpellModifierView): string {
   const sign = modifier.value >= 0 ? "+" : "";
   const amount = modifier.pct ? `${sign}${modifier.value}%` : `${sign}${modifier.value}`;

@@ -106,7 +106,7 @@ test("the selected client's windows hand every non-HUD SetPortraitTexture to the
     // while PetStableFrame is still hidden (measured: PetStableFramePortrait:player), and
     // CharacterMicroButton_OnEvent's PLAYER_ENTERING_WORLD names the micro-button's face.
     assert.ok(unitCalls.includes("PetStableFramePortrait:player"));
-    assert.ok(unitCalls.includes("MicroButtonPortrait:player"), "the «Персонаж» button's face is a stock claim");
+    assert.ok(unitCalls.includes("MicroButtonPortrait:player"), "the «Персонаж» (Character) button's face is a stock claim");
     assert.equal(portraits.claims, 2, "HUD unit frames keep their dedicated slots");
     const microButton = boot.bridge.getFrame("MicroButtonPortrait");
     assert.deepEqual(microButton.texCoords, { left: 0.2, right: 0.8, top: 0.0666, bottom: 0.9 },

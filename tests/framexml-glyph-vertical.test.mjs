@@ -4,7 +4,7 @@ import test, { after } from "node:test";
 // MPQ-backed: the real Blizzard_TalentUI and Blizzard_GlyphUI loaded on demand by the lazy stock
 // talent owner and its glyph extension (FrameXmlWorldMount.ts, FrameXmlGlyphOwner.ts) over the vertical
 // corpus and the canned glyph fixture (FrameXmlGlyphCanned.ts): the TOGGLEINSCRIPTION entry, the
-// «Символы» tab over the six sockets, a glyph item's USE_GLYPH → cursor → PlaceGlyphInSocket, the
+// «Символы» (Glyphs) tab over the six sockets, a glyph item's USE_GLYPH → cursor → PlaceGlyphInSocket, the
 // removal, the GLYPH_* edges and the socket tooltip.
 
 // FrameXmlWorldMount imports the normal UI module graph; give it a harmless DOM while it evaluates.
@@ -116,7 +116,7 @@ async function mounted() {
   return { seam, boot, reads, extension, owner, cleanup, failures };
 }
 
-test("TOGGLEINSCRIPTION loads both add-ons, opens the talent frame on its «Символы» tab and draws the sockets", withClient, async () => {
+test("TOGGLEINSCRIPTION loads both add-ons, opens the talent frame on its «Символы» (Glyphs) tab and draws the sockets", withClient, async () => {
   const { seam, boot, reads, extension, owner, cleanup, failures } = await mounted();
   try {
     const errors = boot.errors.length;

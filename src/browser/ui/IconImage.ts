@@ -100,7 +100,7 @@ function remember(url: string, objectUrl: string): void {
  * The status used to be thrown away here — `if (!response.ok) return undefined` — and with it the
  * whole difference between «the gateway refused this path», «the archives do not hold it» and «the
  * page is offline». One caller now needs it: a module window that asks for a picture and does not
- * get one has to be able to say *why* in the «Окна» pane, and «404» against a path is the sentence
+ * get one has to be able to say *why* in the "Windows" («Окна») pane, and «404» against a path is the sentence
  * that would have caught the extensionless-path bug the first time anybody opened such a window.
  * `0` is a fetch that never got an answer at all.
  */

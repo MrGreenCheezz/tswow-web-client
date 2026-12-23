@@ -1,4 +1,4 @@
-// 6.22 / 6.16е / 6.16б (05.10-A7a-F2): how an M2 batch folds its texture stages, by the shader id
+// 6.22 / 6.16f / 6.16b (05.10-A7a-F2): how an M2 batch folds its texture stages, by the shader id
 // the client resolved at load, instead of the 0/1/2 guess `ModelBuild.secondLayer` still applies to
 // artifacts of the older generation.
 //
@@ -241,13 +241,13 @@ function secondStageTexture(
   texture.flipY = false;
   texture.anisotropy = options.anisotropy ?? 1;
   texture.channel = 1;
-  // 6.16б: a second stage that names its own transform has its matrix written per frame.
+  // 6.16b: a second stage that names its own transform has its matrix written per frame.
   if (!sphere && secondUnitTransform(model, batch)) texture.matrixAutoUpdate = false;
   return texture;
 }
 
 /**
- * 6.16б: the `M2TextureTransform` the second stage's UVs run through, when it has one and is not a
+ * 6.16b: the `M2TextureTransform` the second stage's UVs run through, when it has one and is not a
  * sphere-map stage (`Diffuse_Env` reads no texture matrix). The 05.10 census: 687 two-unit batches
  * in 220 models name one; only the turn about Z is applied, as for the first unit.
  */

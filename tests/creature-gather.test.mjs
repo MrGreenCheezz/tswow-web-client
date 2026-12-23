@@ -3,7 +3,7 @@ import test from "node:test";
 import { SPELL_ROWS_SKIP, spellRows, spellRowsWithEffect } from "./fixtures/spell-rows.mjs";
 import { fakeWorldConnection } from "./fixtures/world-packets.mjs";
 
-// 2.06 (docs/implementation/line-A3.ru.md): skinning, and gathering herbs, ore and parts from a
+// 2.06 (docs/implementation/line-A3.md): skinning, and gathering herbs, ore and parts from a
 // creature. A right click on a body the server still shows loot on is CMSG_LOOT, as before; once
 // the loot is gone and the body still wears UNIT_FLAG_SKINNABLE, the click casts the gathering
 // skill the *creature* asks for (CreatureTemplate::GetRequiredLootSkill, CreatureData.h:385) at it,
@@ -212,9 +212,9 @@ function noticeLines() {
   return (strip?.children ?? []).map((line) => line.textContent);
 }
 
-// (а)
+// (a)
 
-test("(а) the skill is the creature's: herbalism, then mining, then engineering, else skinning", () => {
+test("(a) the skill is the creature's: herbalism, then mining, then engineering, else skinning", () => {
   assert.equal(gatherSkillOf(SKIN_WITH_HERBALISM), 1);
   assert.equal(gatherSkillOf(SKIN_WITH_MINING), 2);
   assert.equal(gatherSkillOf(SKIN_WITH_ENGINEERING), 3);
@@ -226,9 +226,9 @@ test("(а) the skill is the creature's: herbalism, then mining, then engineering
   assert.equal(gatherSkillOf(SKIN_WITH_HERBALISM | SKIN_WITH_ENGINEERING), 1);
 });
 
-// (б)
+// (b)
 
-test("(б) the dataset has nine effect-95 spells, and their misc value is the gathering skill", { skip: SPELL_ROWS_SKIP }, async () => {
+test("(b) the dataset has nine effect-95 spells, and their misc value is the gathering skill", { skip: SPELL_ROWS_SKIP }, async () => {
   const rows = await spellRowsWithEffect(95);
   const skillOf = (row) => row.effectMiscValue[row.effects.indexOf(95)];
   assert.deepEqual(rows.map((row) => [row.id, skillOf(row)]).sort((a, b) => a[0] - b[0]), [
@@ -236,37 +236,37 @@ test("(б) the dataset has nine effect-95 spells, and their misc value is the ga
   ]);
 });
 
-test("(б) the hand-copied rows the world tests use are the dataset's own", { skip: SPELL_ROWS_SKIP }, async () => {
+test("(b) the hand-copied rows the world tests use are the dataset's own", { skip: SPELL_ROWS_SKIP }, async () => {
   const ids = Object.keys(ROWS).map(Number);
   const real = await spellRows(ids);
   for (const id of ids) assert.deepEqual(real.get(id), { id, ...ROWS[id] }, `Spell.dbc row ${id}`);
 });
 
-test("(б) the highest known rank of the creature's own skill, never another skill's spell", { skip: SPELL_ROWS_SKIP }, async () => {
+test("(b) the highest known rank of the creature's own skill, never another skill's spell", { skip: SPELL_ROWS_SKIP }, async () => {
   const all = await spellRowsWithEffect(95);
   const rows = new Map(all.map((row) => [row.id, row]));
   const knowing = (...ids) => ids.map((id, slot) => ({ id, slot }));
   const rowOf = (id) => rows.get(id);
 
-  assert.equal(gatherSpellFor(knowing(8613, 8617), rowOf, gatherSkillOf(0)), 8617, "Подмастерье over Ученик");
+  assert.equal(gatherSpellFor(knowing(8613, 8617), rowOf, gatherSkillOf(0)), 8617, "Journeyman over Apprentice");
   assert.equal(gatherSpellFor(knowing(8617, 8613), rowOf, gatherSkillOf(0)), 8617, "whatever the book order");
   assert.equal(gatherSpellFor(knowing(32605), rowOf, gatherSkillOf(SKIN_WITH_HERBALISM)), 32605);
   assert.equal(gatherSpellFor(knowing(32605), rowOf, gatherSkillOf(SKIN_WITH_MINING)), undefined,
-    "a herbalist has nothing to mine an elemental with: no spell, not «Сбор трав» instead");
+    "a herbalist has nothing to mine an elemental with: no spell, not «Сбор трав» (Herb Gathering) instead");
   assert.equal(gatherSpellFor(knowing(32605), rowOf, gatherSkillOf(0)), undefined, "nor to skin a beast with");
   assert.equal(gatherSpellFor(knowing(8613), rowOf, gatherSkillOf(SKIN_WITH_HERBALISM)), undefined,
     "and a skinner has nothing to gather a plant creature with");
   assert.equal(gatherSpellFor(knowing(49383), rowOf, gatherSkillOf(SKIN_WITH_ENGINEERING)), 49383);
 
   const everything = knowing(...all.map((row) => row.id));
-  assert.equal(gatherSpellFor(everything, rowOf, 0), 50305, "«Великий мастер» tops the six skinning ranks");
+  assert.equal(gatherSpellFor(everything, rowOf, 0), 50305, "«Великий мастер» (Grand Master) tops the six skinning ranks");
   assert.equal(gatherSpellFor(everything, rowOf, 1), 32605);
   assert.equal(gatherSpellFor(everything, rowOf, 2), 32606);
   assert.equal(gatherSpellFor(everything, rowOf, 3), 49383);
   assert.equal(gatherSpellFor(everything, () => undefined, 0), undefined, "no row, no guess");
 });
 
-test("(б) SpellLevel orders ranks before the id does, as the spellbook's rank chains do", () => {
+test("(b) SpellLevel orders ranks before the id does, as the spellbook's rank chains do", () => {
   const rows = new Map([
     [900, { effects: [95, 0, 0], effectMiscValue: [0, 0, 0], spellLevel: 20 }],
     [800, { effects: [95, 0, 0], effectMiscValue: [0, 0, 0], spellLevel: 40 }],
@@ -283,14 +283,14 @@ test("(б) SpellLevel orders ranks before the id does, as the spellbook's rank c
   assert.equal(gatherSpellFor(known, (id) => rows.get(id), 1), undefined);
 });
 
-// (в)
+// (c)
 
-test("(в) loot first: a body the server still shows loot on has no gathering plan", () => {
+test("(c) loot first: a body the server still shows loot on has no gathering plan", () => {
   const world = planWorld();
   assert.equal(gatherPlan(world, body({ dynamicFlags: LOOTABLE }), handCopied), undefined);
 });
 
-test("(в) only a dead creature wearing UNIT_FLAG_SKINNABLE is gathered from", () => {
+test("(c) only a dead creature wearing UNIT_FLAG_SKINNABLE is gathered from", () => {
   const world = planWorld();
   assert.equal(gatherPlan(world, body({ flags: 0 }), handCopied), undefined, "no skinnable flag");
   assert.equal(gatherPlan(world, body({ health: 100 }), handCopied), undefined, "alive");
@@ -303,7 +303,7 @@ test("(в) only a dead creature wearing UNIT_FLAG_SKINNABLE is gathered from", (
   assert.equal(isSkinnableCorpse(body({ typeId: 4 })), false);
 });
 
-test("(в) a skinnable body without loot is a cast of the known skill at that body", () => {
+test("(c) a skinnable body without loot is a cast of the known skill at that body", () => {
   const world = planWorld({ known: [8613] });
   assert.deepEqual(gatherPlan(world, body(), handCopied), { spellId: 8613, guid: CORPSE });
   assert.deepEqual(world.asked, [[ENTRY, CORPSE]], "the template is asked for by entry and guid");
@@ -311,7 +311,7 @@ test("(в) a skinnable body without loot is a cast of the known skill at that bo
     { spellId: 32606, guid: CORPSE });
 });
 
-test("(в) an unknown template is a wait, not a guess, and a missing skill is named", () => {
+test("(c) an unknown template is a wait, not a guess, and a missing skill is named", () => {
   const pending = planWorld({ cached: false });
   assert.deepEqual(gatherPlan(pending, body(), handCopied), { hint: "Загрузка данных существа…" });
   assert.deepEqual(pending.asked, [[ENTRY, CORPSE]], "asking is what starts CMSG_CREATURE_QUERY");
@@ -331,9 +331,9 @@ test("(в) an unknown template is a wait, not a guess, and a missing skill is na
     { hint: "Нужен навык: Снятие шкур" }, "a herbalist at a beast is told what the beast wants");
 });
 
-// (г)
+// (d)
 
-test("(г) the cast is one CMSG_CAST_SPELL naming the body as its unit target", () => {
+test("(d) the cast is one CMSG_CAST_SPELL naming the body as its unit target", () => {
   const { world, connection } = liveWorld({ known: [8613] });
   try {
     assert.equal(performGather(world, { spellId: 8613, guid: CORPSE }), true);
@@ -346,7 +346,7 @@ test("(г) the cast is one CMSG_CAST_SPELL naming the body as its unit target", 
   }
 });
 
-test("(г) a locally blocked cast sends nothing at all", () => {
+test("(d) a locally blocked cast sends nothing at all", () => {
   const dead = liveWorld({ known: [8613] });
   try {
     dead.world.state.setField(SELF, HEALTH, 0);
@@ -365,9 +365,9 @@ test("(г) a locally blocked cast sends nothing at all", () => {
   }
 });
 
-// (д)
+// (e)
 
-test("(д) a body with loot on it is looted: only CMSG_LOOT, even when it is also skinnable", () => {
+test("(e) a body with loot on it is looted: only CMSG_LOOT, even when it is also skinnable", () => {
   const { world, connection } = liveWorld({ known: [8613], corpse: { dynamicFlags: LOOTABLE } });
   try {
     interactWithGuid(CORPSE);
@@ -378,7 +378,7 @@ test("(д) a body with loot on it is looted: only CMSG_LOOT, even when it is als
   }
 });
 
-test("(д) a skinnable body whose loot is gone is gathered: only the cast", () => {
+test("(e) a skinnable body whose loot is gone is gathered: only the cast", () => {
   const { world, connection } = liveWorld({ known: [8613] });
   try {
     interactWithGuid(CORPSE);
@@ -397,7 +397,7 @@ test("(д) a skinnable body whose loot is gone is gathered: only the cast", () =
   }
 });
 
-test("(д) any other dead body still asks for its loot, as before", () => {
+test("(e) any other dead body still asks for its loot, as before", () => {
   const { world, connection } = liveWorld({ known: [8613], corpse: { flags: 0 } });
   try {
     interactWithGuid(CORPSE);
@@ -408,7 +408,7 @@ test("(д) any other dead body still asks for its loot, as before", () => {
   }
 });
 
-test("(д) without the skill the click names it and sends nothing", () => {
+test("(e) without the skill the click names it and sends nothing", () => {
   const { world, connection } = liveWorld({ known: [8613], flags: SKIN_WITH_HERBALISM });
   try {
     interactWithGuid(CORPSE);
@@ -419,7 +419,7 @@ test("(д) without the skill the click names it and sends nothing", () => {
   }
 });
 
-test("(д) an uncached template asks for it, says so, and the next click casts", () => {
+test("(e) an uncached template asks for it, says so, and the next click casts", () => {
   const { world, connection } = liveWorld({ known: [8613], cached: false });
   try {
     interactWithGuid(CORPSE);
@@ -434,10 +434,10 @@ test("(д) an uncached template asks for it, says so, and the next click casts",
   }
 });
 
-// (е) The pointer over the body: the gatherer's cursor is its own value (5.17: the original's Skin,
+// (f) The pointer over the body: the gatherer's cursor is its own value (5.17: the original's Skin,
 // GatherHerbs or Mine picture, Wow.exe 0x004F7A50).
 
-test("(е) the cursor over a skinnable body without loot is the gathering one, not the hand", async () => {
+test("(f) the cursor over a skinnable body without loot is the gathering one, not the hand", async () => {
   const worldCanvas = document.getElementById("world-canvas");
   wireControls();
   const [pointerMove] = worldCanvas.listeners.get("pointermove") ?? [];
@@ -470,7 +470,7 @@ test("(е) the cursor over a skinnable body without loot is the gathering one, n
     assert.equal(hoverCursorName(), "Point", "a spent body that is not skinnable is the default");
     await cursorAt(900);
     assert.equal(hoverCursorName(), "Point", "bare ground is the default");
-    // Review 30.09 (ж): a character without the body's skill is not promised loot or a cast.
+    // Review 30.09 (g): a character without the body's skill is not promised loot or a cast.
     game.world.knownSpells = [];
     await cursorAt(300);
     assert.equal(hoverCursorName(), "Point", "without the gathering spell the skinnable body is the default");
@@ -481,13 +481,13 @@ test("(е) the cursor over a skinnable body without loot is the gathering one, n
   }
 });
 
-// (ж) Review 30.09, lens B: the original client's pointer over a body it may gather from names the
+// (g) Review 30.09, lens B: the original client's pointer over a body it may gather from names the
 // skill and whether this character can use it — Interface/Cursor/{Skin,GatherHerbs,Mine,
 // EngineerSkin}.blp and their Unable* twins in the client's own archives. A character without the
 // skill must not be shown the loot bag (nothing is left to loot there) nor a gathering cursor that
 // promises a cast the click will not make.
 
-test("(ж) the gathering cursor names the body's skill and whether this character has it", () => {
+test("(g) the gathering cursor names the body's skill and whether this character has it", () => {
   assert.deepEqual(gatherCursor(planWorld({ known: [8613] }), body(), handCopied), { skill: 0, able: true });
   assert.deepEqual(gatherCursor(planWorld({ known: [] }), body(), handCopied), { skill: 0, able: false },
     "no skinning: the Unable cursor, not the bag");
@@ -501,7 +501,7 @@ test("(ж) the gathering cursor names the body's skill and whether this characte
     { skill: 3, able: true });
 });
 
-test("(ж) no gathering cursor where the click would not gather", () => {
+test("(g) no gathering cursor where the click would not gather", () => {
   assert.equal(gatherCursor(planWorld(), body({ dynamicFlags: LOOTABLE }), handCopied), undefined,
     "loot first: the bag");
   assert.equal(gatherCursor(planWorld(), body({ flags: 0 }), handCopied), undefined, "not skinnable");

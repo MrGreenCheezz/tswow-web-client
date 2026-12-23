@@ -100,7 +100,7 @@ export function interfaceDirectory() {
  * index says `"source": "draft"` beside the one that was shadowed, so a forgotten draft is visible
  * in the diagnostics window rather than mysterious.
  *
- * `MODULE_DIRS` replaces **both** roots, which is what М9's `modules:check` needs to be checkable
+ * `MODULE_DIRS` replaces **both** roots, which is what M-9's `modules:check` needs to be checkable
  * at all: the acceptance is «the build fails when a shipped module window would half-work», and
  * proving that means pointing the walk at a directory holding a file that half-works rather than at
  * this machine's real modules. The entries are separated the way every other path list on this

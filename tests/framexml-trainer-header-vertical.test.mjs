@@ -88,7 +88,7 @@ test("a header click collapses its line, collapse-all folds every line, Train bu
     assert.equal(boot.bridge.Click(all, "LeftButton", false), true);
     assert.deepEqual(lua(boot, "return GetNumTrainerServices()"), [7]);
 
-    // Боевой крик (row 4) under Неистовство: the Train button buys exactly that spell.
+    // «Боевой крик» (Battle Shout, row 4) under «Неистовство» (Fury): the Train button buys exactly that spell.
     assert.equal(boot.bridge.Click(boot.bridge.getFrame("ClassTrainerSkill4"), "LeftButton", false), true);
     assert.equal(boot.bridge.Click(boot.bridge.getFrame("ClassTrainerTrainButton"), "LeftButton", false), true);
     assert.deepEqual(seam.trainerBuyRequests, [6673]);

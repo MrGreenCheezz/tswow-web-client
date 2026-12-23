@@ -1,5 +1,5 @@
-// 24.10 (7.50): lamps light before their models are built. Owner, 24.10: «Крайне сильно заметно, как
-// источники света загораются при подгрузке; можем их заранее подгружать вокруг персонажа?»
+// 24.10 (7.50): lamps light before their models are built. Owner, 24.10: "It is extremely noticeable how
+// the light sources come on as they stream in; can we load them ahead around the character?"
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";

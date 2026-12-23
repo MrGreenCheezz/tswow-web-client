@@ -5,8 +5,8 @@ import { rendererHarness, withInertFields } from './source-pins.mjs';
 import * as rendererExports from '../dist/code/browser/render/WorldRenderer3D.js';
 import {applyBlendMode, cloneMaterialFaded} from '../dist/code/browser/models/ModelBuild.js';
 import {gameObjectModelAlphaOf, gameObjectSpawnAlpha} from '../dist/code/browser/gameobjects/GameObjectSpawnFade.js'; // 15.11 (6.11, fade9)
-import {glowBodyMeshes, makeGlowBody, mountGlowBodies} from '../dist/code/browser/effects/WeaponGlowBody.js'; // 05.10: ревью E2
-import {attachGlowAnchors, glowAnchorsOf, glowPlacement} from '../dist/code/browser/effects/WeaponGlow.js'; // 05.10: ревью E2
+import {glowBodyMeshes, makeGlowBody, mountGlowBodies} from '../dist/code/browser/effects/WeaponGlowBody.js'; // 05.10: review E2
+import {attachGlowAnchors, glowAnchorsOf, glowPlacement} from '../dist/code/browser/effects/WeaponGlow.js'; // 05.10: review E2
 import {fadedDepthWrite} from '../dist/code/browser/units/FadeDepth.js'; // 22.10 (7.42)
 import {bowDrawMeshes} from '../dist/code/browser/effects/BowDrawVisuals.js'; // 5.05 (15.11, bow9)
 
@@ -15,7 +15,7 @@ const Harness = await rendererHarness(['#applyUnitOpacity', '#releaseUnitOpacity
   '#unitOpacityMeshes', '#gameObjectFadeMeshes', '#applyGameObjectOpacity'], {
   borrowFadedMaterials: rendererExports.borrowFadedMaterials, returnBorrowedMaterials: rendererExports.returnBorrowedMaterials,
   updateBorrowedMaterials: rendererExports.updateBorrowedMaterials, gameObjectSpawnAlpha, gameObjectModelAlphaOf,
-  glowBodyMeshes, glowAnchorsOf, // 05.10: ревью E2
+  glowBodyMeshes, glowAnchorsOf, // 05.10: review E2
   fadedDepthWrite, // 22.10 (7.42)
   bowDrawMeshes, // 5.05 (15.11, bow9)
 });
@@ -124,7 +124,7 @@ test('equipment arriving during a fade is borrowed and all shared sources are re
   assert.equal(mesh.material, shared);
   assert.equal(unit.opacityBorrows, undefined);
 });
-// 05.10: ревью E2 (6.14) — a weapon's glow body is equipment too: a stealthed, invisible or spawning unit fades it
+// 05.10: review E2 (6.14) — a weapon's glow body is equipment too: a stealthed, invisible or spawning unit fades it
 // with the blade instead of leaving a glowing effect floating at full strength.
 test('a glow body on a weapon fades with its unit and gives its shared materials back', () => {
   const h = harness(), {unit} = unitFixture();

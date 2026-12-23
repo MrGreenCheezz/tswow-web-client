@@ -1,7 +1,7 @@
 // Plan item 2.10, the stock item tooltip's refund line (Wow.exe 0x006277f0): for a bag or worn item
 // with a refund record, no blocking enchantment (0x00708ac0) and time left, the C tooltip adds a
 // blank line and REFUND_TIME_REMAINING in 0x00ad2da8's colour (BGRA ff cc 00 → r 0, g 0.8, b 1),
-// the time from 0x0061a9e0 in seconds rounded down — or «1 ч» + TIME_UNIT_DELIMITER + minutes for
+// the time from 0x0061a9e0 in seconds rounded down — or «1 ч» (1 h) + TIME_UNIT_DELIMITER + minutes for
 // 3660-7199 s. An item with no record whose template carries ITEM_FLAG_ITEM_PURCHASE_RECORD is asked
 // about (0x007089e0, once) and shows nothing yet. Real MPQ GameTooltip over the live seam.
 import assert from "node:assert/strict";

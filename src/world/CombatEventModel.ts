@@ -301,7 +301,7 @@ export function energizeEntries(caster: bigint, target: bigint, spellId: number,
 
 /**
  * SPELL_DRAIN/SPELL_LEECH and the periodic pair: a drain whose multiplier gives the caster nothing is
- * a drain, one that gives is a leech, its extra amount the given part [гип.: the handler's subevent is
+ * a drain, one that gives is a leech, its extra amount the given part [hyp.: the handler's subevent is
  * chosen by its caller, which was not read].
  */
 export function drainEntries(caster: bigint, target: bigint, spellId: number, amount: number, powerType: number,

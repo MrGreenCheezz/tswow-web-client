@@ -123,7 +123,7 @@ test("ZONE_CHANGED_NEW_AREA shows the zone and sub-zone banners in the zone's Pv
       boot.pump.fire("ZONE_CHANGED_NEW_AREA");
       assert.deepEqual(lua(boot, "return ZoneTextString:GetText(), SubZoneTextString:GetText(), ZoneTextFrame:IsShown(), SubZoneTextFrame:IsShown()", 4),
         [CANNED_MINIMAP_ZONE.zoneText, CANNED_MINIMAP_ZONE.subZoneText, true, true]);
-      // The canned zone is friendly territory: green, and «(Под контролем …)» under the name.
+      // The canned zone is friendly territory: green, and «(Под контролем …)» (controlled by …) under the name.
       assert.deepEqual(color(boot, "ZoneTextString"), [0.1, 1, 0.1]);
       assert.deepEqual(color(boot, "SubZoneTextString"), [0.1, 1, 0.1]);
       assert.equal(lua(boot, "return PVPInfoTextString:GetText()")[0],

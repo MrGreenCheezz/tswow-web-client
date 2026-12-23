@@ -2,11 +2,11 @@
  * 12.10 — the password of the remembered account, kept in this browser per gateway.
  *
  * Not the original's behaviour: Wow.exe keeps the account name in Config.wtf and never the password
- * (10.07, `GlueCVarStore`). The owner's decision of 12.10 («стоит сохранять пароль») adds it on top of
+ * (10.07, `GlueCVarStore`). The owner's decision of 12.10 ("the password should be saved") adds it on top of
  * the stock flow without touching the corpus' Lua:
  *
- * - it is remembered only when the stock «Запомнить учетную запись» box asks to remember the account
- *   (`AccountLogin_Login` calls `SetSavedAccountName(name)` right after `DefaultServerLogin`), and only
+ * - it is remembered only when the stock «Запомнить учетную запись» (remember the account) box asks to remember the
+ *   account (`AccountLogin_Login` calls `SetSavedAccountName(name)` right after `DefaultServerLogin`), and only
  *   once that login has been accepted — a mistyped password is never stored;
  * - it is forgotten when the box is cleared or the name is changed (`SetSavedAccountName("")`, which
  *   the account field's OnTextChanged calls), and when the server refuses it;

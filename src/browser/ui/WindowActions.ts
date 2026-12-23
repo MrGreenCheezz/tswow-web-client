@@ -11,7 +11,7 @@
  *   thirty-two closures written out by hand, each converting its own arguments; a name that is not
  *   in it is refused by `WindowSchema` when the file loads, before a button is ever drawn.
  *
- *   Measured while writing this table: **five of the thirty-two names М4 wrote down did not exist
+ *   Measured while writing this table: **five of the thirty-two names M-4 wrote down did not exist
  *   on `WorldClient.prototype` at all** — `sellItem` is called `sellToVendor`, `castSpellByName`
  *   and `useItemByName` resolve a name to an id and then call `castSpell`/`useItem`, and `setFocus`
  *   and `interact` are client verbs with no single method behind them. The table says which method
@@ -79,7 +79,7 @@ export interface WindowActionHost {
   readonly focusTarget?: (() => void) | undefined;
   /** The interact verb, which picks between a door, a corpse and a conversation by what is targeted. */
   readonly interactWithTarget?: (() => void) | undefined;
-  /** Told about anything a press could not do. The loader collects these into the «Окна» pane. */
+  /** Told about anything a press could not do. The loader collects these into the "Windows" («Окна») pane. */
   readonly onProblem?: ((text: string) => void) | undefined;
 }
 
@@ -173,7 +173,7 @@ export const WINDOW_COMMAND_TABLE: Readonly<Record<WindowCommand, WindowCommandS
     },
   },
   castSpellByName: {
-    // The studio's «применить заклинание» carries a name a designer typed, so the id is looked up
+    // The studio's "cast a spell" («применить заклинание») carries a name a designer typed, so the id is looked up
     // in what this character actually knows — which is also the only list that can answer.
     world: "castSpell", usage: "castSpellByName(\"название\")",
     run: (args, host, world) => {
@@ -194,11 +194,11 @@ export const WINDOW_COMMAND_TABLE: Readonly<Record<WindowCommand, WindowCommandS
   selectTarget: {
     world: "selectTarget", usage: "selectTarget([guid])",
     run: (args, host, world) => {
-      // No argument at all is «снять цель» — `selectTarget(undefined)` is how the client clears its
-      // own selection, and a definition is allowed to ask for that. An argument that was written
+      // No argument at all is "clear the target" («снять цель») — `selectTarget(undefined)` is how the client clears
+      // its own selection, and a definition is allowed to ask for that. An argument that was written
       // and did not evaluate to a guid is a different thing entirely, and it used to be the same
       // one: `{row.guid}` on a repeated button arrived as `undefined` and *cleared* the player's
-      // target, reporting «Цель сброшена» as though that had been the point.
+      // target, reporting "Target cleared" («Цель сброшена») as though that had been the point.
       if (args.count === 0) {
         world.selectTarget(undefined);
         return;
@@ -264,7 +264,7 @@ export const WINDOW_COMMAND_TABLE: Readonly<Record<WindowCommand, WindowCommandS
     run: (args, _host, world) => world.destroyItem(args.number(0), args.number(1), args.number(2, 0)),
   },
   // `sellItem` is what a module author writes and `sellToVendor` is what the method is called. This
-  // one line is the reason the table is explicit: М4's list named a method that does not exist.
+  // one line is the reason the table is explicit: M-4's list named a method that does not exist.
   sellItem: {
     world: "sellToVendor", usage: "sellItem(<guid предмета>, [сколько])",
     run: (args, _host, world) => world.sellToVendor(args.guid(0) ?? 0n, args.number(1, 0)),
@@ -437,7 +437,7 @@ function runOne(
     case "open":
     case "close":
     case "toggle": {
-      // An empty `window` is this window, which is what the studio's «Закрыть» writes.
+      // An empty `window` is this window, which is what the studio's "Close" («Закрыть») writes.
       const id = action.window || context.window;
       const done = action.do === "open" ? host.registry.open(id)
         : action.do === "close" ? host.registry.close(id)
@@ -472,7 +472,7 @@ function runOne(
       return;
     }
     case "macro": {
-      // Line by line through the same door, so `/w Имя привет` in a macro is the same thing it is
+      // Line by line through the same door, so `/w Name hello` in a macro is the same thing it is
       // in the chat box — including the refusal of anything the whitelist does not carry.
       for (const line of macroLines(formatExpressionValue(value(action.body)))) host.chat?.(line);
       return;
@@ -507,13 +507,13 @@ function runOne(
       }
       const opcode = value(action.opcode);
       if (typeof opcode !== "number" || !Number.isInteger(opcode) || opcode < 1 || opcode > 0xffff) {
-        // The opcode may be an expression, so this is the first moment it is a number. М1 throws a
+        // The opcode may be an expression, so this is the first moment it is a number. M-1 throws a
         // `RangeError` on a bad one; saying it here names the window instead of the transport.
         host.onProblem?.(`${context.module}/${context.window}: опкод «${formatExpressionValue(opcode)}» — не целое от 1 до ${0xffff}`);
         return;
       }
       // Encoded through the codec rather than by hand, so the field types, the 10 229-byte ceiling
-      // and the refusal of an unsafe integer are the ones М2 already wrote.
+      // and the refusal of an unsafe integer are the ones M-2 already wrote.
       const message: CustomMessage = {
         name: `${context.module}/${context.window}`,
         opcode,
@@ -632,11 +632,11 @@ export function checkWindowActions(definition: ParsedWindow, context: WindowActi
 /**
  * The same checks over a patch's own widgets, plus the two questions only a patch raises.
  *
- * A patch has no window of its own, so `{do: "open", window: ""}` — the studio's «Закрыть», which
+ * A patch has no window of its own, so `{do: "open", window: ""}` — the studio's "Close" («Закрыть»), which
  * means "this window" — has nothing to name; and its `hide`/`class` entries have to be slots and
  * windows this client actually offers, or the file silently does nothing. That second check is the
  * reason the known names are in the message: a modder's first patch will misspell a slot, and
- * «такого слота нет» without the list of the ten that exist sends them to the source.
+ * «такого слота нет» (no such slot) without the list of the ten that exist sends them to the source.
  */
 export function checkWindowPatch(patch: ParsedPatch, context: WindowPatchCheck): string[] {
   return [

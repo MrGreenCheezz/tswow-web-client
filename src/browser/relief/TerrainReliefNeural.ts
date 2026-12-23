@@ -1,8 +1,8 @@
 import { TERRAIN_RELIEF_DEPTH, terrainReliefFromHeight, terrainReliefSize } from "./TerrainReliefDerive.js";
 
 /**
- * 25.10 (7.47, neural maps): «Нейросетевой объём» — the ground's relief from a neural network's height instead of the
- * layer's brightness.
+ * 25.10 (7.47, neural maps): "Neural volume" («Нейросетевой объём») — the ground's relief from a neural network's
+ * height instead of the layer's brightness.
  *
  * `tools/neural-relief.mjs` runs DeepBump over every published ground layer and the gateway serves the result as
  * `/terrain-relief/<layer id>.bin` (gateway/NeuralReliefRoute.ts). The height there is physical — texels of the
@@ -29,7 +29,7 @@ export const NEURAL_RELIEF_GAIN = 0.8;
 let wanted = false;
 let revision = 0;
 
-/** 25.10 (7.47): the renderer's «Нейросетевой объём» (WorldRenderer3D `setNeuralRelief`). */
+/** 25.10 (7.47): the renderer's "Neural volume" («Нейросетевой объём») (WorldRenderer3D `setNeuralRelief`). */
 export function setNeuralReliefWanted(value: boolean): boolean {
   if (value === wanted) return false;
   wanted = value;

@@ -352,7 +352,7 @@ test("PVP mount gate publishes the complete battleground page and disables no ta
     assert.equal(degraded.disabledTabs[0].enabled, false);
     assert.equal(boot.bridge.isVisible(degraded.disabledTabs[0]), false);
     // Without the battleground page stock cannot name a queue, so the status stays with the native
-    // «Войти в бой» row: BattlefieldFrame hears nothing and the popup owner leaves the entry alone.
+    // "Enter battle" («Войти в бой») row: BattlefieldFrame hears nothing and the popup owner leaves the entry alone.
     assert.deepEqual([...boot.bridge.getFrame("BattlefieldFrame").registeredEvents], [],
       "a degraded gate leaves BattlefieldFrame deaf");
     assert.equal(frameXmlPopupsBattlefieldEntryReady(boot.bridge), false);

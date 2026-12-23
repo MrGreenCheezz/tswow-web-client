@@ -160,7 +160,7 @@ test("microbutton contract closes UnitLevel/GetNetStats while the unsupported op
 });
 
 test("the stock Help micro button opens HelpFrame instead of printing /help", async () => {
-  // The owner's screenshot showed the native /help list («/chanlist …», «/duel …», «Эмоции (252)…»)
+  // The owner's screenshot showed the native /help list («/chanlist …», «/duel …», «Эмоции (252)…», the emotes)
   // in the stock chat after the red «?» was clicked: the adapter printed helpLines() line by line.
   // 13.09 (w2-mount): the production action map is the second argument of the mount's one adapter install.
   const mount = await familyFunction("worldMount", "mountFrameXmlVertical");

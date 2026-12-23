@@ -313,7 +313,7 @@ export async function createGatewayConfiguration(): Promise<{ options: GatewayOp
     // (`tools/dbc-memo.mjs`), and a fresh worker is the second guard.
     onDatasetChanged: () => assetWorkers.recycle(),
     // Only on a machine that has a client: without one there is nothing to list, and the gateway
-    // must then behave exactly as it did before Т7 — both spellings offered, the gendered one first.
+    // must then behave exactly as it did before T-7 — both spellings offered, the gendered one first.
     ...(clientDirectory === undefined ? {} : { listCharacterTextures }),
     // 05.10-11.01: transports' convex volumes (WMO MCVP) for `/vmap/gobject-volumes`; no client, no route.
     ...(clientDirectory === undefined ? {} : { readConvexVolumes }),

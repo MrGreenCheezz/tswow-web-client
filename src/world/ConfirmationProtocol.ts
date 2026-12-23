@@ -1,5 +1,5 @@
 /**
- * М1 «Серверное подтверждение»: the questions the server asks and then waits on — the innkeeper's
+ * M-1 "Server confirmation": the questions the server asks and then waits on — the innkeeper's
  * «make this place home?» (`SMSG_BINDER_CONFIRM`), the trainer's talent-reset quote
  * (`MSG_TALENT_WIPE_CONFIRM`) and the instance lock (`SMSG_INSTANCE_LOCK_WARNING_QUERY`) — as
  * `WorldClient` holds them until they are answered, and the rules the two answering surfaces share:

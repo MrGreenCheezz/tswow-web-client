@@ -321,7 +321,7 @@ export function renderWorkerResultSteps(): RenderWorkerResultSteps {
     },
     recordRendererFrame: (milliseconds) => {
       renderBenchmarkRuntime.recordRendererFrameCpu(milliseconds);
-      noteWorldFrameCpu(milliseconds); // 25.10 (12.14): the FPS line's «ЦП мира»
+      noteWorldFrameCpu(milliseconds); // 25.10 (12.14): the FPS line's "World CPU" («ЦП мира»)
     },
     acceptReports: acceptRendererReports,
     drainPortraits: (results) => {
@@ -491,8 +491,8 @@ function frame(now: number): void {
   updateMinimap(now);
   // The world map redraws only when the art it is waiting for lands, not every frame.
   updateWorldMap();
-  // Nor does the «Пакеты» pane: it returns on the first comparison unless the window is open, the
-  // pane is the one showing, and a counter moved since it was drawn. The «Окна» pane beside it is
+  // Nor does the "Packets" («Пакеты») pane: it returns on the first comparison unless the window is open, the
+  // pane is the one showing, and a counter moved since it was drawn. The "Windows" («Окна») pane beside it is
   // guarded the same way and on the same idea, except that the numbers it prints move every frame:
   // it is redrawn when the *set* of windows or their open/closed state changed, and not before.
   updateCustomPackets();
@@ -819,7 +819,7 @@ function frame(now: number): void {
         const rendererElapsed = renderer.results.rendererFrameMs;
         if (rendererElapsed !== undefined) {
           renderBenchmarkRuntime.recordRendererFrameCpu(rendererElapsed);
-          noteWorldFrameCpu(rendererElapsed); // 25.10 (12.14): the FPS line's «ЦП мира»
+          noteWorldFrameCpu(rendererElapsed); // 25.10 (12.14): the FPS line's "World CPU" («ЦП мира»)
         }
         acceptRendererReports(renderer.results);
       }
@@ -1057,7 +1057,10 @@ function formatSubmitDelta(delta: number): string {
  * sixty identical lines a second is not a log, it is a denial of service on the console — and the
  * counter is what tells a single hiccup apart from a frame that will now throw forever.
  */
-/** 25.10: «Ограничение кадров»; a skipped refresh leaves `lastFrame`, so the next frame's step covers it. */
+/**
+ * 25.10: "Frame rate limit" («Ограничение кадров»); a skipped refresh leaves `lastFrame`, so the next frame's step
+ * covers it.
+ */
 const frameLimiter = new FrameLimiter();
 
 export function animate(now: number): void {

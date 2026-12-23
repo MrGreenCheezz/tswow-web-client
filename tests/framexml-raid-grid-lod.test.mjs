@@ -4,7 +4,7 @@ import test, { after } from "node:test";
 // The real Blizzard_RaidUI from the client's MPQs, loaded on demand by the lazy owner the world mount
 // publishes (FrameXmlRaidLod.ts), over the vertical corpus and the canned social world: nothing at
 // boot or outside a raid, the first RAID_ROSTER_UPDATE loads it through the host (never stock's
-// UIParentLoadAddOn, which would show «Ошибка загрузки» while the files are on their way), the gate
+// UIParentLoadAddOn, which would show «Ошибка загрузки» (loading error) while the files are on their way), the gate
 // fills the grid with stock RaidFrame_Update, and stock keeps it current from there.
 
 function fakeDocument() {
@@ -199,7 +199,7 @@ for i = 14, MAX_RAID_CLASS_BUTTONS do CreateFrame("Button", "RaidClassButton" ..
   await boot.load();
   renderer.mount(boot.roots);
   assert.equal(installFrameXmlFriendsRoutes(boot, { toggle() {}, open() {} }), true);
-  // Every stock message() — UIParentLoadAddOn's «Ошибка загрузки» goes through it.
+  // Every stock message() — UIParentLoadAddOn's «Ошибка загрузки» (loading error) goes through it.
   lua(boot, `__raidMessages = {}
     local say = message
     message = function(text, ...) __raidMessages[#__raidMessages + 1] = tostring(text) return say(text, ...) end`, 0);
@@ -308,7 +308,7 @@ test("a ten-player raid at publish loads at once, fills two groups, and the grid
     // Group 1: the canned four and the player; group 2: five guildmates.
     assert.deepEqual(lua(boot, `return RaidGroup1Slot5.button, RaidGroup2Slot1.button, RaidGroup2Slot5.button,
       RaidGroup3Slot1.button`, 4), ["RaidGroupButton10", "RaidGroupButton5", "RaidGroupButton9", undefined]);
-    // Rank, role and loot icons from the wire flags; Дельта offline in grey.
+    // Rank, role and loot icons from the wire flags; «Дельта» offline in grey.
     assert.deepEqual(lua(boot, `return RaidGroupButton10RankTexture:GetTexture(), RaidGroupButton1RankTexture:GetTexture(),
       RaidGroupButton2RoleTexture:GetTexture(), RaidGroupButton6RoleTexture:GetTexture(),
       RaidGroupButton5LootTexture:GetTexture(), RaidGroupButton3Rank:IsShown()`, 6).map((value) =>
@@ -326,7 +326,7 @@ test("a ten-player raid at publish loads at once, fills two groups, and the grid
     assert.match(lua(boot, "return GameTooltipTextLeft1:GetText()")[0], /^Воин.*\(7\)/, "the class button's tooltip");
     assert.deepEqual(lua(boot, "return RaidFrameReadyCheckButton:IsShown(), RaidFrameRaidBrowserButton:IsShown()", 2),
       [true, true], "the leader's ready check");
-    // The roster follows: Сая leaves, then the raid disbands.
+    // The roster follows: «Сая» leaves, then the raid disbands.
     const group = seam.socialWorld.group;
     run.roster({ ...group, counter: group.counter + 1, members: group.members.slice(0, -1) });
     assert.equal(shownButtons(boot), "1=Альфа,2=Бета,3=Гамма,4=Дельта,5=Аэлинда,6=Хельга,7=Ивор,8=Прайм,9=Игрок");
@@ -363,7 +363,7 @@ test("a leader's drag asks the server with CMSG_GROUP_CHANGE_SUB_GROUP; what it 
     const errors = boot.errorCount;
     const world = seam.socialWorld;
     assert.equal(world.changeSubGroup, undefined, "the canned social world has no server to ask");
-    // No world to send through: stock moves Бета into group 3, the grid puts her back from the roster.
+    // No world to send through: stock moves «Бета» into group 3, the grid puts her back from the roster.
     drag(boot, "RaidGroupButton2", "RaidGroup3Slot1");
     assert.equal(anchor(boot, "RaidGroupButton2"), "TOPLEFT:RaidGroup1Slot2");
     assert.deepEqual(lua(boot, "return RaidGroup3Slot1.button, RaidGroup1Slot2.button, select(3, GetRaidRosterInfo(2))", 3),
@@ -375,7 +375,7 @@ test("a leader's drag asks the server with CMSG_GROUP_CHANGE_SUB_GROUP; what it 
     drag(boot, "RaidGroupButton2", "RaidGroup3Slot1");
     assert.deepEqual(sent, [["Бета", 2]]);
     assert.equal(anchor(boot, "RaidGroupButton2"), "TOPLEFT:RaidGroup3Slot1", "stock's own move, until the list comes");
-    // The server's SMSG_GROUP_LIST: RAID_ROSTER_UPDATE, and the grid draws Бета in group 3.
+    // The server's SMSG_GROUP_LIST: RAID_ROSTER_UPDATE, and the grid draws «Бета» in group 3.
     const group = world.group;
     run.roster({ ...group, counter: group.counter + 1, members: group.members.map((member) =>
       member.name === "Бета" ? { ...member, subGroup: 2 } : member) });
@@ -383,7 +383,7 @@ test("a leader's drag asks the server with CMSG_GROUP_CHANGE_SUB_GROUP; what it 
     assert.equal(anchor(boot, "RaidGroupButton2"), "TOPLEFT:RaidGroup3Slot1");
 
     // Onto a member: SwapRaidSubgroup, which TrinityCore 3.3.5 does not handle. Nothing is sent and
-    // Альфа stays in group 1; so does Хельга, whose slot she was dropped on.
+    // «Альфа» stays in group 1; so does «Хельга», whose slot she was dropped on.
     drag(boot, "RaidGroupButton1", "RaidGroup2Slot2");
     assert.deepEqual(sent, [["Бета", 2]]);
     assert.equal(anchor(boot, "RaidGroupButton1"), "TOPLEFT:RaidGroup1Slot1");
@@ -425,7 +425,7 @@ test("a failed load stays silent: no dialog, RaidFrame as it was, and no second 
     run.roster({ ...group, counter: group.counter + 1, members: group.members.slice(0, -1) });
     await settle(() => false, 5);
     assert.equal(run.addonReads().length, reads, "demoted for good: nothing is read again");
-    assert.equal(run.messages(), "", "no «Ошибка загрузки» dialog");
+    assert.equal(run.messages(), "", "no «Ошибка загрузки» (loading error) dialog");
     assert.equal(boot.errorCount, errors, `no Lua error: ${boot.vm.errors.slice(-3).join(" | ")}`);
     assert.match(run.warnings.join("\n"), /Blizzard_RaidUI/);
     assert.equal(frameXmlRaidGridGate(seam, boot, run.renderer), undefined, "and the gate has nothing to pass");
@@ -460,7 +460,7 @@ test("a grid that fails its gate is taken back: RaidFrame's own handlers return 
     run.roster({ ...group, counter: group.counter + 1, members: group.members.slice(0, -1) });
     lua(boot, "RaidFrame_Update()", 0);
     assert.equal(boot.errorCount, errors, `the broken grid is not reached again: ${boot.vm.errors.slice(-2).join(" | ")}`);
-    assert.equal(run.messages(), "", "no «Ошибка загрузки» dialog");
+    assert.equal(run.messages(), "", "no «Ошибка загрузки» (loading error) dialog");
     assert.deepEqual(lua(boot, "return RaidGroup1:IsShown(), RaidGroupButton1:IsShown()", 2), [false, false]);
   } finally {
     run.close();

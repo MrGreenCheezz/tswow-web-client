@@ -3,10 +3,10 @@
  * as the `/texture`, `/terrain-layer` and `/visual/texture` routes serve them.
  *
  * A request that carries `hd=<generation>` (the browser adds it only for the paths of a set, and only with the
- * enhanced setting «Чёткие текстуры эффектов» / «Чёткие текстуры мира» on) is answered from a set when that set holds
- * the texture and the entry's source stamp still matches the client — otherwise with the original, exactly as
- * without `hd`. The faithful and comparison profiles never send `hd`, so they are never served anything but the
- * originals.
+ * enhanced setting "Sharp effect textures" («Чёткие текстуры эффектов») / "Sharp world textures" («Чёткие текстуры
+ * мира») on) is answered from a set when that set holds the texture and the entry's source stamp still matches the
+ * client — otherwise with the original, exactly as without `hd`. The faithful and comparison profiles never send `hd`,
+ * so they are never served anything but the originals.
  *
  * - Effects (`/texture?path=…&hd=`): `<directory>/<set>/<id>.png` with `id` = sha1(`hd-texture-v1\0<path>`), the
  *   same name the tool writes, from any set but `world`. The file name is computed here from the validated path;

@@ -2,9 +2,9 @@
  * The ownership seam between the stock Video/Audio/Interface options frames and the native settings
  * window.
  *
- * GameMenuFrame's «Изображение», «Звук» and «Интерфейс» (FrameXmlGameMenuOwner.ts), `/settings` and
- * the native menu's «Настройки» (SettingsWindow.toggleSettingsWindow) ask here first. While nothing is
- * published, or once the lazy owner has failed its load or gate, every function answers false and
+ * GameMenuFrame's «Изображение» (video), «Звук» (sound) and «Интерфейс» (interface) (FrameXmlGameMenuOwner.ts),
+ * `/settings` and the native menu's "Settings" («Настройки») (SettingsWindow.toggleSettingsWindow) ask here first.
+ * While nothing is published, or once the lazy owner has failed its load or gate, every function answers false and
  * the caller opens the native window instead.
  */
 

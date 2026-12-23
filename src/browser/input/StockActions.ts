@@ -1,5 +1,5 @@
 /**
- * The stock commands this client answers beyond its original table (WORK_PLAN 3.11, М-A5-3).
+ * The stock commands this client answers beyond its original table (WORK_PLAN 3.11, M-A5-3).
  *
  * Bindings.xml of build 12340 has 275 commands; the native table (`CORE_ACTIONS` in Bindings.ts)
  * answered 99 of them. Each row here is one more: the WebClient action name, the Bindings.xml
@@ -74,7 +74,7 @@ export const STOCK_ACTIONS = [
 
   { action: "toggleBackpack", command: "TOGGLEBACKPACK", group: "Интерфейс", label: "Рюкзак" },
   // Bindings.xml: TOGGLEBAG1 is ToggleBag(4) … TOGGLEBAG4 is ToggleBag(1) — F8 opens the fourth
-  // container; the labels are the stock BINDING_NAME_TOGGLEBAGn («Сумка 1» for TOGGLEBAG1).
+  // container; the labels are the stock BINDING_NAME_TOGGLEBAGn («Сумка 1», bag 1, for TOGGLEBAG1).
   { action: "toggleBag1", command: "TOGGLEBAG1", group: "Интерфейс", label: "Сумка 1" },
   { action: "toggleBag2", command: "TOGGLEBAG2", group: "Интерфейс", label: "Сумка 2" },
   { action: "toggleBag3", command: "TOGGLEBAG3", group: "Интерфейс", label: "Сумка 3" },
@@ -128,7 +128,7 @@ export const STOCK_ACTIONS = [
   { action: "vehicleCameraZoomIn", command: "VEHICLECAMERAZOOMIN", group: "Управление транспортом", label: "Приближение камеры" },
   { action: "vehicleCameraZoomOut", command: "VEHICLECAMERAZOOMOUT", group: "Управление транспортом", label: "Отдаление камеры" },
 
-  // DEC-B 3.11: Bindings.xml's CAMERA section (BINDING_HEADER_CAMERA «Обзор», BINDING_NAME_*); verbs over
+  // DEC-B 3.11: Bindings.xml's CAMERA section (BINDING_HEADER_CAMERA «Обзор», view; BINDING_NAME_*); verbs over
   // game/CameraViews.ts. DefaultBindings.wtf gives End to NEXTVIEW and Home to PREVVIEW and nothing to the
   // rest. CAMERAZOOMIN/OUT are the wheel's (MOUSEWHEELUP/DOWN), which the table does not hold.
   { action: "nextView", command: "NEXTVIEW", group: "Обзор", label: "Следующий ракурс" }, // DEC-B 3.11

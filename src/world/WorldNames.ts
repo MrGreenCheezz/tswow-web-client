@@ -1,5 +1,5 @@
 /**
- * М-A4-4: where the world layer finds a name for an id it has to print.
+ * M-A4-4: where the world layer finds a name for an id it has to print.
  *
  * `WorldClient` writes the texts that carry spell, zone, map and item ids, and it has no DBC client
  * of its own: those live in the browser. So the browser hands it synchronous lookups
@@ -22,8 +22,8 @@ export interface WorldNameSources {
 export type WorldNameKind = "spell" | "area" | "map" | "dungeon" | "item" | "quest";
 
 /**
- * What a text says in place of a name it does not have. Words for the thing, not its id: «зона»,
- * not «зона 3905». These are this client's own words; the stock strings have none for "unknown".
+ * What a text says in place of a name it does not have. Words for the thing, not its id: «зона» (zone),
+ * not «зона 3905» (zone 3905). These are this client's own words; the stock strings have none for "unknown".
  */
 export const WORLD_NAME_FALLBACKS: Readonly<Record<WorldNameKind, string>> = {
   spell: "заклинание",

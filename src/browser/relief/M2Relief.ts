@@ -19,7 +19,7 @@ import {
 } from "../models/Wvm.js";
 
 /**
- * 23.10 (7.47 stage 3): «Объём предметов» — the buildings' relief (stage 2) on the world's M2
+ * 23.10 (7.47 stage 3): "Object volume" («Объём предметов») — the buildings' relief (stage 2) on the world's M2
  * doodads: rocks and cliffs, tree trunks, fences, barrels, crates, carts, statues, furniture.
  *
  * Which batches. Decided by what the batch is, never by its file name (stage 2 found name lists
@@ -31,7 +31,7 @@ import {
  * must then clear the buildings' floor (`WMO_RELIEF_MIN_CONTRAST`), answered by the relief worker:
  * a flat texture gets no map and stays as drawn. Units (characters, creatures, items, mounts) never
  * ask: only the renderer's scenery builds set {@link M2ReliefBuild} (`WorldRenderer3D.#wvmNode`).
- * Over the bench cache (Elwynn, Goldshire, Stormwind, Durotar; `docs/WORK_PLAN.ru.md` 7.47) the rule
+ * Over the bench cache (Elwynn, Goldshire, Stormwind, Durotar; `docs/WORK_PLAN.md` 7.47) the rule
  * admits 51–78 % of the doodads' drawn triangles.
  *
  * How. The stage-2 program (`ReliefShader.ts`) with this stage's {@link M2_RELIEF_LOOK}: the depth is
@@ -203,7 +203,7 @@ export function installM2ReliefShape(material: THREE.Material, url: string, slot
     previousCompile.call(material, shader, renderer);
     shader.uniforms["wmoRelief"] = binding.relief;
     shader.uniforms["wmoReliefOn"] = binding.on;
-    shader.uniforms[RELIEF_STRENGTH_UNIFORM] = RELIEF_STRENGTH; // 24.10 (7.47): «Сила объёма», one value for every program
+    shader.uniforms[RELIEF_STRENGTH_UNIFORM] = RELIEF_STRENGTH; // 24.10 (7.47): "Volume strength" («Сила объёма»), one value for every program
     injectReliefShape(shader, M2_CHUNKS, lit);
   };
   const key = `${previousKey}|${M2_RELIEF_MARKER}`;

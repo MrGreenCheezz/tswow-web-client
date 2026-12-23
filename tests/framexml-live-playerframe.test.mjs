@@ -6,7 +6,7 @@ import test from "node:test";
 const CAST_SUBSCRIBERS = 2;
 // seam-sweep: the combat log's SPELL_CAST_START entries no longer hear the bar's SPELL_CAST_START — since
 // 3.01-castlog they come from the bus event SPELL_START (the whole SMSG_SPELL_START, Wow.exe 0x00806700 →
-// 0x00805330 → 0x006fbe50 → 0x00751920; WORK_PLAN 3.01, «03.10, линия stock-small (`3.01-castlog`)»), so
+// 0x00805330 → 0x006fbe50 → 0x00751920; WORK_PLAN 3.01, "03.10, line stock-small (`3.01-castlog`)"), so
 // SPELL_CAST_START has the two bar subscribers and SPELL_START the combat log's one.
 const CAST_START_SUBSCRIBERS = CAST_SUBSCRIBERS;
 // 2.05 (13.10): and the own cast's ACTIONBAR_UPDATE_STATE + CURRENT_SPELL_CAST_CHANGED (FrameXmlOwnCastChanges.ts).

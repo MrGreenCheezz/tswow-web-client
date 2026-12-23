@@ -6,7 +6,7 @@
 // Three tables carry it:
 // * `ItemSubClass` rows of class 2 — `WeaponParrySeq`, `WeaponReadySeq`, `WeaponAttackSeq`,
 //   `WeaponSwingSize` (tools/dbd/ItemSubClass.dbd, generated layout). The seq columns are small enums
-//   decoded against the subclasses in docs/implementation/line-A7a.ru.md A7-M3.
+//   decoded against the subclasses in docs/implementation/line-A7a.md A7-M3.
 // * `AttackAnimKits` — the swing variants per weapon subclass and hand: ID, ItemSubclass,
 //   AttackAnimType, a flag (1/2/4, meaning not established) and an off-hand marker. No `.dbd` and no
 //   TrinityCore format (the core never loads it); the layout is the WDBC header — 5 fields, 20 bytes

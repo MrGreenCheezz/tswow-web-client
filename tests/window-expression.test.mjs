@@ -28,7 +28,7 @@ const ast = (source) => {
 
 const value = (source, scope = {}, helpers = undefined) => evaluate(ast(source), scope, helpers);
 
-/** One frozen snapshot of the published view, in the shape М6 will publish. */
+/** One frozen snapshot of the published view, in the shape M-6 will publish. */
 const SNAPSHOT = Object.freeze({
   player: Object.freeze({
     name: "Тестер", level: 42, health: 3140, maxHealth: 4200, power: 900, maxPower: 1200,
@@ -39,7 +39,7 @@ const SNAPSHOT = Object.freeze({
   world: Object.freeze({ zone: "Элвиннский лес", subzone: "", clock: "12:30", inGroup: false, inRaid: false, inInstance: false }),
   party: [{ name: "Первый", health: 100 }, { name: "Второй", health: 40 }],
   // Both kinds of input, because `state.<id>` is a contract and the contract has two halves: a box
-  // marked «только числа» publishes a number, any other publishes its text (`EditBoxWidget.
+  // marked "numbers only" («только числа») publishes a number, any other publishes its text (`EditBoxWidget.
   // stateKind` in WindowSchema.ts). `input-1` here is a text box; `qty` is a numeric one.
   state: Object.freeze({ "input-1": "17", qty: 17 }),
 });
@@ -165,7 +165,7 @@ test("a comparison cannot be chained, because a chained one could never be true"
 
 test("and and or hand back the operand, not a boolean, so `a or b` is a fallback", () => {
   // The `zone` binding is `world.subzone or world.zone`, which only works because `or` returns the
-  // value it chose. A boolean here would print "да" where the zone should be.
+  // value it chose. A boolean here would print «да» (yes) where the zone should be.
   assert.equal(value("world.subzone or world.zone", SNAPSHOT), "Элвиннский лес");
   assert.equal(value("world.subzone or world.zone", { world: { subzone: "Гоблинская пристань", zone: "Дуротар" } }), "Гоблинская пристань");
   assert.equal(value("player.name and player.level", SNAPSHOT), 42);
@@ -381,7 +381,7 @@ test("a path can be built from parts an expression could not spell", () => {
   assert.deepEqual(JSON.parse(JSON.stringify(node)), node);
   assert.equal(evaluate(node, SNAPSHOT), "17");
   // And the half of the contract that lets a comparison work at all: ordering "17" against 10 has
-  // no answer here, which is why a box a packet or a condition reads is marked «только числа».
+  // no answer here, which is why a box a packet or a condition reads is marked "numbers only" («только числа»).
   assert.equal(value('state["input-1"] > 10', SNAPSHOT), undefined);
   assert.equal(value("state.qty > 10", SNAPSHOT), true);
   assert.deepEqual(literalNode(5), { node: "number", value: 5 });
@@ -420,7 +420,7 @@ test("expressionRoots names every view an expression reads", () => {
  * it exists to catch — re-parsing the source on every evaluation measures **42.7 ms** for this same
  * loop standalone (5.55 ms without the re-parse), and more than that in parallel.
  *
- * 10,000 is the shape of the real load: the binding pass runs once a frame (М5), and a screen full
+ * 10,000 is the shape of the real load: the binding pass runs once a frame (M-5), and a screen full
  * of module windows is on the order of a hundred bound values, so this is roughly a hundred frames
  * of the worst case in one go.
  */

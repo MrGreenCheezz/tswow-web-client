@@ -198,7 +198,7 @@ export function putMacro(macros: readonly Macro[], macro: Macro): Macro[] {
 }
 
 /**
- * What the native window's «Сохранить» writes: the name and body typed there, in its slot. The icon
+ * What the native window's "Save" («Сохранить») writes: the name and body typed there, in its slot. The icon
  * is the stock window's to choose (the native one has no picker), so a save here keeps it.
  */
 export function nativeMacroEdit(existing: Macro | undefined, index: number, name: string, body: string): Macro {

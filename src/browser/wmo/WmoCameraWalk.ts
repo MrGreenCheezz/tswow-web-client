@@ -2,7 +2,7 @@
  * 02.11: which groups of a building the camera sees, by the rule recorded from Wow.exe 12340.
  *
  * Every draw call of the stock client was recorded on 145 cameras (137 over Stormwind, 8 over Silvermoon) and matched
- * to the WMOs' own batches; docs/implementation/wmo-camera-walk.ru.md has the numbers. What fits all of it:
+ * to the WMOs' own batches; docs/implementation/wmo-camera-walk.md has the numbers. What fits all of it:
  *
  * - The camera's group is the nearest surface straight below it, of any slope, however far down
  *   (`CollisionSource.staticWmoSurfaceState`). 127 of 128 frames with a verdict; "a room's box holds the camera", which
@@ -22,7 +22,7 @@
  * the walk enters rooms only; the outside is walked from what the doors' views show.
  *
  * 7.53: from a room the outside world is drawn exactly when the walk reaches an outdoor group on screen (70 of 71 room
- * frames, docs/implementation/wmo-camera-walk.ru.md): a door in view brings terrain back, the same room with its back to
+ * frames, docs/implementation/wmo-camera-walk.md): a door in view brings terrain back, the same room with its back to
  * the door draws none. Which of its chunks then is not settled; WebClient draws the world as usual in that case.
  */
 

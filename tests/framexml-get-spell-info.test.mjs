@@ -67,8 +67,8 @@ test("GetSpellInfo(index, \"pet\") is the pet book's spell, GetSpellCooldown(id)
 });
 
 // 3.43 (15.11): with a player, the cost function's answer and the range pair (Wow.exe 0x00540a30). 755 «Канал
-// здоровья» rank 1 (dataset row: PowerType -2, ManaCost 11, ManaPerSecond 5, BaseLevel 12) is a funnel: the
-// per-second part replaces the cost and isFunnel is true; 6950 «Волшебный огонь» (15 + 2 a level from 1) is not.
+// здоровья» (Health Funnel) rank 1 (dataset row: PowerType -2, ManaCost 11, ManaPerSecond 5, BaseLevel 12) is a funnel: the
+// per-second part replaces the cost and isFunnel is true; 6950 «Волшебный огонь» (Faerie Fire) (15 + 2 a level from 1) is not.
 test("GetSpellInfo answers the cost function's cost, isFunnel and powerType with a player", async () => {
   const { frameXmlSpellInfo } = await import("../dist/code/browser/framexml/spells/FrameXmlSpellInfo.js");
   const context = { player: { slot: () => undefined, basePower: () => 1000 }, caster: { level: () => 80 } };

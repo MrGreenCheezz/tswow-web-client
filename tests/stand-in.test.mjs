@@ -95,12 +95,12 @@ test("the diagnostics window has the two boxes the capsule counter writes into",
   assert.ok(diagnostics[0].includes('id="capsule-reasons"'));
 });
 
-test("П1 a unit standing in the look it has already left is counted, and counted apart", () => {
+test("P-1 a unit standing in the look it has already left is counted, and counted apart", () => {
   // The ledger's guard used to be `unit.body !== undefined`, and `#clearUnitNode` drops `body` the
   // first time a real model goes in — so a unit that has ever worn a model could never be written
   // down again. That is exactly the shapeshift fault: DISPLAYID moves, the new record has not come
   // back, and the player stands there as the thing they were a moment ago. The frame reported
-  // «капсул: ни одной» while the druid was still a night elf.
+  // "capsules: none" («капсул: ни одной») while the druid was still a night elf.
   const ledger = new StandInLedger();
   ledger.begin();
   ledger.note(1n, 21935, "artifact", "Creature\\Murloc\\Murloc.m2");
@@ -111,7 +111,7 @@ test("П1 a unit standing in the look it has already left is counted, and counte
   assert.equal(report.total, 1, "one pill, and the two druids are not pills");
   assert.equal(report.stale, 2);
   assert.deepEqual(report.byReason, { display: 0, appearance: 0, artifact: 1, atlas: 0, template: 0, queued: 0 },
-    "the reason breakdown stays a breakdown of the capsules, so «капсул: N» keeps meaning N pills");
+    "the reason breakdown stays a breakdown of the capsules, so 'capsules: N' («капсул: N») keeps meaning N pills");
   // Two samples, not one: the same display failing the same way is one fact per thing worn.
   assert.deepEqual(report.samples.map((sample) => [sample.displayId, sample.wearing]),
     [[21935, "capsule"], [2281, "model"]]);
@@ -129,11 +129,11 @@ test("П1 a unit standing in the look it has already left is counted, and counte
   assert.equal(standInSummary(ledger.report()), "Капсул: ни одной — все юниты в своих моделях.");
 });
 
-test("П1 a wave of stale models cannot push the capsules out of the sample list", () => {
+test("P-1 a wave of stale models cannot push the capsules out of the sample list", () => {
   // The second column shared the one sample list and the one limit, and `note` is called in unit
   // order — so a frame that met its stale models first filled all eight places with them. Measured
   // on the built `dist` before the fix: eight stale notes on eight display ids and then one
-  // capsule printed «Капсул: 1 · модель не пришла 1 · в прежней модели: 8» over eight rows of
+  // capsule printed "Capsules: 1 · model did not arrive 1 · in the previous model: 8" over eight rows of
   // which none was the capsule, losing display 21935 — the one address the ledger exists to name.
   const ledger = new StandInLedger();
   ledger.begin();
@@ -180,7 +180,7 @@ test("П1 a wave of stale models cannot push the capsules out of the sample list
   assert.equal(both.stale, STAND_IN_SAMPLE_LIMIT);
 });
 
-test("П1 the renderer writes a reason down whether or not the capsule is still there", async () => {
+test("P-1 the renderer writes a reason down whether or not the capsule is still there", async () => {
   // The renderer half of the same fix, and it can only be read off the source: `#drawUnit` needs a
   // WebGL context and a scene graph. The claim is narrow — the note is no longer gated on the
   // capsule mesh existing, and which of the two the unit is wearing goes out with it.

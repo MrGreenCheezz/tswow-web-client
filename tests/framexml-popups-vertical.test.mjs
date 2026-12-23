@@ -425,7 +425,7 @@ test("CAMP counts the server's twenty seconds from the grant and cancels through
   }
 });
 
-test("QUIT: Quit() counts the same twenty seconds; «Выйти сейчас» is ForceQuit, «Отмена» CancelLogout", withClient, async () => {
+test("QUIT: Quit() counts the same twenty seconds; «Выйти сейчас» (Exit Now) is ForceQuit, «Отмена» (Cancel) CancelLogout", withClient, async () => {
   const { boot, world, model, clock } = await published();
   let asked = 0;
   boot.vm.registerGlobal("CancelLogout", () => { asked += 1; return []; });
@@ -447,7 +447,7 @@ test("QUIT: Quit() counts the same twenty seconds; «Выйти сейчас» i
     world.quit();
     model.tick();
     click(boot, "QUIT", 2);
-    assert.equal(asked, 1, "Отмена: QUIT's OnHide asks CancelLogout (StaticPopup.lua:1504)");
+    assert.equal(asked, 1, "Cancel: QUIT's OnHide asks CancelLogout (StaticPopup.lua:1504)");
     assert.equal(world.calls.length, 1);
     world.cancelCamp();
     model.tick();
@@ -670,7 +670,7 @@ test("CONFIRM_BINDER names the place, binds once, sends nothing on Cancel and cl
     model.tick();
     click(boot, "CONFIRM_BINDER", 2);
     assert.deepEqual(visible(boot), []);
-    assert.equal(world.calls.length, 1, "Отмена sends nothing: the old home stays");
+    assert.equal(world.calls.length, 1, "Cancel sends nothing: the old home stays");
     world.binder();
     model.tick();
     world.npcInRange = false;
@@ -746,7 +746,7 @@ test("CONFIRM_TALENT_WIPE is never fired while Blizzard_TalentUI is not loaded: 
     advance(boot, clock, model, 2);
     assert.deepEqual(visible(boot), []);
     assert.equal(frameXmlPopupsLeftToNative(world.talentWipeConfirm), true);
-    assert.equal(loadError(), "", "no «Ошибка загрузки (Blizzard_TalentUI)»");
+    assert.equal(loadError(), "", "no «Ошибка загрузки (Blizzard_TalentUI)» (loading error)");
     assert.equal(boot.errorCount, before);
     assert.deepEqual(world.calls, []);
     // The hazard itself, through the same path: a host claiming the add-on is loaded when it is not.
@@ -776,7 +776,7 @@ test("INSTANCE_LOCK counts what is left of the server's minute, names the dungeo
     assert.match(visible(boot)[0], /Крепость Утгард.*39/s, "its own lockTimeleft keeps counting down");
     click(boot, "INSTANCE_LOCK", 2);
     lua(boot, "RespondInstanceLock(true)", 0);
-    assert.deepEqual(world.calls, [{ kind: "instanceLock", accept: false }], "«Покинуть подземелье»: one CMSG_INSTANCE_LOCK_RESPONSE 0");
+    assert.deepEqual(world.calls, [{ kind: "instanceLock", accept: false }], "«Покинуть подземелье» (Leave Instance): one CMSG_INSTANCE_LOCK_RESPONSE 0");
     model.tick();
     assert.deepEqual(visible(boot), []);
     world.lockWarning(60_000, 0b1, 574, 0);

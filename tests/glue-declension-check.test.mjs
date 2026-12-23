@@ -3,7 +3,7 @@ import test from "node:test";
 
 // 1.19 (15.11, lane misc8): the client's own check of a declined form (Wow.exe 0x4d9a40 → 0x6b0fc0 → 0x76dd90):
 // the name walk with the profane and chat lists (not the reserved one) and five letters more, then 0x76e390 —
-// the form begins with the name's stem (0x76de70, a fleeting е/о/ё cut off) and adds fewer than six letters.
+// the form begins with the name's stem (0x76de70, a fleeting «е»/«о»/«ё» cut off) and adds fewer than six letters.
 const { checkDeclinedName, glueDeclensionStem, glueDeclensionMatchesName } =
   await import("../dist/code/browser/glue/GlueDeclensionCheck.js");
 const { RESPONSE_CODES } = await import("../dist/code/generated/responseCodes.js");

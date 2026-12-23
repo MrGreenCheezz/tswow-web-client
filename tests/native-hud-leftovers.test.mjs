@@ -1,5 +1,5 @@
 // 4.18: once the stock interface is up, nothing of the old one stays on screen. The owner's snapshot showed
-// ⚔ «Начать атаку» beside the stock PlayerFrame.
+// "⚔ Start attack" («Начать атаку») beside the stock PlayerFrame.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";

@@ -9,7 +9,7 @@
 //    in bear form is still type 4, so the bear was handed a night elf's textures and geosets; and
 //    because `Unit::SetDisplayId` rewrites the gender byte along with the model
 //    (`creature_model_info`), the appearance key changed on every shift, missed the cache, went to
-//    the network, and returned undefined until it came back — which is what «модель не меняется»
+//    the network, and returned undefined until it came back — which is what "the model does not change"
 //    looked like on the screen. `UNIT_FIELD_NATIVEDISPLAYID` is PUBLIC and the server writes it
 //    once, in `Player::InitDisplayIds`, so «this player is not in their own body» is readable here
 //    for free.
@@ -124,7 +124,7 @@ const BEAR_FORM = 2281;
 /**
  * A record shaped the way `isMetadata` demands, so the client accepts it off the wire.
  *
- * `mountHeight` is part of that shape from П2 on: 917 of the 1,331 rows of `CreatureModelData`
+ * `mountHeight` is part of that shape from P-2 on: 917 of the 1,331 rows of `CreatureModelData`
  * carry a zero here and it is a real answer, so the guard checks the number and not its sign.
  */
 function record(id, model, appearance, mountHeight = 0) {
@@ -166,7 +166,7 @@ function models(records, attached = []) {
   return asked;
 }
 
-test("Ж0 a shapeshifted player wears the form's own record, not the character's face", () => {
+test("ZH-0 a shapeshifted player wears the form's own record, not the character's face", () => {
   const records = new Map([
     [BEAR_FORM, record(BEAR_FORM, "Creature\\Bear\\Bear.m2")],
     [NIGHT_ELF_FEMALE, record(NIGHT_ELF_FEMALE, "Character\\NightElf\\Female\\NightElfFemale.m2")],
@@ -179,7 +179,7 @@ test("Ж0 a shapeshifted player wears the form's own record, not the character's
   assert.deepEqual(asked, [], "and no appearance is composed, so nothing waits on the network");
 });
 
-test("Ж0 a polymorph into another race keeps the appearance the gateway baked", () => {
+test("ZH-0 a polymorph into another race keeps the appearance the gateway baked", () => {
   // The guard is worth more than it looks: the gateway puts a baked appearance on every display
   // record whose model lives under `Character\` (`CreatureModelMetadata.ts:103-105` →
   // `CharacterAppearance.forModel`), which is what a polymorph into another race is. Overwriting
@@ -194,7 +194,7 @@ test("Ж0 a polymorph into another race keeps the appearance the gateway baked",
   assert.deepEqual(asked, []);
 });
 
-test("Ж0 a player in their own body is still dressed from their own bytes", () => {
+test("ZH-0 a player in their own body is still dressed from their own bytes", () => {
   // The regression half. Nothing about the ordinary case may change: a character standing in their
   // own skin still has skin, face, hair and armour resolved from the update fields.
   const records = new Map([[NIGHT_ELF_FEMALE, record(NIGHT_ELF_FEMALE, "Character\\NightElf\\Female\\NightElfFemale.m2")]]);
@@ -212,11 +212,11 @@ test("Ж0 a player in their own body is still dressed from their own bytes", () 
   assert.equal(silent.appearance?.race, 4);
 });
 
-test("Ж0 a creature model batch that failed is asked for again, three times, then left alone", async () => {
+test("ZH-0 a creature model batch that failed is asked for again, three times, then left alone", async () => {
   // Before this the ids went into `#requested` before the fetch and never came out: one 500 from a
   // gateway still building its index and `get(2281)` answered undefined for the life of the tab, so
   // `unitModel` did too — and `#drawUnit` leaves the node alone when it gets undefined, which is
-  // precisely «превращение не наступает вообще». Same ladder as a texture and a look.
+  // precisely "the transformation does not happen at all". Same ladder as a texture and a look.
   const asked = [];
   let answer = { ok: false, status: 500 };
   const original = globalThis.fetch;
@@ -274,7 +274,7 @@ test("Ж0 a creature model batch that failed is asked for again, three times, th
 });
 
 /* ---------------------------------------------------------------------------------------------
- * П1 — what was left once the guard and the retry ladder were in
+ * P-1 — what was left once the guard and the retry ladder were in
  * ------------------------------------------------------------------------------------------- */
 
 /**
@@ -296,8 +296,8 @@ function drawn(appearance, submeshes) {
   return { geosets: kept.length, triangles: kept.reduce((sum, submesh) => sum + submesh.triangles, 0) };
 }
 
-test("П1 a form model draws every geoset it authored, and the player's list would take two away", () => {
-  // The Ж0.3 guard is what makes this true, and this is the half of it that is geometry rather
+test("P-1 a form model draws every geoset it authored, and the player's list would take two away", () => {
+  // The ZH-0.3 guard is what makes this true, and this is the half of it that is geometry rather
   // than texture: pasting the character's own appearance onto the form's record does not merely
   // paint a night elf on it, it hands `unitGeosets` an explicit list, and an explicit list hides
   // everything not on it. Measured over the client's own files: SpiritOfRedemption 1 381 triangles
@@ -334,11 +334,11 @@ test("П1 a form model draws every geoset it authored, and the player's list wou
   game.creatureModels = undefined;
 });
 
-test("П1 a shapeshifted player has no equipment to hang, and a shield's point is the cat's", () => {
+test("P-1 a shapeshifted player has no equipment to hang, and a shield's point is the cat's", () => {
   // 10 of the 25 display ids `Unit::GetModelForForm` can hardcode carry attachment point 0 —
   // DruidCat and DruidCatTauren, both of them using it for something that is not a shield — and 21
   // of the 25 carry at least one equipment point, measured through `parseM2Skeleton` over the MPQ
-  // chain. So «щит на кошке» was never a mis-parse: point 0 is really there and a shield really
+  // chain. So "a shield on the cat" was never a mis-parse: point 0 is really there and a shield really
   // asks for it.
   assert.equal(ATTACHMENT_SHIELD, 0);
   const shield = { slot: 16, inventoryType: 14, side: "left", model: "Item\\ObjectComponents\\Shield\\S.m2", texture: "" };
@@ -367,7 +367,7 @@ test("П1 a shapeshifted player has no equipment to hang, and a shield's point i
   game.creatureModels = undefined;
 });
 
-test("П1 the size on the wire is read, and clamped where the core clamps it", () => {
+test("P-1 the size on the wire is read, and clamped where the core clamps it", () => {
   // `OBJECT_FIELD_SCALE_X` had two readers in this client and neither was a unit, so every
   // creature was drawn at `CreatureDisplayInfo.CreatureModelScale` alone. Measured on this
   // dataset: 78 of 29 923 `creature_template` rows carry a scale other than 1 (0,40…9,86), 39 of
@@ -410,7 +410,7 @@ test("П1 the size on the wire is read, and clamped where the core clamps it", (
 // restated text; the facts it records are measured by the dataset test below (aura columns 61/239/231, `MinScale`
 // 0,30…1,00, `MaxScale` 0,50…1,40, the seven hunter families at 1,0).
 
-test("П1 local scale aura columns match the wire layout independently of dataset size", withDataset, async (t) => {
+test("P-1 local scale aura columns match the wire layout independently of dataset size", withDataset, async (t) => {
   // The paragraph above records a historical stock census. Modules can add spells; compare
   // the named reader to the raw 3.3.5 layout instead of requiring that historical population.
   const { openDbcFile } = await import("../tools/dbc.mjs");
@@ -487,7 +487,7 @@ test("П1 local scale aura columns match the wire layout independently of datase
   assert.equal(round(1 / scaled.find((f) => f.id === 39).min), 3.33, "the devilsaur, at level 1");
 });
 
-test("П1 the drawn unit is scaled by it, and its name plate moves with it", async () => {
+test("P-1 the drawn unit is scaled by it, and its name plate moves with it", async () => {
   // `#drawUnit` needs a WebGL context, so the wiring is read off the source: the product of the
   // display record's scale and the wire's, applied to the node the model hangs in, with `height`
   // — which is where `unitHeight` puts a name plate and `#bodyHeight` puts the camera — moved by
@@ -503,7 +503,7 @@ test("П1 the drawn unit is scaled by it, and its name plate moves with it", asy
   assert.deepEqual(productFactors(assignedExpression(draw, "unit.height")), ["(unit.height / unit.scale)", "drawn"]);
 });
 
-test("П1 a module window can ask which shape a unit is in", () => {
+test("P-1 a module window can ask which shape a unit is in", () => {
   // `Fields.unit.shapeshiftForm` was declared and read by nobody. `displayId` is not the same
   // question: it moves for a polymorph and a costume as well, and the eight cat forms are eight
   // ids for one form.
@@ -519,7 +519,7 @@ test("П1 a module window can ask which shape a unit is in", () => {
   assert.equal(buildWindowSnapshot({}).player.shapeshiftForm, undefined);
 });
 
-test("П1 the legend over that binding is the core's own ShapeshiftForm", withCore, async () => {
+test("P-1 the legend over that binding is the core's own ShapeshiftForm", withCore, async () => {
   // The comment over `readonly shapeshiftForm` is the only description a module author has of what
   // this number means, and the first version of it was wrong in five entries out of eight — 8 was
   // called aquatic (it is FORM_DIREBEAR), 16 moonkin (FORM_GHOSTWOLF), 29 tree (FORM_FLIGHT). All
@@ -559,7 +559,7 @@ test("П1 the legend over that binding is the core's own ShapeshiftForm", withCo
 });
 
 /* ---------------------------------------------------------------------------------------------
- * П2 — the second model under a rider
+ * P-2 — the second model under a rider
  * ------------------------------------------------------------------------------------------- */
 
 /** `Creature\RidingHorse\RidingHorse.m2`, display 2404: model 216, MountHeight 1.8657. */
@@ -575,7 +575,7 @@ function rider(mountDisplayId, typeId = 4) {
   return object;
 }
 
-test("П2 the mount is its own display record, read from the field that had no readers", () => {
+test("P-2 the mount is its own display record, read from the field that had no readers", () => {
   const records = new Map([
     [RIDING_HORSE, record(RIDING_HORSE, "Creature\\RidingHorse\\RidingHorse.m2", undefined, 1.8657)],
     [NIGHT_ELF_FEMALE, record(NIGHT_ELF_FEMALE, "Character\\NightElf\\Female\\NightElfFemale.m2")],
@@ -584,7 +584,7 @@ test("П2 the mount is its own display record, read from the field that had no r
 
   const horse = mountModel(rider(RIDING_HORSE));
   assert.equal(horse, records.get(RIDING_HORSE), "the gateway's own record for the mount display");
-  assert.equal(horse.mountHeight, 1.8657, "and it carries the seat, which is what П2 added to the route");
+  assert.equal(horse.mountHeight, 1.8657, "and it carries the seat, which is what P-2 added to the route");
   assert.deepEqual(asked, [], "a horse is a creature: no player appearance is composed for it");
 
   // `Unit::Mount` (`Unit.cpp:8668-8673`) writes only this field, so it is the only thing that says
@@ -603,7 +603,7 @@ test("П2 the mount is its own display record, read from the field that had no r
   game.creatureModels = undefined;
 });
 
-test("П2 a record with no seat is refused, which is what the version bump is for", async () => {
+test("P-2 a record with no seat is refused, which is what the version bump is for", async () => {
   // `mountHeight` is required by `isMetadata` from this slice on, so a gateway that has not been
   // redeployed answers records the browser will not take — and with `max-age=3600` on the route and
   // one request per id per session, an unbumped `CREATURE_MODEL_VERSION` would mean an hour of
@@ -627,7 +627,7 @@ test("П2 a record with no seat is refused, which is what the version bump is fo
     // HD-1: `forNpc` builds through `forPlayer`, so every unbaked character display in this payload
     // gains the coordinated pack's family-20 foot and its re-extracted body layers.
     const version = Number(/[?&]v=(\d+)[&$]/.exec(asked)?.[1]);
-    // 05.10-A7a-A 6.11а: 14 adds the display's alpha, geoset data and particle colour (shared with 6.01).
+    // 05.10-A7a-A 6.11a: 14 adds the display's alpha, geoset data and particle colour (shared with 6.01).
     assert.equal(CREATURE_MODEL_VERSION, 14,
       "14 carries the display's own alpha, geoset data and particle colour");
     assert.equal(version, CREATURE_MODEL_VERSION, `the creature route uses the current cache-buster: v=${version}`);
@@ -639,7 +639,7 @@ test("П2 a record with no seat is refused, which is what the version bump is fo
     const stale = new CreatureModelClient("ws://127.0.0.1:8090/world");
     stale.request(RIDING_HORSE);
     await settle();
-    assert.equal(stale.get(RIDING_HORSE), undefined, "a pre-П2 answer is not a creature model");
+    assert.equal(stale.get(RIDING_HORSE), undefined, "a pre-P-2 answer is not a creature model");
   } finally {
     globalThis.fetch = original;
     game.creatureModels = undefined;

@@ -132,10 +132,10 @@ test("stock DressUpFrame: Ctrl+click dresses the model, the buttons work, the au
     lua(boot, "DressUpModel:Undress()");
     assert.deepEqual(slots(models.outfit(model)), []);
     lua(boot, "DressUpFrameResetButton:Click()");
-    assert.deepEqual(slots(models.outfit(model)), [[4, 9001], [6, 9002]], "«Сброс» is Dress(): the player's own outfit");
+    assert.deepEqual(slots(models.outfit(model)), [[4, 9001], [6, 9002]], "«Сброс» (Reset) is Dress(): the player's own outfit");
     assert.ok(sounds.includes("gsTitleOptionOK"));
     lua(boot, "DressUpFrameCancelButton:Click()");
-    assert.equal(frame.visible, false, "«Закрыть» is HideParentPanel");
+    assert.equal(frame.visible, false, "«Закрыть» (Close) is HideParentPanel");
     assert.equal(boot.errorCount, errors, `no Lua error: ${JSON.stringify(boot.errors.slice(-3))}`);
     assert.equal(boot.bridge.diagnostics.length, diagnostics);
 

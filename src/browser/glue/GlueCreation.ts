@@ -26,7 +26,7 @@ import type { GluePaidServiceOutcome, GluePaidServiceRequest } from "./GlueSessi
  *   converts at the boundary, which is also what stops a tswow race with id 22 from being unusable.
  *
  * The five customisation axes are `CHAR_CUSTOMIZATION1_DESC`..`5_DESC` in `GlueStrings.lua`
- * («Цвет кожи», «Лицо», «Прическа», «Цвет волос», «Борода и усы»), which is skin, face, hair style,
+ * («Цвет кожи», «Лицо», «Прическа», «Цвет волос», «Борода и усы»), that is skin, face, hair style,
  * hair colour, facial hair, in that order — that is what `CycleCharCustomization(id, ±1)` numbers.
  */
 

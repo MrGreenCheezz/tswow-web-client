@@ -1,124 +1,130 @@
-# Electron-версия
+# Electron version
 
-Та же страница, что и в веб-версии, в отдельном окне Electron. Отличия от браузера:
+The same page as in the web version, in its own Electron window. Differences from the browser:
 
-- процессы окна закреплены за производительными ядрами: на i7-12700KF с Windows 10 браузер иначе
-  может оказаться на энергоэффективных, а кадр там в ~1,7 раза дороже;
-- повышенный приоритет процессов, окно не притормаживается в фоне;
-- вместо чёрного экрана окно говорит, чего не хватает (шлюза, Vite, связи с сервером), и само
-  открывает игру, когда это появится;
-- F11 — полный экран, F12 — DevTools, Ctrl+R — перезагрузка.
+- the window's processes are pinned to the performance cores: on an i7-12700KF with Windows 10 the
+  browser may otherwise end up on the efficiency cores, where a frame costs ~1.7 times more;
+- the processes have raised priority, and the window is not throttled in the background;
+- instead of a black screen the window says what is missing (the gateway, Vite, the connection to
+  the server) and opens the game by itself when it appears;
+- F11 — full screen, F12 — DevTools, Ctrl+R — reload.
 
-Код игры здесь не дублируется: страница берётся из общего `../src/browser/`. Из этой же папки
-собирается приложение для других игроков.
+The game's code is not duplicated here: the page comes from the common `../src/browser/`. The app
+for other players is built from this same folder.
 
-Запуск и сборка — bat-файлы в [`../bat/`](../bat/README.md): `02` — разработка, `21` — сборка,
-`03` — собранная версия, `30` — приложение и набор для игроков. Там же — как работает собранная
-версия и раздача другим игрокам. Здесь — код оболочки, выбор страницы и параметры запуска.
+Launching and building are done by the bat files in [`../bat/`](../bat/README.md): `02` — development,
+`21` — build, `03` — the built version, `30` — the app and the player kit. That guide also explains how
+the built version and serving to other players work. This file covers the shell's code, the choice of
+the page and the launch parameters.
 
-## Файлы
+## Files
 
-| Файл | Что это |
+| File | What it is |
 | --- | --- |
-| `main.cjs` | главный процесс: окно, выбор страницы, закрепление за ядрами, приоритет, экраны ожидания |
-| `static-server.cjs` | раздаёт собранную страницу: в собранной версии вместо Vite; им же пользуется `tools\start-server.mjs` |
-| `gateway.cjs` | запускает шлюз, если собранная версия не нашла уже работающий; проверка портов и свежести сборки шлюза |
-| `gateway-target.cjs` | где шлюз страницы: порт 8090 на адресе страницы или настройка из `server.json` / параметров |
-| `cpu-policy.ps1` | вычисляет маску производительных ядер и применяет её к процессам окна |
-| `player-update.cjs` | обновление приложения игрока без Electron: формат и проверка подписанного `latest.json`, сравнение версий, загрузка с проверкой, распаковка, `update.cmd` |
-| `update-notice.cjs` | окошко «Доступна новая версия» и порядок обновления в приложении игрока |
-| `build.mjs` | упаковка: `..\dist\electron\` (для этой машины) или `--player` → `..\dist\player\` (для игроков) |
-| `player-release.mjs` | для `build.mjs --player`: ключ подписи, номер версии, подписанный `latest.json`; в приложение не входит |
+| `main.cjs` | the main process: the window, the choice of the page, core pinning, priority, waiting screens |
+| `static-server.cjs` | serves the built page: replaces Vite in the built version; `tools\start-server.mjs` uses it too |
+| `gateway.cjs` | starts the gateway if the built version did not find a running one; checks the ports and how fresh the gateway build is |
+| `gateway-target.cjs` | where the page's gateway is: port 8090 on the page's address or a setting from `server.json` / the parameters |
+| `cpu-policy.ps1` | computes the mask of the performance cores and applies it to the window's processes |
+| `player-update.cjs` | updating the player app without Electron: the format and verification of the signed `latest.json`, version comparison, a verified download, unpacking, `update.cmd` |
+| `update-notice.cjs` | the small "A new version is available" («Доступна новая версия») window and the update sequence in the player app |
+| `build.mjs` | packaging: `..\dist\electron\` (for this machine) or `--player` → `..\dist\player\` (for players) |
+| `player-release.mjs` | for `build.mjs --player`: the signing key, the version number, the signed `latest.json`; not included in the app |
 
-Перед первым запуском: `npm install` в этой папке (ставит Electron).
+Before the first launch: `npm install` in this folder (it installs Electron).
 
-## Собранная версия и шлюз
+## The built version and the gateway
 
-Собранная версия (`build.mjs` → `..\dist\electron\WoWWebClient.exe`: Electron + эта оболочка +
-собранная страница) запускает шлюз сама, если на 127.0.0.1:8090 никто не отвечает:
-`node tools/start-gateway.mjs` из папки WebClient — на коде, собранном той же сборкой — и
-останавливает его при закрытии окна. Пока шлюз стартует, в окне надпись «Запуск шлюза…». Если он
-упал, в окне будет его ошибка, а журнал лежит в `.runtime\logs\electron-gateway.log`. Уже
-запущенный шлюз exe использует как есть и не останавливает.
+The built version (`build.mjs` → `..\dist\electron\WoWWebClient.exe`: Electron + this shell +
+the built page) starts the gateway itself if nothing answers on 127.0.0.1:8090:
+`node tools/start-gateway.mjs` from the WebClient folder — on the code produced by the same build —
+and stops it when the window closes. While the gateway is starting, the window shows
+"Starting the gateway…" («Запуск шлюза…»). If it crashes, the window shows its error, and the log is in
+`.runtime\logs\electron-gateway.log`. A gateway that is already running is used by the exe as is and is
+not stopped.
 
-Перед запуском exe спрашивает `node tools\build-gateway.mjs --check`, не старше ли `dist\code`
-исходников шлюза. Если старше, шлюз не запускается: окно пишет «Шлюз собран из старых исходников»
-и ждёт, пока шлюз запустят (`bat\10` пересоберёт его). `--allow-stale` запускает прежнюю сборку
-как есть.
+Before starting it, the exe asks `node tools\build-gateway.mjs --check` whether `dist\code` is older
+than the gateway's sources. If it is older, the gateway is not started: the window says
+"The gateway was built from old sources" («Шлюз собран из старых исходников») and waits until the gateway
+is started (`bat\10` rebuilds it). `--allow-stale` starts the previous build as is.
 
-Собранная версия ищет папку WebClient на два уровня выше себя. Если перенести `dist\electron\` в
-другое место, шлюз придётся запускать вручную: окно подождёт его. Распространять эту папку
-нельзя — в ней страница, собранная из данных вашего клиента. Игрокам отправляется приложение из
-`build.mjs --player` (`bat\30`).
+The built version looks for the WebClient folder two levels above itself. If `dist\electron\` is moved
+to another place, the gateway has to be started by hand: the window waits for it. This folder must not
+be distributed — it holds a page built from the data of the owner's client. Players are sent the app
+from `build.mjs --player` (`bat\30`).
 
-## Какую страницу открывает окно
+## Which page the window opens
 
-Первое подходящее:
+The first that applies:
 
-1. `--webclient-url=<адрес>` — открывается как есть, без проверок (так работает бенчмарк).
-2. `--server-url=<адрес>` или `server.json` рядом с `main.cjs` — это приложение игрока
-   (`build.mjs --player`). Открывается страница с сервера; пока сервер или его шлюз не отвечают,
-   окно показывает «Нет связи с сервером».
-3. Собранная страница: `--web-dir` или вложенная в `dist\electron`. Шлюз запускается сам.
-4. Vite dev-сервер на http://127.0.0.1:5173/. Шлюз запускает разработчик, окно его ждёт.
+1. `--webclient-url=<address>` — opened as is, without checks (this is how the benchmark works).
+2. `--server-url=<address>` or a `server.json` next to `main.cjs` — this is the player app
+   (`build.mjs --player`). It opens the page from the server; while the server or its gateway does not
+   answer, the window shows "No connection to the server" («Нет связи с сервером»).
+3. The built page: `--web-dir` or the one embedded in `dist\electron`. The gateway starts by itself.
+4. The Vite dev server at http://127.0.0.1:5173/. The developer starts the gateway, the window waits for
+   it.
 
-Если страница открыта по обычному http не с `127.0.0.1` (сервер для игроков), оболочка помечает
-этот адрес и адрес шлюза как безопасные. Иначе Chromium не даёт cross-origin isolation, и позы
-толпы считаются в основном потоке (вход по http работает и без этого — через `src\auth\Sha1.ts`).
+If the page is opened over plain http not from `127.0.0.1` (a server for players), the shell marks that
+address and the gateway's address as secure. Otherwise Chromium does not grant cross-origin isolation,
+and crowd poses are computed on the main thread (login over http works without this too — through
+`src\auth\Sha1.ts`).
 
-Шлюз оболочка ждёт там же, где его ищет страница: на порту 8090 адреса страницы. Если шлюз сервера
-слушает другой порт или живёт на другом адресе (TLS, прокси), это пишется в `server.json`
-(`"gatewayPort": 9000` или `"gatewayUrl": "https://gw.example"`; `build.mjs --player` берёт их из
-`--gateway-port=`/`--gateway-url=` или `GATEWAY_PORT` в `.env`) либо передаётся параметрами ниже.
-Тогда оболочка открывает страницу с `?gateway=<адрес>`. Шлюз на другом имени страница примет,
-только если ему доверяет её сборка (`VITE_GATEWAY_ORIGIN` или `VITE_GATEWAY_ALLOWED_ORIGINS`).
+The shell waits for the gateway in the same place where the page looks for it: on port 8090 of the page's
+address. If the server's gateway listens on another port or lives at another address (TLS, a proxy), this
+is written in `server.json` (`"gatewayPort": 9000` or `"gatewayUrl": "https://gw.example"`;
+`build.mjs --player` takes them from `--gateway-port=`/`--gateway-url=` or `GATEWAY_PORT` in `.env`) or
+passed with the parameters below. The shell then opens the page with `?gateway=<address>`. The page accepts
+a gateway under another name only if its build trusts it (`VITE_GATEWAY_ORIGIN` or
+`VITE_GATEWAY_ALLOWED_ORIGINS`).
 
-Разработка и собранная версия делят один профиль, поэтому настройки интерфейса общие. У приложения
-игрока профиль свой.
+Development and the built version share one profile, so the interface settings are common. The player app
+has a profile of its own.
 
-## Обновление приложения игрока
+## Updating the player app
 
-Обновления проверяет только приложение игрока: только `build.mjs --player` кладёт рядом с
-`main.cjs` файл `update.json` с версией и открытым ключом. Проверка идёт, лишь когда окно открывает
-сервер для игроков (`server.json` или `--server-url`). Собранная версия для этой машины
-(`..\dist\electron\`) и разработка такого файла не имеют и обновлений не ищут.
+Only the player app checks for updates: only `build.mjs --player` puts an `update.json` with the version
+and the public key next to `main.cjs`. The check runs only when the window opens a server for players
+(`server.json` or `--server-url`). The built version for this machine (`..\dist\electron\`) and the
+development one have no such file and do not look for updates.
 
-Как это устроено для владельца и игрока — в [`../bat/README.md`](../bat/README.md#обновление-приложения).
-Коротко:
+How this works for the owner and for a player is described in
+[`../bat/README.md`](../bat/README.md#updating-the-app). In short:
 
-- **Сборка.** Каждая сборка `--player` получает версию `<версия package.json>.<N>` и подписывает
-  `latest.json` ключом Ed25519 из `..\.runtime\player-update-key\`.
-- **Проверка.** При первой загрузке страницы сервера приложение запрашивает
-  `player/latest.json` и `player/latest.json.sig` относительно адреса страницы. Подпись
-  проверяется по точным байтам ответа, затем версия сравнивается по числам.
-- **Окошко.** Это отдельное маленькое окно без рамки поверх правого верхнего угла. Его страница
-  (`data:`) кнопками ведёт на `http://update.invalid/<действие>`, а `will-navigate` перехватывает
-  переход. Ни preload, ни IPC нет, страница игры до него не дотягивается.
-- **Установка.** `update.cmd` из двух ступеней. Первую приложение запускает не отсоединённой
-  (иначе у cmd нет консоли, и `robocopy`/`ping` открыли бы свои окна) и ждёт её выхода. Вторая через
-  `start /b` выходит из job-объекта, который libuv закрывает вместе с приложением. Она ждёт, пока
-  exe приложения можно открыть на запись, и копирует файлы через `robocopy` без `/MIR`. Пути
-  передаются в переменных окружения `WOWUPD_*`: файл скрипта cmd читает в кодировке консоли, а
-  окружение — в Unicode, поэтому кириллица в пути не ломается. PowerShell не используется.
+- **Build.** Every `--player` build gets the version `<package.json version>.<N>` and signs
+  `latest.json` with an Ed25519 key from `..\.runtime\player-update-key\`.
+- **Check.** On the first load of the server's page the app requests
+  `player/latest.json` and `player/latest.json.sig` relative to the page's address. The signature
+  is verified over the exact bytes of the response, then the version is compared number by number.
+- **Notice window.** This is a separate small frameless window over the top right corner. The buttons on
+  its page (`data:`) lead to `http://update.invalid/<action>`, and `will-navigate` intercepts the
+  navigation. There is no preload and no IPC, and the game page cannot reach it.
+- **Installation.** `update.cmd` has two stages. The app starts the first one not detached
+  (otherwise cmd has no console, and `robocopy`/`ping` would open windows of their own) and waits for it
+  to exit. The second leaves, through `start /b`, the job object that libuv closes together with the app.
+  It waits until the app's exe can be opened for writing and copies the files with `robocopy` without
+  `/MIR`. The paths are passed in the environment variables `WOWUPD_*`: cmd reads a script file in the
+  console's code page, but the environment is Unicode, so Cyrillic in a path does not break. PowerShell
+  is not used.
 
-## Параметры запуска
+## Launch parameters
 
-Передаются через `bat\02 Играть - приложение (разработка).bat`, `bat\03 Играть - приложение
-(собранное).bat` или `WoWWebClient.exe`:
+They are passed through `bat\02 Play - app (dev).bat`, `bat\03 Play - app
+(built).bat` or `WoWWebClient.exe`:
 
-| Параметр | Значение |
+| Parameter | Meaning |
 | --- | --- |
-| `--webclient-url=<url>` | открыть этот адрес, например `http://127.0.0.1:5173/` |
-| `--server-url=<url>` | сервер для игроков вместо адреса из `server.json`: так `bat\31` (проверка у себя) направляет приложение на `127.0.0.1` |
-| `--web-dir=<папка>` | раздавать собранную страницу из папки, например `dist\web` (путь от папки WebClient при запуске через `bat\02` и `bat\03`) |
-| `--port=<порт>` | порт собранной страницы, по умолчанию 5173; другой порт добавьте в `ALLOWED_ORIGINS` |
-| `--cpu-class=fastest\|fastest-cores\|slowest\|none` | ядра: производительные (по умолчанию; у приложения игрока — `none`), по одному логическому CPU на производительное ядро (для замеров, выигрыша не дало — PERF_STATUS, шаг 29), энергоэффективные, на выбор Windows |
-| `--priority=normal\|abovenormal\|high` | приоритет процессов, по умолчанию `abovenormal` (у приложения игрока — `normal`) |
-| `--window=<ширина>x<высота>` | размер окна, по умолчанию `1600x900` |
-| `--uncapped` | без vsync и ограничения частоты кадров (для замеров) |
-| `--inactive` | окно открывается, не забирая фокус (стенд, пока вы играете) |
-| `--no-isolation` | без заголовков cross-origin isolation: позы толпы останутся в основном потоке |
-| `--no-js-profiling` | без заголовка `Document-Policy: js-profiling`: запись фризов (`O` → «Записать фризы») пойдёт без выборок стеков |
-| `--gateway-port=<порт>` | шлюз на этом порту адреса страницы, вместо 8090 и вместо `server.json` |
-| `--gateway-url=<url>` | шлюз по этому адресу (другое имя, https), вместо `server.json` |
-| `--allow-stale` | собранная версия запускает шлюз, даже если `dist\code` старше исходников |
+| `--webclient-url=<url>` | open this address, for example `http://127.0.0.1:5173/` |
+| `--server-url=<url>` | a server for players instead of the address from `server.json`: this is how `bat\31` (a local test) points the app at `127.0.0.1` |
+| `--web-dir=<folder>` | serve the built page from a folder, for example `dist\web` (the path is relative to the WebClient folder when launched through `bat\02` and `bat\03`) |
+| `--port=<port>` | the port of the built page, 5173 by default; add another port to `ALLOWED_ORIGINS` |
+| `--cpu-class=fastest\|fastest-cores\|slowest\|none` | cores: performance (the default; `none` in the player app), one logical CPU per performance core (for measurements, it gave no gain — PERF_STATUS, step 29), efficiency, left to Windows |
+| `--priority=normal\|abovenormal\|high` | process priority, `abovenormal` by default (`normal` in the player app) |
+| `--window=<width>x<height>` | window size, `1600x900` by default |
+| `--uncapped` | no vsync and no frame rate limit (for measurements) |
+| `--inactive` | the window opens without taking the focus (a test stand while the owner is playing) |
+| `--no-isolation` | without the cross-origin isolation headers: crowd poses stay on the main thread |
+| `--no-js-profiling` | without the `Document-Policy: js-profiling` header: a freeze recording (`O` → "Record freezes" («Записать фризы»)) runs without stack samples |
+| `--gateway-port=<port>` | the gateway is on this port of the page's address, instead of 8090 and instead of `server.json` |
+| `--gateway-url=<url>` | the gateway is at this address (another name, https), instead of `server.json` |
+| `--allow-stale` | the built version starts the gateway even if `dist\code` is older than the sources |

@@ -328,7 +328,7 @@ test("MPQ stock QuestLog/WatchFrame mounts, lists, details and cleans up through
       assert.equal(boot.bridge.Click(firstButton, "LeftButton", false), true,
         "first stock quest row click is dispatched through the bridge");
       assert.equal(seam.questLogSelection(), 1, "stock click selects the first canned quest");
-      // Plan 1.12: the canned quest is sharable and the canned party is there — «Поделиться» is
+      // Plan 1.12: the canned quest is sharable and the canned party is there — «Поделиться» (Share Quest) is
       // enabled by QuestLogFrame.lua:871 and its click reaches QuestLogPushQuest.
       const pushButton = frame(boot, "QuestLogFramePushQuestButton");
       assert.equal(pushButton.enabled, true, "the stock share button is enabled");

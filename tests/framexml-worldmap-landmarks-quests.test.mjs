@@ -151,7 +151,7 @@ test("GetQuestWorldMapAreaID: current area first, then the nearest on this map, 
     [39, 0]);
 });
 
-// ---- The stock UI: the tracker's POI button and the quest log's «Карта» button open the quest's zone. ----
+// ---- The stock UI: the tracker's POI button and the quest log's «Карта» (Show Map) button open the quest's zone. ----
 
 const chain = clientDirectory ? await (await import("../tools/mpq.mjs")).clientArchives(clientDirectory) : undefined;
 after(() => chain?.close());
@@ -271,7 +271,7 @@ test("stock WorldMap_OpenToQuest: the tracker and the quest log open the quest's
         select(2, QuestPOIGetIconInfo(109)) and 1 or 0`, 3),
     [1, 1, 1], "the turn-in marker (the «?» swap button) stands on Sentinel Hill");
 
-    // The quest log's «Карта» button with quest 62 selected (its row is 3: header, 109, 62 — both under Elwynn).
+    // The quest log's «Карта» (Show Map) button with quest 62 selected (its row is 3: header, 109, 62 — both under Elwynn).
     lua("HideUIPanel(WorldMapFrame)");
     const row = seam.questLog.indexOfQuest(62);
     lua(`QuestLogFrame.selectedIndex = ${row}`);

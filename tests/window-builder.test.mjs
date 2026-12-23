@@ -7,7 +7,7 @@ import test from "node:test";
 import { promisify } from "node:util";
 
 /**
- * The window editor's model (М8) and the module checker (М9).
+ * The window editor's model (M-8) and the module checker (M-9).
  *
  * No document anywhere in this file, and that is the point of the split: everything the editor does
  * to a definition is a pure function over the JSON, so the tree edits, the reference repairs, the
@@ -75,7 +75,7 @@ function raw(definition, id) {
 }
 
 /* ---------------------------------------------------------------------------------------------
- * М8: the tree edits
+ * M-8: the tree edits
  * ------------------------------------------------------------------------------------------- */
 
 test("every one of the twelve types can be added, and each one still draws", () => {
@@ -146,7 +146,7 @@ test("duplicating a widget renames its whole subtree and keeps the copy's own re
   // And the original is untouched.
   assert.equal(raw(result.definition, "buy").anchor.relativeTo, "name");
   assert.equal(raw(result.definition, "buy").actions[0].widget, "name");
-  // Offset rather than laid exactly on top, or «дублировать» reads as having done nothing.
+  // Offset rather than laid exactly on top, or "duplicate" reads as having done nothing.
   assert.deepEqual(
     [raw(result.definition, "card-2").anchor.x, raw(result.definition, "card-2").anchor.y],
     [16, -16],
@@ -272,7 +272,7 @@ test("a field that would stop the widget drawing is refused, and the old value s
     assert.equal(setWidgetField(definition, "label", key, "x", context).changed, false, `${key} is not a field`);
   }
 
-  // The root frame's own fields are the level above «выбросить виджет»: there is nothing smaller
+  // The root frame's own fields are the level above "drop the widget": there is nothing smaller
   // than the root to drop, so the schema refuses the whole window — and the editor has to hand back
   // the definition that went in rather than the one that is no longer a window at all.
   const rootless = setWidgetField(definition, "root", "title", "Лавка {player.name", context);
@@ -307,7 +307,7 @@ test("renaming a widget rewrites every mention of the old name", () => {
   assert.equal(raw(result.definition, "buy").actions[0].widget, "title");
   assert.equal(raw(result.definition, "buy").action.target, "title");
 
-  // The studio's «отправить пакет» names an *input* rather than a widget to show, and it is the
+  // The studio's "send a packet" names an *input* rather than a widget to show, and it is the
   // one of the four that is easy to forget: a rename that missed it leaves a button that encodes
   // `undefined` the first time somebody presses it.
   const input = renameWidget(result.definition, "qty", "amount", context);
@@ -378,7 +378,7 @@ test("every edit leaves a definition the parser still accepts, over a hundred of
 });
 
 /* ---------------------------------------------------------------------------------------------
- * М8: the field table and the three ways to start a window
+ * M-8: the field table and the three ways to start a window
  * ------------------------------------------------------------------------------------------- */
 
 test("every field the inspector offers is one the parser actually reads", () => {
@@ -475,9 +475,9 @@ test("an empty frame, a copy of a window and a skeleton from a schema are all wh
   assert.equal(copy.id, "shop-2");
   assert.deepEqual(ids(copy), ["root", "label"]);
   // Three things a copy may not take with it, and all three for one reason: the original still
-  // holds them. The `/команда` and the key are refused by the chat and binding tables; the inline
+  // holds them. The `/command` and the key are refused by the chat and binding tables; the inline
   // message schema is refused by `CustomPacketRegistry` — «a custom opcode may only be claimed
-  // once» — which М9 turns into a failed build whose sentence names the file the author did *not*
+  // once» — which M-9 turns into a failed build whose sentence names the file the author did *not*
   // touch. Asserted on the parse rather than on the keys, so that a copy which kept an empty
   // `messages: []` would still pass and one which kept the schema could not.
   const parsed = parseWindowDefinition(copy, { module: "shop" });
@@ -488,7 +488,7 @@ test("an empty frame, a copy of a window and a skeleton from a schema are all wh
   assert.equal(source.params.messages.length, 1, "and keeps its own schema");
 });
 
-test("a skeleton lays one row per field of a message and binds each to msg.<имя>.<поле>", () => {
+test("a skeleton lays one row per field of a message and binds each to msg.<name>.<field>", () => {
   const message = {
     name: "shop.State",
     opcode: 4002,
@@ -543,7 +543,7 @@ test("a skeleton lays one row per field of a message and binds each to msg.<им
   assert.equal(definitionText(definition).includes("и ещё"), false);
 });
 
-test("«в…» offers exactly the containers a move is allowed into, and nothing else", async () => {
+test("'into…' («в…») offers exactly the containers a move is allowed into, and nothing else", async () => {
   // The menu used to be «every container that is not this widget», which offers the frame a widget
   // is already in and every frame inside it — so on the file the editor actually opens on it was a
   // menu of refusals. The claim asserted here is the strong one: for every widget of a window, the
@@ -554,7 +554,7 @@ test("«в…» offers exactly the containers a move is allowed into, and nothin
       const accepted = builderTree(definition)
         .filter((target) => reparentWidget(definition, row.id, target.id, context).changed)
         .map((target) => target.id);
-      assert.deepEqual(offered, accepted, `${where}: «в…» on "${row.id}" offers ${offered} but the model takes ${accepted}`);
+      assert.deepEqual(offered, accepted, `${where}: 'into…' («в…») on "${row.id}" offers ${offered} but the model takes ${accepted}`);
     }
   };
 
@@ -616,7 +616,7 @@ test("a widget may not be called «parent»: the anchors already mean the frame 
 });
 
 /* ---------------------------------------------------------------------------------------------
- * М8: the two lists a widget carries — what it does, and when it is shown
+ * M-8: the two lists a widget carries — what it does, and when it is shown
  * ------------------------------------------------------------------------------------------- */
 
 /** The parsed action list of one widget, whatever key its own type is read from. */
@@ -631,7 +631,7 @@ function parsedActions(definition, id) {
 const actionDefaults = { windowId: "shop", widget: "root", message: "shop.Buy", soundKit: "windowOpen" };
 
 test("every action the editor offers reaches the parser, in the key its own type is read from", () => {
-  // The acceptance step the editor had no road to: «дать кнопке действие-пакет». What is asserted
+  // The acceptance step the editor had no road to: "give the button a packet action". What is asserted
   // is not that the file still parses — an unknown key parses — but that the action comes back out
   // of `widgetActions`, which is the list `runWindowAction` and `checkWindowActions` both walk.
   for (const type of Object.keys(ACTION_LIST_KEY)) {
@@ -729,7 +729,7 @@ test("a packet action carries one value per declared field, and a command's argu
   assert.deepEqual(raw(cleared.definition, id).actions[0].args, ["{player.guid}"]);
   assert.equal(parsedActions(cleared.definition, id)[0].args.length, 1);
 
-  // Neither the род of an action nor a key outside the two lists is written through here. The
+  // Neither the kind of an action nor a key outside the two lists is written through here. The
   // second one is not a formality: `children` is an array of records on every Frame, so without the
   // refusal this pair of functions is a way to rename — or delete — a widget through a path that
   // repairs no anchor and renames no reference.
@@ -845,7 +845,7 @@ test("every field the parser reads is either offered by the inspector or written
 });
 
 /* ---------------------------------------------------------------------------------------------
- * М8: export
+ * M-8: export
  * ------------------------------------------------------------------------------------------- */
 
 test("export always offers the clipboard and only writes when the gateway lets it", async () => {
@@ -869,7 +869,7 @@ test("export always offers the clipboard and only writes when the gateway lets i
   assert.deepEqual(JSON.parse(asked[0].body), definition);
   assert.equal(copies[0], definitionText(definition));
 
-  // The М6 route answers 405 with `allow: GET` when `MODULE_UI_WRITE` is unset or the request is
+  // The M-6 route answers 405 with `allow: GET` when `MODULE_UI_WRITE` is unset or the request is
   // not from this machine. That is a switch rather than a fault, so it is reported in the words
   // that name the switch — and the clipboard still worked, which is the road that needs nothing.
   const refused = await exportWindowDefinition(definition, target, { copy, fetch: answer(405) });
@@ -905,7 +905,7 @@ test("export always offers the clipboard and only writes when the gateway lets i
 });
 
 /* ---------------------------------------------------------------------------------------------
- * М9: the module checker
+ * M-9: the module checker
  * ------------------------------------------------------------------------------------------- */
 
 const screen = (children = [], extra = {}) => ({
@@ -1094,7 +1094,7 @@ test("every category of half-working module file fails the check, naming the fil
       what: "two modules calling their window by one id",
       files: { "shop/ui/shop.json": goodWindow("shop"), "bank/ui/bank.json": goodWindow("shop") },
       file: "shop/ui/shop.json",
-      says: /окно "shop" уже объявлено/,
+      says: /window "shop" is already declared/,
     },
     {
       what: "two windows answering one slash command",
@@ -1105,13 +1105,13 @@ test("every category of half-working module file fails the check, naming the fil
         "shop/ui/b.json": { kind: "addon", id: "second", format: 1, params: { slash: "buy", screen: screen([]) } },
       },
       file: "shop/ui/b.json",
-      says: /команда \/buy уже занята окном из shop\/ui\/a\.json/,
+      says: /the command \/buy is already taken by a window from shop\/ui\/a\.json/,
     },
     {
       what: "a file that is not JSON at all",
       files: { "shop/ui/shop.json": "{ half a file" },
       file: "shop/ui/shop.json",
-      says: /JSON не читается/,
+      says: /the JSON cannot be parsed/,
     },
     {
       what: "a definition of a kind this client does not read",
@@ -1139,7 +1139,7 @@ test("every category of half-working module file fails the check, naming the fil
 
 test("«enabled»: false is a file the check does not read, in either direction", async () => {
   // The studio's own switch, and `ModuleLoader` returns on it before registering anything — so a
-  // switched-off draft claims no id, no `/команда` and no opcode, and is not a place a button may
+  // switched-off draft claims no id, no `/command` and no opcode, and is not a place a button may
   // open. Judging one anyway was wrong twice over at once, and both halves are asserted here.
   const shipped = {
     kind: "addon", id: "shop", format: 1,
@@ -1161,7 +1161,7 @@ test("«enabled»: false is a file the check does not read, in either direction"
   try {
     const report = await check(beside);
     assert.deepEqual(report.problems, []);
-    // Counted and said out loud, so «проверка ничего не нашла» never quietly means «не смотрела».
+    // Counted and said out loud, so "the check found nothing" never quietly means "it did not look".
     assert.equal(report.disabled, 1);
     assert.equal(report.windows, 1);
   } finally {
@@ -1223,7 +1223,7 @@ test("a window and a patch may share a name; two patches may not", async () => {
   }
 
   // Patch against patch is a real refusal, and the third of the checker's own three: `register`
-  // answers «правка "skin" уже зарегистрирована модулем …» and the second edit never happens.
+  // answers "patch 'skin' is already registered by module …" and the second edit never happens.
   const twice = await tree({
     "shop/ui/a.json": { kind: "patch", id: "skin", format: 1, target: "target-frame", class: { "target-frame": "a" } },
     "shop/ui/b.json": { kind: "patch", id: "skin", format: 1, target: "target-frame", class: { "target-frame": "b" } },
@@ -1231,7 +1231,7 @@ test("a window and a patch may share a name; two patches may not", async () => {
   try {
     const report = await check(twice);
     assert.equal(report.problems.length, 1, report.problems.join(" | "));
-    assert.match(report.problems[0], /shop\/ui\/b\.json: правка "skin" уже объявлена в shop\/ui\/a\.json/);
+    assert.match(report.problems[0], /shop\/ui\/b\.json: patch "skin" is already declared in shop\/ui\/a\.json/);
   } finally {
     await rm(twice, { recursive: true, force: true });
   }

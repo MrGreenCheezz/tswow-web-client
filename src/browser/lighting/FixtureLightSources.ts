@@ -8,7 +8,7 @@
  * groups own `interior: false`, so 57–94 Stormwind street lamps and lanterns per tile joined the
  * nearest-to-camera selection of four (eight cinematic) lights, whose membership reshuffles as the
  * camera moves: the light pools on nearby furniture, crates and benches switched on and off (owner,
- * 06.10: «мебель любит менять цвет»). A building's doodad is told by its id, which the tile
+ * 06.10: "furniture likes to change color"). A building's doodad is told by its id, which the tile
  * generator gives as -(placement · 1e6 + ordinal + 1); terrain placements carry their unsigned
  * uniqueId and keep lighting as before.
  */

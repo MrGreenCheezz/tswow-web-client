@@ -1,6 +1,6 @@
 /**
- * Plan item 5.22 (04.10, L4): a timed item's line — «Исчезнет через 2 д.», «Срок действия: 5 минут»
- * — as Wow.exe 3.3.5a 12340's item tooltip writes it (0x006277f0, read-only Ghidra 2026-10-04,
+ * Plan item 5.22 (04.10, L4): a timed item's line — «Исчезнет через 2 д.» (disappears in 2 d), «Срок действия: 5 минут»
+ * (duration: 5 minutes) — as Wow.exe 3.3.5a 12340's item tooltip writes it (0x006277f0, read-only Ghidra 2026-10-04,
  * described here in this file's words):
  *
  * * only for a record whose Duration is above 0; the number is the item object's time left

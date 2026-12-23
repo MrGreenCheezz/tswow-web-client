@@ -1,4 +1,4 @@
-// 23.10 (7.47 stage 3): «Объём предметов» — the buildings' relief on the world's M2 doodads: the
+// 23.10 (7.47 stage 3): "Object volume" («Объём предметов») — the buildings' relief on the world's M2 doodads: the
 // eligibility rule (opaque, lit, one plain texture, no environment map, no UV animation), the shared
 // program (the buildings' text unchanged), the build-time key with the map through a uniform, the
 // copies a placement makes, the gating and the settings wiring.
@@ -121,7 +121,7 @@ test("program: the buildings' relief program is the stage-2 text to the byte aft
   injectWmoRelief(lit, "lit");
   const room = libShader(THREE.ShaderLib.basic);
   injectWmoRelief(room, "room");
-  // Hashes of `injectWmoRelief`'s output at 1dc29c0, before the move. 24.10 (7.47): «Сила объёма»'s
+  // Hashes of `injectWmoRelief`'s output at 1dc29c0, before the move. 24.10 (7.47): the "Volume strength" setting's («Сила объёма»)
   // tagged lines and gain tokens stripped (tests/relief-strength.test.mjs pins that strip for all four programs).
   const strip = (text) => text.split("\n").filter((line) => !line.endsWith(RELIEF_STRENGTH_TAG)).join("\n")
     .replace(/ \* relief[A-Za-z]+Gain(\( [^()]* \))?/g, "");
@@ -205,7 +205,7 @@ test("build: its own versioned key at build time — shape in the chain, sun aft
   assert.ok(fragment.includes("diffuseColor.rgb = max( diffuseColor.rgb + ( wmoReliefShape - 1.0 ) * wmoReliefMean, diffuseColor.rgb * min( wmoReliefShape, 1.0 ) );"),
     "never darker than the factor on the texel (no black holes)");
   assert.ok(fragment.includes("1.0 - 0.4500 * reliefShadowGain( 0.4500 ) * wmoReliefFade * clamp( wmoOccluded * 6.0, 0.0, 1.0 )"),
-    "a softer self-shadow than the buildings' (24.10, 7.47: times «Сила объёма»'s gain)");
+    "a softer self-shadow than the buildings' (24.10, 7.47: times 'Volume strength' («Сила объёма»)'s gain)");
   assert.doesNotMatch(fragment, /diffuseColor\.rgb \*= wmoReliefCavity/);
   const sun = fragment.indexOf("diffuseColor.rgb = max( diffuseColor.rgb + ( wmoReliefSunFactor - 1.0 ) * wmoReliefMean,");
   assert.ok(sun > 0 && sun < fragment.indexOf("vec3 wowAuthoredLight ="), "the relief's sun before the sun term");
@@ -309,7 +309,7 @@ test("data: an Elwynn tree's trunk takes relief and its canopy does not; a Durot
 
 // ---- settings and wiring -------------------------------------------------------------------------
 
-test("setting: «Объём предметов» after «Объём зданий», on in the enhanced preset, off in the comparison profile and the formal bench", async () => {
+test("setting: 'Object volume' («Объём предметов») after 'Building volume' («Объём зданий»), on in the enhanced preset, off in the comparison profile and the formal bench", async () => {
   const definition = settingDefinition("experimentalModelRelief");
   assert.equal(definition?.label, "Объём предметов");
   assert.equal(definition?.kind, "boolean");
@@ -330,7 +330,7 @@ test("renderer: the leaf and the lighting level decide; placed doodads build and
   assert.match(renderer, /const active = m2ReliefActive\(this\.#m2ReliefSetting, this\.#lightingProfile\.quality\);/);
   assert.match(renderer, /this\.#syncM2Relief\(\); \/\/ 23\.10 \(7\.47 stage 3\)/, "re-decided on a lighting change");
   assert.match(renderer, /this\.#m2ReliefActive = active;\s*this\.#rebuildSceneryModels\(\);/);
-  // 25.10 (7.47): + the relief maps' source («Нейросетевой объём»).
+  // 25.10 (7.47): + the relief maps' source ("Neural volume", «Нейросетевой объём»).
   assert.match(renderer, /return this\.#m2ReliefActive \? `\$\{M2_RELIEF_BUILD_PREFIX\}\$\{neuralReliefWanted\(\) \? "neural\|" : ""\}\$\{key\}` : key;/);
   assert.equal(M2_RELIEF_BUILD_PREFIX, "m2-relief|");
   assert.match(renderer, /const buildKey = this\.#doodadBuildKey\(name\);/);

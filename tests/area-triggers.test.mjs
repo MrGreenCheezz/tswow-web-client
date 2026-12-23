@@ -3,7 +3,7 @@ import { existsSync } from "node:fs";
 import test from "node:test";
 import { assertOrder, assignedExpression, blockAfter, familyFunction } from "./source-pins.mjs";
 
-// 2.01 — area triggers (docs/implementation/line-A3.ru.md): the AreaTrigger.dbc catalog
+// 2.01 — area triggers (docs/implementation/line-A3.md): the AreaTrigger.dbc catalog
 // (gateway/AreaTriggerMetadata.ts) against this dataset's file, the core's geometry
 // (Player::IsInAreaTriggerRadius, Position::IsWithinBox) without its slack, and the stock client's
 // model as Wow.exe 12340 runs it: one current trigger, a check every 100 ms, the first volume in DBC

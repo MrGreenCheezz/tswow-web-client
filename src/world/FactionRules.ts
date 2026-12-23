@@ -46,7 +46,7 @@ export interface FactionData {
    *
    * Keyed by the slot number rather than by the faction's id, because that is what the wire uses:
    * the reputation block of a character's own fields is 128 slots, and the number in one is a
-   * `ReputationIndex`. Without this the character sheet could only say «Фракция 1097».
+   * `ReputationIndex`. Without this the character sheet could only say «Фракция 1097» (faction 1097).
    */
   names?: Record<number, string>;
 }

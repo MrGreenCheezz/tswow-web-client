@@ -106,7 +106,7 @@ test("a hasted global cooldown: the sweep starts at the request and runs the has
   SPELLS.set(133, { ...SPELLS.get(133), dmgClass: 1, attributes: [0, 0, 0, 0, 0, 0, 0, 0], spellClassMask: [0, 0, 0] });
   seam.attach(pump);
   try {
-    gcd.until = clock.monotonic + 1200; // Огненный шар sent now at cast speed 0.8
+    gcd.until = clock.monotonic + 1200; // «Огненный шар» (Fireball) sent now at cast speed 0.8
     assert.deepEqual(call(seam, "GetActionCooldown", 13), [500, 1.2, 1]);
     assert.deepEqual(call(seam, "GetSpellCooldown", 1, "spell"), [500, 1.2, 1]);
     clock.monotonic += 300;
@@ -159,7 +159,7 @@ test("L13-review 5.30: by category — 133/0 shows the 133 entry, 0 nothing, 38 
     model.sent(1752, 1, clock.monotonic); // a 1000-ms 133 global cooldown
     seam.tick(clock.lua);
     assert.deepEqual(edges(fired), ["ACTIONBAR_UPDATE_COOLDOWN", "SPELL_UPDATE_COOLDOWN"]);
-    assert.deepEqual(action(7744), [500, 1, 1], "Воля Отрекшихся: the running 133 entry, its own length");
+    assert.deepEqual(action(7744), [500, 1, 1], "Will of the Forsaken: the running 133 entry, its own length");
     assert.deepEqual(book(7744), [500, 1, 1]);
     // 3.47 (12.10): the bar and the book answer alike, `enable` 1 (0x00807980), as Wow.exe's two readers do.
     assert.deepEqual([action(45469), book(45469)], [[0, 0, 1], [0, 0, 1]], "category 0: not the 133 one");
@@ -177,7 +177,7 @@ test("L13-review 5.30: by category — 133/0 shows the 133 entry, 0 nothing, 38 
     model.accepted(48941, 2);
     seam.tick(clock.lua);
     assert.deepEqual(edges(fired), [], "the acceptance moves no end: no redraw");
-    // 12.10: Удар смерти's own request writes a category-0 entry (0x00805d70), which 0x00807980 answers for the
+    // 12.10: «Удар смерти» (Death Strike): its own request writes a category-0 entry (0x00805d70), which 0x00807980 answers for the
     // category-0 rows — a redraw, and its own 1.5 s sweep; the 133 and 38 rows keep theirs.
     model.sent(45469, 3, clock.monotonic);
     assert.equal(sink.globalCooldownUntil, 101_000, "the shared end did not move");

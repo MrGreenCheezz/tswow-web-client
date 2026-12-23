@@ -1,7 +1,7 @@
 // Plan item 3.23 (lane L1, 03.10): the native creature-type words (CreatureMetadata.ts TYPE_NAMES, used by
 // the native target frame and unit tooltip) are CreatureType.dbc's Name_lang, as Wow.exe reads the row
 // for the unit's type (UnitCreatureType 0x611780 → 0x71f300; the stock side has `/dbc/creature-types`).
-// Measured on the dataset's ruRU table: 1 «Животное», 8 «Существо», 10 «Не указано», 13 «Облако газа».
+// Measured on the dataset's ruRU table: 1 «Животное» (Beast), 8 «Существо» (Critter), 10 «Не указано» (Not specified), 13 «Облако газа» (Gas Cloud).
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";

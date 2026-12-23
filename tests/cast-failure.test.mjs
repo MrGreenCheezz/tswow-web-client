@@ -64,7 +64,7 @@ test("each tail fills its stock template, with names where there are names", () 
   assert.equal(text(R.EQUIPPED_ITEM_CLASS_OFFHAND, [2, 1 << 7]), "Необходимо держать Одноручный меч во второй руке.");
   assert.equal(text(R.CUSTOM_ERROR, [28]), "Не достаточно здоровья!");
   assert.equal(text(R.REAGENTS, [17020]), "Не хватает компонента: Чародейский порошок.");
-  // «Требуется: %2$s %1$d.» — the wire says item then count, the template prints them the other way.
+  // «Требуется: %2$s %1$d.» (Requires: item, count) — the wire says item then count, the template prints them the other way.
   assert.equal(text(R.NEED_MORE_ITEMS, [2770, 5]), "Требуется: Медная руда 5.");
   assert.equal(text(R.MIN_SKILL, [186, 75]), "Ваших навыков недостаточно. Необходимо: навык (75).");
   assert.equal(text(R.FISHING_TOO_LOW, [100]), "Требуется уровень навыка рыбной ловли 100");
@@ -89,7 +89,7 @@ test("without a name the text says a word, never the id", () => {
   assert.equal(quiet(R.TOTEMS, [5175, 5176]), "Требуется предмет");
   assert.equal(quiet(R.TOTEMS, []), "Требуется предмет");
   assert.equal(quiet(R.REAGENTS, [17020]), "Не хватает компонента: предмет.");
-  // The four tables no gateway route serves yet (1.27б): a neutral word. A spell focus is an anvil
+  // The four tables no gateway route serves yet (1.27b): a neutral word. A spell focus is an anvil
   // or a fire, a totem category a hammer or a pick.
   assert.equal(quiet(R.REQUIRES_SPELL_FOCUS, [3]), "Требуется объект.");
   assert.equal(quiet(R.TOTEM_CATEGORY, [21]), "Требуется: инструмент.");

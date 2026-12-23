@@ -12,11 +12,11 @@ import { vehicleCatalog } from "../data/VehicleClient.js";
  * that row instead.
  *
  * With the vehicle tables the row's buttons do what the stock C functions allow (world/VehicleSeatModel.ts):
- * «Покинуть» only from a seat with CAN_ENTER_OR_EXIT (CanExitVehicle 0x005fb9c0; VehicleExit 0x005fb660
- * refuses otherwise), «◀ место»/«место ▶» only from a seat with CAN_SWITCH (VehiclePrevSeat/NextSeat
- * 0x005fb6d0/0x005fb720), «Высадить» only a passenger whose seat is EJECTABLE (CanEjectPassengerFromSeat
- * 0x00613d20). Without the tables (`/dbc/vehicles` not landed, an older gateway) nothing is known about
- * a seat and every button works as before this slice.
+ * "Leave" («Покинуть») only from a seat with CAN_ENTER_OR_EXIT (CanExitVehicle 0x005fb9c0; VehicleExit 0x005fb660
+ * refuses otherwise), "◀ seat"/"seat ▶" («◀ место»/«место ▶») only from a seat with CAN_SWITCH
+ * (VehiclePrevSeat/NextSeat 0x005fb6d0/0x005fb720), "Eject" («Высадить») only a passenger whose seat is EJECTABLE
+ * (CanEjectPassengerFromSeat 0x00613d20). Without the tables (`/dbc/vehicles` not landed, an older gateway) nothing is
+ * known about a seat and every button works as before this slice.
  *
  * The stock UI owns the row (`stockOwnsVehicleRow`) while an attached stock seam's vehicle model has the
  * tables and either no vehicle bar is open or the possess model put it on the main bar

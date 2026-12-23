@@ -168,9 +168,9 @@ async function settle() {
   for (let round = 0; round < 6; round++) await new Promise((resolve) => { setImmediate(resolve); });
 }
 
-test("Н1б a melee swing reaches onSwing and nothing else, so no blow is heard twice", async () => {
+test("N-1b a melee swing reaches onSwing and nothing else, so no blow is heard twice", async () => {
   // The one thing that could double the noise of a melee blow. `EnterWorld` plays a creature's
-  // exertion and its injury on every `COMBAT_LOG` line, and Н1б now plays both from `onSwing` — so
+  // exertion and its injury on every `COMBAT_LOG` line, and N-1b now plays both from `onSwing` — so
   // the question is whether a swing produces a `COMBAT_LOG` line as well. It does not, and this is
   // what says so: `COMBAT_LOG` is emitted by six spell packets in five branches
   // (`SMSG_SPELLNONMELEEDAMAGELOG`, `SMSG_SPELLHEALLOG`, `SMSG_SPELLINSTAKILLLOG`, the dispel pair

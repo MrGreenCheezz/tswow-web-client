@@ -9,10 +9,10 @@
  * arena's (`not IsBattlefieldArena()`, BattlefieldFrame.lua:40-53 — ArenaFrame takes those),
  * BATTLEFIELDS_CLOSED closes it (:54-55), PARTY_LEADER_CHANGED repaints the group button (:124-126).
  *
- * The stock list as Wow.exe draws it: the first row is always FIRST_AVAILABLE, then «<name> <instance>»
- * per GetBattlefieldInstanceInfo (:403-424); a click selects (SetSelectedBattlefield, :568-572); «Вступить»
- * and «Вступить группой» call JoinBattlefield(GetSelectedBattlefield()[, 1]) and hide the frame (:574-584),
- * whose OnHide calls CloseBattlefield (BattlefieldFrame.xml:644-648).
+ * The stock list as Wow.exe draws it: the first row is always FIRST_AVAILABLE, then "<name> <instance>"
+ * per GetBattlefieldInstanceInfo (:403-424); a click selects (SetSelectedBattlefield, :568-572); «Вступить» (join)
+ * and «Вступить группой» (join as group) call JoinBattlefield(GetSelectedBattlefield()[, 1]) and hide the frame
+ * (:574-584), whose OnHide calls CloseBattlefield (BattlefieldFrame.xml:644-648).
  */
 import type { FrameXmlBoot } from "../runtime/FrameXmlBoot.js";
 import type { FrameXmlDomRenderer } from "../../ui/framexml_compat/FrameXmlDomRenderer.js";

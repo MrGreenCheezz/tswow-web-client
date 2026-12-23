@@ -294,7 +294,7 @@ export function installFrameXmlGuildBankTooltipFallback(boot: Pick<FrameXmlBoot,
  * GetCoinText(amount, separator), which the money log reaches through MoneyFrame.lua's
  * GetDenominationsFromCopper (`GetCoinText(money, " ")`), only while the name is still the stub
  * floor's (it answers nil). Measured before this, over the canned vault: every money-log line read
- * «Аэлинда кладет на счет nil». The body follows the API's documented shape — the denominations
+ * «Аэлинда кладет на счет nil» (Aelinda deposits nil). The body follows the API's documented shape — the denominations
  * present, largest first, from the ruRU GOLD_AMOUNT/SILVER_AMOUNT/COPPER_AMOUNT (whose `|4` plurals the
  * text renderer resolves), copper alone for zero, joined by the separator (", " by default); not
  * measured against Wow.exe. A real binding answers a string and is left alone.

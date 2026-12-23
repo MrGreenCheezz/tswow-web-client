@@ -3,7 +3,7 @@ import test, { after, before } from "node:test";
 
 // 05.10 review of plan item 3.21: the stock quest dialog over the real SetAlphaGradient. The detail
 // text types itself in (QuestInfo.lua:3-16, :482-491) and Accept waits for it, so every way the
-// fade can run must end with Accept enabled; and the «Мгновенное отображение полного текста»
+// fade can run must end with Accept enabled; and the «Мгновенное отображение полного текста» (instant quest text)
 // option (InterfaceOptionsPanels.xml:939-944, uvar QUEST_FADING_DISABLE over CVar questFadingDisable)
 // must be readable, or the stock panel sets the uvar to nil at PLAYER_ENTERING_WORLD.
 let clientDirectory;

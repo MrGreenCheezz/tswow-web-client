@@ -1,7 +1,8 @@
 /**
  * Which of Wow.exe's two saved binding sets is in force (5.37): the account's (1, account-data slot 2) or
  * the character's (2, slot 3). The stock key bindings window reads it (`GetCurrentBindingSet`), switches the
- * set it shows (`LoadBindings`) and chooses where the keys are kept (`SaveBindings`, «Привязки персонажа»).
+ * set it shows (`LoadBindings`) and chooses where the keys are kept (`SaveBindings`, «Привязки персонажа», character
+ * bindings).
  *
  * Wow.exe 12340: after both slots have loaded, the character's set is in force when its slot held any text
  * (0x00562d60 tests the set's list, which 0x005641c0 fills from the defaults and the text whenever the slot is

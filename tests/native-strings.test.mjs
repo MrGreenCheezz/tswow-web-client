@@ -28,7 +28,7 @@ test("a key from the table is formatted: %d, %s, positional, %%, %.Nf", () => {
 });
 
 test("flags and width as Lua's string.format reads them: %0.2f, %5d, %-4s|, %02d, %+d", () => {
-  // DEFAULT_STATARMOR_TOOLTIP is "…снижен на %0.2f%%.": the 0 flag with no width pads nothing.
+  // DEFAULT_STATARMOR_TOOLTIP is «…снижен на %0.2f%%.» (reduced by): the 0 flag with no width pads nothing.
   assert.equal(formatGlobalString("снижен на %0.2f%%.", [12.346]), "снижен на 12.35%.");
   assert.equal(formatGlobalString("%.02f", [1.5]), "1.50");
   assert.equal(formatGlobalString("[%5d]", [42]), "[   42]");

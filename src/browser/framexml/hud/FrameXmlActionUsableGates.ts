@@ -13,7 +13,7 @@
  *   lack must be met by the ready death runes.
  * - **Flying-only spells** (AttributesExD 0x4000000; 0x007261b0): the area under the player — its AreaTable row,
  *   else its zone's (0x0051a1d0) — has flag 0x400 and not 0x20000000; and a player on map 571 (Northrend) knows
- *   spell 54197 («Полёты в холодную погоду», 0x0053c5b0).
+ *   spell 54197 (Cold Weather Flying, 0x0053c5b0).
  * - **The restricted player** (PLAYER_FLAGS 0x1000000, 0x0080b61a): an attack (effect 78 or Attributes 0x2) is
  *   refused, and so is a spell 0x007fcc70 marks — Attributes 0x404, AttributesEx 0x200 or AttributesExB 0x100000.
  *   The register listing at 0x0080b631 shows the spell row handed to 0x007fcc70 in EAX.

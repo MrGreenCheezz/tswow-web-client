@@ -1,5 +1,5 @@
 /**
- * 6.11б (line A7a, slice H, 05.10): a mirror image's model — its display record dressed in the look
+ * 6.11b (line A7a, slice H, 05.10): a mirror image's model — its display record dressed in the look
  * SMSG_MIRRORIMAGE_DATA describes (`world/MirrorImages.ts`), through the same appearance route a
  * player's look takes (`CreatureModelClient.playerAppearance`). Called from `ui/Frames.ts
  * unitModelFor` for a creature carrying UNIT_FLAG2_MIRROR_IMAGE; its held weapons stay

@@ -61,8 +61,8 @@ export function sceneryShadowFlags(
 
 /**
  * 11.10: whether the world (terrain, horizon, scenery, WMO stand-ins) casts into the sun's map at
- * all. `requested` is the account's «тени от окружения» leaf, `effective` the cinematic profile's
- * copy of it, which every classic-look level clears. The comparison level keeps the account's
+ * all. `requested` is the account's "shadows from the surroundings" («тени от окружения») leaf, `effective` the
+ * cinematic profile's copy of it, which every classic-look level clears. The comparison level keeps the account's
  * answer: it runs quality 1's shadow pass for the reference's `extShadowQuality 5` — real-time
  * shadows from the world, not only from characters. Taking the cleared copy there left the live
  * recording of 11.10 with the cached cascade rendered 333 times without a single draw and the near

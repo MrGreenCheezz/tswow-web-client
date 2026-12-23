@@ -1,4 +1,4 @@
-// 6.16д and 6.15 twinkle (05.10-A7a-F1): behaviours behind render switches until frames decide.
+// 6.16e and 6.15 twinkle (05.10-A7a-F1): behaviours behind render switches until frames decide.
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
@@ -23,7 +23,7 @@ test('defaults are the frame this client already drew', () => {
   assert.equal(renderSwitches.particleTwinkle, true);
 });
 
-test('6.16д: m2AlphaDepthWrite off turns the write off for BLEND_ALPHA only', () => {
+test('6.16e: m2AlphaDepthWrite off turns the write off for BLEND_ALPHA only', () => {
   const material = () => { const m = new THREE.MeshStandardMaterial(); m.depthWrite = true; return m; };
   try {
     const kept = material();

@@ -14,7 +14,7 @@ const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
 test("11.10 the stock spell tooltip asks for the rows its description names", async () => {
   clearSpellNames();
   game.spells.clear();
-  // 2687 «Кровавая ярость», its ruRU text as the dataset has it.
+  // 2687 «Кровавая ярость» (Bloodrage), its ruRU text as the dataset has it.
   game.spells.set(2687, {
     id: 2687, name: "Кровавая ярость", rank: "",
     description: "Воин накапливает $/10;2687s1 ед. ярости за счет здоровья, а затем дополнительно "

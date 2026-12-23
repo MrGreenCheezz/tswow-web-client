@@ -2,7 +2,7 @@ import { UPDATE_FIELDS } from "../generated/updateFields.js";
 import type { WorldObjectState } from "./WorldState.js";
 
 /**
- * A game object's full rotation (5.27, docs/implementation/line-A4.ru.md).
+ * A game object's full rotation (5.27, docs/implementation/line-A4.md).
  *
  * The create block of every game object ends in `UPDATEFLAG_ROTATION`: 64 bits holding the spawn's
  * local rotation quaternion (`GameObject::UpdatePackedRotation`, GameObject.cpp:2451-2464; written

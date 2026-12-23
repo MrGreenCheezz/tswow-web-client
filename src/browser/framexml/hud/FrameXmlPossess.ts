@@ -542,7 +542,7 @@ export class FrameXmlPossessModel {
 }
 
 /** 0x005a80e0: the spell of a pet bar word — state 1 or 8…0x11 — or 0. */
-const mirroredSpell = frameXmlPetWordSpell; // 3.37(г): shared with the page's cooldown
+const mirroredSpell = frameXmlPetWordSpell; // 3.37(d): shared with the page's cooldown
 
 // ---- the C API --------------------------------------------------------------------------------
 

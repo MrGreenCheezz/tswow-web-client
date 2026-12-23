@@ -15,8 +15,8 @@
 //
 // Not loaded by TrinityCore (no format in DBCfmt.h); the layout is WoWDBDefs' for 3.3.5.12340:
 // {ID, LocaleMask, Create_charset_mask, Flags, Name_lang[17]} — 21 fields, 84 bytes. Measured on this
-// dataset: 37 rows; «Разработка» (1) mask 0, the four US/Oceanic/Latin/Tournament rows 1 (Latin),
-// Korea 10 (ASCII + Hangul), the five European language rows 1, «Русский» (12) 4 (Cyrillic), the
+// dataset: 37 rows; «Разработка» (Development, 1) mask 0, the four US/Oceanic/Latin/Tournament rows 1 (Latin),
+// Korea 10 (ASCII + Hangul), the five European language rows 1, «Русский» (Russian, 12) 4 (Cyrillic), the
 // Taiwanese and Chinese rows 17 (Latin + CJK). TrinityCore's default `realmlist.timezone` is 1.
 
 import { DEFAULT_LOCALE } from "./Dbc.js";

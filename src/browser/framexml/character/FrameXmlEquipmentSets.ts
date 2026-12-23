@@ -409,7 +409,10 @@ export interface FrameXmlEquipmentSetSeam {
   readonly equipmentSets?: FrameXmlEquipmentSetModel | undefined;
   /** The one cursor (FrameXmlCursor.ts): a lifted set for a bar slot. */
   readonly cursor?: { pickupEquipmentSet(setId: number): void } | undefined;
-  /** `CanUseEquipmentSets()`: the stock «Использовать менеджер экипировки» switch (CVar equipmentManager). */
+  /**
+   * `CanUseEquipmentSets()`: the stock «Использовать менеджер экипировки» (use the equipment manager) switch (CVar
+   * equipmentManager).
+   */
   getCVarBool(name: string): boolean | undefined;
 }
 

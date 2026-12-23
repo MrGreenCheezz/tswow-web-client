@@ -170,7 +170,7 @@ const casts = city && config.city.casts
 const gpuSamplesMs: number[] = [];
 let recording = false;
 let gpuReason: string | undefined;
-/** 22.10 (7.47): GPU samples of `gpuView`'s frames (an A/B inside one page, e.g. «Объём земли»). */
+/** 22.10 (7.47): GPU samples of `gpuView`'s frames (an A/B inside one page, e.g. "Ground volume" («Объём земли»)). */
 const viewGpuMs: number[] = [];
 /** 23.10 (7.47 stage 3): the render's CPU time of `gpuView`'s timed frames (`viewCpu()`). */
 const viewCpuMs: number[] = [];
@@ -681,18 +681,21 @@ host.__bench = {
     } finally { viewTiming = false; }
     return [...viewGpuMs];
   },
-  /** 22.10 (7.47): «Объём земли» on or off in place, for `gpuView` A/B runs. */
+  /** 22.10 (7.47): "Ground volume" («Объём земли») on or off in place, for `gpuView` A/B runs. */
   terrainRelief(enabled: boolean) { world?.setTerrainRelief(enabled); },
-  /** 25.10 (7.47): «Нейросетевой объём» on or off in place, for lookdev A/B stills. */
+  /** 25.10 (7.47): "Neural volume" («Нейросетевой объём») on or off in place, for lookdev A/B stills. */
   neuralRelief(enabled: boolean) { world?.setNeuralRelief(enabled); },
-  /** 22.10 (7.47 stage 2): «Объём зданий» on or off in place, for `gpuView` A/B runs. */
+  /** 22.10 (7.47 stage 2): "Building volume" («Объём зданий») on or off in place, for `gpuView` A/B runs. */
   wmoRelief(enabled: boolean) { world?.setWmoRelief(enabled); },
   /** 22.10 (7.47 stage 2): tracked and bound materials and the relief maps held (counts, bytes). */
   wmoReliefStats() { return wmoReliefStats(); },
   m2Relief(enabled: boolean) { world?.setM2Relief(enabled); }, // 23.10 (7.47 stage 3)
-  /** 24.10 (7.47): «Сила объёма» at 300 % (on) or 100 % (off), for `--leaf-cost` A/B runs. */
+  /** 24.10 (7.47): "Volume strength" («Сила объёма») at 300 % (on) or 100 % (off), for `--leaf-cost` A/B runs. */
   reliefStrength300(enabled: boolean) { world?.setReliefStrength(enabled ? 3 : 1); },
-  /** 15.11 (7.40): «Атмосфера зон» on or off in place over the scene's profile, for `--leaf-cost` A/B runs. */
+  /**
+   * 15.11 (7.40): "Zone atmosphere" («Атмосфера зон») on or off in place over the scene's profile, for `--leaf-cost`
+   * A/B runs.
+   */
   zoneAtmosphere(enabled: boolean) {
     const profile = world?.atmosphere?.profile;
     if (profile) world?.setAtmosphereEffects({ ...profile, zoneAtmosphere: enabled });
@@ -835,9 +838,9 @@ host.__bench = {
       timing: { frames: cpuMs.length, cpuMedianMs: median(cpuMs), gpuMedianMs: median(viewGpuMs), gpuSamples: viewGpuMs.length } };
   },
   /**
-   * 23.10 (6.27): the cost of «Живые эффекты заклинаний» inside one page — the same strip with the leaf on and
-   * off, alternated `rounds` times, so a machine whose speed drifts between runs (other lanes, the owner's game)
-   * weighs on both sides alike. Only timings come back.
+   * 23.10 (6.27): the cost of "Living spell effects" («Живые эффекты заклинаний») inside one page — the same strip with
+   * the leaf on and off, alternated `rounds` times, so a machine whose speed drifts between runs (other lanes, the
+   * owner's game) weighs on both sides alike. Only timings come back.
    */
   async spellCost(spec: SpellStripSpec, rounds: number) {
     if (!world) throw new Error('spellCost needs a world scenario');

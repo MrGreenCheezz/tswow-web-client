@@ -105,7 +105,8 @@ export function createLiveFrameXmlBarber(host: LiveFrameXmlBarberHost): LiveFram
     }
     let typed = styleRows.get(type);
     if (!typed) {
-      // An unnamed row comes from the gateway as `Стиль <id>` (BarberMetadata.ts); the DBC's own name is empty.
+      // An unnamed row comes from the gateway as `Стиль <id>` ("Style <id>") (BarberMetadata.ts); the DBC's own name is
+      // empty.
       typed = rows.stylesFor(type, identity[0], identity[1])
         .map((row) => ({ id: row.id, data: row.data, name: row.name === `Стиль ${row.id}` ? "" : row.name }));
       styleRows.set(type, typed);

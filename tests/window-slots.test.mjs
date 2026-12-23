@@ -3,7 +3,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import test from "node:test";
 
 /**
- * М7: the named places a module may reach inside a window this client wrote itself.
+ * M-7: the named places a module may reach inside a window this client wrote itself.
  *
  * The document below is the widget tests' own, with three things added that the slot machinery
  * actually uses — `classList.remove`, a `querySelector` that resolves `[data-widget="…"]`, and
@@ -465,7 +465,7 @@ test("the table of names is the contract, and it is what a patch is checked agai
   assert.ok(slotNames().includes("quest-log/entry-actions"));
   assert.ok(!slotNames().includes("quest-log/entry-buttons"));
   assert.deepEqual([...windowNames()], [...SKINNABLE_WINDOWS]);
-  // Every slot name is `<окно>/<часть>`, and the window half of a *fill* slot is a window a patch
+  // Every slot name is `<window>/<part>`, and the window half of a *fill* slot is a window a patch
   // may also skin — otherwise a file could reach into a window it cannot name.
   for (const name of SLOT_NAMES) {
     assert.match(name, /^[a-z-]+\/[a-z-]+$/, name);
@@ -555,7 +555,7 @@ test("a patch naming a slot this client has not got is refused, and the refusal 
   assert.equal(problems.length, 3);
   assert.ok(problems[0].includes('слота "target-frame/threat" в этом клиенте нет'), problems[0]);
   // The list is in the message, not a pointer to the source: a modder's first patch misspells a
-  // slot, and «такого слота нет» on its own sends them looking through the client.
+  // slot, and "there is no such slot" on its own sends them looking through the client.
   assert.ok(problems[0].includes("target-frame/actions"), problems[0]);
   assert.ok(problems[1].includes('виджету "buy" некуда встать'), problems[1]);
   assert.ok(problems[2].includes('окна "target-window" в этом клиенте нет'), problems[2]);
@@ -787,7 +787,7 @@ test("the patch registry answers the union of the roots and refuses two files wi
   assert.equal(registry.size, 1);
 });
 
-test("the «Окна» pane lists a patch by what it is and by how many places it has", () => {
+test("the 'Windows' («Окна») pane lists a patch by what it is and by how many places it has", () => {
   const live = applyWindowPatch(parsePatch({
     kind: "patch", id: "quest-extras", target: "quest-log",
     add: [{ slot: "quest-log/entry-actions", widget: BUY_BUTTON }],
@@ -796,7 +796,7 @@ test("the «Окна» pane lists a patch by what it is and by how many places i
   assert.equal(view.rows.length, 1);
   assert.equal(view.rows[0].title, "shop/quest-extras → quest-log");
   // Nowhere to be yet, and that is the first thing an author of a per-row patch asks: the file
-  // loaded, and the quest log has not been opened. A row saying «мест 0» answers it.
+  // loaded, and the quest log has not been opened. A row saying "places 0" («мест 0») answers it.
   assert.equal(view.rows[0].open, false);
   assert.ok(view.rows[0].counts.includes("мест 0"), view.rows[0].counts);
   assert.ok(view.status.includes("правок 1"), view.status);
@@ -1051,8 +1051,8 @@ test("the example patch beside the client is a patch this client can read", () =
   assert.deepEqual(patchTargetProblems(result.patch, slotTables()), []);
 });
 
-test("«Применить правку» puts the file's own stylesheet on the page, and takes it off again", async () => {
-  // The one lever a reviewer has for the acceptance's third edit — «перекрашивает окно» — with no
+test("'Apply patch' («Применить правку») puts the file's own stylesheet on the page, and takes it off again", async () => {
+  // The one lever a reviewer has for the acceptance's third edit — "it repaints the window" — with no
   // module on disk. Without the stylesheet the button hid the line and added the button, and the
   // re-skin was a class plus a `data-module` mark with no rule anywhere behind it: nothing to see.
   const { panel, details, actions } = targetFrame();

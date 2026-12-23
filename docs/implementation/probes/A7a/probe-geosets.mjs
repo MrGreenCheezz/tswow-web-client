@@ -1,4 +1,4 @@
-// A7a 6.10 / 6.11а census (05.10): which Character\* models carry geoset 1703 (and 1702, 701/702);
+// A7a 6.10 / 6.11a census (05.10): which Character\* models carry geoset 1703 (and 1702, 701/702);
 // CreatureGeosetData of the 39 displays decoded by nibbles — do the resulting geosets exist in the model?
 import { openDbcFile } from "file:///F:/tswowRoot/WebClient/tools/dbc.mjs";
 import { dbcDirectory } from "file:///F:/tswowRoot/WebClient/tools/paths.mjs";
@@ -17,7 +17,7 @@ console.log(`playable body models: ${bodies.length}`);
 for (const r of bodies) console.log(`  ${r.path.split("\\").pop()} 17xx=[${r.eyeGlow.join(",")}] 701=${r.has701} 702=${r.has702}`);
 console.log("all Character models with 1703:", rows.filter((r) => r.has1703).map((r) => r.path.split("\\").pop()).join(" ") || "none");
 
-// --- 6.11а: CreatureGeosetData.
+// --- 6.11a: CreatureGeosetData.
 const dir = dbcDirectory();
 const disp = await openDbcFile(dir, "CreatureDisplayInfo");
 const cmd = await openDbcFile(dir, "CreatureModelData");

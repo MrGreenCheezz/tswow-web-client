@@ -206,7 +206,7 @@ test("Escape drops a waiting enchant on one press and closes the window on the n
     open: () => true,
   });
   try {
-    // Both up, as after «Зачаровать»: stock ToggleGameMenu ends the press at SpellStopTargeting.
+    // Both up, as after «Зачаровать» (Enchant): stock ToggleGameMenu ends the press at SpellStopTargeting.
     assert.equal(controller.frameXmlTradeSkillOpen(), true);
     assert.equal(controller.closeFrameXmlTradeSkill(), true);
     assert.equal(targeting, false, "the first press drops the enchant");
@@ -252,7 +252,7 @@ test("the mount shows the client's cast cursor while an enchant waits, and asks 
     model.show();
     assert.equal(armed(), false);
     model.doTradeSkill(3, 1);
-    assert.equal(armed(), true, "«Зачаровать»: the cast cursor is up");
+    assert.equal(armed(), true, "«Зачаровать» (Enchant): the cast cursor is up");
     await new Promise((resolve) => setTimeout(resolve, 0));
     assert.deepEqual(fetched, ["http://gateway/texture?path=Interface\\Cursor\\Cast.blp"]);
     assert.match(properties.get(FRAMEXML_CAST_CURSOR_PROPERTY), /^url\("blob:[^"]+"\) 0 0, crosshair$/);
@@ -297,7 +297,7 @@ test("DoTradeSkill's craft hook uses the native queue, clamped to the bags and p
 
     assert.equal(craft.craft(2331, 150), true, "a recipe without reagents");
     assert.deepEqual(professions.craftQueueState(), { spellId: 2331, left: 149 },
-      "«Создать все» of the stock window is not the native box's CRAFT_QUEUE_MAX");
+      "«Создать все» (Create All) of the stock window is not the native box's CRAFT_QUEUE_MAX");
     world.emit("SPELL_GO", { casterGuid: 1n, casterUnit: 1n, spellId: 2331 });
     assert.deepEqual(professions.craftQueueState(), { spellId: 2331, left: 148 });
     craft.stop();

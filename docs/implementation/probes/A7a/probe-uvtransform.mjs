@@ -1,4 +1,4 @@
-// A7a 6.16б census (05.10): texture-transform rotation axes (quaternion x/y ≠ 0) and batches whose
+// A7a 6.16b census (05.10): texture-transform rotation axes (quaternion x/y ≠ 0) and batches whose
 // SECOND texture unit reaches a transform through textureTransformCombos.
 import { arr, fits, family, inc, top, lookup, skinBatches } from "./corpus.mjs";
 
@@ -54,7 +54,7 @@ export function createProbe() {
       if (hit) t.modelsSecondUnit++;
     },
     report() {
-      console.log("== probe-uvtransform (6.16б)");
+      console.log("== probe-uvtransform (6.16b)");
       console.log(JSON.stringify(t));
       console.log("records rotating off Z (examples):", offZExamples.join(" "));
       console.log("second-unit transform by family:", top(fam), "examples:", secondExamples.join(" "));

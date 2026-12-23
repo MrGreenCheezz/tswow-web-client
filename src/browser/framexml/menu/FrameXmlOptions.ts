@@ -148,7 +148,7 @@ export const FRAMEXML_OPTIONS_BINDINGS: Readonly<Record<string, FrameXmlSeamBind
     return NOTHING;
   },
   // VideoOptionsEffectsPanel_Default resets the panel through this call alone and then only clears
-  // newValue: from the stub floor, «По умолчанию» left the grass radius and the glow where they were.
+  // newValue: from the stub floor, «По умолчанию» (defaults) left the grass radius and the glow where they were.
   // (RestoreVideoResolutionDefaults stays a stub: its panel's one mapped control, the interface size,
   // is reset by VideoOptionsResolutionPanel_Default itself.)
   RestoreVideoEffectsDefaults: (seam) => {
@@ -305,8 +305,9 @@ export const FRAMEXML_OPTIONS_FIXED_ON: ReadonlyMap<string, string> = new Map([
 export const FRAMEXML_OPTIONS_WEBCLIENT_PANEL = "InterfaceOptionsWebClientPanel";
 export const FRAMEXML_OPTIONS_WEBCLIENT_NAME = "WebClient";
 /**
- * 26.10 (owner: «все настройки находятся в отдельном меню webclient»): the graphics presets' page, the first of the
- * browser's categories in the stock «Видео» window, beside the stock «Разрешение» and «Эффекты».
+ * 26.10 (owner: "all the settings are in a separate webclient menu"): the graphics presets' page, the first of the
+ * browser's categories in the stock «Видео» (video) window, beside the stock «Разрешение» (resolution) and «Эффекты»
+ * (effects).
  */
 export const FRAMEXML_OPTIONS_WEBCLIENT_VIDEO_PANEL = "VideoOptionsWebClientPanel";
 export const FRAMEXML_OPTIONS_WEBCLIENT_VIDEO_NAME = "Улучшенная графика";
@@ -354,7 +355,7 @@ const GROUP_KEYS: Readonly<Record<SettingGroup, string>> = {
 };
 
 /**
- * «Чат»: the dock's height, its timestamps and its combat-log filters, read by ChatDock.ts and the
+ * "Chat" («Чат»): the dock's height, its timestamps and its combat-log filters, read by ChatDock.ts and the
  * `#chat-log` style only. The stock ChatFrame, once it replaces that dock, reads none of them.
  */
 const NATIVE_CHAT_GROUP: SettingGroup = "Чат";
@@ -404,11 +405,11 @@ function lua(value: string): string {
  * Build the «WebClient» category: a root panel with the graphics presets and one panel per group,
  * each an ordinary stock options panel (InterfaceOptionsPanel_OnLoad) of InterfaceOptionsCheckButton
  * and OptionsSlider controls bound to their `webclient_` CVars. Run while `issecure()` answers true,
- * so InterfaceOptions_AddCategory files it with the client's own categories («Игра» tab) rather than
+ * so InterfaceOptions_AddCategory files it with the client's own categories («Игра», game tab) rather than
  * with add-ons. The blizzard branch inserts a child directly after its parent, so the groups are
  * added last to first. `host` is `__fxWebClientOptions`.
  *
- * A preset is an edit like any other, which «Отмена» takes back. It lands as one settings write
+ * A preset is an edit like any other, which «Отмена» (cancel) takes back. It lands as one settings write
  * (Settings.applySettingsPreset: one apply, not one per setting); then every control it moved reads
  * its new value but keeps the Cancel baseline the frame opened with — InterfaceOptionsPanel_Refresh
  * would record the preset as that baseline — and a setting no control of this frame carries (the
@@ -725,10 +726,10 @@ end
 }
 
 /**
- * Before the panels' first PLAYER_ENTERING_WORLD. «Включить текст боя» (enableCombatText) is the
+ * Before the panels' first PLAYER_ENTERING_WORLD. «Включить текст боя» (enable combat text) (enableCombatText) is the
  * browser's own floating combat text switch; its stock setFunc would also load Blizzard_CombatText,
  * a second floating text over the first — through Lua's LoadAddOn, which is only a status view here,
- * so the PEW setup raised the client's «Ошибка загрузки (Blizzard_CombatText)» message instead.
+ * so the PEW setup raised the client's «Ошибка загрузки (Blizzard_CombatText)» (load error) message instead.
  */
 export const FRAMEXML_OPTIONS_BEFORE_EVENTS_SOURCE = `
 local fct = InterfaceOptionsCombatTextPanelEnableFCT
@@ -742,7 +743,7 @@ if fct then fct.setFunc = function() end end
  * A disabled control's `Enable` becomes a no-op, as the stock hardware-cursor switch does when the
  * card lacks one (VideoOptionsPanels.lua): a dependency (InterfaceOptionsPanel_CheckButton_Update,
  * BlizzardOptionsPanel_CheckButton_Refresh) cannot switch it back on. The quality level slider is
- * one of them: stock computes «Вручную» (6) here — the unavailable sliders rest at their minimums
+ * one of them: stock computes «Вручную» (custom) (6) here — the unavailable sliders rest at their minimums
  * but TextureResolution shows 1 (BaseMip 0), which no GraphicsQualityLevels row pairs with those —
  * and, disabled, it can never apply a preset.
  */

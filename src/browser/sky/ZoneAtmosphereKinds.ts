@@ -1,6 +1,6 @@
 /**
- * 7.40 (owner's wish, 22.10): what kind of place the player stands in, for «Атмосфера зон» — mist in a marsh, light
- * under a canopy, sea haze on a coast, close air in a cave, blown snow on cold heights.
+ * 7.40 (owner's wish, 22.10): what kind of place the player stands in, for "Zone atmosphere" («Атмосфера зон») — mist
+ * in a marsh, light under a canopy, sea haze on a coast, close air in a cave, blown snow on cold heights.
  *
  * This is the one place in the renderer whose target is not Wow.exe: the enhanced graphics only. The place is read
  * from data the client already holds, never from a list of zone names:

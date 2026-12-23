@@ -48,7 +48,7 @@ export function installOwnedGlobals<T>(
  *
  * The bag gate points absent globals at a hidden stand-in (FrameXmlWorldMount.ts frameXmlBagGate).
  * The real frame can take a global over afterwards — the options chain loads on the first
- * «Интерфейс» and its InterfaceOptionsFrame wins (FrameXmlOptionsOwner.ts) — and a release that
+ * «Интерфейс» (interface) and its InterfaceOptionsFrame wins (FrameXmlOptionsOwner.ts) — and a release that
  * cleared the name unconditionally then took the real frame away: stock's next IsOptionFrameOpen()
  * (ContainerFrame.lua:57/78/862, UIParent.lua:2163) indexed nil. A global that cannot be read is left
  * alone; a table or function read back is released, not cleared. Answers the names cleared.

@@ -18,13 +18,13 @@
  *   pure function and redraws from the answer. That is what lets the editor's behaviour be tested
  *   with no document at all, and it is why a refused edit costs a keystroke: the model hands the
  *   previous definition straight back.
- * * **It works with no session.** The «Окна» pane opens before login and so does this: the editor
+ * * **It works with no session.** The "Windows" («Окна») pane opens before login and so does this: the editor
  *   starts on `examples/module-example/ui/example.json`, which the dev server hands over as it
  *   stands, and every path through it — add, drag, export to the clipboard — runs with `game.world`
  *   undefined. Only the things that genuinely need a world (a live value beside a binding, the list
  *   of message schemas) are empty until there is one, and they say so.
  *
- * Opened from the «Окна» pane of the diagnostics window and by the action `toggleWindowBuilder`,
+ * Opened from the "Windows" («Окна») pane of the diagnostics window and by the action `toggleWindowBuilder`,
  * which ships **unbound**: it is registered in the same dynamic table a module's own key goes into,
  * so `tests/bindings.test.mjs`'s «every compiled-in action ships with a key, and no two share one»
  * stays honest, and the player chooses the key in the bindings window.
@@ -61,7 +61,7 @@ const EXAMPLE_MESSAGES_URL = "/examples/module-example/messages/example.json";
 const BUILDER_MODULE = "builder";
 
 /**
- * How close to a widget's right or bottom edge a press has to be to mean «растянуть».
+ * How close to a widget's right or bottom edge a press has to be to mean "stretch".
  *
  * Six pixels, which is the width of the resize margin every window manager uses and is wide enough
  * to catch on a 20-pixel-high label without swallowing the middle of it.
@@ -128,7 +128,7 @@ function readPath(entry: JsonRecord, path: string): unknown {
   return head && typeof head === "object" ? (head as Record<string, unknown>)[leaf] : undefined;
 }
 
-/** The narrow «= что это сейчас» beside a field. */
+/** The narrow "= what it is now" beside a field. */
 function liveColumn(text: string): HTMLElement {
   const column = document.createElement("em");
   column.className = "builder-live";
@@ -168,7 +168,7 @@ class WindowBuilder {
   #file = "builder-window.json";
   #selected = "";
   #preview: LiveWindow | undefined;
-  /** The schemas the «скелет из схемы» menu offers when there is no world to read them from. */
+  /** The schemas the "skeleton from a schema" («скелет из схемы») menu offers when there is no world to read them from. */
   #exampleMessages: readonly CustomMessage[] = [];
 
   constructor() {
@@ -237,8 +237,8 @@ class WindowBuilder {
     // nothing has been loaded yet, which is the first press and no other.
     if (this.#selected) this.#redraw();
     else void this.#openExample();
-    // Started here rather than when the menu is opened, so that «скелет из схемы» is offered on the
-    // first press instead of on the second: without a world there is no registry to read schemas
+    // Started here rather than when the menu is opened, so that "skeleton from a schema" («скелет из схемы») is offered
+    // on the first press instead of on the second: without a world there is no registry to read schemas
     // from, and the example beside the client is what makes the road walkable before login.
     if (this.#exampleMessages.length === 0) void this.#loadExampleMessages();
   }
@@ -247,7 +247,7 @@ class WindowBuilder {
    * The editor's first window: the example beside the client.
    *
    * Fetched rather than compiled in, and that is the point — it is the same file a module ships and
-   * the same route the loader would take, so «открыть, подвинуть, экспортировать» is the whole road
+   * the same route the loader would take, so "open, move, export" is the whole road
    * a real definition travels, with no server and no session in it. A machine with no dev server
    * behind it falls back to an empty frame rather than to nothing.
    */
@@ -320,8 +320,8 @@ class WindowBuilder {
   #drawTree(): void {
     const rows = builderTree(this.#definition);
     // Worked out once for the whole tree rather than once per row: asking «has this widget anywhere
-    // to go?» through `reparentTargets` walks the definition again each time, measured at 1,87 мс
-    // of every redraw on a 200-widget window against 0,23 for one walk.
+    // to go?» through `reparentTargets` walks the definition again each time, measured at 1.87 ms
+    // of every redraw on a 200-widget window against 0.23 for one walk.
     const movable = movableWidgets(this.#definition);
     this.#tree.replaceChildren(...rows.map((row) => {
       const node = document.createElement("div");
@@ -335,7 +335,7 @@ class WindowBuilder {
       // somewhere to go. `movableWidgets` is the model's own three rules — not itself, not the
       // frame it is already in, nothing inside its own subtree — and the menu used to be filtered
       // by only the first of them, so on the two commonest window shapes there are, a flat one and
-      // a root holding two frames, every «в…» opened a menu of nothing but refusals.
+      // a root holding two frames, every "into…" («в…») opened a menu of nothing but refusals.
       if (movable.has(row.id)) {
         const into = button("в…", () => { this.#reparentMenu(into, row.id); });
         into.className = "builder-row-into";
@@ -361,7 +361,7 @@ class WindowBuilder {
    * publishes an empty view, so the column reads blank rather than lying.
    *
    * The two lists below the fields are the half that was missing at first, and the acceptance is
-   * what named it: «дать кнопке действие-пакет» is a step of the plan's live walkthrough, and with
+   * what named it: "give a button a packet action" is a step of the plan's live walkthrough, and with
    * no action rows the only road to it was typing raw JSON into the third tab — which is not an
    * editor, it is a text box beside one.
    */
@@ -399,8 +399,8 @@ class WindowBuilder {
   /**
    * What the widget does, in the key its own type is read from.
    *
-   * The key is shown in the heading — «Действия (onChange)» — because which key a type is read from
-   * is the one thing about this that cannot be guessed from the screen: a list under `actions` on a
+   * The key is shown in the heading — "Actions (onChange)" («Действия (onChange)») — because which key a type is read
+   * from is the one thing about this that cannot be guessed from the screen: a list under `actions` on a
    * `DropDown` is a list nothing ever runs, and the heading is where an author reading their own
    * file afterwards learns why.
    */
@@ -634,7 +634,7 @@ class WindowBuilder {
       const held = typeof current === "string" ? current : "";
       // Whatever the file already holds is in the menu even when this client would not have offered
       // it: a `sendCustom` naming a schema that has not loaded yet, or a font from a newer studio,
-      // would otherwise show as «— по умолчанию —» and be silently thrown away by the first
+      // would otherwise show as «— по умолчанию —» (default) and be silently thrown away by the first
       // unrelated edit of the same row.
       const all = held && !offered.includes(held) ? [held, ...offered] : offered;
       select.append(blank, ...all.map((choice) => {
@@ -646,7 +646,7 @@ class WindowBuilder {
       select.value = held;
       select.addEventListener("change", () => { write(select.value === "" ? undefined : select.value); });
       row.append(select);
-      // The one field the plan's own sentence names — «живым значением рядом с каждой привязкой» —
+      // The one field the plan's own sentence names — "a live value next to every binding" —
       // and the one that had no live column, because a named binding is resolved by the render pass
       // and not by `WindowExpression`. It is the same expression either way: `WINDOW_BINDINGS`
       // holds the source `WindowSchema` compiles the name into.
@@ -725,7 +725,7 @@ class WindowBuilder {
    *
    * Clicks are swallowed on the way down while the editor is open, and that is deliberate: in
    * builder mode a button is a thing being positioned rather than a thing being pressed, and
-   * dragging a «Купить» that sends a packet on every grab is not an editor.
+   * dragging a "Buy" («Купить») that sends a packet on every grab is not an editor.
    */
   #armPreview(surface: HTMLElement): void {
     surface.addEventListener("click", (event) => { event.stopPropagation(); event.preventDefault(); }, true);
@@ -748,7 +748,7 @@ class WindowBuilder {
     this.#select(id);
 
     const rect = node.getBoundingClientRect();
-    // The last few pixels of an edge mean «растянуть» — but only on a widget with a middle left to
+    // The last few pixels of an edge mean "stretch" — but only on a widget with a middle left to
     // grab. On a 12-pixel icon every press is within six pixels of both edges, and a widget that can
     // only ever be resized is a widget that can never be moved.
     const grip = (near: number, size: number): boolean => near <= EDGE_GRIP && size > EDGE_GRIP * 2;
@@ -822,7 +822,7 @@ class WindowBuilder {
    *
    * The one edit in here that cannot be undone by doing the opposite: adding, moving and renaming
    * are all reversible by hand, and deleting a `Frame` takes everything under it. The count is the
-   * whole reason to ask — «Удалить card» and «Удалить card и 6 виджетов под ним» are different
+   * whole reason to ask — "Delete card" and "Delete card and 6 widgets under it" are different
    * questions, and the tree does not necessarily show the difference when the subtree is collapsed
    * off the bottom of the pane.
    */
@@ -856,10 +856,10 @@ class WindowBuilder {
   }
 
   /**
-   * Where «добавить» puts a widget: the selection if it holds children, otherwise its parent.
+   * Where "add" («добавить») puts a widget: the selection if it holds children, otherwise its parent.
    *
    * Adding into a `Text` is a refusal the model would make, and making the menu do the obvious
-   * thing instead is what stops «Виджет +» from failing on the most ordinary selection there is.
+   * thing instead is what stops "Widget +" («Виджет +») from failing on the most ordinary selection there is.
    */
   #containerFor(id: string): string {
     const rows = builderTree(this.#definition);
@@ -928,7 +928,7 @@ class WindowBuilder {
    * The message schemas the skeleton menu offers.
    *
    * The live registry when there is a world, and the example file beside the client when there is
-   * not — because «сделай окно под моё сообщение» is the one path in here that would otherwise be
+   * not — because "make a window for my message" is the one path in here that would otherwise be
    * unreachable without logging in, and it is the path the whole feature exists for.
    */
   #messages(): readonly CustomMessage[] {
@@ -1047,7 +1047,7 @@ export function toggleWindowBuilder(): void {
  * Offers the editor's key, unbound, in the same table a module's own key goes into.
  *
  * The module name is Russian on purpose: `validModuleName` is `[A-Za-z0-9_-]`, so no directory on
- * disk can ever be called «клиент», and `removeModuleActions` — which the loader calls with a
+ * disk can ever be called «клиент» (client), and `removeModuleActions` — which the loader calls with a
  * module's own name when it unloads — can therefore never take this row away with it.
  */
 export function registerWindowBuilderAction(): void {

@@ -8,8 +8,9 @@ import {
 } from "./ZoneAtmosphereKinds.js";
 
 /**
- * 7.40 «Атмосфера зон» — the owner's wish of 22.10: mist and air where they belong. Not Wow.exe's: the enhanced
- * lighting levels only, never the faithful ones (0 «как в оригинале», 3), where nothing here is even created.
+ * 7.40 "Zone atmosphere" («Атмосфера зон») — the owner's wish of 22.10: mist and air where they belong. Not Wow.exe's:
+ * the enhanced lighting levels only, never the faithful ones (0, "as in the original" («как в оригинале»), and 3),
+ * where nothing here is even created.
  *
  * Per kind (ZoneAtmosphereKinds.ts says how each is recognised):
  * - marsh  — low mist pooling in the hollows and over the standing water; the zone fog starts nearer and greener.

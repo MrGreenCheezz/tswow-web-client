@@ -4,36 +4,36 @@
       "name": "example.Request",
       "opcode": 4001,
       "direction": "out",
-      "doc": "Кнопка окна нажата. Клиент -> сервер, одним фрагментом.",
+      "doc": "The window's button was pressed. Client -> server, in one fragment.",
       "fields": [
-        { "name": "value", "type": "f64", "doc": "То самое число, которое пишет packet.WriteDouble(value)." }
+        { "name": "value", "type": "f64", "doc": "The very number that packet.WriteDouble(value) writes." }
       ]
     },
     {
       "name": "example.State",
       "opcode": 4002,
       "direction": "in",
-      "doc": "Ответ лайвскрипта. Сервер -> клиент.",
+      "doc": "The livescript's answer. Server -> client.",
       "fields": [
         { "name": "gold", "type": "u32", "doc": "WriteUInt32" },
-        { "name": "title", "type": "string", "doc": "WriteString: u32 длины и байты без NUL" },
+        { "name": "title", "type": "string", "doc": "WriteString: a u32 length and the bytes, no NUL" },
         {
           "name": "guid",
           "type": "u64",
-          "doc": "WriteUInt64(player.GetGUIDLow()): GetGUID() отдаёт TSGUID, а не число. В клиенте bigint"
+          "doc": "WriteUInt64(player.GetGUIDLow()): GetGUID() returns a TSGUID, not a number. A bigint in the client"
         },
         {
           "name": "tag",
           "type": "fixedString",
           "size": 12,
-          "doc": "Старая раскладка @MsgString(12): u8 длины и ровно 12 байт"
+          "doc": "The old @MsgString(12) layout: a u8 length and exactly 12 bytes"
         },
         {
           "name": "prices",
           "type": "array",
           "capacity": 8,
           "of": { "type": "u32" },
-          "doc": "Старая раскладка @MsgPrimitiveArray(8): u8 счётчика и ровно 8 слотов"
+          "doc": "The old @MsgPrimitiveArray(8) layout: a u8 count and exactly 8 slots"
         },
         {
           "name": "seller",
@@ -42,7 +42,7 @@
             { "name": "entry", "type": "u32" },
             { "name": "friendly", "type": "u8" }
           ],
-          "doc": "Старая раскладка @MsgClass: поля просто подряд, без обёртки"
+          "doc": "The old @MsgClass layout: the fields one after another, no wrapper"
         }
       ]
     }

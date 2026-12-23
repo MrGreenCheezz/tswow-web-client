@@ -318,7 +318,7 @@ test("Blizzard_TradeSkillUI loads on the first profession, behind the native win
       "Зернистое грузило|3", "the hidden selection falls back to the first recipe (TradeSkillFrame_OnEvent)");
     lua(boot, `ExpandTradeSkillSubClass(0) TradeSkillFrame_Update()`, 0);
 
-    // Row 8 «Грубое точило»: select, three in the box, Create; then Create All for the nine it can.
+    // Row 8 «Грубое точило» (Rough Sharpening Stone): select, three in the box, Create; then Create All for the nine it can.
     assert.equal(boot.bridge.Click(boot.bridge.getFrame("TradeSkillSkill8"), "LeftButton", false), true);
     assert.equal(lua(boot, `return TradeSkillSkillName:GetText() .. "|" .. GetTradeSkillSelectionIndex()`)[0], "Грубое точило|8");
     // The first paint's StopTradeSkillRepeat (CURRENT_TRADESKILL "" -> the line) is stock's own.
@@ -335,7 +335,7 @@ test("Blizzard_TradeSkillUI loads on the first profession, behind the native win
     assert.equal(events.at(-1), "UPDATE_TRADESKILL_RECAST", "3 to go became 9");
     const mark = events.length;
 
-    // «Есть материалы» and the subclass menu (TradeSkillSubClassDropDownButton_OnClick) filter the list.
+    // «Есть материалы» (Have Materials) and the subclass menu (TradeSkillSubClassDropDownButton_OnClick) filter the list.
     assert.equal(boot.bridge.Click(boot.bridge.getFrame("TradeSkillFrameAvailableFilterCheckButton"), "LeftButton", false), true);
     assert.equal(lua(boot, `return GetNumTradeSkills()`)[0], 16);
     run.tick();

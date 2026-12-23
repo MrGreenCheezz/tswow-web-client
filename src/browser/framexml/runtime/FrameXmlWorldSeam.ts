@@ -659,8 +659,8 @@ export type FrameXmlChatWindowInfo = readonly [
 ];
 
 /**
- * Chat window 2 as the 3.3.5 client's default `chat-cache.txt` has it: the «Журнал боя» tab,
- * docked in slot 2 beside «Общий» and not shown (`SHOWN 0` — a docked window that is not the
+ * Chat window 2 as the 3.3.5 client's default `chat-cache.txt` has it: the «Журнал боя» (combat log) tab,
+ * docked in slot 2 beside «Общий» (general) and not shown (`SHOWN 0` — a docked window that is not the
  * dock's selection). Its message and channel lists stay empty on purpose: the mount mirrors the
  * native combat feed into `ChatFrame2` (`FrameXmlChatApi.ts`), and a stock group registered here as
  * well would print every combat line twice. The name is `COMBAT_LOG` from the dataset's
@@ -678,7 +678,7 @@ export function frameXmlCombatLogWindowInfo(locale = "ruRU"): FrameXmlChatWindow
 }
 
 /**
- * Chat window 1, «Общий» — the dock's primary — with the chat cache's SHOWN flag as ChatFrame1
+ * Chat window 1, «Общий» (general) — the dock's primary — with the chat cache's SHOWN flag as ChatFrame1
  * last wrote it (`setChatWindowShown`; true until it writes anything).
  *
  * The 3.3.5 client answers `shown` from that cache, and ChatFrame1 keeps it true to the dock
@@ -690,7 +690,7 @@ export function frameXmlCombatLogWindowInfo(locale = "ruRU"): FrameXmlChatWindow
  * (FloatingChatFrame.lua:138-142, ChatFrame.lua:2506-2508) show ChatFrame1 over the selected combat
  * log. With the cache's answer that update only re-registers window 1's groups and channels, and
  * the dock keeps its selection: measured over the MPQ corpus and a real WorldClient, a /join, a zone
- * crossing into the shorter «Общий: Даларан» and a /leave with «Журнал боя» selected left
+ * crossing into the shorter «Общий: Даларан» (General: Dalaran) and a /leave with «Журнал боя» selected left
  * ChatFrame1 hidden, ChatFrame2 shown and its tab beside «Общий», and «Общий» had every line when
  * reselected; before, the /join showed both frames. Window 2 keeps its constant not-shown answer:
  * see {@link frameXmlCombatLogWindowInfo} for why its shown branch must never run after docking.
@@ -836,7 +836,7 @@ export const FRAMEXML_CHAT_OUTBOUND_TYPES: Readonly<Record<string, number>> = Ob
  * Measured from this dataset's `dbc/Languages.dbc` (17 rows, ruRU string column) on 2026-09-24;
  * the file is the client's own and the gateway has no route for it, so the rows are carried here
  * the way `FRAMEXML_INVENTORY_SLOTS` carries the paper-doll table. The case is the client's: the
- * ruRU rows are lower-case («всеобщий»), and stock prints `"["..arg3.."] "` verbatim.
+ * ruRU rows are lower-case («всеобщий», Common), and stock prints `"["..arg3.."] "` verbatim.
  *
  * Id 0 (`LANG_UNIVERSAL`) has no row, so the client has no name for it and answers "" — stock
  * ChatFrame.lua:2901 hides the bracket for an empty `arg3`. (Its `arg3 ~= "Universal"` literal
@@ -1069,9 +1069,9 @@ export interface FrameXmlChannelNotice {
  *
  * A `MODE_CHANGE` carries the member's old and new flags and stock has a sentence per direction:
  * moderator given or taken (`SET_/UNSET_MODERATOR`); the mute is the permission to talk
- * (`SET_/UNSET_VOICE`, «получает разрешение на общение»); the voiced bit is voice chat
- * (`SET_/UNSET_SPEAK`, «…право на голосовое общение»). That split is read off the dataset's own
- * wording, GlobalStrings.lua; a change of the owner bit alone has its own `OWNER_CHANGED` notify
+ * (`SET_/UNSET_VOICE`, «получает разрешение на общение», "is given permission to talk"); the voiced bit is voice chat
+ * (`SET_/UNSET_SPEAK`, «…право на голосовое общение», "…the right to voice chat"). That split is read off the dataset's
+ * own wording, GlobalStrings.lua; a change of the owner bit alone has its own `OWNER_CHANGED` notify
  * and answers undefined here.
  */
 export function frameXmlChannelNotice(

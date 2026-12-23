@@ -2,7 +2,7 @@
  * The ownership seam between the stock KeyBindingFrame (load-on-demand Blizzard_BindingUI) and the
  * native `#keybindings-window`.
  *
- * `KeyBindings.ts`'s toggle/open/close ask here first, so the game menu's «Назначение клавиш» and
+ * `KeyBindings.ts`'s toggle/open/close ask here first, so the game menu's «Назначение клавиш» (key bindings) and
  * this client's own `K` reach the stock window once the world mount has published its owner, and
  * the native Panel otherwise. Every answer is false while nothing usable is published — before the
  * mount, after teardown, and after a failed load or gate.

@@ -26,12 +26,12 @@ test("lists: per slot in learning order, one per name, a higher rank in the lowe
 
 test("action → slot (133.. fire, earth, water, air ×3) and the totem items (21 serves every element)", () => {
   assert.deepEqual([132, 133, 134, 135, 136, 137, 141, 144, 145].map(frameXmlMultiCastActionSlot), [0, 1, 2, 3, 4, 1, 1, 4, 0]);
-  assert.equal(frameXmlTotemItemServes(4, 1), true, "Тотем огня → fire");
+  assert.equal(frameXmlTotemItemServes(4, 1), true, "the fire totem → fire");
   assert.equal(frameXmlTotemItemServes(4, 2), false);
-  assert.equal(frameXmlTotemItemServes(2, 2), true, "Тотем земли → earth");
+  assert.equal(frameXmlTotemItemServes(2, 2), true, "the earth totem → earth");
   assert.equal(frameXmlTotemItemServes(5, 3), true);
   assert.equal(frameXmlTotemItemServes(3, 4), true);
-  for (let slot = 1; slot <= 4; slot++) assert.equal(frameXmlTotemItemServes(21, slot), true, "Тотем власти");
+  for (let slot = 1; slot <= 4; slot++) assert.equal(frameXmlTotemItemServes(21, slot), true, "the totem that serves every element");
   assert.equal(frameXmlTotemItemServes(1, 1), false, "a skinning knife");
 });
 

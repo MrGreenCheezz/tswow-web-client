@@ -234,7 +234,7 @@ test("a table saved under the stock layout is read as it stands: an old default 
   useBindingStorage(storage);
   assert.equal(actionFor("KeyF"), "setFocus", "the next load keeps the choice rather than forgetting it as a default");
   assert.deepEqual([...bindingsOf("assistTarget")], ["", ""]);
-  // «Вернуть стандартные» marks the table too.
+  // "Restore defaults" («Вернуть стандартные») marks the table too.
   bindings.resetBindings();
   assert.deepEqual(JSON.parse(storage.values.get(STORAGE_KEY)).$layout, ["stock", ""]);
   assert.equal(actionFor("KeyF"), "assistTarget");

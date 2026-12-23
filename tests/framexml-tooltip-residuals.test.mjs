@@ -221,7 +221,7 @@ test("a pending redraw goes with its rows or its tooltip, and a closed VM says s
 test("SetTextInsets and SetHitRectInsets write the frame model the renderer draws, and read back", async () => {
   const { boot, run } = await bootTooltip({});
   try {
-    // ChatEdit_UpdateHeader's own call (ChatFrame.lua:3627) with «Сказать: » 49 units wide.
+    // ChatEdit_UpdateHeader's own call (ChatFrame.lua:3627) with «Сказать: » (Say) 49 units wide.
     assert.deepEqual(run(`local box = CreateFrame("EditBox", "InsetBox", UIParent)
       box:SetTextInsets(15 + 49, 13, 0, 0)
       return box:GetTextInsets()`, 4), [64, 13, 0, 0]);

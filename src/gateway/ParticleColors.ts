@@ -1,5 +1,5 @@
 /**
- * 6.11а (line A7a, slice H, 05.10): `ParticleColor.dbc` rows carried with the creature displays that
+ * 6.11a (line A7a, slice H, 05.10): `ParticleColor.dbc` rows carried with the creature displays that
  * name them, so the browser can recolour emitters without a route of its own.
  *
  * The file is ten 32-bit columns: ID, Start[3], MID[3], End[3], each colour `0xAARRGGBB` (106 rows on

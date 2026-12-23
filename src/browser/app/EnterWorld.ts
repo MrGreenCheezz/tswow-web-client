@@ -202,7 +202,7 @@ const BUBBLE_TYPES: ReadonlySet<number> = new Set([
 /**
  * A combat line with the spell's real name in it.
  *
- * `WorldClient` writes «заклинание 133» because the spell table is a browser-side fetch and the
+ * `WorldClient` writes «заклинание 133» ("spell 133") because the spell table is a browser-side fetch and the
  * protocol layer has no business knowing about it. The name is put back here, where it is known.
  */
 function spellLine(text: string, spellId: number): string {
@@ -263,8 +263,8 @@ export async function enterWorld(character: CharacterSummary): Promise<void> {
   // QuestLogData module owns this one binding and replaces its previous one here,
   // so a character switch cannot leave a stale redraw listener behind.
   bindQuestLogStore(game.store, world);
-  // A text emote names its target by name rather than by GUID, so the only way to tell «машет
-  // рукой вам» from «машет рукой кому-то» is to know what this character is called.
+  // A text emote names its target by name rather than by GUID, so the only way to tell «машет вам рукой» (waves at
+  // you) from «машет рукой кому-то» (waves at somebody) is to know what this character is called.
   world.selfName = character.name;
   resetCombatHistory();
   resetChatDock();
@@ -516,8 +516,8 @@ export async function enterWorld(character: CharacterSummary): Promise<void> {
   // L18 5.05: the stock Combat panel's autoRangedCombat (Wow.exe default "1"): the controller of
   // world/AutoRangedCombat.ts reads it at every StartAttack and tick.
   world.autoRangedCombat = () => settingOn("autoRangedCombat");
-  // 5.05 (11.11): the stock «Автоматически спешиваться» CVars (FrameXmlSettingsCVar.ts) that 0x0071b0c0 reads before a
-  // mounted cast dismounts (world/MountedCastRule.ts).
+  // 5.05 (11.11): the stock «Автоматически спешиваться» (dismount automatically) CVars (FrameXmlSettingsCVar.ts) that
+  // 0x0071b0c0 reads before a mounted cast dismounts (world/MountedCastRule.ts).
   world.autoDismount = () => settingOn("autoDismount");
   world.autoDismountFlying = () => settingOn("autoDismountFlying");
   // 5.05 (15.11): autoStand, read by 0x0071b090 before a seated cast stands up (world/CastPreflightRule.ts).
@@ -527,8 +527,9 @@ export async function enterWorld(character: CharacterSummary): Promise<void> {
   world.onCombatStatus = (message, attacking, error) => {
     combatStatus.className = error ? "error" : attacking ? "success" : "muted";
     combatStatus.textContent = message;
-    // «Цель мертва», «по этой цели нельзя атаковать» and the rest used to reach only the line
-    // above, which lives inside the diagnostics window and is hidden unless somebody opened it.
+    // «Цель мертва» (the target is dead), «по этой цели нельзя атаковать» (this target cannot be attacked) and the rest
+    // used to reach only the line above, which lives inside the diagnostics window and is hidden unless somebody opened
+    // it.
     if (error) notice(message);
     showSwingWarning(world);
     showTarget();
@@ -894,7 +895,7 @@ export async function enterWorld(character: CharacterSummary): Promise<void> {
   // party member boarding a vehicle (`Unit::SendClearTarget`, Vehicle.cpp:933) does in Wow.exe.
   onWorldEvent("PARTY_KILL", (kill) => {
     playCreatureSound(kill.victimGuid, "death");
-    // The victim's GUID was in the payload all along and the line said «цель убита» regardless,
+    // The victim's GUID was in the payload all along and the line said «цель убита» (target killed) regardless,
     // which in a group is three identical lines and no way to tell what died.
     const victim = world.displayName(kill.victimGuid);
     recordCombatEntry({
@@ -1198,8 +1199,8 @@ export async function enterWorld(character: CharacterSummary): Promise<void> {
       notifyFrameXmlQuestGiverItemUpdate(world, itemMetadata.revision);
       // Three windows that `showWorldState` does not repaint. It calls `showDeath`,
       // `showUnitFrames`, `showProfessions`, `renderInventory` and `showTarget`, and none of those
-      // is the loot window — so an item query answered while the corpse was open left «Предмет
-      // 4306» on screen until the player closed and reopened it.
+      // is the loot window — so an item query answered while the corpse was open left «Предмет 4306»
+      // (item 4306) on screen until the player closed and reopened it.
       showLoot();
       refreshVendorUi("metadata");
       showLootRolls();
@@ -1344,7 +1345,7 @@ export async function enterWorld(character: CharacterSummary): Promise<void> {
     // 11.02-F1: the vehicle tables for the seat model (VehicleClient.ts); retried, never fatal.
     startVehicleData(gatewayInput.value);
     entryLifecycle.track(stopVehicleData);
-    // М-A4-4: names for the ids the world's own texts print — a cast refusal's zone and weapon class.
+    // M-A4-4: names for the ids the world's own texts print — a cast refusal's zone and weapon class.
     // A table still loading answers nothing, and the text says a word instead of a number.
     world.worldNames = worldNameSources({
       area: (id) => areas.area(id)?.name,
@@ -1384,11 +1385,11 @@ export async function enterWorld(character: CharacterSummary): Promise<void> {
       // Only a problem, and only ever in grey — the same shape as `soundProblem` below, for the
       // same two reasons. A module file that will not load is worth a status line and nothing
       // louder: every built-in window works without one, and the whole list is in the diagnostics
-      // window's «Окна» and «Пакеты» tabs with the file that carried each problem. And this line
-      // belongs to `showWorldState`, which repaints its *text* once a frame and never its class —
-      // so a colour left here outlives the sentence that justified it and leaves «Объектов в
-      // памяти: N» red for the rest of the session. Announcing the ordinary answer (today, on this
-      // machine, «модули: файлов для клиента нет») did exactly that on every login, in grey.
+      // window's "Windows" («Окна») and "Packets" («Пакеты») tabs with the file that carried each problem. And this
+      // line belongs to `showWorldState`, which repaints its *text* once a frame and never its class —
+      // so a colour left here outlives the sentence that justified it and leaves «Объектов в памяти: N»
+      // (objects in memory) red for the rest of the session. Announcing the ordinary answer (today, on this
+      // machine, «модули: файлов для клиента нет» (modules: no client files)) did exactly that on every login, in grey.
       if (game.modules !== modules || !error) return;
       notice(message);
       worldStatus.className = "muted";

@@ -268,7 +268,7 @@ button:not(:disabled):hover { filter: brightness(1.18); }
 .unit-frame-body strong { overflow: hidden; color: #f6df8d; text-overflow: ellipsis; white-space: nowrap; text-shadow: 1px 1px #000; }
 .unit-frame-body > span { overflow: hidden; color: #ddd4bc; font-size: .72rem; text-overflow: ellipsis; white-space: nowrap; }
 
-/* The numbers moved onto the bars in Ж5.1, and a track has to be tall enough to hold one. At
+/* The numbers moved onto the bars in ZH-5.1, and a track has to be tall enough to hold one. At
    .68rem the type is 10.88px, and the same floor `.ui-bar-text` carries applies here for the same
    reason: a track shorter than its own type puts the baseline past the bottom edge. The power
    track carries no number and only grows enough to stay in proportion. */
@@ -454,13 +454,13 @@ button:not(:disabled):hover { filter: brightness(1.18); }
 
 /* Two rules left over from a sheet that no longer exists.
 
-   The sheet used to be a flat list of stat lines, and two columns of them was right. Slice П3 made
+   The sheet used to be a flat list of stat lines, and two columns of them was right. Slice P-3 made
    it sections — «Общее», «Характеристики», «Бой», «Сопротивления», «Репутация» — and the grid
    started laying out the *sections* two across instead: five of them in two columns leaves a hole
    under the last one, and because a grid item stretches by default a short section was pulled to
    the height of whatever sat beside it, with its own rows floating in the gap. Sections stack now.
 
-   And `.character-stats span` gave a dark pill to every span inside, which after П3 means both
+   And `.character-stats span` gave a dark pill to every span inside, which after P-3 means both
    halves of every `.ui-line` — a label and its value, read as two unrelated tablets pushed to
    opposite edges by the line's own `space-between`. Worse, at (0,1,1) it outranks
    `.ui-line-label` at (0,1,0), so the label lost its muted colour and label and value came out
@@ -3501,9 +3501,9 @@ body.native-wow-ui .action-bar-side-column .ui-action-button > .ui-icon-key {
 .wnd-texture > .wnd-texture-image { pointer-events: none; }
 .wnd-text { overflow: hidden; line-height: 1.15; text-shadow: 0 1px 2px #000; }
 .wnd-text[data-shadow="off"] { text-shadow: none; }
-/* WoW's two outline flags. `WindowRender` has written `data-outline` since М5 and nothing read it,
+/* WoW's two outline flags. `WindowRender` has written `data-outline` since M-5 and nothing read it,
    so a definition carrying the studio's own `outline: "OUTLINE"` drew the same as one without —
-   which is why М8's inspector could not offer the field without offering a control that moves no
+   which is why M-8's inspector could not offer the field without offering a control that moves no
    pixel. `paint-order` puts the stroke behind the glyph so a 1px outline does not eat a 10px font. */
 .wnd-text[data-outline] { paint-order: stroke fill; -webkit-text-stroke: 1px #000; }
 .wnd-text[data-outline="THICKOUTLINE"] { -webkit-text-stroke: 2px #000; }
@@ -3527,7 +3527,7 @@ body.native-wow-ui .action-bar-side-column .ui-action-button > .ui-icon-key {
   border: 1px dashed #6d5a34; border-radius: 4px;
   color: #9d8f6a; font-size: .68rem; text-align: center;
 }
-/* The host a built-in appends for a module's patch to fill (М7): a box that is not there.
+/* The host a built-in appends for a module's patch to fill (M-7): a box that is not there.
    `display: contents` means the widget inside becomes a child of the *panel* for layout, so a
    module's button sits in the target frame's button row beside the client's own six rather than in
    a wrapper of its own — and a host with nothing in it, which is every host in every session with
@@ -3541,7 +3541,7 @@ body.native-wow-ui .action-bar-side-column .ui-action-button > .ui-icon-key {
 .module-window-row { padding: 3px 0; border-bottom: 1px solid #2a2721; }
 .module-window-row.is-open .module-window-title { color: #d9c77f; }
 .module-window-title { font-size: .78rem; }
-/* The window editor (М8). A panel of three panes beside the window it is editing: the preview is
+/* The window editor (M-8). A panel of three panes beside the window it is editing: the preview is
    the real window, drawn by the runtime renderer into the viewport like any other, so nothing here
    styles it — only the outline that says which widget the tree has selected. */
 .window-builder { width: 22rem; }

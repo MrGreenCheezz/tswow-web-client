@@ -5,10 +5,10 @@ import { PacketWriter } from "../dist/code/protocol/PacketWriter.js";
 import { cooldownEventPacket, initialSpellsPacket, settle, travelClient } from "./fixtures/world-packets.mjs";
 
 // 3.37 (WORK_PLAN; found by the P1-16 review, 07.10): the cooldown holes of the world and the
-// stock bar. (а) a hold's release raised no redraw, so a held button stayed grey; (б) a reset or a
+// stock bar. (a) a hold's release raised no redraw, so a held button stayed grey; (b) a reset or a
 // shortened timer left its category's shared lockout behind, and a new spell list kept old ones;
-// (в) an item slot whose timer has no snapshot of its own (a category lockout) heard no end.
-// (г) — the vehicle's sweeps on 121–126 — is in framexml-vehicle.test.mjs.
+// (c) an item slot whose timer has no snapshot of its own (a category lockout) heard no end.
+// (d) — the vehicle's sweeps on 121–126 — is in framexml-vehicle.test.mjs.
 
 const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");
 const { FRAMEXML_SEAM_BINDINGS, FRAMEXML_SEAM_EVENTS } =
@@ -79,7 +79,7 @@ function fixture() {
   return { seam, world, fired, clock, pump, count, tick };
 }
 
-test("3.37(а): a held bar spell's release redraws its button and the book once, with no timer behind it", () => {
+test("3.37(a): a held bar spell's release redraws its button and the book once, with no timer behind it", () => {
   const { seam, world, fired, pump, count, tick } = fixture();
   world.cooldownHolds.set(STEALTH, 0);
   seam.attach(pump);
@@ -111,7 +111,7 @@ test("3.37(а): a held bar spell's release redraws its button and the book once,
   seam.detach();
 });
 
-test("3.37(в): an item slot under a category lockout with no snapshot of its own hears the lockout end", () => {
+test("3.37(c): an item slot under a category lockout with no snapshot of its own hears the lockout end", () => {
   const { seam, world, fired, clock, pump, count, tick } = fixture();
   // SMSG_INITIAL_SPELLS: another potion was drunk before the login; this potion's slot is locked by
   // the category alone.
@@ -156,7 +156,7 @@ const lockedList = () => initialSpellsPacket({
   ],
 });
 
-test("3.37(б): a reset drops the category lockout with the spell's entry (SpellHistory::EraseCooldown)", async () => {
+test("3.37(b): a reset drops the category lockout with the spell's entry (SpellHistory::EraseCooldown)", async () => {
   const { client, connection } = await travelClient([], SELF);
   try {
     connection.push(OPCODES.SMSG_INITIAL_SPELLS, lockedList());
@@ -172,7 +172,7 @@ test("3.37(б): a reset drops the category lockout with the spell's entry (Spell
   }
 });
 
-test("3.37(б): a modification past now erases the entry and its lockout; a shorter one keeps the lockout", async () => {
+test("3.37(b): a modification past now erases the entry and its lockout; a shorter one keeps the lockout", async () => {
   const { client, connection } = await travelClient([], SELF);
   try {
     connection.push(OPCODES.SMSG_INITIAL_SPELLS, lockedList());
@@ -189,7 +189,7 @@ test("3.37(б): a modification past now erases the entry and its lockout; a shor
   }
 });
 
-test("3.37(б): a new spell list is the whole history — a lockout it does not carry is gone", async () => {
+test("3.37(b): a new spell list is the whole history — a lockout it does not carry is gone", async () => {
   const { client, connection } = await travelClient([], SELF);
   try {
     connection.push(OPCODES.SMSG_INITIAL_SPELLS, lockedList());

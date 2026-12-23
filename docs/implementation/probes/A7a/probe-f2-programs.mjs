@@ -1,4 +1,4 @@
-// A7a срез F2 (05.10): shader-program keys of M2 batch materials before and after 6.22/6.16е, over the
+// A7a slice F2 (05.10): shader-program keys of M2 batch materials before and after 6.22/6.16f, over the
 // F:/Circle corpus, through the real parser (`tools/m2.mjs`) and the real key builder
 // (`src/browser/models/M2Combiners.ts`, via the test source hook). Also counts M2 lights (6.17).
 // Usage (from WebClient): .runtime/node/node.exe --import ./tools/register-test-sources.mjs \

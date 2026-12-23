@@ -4,7 +4,7 @@
  *
  * The page has every row GossipFrame draws: a quest to take (icon 2), one to turn in (icon 4), a
  * chat row, a paid binder row with a box message (GOSSIP_CONFIRM) and a vendor row. For the canned
- * level-60 player the level-5 quest is trivial (grey, «низкий уровень») and the level-58 one is not.
+ * level-60 player the level-5 quest is trivial (grey, «низкий уровень», low level) and the level-58 one is not.
  * The wording is illustrative, not copied from a database row.
  */
 import type { GossipMessage, NpcText } from "../../../world/NpcProtocol.js";

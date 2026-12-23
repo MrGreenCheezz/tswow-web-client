@@ -32,7 +32,7 @@ function tiledFloor(across, z = 0) {
   return triangles;
 }
 
-test("Ж1.1 a segment finds the wall in front of it, and stops at its own far end", () => {
+test("ZH-1.1 a segment finds the wall in front of it, and stops at its own far end", () => {
   const mesh = new CollisionMesh(wall(2));
   // Head-on: the wall is at x = 2, the segment runs from 0 to 4, so it is crossed halfway.
   const across = mesh.firstHit({ x: 0, y: 0, z: 1 }, { x: 4, y: 0, z: 1 });
@@ -46,7 +46,7 @@ test("Ж1.1 a segment finds the wall in front of it, and stops at its own far en
   assert.equal(mesh.firstHit({ x: 0, y: 9, z: 1 }, { x: 4, y: 9, z: 1 }), undefined);
 });
 
-test("Ж1.1 a wall is not one-way glass, whichever way its triangles wind", () => {
+test("ZH-1.1 a wall is not one-way glass, whichever way its triangles wind", () => {
   // `verticalHit` takes the absolute value of the normal because vmap winding is not consistent.
   // A back-face cull here would make half the walls in the world invisible from one side.
   const mesh = new CollisionMesh(wall(2));
@@ -56,7 +56,7 @@ test("Ж1.1 a wall is not one-way glass, whichever way its triangles wind", () =
   assert.ok(Math.abs(forwards.t - backwards.t) < 1e-6);
 });
 
-test("Ж1.1 a plumb line finds the floor, which is the query `verticalHit` cannot generalise", () => {
+test("ZH-1.1 a plumb line finds the floor, which is the query `verticalHit` cannot generalise", () => {
   const mesh = new CollisionMesh(floor(3));
   const down = mesh.firstHit({ x: 1, y: -2, z: 10 }, { x: 1, y: -2, z: 0 });
   assert.ok(down);
@@ -69,7 +69,7 @@ test("Ж1.1 a plumb line finds the floor, which is the query `verticalHit` canno
   assert.ok(Math.abs(column.t - 0.7) < 1e-6, `${column.t}`);
 });
 
-test("Ж1.1 the walk over the grid answers exactly what walking every triangle answers", () => {
+test("ZH-1.1 the walk over the grid answers exactly what walking every triangle answers", () => {
   // The whole point of the DDA is that it does less work, so the only thing worth asserting about
   // it is that it does not do less work than the question needs. Brute force is the oracle.
   const triangles = tiledFloor(16, 0);
@@ -103,7 +103,7 @@ test("Ж1.1 the walk over the grid answers exactly what walking every triangle a
   assert.ok(hits > 100, `only ${hits} of the sweep's segments hit anything; it proves nothing`);
 });
 
-test("Ж1.1 the world answers with the nearest mesh and what the mesh was made of", () => {
+test("ZH-1.1 the world answers with the nearest mesh and what the mesh was made of", () => {
   const world = new CollisionWorld();
   world.set(1, new CollisionMesh(wall(6), [{ first: 0, flags: 0x2005 }]));
   world.set(2, new CollisionMesh(wall(2), [{ first: 0, flags: 0x8009 }]));
@@ -121,7 +121,7 @@ test("Ж1.1 the world answers with the nearest mesh and what the mesh was made o
   assert.equal(bare.firstHit({ x: 0, y: 0, z: 9 }, { x: 4, y: 0, z: 9 }), undefined);
 });
 
-test("Ж1.1 an empty world and an empty mesh both answer nothing rather than throwing", () => {
+test("ZH-1.1 an empty world and an empty mesh both answer nothing rather than throwing", () => {
   const world = new CollisionWorld();
   assert.equal(world.firstHit({ x: 0, y: 0, z: 0 }, { x: 10, y: 10, z: 10 }), undefined);
   // An empty mesh's box is all zeros rather than inverted, so a segment through the origin gets

@@ -5,7 +5,7 @@ import type { SplineSpeedName } from "./SplineStateProtocol.js";
 
 /**
  * Where somebody else is between two of their movement packets (5.04, docs/implementation/
- * line-A4.ru.md М-A4-2).
+ * line-A4.md M-A4-2).
  *
  * A player's client reports a change of movement the moment it happens and a heartbeat every half
  * second while it lasts; the core relays each one straight on. Between them the unit is carrying

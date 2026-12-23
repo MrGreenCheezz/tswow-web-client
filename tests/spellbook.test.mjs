@@ -3,11 +3,11 @@
 // Every row of the book printed the rank twice — once in the gold badge in the corner of the icon
 // (`Spellbook.ts:172` → the `<small>`), and once again in the caption beside it. The caption is the
 // `1fr` half of a two-column 48-pixel row with `white-space: nowrap` and `text-overflow: ellipsis`
-// (`style.css:446,447,450`), so «Огненный шар · Уровень 16» was clipped mid-name to make room for
+// (`style.css:446,447,450`), so «Огненный шар · Уровень 16» (Fireball, Rank 16) was clipped mid-name to make room for
 // a string already legible three centimetres to the right. The badge keeps the rank; the caption
 // gets the name back. One line, no new concepts, and the names read at a glance.
 //
-// К1: and then the ranks themselves. The client had no notion of one — `Spellbook.ts` printed
+// K-1: and then the ranks themselves. The client had no notion of one — `Spellbook.ts` printed
 // `metadata.rank` and never compared two spells — so a mage's book was 351 rows over thirty pages
 // of twelve. The chain key is `SkillLine + SpellClassSet + SpellClassMask + Name_lang` with the
 // digits of the rank string masked out; the corpus tests below run the shipped predicate over all
@@ -561,10 +561,10 @@ test("a stale aura metadata response has no global or mount side effects", async
   }
 });
 
-test("Ж0 the spellbook button's caption is the name; the rank stays in its badge", () => {
+test("ZH-0 the spellbook button's caption is the name; the rank stays in its badge", () => {
   try {
     // Fireball rank 16 and Arcane Intellect rank 3 — two of the longest names a mage carries, and
-    // both rows are the dataset's own: 42833 is «Уровень 16» at `SpellLevel` 78 (38692, which stood
+    // both rows are the dataset's own: 42833 is «Уровень 16» (Rank 16) at `SpellLevel` 78 (38692, which stood
     // here, is «Уровень 14» at 70), 27126 is «Уровень 3» at 60.
     game.spells = new Map([
       [42833, spell(42833, "Огненный шар", "Уровень 16", false, { spellLevel: 78 })],
@@ -584,7 +584,7 @@ test("Ж0 the spellbook button's caption is the name; the rank stays in its badg
     assert.deepEqual(labels.map((node) => node.className), ["spell-label", "spell-label"]);
     assert.deepEqual(badges.map((node) => node.tagName), ["SMALL", "SMALL"]);
 
-    // К1 sorts the book by `(SpellLevel, name)`, so Arcane Intellect at 60 stands above Fireball
+    // K-1 sorts the book by `(SpellLevel, name)`, so Arcane Intellect at 60 stands above Fireball
     // at 78. The order the wire gives is no order at all: `Player.cpp:2883` writes a constant
     // where `SMSG_INITIAL_SPELLS` would carry a slot number.
     assert.deepEqual(labels.map((node) => node.textContent), ["Магический интеллект", "Огненный шар"]);
@@ -606,7 +606,7 @@ test("Ж0 the spellbook button's caption is the name; the rank stays in its badg
   }
 });
 
-test("К1 a chain is a family plus a name plus the shape of the rank string", () => {
+test("K-1 a chain is a family plus a name plus the shape of the rank string", () => {
   // Sixteen ranks of one spell make one chain and fifteen lower ranks. Nothing here parses the
   // rank string: the digits are masked so that «Уровень 1» and «Уровень 16» land on one key, and
   // the order comes from `SpellLevel`.
@@ -622,9 +622,9 @@ test("К1 a chain is a family plus a name plus the shape of the rank string", ()
 
   // The gate: every member has to carry its own rank string. Two rows with the *same* one mean the
   // key has swept up something that is not a chain — 60192 and 60202 are both «Замораживающая
-  // стрела (Уровень 1)», one written for level 80 and one for 60 — and a group whose rows carry no
+  // стрела (Уровень 1)» (Freezing Arrow), one written for level 80 and one for 60 — and a group whose rows carry no
   // rank string at all is that same case, because the empty string repeats too: the hunter's
-  // «Приручение зверя» 1515 and 13481 are one skill line and one name, both at `SpellLevel` 10 and
+  // «Приручение зверя» (Tame Beast) 1515 and 13481 are one skill line and one name, both at `SpellLevel` 10 and
   // neither with a word in the rank string — the only one of the book's 70 blank groups a hunter
   // owns. (13809 «Ледяная ловушка» and 34600 «Змеиная ловушка» stood here and are two names, not
   // one: 34600 is the snake trap, and 13809 is alone in the book under its own name.)
@@ -649,7 +649,7 @@ test("К1 a chain is a family plus a name plus the shape of the rank string", ()
     rankChainKey(ranked(13481, "Приручение зверя", "Уровень 2", 10, { skillLine: 50, spellClassSet: 0, spellClassMask: [0, 0, 0] })),
     "a blank rank and a filled one are never one chain");
 
-  // The name has to be in the key. «Морозный доспех» 1-3 and «Ледяной доспех» 1-6 share skill line
+  // The name has to be in the key. «Морозный доспех» (Frost Armor) 1-3 and «Ледяной доспех» (Ice Armor) 1-6 share skill line
   // 6, class set 3 and class mask 34078720,0,0 — everything but the name — so without it the mage
   // loses all three Frost Armours behind the sixth rank of a different spell.
   const armour = [
@@ -665,11 +665,11 @@ test("К1 a chain is a family plus a name plus the shape of the rank string", ()
   assert.notEqual(rankChainKey(armour[2]), rankChainKey(armour[3]), "and the two do not share a key");
 });
 
-test("К1 masking the digits is what keeps «Превращение (Уровень 4)» in the book", () => {
-  // Ten rows are named «Превращение» in the book: four ranks and six shapes, all on skill line
+test("K-1 masking the digits is what keeps «Превращение (Уровень 4)» (Polymorph, Rank 4) in the book", () => {
+  // Ten rows are named «Превращение» (Polymorph) in the book: four ranks and six shapes, all on skill line
   // 237, all with class mask 16777216,0,0, all with a non-empty and distinct rank string. Without
   // the rank string in the key they are one group, the gates open, and the sort — six shapes at
-  // `SpellLevel` 60 against rank 4 at 60 — keeps «Индейка» and hides the real top rank.
+  // `SpellLevel` 60 against rank 4 at 60 — keeps «Индейка» (the turkey) and hides the real top rank.
   const shape = (id, name) => ranked(id, "Превращение", name, 60, { skillLine: 237, spellClassMask: [16777216, 0, 0] });
   const polymorph = [
     ranked(118, "Превращение", "Уровень 1", 8, { skillLine: 237, spellClassMask: [16777216, 0, 0] }),
@@ -681,7 +681,7 @@ test("К1 masking the digits is what keeps «Превращение (Урове�
   ];
   const lower = lowerRankSpells(polymorph);
   assert.equal(lower.has(12826), false, "rank 4 is the top of the chain and stays");
-  assert.equal(lower.has(61780), false, "and «Индейка» is a shape, not a lower rank of anything");
+  assert.equal(lower.has(61780), false, "and «Индейка» (the turkey) is a shape, not a lower rank of anything");
   assert.deepEqual([...lower].sort((a, b) => a - b), [118, 12824, 12825],
     "only the three genuinely lower ranks go");
 
@@ -691,7 +691,7 @@ test("К1 masking the digits is what keeps «Превращение (Урове�
   assert.equal(new Set(polymorph.slice(4).map(rankChainKey)).size, 6, "each shape is its own key");
 });
 
-test("К1 the book is one list: sorted, searchable, and shorter by the top rank only", () => {
+test("K-1 the book is one list: sorted, searchable, and shorter by the top rank only", () => {
   try {
     game.gatewayOrigin = undefined;
     game.spells = new Map([
@@ -755,7 +755,7 @@ test("К1 the book is one list: sorted, searchable, and shorter by the top rank 
   }
 });
 
-test("К1 the tab strip is counted before the filter, and a tab that empties is left", () => {
+test("K-1 the tab strip is counted before the filter, and a tab that empties is left", () => {
   try {
     game.gatewayOrigin = undefined;
     // Two skill lines. Line 8 holds three ranks of one spell, line 6 holds one spell — so with the
@@ -780,7 +780,7 @@ test("К1 the tab strip is counted before the filter, and a tab that empties is 
       "the counts are of the unfiltered list, so the strip does not reshuffle under the switch");
 
     // A tab the character no longer has any spell in cannot stay selected: the book would show
-    // «В этой вкладке нет активных заклинаний» with no way back on the screen.
+    // "No active spells in this tab" («В этой вкладке нет активных заклинаний») with no way back on the screen.
     selectSpellbookTab(8);
     assert.deepEqual(captions(), ["Огненный шар"]);
     game.world = book([168]);
@@ -800,11 +800,11 @@ test("К1 the tab strip is counted before the filter, and a tab that empties is 
   }
 });
 
-test("К1 the cost line exists again, and it is a percentage of the caster's own pool", async () => {
+test("K-1 the cost line exists again, and it is a percentage of the caster's own pool", async () => {
   try {
     // `/dbc/spells?ids=133` answers `"powerCost":0` on a live gateway. 6,728 of the 7,369 spells
     // in the book are priced like that and 1,543 of them carry `ManaCostPct` instead, so the
-    // «Затраты» line was missing from every mage, priest, warlock, druid and shaman spell.
+    // "Cost" («Затраты») line was missing from every mage, priest, warlock, druid and shaman spell.
     game.spells = new Map([
       [133, spell(133, "Огненный шар", "Уровень 1", false, {
         spellLevel: 1, powerCostPercent: 8, schoolMask: 4, rangeMax: 35, castTime: 1500,
@@ -836,23 +836,23 @@ test("К1 the cost line exists again, and it is a percentage of the caster's own
   }
 });
 
-test("К1 the range line: metres where the client writes metres, words where it writes words", () => {
+test("K-1 the range line: metres where the client writes metres, words where it writes words", () => {
   try {
     game.world = undefined;
     game.gatewayOrigin = undefined;
     game.spells = new Map([
-      // A distance, and the head word is the client's own `SPELL_RANGE = "Радиус действия: %s м"`.
+      // A distance, and the head word is the client's own `SPELL_RANGE = "Радиус действия: %s м"` (Range: %s yd).
       [133, spell(133, "Огненный шар", "Уровень 1", false, { rangeMax: 35 })],
-      // «Удар героя» resolves to `SpellRange` 2, «Combat Range»: `RangeMax` 5 and `Flags` 1. The
+      // «Удар героя» (Heroic Strike) resolves to `SpellRange` 2, "Combat Range": `RangeMax` 5 and `Flags` 1. The
       // five is not a distance the player can read off — the client prints `MELEE_RANGE` here.
       [78, spell(78, "Удар героя", "Уровень 1", false, { rangeMax: 5, rangeFlags: 1 })],
-      // «Око Килрогга» resolves to row 13, «Anywhere», whose `RangeMax` is the sentinel 50,000.
+      // «Око Килрогга» (Eye of Kilrogg) resolves to row 13, "Anywhere", whose `RangeMax` is the sentinel 50,000.
       [126, spell(126, "Око Килрогга", "Призыв", false, { rangeMax: 50000 })],
-      // Row 173, «Anywhere (Combat Min Range)», is the sentinel with a minimum beside it — 61556
-      // «Охват» is one of the 4 rows of `Spell.dbc` that use it, and none of the 4 reaches the
+      // Row 173, "Anywhere (Combat Min Range)", is the sentinel with a minimum beside it — 61556
+      // «Охват» (reach) is one of the 4 rows of `Spell.dbc` that use it, and none of the 4 reaches the
       // book. The sentinel still has to win the order: 5-50000 is not a pair of metres either.
       [61556, spell(61556, "Охват", "", false, { rangeMin: 5, rangeMax: 50000 })],
-      // A real pair: «Рывок» is `SpellRange` 95, «Charge», 8 to 25. 28 book rows carry a minimum.
+      // A real pair: «Рывок» (Charge) is `SpellRange` 95, "Charge", 8 to 25. 28 book rows carry a minimum.
       [100, spell(100, "Рывок", "Уровень 1", false, { rangeMin: 8, rangeMax: 25 })],
       // And 5,223 of the 7,369 have no range row at all, which is not a range of zero metres.
       [1459, spell(1459, "Магический интеллект", "Уровень 1", false, {})],
@@ -912,7 +912,7 @@ test("the tooltip names duration, ground size, reagents and the reticle contract
   }
 });
 
-test("К1 Escape lets go of the search box, so the next one closes the book", () => {
+test("K-1 Escape lets go of the search box, so the next one closes the book", () => {
   const originalBlur = spellbookSearch.blur;
   try {
     game.gatewayOrigin = undefined;
@@ -928,7 +928,7 @@ test("К1 Escape lets go of the search box, so the next one closes the book", ()
     // the pair `Controls.ts:95-96` has done for `chatInput` since it was written.
     spellbookSearch.value = "огонь";
     setSpellbookSearch("огонь");
-    assert.equal(spellbookList.children.length, 0, "«огонь» matches nothing in this one-spell book");
+    assert.equal(spellbookList.children.length, 0, "«огонь» (fire) matches nothing in this one-spell book");
     escape();
     assert.equal(spellbookSearch.value, "");
     assert.equal(spellbookList.children.length, 1, "and the book is unfiltered again");
@@ -955,7 +955,7 @@ test("К1 Escape lets go of the search box, so the next one closes the book", ()
   }
 });
 
-test("К1 rank filtering preserves the highest learned member across the active DBC", withDataset, async () => {
+test("K-1 rank filtering preserves the highest learned member across the active DBC", withDataset, async () => {
   const { openDbcFile } = await import("../tools/dbc.mjs");
   const { loadSpellMetadata } = await import("../dist/code/gateway/SpellMetadata.js");
   const [metadata, abilities] = await Promise.all([
@@ -1017,7 +1017,7 @@ test("К1 rank filtering preserves the highest learned member across the active 
     "an unlearned higher rank never hides the only learned spell");
 });
 
-test("К1 every active DBC spell range follows its actual range row", withDataset, async () => {
+test("K-1 every active DBC spell range follows its actual range row", withDataset, async () => {
   const { openDbcFile } = await import("../tools/dbc.mjs");
   const { loadSpellMetadata } = await import("../dist/code/gateway/SpellMetadata.js");
   const [metadata, spells, ranges] = await Promise.all([

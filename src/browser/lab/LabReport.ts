@@ -54,7 +54,7 @@ export interface LabGeosetLine {
   /**
    * The id drawn in this one's place, when the model does not carry the one that was asked for.
    *
-   * The distinction the panel could not make before Т5: an emitted line that is absent from the
+   * The distinction the panel could not make before T-5: an emitted line that is absent from the
    * model and drawn nowhere is a boot that simply does not exist here, while one that names a
    * substitute is the same boot drawn as the nearest member of its family — on a tauren, 502, 503
    * or 504 becoming 505, which is what 934 of the 1,327 boot displays ask for.
@@ -86,7 +86,7 @@ export interface LabMaterialLine {
   /** The geoset the group came from, or undefined if the ranges could not be matched. */
   geoset: number | undefined;
   triangles: number;
-  /** MPQ path, «атлас» for a supplied texture, "" for a slot nothing filled. */
+  /** MPQ path, "atlas" («атлас») for a supplied texture, "" for a slot nothing filled. */
   texture: string;
   /** Painted flat `0x71845e` because nothing filled its slot. */
   flat: boolean;
@@ -281,7 +281,7 @@ export function labSummary(panel: LabPanel): string {
   // Only the empty slots something drawn actually samples. Counting every declared-and-unfilled
   // slot made a flawless character report a defect: the plain human male the plan uses as its
   // example declares a cloak slot, wears no cloak, draws no cloak batch, and used to print
-  // «пустых слотов: 2» with not one flat triangle on him.
+  // "empty slots: 2" («пустых слотов: 2») with not one flat triangle on him.
   const empty = new Set(panel.materials.filter((line) => line.flat && line.slot >= 0).map((line) => line.slot));
   return `${panel.triangles} тр. из ${panel.modelTriangles} · плоских ${panel.flatTriangles}`
     + ` (${share.toFixed(1)}%, ${panel.flatMaterials} мат.) · геосетов нет в модели: ${missing}`

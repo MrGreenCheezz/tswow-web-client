@@ -68,7 +68,7 @@ function setRow(set: EquipmentSet): HTMLElement {
   overwrite.type = "button";
   overwrite.textContent = "Записать";
   setTip(overwrite, "Сохранить надетое в этот набор");
-  // 4.08: «Записать» keeps the slots the set leaves alone; it used to save them as worn.
+  // 4.08: "Save" («Записать») keeps the slots the set leaves alone; it used to save them as worn.
   overwrite.addEventListener("click", () => saveSet(set.setId, set.name, set.guid, ignoredSlotsOf(set.pieces)));
   const slots = document.createElement("button");
   slots.type = "button";
@@ -81,7 +81,7 @@ function setRow(set: EquipmentSet): HTMLElement {
 
 /**
  * The slots a set leaves alone, as stock's slot flyout «ignore this slot» sets them: a box per
- * slot, and «Записать» saves what is worn with the ticked slots ignored.
+ * slot, and "Save" («Записать») saves what is worn with the ticked slots ignored.
  */
 function openIgnoredSlots(anchor: HTMLElement, set: EquipmentSet): void {
   const box = document.createElement("div");

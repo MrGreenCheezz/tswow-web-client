@@ -106,7 +106,7 @@ export interface WvmBatch {
   textureWeight: number;
   textureTransform: number;
   /**
-   * 05.10-A7a-F2 (6.16б): the second texture unit's own `M2TextureTransform`, −1 for none.
+   * 05.10-A7a-F2 (6.16b): the second texture unit's own `M2TextureTransform`, −1 for none.
    * Present only on an extended artifact (`WvmModel.shaderIdsResolved`).
    */
   textureTransform2?: number;
@@ -152,7 +152,7 @@ export interface WvmSkeletonClip {
    */
   movingSpeed?: number;
   /**
-   * 03.11 (6.16в): which variation of its animation this is (`M2Sequence.variationIndex`), and how Wow.exe draws it: `frequency`
+   * 03.11 (6.16c): which variation of its animation this is (`M2Sequence.variationIndex`), and how Wow.exe draws it: `frequency`
    * out of 0x7fff, and how many times over it runs, `replayMin`..`replayMax`. Absent on anything but a unit model of `visual-unit-v1`.
    * A clip with a variation above 0 shares its `animationId` with the first.
    */
@@ -512,7 +512,7 @@ export const WVA_CLIP_CHANNELS = 7;
 export const WVA_CLIP_FIRST_KEY = 8;
 /** 6.31 (26.10): `M2Sequence.flags` from a 12-byte extras record, else NaN. */
 export const WVA_CLIP_SEQUENCE_FLAGS = 9;
-/** 03.11 (6.16в): the variation fields, NaN when the artifact carries none. */
+/** 03.11 (6.16c): the variation fields, NaN when the artifact carries none. */
 export const WVA_CLIP_VARIATION = 10;
 export const WVA_CLIP_FREQUENCY = 11;
 export const WVA_CLIP_REPLAY_MIN = 12;
@@ -524,7 +524,7 @@ const CLIP_EXTRAS_HEADER_SIZE = 8;
 const CLIP_EXTRAS_RECORD_SIZE = 8;
 /** 6.31 (26.10): a record that also carries u32 `M2Sequence.flags` (the spell models' namespace, tools/wvm.mjs). */
 const CLIP_EXTRAS_FLAGS_RECORD_SIZE = 12;
-/** 03.11 (6.16в): and u16 variation, u16 frequency, u16 replayMin, u16 replayMax. */
+/** 03.11 (6.16c): and u16 variation, u16 frequency, u16 replayMin, u16 replayMax. */
 const CLIP_EXTRAS_VARIATION_RECORD_SIZE = 20;
 const GLOBAL_BONE_CHANNELS_MAGIC = "WVG1";
 const GLOBAL_BONE_CHANNELS_HEADER_SIZE = 8;
@@ -1226,7 +1226,7 @@ function readClips(view: DataView, data: ArrayBuffer, start: number, clipCount: 
     for (let index = 0; index < channelCount; index++) {
       const rotation = view.getUint8(channelAt + 2) === 1;
       const keys = view.getUint32(channelAt + 4, true);
-      // 05.10-A7a-F2 (6.16г): a stepped channel decodes into more keys (`WvaChannelKeys.ts`).
+      // 05.10-A7a-F2 (6.16d): a stepped channel decodes into more keys (`WvaChannelKeys.ts`).
       keyFloats += steppedKeyCount(view.getUint8(channelAt + 3), keys) * (rotation ? 5 : 4);
       channelAt += CHANNEL_HEADER_SIZE + keys * (rotation ? 12 : 16);
     }
@@ -1281,7 +1281,7 @@ function readClipExtras(view: DataView, start: number, limit: number, clips: Wvm
     if (variationNext >= 0) clip.variationNext = variationNext;
     clip.variationIndex = variationIndex;
     if (recordSize >= CLIP_EXTRAS_FLAGS_RECORD_SIZE) clip.sequenceFlags = view.getUint32(offset + 8, true); // 6.31
-    if (recordSize >= CLIP_EXTRAS_VARIATION_RECORD_SIZE) { // 03.11 6.16в
+    if (recordSize >= CLIP_EXTRAS_VARIATION_RECORD_SIZE) { // 03.11 6.16c
       clip.variation = view.getUint16(offset + 12, true);
       clip.frequency = view.getUint16(offset + 14, true);
       clip.replayMin = view.getUint16(offset + 16, true);
@@ -1334,7 +1334,7 @@ function readClipsPacked(view: DataView, start: number, clipCount: number, boneC
     clipTable[record + WVA_CLIP_VARIATION_INDEX] = Number.NaN;
     clipTable[record + WVA_CLIP_VARIATION_NEXT] = Number.NaN;
     clipTable[record + WVA_CLIP_SEQUENCE_FLAGS] = Number.NaN; // 6.31
-    clipTable[record + WVA_CLIP_VARIATION] = Number.NaN; // 03.11 6.16в
+    clipTable[record + WVA_CLIP_VARIATION] = Number.NaN; // 03.11 6.16c
     clipTable[record + WVA_CLIP_FREQUENCY] = Number.NaN;
     clipTable[record + WVA_CLIP_REPLAY_MIN] = Number.NaN;
     clipTable[record + WVA_CLIP_REPLAY_MAX] = Number.NaN;
@@ -1345,7 +1345,7 @@ function readClipsPacked(view: DataView, start: number, clipCount: number, boneC
     for (let index = 0; index < channelCount; index++) {
       const bone = view.getUint16(offset, true);
       const kind = view.getUint8(offset + 2);
-      const interpolation = view.getUint8(offset + 3); // 05.10-A7a-F2 (6.16г)
+      const interpolation = view.getUint8(offset + 3); // 05.10-A7a-F2 (6.16d)
       const keys = view.getUint32(offset + 4, true);
       offset += CHANNEL_HEADER_SIZE;
       const components = kind === 1 ? 4 : 3;
@@ -1379,7 +1379,7 @@ function readClipsPacked(view: DataView, start: number, clipCount: number, boneC
       if (variationNext >= 0) clipTable[record + WVA_CLIP_VARIATION_NEXT] = variationNext;
       clipTable[record + WVA_CLIP_VARIATION_INDEX] = view.getUint16(at + 6, true);
       if (recordSize >= CLIP_EXTRAS_FLAGS_RECORD_SIZE) clipTable[record + WVA_CLIP_SEQUENCE_FLAGS] = view.getUint32(at + 8, true); // 6.31
-      if (recordSize >= CLIP_EXTRAS_VARIATION_RECORD_SIZE) { // 03.11 6.16в
+      if (recordSize >= CLIP_EXTRAS_VARIATION_RECORD_SIZE) { // 03.11 6.16c
         clipTable[record + WVA_CLIP_VARIATION] = view.getUint16(at + 12, true);
         clipTable[record + WVA_CLIP_FREQUENCY] = view.getUint16(at + 14, true);
         clipTable[record + WVA_CLIP_REPLAY_MIN] = view.getUint16(at + 16, true);
@@ -1427,7 +1427,8 @@ export function textureUrl(baseUrl: string, mpqPath: string): string {
   const path = mpqPath.replaceAll("/", "\\");
   const version = isCoordinatedVisualTexturePath(path) ? `v=${TEXTURE_ROUTE_VERSION}&` : "";
   // 22.10 (6.26): + `vg=` once the gateway published its visual generation: answered immutable, kept across sessions.
-  // 23.10 (7.48): + `hd=` for an effect texture while «Чёткие текстуры эффектов» is on (HdEffectTextures.ts).
+  // 23.10 (7.48): + `hd=` for an effect texture while "Sharp effect textures" («Чёткие текстуры эффектов») is on
+  // (HdEffectTextures.ts).
   return withHdEffectTexture(withVisualGeneration(`${baseUrl}/texture?${version}path=${encodeURIComponent(path)}`), path);
 }
 
@@ -1435,7 +1436,8 @@ export function textureUrl(baseUrl: string, mpqPath: string): string {
 export function visualModelUrl(baseUrl: string, mpqPath: string, group?: number): string {
   const path = mpqPath.replaceAll("/", "\\");
   const groupQuery = group === undefined ? "" : `&group=${group}`;
-  // 04.11 (7.62): + `refined=` while «Сглаженные модели» is on, for a model that has a refined copy (RefinedModels.ts).
+  // 04.11 (7.62): + `refined=` while "Smoothed models" («Сглаженные модели») is on, for a model that has a refined copy
+  // (RefinedModels.ts).
   return withRefinedModel(withVisualGeneration( // 22.10 (6.26)
     `${baseUrl}/visual/model?path=${encodeURIComponent(path)}${groupQuery}&v=${VISUAL_MODEL_ROUTE_VERSION}`), path);
 }

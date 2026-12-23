@@ -38,7 +38,7 @@ const MAX_LAYERS = 32;
  *   * 7.16 — a ground texture that is not 256x256 is resampled (box down, bilinear up, wrapping)
  *     instead of point-sampled, published under a `terrain-layer-v2` id at 256 or 512, and
  *     `splat.json` names the array's `layerSize`;
- *   * 7.16 Г (05.10-A7b-7Г, same unreleased generation) — each ground texture's `<name>_s.blp`
+ *   * 7.16 D (05.10-A7b-7D, same unreleased generation) — each ground texture's `<name>_s.blp`
  *     alpha is published as a grey specular mask beside the layers and `splat.json.specular` names
  *     them (one id or null per layer); the layer files themselves do not change.
  * A job without a generation is a gateway still serving the older files: it gets exactly the bytes
@@ -130,7 +130,7 @@ export async function publishTerrainSplat(mapId, gridX, gridY, archives, options
   const layers = [];
   /** 05.10-A7b-7 (7.16): v2 only — the side of each published layer, for `splat.json`'s `layerSize`. */
   const layerSides = [];
-  /** 05.10-A7b-7Г (7.16 Г): v2 only — per layer, the id of its `_s.blp` specular mask or null. */
+  /** 05.10-A7b-7D (7.16 D): v2 only — per layer, the id of its `_s.blp` specular mask or null. */
   const specularMasks = [];
   const specularWarnings = [];
   /** 15.11 (7.16): v3 only — per layer, the id of its cube faces (a six-square strip) or null. */
@@ -158,7 +158,7 @@ export async function publishTerrainSplat(mapId, gridX, gridY, archives, options
     if (await stampIsCurrent(destination, archives, { paths: [parsed.textures[index]] })) {
       if (v2) {
         layerSides.push(await pngSide(destination));
-        specularMasks.push(await publishSpecularMask(archives, layerDirectory, parsed.textures[index], layerSides.at(-1), specularWarnings)); // 05.10-A7b-7Г
+        specularMasks.push(await publishSpecularMask(archives, layerDirectory, parsed.textures[index], layerSides.at(-1), specularWarnings)); // 05.10-A7b-7D
         if (v3) cubeMaps.push(await publishCubeMap(archives, layerDirectory, parsed.textures[index], blp, specularWarnings)); // 15.11 (7.16)
       }
       continue;
@@ -177,7 +177,7 @@ export async function publishTerrainSplat(mapId, gridX, gridY, archives, options
     if (v2) layerSides.push(picture.width); // 05.10-A7b-7
     await writeFile(destination, PNG.sync.write(picture, { colorType: 6 }));
     await stampGenerated(destination, archives, { paths: [parsed.textures[index]] });
-    if (v2) specularMasks.push(await publishSpecularMask(archives, layerDirectory, parsed.textures[index], picture.width, specularWarnings)); // 05.10-A7b-7Г
+    if (v2) specularMasks.push(await publishSpecularMask(archives, layerDirectory, parsed.textures[index], picture.width, specularWarnings)); // 05.10-A7b-7D
     if (v3) cubeMaps.push(await publishCubeMap(archives, layerDirectory, parsed.textures[index], blp, specularWarnings)); // 15.11 (7.16)
   }
 
@@ -253,7 +253,7 @@ export async function publishTerrainSplat(mapId, gridX, gridY, archives, options
   await writeFile(join(textureDirectory, `${gridX}-${gridY}.cover.bin`), cover);
   // 05.10-A7b-7 (7.16): v2 names the side of the layer array (256, or 512 when a layer is that big).
   const layerSize = v2 ? Math.max(LAYER_SIZE, ...layerSides) : undefined;
-  // 05.10-A7b-7Г (7.16 Г): v2 names the specular masks, one id or null per layer, when any exists.
+  // 05.10-A7b-7D (7.16 D): v2 names the specular masks, one id or null per layer, when any exists.
   const specular = v2 && specularMasks.some((id) => id !== null) ? specularMasks : undefined;
   // 15.11 (7.16): the cube faces per layer and the chunks (row · 16 + column, the index.png layout)
   // a layer flags for the reflection; each only when the tile has any.
@@ -261,14 +261,14 @@ export async function publishTerrainSplat(mapId, gridX, gridY, archives, options
   const env = v3 ? parsed.chunks.filter((chunk) => chunk.environment).map((chunk) => chunk.row * CHUNKS_PER_SIDE + chunk.column).sort((a, b) => a - b) : [];
   await writeFile(join(textureDirectory, `${gridX}-${gridY}.splat.json`), JSON.stringify({
     layers, ...(layerSize !== undefined ? { layerSize } : {}), ...(colours ? { mccv: true } : {}),
-    ...(specular ? { specular } : {}), // 05.10-A7b-7Г
+    ...(specular ? { specular } : {}), // 05.10-A7b-7D
     ...(cubes ? { cubes } : {}), ...(env.length > 0 ? { env } : {}), // 15.11 (7.16)
   }));
   // Five files from one read of the tile, so all five carry the same stamp: each is served under
   // its own URL and each has to be able to say for itself whether it is still current.
   const stamp = await sourceStamp(archives, {
     paths: [adtPath, `World\\Maps\\${mapName}\\${mapName}.wdt`, ...parsed.textures,
-      // 05.10-A7b-7Г: v2 also depends on every `_s.blp`, present or absent (a module may add one).
+      // 05.10-A7b-7D: v2 also depends on every `_s.blp`, present or absent (a module may add one).
       ...(v2 ? parsed.textures.map(specularTexturePath).filter(Boolean) : [])],
     ...(v2 ? { generation } : {}), // 05.10-A7b-7
   });
@@ -282,9 +282,9 @@ export async function publishTerrainSplat(mapId, gridX, gridY, archives, options
   await rm(stampSidecar(marker), { force: true });
   const growing = parsed.chunks.reduce((count, chunk) => count + chunk.layers.filter((layer) => layer.effectId !== 0).length, 0);
   const shadowed = v2 ? parsed.chunks.filter((chunk) => chunk.shadow).length : 0; // 05.10-A7b-7
-  console.log(`Generated terrain splat ${mapId}/${gridX}/${gridY}: ${mapName}, ${layers.length} ground textures, ${parsed.chunks.length} chunks, ${bigAlpha ? "8 bit" : "4 bit"} alpha maps, ${growing} layers with a ground effect${v2 ? `, ${shadowed} chunks with a baked shadow, layers ${layerSize}², ${specularMasks.filter(Boolean).length} specular masks${v3 ? `, ${cubeMaps.filter(Boolean).length} cube maps, ${env.length} reflecting chunks` : ""}` : ""}`); // 05.10-A7b-7Г: masks; 15.11 (7.16): cubes
+  console.log(`Generated terrain splat ${mapId}/${gridX}/${gridY}: ${mapName}, ${layers.length} ground textures, ${parsed.chunks.length} chunks, ${bigAlpha ? "8 bit" : "4 bit"} alpha maps, ${growing} layers with a ground effect${v2 ? `, ${shadowed} chunks with a baked shadow, layers ${layerSize}², ${specularMasks.filter(Boolean).length} specular masks${v3 ? `, ${cubeMaps.filter(Boolean).length} cube maps, ${env.length} reflecting chunks` : ""}` : ""}`); // 05.10-A7b-7D: masks; 15.11 (7.16): cubes
   if (missingTextures.length > 0) console.warn(`  ${missingTextures.length} ground texture(s) fell back to flat colour: ${missingTextures.join("; ")}`);
-  // 05.10-A7b-7Г: such a layer is drawn without a mask (no specular), not without its colour.
+  // 05.10-A7b-7D: such a layer is drawn without a mask (no specular), not without its colour.
   if (specularWarnings.length > 0) console.warn(`  ${specularWarnings.length} specular texture(s) did not decode: ${specularWarnings.join("; ")}`);
 }
 
@@ -371,7 +371,7 @@ async function pngSide(path) {
 export function resampledLayerPng(decoded, seed) {
   if (!decoded || !decoded.width || !decoded.height) return layerPng(decoded, seed);
   const side = decoded.width * decoded.height >= LAYER_MAX_SIZE * LAYER_MAX_SIZE ? LAYER_MAX_SIZE : LAYER_SIZE;
-  const pixels = resampleRgba(decoded, side); // 05.10-A7b-7Г: shared with the specular mask
+  const pixels = resampleRgba(decoded, side); // 05.10-A7b-7D: shared with the specular mask
   const png = new PNG({ width: side, height: side });
   for (let pixel = 0; pixel < side * side; pixel++) {
     png.data[pixel * 4] = Math.round(Math.min(255, Math.max(0, pixels[pixel * 4])));
@@ -392,7 +392,7 @@ function resampleRgba(decoded, side) {
 }
 
 /**
- * 05.10-A7b-7Г (7.16 Г): the client's specular companion of a ground texture, `<name>_s.blp`
+ * 05.10-A7b-7D (7.16 D): the client's specular companion of a ground texture, `<name>_s.blp`
  * (Wow.exe carries the string `_s.blp`; benilla's layer reader loads it first). Probed on three
  * tiles (`.runtime/re-2026-10-05/a7b-7/review/probe-spec-*.out.txt`): present for nearly every
  * ground texture, 256², RGB the base texture's (|Δ| ≤ 0.08) and alpha the specular mask.
@@ -402,7 +402,7 @@ export function specularTexturePath(path) {
 }
 
 /**
- * 05.10-A7b-7Г: the alpha of a decoded `_s.blp` as an opaque grey picture `side` wide — copied when
+ * 05.10-A7b-7D: the alpha of a decoded `_s.blp` as an opaque grey picture `side` wide — copied when
  * the sizes agree, resampled like a layer otherwise. Grey and opaque on purpose: the browser
  * decodes layers through a 2D canvas, which premultiplies, so a mask carried in a layer's own alpha
  * (mostly near 0) would take the colour with it; a grey value comes back exactly.
@@ -423,7 +423,7 @@ export function specularMaskPng(decoded, side) {
 }
 
 /**
- * 05.10-A7b-7Г: publishes the mask of one ground texture beside the layers (v2 only) and returns its
+ * 05.10-A7b-7D: publishes the mask of one ground texture beside the layers (v2 only) and returns its
  * id, or null when the texture has no `_s.blp` (or it will not decode). The id is the `_s` path's,
  * under its own prefix, so it never names a layer; the stamp covers both BLPs, since the side
  * follows the base texture.

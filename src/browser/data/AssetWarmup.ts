@@ -441,7 +441,7 @@ function appearanceTextures(appearance: CharacterAppearance): string[] {
 /** 22.10 (12.14): exported for the worker's warm-up (RenderWorkerModelWarmup.ts). */
 export function modelTextureUrls(model: EnvironmentModel, baseUrl: string): string[] {
   // 24.10 (7.48 step 3): the URLs the renderer will ask for — `hd=` on building and scenery textures while
-  // «Чёткие текстуры мира» is on, so the warm-up fetches what is drawn (HdWorldTextures.ts).
+  // "Sharp world textures" («Чёткие текстуры мира») is on, so the warm-up fetches what is drawn (HdWorldTextures.ts).
   const urls = [model.textureUrl ?? "", ...(model.textureUrls ?? []), ...(model.wmo?.textureUrls ?? [])].map(withHdWorldTexture);
   if (model.wvm) {
     for (const path of modelOwnTexturePaths(model.wvm)) urls.push(withHdModelTexture(textureUrl(baseUrl, path)));

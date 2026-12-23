@@ -1,5 +1,5 @@
 // 03.11 (6.33): how Wow.exe mixes clips, against its own bones. The numbers are off a stand recording of HumanMale, its palette
-// fitted to the clip tracks to 0.1° (F:\WowOracle\runs t1, s1, b1, b2, c4, c5; docs/implementation/anim-blends.ru.md).
+// fitted to the clip tracks to 0.1° (F:\WowOracle\runs t1, s1, b1, b2, c4, c5; docs/implementation/anim-blends.md).
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as THREE from "three";

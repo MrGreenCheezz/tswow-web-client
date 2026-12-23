@@ -4,8 +4,8 @@ import { terrainReliefSize } from "./TerrainReliefDerive.js";
 import { wmoReliefInputSide } from "./WmoReliefDerive.js";
 
 /**
- * 25.10 (7.47, neural maps): «Нейросетевой объём» on the buildings (WMO) and the world's doodads (M2) — their relief
- * maps from the heights tools/neural-relief.mjs computes with DeepBump, where the gateway has one.
+ * 25.10 (7.47, neural maps): "Neural volume" («Нейросетевой объём») on the buildings (WMO) and the world's doodads (M2)
+ * — their relief maps from the heights tools/neural-relief.mjs computes with DeepBump, where the gateway has one.
  *
  * A building or doodad texture reaches the relief worker by its URL (`/visual/texture/…png`, `/texture?path=…`), and
  * the same texture has many URLs (every building that uses it publishes its own copy), so the neural set is keyed

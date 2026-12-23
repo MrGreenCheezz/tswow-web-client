@@ -66,7 +66,7 @@ test("GetNumTitles / IsTitleKnown / GetTitleName / GetCurrentTitle answer from t
   assert.deepEqual(call("GetTitleName", 38), [" из Расколотого Солнца"], "no female form: the male one");
   assert.deepEqual(call("GetCurrentTitle"), [1]);
   state.chosen = 0;
-  assert.deepEqual(call("GetCurrentTitle"), [FRAMEXML_NO_TITLE], "PLAYER_CHOSEN_TITLE 0 is the picker's «Нет» row");
+  assert.deepEqual(call("GetCurrentTitle"), [FRAMEXML_NO_TITLE], "PLAYER_CHOSEN_TITLE 0 is the picker's «Нет» (None) row");
   state.chosen = undefined;
   assert.deepEqual(call("GetCurrentTitle"), [FRAMEXML_NO_TITLE], "no player object yet");
   state.catalog = undefined;

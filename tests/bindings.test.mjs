@@ -228,7 +228,7 @@ test("the four extra bars address as fixed pages of the same 144 slots", () => {
 });
 
 /* ---------------------------------------------------------------------------------------------
- * Actions a module offers — М6
+ * Actions a module offers — M-6
  * ------------------------------------------------------------------------------------------- */
 
 const moduleAction = (module, label, run = () => {}) => ({
@@ -312,7 +312,7 @@ test("a module's key is kept while the module is away, and comes back when it do
 test("a module cannot take a key off a compiled-in action by having it in storage", () => {
   // The two tables are two blobs, and the module one is kept whole across a session in which the
   // module was not loaded — so a stored module chord meets the compiled-in defaults at `reindex`
-  // time with nobody having pressed anything. That is the case the «после встроенных» ordering in
+  // time with nobody having pressed anything. That is the case the "after the built-in ones" ordering in
   // `reindex` exists for, and it is reachable the moment the compiled-in blob is lost or reset
   // while the module one survives. Stealing a key is still possible; it takes a press in the
   // bindings window rather than a line in a definition file.
@@ -332,7 +332,7 @@ test("a module cannot take a key off a compiled-in action by having it in storag
   }
 });
 
-test("«вернуть стандартные» answers for the module rows too", () => {
+test("'restore defaults' («вернуть стандартные») answers for the module rows too", () => {
   useBindingStorage(fakeStorage());
   addModuleAction(moduleAction("shop", "Лавка"));
   bindKey("module:shop:Лавка", 0, "KeyZ");

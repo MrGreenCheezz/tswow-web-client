@@ -57,8 +57,8 @@ export function frameXmlBankOwnsCss(hostId: string): string {
  *   not. Neither the row's money frame nor CONFIRM_BUY_BANK_SLOT (which prints
  *   `BankFrame.nextSlotCost`) may say «0»: the server would charge the real price. The money frame
  *   is hidden and the purchase button disabled until the price is known; the native window said
- *   «Сумму назовёт сервер» for the same case. The next UpdateBagSlotStatus (PLAYER_MONEY,
- *   PLAYERBANKBAGSLOTS_CHANGED, the next BankFrame_OnShow) re-reads it, and so does the purchase
+ *   «Сумму назовёт сервер» (the server will name the sum) for the same case. The next UpdateBagSlotStatus
+ *   (PLAYER_MONEY, PLAYERBANKBAGSLOTS_CHANGED, the next BankFrame_OnShow) re-reads it, and so does the purchase
  *   row itself once a second while it is shown and waiting: the prices are fetched once at world
  *   entry and nothing raises an event when they land, so a bank opened before that (a login next
  *   to a banker) would otherwise stay unpriced for the whole visit.
@@ -123,7 +123,7 @@ end
 
 /**
  * BankFrame.xml:523 declares the purchase button inside BankFramePurchaseInfo's `<Frames>` with
- * `virtual="true"`. The 3.3.5 client still creates it — it is the «Купить ячейку» button every bank
+ * `virtual="true"`. The 3.3.5 client still creates it — it is the «Купить ячейку» (purchase a slot) button every bank
  * shows, and add-ons of the era address `BankFramePurchaseButton` — but this host's loader skips a
  * nested virtual element altogether (not instantiated, not registered as a template), measured: the
  * global is nil and CreateFrame from it reports «template is not registered». Until the loader

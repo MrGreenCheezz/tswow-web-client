@@ -2,7 +2,7 @@
 // out of the executable, the texture's noise, alpha and point-light shading, the dome, and the
 // renderer's hand-over. The owner's complaint was clouds "black from the shadows": with Stormwind's
 // golden-hour bands (band 12 black) no visible cloud texel may come out dark any more.
-// What this does NOT prove: the look against the original on screen (LIVE_CHECKS «Облака»).
+// What this does NOT prove: the look against the original on screen (LIVE_CHECKS, "Clouds").
 
 import assert from "node:assert/strict";
 import test from "node:test";

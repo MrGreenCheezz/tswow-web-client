@@ -450,7 +450,7 @@ test("the diagnostics window's world lines are written only while it is open", (
   assert.equal(worldStatus.textContent, "", "closed: not written");
   assert.equal(playerPosition.textContent, "");
   drainWorldState();
-  // Opened without a redraw (the game menu's «Диагностика»): the next frame writes them.
+  // Opened without a redraw (the game menu's "Diagnostics", «Диагностика»): the next frame writes them.
   diagnosticsWindow.hidden = false;
   drainWorldState();
   assert.match(worldStatus.textContent, /^Объектов в памяти: 0\./);

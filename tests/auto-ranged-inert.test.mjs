@@ -16,7 +16,7 @@ import { defaultSettings, settingBoolean } from "../dist/code/browser/ui/Setting
  * L18 5.05: the controller is wired now — EnterWorld hands the world client `settingOn("autoRangedCombat")`,
  * and the setting is on by default because Wow.exe registers the CVar with "1" (0x0051dbd3, pointer
  * 0x00bd091c; .runtime/re-2026-10-04/l15-combat/cvar.mjs). So the hook here is the settings model's, as
- * EnterWorld installs it: a hunter is inert with «Ближний/дальний бой» unchecked, and a wand user is inert
+ * EnterWorld installs it: a hunter is inert with «Ближний/дальний бой» (Auto Attack/Auto Shot) unchecked, and a wand user is inert
  * with the default — the wand's Shoot (5019) has no SPELL_ATTR4 0x01000000, so the book hands the
  * controller no spell (0x00542030 → 0x00be5d84 stays 0; MountSpells.ts) and 0x006d71e0 answers 0.
  */
@@ -53,7 +53,7 @@ const B = 10n;
 const AUTO_SHOT = 75;
 const SHOOT = 5019;
 
-/** L18 5.05: «Ближний/дальний бой» unchecked in the settings (the CVar "0"). */
+/** L18 5.05: «Ближний/дальний бой» (Auto Attack/Auto Shot) unchecked in the settings (the CVar "0"). */
 const UNCHECKED = { ...defaultSettings(), autoRangedCombat: false };
 
 async function hunter({ spells = [AUTO_SHOT], controllerSpells = [AUTO_SHOT], settings = UNCHECKED } = {}) { // L18 5.05: settings

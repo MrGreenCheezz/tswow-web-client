@@ -18,7 +18,7 @@ import { clientDataImplementationPath, ensureClientDataDirectory } from "./clien
  * to know what any particular number means. Anything else in that file is interface furniture —
  * button captions, tooltips for frames this client does not have — and is left where it is.
  *
- * Slice Л2 added the item families. An item tooltip contains many words the server never sends:
+ * Slice L-2 added the item families. An item tooltip contains many words the server never sends:
  * labels, slots, stats and resistances already written in the realm's own locale in this file.
  *
  * The Lua is read as text rather than executed: every line of interest is
@@ -97,7 +97,7 @@ const EXTRA_STRINGS = [
   "DAYS_ABBR", "HOURS_ABBR", "MINUTES_ABBR", "SECONDS_ABBR", "LESS_THAN_ONE_MINUTE", "TIME_UNKNOWN",
   "TIME_IN_QUEUE", "LFG_STATISTIC_AVERAGE_WAIT",
   // 4.03: the native character sheet's rows and tooltips as PaperDollFrame.lua writes them
-  // (ui/CharacterSheetModel.ts), the helm/cloak toggles, the title picker's «Нет» and the pet book tab.
+  // (ui/CharacterSheetModel.ts), the helm/cloak toggles, the title picker's "None" («Нет») and the pet book tab.
   "PLAYERSTAT_BASE_STATS", "PLAYERSTAT_MELEE_COMBAT", "PLAYERSTAT_RANGED_COMBAT", "PLAYERSTAT_SPELL_COMBAT",
   "PLAYERSTAT_DEFENSES", "PAPERDOLLFRAME_TOOLTIP_FORMAT",
   "SPELL_STAT1_NAME", "SPELL_STAT2_NAME", "SPELL_STAT3_NAME", "SPELL_STAT4_NAME", "SPELL_STAT5_NAME",
@@ -123,7 +123,7 @@ const EXTRA_STRINGS = [
   // 4.03 (13.10): the stamina and intellect tooltips' first line (PaperDollFrame.lua:280, :296).
   "DEFAULT_STAT3_TOOLTIP", "DEFAULT_STAT4_TOOLTIP",
   // 11.10: what a description's `$d` writes for a spell with no duration (Wow.exe 0x00579e50, the
-  // key pushed at 0x0057a587), «до отмены» — src/browser/ui/SpellText.ts.
+  // key pushed at 0x0057a587), "until cancelled" («до отмены») — src/browser/ui/SpellText.ts.
   "SPELL_DURATION_UNTIL_CANCELLED",
   // 12.10: a duration that is not whole in its unit, written `%.2f` (Wow.exe 0x0061aee0) — «1.50 мин» —
   // and `$z` without a bind area (0x00579e50) — src/browser/ui/SpellTextWowRules.ts, SpellText.ts.
@@ -224,7 +224,7 @@ for (const family of FAMILIES) {
   const names = [...found.keys()].filter((name) => name.startsWith(family.prefix)).sort();
   for (const name of names) lines.push(`  ${JSON.stringify(name)}: ${JSON.stringify(found.get(name))},`);
 }
-// The prefixless ones, which until slice Л2 were matched, counted and then dropped: the emitter
+// The prefixless ones, which until slice L-2 were matched, counted and then dropped: the emitter
 // walked only `FAMILIES`, so `DAYS` and its three neighbours were named in the header comment and
 // absent from the table under it. Nothing noticed, because the only reader asks for them as a
 // fallback behind `INT_SPELL_DURATION_*`, and all four of those are present.

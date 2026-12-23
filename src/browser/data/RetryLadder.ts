@@ -1,5 +1,5 @@
 /**
- * Retry ladder for a request that failed (1.24, mechanism М-A7b-2).
+ * Retry ladder for a request that failed (1.24, mechanism M-A7b-2).
  *
  * Before this, the terrain splat, the map's light table and the far horizon each wrote `null` on
  * any failure and never asked again: one gateway hiccup while crossing a zone left "noon" sky and a

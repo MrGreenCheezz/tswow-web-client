@@ -12,7 +12,7 @@ import { createLazyFrameXmlSocketOwner } from "./FrameXmlSocketOwner.js";
 /**
  * Publish the lazy stock socketing owner. Nothing loads at boot: the first SocketInventoryItem or
  * SocketContainerItem (the stock bags' and paper doll's modified click, gem-abilities' /socket, the
- * native «Вставить камни») starts the add-on. The returned cleanup ends an open stock session.
+ * native "Socket gems" («Вставить камни»)) starts the add-on. The returned cleanup ends an open stock session.
  */
 export function mountFrameXmlSocket(
   seam: { readonly socket?: FrameXmlSocketModel | undefined },

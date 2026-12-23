@@ -89,7 +89,7 @@ test("a stock control is unavailable, session-only or fixed — never two of the
     assert.match(name, /^(?:Video|Audio|Interface)Options/, name);
     assert.ok(reason.length > 10, `${name} says why`);
   }
-  // 5.14: «WebClient → Игра» is gone — its last control, the extended zoom, went with the owner's ruling
+  // 5.14: "WebClient → Game" («Игра») is gone — its last control, the extended zoom, went with the owner's ruling
   // of 12.10; the camera's and the mouse's stock controls are CVars, and what has no consumer says so.
   assert.equal(frameXmlOptionsWebClientGroups().find((group) => group.key === "Game"), undefined);
   for (const name of ["InterfaceOptionsCameraPanelStyleDropDown", "InterfaceOptionsCameraPanelFollowSpeedSlider",
@@ -118,15 +118,15 @@ test("the WebClient category carries every browser setting without a stock contr
     const where = definition.ownWindow ? "own" : stock.has(definition.id) ? "stock" : carried.includes(definition.id) ? "webclient" : "lost";
     assert.notEqual(where, "lost", `${definition.id} has a home`);
   }
-  assert.deepEqual(groups.map((group) => group.key), ["Graphics", "Effects", "Interface", "Chat"], "«Игра» has nothing left without a stock control");
+  assert.deepEqual(groups.map((group) => group.key), ["Graphics", "Effects", "Interface", "Chat"], "'Game' («Игра») has nothing left without a stock control");
   // The chat group alone configures the native dock (ChatDock.ts, #chat-log), which the stock chat hides.
   assert.deepEqual(groups.filter((group) => group.nativeChatOnly).map((group) => group.key), ["Chat"]);
   const graphics = groups.find((group) => group.key === "Graphics");
   assert.deepEqual(graphics.controls.find((control) => control.setting === "renderScale"),
     { cvar: "webclient_renderScale", setting: "renderScale", kind: "slider", text: "Масштаб отрисовки, %",
       tooltip: SETTING_DEFINITIONS.find((definition) => definition.id === "renderScale").hint, min: 50, max: 100, step: 5 });
-  // 26.10 (owner: «все настройки находятся в отдельном меню webclient»): graphics and effects in «Видео», the rest
-  // under «WebClient»; a choice carries its steps' names (owner: «где 3 значение вообще путает»).
+  // 26.10 (owner: "all the settings are in a separate webclient menu"): graphics and effects in «Видео» (Video), the rest
+  // under "WebClient"; a choice carries its steps' names (owner: "where value 3 is confusing altogether").
   assert.deepEqual(groups.map((group) => [group.key, group.window, group.title]), [
     ["Graphics", "video", "Качество и дальность"], ["Effects", "video", "Эффекты и свет"],
     ["Interface", "interface", "Интерфейс"], ["Chat", "interface", "Чат"],
@@ -138,11 +138,11 @@ test("the WebClient category carries every browser setting without a stock contr
   assert.match(source, /InterfaceOptions_AddCategory\(interfaceRoot\)/);
   assert.match(source, /for index = #filed, 1, -1 do/, "«WebClient» children are inserted after their parent, so last first");
   assert.match(source, /if entry\.key ~= "interface" then OptionsFrame_AddCategory\(entry\.place\.frame, entry\.panel\) end/,
-    "«Видео» lists its panels in the groups' order");
+    "«Видео» (Video) lists its panels in the groups' order");
   assert.match(source, /labels = \{ "Как в оригинале", "Мягкое", "Полное", "Оригинал \+ тени" \}/);
 });
 
-test("the WebClient «Эффекты» panel carries the settings window's subsections and a panel that overflows scrolls", () => {
+test("the WebClient 'Effects' («Эффекты») panel carries the settings window's subsections and a panel that overflows scrolls", () => {
   const groups = frameXmlOptionsWebClientGroups();
   const effects = groups.find((group) => group.key === "Effects");
   const titles = effects.controls.map((control) => control.section);
@@ -150,7 +150,7 @@ test("the WebClient «Эффекты» panel carries the settings window's subse
   const order = titles.filter((title, index) => title !== titles[index - 1]);
   assert.deepEqual(order, ["Свет и атмосфера", "Вода", "Тени и рельеф", "Погода и ветер"],
     "each subsection's controls are contiguous, in the window's order");
-  // The stock «Полноэкранное свечение» (ffxGlow) stays on the Video frame and leads nothing here.
+  // The stock «Полноэкранное свечение» (Full-Screen Glow, ffxGlow) stays on the Video frame and leads nothing here.
   assert.equal(effects.controls.some((control) => control.setting === "fullscreenGlow"), false);
   for (const group of groups.filter((candidate) => candidate.key !== "Effects")) {
     assert.ok(group.controls.every((control) => control.section === undefined), `${group.key} stays one flat list`);
@@ -160,7 +160,7 @@ test("the WebClient «Эффекты» panel carries the settings window's subse
   assert.match(source, /CreateFrame\("ScrollFrame", panel:GetName\(\) \.\. "Scroll", panel, "UIPanelScrollFrameTemplate"\)/);
   assert.doesNotMatch(source, /x, y = 216, top/, "no second column that runs on below the frame");
   assert.equal(source.match(/\blocal host\b/g)?.length, 1,
-    "the layout never shadows `host` (__fxWebClientOptions), which the «Чат» panel's refresh calls");
+    "the layout never shadows `host` (__fxWebClientOptions), which the 'Chat' («Чат») panel's refresh calls");
 });
 
 test("the route answers false until published, opens and toggles through the owner, and stops after a failure", () => {

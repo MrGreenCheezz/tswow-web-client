@@ -1,5 +1,5 @@
 /**
- * 6.16а (05.10-A7a-F1): a batch's colour track under the *played* Death sequence, for one unit.
+ * 6.16a (05.10-A7a-F1): a batch's colour track under the *played* Death sequence, for one unit.
  *
  * `updateBatchAppearance` paints every build's batches from sequence 0 on one shared clock, because
  * the materials are shared by every unit of that appearance. That is right for a living creature

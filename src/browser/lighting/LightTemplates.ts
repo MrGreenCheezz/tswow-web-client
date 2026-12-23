@@ -2,7 +2,7 @@
  * 24.10 (7.50): a lamp model's lights as data, taken once from the model and placed at every
  * placement of it whether or not that placement has been built.
  *
- * Owner, 24.10: «Крайне сильно заметно, как источники света загораются при подгрузке». A fixture's
+ * Owner, 24.10: "It is extremely noticeable how light sources light up while streaming in". A fixture's
  * pool, halo and far glow came from its built placement (`modelFixtureLights` on the placement's
  * `wvm`), and placements build by a size leash and a per-frame budget — a hanging lantern at 90
  * yards, a lamp post at 245–305, later in a city whose build budget binds — so a light switched on

@@ -69,7 +69,7 @@ export interface BodyLayer {
    * `_M`/`_F` when the piece differs and `_U` when it does not, and only the archives know which
    * a given item shipped as — so both are offered and the browser uses whichever answers.
    *
-   * Kept beside `candidates` rather than replaced by it: a page built before Т7 reads these two
+   * Kept beside `candidates` rather than replaced by it: a page built before T-7 reads these two
    * fields and nothing else, and the pair is exactly `candidates[0]` and `candidates[1]`.
    */
   alternate?: string;
@@ -804,7 +804,7 @@ export class CharacterAppearanceIndex {
    *
    * Which is the second rule, and it is the core's and not a guess: a row without
    * `SECTION_FLAG_PLAYER` is refused at creation for **every** class, death knights included
-   * (`Player.cpp:27273-27275`). Offering one is offering a look that ends in «Создание отклонено»,
+   * (`Player.cpp:27273-27275`). Offering one is offering a look that ends in «Создание отклонено» (creation refused),
    * which is a hole by another name. Measured over the twenty profiles, the flag takes out **98
    * hairstyles** — five per profile on eighteen of them, four on the troll male and the draenei
    * male, the highest-numbered ones — and **2 hair colours**, the tauren's colour 3 on both sexes;
@@ -1096,7 +1096,7 @@ export class CharacterAppearanceIndex {
     //
     // Unless the archives do not have it. A bake replaces every other layer, so a display naming a
     // file that is not there had a one-element body that resolved to nothing — and the browser then
-    // composed that nothing sixty times a second and left the unit a capsule for ever (Т6).
+    // composed that nothing sixty times a second and left the unit a capsule for ever (T-6).
     // Measured on this dataset: 8 of the 15,453 extended rows that name a bake name one the archives
     // lack (`CreatureDisplayExtra-15377.blp` and six more, plus `56171385eda078fe38ed19d8286ef141`),
     // and they are two gnomes of each sex, a draenei male, a night elf female and two goblin males.
@@ -1392,7 +1392,7 @@ export class CharacterAppearanceIndex {
    * for both. Measured: `Cloth_B_01Yellow_Glove_AL` ships only as `_U`, while
    * `Leather_A_05Yellow_Pant_LU` ships as `_M` and `_F` and not as `_U`, so both have to be tried.
    *
-   * Which of them to try **first** is the whole of Т7, and the table cannot say: `ItemDisplayInfo`
+   * Which of them to try **first** is the whole of T-7, and the table cannot say: `ItemDisplayInfo`
    * names the stem alone. Putting the gendered spelling first, as this did, is a guaranteed 404 for
    * most of them, and the atlas cannot finish until every one of those 404s has come back, so the
    * unit keeps its capsule for the round trip. With a listing of the archives the order is decided

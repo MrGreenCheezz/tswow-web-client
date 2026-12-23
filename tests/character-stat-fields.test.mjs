@@ -62,7 +62,7 @@ test("UnitHasMana is FrameXML's own: the displayed power is mana and its maximum
   assert.equal(stats.unitHasMana(player([["UNIT_FIELD_MAXPOWER1", 4000]])), true);
   assert.equal(stats.unitHasMana(player([["UNIT_FIELD_MAXPOWER1", 0]])), false, "a warrior: no mana pool");
   assert.equal(stats.unitHasMana(player([["UNIT_FIELD_MAXPOWER1", 4000], ["UNIT_FIELD_BYTES_0", 1 << 24]])), false,
-    "a druid in bear form shows rage: the stock row says «НЕТ»");
+    "a druid in bear form shows rage: the stock row says «НЕТ» (N/A)");
 });
 
 test("ratings are one-based, spell crit is a float word per one-based school, bonus damage sums both arrays", () => {

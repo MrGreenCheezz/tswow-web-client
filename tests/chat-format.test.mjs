@@ -38,7 +38,7 @@ test("speech reads as speech and anything else is bracketed", () => {
 
 test("a whisper the player sent names the person it went to", () => {
   // The server writes the receiver into the sender slot for WHISPER_INFORM, and reading it as a
-  // sender produced «Иван вы шепчете: привет» — the right words in the wrong order about the
+  // sender produced «Иван вы шепчете: привет» ("Ivan you whisper: hello") — the right words in the wrong order about the
   // wrong person.
   assert.equal(chatLine(message(CHAT_MSG_WHISPER_INFORM, "привет"), names), "Вы → Иван: привет");
   assert.equal(chatLine(message(CHAT_MSG_WHISPER, "привет"), names), "Иван шепчет: привет");
@@ -57,7 +57,7 @@ test("every type the parser can produce has a colour class", () => {
 });
 
 test("a tab filters on the message type, not on the Russian label", () => {
-  // The old renderer decided a line's shape by comparing its label against «говорит» and friends,
+  // The old renderer decided a line's shape by comparing its label against «говорит» (says) and friends,
   // so translating a label would silently have changed which lines a tab showed.
   assert.equal(messageMatchesTab(message(CHAT_MSG_WHISPER, "…"), tab("whisper")), true);
   assert.equal(messageMatchesTab(message(CHAT_MSG_SAY, "…"), tab("whisper")), false);

@@ -1,4 +1,4 @@
-// 12.10 7.33: «порталы (вход в подземелье) иногда не видны» — a model that is nothing but its emitters.
+// 12.10 7.33: "portals (a dungeon entrance) are sometimes invisible" — a model that is nothing but its emitters.
 //
 // The old-world instance portals are their particles. World\Generic\ActiveDoodads\InstancePortal\
 // InstancePortal{,_Green,_Red,_White,_PurpleDifficulty}.m2 carry a 30-vertex slab whose one batch sits on

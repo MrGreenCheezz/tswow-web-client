@@ -246,7 +246,7 @@ test("a rank is rewritten whole, with all six tab pairs whatever the guild owns"
     /six|6/, "a partial snapshot must never revoke the missing tab rights");
   const tabs = Array.from({ length: GUILD_BANK_MAX_TABS }, (_, tab) => ({ rights: tab + 1, slots: (tab + 1) * 10 }));
   const payload = buildGuildRank(2, 0x40, "Офицер", 5000, tabs);
-  // 4 + 4 + "Офицер" + null + 4 + six pairs of two words.
+  // 4 + 4 + «Офицер» + null + 4 + six pairs of two words.
   const nameBytes = new TextEncoder().encode("Офицер").length + 1;
   assert.equal(payload.length, 4 + 4 + nameBytes + 4 + 6 * 8);
   const view = new DataView(payload.buffer, payload.byteOffset, payload.byteLength);

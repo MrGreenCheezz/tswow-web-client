@@ -84,7 +84,7 @@ export interface FrameXmlDetailedThreat {
   readonly threatValue: number;
 }
 
-/** `threatWarning` as the client ships it: «Всегда показывать». */
+/** `threatWarning` as the client ships it: «Всегда показывать» (always show). */
 export const FRAMEXML_THREAT_WARNING_DEFAULT = 3;
 
 /** Tokens a creature with a threat list can be addressed by, for UNIT_THREAT_LIST_UPDATE. */

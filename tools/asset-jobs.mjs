@@ -1,5 +1,5 @@
 // Which jobs the persistent generator worker can run, and which worker each belongs to (10.20,
-// mechanism М-A10-1).
+// mechanism M-A10-1).
 //
 // One table instead of a `switch` per family in `tools/asset-worker.mjs`, a copy in a preloader and
 // another in the tests. Each entry names:

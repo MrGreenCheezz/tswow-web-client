@@ -4,8 +4,8 @@
  * 8 IMMUNE2 (the core's comment: one of the two is MISS_TEMPIMMUNE), 9 DEFLECT, 10 ABSORB,
  * 11 REFLECT. There is no 12.
  *
- * The table this replaces ran one step behind from 8 on — an immunity floated as «отражено», an
- * absorb as «отражено», a reflect as «не в цель» — and named a twelfth reason nothing sends. The
+ * The table this replaces ran one step behind from 8 on — an immunity floated as «отражено» (reflected), an
+ * absorb as «отражено», a reflect as «не в цель» (off target) — and named a twelfth reason nothing sends. The
  * stock combat feedback (`FrameXmlCombatFeedback.ts`, `MISS_ACTIONS`) keys the same values and was
  * never wrong; this is the native floating text's copy.
  */
@@ -15,8 +15,8 @@ const MISS_REASON_TEXT: Readonly<Record<number, string>> = {
   3: "уклонение",
   4: "парирование",
   5: "блок",
-  // An evading creature is running home; «уклонение» is this client's word for it, the stock
-  // client's «Мимо» is the owner's call.
+  // An evading creature is running home; «уклонение» (evade) is this client's word for it, the stock
+  // client's «Мимо» (miss) is the owner's call.
   6: "уклонение",
   7: "иммунитет",
   8: "иммунитет",

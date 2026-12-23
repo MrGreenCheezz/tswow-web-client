@@ -61,8 +61,8 @@ const WIDGET_ID_SHAPE = /^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/;
  * `parseAnchor` reads `relativeTo: "parent"` as the enclosing frame, so a widget called `parent` is
  * a widget nothing can ever anchor to — and, worse, renaming `a` to `parent` would rewrite every
  * `relativeTo: "a"` into `relativeTo: "parent"`, which still parses and quietly re-aims those
- * widgets at the frame instead of at each other. That is the one case where «ссылка чинится, а не
- * повисает» would have failed silently: the reference is not left dangling, it is re-pointed.
+ * widgets at the frame instead of at each other. That is the one case where "the reference is repaired rather
+ * than left dangling" would have failed silently: the reference is not left dangling, it is re-pointed.
  */
 const RESERVED_WIDGET_ID = "parent";
 
@@ -249,7 +249,7 @@ export function builderTree(definition: JsonRecord): BuilderTreeRow[] {
  * window shapes there are — a root with a row of leaves, and a root with two frames in it — is a
  * list of nothing but refusals. Measured on `examples/module-example/ui/example.json`, the file the
  * editor opens on: every one of its seven leaves was offered one target, `root`, and `root` is the
- * parent they already sit in, so the menu answered «"say" уже лежит в "root"» seven times out of
+ * parent they already sit in, so the menu answered «"say" уже лежит в "root"» (already lies in) seven times out of
  * seven. Three rules, all of them the model's own: not itself, not the parent it is already in,
  * and nothing inside its own subtree.
  */
@@ -264,8 +264,8 @@ export function reparentTargets(definition: JsonRecord, id: string): BuilderTree
  * `at` is the row's own index and the subtree is the run of rows after it that are deeper, because
  * `builderTree` is a flat list in declaration order — the same reading `#confirmDelete` counts a
  * subtree by. Split out so that drawing a window of two hundred widgets does not walk the whole
- * definition two hundred times over just to decide which rows get a «в…» button: measured on this
- * machine at **1,87 мс** per tree redraw that way, against **0,23** for one walk (and 0,004 мс on
+ * definition two hundred times over just to decide which rows get an "into…" («в…») button: measured on this
+ * machine at **1.87 ms** per tree redraw that way, against **0.23** for one walk (and 0.004 ms on
  * the eight-widget example either way).
  */
 function targetsIn(rows: readonly BuilderTreeRow[], at: number): BuilderTreeRow[] {
@@ -281,7 +281,7 @@ function targetsIn(rows: readonly BuilderTreeRow[], at: number): BuilderTreeRow[
 /**
  * Which widgets have anywhere at all to be moved to — one answer for the whole tree.
  *
- * What the tree pane hangs the «в…» button on. A button opening a menu of nothing reads as broken,
+ * What the tree pane hangs the "into…" («в…») button on. A button opening a menu of nothing reads as broken,
  * and in a flat window — a root with a row of labels in it, the commonest shape there is — that was
  * every row on the pane.
  */
@@ -355,8 +355,8 @@ function refuse(definition: JsonRecord, selected: string, text: string): Builder
  * Rewrites every mention of a widget id, wherever in the file it is written.
  *
  * Four spellings, and all four are references to a widget by name: an anchor's `relativeTo`, the
- * `widget` of a `show`/`hide`/`toggleWidget` action, the studio's own `target` on its «показать/
- * скрыть» button action, and the studio's `valueFrom` on «отправить пакет», which names the input
+ * `widget` of a `show`/`hide`/`toggleWidget` action, the studio's own `target` on its "show/
+ * hide" button action, and the studio's `valueFrom` on "send a packet", which names the input
  * whose value goes into the packet. Missing any one of them turns a rename into a button that
  * quietly stops working, which is exactly the failure the load-time checks exist to prevent.
  */
@@ -478,7 +478,7 @@ const field = (key: string, label: string, kind: BuilderFieldKind, choices?: rea
  *
  * `WidgetReader.rgba` reads an array of three or four numbers and nothing else, so a colour cannot
  * be a text field spelled the way CSS spells one — and it is worth having as a field at all because
- * «полоса не того цвета рядом с настоящей полосой здоровья» is the first case this whole editor
+ * "a bar of the wrong color next to the real health bar" is the first case this whole editor
  * exists for, written at the top of `WindowBuilder.ts`. The fourth channel never appears in the
  * input: alpha has a field of its own on every widget, and a hex form that silently threw the
  * file's own transparency away on the first edit would be worse than no control.
@@ -682,7 +682,7 @@ export function fieldsFor(type: string, isRoot: boolean): readonly BuilderField[
 /**
  * The keys `buildWidget` reads that the field rows deliberately do not offer, each with its reason.
  *
- * Written down rather than left to be noticed, because «инспектор полей из той же таблицы» is a
+ * Written down rather than left to be noticed, because "the field inspector is built from the same table" is a
  * claim about completeness and an unrecorded gap is the same thing as a wrong claim. The test walks
  * every key the parser reads for every type — by handing the parse a `Proxy` that records what it
  * asked for — and requires each one to be either in the table above or in this list.
@@ -732,7 +732,7 @@ export function actionListKey(type: string): string {
 const LIST_KEYS: ReadonlySet<string> = new Set([...Object.values(ACTION_LIST_KEY), "conditions"]);
 
 /**
- * What a new action starts as, so that «добавить» puts something on screen that already works.
+ * What a new action starts as, so that "add" («добавить») puts something on screen that already works.
  *
  * All four are names the *editor* can see and the model cannot: which window is being edited, which
  * widget is beside this one, which message schemas the client has loaded and which sound kits it
@@ -751,7 +751,7 @@ export interface ActionForm {
   /** The `"do"` this writes. */
   readonly verb: string;
   readonly label: string;
-  /** The rows the inspector draws for it. `value.<поле>` and `args.<n>` reach one level in. */
+  /** The rows the inspector draws for it. `value.<field>` and `args.<n>` reach one level in. */
   readonly fields: readonly BuilderField[];
   readonly make: (defaults: ActionDefaults) => JsonRecord;
 }
@@ -1097,7 +1097,7 @@ export function addWidget(
  * A copy of one widget and everything under it, placed beside the original.
  *
  * Offset by eight pixels rather than laid exactly on top, because a copy that lands under its
- * original is a copy nobody can see: the whole of «дублировать» would read as having done nothing,
+ * original is a copy nobody can see: the whole of "duplicate" («дублировать») would read as having done nothing,
  * and the author's first move is to drag it anyway.
  */
 export function duplicateWidget(definition: JsonRecord, id: string, context: BuilderContext): BuilderResult {
@@ -1145,7 +1145,7 @@ export function deleteWidget(definition: JsonRecord, id: string, context: Builde
   const moved: string[] = [];
   // The anchors, and only the anchors. An action that named the deleted widget is left exactly as
   // the author wrote it — `modules:check` and the loader both say so by name — because rewriting a
-  // button's behaviour is not what «удалить» asked for, while an anchor pointing at nothing is a
+  // button's behaviour is not what "delete" («удалить») asked for, while an anchor pointing at nothing is a
   // file the parser refuses whole.
   if (screen) repairAnchors(screen, moved);
   const parentId = widgetId(site.parent);
@@ -1301,7 +1301,7 @@ export function renameWidget(definition: JsonRecord, id: string, fresh: string, 
 }
 
 /**
- * Takes the whole definition from text, which is what the JSON pane's «применить» does.
+ * Takes the whole definition from text, which is what the JSON pane's "apply" («применить») does.
  *
  * The same commit every other edit goes through, so hand-written JSON cannot get past the parser
  * where a menu could not — and a file pasted from the studio is checked before it replaces
@@ -1373,16 +1373,16 @@ export function emptyWindowDefinition(options: NewWindowOptions): JsonRecord {
  * A copy of a window that already exists, under a new id.
  *
  * Three things are dropped rather than copied, and all three for the same reason: **a copy may not
- * claim what the original already holds.** The `/команда` and the key binding, because the chat
+ * claim what the original already holds.** The `/command` and the key binding, because the chat
  * table and the bindings table each refuse the second claimant and name it; and the window's own
  * inline `messages`, because a custom opcode may be claimed once, `CustomPacketRegistry.define`
- * refuses the copy's, and М9 turns that into a build failure — one whose sentence names the
+ * refuses the copy's, and M-9 turns that into a build failure — one whose sentence names the
  * *original* file, the one the author did not touch. Measured before it was fixed: a copy of a
  * window declaring `shop.Buy` at opcode 4001 made the check print
  * `shop/ui/shop.json: … shop.Buy is already defined by module "shop/shop-copy"` and exit 1.
  *
- * Everything else is kept, the screen included: «копия окна» exists for starting from a screen that
- * already works, and a copy arriving with its widgets stripped would be an empty frame with extra
+ * Everything else is kept, the screen included: "copy of the window" («копия окна») exists for starting from a screen
+ * that already works, and a copy arriving with its widgets stripped would be an empty frame with extra
  * steps.
  */
 export function copyWindowDefinition(source: JsonRecord, options: NewWindowOptions): JsonRecord {
@@ -1440,8 +1440,8 @@ function messageRows(fields: readonly CustomField[], prefix: string): SkeletonRo
 /**
  * A window that shows one message, one row per field.
  *
- * The shortest road from «мой лайвскрипт это шлёт» to «я это вижу»: the schema already says what
- * the fields are called and `msg.<имя>.<поле>` is where the last decoded value of each of them
+ * The shortest road from "my livescript sends this" to "I see it": the schema already says what
+ * the fields are called and `msg.<name>.<field>` is where the last decoded value of each of them
  * lives, so the window can be written out rather than laid out by hand. `u64` and `i64` decode to
  * `bigint`, which `formatExpressionValue` has no words for, so those go through `fmt` — otherwise
  * the row an author most wants to see (a guid) would be the one that reads blank.
@@ -1505,7 +1505,7 @@ export function skeletonFromMessage(message: CustomMessage, options: NewWindowOp
     });
   }
   // The cut, written into the window itself. `skeletonFromMessage` has no channel to report on —
-  // it returns a definition and nothing else — and the honest place to say «здесь не всё» is the
+  // it returns a definition and nothing else — and the honest place to say "this is not everything" is the
   // screen the author is about to look at.
   const cut = all.length - rows.length;
   if (cut > 0) {
@@ -1565,7 +1565,7 @@ export interface ExportIo {
 }
 
 /**
- * The two halves of «экспорт»: always the clipboard, and the gateway only when it is switched on.
+ * The two halves of "export" («экспорт»): always the clipboard, and the gateway only when it is switched on.
  *
  * A download is deliberately not offered as a third. The gateway warns at start-up that it is an
  * unauthenticated pipe, which is the reason `MODULE_UI_WRITE` is off by default — and a 405 is a

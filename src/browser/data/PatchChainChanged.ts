@@ -1,10 +1,10 @@
-// «Патчи TSWoW обновились»: the one thing a page can do when the gateway's patch latch closes.
+// "The TSWoW patches have been updated": the one thing a page can do when the gateway's patch latch closes.
 //
 // A TSWoW `build addon` / `build data` rewrites the client patches under a running gateway, and the
 // gateway then answers 409 `{ error: "client_patch_chain_changed" }` on every client-media route —
 // interface files, textures, models, sounds, the add-on list — until it is restarted (Gateway.ts,
 // `isClientVisualProfileRoute`). Before this file the browser read that as a generic failure: the
-// glue screen said «returned 409», the FrameXML mount said «FrameXML не загрузился», the add-on list
+// glue screen said «returned 409», the FrameXML mount said «FrameXML не загрузился» (did not load), the add-on list
 // silently became empty, and a texture just stayed white. Nothing told the owner that one restart
 // and one reload fix all of it.
 //
@@ -27,9 +27,9 @@
 // 10.15 (C): connected players hold the supervisor's restart back for GATEWAY_RESTART_DEADLINE_MIN
 // at most (5 minutes by default); then it restarts the gateway under them. While that is scheduled
 // the summary carries `restartAt` / `restartInMs`, and the banner counts it down every second
-// («Сервер перезапустится через M:SS — данные обновлены»), then says the server is restarting until
-// the new gateway answers. A player standing still loads nothing, so a visible page with no other
-// reason to ask also asks every thirty seconds — one summary read, which costs the gateway no child.
+// («Сервер перезапустится через M:SS — данные обновлены», the server restarts in M:SS — the data has been updated),
+// then says the server is restarting until the new gateway answers. A player standing still loads nothing, so a visible
+// page with no other reason to ask also asks every thirty seconds — one summary read, which costs the gateway no child.
 
 import { setPatchChainSuspectSink } from "./PatchChainSuspect.js"; // 22.10 ARC-2 S4b
 import {
@@ -185,7 +185,7 @@ export function describePatchState(
   if (read.kind === "unsupported") {
     return {
       tone: "muted",
-      text: "Шлюз собран до /client/patch-status: поколение патчей неизвестно; после сборки TSWoW перезапустите его (bat\\11 Шлюз - перезапустить.bat).",
+      text: "Шлюз собран до /client/patch-status: поколение патчей неизвестно; после сборки TSWoW перезапустите его (bat\\11 Gateway - restart.bat).",
       reload: false,
     };
   }
@@ -206,7 +206,7 @@ export function describePatchState(
       }
       : {
         tone: "error",
-        text: `Шлюз увидел новые патчи${when}: перезапустите шлюз (bat\\11 Шлюз - перезапустить.bat), затем обновите страницу.`,
+        text: `Шлюз увидел новые патчи${when}: перезапустите шлюз (bat\\11 Gateway - restart.bat), затем обновите страницу.`,
         reload: false,
       };
   }

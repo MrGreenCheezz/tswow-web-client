@@ -9,7 +9,8 @@
 //
 // Not in the generated DBC_LAYOUTS; read as the file is (35 fields, 140 bytes): {ID, Subject_lang[17], Body_lang[17]}
 // — TrinityCore does not load it. Measured on this dataset: 207 rows, the ruRU body slot filled, the subject empty in
-// the rows looked at; bodies carry quest markers («Спасибо, что $gнавестил:навестила; меня $N.»).
+// the rows looked at; bodies carry quest markers («Спасибо, что $gнавестил:навестила; меня $N.», Thank you for visiting
+// me, $N.).
 
 import type { DbcLocale } from "../generated/dbcLayouts.js";
 import { DEFAULT_LOCALE } from "./Dbc.js";

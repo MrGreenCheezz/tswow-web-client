@@ -16,7 +16,7 @@ import { UNIT_ACTION_PRIORITY, animationPlaysOnUpperBody } from "../dist/code/br
 import { SwingReactionCues } from "../dist/code/browser/game/SwingReactionCues.js";
 import {
   WOW_ATTACK_BEHAVIORS, attackSplitsWhileFalling, poseTakesWholeBody, unitBaseSeated,
-  wholeBodyOutlivesBase, // 05.10: ревью 6.21b
+  wholeBodyOutlivesBase, // 05.10: review 6.21b
 } from "../dist/code/browser/game/ActionOverBase.js"; // 05.10-6.21b
 import { unitActionDisplay } from "../dist/code/browser/units/UnitActionArbiter.js"; // 05.10-6.21b
 
@@ -228,7 +228,7 @@ test("6.21b on this build's AnimationData: Mutilate takes the whole body on the 
   assert.equal(animationPlaysOnUpperBody(ANIMATION_IDS.Stun, 0x1000), true, "a listed pose splits in a fall (0x723350)");
 });
 
-// 05.10: ревью 6.21b — the base re-set: a whole-body pose begun with the unit still shares the
+// 05.10: review 6.21b — the base re-set: a whole-body pose begun with the unit still shares the
 // whole-model track with the base, which the run replaces when the unit sets off.
 test("review 6.21b: a whole-body pose begun standing ends when the unit sets off; one begun on the run keeps going", () => {
   const still = { started: false };

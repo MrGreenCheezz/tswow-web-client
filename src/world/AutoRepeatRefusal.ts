@@ -23,7 +23,7 @@ import { formatGlobalStringByName } from "./GlobalStringFormat.js";
  *   stay quiet below, as before.
  * - SPELL_FAILED_SPELL_IN_PROGRESS (105) answering this client's own request for the repeat forgets it without
  *   a packet: Spell::prepare refuses before SetCurrentCastSpell (Spell.cpp:3232-3237), so the realm holds no
- *   repeat, and keeping one here was the «залипший» Auto Shot — the controller waits for a repeat that never
+ *   repeat, and keeping one here was the "stuck" Auto Shot — the controller waits for a repeat that never
  *   runs. Wow.exe's own rule keeps it; its request is not sent while a cast runs ({@link autoRepeatWaitsForCast}).
  *
  * The error frame (0x005216f0) and SPELL_CAST_FAILED share one switch, `local_14` — the refusal is quiet when

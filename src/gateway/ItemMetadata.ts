@@ -17,7 +17,7 @@ export interface ItemMetadata {
    * places it can be learnt from: this dump holds what a name, an icon and a tooltip need, and the
    * query carries the whole `item_template` row. What a weapon sounds like when it lands is
    * `ItemSubClass` keyed on class and subclass — `soundOverrideSubclass` standing in for the
-   * latter when it is set — and the material, so those four are what Н1б will ask for, and the
+   * latter when it is set — and the material, so those four are what N-1b will ask for, and the
    * dump would otherwise have to grow four columns for the same answer.
    */
   itemClass?: number;
@@ -46,10 +46,10 @@ export async function loadItemMetadata(path: string): Promise<Map<number, ItemMe
 /**
  * One `ItemSubClass.dbc` row as a tooltip reads it: the words for a class and subclass.
  *
- * `name` is `DisplayName_lang` — «Топор», «Латы», «Ткань» — the right half of the stock item
- * tooltip's slot row; `verboseName` is `VerboseName_lang` («Двуручные топоры»), the plural the
+ * `name` is `DisplayName_lang` — «Топор» (axe), «Латы» (plate), «Ткань» (cloth) — the right half of the stock item
+ * tooltip's slot row; `verboseName` is `VerboseName_lang` («Двуручные топоры», two-handed axes), the plural the
  * proficiency lists use. `displayFlags` is carried rather than applied: on this dataset its bit 0
- * is set on every row whose word the client leaves off the slot row (armour «Разное», which is
+ * is set on every row whose word the client leaves off the slot row (armour «Разное», miscellaneous, which is
  * every ring, neck and trinket; the consumables; misc weapons) and clear on every armour and weapon
  * type it prints, so the browser decides with it.
  */

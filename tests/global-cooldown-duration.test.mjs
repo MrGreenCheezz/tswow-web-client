@@ -68,7 +68,7 @@ test("an older gateway's row (no DmgClass, no attributes) takes the shorter answ
 
 test("SPELLMOD_GLOBAL_COOLDOWN: only reductions, on a bit of the spell's family mask, before the haste", () => {
   assert.equal(SPELLMOD_GLOBAL_COOLDOWN, 21);
-  // Власть нечестивости 48265: flat −500 on the death knight's spells (Удар чумы 45462, 133/1500 melee).
+  // «Власть нечестивости» (Unholy Presence) 48265: flat −500 on the death knight's spells («Удар чумы» (Plague Strike) 45462, 133/1500 melee).
   const plagueStrike = row(1500, 2, 0x40010, [0x1, 0, 0]);
   const unholy = { effectIndex: 0, op: 21, value: -500, pct: false };
   assert.equal(predictedGlobalCooldownDuration(plagueStrike, 1, [unholy]), 1000);
@@ -78,7 +78,7 @@ test("SPELLMOD_GLOBAL_COOLDOWN: only reductions, on a bit of the spell's family 
   assert.equal(predictedGlobalCooldownDuration(plagueStrike, 1, [{ ...unholy, value: 500 }]), 1500,
     "a lengthening one is left out: the bound stays below the realm's");
   assert.equal(predictedGlobalCooldownDuration(plagueStrike, 1, [{ ...unholy, op: 10 }]), 1500, "SPELLMOD_CASTING_TIME");
-  // Обратный поток 54277: −30 % on Стрела Тьмы 686 (133/1500 magic): 1050, hasted from there (floor 1000).
+  // «Обратный поток» (Backdraft) 54277: −30 % on «Стрела Тьмы» (Shadow Bolt) 686 (133/1500 magic): 1050, hasted from there (floor 1000).
   const shadowBolt = row(1500, 1, 0x0, [0x1, 0, 0]);
   const backdraft = { effectIndex: 0, op: 21, value: -30, pct: true };
   assert.equal(predictedGlobalCooldownDuration(shadowBolt, 1, [backdraft]), 1050);

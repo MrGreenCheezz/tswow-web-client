@@ -24,7 +24,7 @@
  * 0x00589212, the third site an earlier note listed for 0x252, is `0x005216f0(0x252)`: the UI error
  * ERR_LOOT_CANT_LOOT_THAT, another number space. Renaming is permanent on the server
  * (PetHandler.cpp HandlePetRename clears UNIT_CAN_BE_RENAMED), so nothing here sends without the
- * stock confirm path: the rename popup's accept or DeclensionFrame's «ОК».
+ * stock confirm path: the rename popup's accept or DeclensionFrame's «ОК» (OK).
  *
  * Before the declension step the name passes the client's own check (0x007e1f00, `frameXmlPetNameReason`);
  * a refusal is its UI error (0x005218c0) and nothing is sent. SMSG_PET_NAME_INVALID's own text is the

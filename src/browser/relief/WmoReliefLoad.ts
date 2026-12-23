@@ -22,7 +22,8 @@ export async function loadWmoRelief(url: string, neural = false): Promise<WmoRel
   if (!response.ok) throw new Error(`${url} returned ${response.status}`);
   const bytes = new Uint8Array(await response.arrayBuffer());
   const image = await decodePngRgba(bytes);
-  // 25.10 (7.47): «Нейросетевой объём» — the gateway's neural map of this content where it has one (WmoReliefNeural.ts).
+  // 25.10 (7.47): "Neural volume" («Нейросетевой объём») — the gateway's neural map of this content where it has one
+  // (WmoReliefNeural.ts).
   if (neural) {
     const fromNetwork = await fetchNeuralWmoRelief(url, bytes, image.width, image.height);
     if (fromNetwork === "flat") return { side: 0, contrast: 0 };

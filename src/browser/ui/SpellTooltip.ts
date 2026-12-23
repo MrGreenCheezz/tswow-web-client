@@ -49,24 +49,24 @@ const SPELL_RANGE_FLAG_MELEE = 1;
  * Two of the 65 rows carry it — 13 «Anywhere» and 173 «Anywhere (Combat Min Range)» — and no other
  * row in the table reaches four digits except 174's «U L T R A» thousand. 59 of the 7,369 spells
  * that reach the book resolve to row 13, 30 of them through a `SkillLineAbility` row with a
- * `ClassMask`, so they are in somebody's book: «Око Килрогга» (126), «Звериный глаз» (1002),
- * «Орлиный глаз» (6197), «Дальнее зрение» (6196), «Хватка смерти» (49575), the three ranks of the
- * mage's «Окоченение» (12484-12486). None of the 59 is marked passive, so all of them printed the
- * sentinel with «Мгновенное» under it.
+ * `ClassMask`, so they are in somebody's book: Eye of Kilrogg (126), Eyes of the Beast (1002),
+ * Eagle Eye (6197), Far Sight (6196), Death Grip (49575), the three ranks of the
+ * mage's Chilled (12484-12486). None of the 59 is marked passive, so all of them printed the
+ * sentinel with «Мгновенное» (instant) under it.
  */
 const UNLIMITED_RANGE = 50000;
 
 /**
- * «Радиус действия: N м», or the two cases where the client writes words instead of a number.
+ * «Радиус действия: N м» (range: N yd), or the two cases where the client writes words instead of a number.
  *
  * The strings are the ruRU client's own, out of `Interface\FrameXML\GlobalStrings.lua`:
  * `MELEE_RANGE` (:4919), `SPELL_RANGE` (:7234) and `SPELL_RANGE_UNLIMITED` (:7237). Neither
- * special case is rare — 544 book spells resolve to row 2 («Удар героя» 78, «Удар щитом» 72,
- * «Удар в спину» 53) and 59 to row 13 — and printing the number gave «Дальность: 5 м» for a melee
- * swing and «Дальность: 50000 м» for a spell that has no range at all.
+ * special case is rare — 544 book spells resolve to row 2 (Heroic Strike 78, Shield Bash 72,
+ * Backstab 53) and 59 to row 13 — and printing the number gave «Дальность: 5 м» (range: 5 yd) for a melee
+ * swing and «Дальность: 50000 м» (range: 50000 yd) for a spell that has no range at all.
  *
  * `SPELL_RANGE_DUAL` (:7236, «Радиус действия (%1$s): %2$s м») is what the client prints for the
- * 28 book rows with a minimum — «Рывок» is 8-25 — but nothing on this machine says what its first
+ * 28 book rows with a minimum — Charge is 8-25 — but nothing on this machine says what its first
  * argument holds, so the pair keeps the single string's shape rather than a guessed one.
  */
 function rangeLine(metadata: SpellMetadata): string | undefined {
@@ -79,7 +79,7 @@ function rangeLine(metadata: SpellMetadata): string | undefined {
 }
 
 /**
- * «Затраты: N», which for a caster is not in the spell's own row.
+ * "Cost: N" («Затраты: N»), which for a caster is not in the spell's own row.
  *
  * `ManaCost` is zero on 6,728 of the 7,369 spells that reach the book, and 1,543 of those price
  * themselves as a percentage in `ManaCostPct` instead — so before this line existed the cost was
@@ -90,7 +90,7 @@ function rangeLine(metadata: SpellMetadata): string | undefined {
  * `GetCreateMana()` — `UNIT_FIELD_BASE_MANA` — for a mana spell and `GetCreateHealth()` for a
  * health one. Of the 1,543 percentage rows in the book 1,530 are mana, 12 are health and one is
  * runes; the last is left as a percentage rather than guessed at. Rage and runic power are stored
- * ten times what they read (`POWER_DISPLAY_SCALE`), which is why «Удар героя» costs 150 in the
+ * ten times what they read (`POWER_DISPLAY_SCALE`), which is why Heroic Strike costs 150 in the
  * table and 15 on the screen.
  */
 function powerCostLine(metadata: SpellMetadata): string | undefined {
@@ -167,10 +167,10 @@ export function spellTooltip(spellId: number): TooltipContent {
     lines.push({ text: "Цель: точка на земле", tone: "spell" });
   }
   if (metadata.passive) lines.push("Пассивное");
-  // A description out of `Spell.dbc` is a template, not a sentence: «$s1 ед. урона» is what
+  // A description out of `Spell.dbc` is a template, not a sentence: «$s1 ед. урона» ($s1 damage) is what
   // 22,599 of them look like, and every one of those markers used to reach the tooltip intact.
   // It is also the spell's main body copy, not an interaction hint: keeping it in the footer made
-  // long Russian text as small and muted as «Перетащите на панель команд».
+  // long Russian text as small and muted as «Перетащите на панель команд» (drag onto the action bar).
   const description = formatSpellDescription(metadata.description, metadata, spellDescriptionContext());
   if (description) lines.push({ text: description, tone: "description" });
   return {
@@ -224,8 +224,8 @@ const STOCK_POWER_COST_KEYS: Readonly<Record<number, string>> = {
 };
 
 /**
- * «Мана: 320», the stock cost row's left half: the same amount `powerCostLine` works out, under the
- * power's own word instead of the native «Затраты».
+ * «Мана: 320» (mana), the stock cost row's left half: the same amount `powerCostLine` works out, under the
+ * power's own word instead of the native "Cost" («Затраты»).
  */
 function stockPowerCost(metadata: SpellMetadata, pet = false): string | undefined {
   const key = STOCK_POWER_COST_KEYS[metadata.powerType];
@@ -304,9 +304,9 @@ export function auraDescriptionContext(base: SpellDescriptionContext, metadata: 
  * its `description` tone because the aura tooltip picks it out by that tone.
  *
  * The cast row is the `SpellAttributes` bits first, then the time: an on-next-swing strike
- * («Удар героя») reads «Следующая атака» and a channelled spell («Чародейские стрелы», cast time
- * 0 on 1,745 of the dataset's 1,961 channels) «Потоковое», before a cast time or «Мгновенное
- * действие» is considered. A gateway that predates those bits (`onNextSwing`/`channeled` absent)
+ * (Heroic Strike) reads «Следующая атака» (next melee) and a channelled spell (Arcane Missiles, cast time
+ * 0 on 1,745 of the dataset's 1,961 channels) «Потоковое» (channeled), before a cast time or «Мгновенное
+ * действие» (instant) is considered. A gateway that predates those bits (`onNextSwing`/`channeled` absent)
  * gets the time rows it got before.
  *
  * `aura: true` is the buff bar's tooltip: the same rows with the spell's `AuraDescription` as the

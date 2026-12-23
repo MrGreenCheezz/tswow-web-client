@@ -62,7 +62,7 @@ export interface StartGlueOptions {
    */
   readonly connect?: GlueWorldConnector;
   /**
-   * «Вход в игровой мир».
+   * «Вход в игровой мир» (enter world).
    *
    * Without it the screen says so in a dialog rather than pretending: `glue.html` is a dev entry
    * with no world renderer behind it, and a button that silently did nothing would be worse.
@@ -213,7 +213,7 @@ export async function startGlue(options: StartGlueOptions): Promise<GlueHandle> 
   nameFilters.catalog();
   // This browser's site data, or nothing when it is blocked (the getter itself can throw).
   const siteStorage = (() => { try { return globalThis.localStorage; } catch { return null; } })();
-  // «Модификации» (10.09): the gateway's add-on list, asked once; a failure is an empty list.
+  // «Модификации» (add-ons; 10.09): the gateway's add-on list, asked once; a failure is an empty list.
   // 3.46 (11.11): the whole installed list with the profile's states, the TOCs' titles, and per-character states
   // kept under the account, realm and character (GlueAddons.ts, GlueAddonStates.ts).
   const addonTocs = createHttpFileProvider({ gatewayOrigin: origin });
@@ -298,7 +298,7 @@ export async function startGlue(options: StartGlueOptions): Promise<GlueHandle> 
         cvarStore: createGlueCVarStore(siteStorage, origin),
         passwordStore: createGlueSavedPasswordStore(siteStorage, origin), // 12.10
       }),
-      // «Выход» (10.09): the Electron window closes and the app quits with it (`window-all-closed`).
+      // «Выход» (exit; 10.09): the Electron window closes and the app quits with it (`window-all-closed`).
       // A browser only lets a script close a tab it opened, so a tab that is still here a moment
       // later says what to do instead of leaving the button dead.
       onQuit: () => {
@@ -317,7 +317,7 @@ export async function startGlue(options: StartGlueOptions): Promise<GlueHandle> 
       // The creation screen's two lists and its per-profile answers come off the same gateway
       // client the character list uses, so one object holds every DBC route these screens read.
       creation: { source: names, tables: () => names.tables() },
-      // «Вход в игровой мир». The glue side does no world work of its own here: it hands the
+      // «Вход в игровой мир» (enter world). The glue side does no world work of its own here: it hands the
       // character it is showing to whoever started it, and that host owns the connection from then
       // on. See `main.ts`, where the handover is three calls long.
       ...(options.onEnterWorld ? { enterWorld: options.onEnterWorld } : {}),
@@ -332,8 +332,9 @@ export async function startGlue(options: StartGlueOptions): Promise<GlueHandle> 
       },
     },
     onStub: (kind, name) => stubs[kind].push(name),
-    // 15.11 (10.30): «Новая запись» / «Смена пароля» behind the stock «Учетная запись» button, when the gateway
-    // has them on (GATEWAY_ACCOUNTS=1). Not for a canned session: its accounts are not this gateway's.
+    // 15.11 (10.30): "New account" («Новая запись») / "Change password" («Смена пароля») behind the stock «Учетная
+    // запись» (account) button, when the gateway has them on (GATEWAY_ACCOUNTS=1). Not for a canned session: its
+    // accounts are not this gateway's.
     ...(canned ? {} : { accounts: new GlueAccountClient({
       gatewayOrigin: origin, authUrl: gatewaySocketUrl(origin, "/auth"),
       connect: (url) => WebSocketByteStream.connect(url), locale: clientLocale(),

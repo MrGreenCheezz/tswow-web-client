@@ -1,6 +1,6 @@
 /**
- * L8 5.14 (step D): `cameraWaterCollision` — «Расположение камеры над водой, если персонаж находится на
- * поверхности воды, и под водой, если он ныряет» (OPTION_TOOLTIP_WATER_COLLISION), on by default.
+ * L8 5.14 (step D): `cameraWaterCollision` — "places the camera above the water when the character is at the water's
+ * surface, and under water when they dive" (OPTION_TOOLTIP_WATER_COLLISION), on by default.
  *
  * Wow.exe 3.3.5a 12340 (Ghidra read-only; .runtime/re-2026-10-03/l1102gf3/r1.c, r2.c, r4.c and
  * re-2026-10-04/l8-movement): the CVar (registered at 0x005fe029, default "1", global 0x00c249b4) adds the

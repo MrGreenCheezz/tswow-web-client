@@ -5,7 +5,7 @@ import { ENVIRONMENT_FAR_RANGE, ENVIRONMENT_RESIDENT_HYSTERESIS, ENVIRONMENT_SHE
 /**
  * 22.10 (7.39): the far view's setting step for trees and other loose scenery.
  *
- * The stock «Детализация ландшафта» slider stops at 1.5, where the biggest trees reach the
+ * The stock «Детализация ландшафта» (environment detail) slider stops at 1.5, where the biggest trees reach the
  * 750-yard far tier. Past it (175 % and 200 % in the settings) the M2 leash keeps scaling and the
  * cap scales with it: 875 and 1,000 yards. It is a step rather than the default because it costs
  * measurably (the 1,100-yard trial for every model: +0.7 ms CPU in the city, +70 draws while

@@ -109,7 +109,7 @@ export function handleCooldowns(client: WorldClient, packet: WorldPacket): boole
     } else if (client.state.selfGuid === undefined || cleared.guid === client.state.selfGuid) {
       client.cooldownHolds.delete(cleared.spellId);
       client.holdParts.delete(cleared.spellId); // 3.39: 0x00802970 removes every entry of the spell, a held one too
-      client.eraseCooldown(cleared.spellId); // 3.37(б)
+      client.eraseCooldown(cleared.spellId); // 3.37(b)
       client.onCooldownsChanged?.();
     }
     return true;

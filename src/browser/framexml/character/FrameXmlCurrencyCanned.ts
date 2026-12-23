@@ -1,6 +1,6 @@
 /**
  * The offline currency fixture for CannedWorldSeam: four rows of the dataset's own CurrencyTypes and
- * CurrencyCategory tables (ids, items, headings, bits and the «Неактивно» flags as measured by
+ * CurrencyCategory tables (ids, items, headings, bits and the «Неактивно» (inactive) flags as measured by
  * src/gateway/CurrencyCatalog.ts), a player who knows four of them, and the ruRU item names and icons
  * the item cache would answer. The world is mutable so tests can move amounts and known bits.
  */

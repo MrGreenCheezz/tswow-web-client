@@ -120,7 +120,7 @@ test("stock content paints as pairs, a grey rank, exact colours, wrapped prose a
 });
 
 /**
- * The stock rows of 6328 «Рецепт: острозубый илистый луциан» (`item-tooltip-recipe.test.mjs`), with
+ * The stock rows of 6328 «Рецепт: острозубый илистый луциан» (a cooking recipe) (`item-tooltip-recipe.test.mjs`), with
  * the product made epic so its colour is told from the recipe's white.
  */
 const RECIPE = {

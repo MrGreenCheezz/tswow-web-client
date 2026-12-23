@@ -784,7 +784,7 @@ function overrunLimit(state: MissileFlightState): number {
  * 6.31 (26.10): whether a launched missile is still on its way at `now` — not arrived, inside its overrun. The
  * renderer's sweep asks this before it removes a visual whose planned life is over: it runs before this frame's
  * `flyMissileInstance`, so a missile later than planned (a receding target, a lead, a slowing script) was cut at
- * its planned arrival, short of the target — the owner's «снаряды пропадают раньше времени».
+ * its planned arrival, short of the target — the owner's "projectiles disappear too early".
  */
 export function missileStillFlying(instance: object, now: number): boolean {
   const state = states.get(instance);

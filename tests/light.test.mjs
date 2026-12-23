@@ -255,9 +255,9 @@ test("the light tables resolve their band rows, their yards and their axes", asy
     [1, 0, 0, 0, 0, 0, 0, 1, 0, 3],
     [2, 0, stored(ZEROPOINT - 250), stored(80), stored(ZEROPOINT + 9000), stored(100), stored(200), 2, 0, 3],
     // A second map with no default of its own, to prove it inherits Light row 1. Map 33 is one of
-    // the nine real ones; 571 used to stand here and stopped being an example under Ж0.
+    // the nine real ones; 571 used to stand here and stopped being an example under ZH-0.
     [3, 33, stored(ZEROPOINT), stored(0), stored(ZEROPOINT), stored(10), stored(20), 2, 0, 2],
-    // Ж0: a map default written the way 44 of the real ones are — at the origin, with a falloff on
+    // ZH-0: a map default written the way 44 of the real ones are — at the origin, with a falloff on
     // it anyway. Both parameter slots name the same set, which is what 34 of those 44 rows do.
     [4, 530, { f: 0 }, { f: 0 }, { f: 0 }, stored(10), stored(46.5), 2, 0, 2],
   ]));
@@ -325,7 +325,7 @@ test("the light tables resolve their band rows, their yards and their axes", asy
 
   // A map with no default row of its own falls back to Light row 1 rather than to nothing.
   // Measured on this dataset: 9 of the 73 lit maps have none — 33, 37, 129, 169, 209, 451, 489,
-  // 572 and 573. It was 53 until Ж0 stopped requiring a default row's falloff to be zero as well
+  // 572 and 573. It was 53 until ZH-0 stopped requiring a default row's falloff to be zero as well
   // as its position, and Northrend is no longer one of them: its own default is Light row 752,
   // which leaves it 96 volumes of its 97 rows.
   const inheritor = index.get(33);
@@ -343,7 +343,7 @@ test("the light tables resolve their band rows, their yards and their axes", asy
   // A row whose two slots name the same set says so by carrying no storm set at all.
   assert.equal(inheritor.volumes[0].stormParams, undefined);
 
-  // Ж0: a row at the origin is the map's default whatever radius it carries. Requiring the radius
+  // ZH-0: a row at the origin is the map's default whatever radius it carries. Requiring the radius
   // to be zero as well threw the default of 44 maps into the corner of the tile grid, where it
   // reached nothing, and the map then inherited Light 1 — the sky over Elwynn. Measured on this
   // machine's `Light.dbc` (715 rows): 64 rows sit at (0,0,0), 20 with a zero radius and 44 with
@@ -365,7 +365,7 @@ test("the light tables resolve their band rows, their yards and their axes", asy
   const ownDefaults = [...index.values()].filter((entry) => entry.fallbackLightId !== 1);
   assert.deepEqual(ownDefaults.map((entry) => entry.fallbackLightId), [4]);
 
-  // З1: the same default once more, standing alone under a key no URL can produce, because the
+  // Z-1: the same default once more, standing alone under a key no URL can produce, because the
   // loop above can only hand it to maps that already have an entry. Measured on this dataset:
   // `Light.dbc` names 73 distinct continents while `Map.dbc` has 135 rows, so 62 maps own no row
   // of any kind — Gnomeregan (90), Molten Core (409), Blackrock Depths (230), Uldaman (70),

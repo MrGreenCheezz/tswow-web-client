@@ -1,10 +1,10 @@
 // 3.43 (15.11): Wow.exe 3.3.5a 12340's cost function 0x008012f0 and its per-second part 0x007ff100
 // (src/browser/ui/SpellTextCost.ts), the weapon-skill swap 0x006d4920 (SpellTextCaster.ts), and the gateway columns
 // they read (`/dbc/spells?v=22`). The spell rows are the base dataset's, read from its Spell.dbc on 2026-11-15:
-// 6950 «Волшебный огонь» (ManaCost 15, ManaCostPerLevel 2, BaseLevel 1), 5938 «Отравляющий укол» (20 energy,
-// AttributesEx4 0x400, AttributesEx3 0x1070000), 66842 «Зов Стихий» (effect 97, MiscValue 0, MiscValueB 4) with the
-// totems 3599 (7 %), 5394 (3 %), 8071 (10 %) and 6742 «Жажда крови» (no totem bit), 20736 «Отвлекающий выстрел»
-// (EquippedItemClass 2, mask 262156, 1.5 a level from 12, MaxLevel 19; SkillLineAbility 163) and 264 «Луки»
+// 6950 «Волшебный огонь» (Faerie Fire, ManaCost 15, ManaCostPerLevel 2, BaseLevel 1), 5938 «Отравляющий укол» (Shiv, 20 energy,
+// AttributesEx4 0x400, AttributesEx3 0x1070000), 66842 «Зов Стихий» (Call of the Elements, effect 97, MiscValue 0, MiscValueB 4) with the
+// totems 3599 (7 %), 5394 (3 %), 8071 (10 %) and 6742 «Жажда крови» (Bloodlust, no totem bit), 20736 «Отвлекающий выстрел» (Distracting Shot)
+// (EquippedItemClass 2, mask 262156, 1.5 a level from 12, MaxLevel 19; SkillLineAbility 163) and 264 «Луки» (Bows)
 // (SkillLineAbility 45, ClassMask 13).
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";

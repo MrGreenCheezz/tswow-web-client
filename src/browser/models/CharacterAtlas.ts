@@ -52,18 +52,18 @@ import type { BodyLayer, CharacterAppearance, CharacterOptions } from "../../gat
  * note that it lives here, beside `appearanceKey`, precisely because those are the two things a
  * new field has to touch and forgetting either one is silent.
  *
- * "Changes what it answers", not "gains a field", and the review is why: Т3 filled the `hair` slot
+ * "Changes what it answers", not "gains a field", and the review is why: T-3 filled the `hair` slot
  * of 59 bald rows from the hair colour and stopped sending the night elf's wig geoset for 48 looks,
- * and Т4 added the crown to seven bald styles, all without a new field and all without a bump. For
+ * and T-4 added the crown to seven bald styles, all without a new field and all without a bump. For
  * an hour after that deploy a returning browser would have gone on drawing the very green beard
  * the slice removed.
  *
  * Both askers share it: `CreatureModelClient` for the game and `LabQuery` for the character lab.
  * The lab is only worth having if it asks for exactly what the client asks for.
  *
- * 2: the first version with a face and geosets. 3: `skinExtra`, the tauren's type 8 slot. 4: Т4's
- * crown and Т3's three changes of mind about hair — the colour's picture where the row named none,
- * no wig where the row does not exist, and the wig back for a race the table never mentions. 5: Т7's
+ * 2: the first version with a face and geosets. 3: `skinExtra`, the tauren's type 8 slot. 4: T-4's
+ * crown and T-3's three changes of mind about hair — the colour's picture where the row named none,
+ * no wig where the row does not exist, and the wig back for a race the table never mentions. 5: T-7's
  * `candidates`, the spellings of an item's component texture in the order the archives hold them —
  * which changes `path` itself on 76.2% of the layers a dressed character paints. 6 adds the
  * optional weapon subclass to attached equipment, distinguishing a wand from a gun. 7 switches
@@ -101,7 +101,7 @@ export const CHARACTER_APPEARANCE_VERSION = 15;
  * to arrive with none. 4 is 4 for that reason and no other: an NPC's look is the thing that moved,
  * and the goblin's wig — which 601 extended display records lost and 517 displays wear — arrives
  * through this route rather than the one beside it. 5 moves with the appearance version beside it:
- * Т7's `candidates`, and the eight baked displays that now carry an assembled body instead of a
+ * T-7's `candidates`, and the eight baked displays that now carry an assembled body instead of a
  * bake the archives do not hold. 6 adds `mountHeight`, which `CreatureModelData` has always held
  * and this route never read — and the browser now *requires* it (`CreatureModelClient.isMetadata`),
  * so an hour of pre-upgrade answers would be an hour of every unit standing as a capsule. 7 moves
@@ -115,7 +115,7 @@ export const CHARACTER_APPEARANCE_VERSION = 15;
  * display gains the family-20 foot and the neutral belt, and every one of them reads the
  * re-extracted `CreatureDisplayInfo`/`CreatureDisplayInfoExtra`/`CreatureModelData` rows.
  *
- * 14 (05.10-A7a-A, 6.11а): the display's own `alpha`, `geosetData` and `particleColor`, and the
+ * 14 (05.10-A7a-A, 6.11a): the display's own `alpha`, `geosetData` and `particleColor`, and the
  * ear stub of 6.10 in every helmeted NPC appearance. 6.01 (helmet and shoulders of NPCs) shares
  * this bump: done before the next release or gateway restart, it must not raise it again.
  * 05.10-A7a-G 6.20 shares it as well (unreleased): `noMountSpecial`, CreatureModelData.Flags 0x400.
@@ -156,10 +156,10 @@ export const CHARACTER_OPTIONS_VERSION = 6;
  *
  * The version in the query is a cache-buster, not a handshake: an older gateway ignores it and
  * answers `{skins: 15, faces: 24, …}` all the same, and the page and the gateway are deployed
- * separately — the plan says in so many words that until Д0 a DBC change is invisible until the
+ * separately — the plan says in so many words that until D-0 a DBC change is invisible until the
  * gateway is restarted. Without this check the form does `values.entries()` on a number, throws
  * inside a `void`ed promise, aborts the loop over the five selects on the first of them, and puts
- * up five empty controls that submit five zeros: the bald character Т3 exists to prevent. With it
+ * up five empty controls that submit five zeros: the bald character T-3 exists to prevent. With it
  * the controls hide themselves, which is what they did before any of them was ever filled.
  *
  * Here rather than in `Login.ts` because it is the same fact as the version beside it — what shape
@@ -203,7 +203,7 @@ export function appearanceKey(appearance: CharacterAppearance): string {
 /**
  * Every spelling of one layer's file, in the order to try them.
  *
- * Т7 moved the decision to the gateway, which is the only end that can see the archives; this is
+ * T-7 moved the decision to the gateway, which is the only end that can see the archives; this is
  * the reader for what it decided, and the fallback for a gateway too old to have decided anything.
  * The old pair is exactly the new list of two, so the two branches agree wherever both apply.
  */
@@ -269,7 +269,7 @@ function configureBodyTexture(texture: THREE.Texture): void {
  * included, so reading a 404 as "the client has no such file" would have gone on stranding the
  * very failure this backoff exists for. The route now answers 500 unless the generator says in so
  * many words that the archives do not hold the path (`SOURCE_MISSING_EXIT`), and only then is one
- * more request pointless. Т7 makes that distinction matter more rather than less: the first
+ * more request pointless. T-7 makes that distinction matter more rather than less: the first
  * spelling offered is one the gateway's own listing found, so a 404 on it is the surprising answer.
  *
  * Shared with `CreatureModelClient`, whose appearance fetch is the same shape of failure and used
@@ -487,15 +487,15 @@ export class CharacterAtlasClient {
    * Two failures share this ledger because they are one question, "when is this look worth another
    * composition", and they differ only in what the caller sees meanwhile.
    *
-   * A look that composed to **nothing** is Т6's first half: `#build` returned undefined when
+   * A look that composed to **nothing** is T-6's first half: `#build` returned undefined when
    * nothing painted, `#composing` was cleared in `finally`, and the renderer called `compose` again
    * on the very next frame because the unit's `applied` was still empty — so an affected unit
    * allocated a fresh 512x512 canvas sixty times a second and stayed a capsule for ever. Reachable
-   * on the eight extended displays whose bake is not in the archives, and after Т1 on any of the
+   * on the eight extended displays whose bake is not in the archives, and after T-1 on any of the
    * twenty playable base displays, the most reused humanoid ids in `creature_template`.
    *
    * A look that composed **without one of its layers** is the review's finding and the shape of the
-   * player report that opened the plan — «у кого-то не видно ног», a body with no trousers rather
+   * player report that opened the plan — "some people's legs are not visible", a body with no trousers rather
    * than a capsule. That unit is built, so `applied` is set and the renderer never asks about it
    * again; `refresh` is its driver, and the repaint goes into the canvas the material is already
    * sampling rather than into a new texture nothing would look at.
@@ -1019,7 +1019,7 @@ export class CharacterAtlasClient {
    *
    * Called once a frame by the renderer, and it has to be: a unit whose body painted at all is a
    * built unit, its `applied` is set, and nothing asks the atlas about it ever again — which is why
-   * a leg layer that 500'd once used to be missing for the life of the tab even after Т6 gave the
+   * a leg layer that 500'd once used to be missing for the life of the tab even after T-6 gave the
    * *path* a backoff. A look that painted nothing has the renderer itself as its driver, because
    * the unit is still a capsule and still asking, so those are left alone here.
    *

@@ -7,7 +7,7 @@
  * and it is the only one of the four that could not run outside a browser.
  *
  * Two callers: `EnterWorld` starts the loader on entering the world, and the diagnostics window's
- * «Окна» pane borrows the same render host for its two example buttons, so that what the pane draws
+ * "Windows" («Окна») pane borrows the same render host for its two example buttons, so that what the pane draws
  * goes through exactly the machinery a module's own file will.
  */
 
@@ -42,7 +42,7 @@ const styleNodes = new Map<string, HTMLStyleElement>();
  * `[data-module="…"]` by the loader — see `prefixModuleCss` — and this function does not check
  * that, because a second check in a second file is a second place to get it wrong.
  *
- * Exported for the diagnostics «Окна» pane, which applies the example patch with no loader behind
+ * Exported for the diagnostics "Windows" («Окна») pane, which applies the example patch with no loader behind
  * it: a patch's `css` is a third of what a patch does, and a button that applied the other two
  * would have shown a re-skin that re-skinned nothing.
  */
@@ -103,7 +103,7 @@ export function moduleWindowHost(): WindowRenderHost {
       ? (path: string) => `${origin}/texture?path=${encodeURIComponent(path.replaceAll("/", "\\"))}`
       : undefined,
     // Which file, which window, which path and what the gateway answered — the four things an
-    // author needs in order to go and fix it, in the «Окна» pane beside that file's other refusals.
+    // author needs in order to go and fix it, in the "Windows" («Окна») pane beside that file's other refusals.
     // Until this the pane printed «No problems» about a window every picture of which was a 400.
     onTextureProblem: (problem) => {
       const answer = problem.status === 0 ? "нет ответа" : `HTTP ${problem.status}`;

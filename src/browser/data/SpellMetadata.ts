@@ -104,7 +104,7 @@ export class SpellMetadataClient {
     // v=6 invalidated cached responses from before the spellbook learned what a rank is: the
     // family key, `SpellLevel`, the mana percentage, the range, the cast time and the school. v=7
     // puts `SpellRange.Flags` beside that range, and without it 544 of the book's 7,369 spells
-    // print «Радиус действия: 5 м» for a melee swing — an hour of `cache-control` would be an
+    // print «Радиус действия: 5 м» (range: 5 yd) for a melee swing — an hour of `cache-control` would be an
     // hour of the defect after the gateway had stopped serving it. The guard below does not list
     // the field on purpose: an absent one reads as `0 & 1`, which is a wrong word rather than a
     // thrown repaint, and refusing the whole record would cost the player their book instead.
@@ -117,7 +117,7 @@ export class SpellMetadataClient {
     // v=11 adds an explicit, bounded target-selection contract for the Unity client.
     // v=12 supplies the original stance bar flag, ordering and form action-page offset.
     // v=13 adds what the stock tooltip rows need: `auraDescription` (the buff bar's text),
-    // `onNextSwing` («Следующая атака») and `channeled` («Потоковое»). All three are optional
+    // `onNextSwing` («Следующая атака», next melee) and `channeled` («Потоковое», channeled). All three are optional
     // below: a gateway process started before them answers v=13 in the v=12 shape, and that
     // must still draw today's rows rather than refuse the book.
     // v=14 adds what IsActionInRange and the lock-pick cursor read (1.14b, 2.05): the friendly
@@ -189,8 +189,8 @@ function isSpellMetadata(value: unknown): value is SpellMetadata {
     && typeof spell.autoRepeat === "boolean"
     && typeof spell.displayInStanceBar === "boolean"
     && typeof spell.stanceBarOrder === "number"
-    // 11.10: any integer. Spell.dbc's StanceBarOrder is -1 on 66 stock rows (483 «Изучение» of every
-    // recipe, 14185 «Подготовка», 16511 «Кровоизлияние», 11129 «Возгорание»…), the same in dbc_source,
+    // 11.10: any integer. Spell.dbc's StanceBarOrder is -1 on 66 stock rows (483 «Изучение» (learning) of every
+    // recipe, 14185 Preparation, 16511 Hemorrhage, 11129 Combustion…), the same in dbc_source,
     // and FrameXmlShapeshiftForms.ts already skips a negative order. Refusing it refused the whole
     // batch of up to 200 ids with it: a rogue's, paladin's, mage's or death knight's talent tree drew
     // no names and no icons for the session (SpellNames.ts keeps a failed batch's ids asked).

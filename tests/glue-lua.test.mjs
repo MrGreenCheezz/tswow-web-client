@@ -122,7 +122,7 @@ test("a compiled handler carries the measured parameter names and a vararg", () 
 
 test("an unknown escape lexes as Lua 5.1 lexed it: the backslash dropped, the character kept", () => {
   // The real case: `Interface\SharedXML\SharedGlueStrings.lua` from the
-  // server's own patch archive contains `"… пароль? \Небезопасно …"`, which
+  // server's own patch archive contains `"… пароль? \Небезопасно …"` (password? Unsafe), which
   // 5.1 lexed by dropping the backslash and 5.2+ rejects outright.
   const vm = new GlueLuaVm({ onError: (message) => assert.fail(message) });
   assert.equal(vm.execute('BAD = "a? \\Не b"', "@relaxed.lua").ok, true);

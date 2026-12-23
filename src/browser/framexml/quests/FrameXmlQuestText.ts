@@ -2,8 +2,8 @@
  * 3.53: the quest text markers Wow.exe expands before a quest window's text reaches Lua.
  *
  * The giver's pages and the quest log handed Lua the server's text verbatim, so the stock QuestFrame
- * and QuestLogFrame printed «Приветствую, $N.$B$BСлышишь зов…» — markers instead of the player.
- * Wow.exe runs every such text through one parser (`QuestTextParser.cpp`, 0x00579590) when it keeps
+ * and QuestLogFrame printed «Приветствую, $N.$B$BСлышишь зов…» (greetings, $N. Do you hear the call…) — markers instead
+ * of the player. Wow.exe runs every such text through one parser (`QuestTextParser.cpp`, 0x00579590) when it keeps
  * it: the giver's greeting, detail, progress and reward pages (0x0058c5a0, read back by
  * GetGreetingText/GetQuestText/GetProgressText/GetRewardText), the objectives (0x0058c720,
  * GetObjectiveText), and both strings of GetQuestLogQuestText (0x005e0340). The title is not parsed.

@@ -353,7 +353,7 @@ test("the raid invitation: the view frame, its roster by status, and Accept thro
   assert.equal(shown(target, "CalendarCreateEventFrame"), false);
   assert.equal(lua(target, "return CalendarViewEventTitle:GetText()")[0], "Наксрамас 25");
   assert.match(lua(target, "return CalendarViewEventCreatorName:GetText()")[0], /Тралл/);
-  // «Рейд: Наксрамас (25 игроков)»-shaped: the event type and the icon's dungeon with its MapDifficulty name.
+  // Shaped as «Рейд: Наксрамас (25 игроков)» (Raid: Naxxramas, 25 players): the event type and the icon's dungeon with its MapDifficulty name.
   const typeName = lua(target, "return CalendarViewEventTypeName:GetText()")[0];
   assert.ok(typeName.includes(lua(target, "return CALENDAR_TYPE_RAID")[0]) && typeName.includes("Наксрамас")
     && typeName.includes(lua(target, "return RAID_DIFFICULTY_25PLAYER")[0]), typeName);
@@ -419,7 +419,7 @@ test("a new event: day menu, raid icon picker, time, a checked pre-invite, a ref
   lua(target, "CalendarTexturePickerFrame.selectedTextureIndex = 3 CalendarTexturePickerAcceptButton_OnClick()", 0);
   assert.equal(lua(target, "return CalendarCreateEventTextureName:GetText()")[0].includes("Склеп Аркавона"), true);
   lua(target, "CalendarCreateEventHourDropDown_OnClick({ value = 20 })", 0);
-  // Утер is checked by the server before he is listed (the core's pre-invite, event id 0).
+  // «Утер» is checked by the server before he is listed (the core's pre-invite, event id 0).
   lua(target, `CalendarCreateEventInviteEdit:SetText("Утер") CalendarCreateEventInviteButton_OnClick(CalendarCreateEventInviteButton)`, 0);
   await settle();
   assert.equal(lua(target, "return CalendarEventGetNumInvites()")[0], 2);
@@ -467,7 +467,7 @@ test("the player's own event opens for editing; an update and a delete go out an
   assert.equal(update.args[2].title, "Мертвые копи (героич.)");
   assert.equal(dayTexts(target, 24), "Мертвые копи (героич.)", "the updated alert renames the row");
   assert.equal(lua(target, "return CalendarEventHaveSettingsChanged() and 1 or 0")[0], 0, "the alert is the new original");
-  // Moderation from the invite list: Андуин becomes a moderator (CMSG_CALENDAR_EVENT_MODERATOR_STATUS).
+  // Moderation from the invite list: «Андуин» becomes a moderator (CMSG_CALENDAR_EVENT_MODERATOR_STATUS).
   const anduin = lua(target, `for index = 1, CalendarEventGetNumInvites() do if CalendarEventGetInvite(index) == "Андуин" then return index end end`)[0];
   lua(target, `CalendarEventSetModerator(${anduin})`, 0);
   assert.deepEqual(target.calendar.server.calls.at(-1).args.slice(3, 4), [1]);

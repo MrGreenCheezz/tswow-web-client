@@ -56,7 +56,8 @@ export interface BenchConfig {
   viewFrames?: number;
   /**
    * 23.10 (7.48): `bench/lookdev.mjs --hd-textures`: the HD generation the page is told, as `/client/patch-status`
-   * tells a live page; with «Чёткие текстуры эффектов» on, effect textures are then asked for with `hd=`.
+   * tells a live page; with "Sharp effect textures" («Чёткие текстуры эффектов») on, effect textures are then asked for
+   * with `hd=`.
    */
   hdTextureGeneration?: string;
   /** 04.11 (7.62): `bench/lookdev.mjs --refined-models`: as `/client/patch-status` tells a live page. */

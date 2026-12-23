@@ -1,4 +1,4 @@
-// 12.10 6.25 — «есть проблемы рендера парусов». A ship's sails are not WMO geometry: they are an M2
+// 12.10 6.25 — "there are problems with how sails render". A ship's sails are not WMO geometry: they are an M2
 // doodad of its WMO's set 0 (TransportShip_Sails.m2 on transportship.wmo, ZepAnimation.m2 on the
 // zeppelin, Icebreaker_Paddlewheel.m2 on the icebreaker). A WMO an ADT places gets its doodads from the
 // tile; a game object's WMO got none, so every transport sailed bare-masted. The generator now writes

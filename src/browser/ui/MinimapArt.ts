@@ -1,5 +1,5 @@
 /**
- * 03.11: what Wow.exe's minimap is made of, measured on the real client (docs/implementation/minimap-original.ru.md).
+ * 03.11: what Wow.exe's minimap is made of, measured on the real client (docs/implementation/minimap-original.md).
  * Everything here is a number or a rule, no drawing state: the zoom tables, which cell of which sheet stands for what,
  * and which AreaPOI get an arrow on the rim.
  */

@@ -14,7 +14,7 @@
  * L13 (04.10): rows from `/dbc/spells?v=17` carry StartRecoveryCategory; only category 133 is hasted.
  * 12.10 (the owner's decision: category 0 as Wow.exe): Wow.exe's 0x00805d70 tests only «category or time
  * set» (`param_1[0x8d] != 0 || param_1[0x8e] != 0`) and writes the entry whenever the duration is not 0 — a
- * category-0 row with a time (Удар смерти 45469, 0/1500; 235 non-passive rows of the dataset) starts a global
+ * category-0 row with a time (Death Strike 45469, 0/1500; 235 non-passive rows of the dataset) starts a global
  * part of category 0, which 0x00807980 then matches with every category-0 spell (PredictedGlobalCooldown.ts).
  * The duration here follows: the time and its SPELLMOD_GLOBAL_COOLDOWN, not hasted. The realm starts none for
  * those rows (Spell.cpp:8698), so for them the prediction is longer than the realm's — as Wow.exe's own is.

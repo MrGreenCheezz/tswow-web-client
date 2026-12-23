@@ -6,7 +6,7 @@
  * Only the names in `PERSISTED` are ever written. The stock `AccountLogin.lua` stores the plain
  * account name in the account pair; a login-screen module may store a reversible blob of name *and
  * password* in the same two CVars (the owner's LoginScreenModule does, through `SaveAccountString`).
- * Until 12.10 such a blob was refused; the owner's decision of 12.10 («стоит сохранять пароль») keeps
+ * Until 12.10 such a blob was refused; the owner's decision of 12.10 ("the password should be saved") keeps
  * it, as Wow.exe keeps it in Config.wtf, so the module remembers its account across reloads as
  * written. The stock screen's own password is kept beside it (`GlueSavedPassword.ts`).
  *

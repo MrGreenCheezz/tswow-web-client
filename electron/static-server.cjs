@@ -2,7 +2,7 @@
 // window, so the built Electron version runs without Vite. Loopback only, files under the root
 // only, and the same two cross-origin isolation headers vite.config.mjs sends: without them the
 // page has no SharedArrayBuffer and the crowd pose worker stays on the main thread. Also the
-// JS Self-Profiling policy, so a freeze recording (O → «Записать фризы») carries stack samples
+// JS Self-Profiling policy, so a freeze recording (O → "Record freezes", «Записать фризы») carries stack samples
 // in an Electron shell that does not add it itself; the profiler samples only while recording.
 
 "use strict";

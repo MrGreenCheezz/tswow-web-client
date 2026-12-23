@@ -24,7 +24,7 @@
  * **Switching off has to leave the interface as it was found.** Every edit hands back an
  * unsubscribe and {@link LivePatch.destroy} runs the lot in reverse: the widgets come off their
  * hosts, `hidden` goes back to the value it held before the first hide, and the class and the
- * `data-module` mark come off the window. М7's acceptance test serialises the target frame before
+ * `data-module` mark come off the window. M-7's acceptance test serialises the target frame before
  * and after and compares the two strings.
  */
 
@@ -41,7 +41,7 @@ export interface LivePatch extends RegisteredPatch {
   readonly definition: ParsedPatch;
   /** How many copies of this patch's widgets are on the screen right now. */
   readonly filled: number;
-  /** What the last binding pass over all of them cost, for the «Окна» pane. */
+  /** What the last binding pass over all of them cost, for the "Windows" («Окна») pane. */
   readonly stats: WindowUpdateStats;
   /** How many times a widget of this patch asked for its actions to run, and how many ran. */
   readonly actionPresses: { asked: number; ran: number };

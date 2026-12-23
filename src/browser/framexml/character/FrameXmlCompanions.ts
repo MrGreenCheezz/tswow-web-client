@@ -1,16 +1,16 @@
 /**
- * The stock PetPaperDollFrame's C API — the «Питомцы» tab of CharacterFrame with its pet page and
- * its «Спутники»/«Транспорт» sub-tabs — over this client's known spells, and the companion cursor.
+ * The stock PetPaperDollFrame's C API — the «Питомцы» (pets) tab of CharacterFrame with its pet page and
+ * its «Спутники»/«Транспорт» (companions/mounts) sub-tabs — over this client's known spells, and the companion cursor.
  *
  * * A companion is a known spell on `SkillLineAbility` skill line 777 (mounts) or 778
- *   (companions), or one that carries a `SPELL_AURA_MOUNTED` (78) effect: the native «Коллекции»
+ *   (companions), or one that carries a `SPELL_AURA_MOUNTED` (78) effect: the native "Collections" («Коллекции»)
  *   page's classifier (ui/CharacterSheet.ts), unchanged. The client lists each kind by name; here
  *   that is the locale's collation, the spell id as the tie, a name that has not resolved last.
  * * `GetCompanionInfo` answers `creatureID, creatureName, spellID, icon, isSummoned`
  *   (PetPaperDollFrame.lua:37-40, :302-337). The creature is the spell's own: the misc value of its
  *   SUMMON (28) effect for a critter, of its MOUNTED aura for a mount — `Spell.dbc`
- *   `EffectMiscValue`, measured on this dataset: 4055 «Механическая белка» → 2671, 458 «Гнедой
- *   конь» → 284. The name is the spell's, the icon its `SpellIcon` path;
+ *   `EffectMiscValue`, measured on this dataset: 4055 «Механическая белка» (Mechanical Squirrel) → 2671, 458 «Гнедой
+ *   конь» (Brown Horse) → 284. The name is the spell's, the icon its `SpellIcon` path;
  *   `CompanionModelFrame:SetCreature(creatureID)` then records that entry for the model stage
  *   (FrameXmlModelPreview.ts), which resolves it through the creature template's display.
  * * A mount is summoned while the player is mounted (`UNIT_FLAG_MOUNT` or a mount display) and
@@ -45,7 +45,7 @@ import type { WorldObjectState } from "../../../world/WorldState.js";
 import { SPELL_AURA_MOUNTED, type SpellMetadata } from "../../data/SpellMetadata.js";
 import type { FrameXmlSpellCooldown } from "../runtime/FrameXmlWorldSeam.js";
 
-/** Stock WotLK `SkillLine` rows: the same two ui/CharacterSheet.ts reads for its «Коллекции». */
+/** Stock WotLK `SkillLine` rows: the same two ui/CharacterSheet.ts reads for its "Collections" («Коллекции»). */
 export const FRAMEXML_SKILL_LINE_MOUNTS = 777;
 export const FRAMEXML_SKILL_LINE_COMPANIONS = 778;
 /** `SPELL_EFFECT_SUMMON`: a critter's spell summons its creature through this effect. */

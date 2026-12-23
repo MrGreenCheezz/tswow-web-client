@@ -328,7 +328,7 @@ export const CANNED_TRAINER: CannedTrainer = Object.freeze({
 });
 
 /**
- * L12 3.29: the same warrior trainer with skill lines (SkillLine ids 26 Оружие, 256 Неистовство, 257 Защита),
+ * L12 3.29: the same warrior trainer with skill lines (SkillLine ids 26 Arms, 256 Fury, 257 Protection),
  * for the vertical's header rows. The client sorts the lines by name and the services by level.
  */
 export const CANNED_GROUPED_TRAINER: CannedTrainer = Object.freeze({
@@ -460,7 +460,7 @@ export const CANNED_ACTION_BAR: readonly CannedAction[] = Object.freeze([
  */
 export const CANNED_CLICK_COOLDOWN_SECONDS = 10;
 
-/** How far into `Блок щитом`'s sixty seconds the page opens; enough that the sector is obvious. */
+/** How far into Shield Block's sixty seconds the page opens; enough that the sector is obvious. */
 const CANNED_INITIAL_COOLDOWN_ELAPSED_SECONDS = 12;
 
 /** The canned rage an attack costs. This seam's own number, like the click cooldown above. */
@@ -1599,8 +1599,8 @@ export class CannedWorldSeam implements FrameXmlWorldSeam {
   readonly glyphs = this.#cannedGlyphs.model;
   readonly glyphWorld = this.#cannedGlyphs.world;
   /**
-   * Two mounts and one critter (FrameXmlCompanionsCanned.ts) for the pet page's «Спутники» and
-   * «Транспорт» sub-tabs; `companionWorld` scripts learning, forgetting and the realm's summons.
+   * Two mounts and one critter (FrameXmlCompanionsCanned.ts) for the pet page's «Спутники» (companions) and
+   * «Транспорт» (mounts) sub-tabs; `companionWorld` scripts learning, forgetting and the realm's summons.
    * A companion cast lands in `castSpellIds` like every other canned cast.
    */
   readonly #cannedCompanions = createCannedFrameXmlCompanions({
@@ -1616,7 +1616,10 @@ export class CannedWorldSeam implements FrameXmlWorldSeam {
   readonly #cannedPetActions = createCannedFrameXmlPetActionBar();
   readonly petActions = this.#cannedPetActions.model;
   readonly petActionWorld = this.#cannedPetActions.world;
-  /** Three known titles, «Рядовой» worn, over the canned warrior (FrameXmlTitlesCanned.ts); `titleWorld.sent` is CMSG_SET_TITLE. */
+  /**
+   * Three known titles, «Рядовой» (Private) worn, over the canned warrior (FrameXmlTitlesCanned.ts); `titleWorld.sent`
+   * is CMSG_SET_TITLE.
+   */
   readonly #cannedTitles = createCannedFrameXmlTitles(() => this.unitSex("player") === 3);
   readonly titles = this.#cannedTitles.model;
   readonly titleWorld = this.#cannedTitles.world;
@@ -3582,7 +3585,7 @@ export class CannedWorldSeam implements FrameXmlWorldSeam {
     return [];
   }
 
-  /** The canned player is Human (`ChrRaces.BaseLanguage` 7, «всеобщий» in ruRU). */
+  /** The canned player is Human (`ChrRaces.BaseLanguage` 7, Common, «всеобщий» in ruRU). */
   defaultLanguage(): string {
     return frameXmlLanguageName(7);
   }
@@ -3617,7 +3620,7 @@ export class CannedWorldSeam implements FrameXmlWorldSeam {
   }
 
   unitPvpName(unit: string): string | undefined {
-    // The worn canned title around the player's name («Рядовой Игрок»); every other known unit
+    // The worn canned title around the player's name («Рядовой Игрок», Private Player); every other known unit
     // is its bare name rather than nil, which CharacterFrame would print as a literal "nil".
     const name = this.unitName(unit);
     if (name === undefined) return undefined;

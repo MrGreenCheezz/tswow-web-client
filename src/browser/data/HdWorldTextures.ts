@@ -1,4 +1,5 @@
-// 23.10 (7.48): «Чёткие текстуры мира» — the browser half of the world HD set (ground and buildings).
+// 23.10 (7.48): "Sharp world textures" («Чёткие текстуры мира») — the browser half of the world HD set (ground and
+// buildings).
 //
 // `tools/upscale-textures.mjs --set world` upscales every ground texture and every building's diffuse texture of
 // up to 256 px a side ×2 on the GPU and stores each one compressed as BC7 with its mip chain (`WHT1`,
@@ -10,8 +11,9 @@
 // With the setting off — the default, and always in the faithful/comparison profile — every URL is what it was.
 //
 // GPU memory: a BC7 texel is one byte, so a ×2 copy (four times the texels) costs what the RGBA8 original costs; the
-// ground array of a tile is 512² BC7 per layer against 256² RGBA8 today. The relief maps of «Объём земли» /
-// «Объём зданий» keep deriving from the original textures, so their scale in world units is unchanged.
+// ground array of a tile is 512² BC7 per layer against 256² RGBA8 today. The relief maps of "Ground volume" («Объём
+// земли») / "Building volume" («Объём зданий») keep deriving from the original textures, so their scale in world units
+// is unchanged.
 
 import * as THREE from "three";
 import { gatewayHdTextureGeneration, withHdTextureGeneration } from "./GatewayGeneration.js";

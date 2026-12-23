@@ -1,4 +1,4 @@
-// 22.10 (7.47 stage 2): «Объём зданий» — relief maps for building (WMO) textures, read back from their
+// 22.10 (7.47 stage 2): "Building volume" («Объём зданий») — relief maps for building (WMO) textures, read back from their
 // PNGs, derived like the ground's; parallax and derived normals on opaque, unclamped, non-window runs;
 // enhanced levels only, its own program key fixed at build time, the map through a uniform.
 import assert from "node:assert/strict";
@@ -444,7 +444,7 @@ test("material: 23.10 (7.47) a rebuilt material for a known texture starts with 
 
 // ---- settings and wiring -------------------------------------------------------------------------
 
-test("setting: «Объём зданий», its own leaf beside «Объём земли», on in the enhanced preset, off in the comparison profile", async () => {
+test("setting: 'Building volume' («Объём зданий»), its own leaf beside 'Ground volume' («Объём земли»), on in the enhanced preset, off in the comparison profile", async () => {
   const definition = settingDefinition("experimentalWmoRelief");
   assert.equal(definition?.label, "Объём зданий");
   assert.equal(definition?.kind, "boolean");

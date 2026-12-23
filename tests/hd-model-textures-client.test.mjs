@@ -1,4 +1,4 @@
-// 24.10 (7.48 step 3): «Чёткие текстуры мира» for the scenery models — which `/texture` URLs carry `hd=` (only scenery
+// 24.10 (7.48 step 3): "Sharp world textures" («Чёткие текстуры мира») for the scenery models — which `/texture` URLs carry `hd=` (only scenery
 // paths, only with the setting, BC7 support and a published generation), how a model build asks for them, and how a
 // compressed answer on `/texture` becomes a BC7 texture while an effect's `hd=` answer stays a bitmap. Off — the
 // default and the faithful/comparison profile — every URL is byte-identical to before.

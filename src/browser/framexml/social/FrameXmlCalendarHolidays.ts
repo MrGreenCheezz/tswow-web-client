@@ -1,6 +1,6 @@
 /**
  * Holidays on the stock calendar's month grid: which days of a month a `Holidays.dbc` row covers,
- * and where each day sits in its run («начало», the days between, «окончание»).
+ * and where each day sits in its run («начало», begins, the days between, «окончание», ends).
  *
  * The rows are the client's own table (the gateway's `/dbc/calendar`, src/gateway/CalendarCatalog.ts);
  * CalendarHandler.cpp sends only the holidays the server re-dated (`GameEventMgr::modifiedHolidays`),

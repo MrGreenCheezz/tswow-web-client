@@ -313,7 +313,7 @@ async function inWorld() {
 const clearTarget = (guid) => new PacketWriter().u64(guid).toUint8Array();
 const breakTarget = (guid) => new PacketWriter().packedGuid(guid).toUint8Array();
 
-test("Н3 SMSG_CLEAR_TARGET drops the target it names, and leaves any other one alone", async () => {
+test("N-3 SMSG_CLEAR_TARGET drops the target it names, and leaves any other one alone", async () => {
   // `Spell::EffectForceDeselect` writes `unitCaster->GetGUID()` (`SpellEffects.cpp:4314-4317`) and
   // sends it to everyone hostile to that caster, so the guid in the packet is the thing that is to
   // stop being targeted. It used to be compared against `state.selfGuid` — a guid the player can
@@ -338,7 +338,7 @@ test("Н3 SMSG_CLEAR_TARGET drops the target it names, and leaves any other one 
   client.close();
 });
 
-test("Н3 SMSG_BREAK_TARGET is the focus's half, and the selection is its sibling's", async () => {
+test("N-3 SMSG_BREAK_TARGET is the focus's half, and the selection is its sibling's", async () => {
   // The same effect sends this three lines earlier (`SpellEffects.cpp:4308-4311`), with the same
   // caster guid packed rather than full. It was parsed and thrown away, so a fear or a vanish took
   // the selection and left the focus pointed at the caster.
@@ -374,7 +374,7 @@ test("Н3 SMSG_BREAK_TARGET is the focus's half, and the selection is its siblin
   client.close();
 });
 
-test("Н3 the focus lets go of a unit that has broken away, and holds on to anyone else", async () => {
+test("N-3 the focus lets go of a unit that has broken away, and holds on to anyone else", async () => {
   // The focus lives in the interface and the world client has never heard of it, which is why the
   // packet is announced rather than acted on twice.
   const previous = game.focusGuid;
@@ -392,11 +392,11 @@ test("Н3 the focus lets go of a unit that has broken away, and holds on to anyo
   }
 });
 
-test("Н3 one's own body stays selected through one's own death", async () => {
+test("N-3 one's own body stays selected through one's own death", async () => {
   // `checkTarget` drops a target whose `UNIT_FIELD_HEALTH` has reached zero, and the player is
   // always in their own object list — so a character who had selected themselves lost that
-  // selection at the instant of their own death, silently, with the status line saying «Цель вышла
-  // из видимости» about someone standing right there. The original client keeps it, and the target
+  // selection at the instant of their own death, silently, with the status line saying "The target left
+  // your sight" about someone standing right there. The original client keeps it, and the target
   // frame is how a dead player watches their own corpse timer.
   const { client, connection } = await inWorld();
   const self = client.state.objects.get(SELF);
@@ -413,8 +413,8 @@ test("Н3 one's own body stays selected through one's own death", async () => {
   await settle();
   assert.equal(client.targetGuid, SELF, "the player's own corpse is still a legitimate selection");
 
-  // Ж0 widened this exception into the rule: nobody's corpse is dropped now, because the target
-  // frame is where «Обыскать» lives. The swing still stops — see the Ж0 test below for that half.
+  // ZH-0 widened this exception into the rule: nobody's corpse is dropped now, because the target
+  // frame is where "Loot" («Обыскать») lives. The swing still stops — see the ZH-0 test below for that half.
   client.selectTarget(0x5678n);
   other.fields.set(UPDATE_FIELDS.UNIT_FIELD_HEALTH.offset, 0);
   connection.push(OPCODES.SMSG_AI_REACTION, new PacketWriter().u64(0x9abcn).u32(0).toUint8Array());
@@ -431,10 +431,10 @@ test("Н3 one's own body stays selected through one's own death", async () => {
   client.close();
 });
 
-test("Ж0 a corpse keeps the selection, and only leaving the world loses it", async () => {
-  // The player's report was «лут не реализован: не видно, что можно полутать», and this is the
+test("ZH-0 a corpse keeps the selection, and only leaving the world loses it", async () => {
+  // The player's report was "loot is not implemented: you cannot see what can be looted", and this is the
   // whole of it: `checkTarget` runs from `#dispatch` after every packet of the main chain, and
-  // `SMSG_UPDATE_OBJECT` is applied in the same call — so the frame that carries the «Обыскать»
+  // `SMSG_UPDATE_OBJECT` is applied in the same call — so the frame that carries the "Loot" («Обыскать»)
   // button emptied in the same breath that reported the kill, and the button had never once been
   // on the screen. Looting worked only by right click, because `SMSG_LOOT_RESPONSE` is handled in
   // `#handleUtilityPacket` (the handlers asked first), which returns early and never reaches this check.
@@ -450,7 +450,7 @@ test("Ж0 a corpse keeps the selection, and only leaving the world loses it", as
   boar.fields.set(UPDATE_FIELDS.UNIT_FIELD_HEALTH.offset, 100);
   client.selectTarget(0x5678n);
   client.attacking = true;
-  said.length = 0; // «Цель выбрана», which the selection itself said.
+  said.length = 0; // "Target selected" («Цель выбрана»), which the selection itself said.
   const sentBeforeDeath = connection.sent.length;
 
   boar.fields.set(UPDATE_FIELDS.UNIT_FIELD_HEALTH.offset, 0);

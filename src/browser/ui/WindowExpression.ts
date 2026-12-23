@@ -133,7 +133,7 @@ const FUNCTION_TABLE = new Map<string, readonly [number, number]>(
  * carries the name of a function, never the function. `loc` defaults to the generated
  * `globalString` table — the realm's own words, in the realm's own locale — and the other two
  * default to nothing at all, because the metadata clients that answer them belong to the browser
- * session (М6 supplies them) and this module has to load in a bare node process.
+ * session (M-6 supplies them) and this module has to load in a bare node process.
  */
 export interface ExpressionHelpers {
   readonly spellName?: (id: number) => string | undefined;
@@ -551,12 +551,12 @@ export function isExpressionSource(value: string): boolean {
  *
  * Three shapes, and the difference between the first two matters:
  *
- * * `"Кнопка"` — a string. Stays a string.
+ * * `"Button"` — a string. Stays a string.
  * * `"{player.level > 10}"` — one expression and nothing else, so the **value keeps its type**.
  *   `enabled` has to come back as a boolean and `max` as a number; wrapping either in text would
  *   turn every bar into a string comparison.
- * * `"Уровень {player.level}"` — text with holes, which is always a string. A hole whose value is
- *   missing contributes nothing, so the label reads "Уровень " rather than "Уровень undefined".
+ * * `"Level {player.level}"` — text with holes, which is always a string. A hole whose value is
+ *   missing contributes nothing, so the label reads "Level " rather than "Level undefined".
  *   That is deliberately unlike `+`, which poisons: `+` is arithmetic that happens to concatenate,
  *   and a sum with an unknown term has no answer.
  */
@@ -747,7 +747,7 @@ function callFunction(name: ExpressionFunction, args: unknown[], helpers: Expres
       // `loc("toString")` came back as `Object.prototype.toString` — a live function, truthy, so
       // `loc("toString") ? … : …` took the branch that must never be taken — and `loc("__proto__")`
       // came back as the prototype itself. Both are typed `string | undefined`, which is how they
-      // got past the compiler and would have got past М5.
+      // got past the compiler and would have got past M-5.
       const words = (helpers.globalString ?? globalString)(first);
       return typeof words === "string" ? words : undefined;
     }

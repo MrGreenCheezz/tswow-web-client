@@ -17,8 +17,8 @@
  * - Escape with a command selected deselects it (as a second click on the same slot does) instead
  *   of binding ESCAPE, which here is the game menu and cannot move. Escape with nothing selected is
  *   stock: GetBindingFromClick answers TOGGLEGAMEMENU, the changes are dropped and the menu returns.
- * - The «Для этого персонажа» box is hidden: there is one binding set (GetCurrentBindingSet answers
- *   ACCOUNT_BINDINGS), and a box that switched to a character set would save to the same table.
+ * - The «Для этого персонажа» (for this character) box is hidden: there is one binding set (GetCurrentBindingSet
+ *   answers ACCOUNT_BINDINGS), and a box that switched to a character set would save to the same table.
  */
 
 import type { FrameXmlBoot } from "../runtime/FrameXmlBoot.js";

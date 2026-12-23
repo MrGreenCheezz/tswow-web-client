@@ -7,8 +7,8 @@
  * Once per session, the first time the game page (not a status page) finishes loading, the app
  * asks the server for player/latest.json and its signature (player-update.cjs, 3 s, silent on any
  * failure). A correctly signed, newer version gets a small panel over the window's top-right corner:
- * «Доступна новая версия N» with «Обновить» and «Позже». «Позже» closes it for this session and
- * remembers nothing. «Обновить» downloads the zip with progress (also on the taskbar button),
+ * "A new version N is available" with "Update" and "Later". "Later" closes it for this session and
+ * remembers nothing. "Update" downloads the zip with progress (also on the taskbar button),
  * checks its size and SHA-256 against the signed manifest, unpacks it into a temp folder, starts the
  * updater script and quits; the script copies the new files over this folder (keeping the player's
  * server.json) and starts the app again. When the folder is not writable, or anything fails, the

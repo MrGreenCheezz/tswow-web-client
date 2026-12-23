@@ -11,7 +11,7 @@
 
 /** `/dbc/achievements?v=` this number (src/gateway/AchievementMetadata.ts ACHIEVEMENT_CATALOG_VERSION). */
 export const FRAMEXML_ACHIEVEMENT_CATALOG_VERSION = 1;
-/** `Achievement_Category` 1, «Статистика»: the root of the statistics tree, listed by neither tab. */
+/** `Achievement_Category` 1, «Статистика» (statistics): the root of the statistics tree, listed by neither tab. */
 export const FRAMEXML_ACHIEVEMENT_STATISTICS_ROOT = 1;
 /** `FEAT_OF_STRENGTH_ID` (Blizzard_AchievementUI.lua:47): only earned feats are ever listed. */
 export const FRAMEXML_ACHIEVEMENT_FEATS_OF_STRENGTH = 81;

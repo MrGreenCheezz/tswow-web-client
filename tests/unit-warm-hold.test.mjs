@@ -16,9 +16,9 @@ import {
 } from "../dist/code/browser/render/WorldRenderer3D.js";
 // 15.11 (6.11): a unit fades in over Wow.exe's 1000 ms (UnitSpawnFade.ts), not the old 400 ms window.
 import { unitSpawnFactor, UNIT_SPAWN_FADE_MS as SPAWN_FADE_WINDOW_MS } from "../dist/code/browser/units/UnitSpawnFade.js";
-import { glowBodyMeshes } from "../dist/code/browser/effects/WeaponGlowBody.js"; // 05.10: ревью E2
+import { glowBodyMeshes } from "../dist/code/browser/effects/WeaponGlowBody.js"; // 05.10: review E2
 import { bowDrawMeshes } from "../dist/code/browser/effects/BowDrawVisuals.js"; // 5.05 (15.11, bow9)
-import { glowAnchorsOf } from "../dist/code/browser/effects/WeaponGlow.js"; // 05.10: ревью E2
+import { glowAnchorsOf } from "../dist/code/browser/effects/WeaponGlow.js"; // 05.10: review E2
 import { fadedDepthWrite } from "../dist/code/browser/units/FadeDepth.js"; // 22.10 (7.42)
 import { applyWorldLight, createWorldLightUniforms } from "../dist/code/browser/lighting/WorldLighting.js";
 
@@ -51,7 +51,7 @@ const Harness = await (() => {
   const deps = {
     hangsUnder, THREE, unitSpawnFactor, programWarmupKind, unitWarmBody, createFadeProgramTwin, createUnitCapsuleMaterial,
     borrowFadedMaterials, returnBorrowedMaterials, updateBorrowedMaterials,
-    glowBodyMeshes, glowAnchorsOf, // 05.10: ревью E2 — `#unitOpacityMeshes` reaches the glow bodies
+    glowBodyMeshes, glowAnchorsOf, // 05.10: review E2 — `#unitOpacityMeshes` reaches the glow bodies
     fadedDepthWrite, // 22.10 (7.42)
     bowDrawMeshes, // 5.05 (15.11, bow9): `#unitOpacityMeshes` reaches the bow's rig and the arrow in the hand
     UNIT_WARM_HOLD_FRAMES, UNIT_WARM_HOLD_SELF_FRAMES, UNIT_FADE_RETURN_HOLD_FRAMES, APPEARANCE_PENDING_WAIT_MS,
@@ -665,9 +665,9 @@ test("the renderer holds and releases units in the order the harness above assum
   assertOrder(draw, [
     "if (presented && unit.admittedAt === undefined)", "unit.admittedAt = now",
     "if (unit.shadowCaster === undefined) this.#trackUnitMeshes(unit, self)",
-    "const held = this.#holdUnitUntilWarm(unit, self, presented, displayOpacity, now)", // 05.10-A7a-H 6.11а
+    "const held = this.#holdUnitUntilWarm(unit, self, presented, displayOpacity, now)", // 05.10-A7a-H 6.11a
     "unit.node.visible = presented && !held",
-    "const opacity = displayOpacity * unitSpawnFactor(unit, unit.admittedAt, now)", // 05.10-A7a-H 6.11а; 15.11
+    "const opacity = displayOpacity * unitSpawnFactor(unit, unit.admittedAt, now)", // 05.10-A7a-H 6.11a; 15.11
     "this.#applyUnitOpacity(unit, opacity, this.#unitFadeReturnWaits(unit, opacity))",
     "this.#applyUnitShadow(unit, shadowCaster)",
   ], "a unit is admitted, tracked, held, then faded");

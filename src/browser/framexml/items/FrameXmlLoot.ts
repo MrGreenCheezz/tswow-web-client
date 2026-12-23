@@ -171,7 +171,7 @@ export interface FrameXmlLootContext {
   /** 06.11 (3.12): `name` with the random suffix of `randomId` (Wow.exe 0x00706d70); the bare name while the tables load. */
   randomName?(name: string, randomId: number): string;
   playerLevel(): number;
-  /** The client's `autoLootDefault`: the native «Автоподбор добычи» switch. */
+  /** The client's `autoLootDefault`: the native "Auto loot" («Автоподбор добычи») switch. */
   autoLootDefault(): boolean;
   /** Whether the auto-loot toggle modifier (Shift, `AUTOLOOTTOGGLE`) is held right now. */
   autoLootModifier?(): boolean;

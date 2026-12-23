@@ -28,7 +28,7 @@ import { setPartyPortrait, setUnitFramePortrait } from "./Portraits.js";
  * * **Arena frames** are the hardest case: in 3.3.5 the server never names the enemy team while the
  *   match is running, so they are built from the hostile players the client can actually see.
  *
- * The last two moved to `game/Encounters.ts` in М6 — not because the frames stopped wanting them,
+ * The last two moved to `game/Encounters.ts` in M-6 — not because the frames stopped wanting them,
  * but because a module window's `boss[i]` and `arena[i]` read the same two lists and a second copy
  * of either would drift the first time one of them was corrected. They are re-exported here so
  * that nothing outside had to be told.

@@ -8,7 +8,7 @@ import {
 import { EVERY_GEOSET, geosetList, geosetVisible } from "../dist/code/browser/models/ModelBuild.js";
 import { attachParticleColors, parseParticleColors } from "../dist/code/gateway/ParticleColors.js";
 
-// 6.11а (line A7a, slice H, 05.10): applying the three CreatureDisplayInfo columns.
+// 6.11a (line A7a, slice H, 05.10): applying the three CreatureDisplayInfo columns.
 // Wow.exe 3.3.5a 12340: 0x004e7790 (called with the unit's model and display record) walks the
 // CreatureGeosetData word four bits at a time, lowest first, for groups 100..800: a non-zero value v
 // hides the group's whole range g..g+99 (0x0082c7c0(g, g + 99, 0)) and shows g + v. 0x004ea9e0 sets the
@@ -20,7 +20,7 @@ const IRON_DWARF = [0, 101, 102, 103, 104, 201, 202, 301, 302, 303, 401, 402];
 const model = (ids) => ({ submeshes: ids.map((geosetId) => ({ geosetId })) });
 const drawn = (choice, ids) => ids.filter((id) => geosetVisible(id, choice));
 
-test("6.11а alpha: absent is opaque, the column's fraction multiplies, nonsense is opaque", () => {
+test("6.11a alpha: absent is opaque, the column's fraction multiplies, nonsense is opaque", () => {
   assert.equal(creatureDisplayAlpha(undefined), 1);
   assert.equal(creatureDisplayAlpha({}), 1);
   assert.equal(creatureDisplayAlpha({ alpha: 128 / 255 }), 128 / 255);
@@ -29,27 +29,27 @@ test("6.11а alpha: absent is opaque, the column's fraction multiplies, nonsense
   assert.equal(creatureDisplayAlpha({ alpha: 3 }), 1);
 });
 
-test("6.11а geosets: each group with a value shows that one member and hides the rest (0x004e7790)", () => {
+test("6.11a geosets: each group with a value shows that one member and hides the rest (0x004e7790)", () => {
   const choice = creatureGeosetChoice(model(IRON_DWARF), EVERY_GEOSET, 0x1213);
   assert.deepEqual(drawn(choice, IRON_DWARF), [0, 103, 201, 302, 401]);
   assert.deepEqual(drawn(creatureGeosetChoice(model(IRON_DWARF), EVERY_GEOSET, 0x1111), IRON_DWARF),
     [0, 101, 201, 301, 401]);
 });
 
-test("6.11а geosets: no data, or nothing to say, returns the same choice", () => {
+test("6.11a geosets: no data, or nothing to say, returns the same choice", () => {
   assert.equal(creatureGeosetChoice(model(IRON_DWARF), EVERY_GEOSET, undefined), EVERY_GEOSET);
   assert.equal(creatureGeosetChoice(model(IRON_DWARF), EVERY_GEOSET, 0), EVERY_GEOSET);
   // A value whose geoset the model lacks names nothing it can show (group 9+ is never read either).
   assert.equal(creatureGeosetChoice(model(IRON_DWARF), EVERY_GEOSET, 0x5), EVERY_GEOSET);
 });
 
-test("6.11а geosets: a group whose id the model lacks is left as it was, never emptied", () => {
+test("6.11a geosets: a group whose id the model lacks is left as it was, never emptied", () => {
   // Group 1 asks for 105 (absent); groups 2..4 are applied (201, 302, 402).
   const choice = creatureGeosetChoice(model(IRON_DWARF), EVERY_GEOSET, 0x2215);
   assert.deepEqual(drawn(choice, IRON_DWARF), [0, 101, 102, 103, 104, 201, 302, 402]);
 });
 
-test("6.11а geosets: on an explicit list the chosen member is added and its siblings removed", () => {
+test("6.11a geosets: on an explicit list the chosen member is added and its siblings removed", () => {
   const base = geosetList([0, 101, 501]);
   const choice = creatureGeosetChoice(model([0, 101, 102, 501, 502]), base, 0x2);
   assert.deepEqual(drawn(choice, [0, 101, 102, 501, 502]), [0, 102, 501]);
@@ -67,7 +67,7 @@ const COLOURS = [
   0xff040506, 0xff070809, 0xff0a0b0c,
 ];
 
-test("6.11а particle colours: slots 11..13 take start/mid/end of their set, RGB only", () => {
+test("6.11a particle colours: slots 11..13 take start/mid/end of their set, RGB only", () => {
   const wvm = { particleEmitters: [emitter(0), emitter(11), emitter(12), emitter(13, 2)], ribbonEmitters: [] };
   const coloured = particleColouredWvm(wvm, COLOURS);
   assert.notEqual(coloured, wvm);
@@ -91,7 +91,7 @@ test("6.11а particle colours: slots 11..13 take start/mid/end of their set, RGB
   assert.equal(particleColouredWvm(plain, COLOURS), plain, "nothing to recolour is the same model");
 });
 
-test("6.11а particle colours: the wire shape is nine 32-bit numbers", () => {
+test("6.11a particle colours: the wire shape is nine 32-bit numbers", () => {
   assert.equal(isParticleColours(undefined), true);
   assert.equal(isParticleColours(COLOURS), true);
   assert.equal(isParticleColours(COLOURS.slice(1)), false);
@@ -108,7 +108,7 @@ try {
 }
 const withDataset = { skip: dbcDirectory ? false : "no tswow dataset on this machine" };
 
-test("6.11а gateway: ParticleColor.dbc rows travel with the displays that name them", withDataset, () => {
+test("6.11a gateway: ParticleColor.dbc rows travel with the displays that name them", withDataset, () => {
   const colours = parseParticleColors(readFileSync(join(dbcDirectory, "ParticleColor.dbc")));
   assert.equal(colours.size, 106);
   assert.deepEqual(colours.get(282)?.slice(0, 2), [0xff000766, 0xff005966]);
@@ -120,7 +120,7 @@ test("6.11а gateway: ParticleColor.dbc rows travel with the displays that name 
   assert.equal(Object.hasOwn(displays.get(7), "particleColors"), false, "a missing row sends nothing");
 });
 
-test("6.11а gateway: a file that is not a 10-column WDBC parses to nothing", () => {
+test("6.11a gateway: a file that is not a 10-column WDBC parses to nothing", () => {
   assert.equal(parseParticleColors(new Uint8Array(8)).size, 0);
   const wrong = Buffer.alloc(20 + 8);
   wrong.write("WDBC", 0, "latin1");

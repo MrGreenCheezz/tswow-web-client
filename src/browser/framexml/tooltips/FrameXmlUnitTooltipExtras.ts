@@ -10,8 +10,8 @@
  *   owner of its own, that one (0x004f5f20). The title: the first SPELL_EFFECT_SUMMON (28) of the
  *   unit's UNIT_CREATED_BY_SPELL names a SummonProperties row by its EffectMiscValueB, whose Title is
  *   the key's number — 0 writes nothing, -1 (or no row) falls to the default; with no summon effect
- *   (or no spell) the default is TITLE1 («Питомец») for a beast (0x0071f300 = 1) and TITLE3
- *   («Прислужник») for anything else. The owner's name (0x0074d750): a player's from the name cache,
+ *   (or no spell) the default is TITLE1 («Питомец», pet) for a beast (0x0071f300 = 1) and TITLE3
+ *   («Прислужник», minion) for anything else. The owner's name (0x0074d750): a player's from the name cache,
  *   a creature's from its object or the creature cache, a pet's from the pet name; UNKNOWNOBJECT
  *   when there is none yet.
  *

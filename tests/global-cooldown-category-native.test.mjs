@@ -7,9 +7,9 @@ installFakeUiDocument();
 
 // L13 (04.10), plan item 5.30: the native action bar's own press gate (ui/ActionSlots.ts) and the shared cast guard
 // (SpellCastGuard.ts) hold a spell by its StartRecoveryCategory (`/dbc/spells?v=17`), as Wow.exe 0x00807980 matches
-// an entry's global category: with a 133 global cooldown running, Удар смерти 45469 (0/1500) still goes out,
-// Ледяная стрела 116 (133/1500) and Воля Отрекшихся 7744 (133/0) do not. 12.10: a category-0 entry of its own
-// (Удар смерти's request) holds the category-0 rows, as Wow.exe does. A row from an older gateway (no category)
+// an entry's global category: with a 133 global cooldown running, «Удар смерти» (Death Strike) 45469 (0/1500) still goes out,
+// «Ледяная стрела» (Frostbolt) 116 (133/1500) and «Воля Отрекшихся» (Will of the Forsaken) 7744 (133/0) do not. 12.10: a category-0 entry of its own
+// (the request of «Удар смерти») holds the category-0 rows, as Wow.exe does. A row from an older gateway (no category)
 // keeps the rule from before: StartRecoveryTime > 0 waits.
 
 const SELF = 0x10n;
@@ -26,11 +26,11 @@ test("L13 5.30: the native bar and the guard hold by category; an older gateway'
   });
   // The dataset's StartRecoveryCategory/StartRecoveryTime (Spell.dbc, 2026-10-04); 90001/90002 are old-shape rows.
   const rows = [
-    row(45469, { startRecoveryCategory: 0, startRecoveryTime: 1500 }), // Удар смерти
-    row(116, { startRecoveryCategory: 133, startRecoveryTime: 1500 }), // Ледяная стрела
-    row(7744, { startRecoveryCategory: 133, startRecoveryTime: 0 }), // Воля Отрекшихся
-    row(48941, { startRecoveryCategory: 38, startRecoveryTime: 1500 }), // Аура благочестия
-    row(2139, { startRecoveryCategory: 0, startRecoveryTime: 0 }), // Антимагия
+    row(45469, { startRecoveryCategory: 0, startRecoveryTime: 1500 }), // «Удар смерти» (Death Strike)
+    row(116, { startRecoveryCategory: 133, startRecoveryTime: 1500 }), // «Ледяная стрела» (Frostbolt)
+    row(7744, { startRecoveryCategory: 133, startRecoveryTime: 0 }), // «Воля Отрекшихся» (Will of the Forsaken)
+    row(48941, { startRecoveryCategory: 38, startRecoveryTime: 1500 }), // «Аура благочестия» (Devotion Aura)
+    row(2139, { startRecoveryCategory: 0, startRecoveryTime: 0 }), // «Антимагия» (Counterspell)
     row(90001, { startRecoveryTime: 1500 }),
     row(90002, { startRecoveryTime: 0 }),
   ];
@@ -70,9 +70,9 @@ test("L13 5.30: the native bar and the guard hold by category; an older gateway'
 
 // L13-review (04.10), 5.30: the sweeps follow the same rule as the press (Wow.exe 0x00807980 answers the global part
 // of the entry whose category is the spell's: that entry's start and its own length). Before, the native bar and the
-// book drew the shared (133) end on every row with a StartRecoveryTime: Удар смерти (0/1500) was drawn cooling — and
-// its book button disabled — while it could be cast, Воля Отрекшихся (133/0) showed nothing while it was held, and
-// Аура благочестия (38) showed the 133 sweep and not its own; a 1500-ms row under a 1000-ms global cooldown started
+// book drew the shared (133) end on every row with a StartRecoveryTime: «Удар смерти» (Death Strike, 0/1500) was drawn cooling — and
+// its book button disabled — while it could be cast, «Воля Отрекшихся» (Will of the Forsaken, 133/0) showed nothing while it was held, and
+// «Аура благочестия» (Devotion Aura, 38) showed the 133 sweep and not its own; a 1500-ms row under a 1000-ms global cooldown started
 // its sweep at two thirds.
 const STAT = (id, columns) => ({
   id, name: `spell ${id}`, rank: "", description: "", iconId: 0, iconPath: "", passive: false, hidden: false,
@@ -91,11 +91,11 @@ test("L13-review 5.30: the native sweeps and the book's buttons follow the categ
   const { ACTION_BUTTON_SPELL } = await import("../dist/code/world/ActionBarProtocol.js");
   // Dataset StartRecoveryCategory/StartRecoveryTime (Spell.dbc, 2026-10-04); 90001/90002 are old-shape rows.
   const rows = [
-    STAT(1752, { startRecoveryCategory: 133, startRecoveryTime: 1000 }), // Коварный удар
-    STAT(116, { startRecoveryCategory: 133, startRecoveryTime: 1500 }), // Ледяная стрела
-    STAT(7744, { startRecoveryCategory: 133, startRecoveryTime: 0 }), // Воля Отрекшихся
-    STAT(45469, { startRecoveryCategory: 0, startRecoveryTime: 1500 }), // Удар смерти
-    STAT(48941, { startRecoveryCategory: 38, startRecoveryTime: 1500 }), // Аура благочестия
+    STAT(1752, { startRecoveryCategory: 133, startRecoveryTime: 1000 }), // «Коварный удар» (Sinister Strike)
+    STAT(116, { startRecoveryCategory: 133, startRecoveryTime: 1500 }), // «Ледяная стрела» (Frostbolt)
+    STAT(7744, { startRecoveryCategory: 133, startRecoveryTime: 0 }), // «Воля Отрекшихся» (Will of the Forsaken)
+    STAT(45469, { startRecoveryCategory: 0, startRecoveryTime: 1500 }), // «Удар смерти» (Death Strike)
+    STAT(48941, { startRecoveryCategory: 38, startRecoveryTime: 1500 }), // «Аура благочестия» (Devotion Aura)
     STAT(90001, { startRecoveryTime: 1500 }),
     STAT(90002, { startRecoveryTime: 0 }),
   ];
@@ -137,8 +137,8 @@ test("L13-review 5.30: the native sweeps and the book's buttons follow the categ
       ["180deg", "180deg", "180deg", "0deg", "0deg", "180deg", "0deg"],
       "half of the running 1000-ms entry on every row it holds; category 0, 38 and a timeless old row: nothing");
     assert.deepEqual([116, 7744, 45469, 48941].map((id) => bookButton(id)?.disabled), [true, true, false, false],
-      "the book's Удар смерти stays pressable, Воля Отрекшихся does not");
-    sent(48941, 2, now + 500); // Аура благочестия: its own 38 entry
+      "the book's Death Strike stays pressable, Will of the Forsaken does not");
+    sent(48941, 2, now + 500); // «Аура благочестия» (Devotion Aura): its own 38 entry
     updateActionBar(now + 875);
     updateSpellCooldowns(now + 875);
     assert.deepEqual([116, 7744, 45469, 48941].map(degrees), ["45deg", "45deg", "0deg", "270deg"],
@@ -148,7 +148,7 @@ test("L13-review 5.30: the native sweeps and the book's buttons follow the categ
     updateSpellCooldowns(now + 1000);
     assert.deepEqual([116, 7744, 48941].map(degrees), ["0deg", "0deg", "240deg"], "the 133 entry ran out");
     assert.deepEqual([116, 48941].map((id) => bookButton(id)?.disabled), [false, true]);
-    // 12.10: Удар смерти's own request writes a category-0 entry (0x00805d70) — its row sweeps it and its book
+    // 12.10: «Удар смерти» (Death Strike): its own request writes a category-0 entry (0x00805d70) — its row sweeps it and its book
     // button waits, as in Wow.exe; the 133 rows do not.
     sent(45469, 3, now + 1000);
     updateActionBar(now + 1375);
@@ -167,7 +167,7 @@ test("L13-review 5.30: the native sweeps and the book's buttons follow the categ
 
 // L13-review (04.10), 5.30: a card of the character sheet's collections seeded the spell's own cooldown with
 // StartRecoveryTime too — a global part held as the spell's own timer, which for the category-0 mounts with a time
-// (Волшебная метла 47977, ракеты 71342/75973) is 1.5 s the realm does not keep. The book and the reticle seed only
+// («Волшебная метла» (Magic Broom) 47977, the rockets 71342/75973) is 1.5 s the realm does not keep. The book and the reticle seed only
 // the recovery (Spellbook.ts, Controls.ts); the global part is the model's (PredictedGlobalCooldown.ts).
 test("L13-review 5.30: a collection card seeds only the spell's own recovery", async () => {
   const { game } = await import("../dist/code/browser/game/Context.js");

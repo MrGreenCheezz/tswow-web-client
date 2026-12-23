@@ -12,7 +12,7 @@ import { enterWorld } from "../app/EnterWorld.js";
  * The GlueXML screens as `index.html`'s front door, and the handover in both directions.
  *
  * This is the whole of what G6 added on top of G1–G5: the screens themselves were already real, and
- * what was missing was the two crossings. In: «Вход в игровой мир» stops the glue screens, gives
+ * what was missing was the two crossings. In: «Вход в игровой мир» (enter world) stops the glue screens, gives
  * the world half of the client the connection the glue session already has, and calls `enterWorld`.
  * Out: every way a world ends comes back through `returnFromWorld` and lands on the screen
  * `frontDoorReturn` names.

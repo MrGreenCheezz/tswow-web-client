@@ -1,4 +1,4 @@
-// Plan item 1.07 (L12, 04.10), MPQ vertical: the stock talent frame's «Активировать» button over a canned
+// Plan item 1.07 (L12, 04.10), MPQ vertical: the stock talent frame's «Активировать» (Activate) button over a canned
 // player with two talent groups. Blizzard_TalentUI.lua: the spec tabs (PlayerSpecTab_OnClick :976), the
 // button shown for a selected group that is not the active one (PlayerTalentFrame_UpdateControls :479-490),
 // its click (PlayerTalentFrameActivateButton_OnClick :523-530 → SetActiveTalentGroup), and the realm's
@@ -63,7 +63,7 @@ const activate = (boot) => lua(boot,
   `local button = PlayerTalentFrameActivateButton
    return button:IsShown() and 1 or 0, (button:IsShown() and button:IsEnabled()) and 1 or 0`, 2);
 
-test("«Активировать» on the second group casts 63644; the realm's answer hides it; the first group casts 63645", withClient, async () => {
+test("«Активировать» (Activate) on the second group casts 63644; the realm's answer hides it; the first group casts 63645", withClient, async () => {
   let snapshot = twoGroups(1);
   const seam = new CannedWorldSeam(undefined, undefined, undefined, undefined, undefined, undefined,
     undefined, undefined, undefined, snapshot);

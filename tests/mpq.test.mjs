@@ -33,8 +33,8 @@ try {
  * Whether one shadowed DBC is the coordinated client-media overlay doing its job.
  *
  * **The owner's ruling of 2026-08-30, which is why this is a legitimate shadow at all:**
- * `patch-W.MPQ` is legitimate and must never be suggested for removal — «каждый следующий патч
- * заменяет предыдущие», a later patch replaces the earlier ones, and that is the design. So the
+ * `patch-W.MPQ` is legitimate and must never be suggested for removal — "each next patch
+ * replaces the previous ones", and that is the design. So the
  * nine client-media tables it carries beating the tswow build is not a fault to report; it is the
  * pack being installed.
  *
@@ -424,8 +424,8 @@ test("the coordinated pack's client-media tables are the ones the gateway reads"
   // does not hold, no belt on any of the twenty naked profiles and no foot on ten of them.
   //
   // The owner's ruling of 2026-08-30 is what makes the shadow legitimate rather than a fault:
-  // patch-W is legitimate, must never be suggested for removal, and «каждый следующий патч заменяет
-  // предыдущие». This test is the other half of that ruling — the pack wins, *and* the gateway is
+  // patch-W is legitimate, must never be suggested for removal, and "each next patch replaces
+  // the previous ones". This test is the other half of that ruling — the pack wins, *and* the gateway is
   // reading the same copy it wins with.
   if (!visualDbcDirectory) {
     t.skip("no extracted client-media overlay on this machine; run npm run assets:visual-dbc");

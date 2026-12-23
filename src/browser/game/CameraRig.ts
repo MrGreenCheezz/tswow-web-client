@@ -23,7 +23,7 @@ import { cameraWaterBand, cameraWaterReach } from "./CameraWater.js"; // 5.14 (1
  *
  * `SimpleScene` owns where a camera *is* — the pivot, the boom, the projection — and every
  * function there is a pure one of its arguments. This file owns how those arguments change from
- * frame to frame, which is a different question and the one slice К2 is about: the wheel used to
+ * frame to frame, which is a different question and the one slice K-2 is about: the wheel used to
  * write the drawn distance directly, a wall let the camera back out at a flat fourteen yards a
  * second, and in ground mode nothing at all stopped a pitched-up camera from standing twenty
  * yards under the character's own feet. Flight explicitly relaxes that synthetic floor.
@@ -52,7 +52,7 @@ import { cameraWaterBand, cameraWaterReach } from "./CameraWater.js"; // 5.14 (1
  * * `zoom` is `distance` eased, and `wallView` / `terrainView` are the two obstruction limits
  *   eased separately. `view` is the smallest of the three.
  *
- * `pivotHeight` and `eyeHeight` come off the player's own model once a frame (slice К1).
+ * `pivotHeight` and `eyeHeight` come off the player's own model once a frame (slice K-1).
  */
 export interface CameraRig {
   /** An offset from the character's own facing: the left button turns the camera alone. */
@@ -158,7 +158,7 @@ export function cameraLookPerPixel(mouseSpeedPercent: number, lookSpeedDegrees: 
  * yaw becomes a spin about the character's own axis.
  *
  * Both ends were far tighter — -65.9 to +51.6 degrees — and the low end was the one that mattered:
- * with the pivot in front of the character (before К1) a top-down orbit was unusable because the
+ * with the pivot in front of the character (before K-1) a top-down orbit was unusable because the
  * body slid off the bottom of the screen as the view tilted. It does not any more, so the limit
  * can be the reference's.
  */
@@ -255,7 +255,7 @@ export const CAMERA_FEET_CLEARANCE = 0.15;
  * And how far above the floor under it, where the server's own collision geometry answers.
  * wowee's `MIN_FLOOR_CLEARANCE` (`cpp:1889`).
  *
- * The heightfield is deliberately *not* asked here — it is the boom scan's job, and since К2 it
+ * The heightfield is deliberately *not* asked here — it is the boom scan's job, and since K-2 it
  * has an easing of its own. Asking it twice would put a hillside behind the character into a
  * clamp that swings the whole camera overhead rather than into the limit that shortens the arm,
  * and standing on any slope would tilt the view to the sky.
@@ -290,11 +290,11 @@ export function approachCamera(current: number, target: number, tau: number, ela
  * looking up swings it down, and every yard of boom multiplies the fall. Solving that for the
  * floor gives a limit on the sine, and the answer is a *pitch* rather than a lift of the camera's
  * z on purpose. Lifting z alone is what the reference does (`cpp:1943-1948`), but this client
- * recovers the boom's hinge by walking the boom forwards from the camera (`boomAnchor`, slice К1)
+ * recovers the boom's hinge by walking the boom forwards from the camera (`boomAnchor`, slice K-1)
  * and projects the plates and the bubbles through the same camera the world was drawn with — a
  * camera lifted off its own axis is no longer hinged on the character, and the scan would start
  * from a point in mid-air. Turning the tilt down keeps the pivot exactly on the optical axis, and
- * the body exactly in the middle of the screen, which is the whole of К1.
+ * the body exactly in the middle of the screen, which is the whole of K-1.
  *
  * Only ever downwards: a floor cannot make the camera tilt *up* into a view the player did not ask
  * for. And never past the clamp the drag itself obeys, so `viewPitch` stays inside the same band
@@ -333,8 +333,8 @@ export function cameraFloorPitch(pitch: number, pivotZ: number, distance: number
  * not: below the closest orbit there is nowhere left to go but first person, and 12% of 3.5 yards
  * would never get there.
  *
- * `maxDistance` is the player's own ceiling — the «Максимальная дистанция камеры» setting, which
- * is the original client's `cameraDistanceMaxFactor` in yards rather than in multiples. It is
+ * `maxDistance` is the player's own ceiling — the "Maximum camera distance" («Максимальная дистанция камеры») setting,
+ * which is the original client's `cameraDistanceMaxFactor` in yards rather than in multiples. It is
  * clamped against `CAMERA_MAX_DISTANCE` here as well as in the setting's own range, because the
  * setting is read out of a blob the account carries and a blob is not a promise.
  *
@@ -525,7 +525,7 @@ export interface CameraWorld {
  * synthetic feet fallback.
  *
  * The heightfield is deliberately not one of them. The ground is the boom scan's business and
- * since К2 it has an easing of its own — asking it here as well would turn every hillside behind a
+ * since K-2 it has an easing of its own — asking it here as well would turn every hillside behind a
  * character into a clamp that swings the whole camera overhead rather than into a limit that
  * shortens the arm, so standing on any slope would tilt the view at the sky.
  *
@@ -596,7 +596,7 @@ export function cameraFloorHeight(
  * below where it ends up. A frame of easing, which is the resolution of the whole mechanism anyway.
  *
  * The scan is hinged at the character's own shoulder rather than at a spot seven yards in front of
- * them (slice К1): `boomAnchor` recovers the hinge from the camera, and it is the same
+ * them (slice K-1): `boomAnchor` recovers the hinge from the camera, and it is the same
  * `player + (0, 0, pivotHeight)` the camera was built around. It cannot start at the feet — from
  * there the very floor the character is standing on is an obstruction, and the camera would be
  * pinned to the back of their head. Moving the hinge onto the body swung the whole segment behind

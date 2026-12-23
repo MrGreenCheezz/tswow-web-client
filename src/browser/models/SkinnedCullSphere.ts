@@ -13,7 +13,7 @@
  * Status 07.10: the P1-05 wiring (`CascadedShadows.#hideBoundedOutside` sphere branch, `cullRadius`
  * on WVM bodies and mounts) was measured NO-GO — `shadowDraws["Group:units|skinned"]` 220 → 220 in
  * city and 156 → 156 in world-crowd-64, every caster lies inside cascade 0 — and reverted. Not wired
- * anywhere; kept for P2-01b (docs/implementation/line-P-P2.ru.md), which takes the unit spheres.
+ * anywhere; kept for P2-01b (docs/implementation/line-P-P2.md), which takes the unit spheres.
  * The 1.15 / +0.5 constants passed the extent probe (.runtime/perf-step22/probe-skinned-extent.mjs)
  * on the 12 bench unit models for every AnimationData-named clip (worst margin 1.30, HumanMalGuard).
  * Clips with ids ≥ 506 (not in AnimationData.dbc) break it: NightElfMale's 1056 reaches 10.5 yards.

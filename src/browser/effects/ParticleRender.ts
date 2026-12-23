@@ -211,13 +211,13 @@ export function buildModelEffects(
     /** Single-pass additive lift for spell-owned emitters; never set for world ambience. */
     fantasyGlow?: boolean;
     /**
-     * 23.10 (6.27): «Живые эффекты заклинаний» (SpellParticleLook.ts) — frame blending, soft ground and glow
-     * on a spell's particles; enhanced profile only, and it replaces `fantasyGlow` on those materials.
+     * 23.10 (6.27): "Living spell effects" («Живые эффекты заклинаний») (SpellParticleLook.ts) — frame blending, soft
+     * ground and glow on a spell's particles; enhanced profile only, and it replaces `fantasyGlow` on those materials.
      */
     livingSpells?: boolean;
     /**
-     * 26.10 (6.27, test): «Плотные эффекты заклинаний» (SpellDensity.ts) — a spell's emitters spawn more, fainter
-     * particles; enhanced profile only.
+     * 26.10 (6.27, test): "Dense spell effects" («Плотные эффекты заклинаний») (SpellDensity.ts) — a spell's emitters
+     * spawn more, fainter particles; enhanced profile only.
      */
     spellDensity?: boolean;
   },

@@ -22,7 +22,7 @@ import { DOODAD_FADE_GONE } from "./DoodadFade.js";
  * is never disposed either — disposing it would delete the shared buffers — it is kept per model geometry and dropped
  * with it.
  *
- * A new mesh is drawn only once the program warm-up says its programs are linked (as a fresh bucket waits, Шаг 19);
+ * A new mesh is drawn only once the program warm-up says its programs are linked (as a fresh bucket waits, step 19);
  * until then its copies stay in their buckets, whole, and are not claimed.
  */
 export const DOODAD_FADE_ATTRIBUTE = "doodadFade";

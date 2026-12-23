@@ -5,7 +5,7 @@ import test from "node:test";
 // (FrameXmlHostHooks.ts, FrameXmlRuntime `HookScript`), not Lua's. A Lua HookScript lives in the
 // script's slot (Wow.exe 0x0049edb0, closure 0x00817050), so an add-on's SetScript on the same
 // script — Wow.exe semantics, GlueScriptRefs.ts — dropped ours: the popup counter and the dialog
-// layer, the StaticPopup text measure, DressUpFrame's wake, the auction «Максимум» revalidation, the
+// layer, the StaticPopup text measure, DressUpFrame's wake, the auction «Максимум» (Max) revalidation, the
 // options' reason tooltips. Each is checked once as it was, then after an add-on's SetScript.
 // Over a fixture of the frames each installer looks for; frames never go to assert.
 const { FrameXmlBoot } = await import("../dist/code/browser/framexml/runtime/FrameXmlBoot.js");
@@ -128,7 +128,7 @@ test("DressUpFrame's OnShow still wakes the stage after an add-on's SetScript", 
   }
 });
 
-test("the auction «Максимум» buttons still revalidate after an add-on's SetScript on their OnClick", async () => {
+test("the auction «Максимум» (Max) buttons still revalidate after an add-on's SetScript on their OnClick", async () => {
   const instance = await boot();
   try {
     assert.equal(installFrameXmlAuctionAdapters(instance), true);

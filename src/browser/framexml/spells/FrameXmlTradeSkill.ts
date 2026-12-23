@@ -18,13 +18,13 @@
  *   hidden (Blizzard_TradeSkillUI.xml:273-276), and that compares `rank < 75`: GetTradeSkillLine
  *   answers the client's closed-state "UNKNOWN", 0, 0 rather than nothing.
  * * The headings are the made item's `ItemSubClass.DisplayName` — the subclass the stock verbs
- *   (`CollapseTradeSkillSubClass`, `GetTradeSkillSubClasses`) are named after. «Топор» names both
+ *   (`CollapseTradeSkillSubClass`, `GetTradeSkillSubClasses`) are named after. «Топор» (axe) names both
  *   one- and two-handed axes on this dataset, so the headings are keyed by that name. A recipe that
  *   makes no item (an enchant) has no heading. Within a heading the recipes run from the highest
  *   `TrivialSkillLineRankLow` down, then by name; the live client's own order is an owner check.
  * * `altVerb` — the Create button's word for a recipe that makes no item — is the skill line's
- *   `SkillLine.AlternateVerb_lang` (164 «Выковать», 333 «Зачаровать», 165 «Украсить» on this
- *   dataset). `/dbc/talents` does not carry that column yet; until it does, an enchant answers the
+ *   `SkillLine.AlternateVerb_lang` (164 «Выковать» (forge), 333 «Зачаровать» (enchant), 165 «Украсить» (embellish) on
+ *   this dataset). `/dbc/talents` does not carry that column yet; until it does, an enchant answers the
  *   client's own ENSCRIBE («Зачаровать»), which is the measured value for Enchanting (the Lua prelude
  *   below resolves it).
  * * Rows are held still between the reads of one redraw: they are rebuilt only by a command (a
@@ -1239,7 +1239,7 @@ const SUBCLASS_RETRY_MS: readonly number[] = [2_000, 10_000, 60_000];
  * `ItemSubClass.DisplayName_lang` by class and subclass, read once from the gateway's
  * `/dbc/item-subclasses` (119 rows, the route the item tooltip already uses). The tooltip's own
  * accessor hides every word the slot row leaves off (DisplayFlags bit 0) — which is every heading a
- * trade skill has («Зелья», «Металл и камень») — so the headings keep their own copy.
+ * trade skill has («Зелья», potions; «Металл и камень», metal & stone) — so the headings keep their own copy.
  */
 export function createFrameXmlSubclassNames(
   origin: () => string | undefined,

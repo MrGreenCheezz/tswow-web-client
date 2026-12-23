@@ -1,5 +1,5 @@
 /**
- * 6.11а (line A7a, 05.10-A7a-A): `CreatureDisplayInfo.CreatureGeosetData` as geoset ids.
+ * 6.11a (line A7a, 05.10-A7a-A): `CreatureDisplayInfo.CreatureGeosetData` as geoset ids.
  *
  * One nibble per geoset group, the lowest nibble being group 1, up to eight groups; a non-zero
  * value `v` in group `g` selects geoset `g·100 + v`, a zero nibble selects nothing for that group.
@@ -35,7 +35,7 @@ export function creatureGeosetDataGeosets(geosetData: number | undefined): numbe
 }
 
 /**
- * 05.10-A7a-H 6.11а: the wire shape of `CreatureModelMetadata.particleColors` — absent, or the
+ * 05.10-A7a-H 6.11a: the wire shape of `CreatureModelMetadata.particleColors` — absent, or the
  * `ParticleColor.dbc` row's nine `0xAARRGGBB` words. Here rather than in `CreatureDisplayLook.ts` so
  * `CreatureModelClient` can check an answer without loading the model builder.
  */

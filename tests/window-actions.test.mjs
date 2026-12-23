@@ -4,7 +4,7 @@ import test from "node:test";
 /**
  * What a module window's button actually does — and, just as much, what it may not do.
  *
- * The first test here is the one the slice exists for: `WINDOW_COMMANDS` was written down in М4 and
+ * The first test here is the one the slice exists for: `WINDOW_COMMANDS` was written down in M-4 and
  * never checked against the client it names, and five of its thirty-two names did not exist on
  * `WorldClient` at all. Everything below it is the argument conversion and the refusals.
  */
@@ -122,7 +122,7 @@ const context = (state = {}) => ({ window: "screen", module: "shop", widget: "pr
 
 test("every command a window may name resolves to a method this client actually has", () => {
   // The whole reason the table is written out by hand. Measured when it was: `sellItem` is called
-  // `sellToVendor`, and four more of М4's thirty-two names were not methods at all.
+  // `sellToVendor`, and four more of M-4's thirty-two names were not methods at all.
   assert.deepEqual(Object.keys(WINDOW_COMMAND_TABLE).sort(), [...WINDOW_COMMANDS].sort(),
     "the table and the list a file may write from have to hold the same names");
 
@@ -196,8 +196,8 @@ test("a command is run with its arguments converted, and a guid arrives as the t
 test("a button inside a repeated row acts on the row the player clicked", () => {
   // The row is `WindowRender`'s to hand over — see the renderer's own test — and this is the half
   // that reads it. Until it did, `selectTarget("{row.guid}")` on a repeated raid row evaluated to
-  // `undefined`, and `selectTarget(undefined)` *clears* the player's target and reports «Цель
-  // сброшена»: the one failure in this file that looked like a working button.
+  // `undefined`, and `selectTarget(undefined)` *clears* the player's target and reports "Target
+  // cleared" («Цель сброшена»): the one failure in this file that looked like a working button.
   const calls = [];
   const world = { targetGuid: 5n, selectTarget: (guid) => calls.push(guid) };
   const action = actionsOf(definition({ do: "command", name: "selectTarget", args: ["{row.guid}"] }));
@@ -215,7 +215,7 @@ test("a button inside a repeated row acts on the row the player clicked", () => 
   assert.equal(orphan.problems.length, 1);
   assert.ok(orphan.problems[0].includes("guid не вычислился"), orphan.problems[0]);
 
-  // And `selectTarget()` with no argument at all is still «снять цель», which a definition is
+  // And `selectTarget()` with no argument at all is still "clear the target", which a definition is
   // allowed to ask for: «no argument» and «the argument came out blank» are two different things.
   const cleared = host({ world });
   runWindowActions(actionsOf(definition({ do: "command", name: "selectTarget" })), context(), cleared);
@@ -370,7 +370,7 @@ test("sendCustomRaw encodes through the codec and refuses an opcode that is not 
   assert.deepEqual(sent, [[4002, [0x61, 0xea, 0x00, 0x00, 3]]]);
   assert.deepEqual(acted.problems, []);
 
-  // The opcode may be an expression, so the run is the first moment it is a number. М1 would throw
+  // The opcode may be an expression, so the run is the first moment it is a number. M-1 would throw
   // a `RangeError` out of the transport; saying it here names the window instead.
   const refused = host({ world });
   runWindowActions(actionsOf(definition({
@@ -445,7 +445,7 @@ test("the load-time check names an unknown window, an unknown widget, an unknown
     "and the refusal lists what this client does have");
   assert.ok(problems[4].includes('"also-missing"'), "an if is walked into, or half a list is unchecked");
 
-  // A window opening *itself* is the studio's «Закрыть» and needs no other window to exist.
+  // A window opening *itself* is the studio's "Close" («Закрыть») and needs no other window to exist.
   const own = parse(definition([{ do: "toggle", window: "screen" }, { do: "close", window: "" }]));
   assert.deepEqual(checkWindowActions(own.window, {
     windowIds: new Set(), message: () => undefined, soundKits: new Set(),

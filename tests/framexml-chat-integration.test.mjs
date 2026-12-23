@@ -174,7 +174,7 @@ test("MPQ ChatFrame routes canned chat and the real edit box through stock Lua",
       [Math.round(line.visibleUntil - messageFrame.fadeClock), line.fadeUntil - line.visibleUntil]), [[120, 3], [120, 3]]);
     assert.deepEqual(messageFrame.messages.map(({ visibleUntil, fadeUntil, ...line }) => line), [
       {
-        // The canned player is Human: GetDefaultLanguage is its racial «всеобщий», so stock
+        // The canned player is Human: GetDefaultLanguage is its racial «всеобщий» (Common), so stock
         // ChatFrame.lua:2901 prints no language bracket on its own SAY line.
         text: "|Hplayer:Игрок:1:SAY|h[Игрок]|h говорит: Привет из canned seam",
         color: { r: 1, g: 1, b: 1, a: 1 },
@@ -204,7 +204,7 @@ test("MPQ ChatFrame routes canned chat and the real edit box through stock Lua",
     assert.equal(candidate.boot.bridge.fireScript(editBox, "OnEnterPressed"), true,
       "stock OnEnterPressed handles the edit box");
     // ChatEdit_OnLoad keeps GetDefaultLanguage() in editBox.language (a name); the seam resolves
-    // it back to the Languages.dbc id, 7 («всеобщий») for the canned Human.
+    // it back to the Languages.dbc id, 7 («всеобщий», Common) for the canned Human.
     assert.deepEqual(sent, [["hello from edit box", FRAMEXML_CHAT_OUTBOUND_TYPES.SAY, 7, ""]],
       "the real ChatEdit_SendText path emits one SAY");
     assert.equal(editBox.text, "", "Enter clears the edit box");

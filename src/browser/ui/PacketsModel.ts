@@ -3,7 +3,7 @@ import type { CustomPacketWarning } from "../../world/CustomPacket.js";
 import type { LoadedMessageFile } from "./ModuleLoader.js";
 
 /**
- * What the «Пакеты» tab of the diagnostics window says, worked out without touching a document.
+ * What the "Packets" («Пакеты») tab of the diagnostics window says, worked out without touching a document.
  *
  * The tab exists because a custom packet is the one thing in this client that has no other trace.
  * An ordinary opcode that goes unhandled is counted by name in the unhandled-opcode list; a module
@@ -26,7 +26,7 @@ export type PacketRowKind = "message" | "unclaimed" | "error";
 
 export interface PacketRow {
   readonly opcode: number;
-  /** `4001 · shop.State · shop · in`, or `4001 · схемы нет` for an opcode nobody declared. */
+  /** `4001 · shop.State · shop · in`, or `4001 · схемы нет` (no schema) for an opcode nobody declared. */
   readonly title: string;
   readonly counts: string;
   /** The last decoded value, the decode error, or the raw bytes as hex. */

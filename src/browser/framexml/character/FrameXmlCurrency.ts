@@ -1,5 +1,5 @@
 /**
- * The 3.3.5a currency C API behind stock Blizzard_TokenUI (CharacterFrame's «Валюта», tab 5) and the
+ * The 3.3.5a currency C API behind stock Blizzard_TokenUI (CharacterFrame's «Валюта» (currency), tab 5) and the
  * backpack's token strip, and the two events MainMenuBar.lua answers by loading that add-on.
  *
  * What a currency is, settled against TrinityCore (tswow/cores/TrinityCore): an item. CurrencyTypes.dbc
@@ -134,7 +134,7 @@ export interface FrameXmlCurrencyRow {
 
 /**
  * The heading SetCurrencyUnused moves a currency under. CurrencyCategory carries no name for the
- * role, only Flags; on the dataset exactly one row has any flag set — «Неактивно» (id 3, flags 3), the
+ * role, only Flags; on the dataset exactly one row has any flag set — «Неактивно» (inactive) (id 3, flags 3), the
  * unused heading — so that is the rule. A table with no flagged row has no unused heading, and
  * SetCurrencyUnused then changes nothing.
  */

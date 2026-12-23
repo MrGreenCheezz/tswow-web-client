@@ -1,4 +1,4 @@
-// 6.31 (26.10, owner: «Чародейские стрелы … после сужения вновь расходятся»): a missile's model plays InFlight (144)
+// 6.31 (26.10, owner: "Arcane Missiles … spread again after narrowing"): a missile's model plays InFlight (144)
 // and, when its sequence flag 0x1 says so, one cycle of it over the whole flight — as Wow.exe's Missile_C does
 // (wowdecomp Missile_C.cpp). The flag travels from the M2 through the spell models' artifacts (visual-spell-v1).
 import assert from "node:assert/strict";

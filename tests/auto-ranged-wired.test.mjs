@@ -13,7 +13,7 @@ import { FRAMEXML_OPTIONS_UNAVAILABLE } from "../dist/code/browser/framexml/menu
  * L18 5.05 (04.10): the autoRangedCombat controller (world/AutoRangedCombat.ts) wired to its CVar.
  *
  * Wow.exe 3.3.5a 12340 registers the CVar autoRangedCombat with "1" (0x0051dbd3, pointer 0x00bd091c;
- * .runtime/re-2026-10-04/l15-combat/cvar.mjs) and the stock Combat panel draws it as «Ближний/дальний бой»
+ * .runtime/re-2026-10-04/l15-combat/cvar.mjs) and the stock Combat panel draws it as «Ближний/дальний бой» (Auto Attack/Auto Shot)
  * (InterfaceOptionsPanels.xml, InterfaceOptionsCombatPanelAutoRange; CombatPanelOptions.autoRangedCombat).
  * The browser keeps it as the setting `autoRangedCombat` (on by default), the stock CVar row reads and
  * writes that setting, and EnterWorld hands the world client `() => settingOn("autoRangedCombat")`.
@@ -26,7 +26,7 @@ import { FRAMEXML_OPTIONS_UNAVAILABLE } from "../dist/code/browser/framexml/menu
 
 // ---- the setting, the stock CVar row, the stock checkbox, the hook -------------------------------
 
-test("L18 5.05: the setting autoRangedCombat is on by default, in «Игра», as Wow.exe's CVar \"1\"", () => {
+test("L18 5.05: the setting autoRangedCombat is on by default, in 'Game' («Игра»), as Wow.exe's CVar \"1\"", () => {
   const definition = SETTING_DEFINITIONS.find(({ id }) => id === "autoRangedCombat");
   assert.ok(definition, "the setting exists");
   assert.equal(definition.kind, "boolean");
@@ -57,9 +57,9 @@ test("L18 5.05: GetCVar/SetCVar(\"autoRangedCombat\") read and write the setting
   assert.equal(values.autoRangedCombat, true);
 });
 
-test("L18 5.05: the stock Combat panel's «Ближний/дальний бой» and STOP_AUTO_ATTACK checkboxes are usable", () => {
+test("L18 5.05: the stock Combat panel's «Ближний/дальний бой» (Auto Attack/Auto Shot) and STOP_AUTO_ATTACK checkboxes are usable", () => {
   // Both CVars have a setting behind them now (stopAutoAttackOnTargetChange since 01.10): greying them
-  // with «не поддерживает» was wrong for either.
+  // with "does not support" («не поддерживает») was wrong for either.
   assert.equal(FRAMEXML_OPTIONS_UNAVAILABLE.has("InterfaceOptionsCombatPanelAutoRange"), false);
   assert.equal(FRAMEXML_OPTIONS_UNAVAILABLE.has("InterfaceOptionsCombatPanelStopAutoAttack"), false);
   // DEC-review 3.11: AttackOnAssist has the assistAttack setting since DEC-A (04.10) and is usable too

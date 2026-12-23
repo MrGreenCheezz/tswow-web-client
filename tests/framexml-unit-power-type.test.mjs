@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-// 11.10: the owner's rogue had a blue «Мана» bar under the energy bar that moved like energy.
+// 11.10: the owner's rogue had a blue "Mana" («Мана») bar under the energy bar that moved like energy.
 // Stock AlternatePowerBar.lua:57-62 shows PlayerFrameAlternateManaBar while
 // `UnitPowerType(unit) ~= 0 and UnitPowerMax(unit, 0) ~= 0` and fills it with UnitPower(unit, 0);
 // the seam ignored the type and answered the energy. Wow.exe 0x0060ed40/0x0060ef40 read it

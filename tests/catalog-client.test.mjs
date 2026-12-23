@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-// М2 «Новый DBC-маршрут», the browser half (docs/implementation/line-A3.ru.md): RetryingCatalogClient
+// M-2 "A new DBC route", the browser half (docs/implementation/line-A3.md): RetryingCatalogClient
 // memoises a success, never a failure, retries on 2 → 5 → 15 → 60 s (the last pause repeating) for
 // six attempts, then waits for retry(); a 404 is an older gateway without the route — one more
 // attempt after 15 s. The clock and fetch are fakes, so nothing here waits or touches the network.

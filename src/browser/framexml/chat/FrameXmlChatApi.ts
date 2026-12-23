@@ -5,8 +5,8 @@
  * client functions. When this was written the world seam bound 17 of them (`SendChatMessage`,
  * `GetChatWindow*`, `TargetUnit`, …); every other name answered from the stub floor with nothing,
  * so measured on the live fixture `/dance`, `/wave`, `/roll`, `/invite Foo`, `/cast` and `/script`
- * sent nothing and printed nothing, `/join test` printed «Неправильное название канала» and `/who`
- * raised `chatframe.lua:1949` on the absent `WhoFrameEditBox`. This module is the chat half:
+ * sent nothing and printed nothing, `/join test` printed «Неправильное название канала» (invalid channel name) and
+ * `/who` raised `chatframe.lua:1949` on the absent `WhoFrameEditBox`. This module is the chat half:
  *
  * - {@link installFrameXmlChatApi} registers the chat and social functions those bodies call, each
  *   mapped onto a `WorldClient` method that already exists. It never takes a name the seam binding
@@ -203,7 +203,7 @@ function whoMask(value: string, nameOf: (id: number) => string): number {
  * `n-"name"` and `g-"guild"` are fields of their own; a level or `min-max` range is the level
  * filter; a race or class value is the packet's race or class mask; everything else is a free word,
  * which `WorldSession::HandleWhoOpcode` matches against a player's name, guild and zone name only
- * (MiscHandler.cpp:443-450). One bare word is a name, as the native `/who Имя` has it.
+ * (MiscHandler.cpp:443-450). One bare word is a name, as the native `/who Name` has it.
  *
  * The tags are GlobalStrings' `WHO_TAG_*`, which the client localises: enUS `n- g- z- r- c-`, ruRU
  * `и- g- з- р- к-` (GlobalStrings.lua:8941-8945). Stock builds its own queries from them — a bare
@@ -422,7 +422,7 @@ export function installFrameXmlChatApi(
       if (guid !== undefined) world.removeFromGroup(guid, text(reason).slice(0, 64));
       else deps.notice(typed ? `${typed} нет в вашей группе.` : "Укажите имя участника группы.");
     }),
-    // The player menu's «Покинуть группу» (UnitPopup.lua:1271-1272) is stock's only way out of a
+    // The player menu's «Покинуть группу» (leave party) (UnitPopup.lua:1271-1272) is stock's only way out of a
     // party, and it reached the stub floor: on 2026-09-28 a dungeon-finder group of four bots could
     // not be left. No `world.group` check here: the core reads nothing, decides who is leaving, and
     // cancels a pending invite the player leads with the same opcode (GroupHandler.cpp:396-422).
@@ -1162,12 +1162,12 @@ export function installFrameXmlStockChat(
   // The newest lines the native tab already held, bounded as the chat replay is (128).
   if (stopCombat) for (const entry of deps.combatHistory?.().slice(-128) ?? []) queue(entry);
 
-  // The typed text starts right after «Сказать:» through stock alone: ChatEdit_UpdateHeader ends
+  // The typed text starts right after «Сказать:» (say:) through stock alone: ChatEdit_UpdateHeader ends
   // with `SetTextInsets(15 + header:GetWidth(), 13, 0, 0)` (ChatFrame.lua:3627), which writes the
   // frame model the renderer pads the <input> with; an EditBox is LEFT-justified; and the header's
   // GetWidth answers the new text before it is painted. A ChatEdit_UpdateHeader post-hook here used
   // to write the same insets while SetTextInsets was a stub. Measured with and without it on the
-  // index.html route at 1920×919: «Сказать:» 63.95/13 and «Шепнуть Bob:» 91.45/13, LEFT, the typed
+  // index.html route at 1920×919: «Сказать:» 63.95/13 and «Шепнуть Bob:» (whisper) 91.45/13, LEFT, the typed
   // text's first pixel on the header's right edge (108.83 vs 108.84 px, 141.74 vs 141.74 px), and
   // screenshots equal within 1/255 (background dithering right of the text); the MPQ corpus in Node
   // agreed. So it was removed.

@@ -294,7 +294,7 @@ test("UseInventoryItem: the stock enchant takes a worn item, the repair cursor r
 
 test("SpellTargetItem walks the bags before the paper doll, matches a name prefix and passes broken items over", () => {
   withSeam(({ call, packets, world, state }) => {
-    // The linen stack becomes a second «Клинок» in the backpack.
+    // The linen stack becomes a second «Клинок» (blade) in the backpack.
     state.objects.get(LINEN).fields.set(offset("OBJECT_FIELD_ENTRY"), BLADE_ENTRY);
     const casts = () => packets(OPCODES.CMSG_CAST_SPELL).map((packet) => {
       const reader = new PacketReader(Uint8Array.from(packet.payload));

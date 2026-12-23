@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import test from "node:test";
 
-// The stock command table (WORK_PLAN 3.11 slice 0, М-A5-3): the generator's two parsers over a
+// The stock command table (WORK_PLAN 3.11 slice 0, M-A5-3): the generator's two parsers over a
 // hand-written sample in the client's formats, the tracked table against the client when one is
 // configured, and the defaults the stock rows of `input/StockActions.ts` ship.
 import {

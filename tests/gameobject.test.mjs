@@ -130,7 +130,7 @@ test("the spell that opens a lock is the one the server would accept", () => {
 test("casting at an object names it, and casting at a creature no longer names one", () => {
   const atUnit = buildCastSpell(2575, 1);
   const atObject = buildCastSpellOnGameObject(2575, 1, 0x40n);
-  // Byte 6 onward is the target mask: no unit flag since Ж0 (0 with no point to send, 0x40 —
+  // Byte 6 onward is the target mask: no unit flag since ZH-0 (0 with no point to send, 0x40 —
   // `TARGET_FLAG_DEST_LOCATION` — with one), 0x800 for a game object.
   assert.deepEqual([...atUnit.slice(6, 10)], [0, 0, 0, 0]);
   assert.deepEqual([...buildCastSpell(2575, 1, { x: 0, y: 0, z: 0 }).slice(6, 10)], [0x40, 0, 0, 0]);

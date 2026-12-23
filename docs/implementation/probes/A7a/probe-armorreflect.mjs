@@ -1,4 +1,4 @@
-// A7a 6.16е census (05.10): two-unit batches under item\ — what marks the env (reflection) layer:
+// A7a 6.16f census (05.10): two-unit batches under item\ — what marks the env (reflection) layer:
 // second-texture name, raw textureCoordCombos value of each unit (0xFFFF = −1), shaderId.
 import { family, inc, top, skinBatches, textureNames, lookup } from "./corpus.mjs";
 
@@ -17,7 +17,7 @@ export function createProbe() {
       const combos = lookup(model, 0x80), coords = lookup(model, 0x88);
       const names = textureNames(model);
       const batches = skinBatches(skin);
-      // −1 coord units anywhere (6.22 (г) context).
+      // −1 coord units anywhere (6.22 (d) context).
       for (const b of batches) for (let u = 0; u < Math.min(b.textureCount, 4); u++) if (coords[b.textureCoordComboIndex + u] === 0xffff) { t.allFamiliesCoordMinus1Units++; inc(coordMinus1ByFam, fam); }
       if (fam !== "item") return;
       t.itemModels++;
@@ -47,7 +47,7 @@ export function createProbe() {
       if (anyEnv) t.envByNameModels++;
     },
     report() {
-      console.log("== probe-armorreflect (6.16е)");
+      console.log("== probe-armorreflect (6.16f)");
       console.log(JSON.stringify(t));
       console.log("item two-unit second-texture stems:", top(stems, 12));
       console.log("env-named batches: coord combos", top(envCoord, 8), "| shaderId", top(envShader, 8));

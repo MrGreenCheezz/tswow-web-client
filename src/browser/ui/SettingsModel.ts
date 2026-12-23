@@ -32,8 +32,9 @@ export interface SettingDefinition {
   max?: number | undefined;
   step?: number | undefined;
   /**
-   * 26.10 (owner: «ползунки путают, особенно свет и качество, где 3 значение вообще путает»): what each step of a
-   * number that is really a choice is called, from `min` by `step`. The control shows the name, not the number.
+   * 26.10 (owner: "the sliders are confusing, especially light and quality, where the value 3 is confusing
+   * altogether"): what each step of a number that is really a choice is called, from `min` by `step`. The control shows
+   * the name, not the number.
    */
   labels?: readonly string[] | undefined;
   /** Which group the window draws it under. */
@@ -101,7 +102,7 @@ export const SETTING_DEFINITIONS: readonly SettingDefinition[] = [
     hint: "«Само»: в приложении — в отдельном потоке, в браузере — на странице. «Отдельный поток»: интерфейс не ждёт мир. «На странице»: всё в одном потоке. Действует после перезапуска.",
   },
   {
-    // 05.10-7.20: 3 is «сравнение» (LightingQuality.ts LIGHTING_QUALITY_COMPARISON) — after 2 so a saved
+    // 05.10-7.20: 3 is "comparison" («сравнение») (LightingQuality.ts LIGHTING_QUALITY_COMPARISON) — after 2 so a saved
     // 0, 1 or 2 keeps its meaning. The default is the highest quality, 2 (owner, 12.10, decision 0.4e).
     id: "lightingQuality", label: "Качество освещения", group: "Графика", kind: "number", fallback: 2,
     min: 0, max: 3, step: 1, labels: ["Как в оригинале", "Мягкое", "Полное", "Оригинал + тени"], // 26.10
@@ -172,7 +173,7 @@ export const SETTING_DEFINITIONS: readonly SettingDefinition[] = [
     hint: "Листья, цветы и трава слегка колышутся на ветру.",
   },
   // Wind, weather and ambient life (AtmosphereEffects.ts). None of these is in the original
-  // client; each is its own switch, the «Улучшенная графика» preset turns them all on and the
+  // client; each is its own switch, the "Enhanced graphics" («Улучшенная графика») preset turns them all on and the
   // comparison profile turns them all off.
   {
     id: "experimentalWindGusts", label: "Порывы ветра", group: "Эффекты", kind: "boolean", fallback: false,
@@ -200,13 +201,15 @@ export const SETTING_DEFINITIONS: readonly SettingDefinition[] = [
   },
   {
     // 15.11 (7.40, the owner's wish of 22.10): mist and air by the kind of place (ZoneAtmosphere.ts). Not Wow.exe's:
-    // drawn on the enhanced lighting levels only — on «Как в оригинале» and «Оригинал + тени» nothing of it exists.
-    // Off by default and outside the enhanced preset until the owner has judged it (follow-up of 15.11).
+    // drawn on the enhanced lighting levels only — on "As in the original" («Как в оригинале») and "Original + shadows"
+    // («Оригинал + тени») nothing of it exists. Off by default and outside the enhanced preset until the owner has
+    // judged it (follow-up of 15.11).
     id: "experimentalZoneAtmosphere", label: "Атмосфера зон", group: "Эффекты", kind: "boolean", fallback: false,
     hint: "Опыт: туман и воздух по месту — низкий туман в низинах и над водой болот, дымка над морем у побережья, вечерняя дымка и сильнее лучи в лесу, спёртый воздух и пыль в пещерах и шахтах, позёмка на снежных высотах. Только с улучшенным освещением.",
   },
   {
-    // 15.11 (7.40): one multiplier over «Атмосфера зон»; 100 is the tuned look, 0 leaves it on but invisible.
+    // 15.11 (7.40): one multiplier over "Zone atmosphere" («Атмосфера зон»); 100 is the tuned look, 0 leaves it on but
+    // invisible.
     id: "zoneAtmosphereStrength", label: "Сила атмосферы зон, %", group: "Эффекты", kind: "number", fallback: 100,
     min: 0, max: 200, step: 25,
     hint: "Насколько густы туман, дымка и позёмка «Атмосферы зон»: 100 — настроенный вид, 200 — вдвое гуще. Не действует, пока «Атмосфера зон» выключена.",
@@ -243,7 +246,7 @@ export const SETTING_DEFINITIONS: readonly SettingDefinition[] = [
     // cinematic slider that scales grade, bloom and haze along with them. A multiplier over that
     // ceiling on both shaft paths (the classic radial pass and CinematicPost's march); 100 is
     // exactly the look before the slider existed, and the leaf's own switch still decides whether
-    // the effect runs, so this reads nothing while «Солнечные лучи» is off.
+    // the effect runs, so this reads nothing while "Sun rays" («Солнечные лучи») is off.
     id: "godRayStrength", label: "Сила солнечных лучей, %", group: "Эффекты", kind: "number", fallback: 100,
     min: 25, max: 300, step: 25,
     hint: "Усиливает солнечные лучи поверх потолка качества освещения: 100 — нынешний вид, 300 — самые выраженные. Не действует, пока выключены «Солнечные лучи».",
@@ -299,8 +302,8 @@ export const SETTING_DEFINITIONS: readonly SettingDefinition[] = [
     hint: "Предметы обстановки и существа с более круглыми контурами и мягкой тенью в складках, скалы с настоящим рельефом. Посчитано заранее на сервере: геометрия та же, анимации те же, кадр почти не дороже. Применится после перезагрузки страницы.",
   },
   {
-    // Cinematic leaves of «Улучшенная графика» (CinematicPost.ts). The four post-process ones share
-    // the glow chain's capture and cost a full-screen pass or more, so they are off until the preset
+    // Cinematic leaves of "Enhanced graphics" («Улучшенная графика») (CinematicPost.ts). The four post-process ones
+    // share the glow chain's capture and cost a full-screen pass or more, so they are off until the preset
     // or the player turns them on; the two material ones are free and follow the water/wind leaves.
     id: "experimentalCinematicGrade", label: "Кинематографичная цветокоррекция", group: "Эффекты", kind: "boolean", fallback: false,
     hint: "Плёночная кривая, тёплые блики и прохладные тени по цветам зоны и времени суток: золотой закат, холодная ночь. Лёгкая виньетка и привыкание глаз при входе в помещение.",
@@ -342,7 +345,7 @@ export const SETTING_DEFINITIONS: readonly SettingDefinition[] = [
     hint: "Деревья, здания городов и крупные предметы отбрасывают солнечные тени до дальнего плана; вдали тени плавно исчезают. Требует качества освещения 1, 2 или 3 (сравнение) и добавляет работы видеокарте.",
   },
   {
-    // The original client's «Детализация ландшафта» (`environmentDetail`, 0.5–1.5 in steps of a
+    // The original client's «Детализация ландшафта» (environment detail) (`environmentDetail`, 0.5–1.5 in steps of a
     // quarter, VideoOptionsPanels.lua), in percent: a multiplier on how far M2 scenery is drawn,
     // each model to a distance scaled by its own size (WorldRenderer3D `environmentSceneryRange`).
     id: "objectDistance", label: "Дальность прорисовки объектов, %", group: "Графика", kind: "number", fallback: 100,
@@ -351,9 +354,10 @@ export const SETTING_DEFINITIONS: readonly SettingDefinition[] = [
     hint: "Как далеко видны деревья, кусты и другие объекты окружения; большие видны дальше мелких. 100 — дерево до 600 ярдов, 150 — до 750, 200 — до 1000 (дороже: больше объектов в кадре). Меньше — быстрее.",
   },
   {
-    // 11.11 (6.15): the original client's «Плотность частиц» (`particleDensity`, registered with default "1.0",
-    // its callback 0x0078d860 accepting 0.1–1.0; the stock slider 0.1–1.0 in steps of 0.1, VideoOptionsPanels.lua),
-    // in percent: every emitter's emission rate × it (EmitNewParticles 0x0097d8c0, Particles.ts `setParticleDensity`).
+    // 11.11 (6.15): the original client's «Плотность частиц» (particle density) (`particleDensity`, registered with
+    // default "1.0", its callback 0x0078d860 accepting 0.1–1.0; the stock slider 0.1–1.0 in steps of 0.1,
+    // VideoOptionsPanels.lua), in percent: every emitter's emission rate × it (EmitNewParticles 0x0097d8c0,
+    // Particles.ts `setParticleDensity`).
     id: "particleDensity", label: "Плотность частиц, %", group: "Графика", kind: "number", fallback: 100,
     min: 10, max: 100, step: 10,
     hint: "Сколько частиц выпускают эффекты заклинаний и окружения: 100 — как задумано, меньше — реже и быстрее.",
@@ -427,7 +431,7 @@ export const SETTING_DEFINITIONS: readonly SettingDefinition[] = [
     hint: "Движение мыши вверх наклоняет камеру вниз.",
   },
   {
-    // 5.14: deselectOnClick (the stock Controls panel's «Фиксация на цели» is its inverse, iop.xml).
+    // 5.14: deselectOnClick (the stock Controls panel's «Фиксация на цели» (target lock) is its inverse, iop.xml).
     id: "deselectOnClick", label: "Снимать цель щелчком по земле", group: "Игра", kind: "boolean", fallback: true,
     hint: "Выключено — щелчок по пустому месту цель не снимает; снять её можно клавишей Esc.",
   },
@@ -507,8 +511,8 @@ export const SETTING_DEFINITIONS: readonly SettingDefinition[] = [
     hint: "Книга показывает только старший ранг каждого заклинания. Галочка — в шапке книги.",
   },
   {
-    // The stock «Использовать менеджер экипировки» (InterfaceOptionsPanels.xml's Features panel,
-    // CVar equipmentManager): PaperDollFrame shows GearManagerToggleButton while it is on
+    // The stock «Использовать менеджер экипировки» (use the equipment manager) (InterfaceOptionsPanels.xml's Features
+    // panel, CVar equipmentManager): PaperDollFrame shows GearManagerToggleButton while it is on
     // (GearManagerDialog_OnEvent VARIABLES_LOADED). Off as the client ships it; drawn by the stock
     // Interface Options, which is the only thing that reads it, and persisted here so it survives a reload.
     id: "equipmentManager", label: "Менеджер экипировки", group: "Интерфейс", kind: "boolean",
@@ -579,7 +583,8 @@ export const SETTING_DEFINITIONS: readonly SettingDefinition[] = [
   },
   {
     // 5.05 (11.11): the client's autoDismount (registered at 0x0051da52 with "1", pointer 0x00bd08fc; the stock
-    // options' «Автоматически спешиваться»). 0x0071b0c0 reads it before a mounted cast dismounts (world/MountedCastRule.ts).
+    // options' «Автоматически спешиваться» (dismount automatically)). 0x0071b0c0 reads it before a mounted cast
+    // dismounts (world/MountedCastRule.ts).
     id: "autoDismount", label: "Автоматически спешиваться", group: "Игра", kind: "boolean", fallback: true,
     hint: "Включено — как в оригинале: заклинание верхом сначала снимает с коня. Выключено — заклинание верхом отклоняется.",
   },
@@ -655,8 +660,8 @@ export function defaultSettings(): SettingValues {
 }
 
 /**
- * 4.16 (11.11): service records «Сбросить настройки» keeps — they are not the player's options. Without
- * this the reset erased the one-time move's mark (`actionBarStockLayout`), and another browser repeated
+ * 4.16 (11.11): service records "Reset settings" («Сбросить настройки») keeps — they are not the player's options.
+ * Without this the reset erased the one-time move's mark (`actionBarStockLayout`), and another browser repeated
  * the move into slots the player had emptied since.
  */
 const KEPT_ON_RESET: readonly string[] = Object.freeze(["actionBarStockLayout"]);

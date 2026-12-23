@@ -7,8 +7,8 @@ import type { WorldObjectState } from "./WorldState.js";
  * a9-combat/e2.c).
  *
  * The CVar autoRangedCombat (registered with "1" at 0x0051dbd3, pointer 0x00bd091c; the stock Combat
- * panel's «Ближний/дальний бой») and the spellbook's one spell with SPELL_ATTR4 0x01000000 (0x00542030
- * writes it to 0x00be5d84; in the dataset that is Auto Shot 75 alone — the wand's Shoot 5019 has no such
+ * panel's «Ближний/дальний бой» (auto attack / auto shot)) and the spellbook's one spell with SPELL_ATTR4 0x01000000
+ * (0x00542030 writes it to 0x00be5d84; in the dataset that is Auto Shot 75 alone — the wand's Shoot 5019 has no such
  * bit) make an attack a mode rather than a swing:
  * * StartAttack 0x006e4950, with both: the mount rules read the spell's range (0x00802c30) instead of
  *   melee reach; when CanAttack (0x00729a70) refuses the unit, a running mode stops (0x006e1660);

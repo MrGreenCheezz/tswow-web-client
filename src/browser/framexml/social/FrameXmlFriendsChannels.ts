@@ -37,7 +37,7 @@ function shortChannelName(raw: string): string {
 }
 
 /**
- * The Chat tab row a typed channel names (`/roster Общий`, `/roster Общий - Элвиннский лес`,
+ * The Chat tab row a typed channel names (`/roster General`, `/roster General - Elwynn Forest`,
  * `/roster 2`), given the rows' display names in order: a number is the row's number, a name
  * matches a row's short name case-insensitively. Undefined when no row matches.
  */

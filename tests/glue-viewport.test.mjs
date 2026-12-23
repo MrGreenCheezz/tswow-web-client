@@ -70,7 +70,7 @@ test("the glue mode scrolls below 1024 units and is capped at 16:9", () => {
   // `GlueParent_OnLoad` refuses to lay itself out wider than 16:9 — it pillarboxes instead — so a
   // mode wider than that is not something the corpus has a layout for. The stage stops there and
   // the two scales part company, which is exactly what a monitor does with a narrower mode: the
-  // owner's «в оригинале растянуто».
+  // owner's "it is stretched in the original".
   //
   //  viewport      virtual width  scaleX     scaleY
   const matrix = [

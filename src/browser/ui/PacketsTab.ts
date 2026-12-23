@@ -1,7 +1,7 @@
 import type { PacketsView } from "./PacketsModel.js";
 
 /**
- * The «Пакеты» tab's four boxes, filled from a {@link PacketsView}.
+ * The "Packets" («Пакеты») tab's four boxes, filled from a {@link PacketsView}.
  *
  * The hosts are arguments rather than imports from `Dom.ts` on purpose: `Dom.ts` resolves 193
  * elements the moment it is loaded, so anything that imports it can only run inside the real page.

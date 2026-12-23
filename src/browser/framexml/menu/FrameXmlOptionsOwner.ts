@@ -69,7 +69,7 @@ export interface FrameXmlOptionsHost {
   /** Where the settings are kept, as the native window's footer says it. */
   storageNote(): string;
   /**
-   * Whether the native chat dock is on screen, so that its «Чат» settings do something. Absent: it
+   * Whether the native chat dock is on screen, so that its "Chat" («Чат») settings do something. Absent: it
    * is not (the stock chat is the chat).
    */
   nativeChat?(): boolean;
@@ -350,7 +350,7 @@ export async function loadFrameXmlOptionsChain(
 
 // ---- the gate ------------------------------------------------------------------------------------
 
-/** The three stock frames and their «Окей»/«Отмена» buttons, in the order the routes name them. */
+/** The three stock frames and their «Окей»/«Отмена» (okay/cancel) buttons, in the order the routes name them. */
 const WINDOW_FRAMES = [
   ["video", "VideoOptionsFrame"],
   ["audio", "AudioOptionsFrame"],
@@ -440,7 +440,8 @@ export interface FrameXmlLazyOptionsOwner extends FrameXmlOptionsOwner {
 }
 
 function showSource(window: FrameXmlOptionsWindow, fromGameMenu: boolean): string {
-  // 26.10: «webclient» (`/settings`, the native menu's «Настройки») is the graphics page in «Видео» now.
+  // 26.10: "webclient" (`/settings`, the native menu's "Settings" («Настройки»)) is the graphics page in «Видео»
+  // (video) now.
   const frame = window === "video" || window === "webclient" ? "VideoOptionsFrame"
     : window === "audio" ? "AudioOptionsFrame" : "InterfaceOptionsFrame";
   // GameMenuFrame's own buttons: ShowUIPanel, then the menu to return to (GameMenuFrame.xml:58-91).
@@ -480,7 +481,7 @@ export function createLazyFrameXmlOptionsOwner(
   };
   const show = (request: { readonly window: FrameXmlOptionsWindow; readonly fromGameMenu: boolean }): void => {
     wanted = undefined;
-    // 26.10: «webclient» is the graphics page in «Видео» (showSource).
+    // 26.10: "webclient" is the graphics page in «Видео» (video) (showSource).
     const target = request.window === "video" || request.window === "webclient" ? frames!.video
       : request.window === "audio" ? frames!.audio : frames!.interface;
     const errors = errorTotal(boot);

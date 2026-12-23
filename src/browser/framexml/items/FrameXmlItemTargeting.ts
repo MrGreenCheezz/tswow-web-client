@@ -86,7 +86,7 @@ function skippedByWalk(item: WorldObjectState): boolean {
 /**
  * The carried item `SpellTargetItem` names, found as Wow.exe 0x008007e0 finds it: a number by entry
  * (0x00754a20), a string holding `item:` by its link, anything else by name (0x00754af0 →
- * 0x00753b20) — case ignored and only as long as the argument: «льн» names «Льняная ткань»
+ * 0x00753b20) — case ignored and only as long as the argument: «льн» names «Льняная ткань» (Linen Cloth)
  * (0x0076ea40 compares the argument's UTF-8 character count, 0x0076eea0). The first match in the
  * client's walk wins (0x007546f0 with flags 0x247, order table 0x00a37b10): the backpack, then each
  * bag — the bag itself, then what it holds — then the keyring, then the worn items. Broken items

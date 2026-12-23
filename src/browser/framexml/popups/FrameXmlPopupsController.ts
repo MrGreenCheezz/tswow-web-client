@@ -19,10 +19,10 @@ export interface FrameXmlPopupsOwner {
   /**
    * Whether BattlefieldFrame — the only stock frame that shows CONFIRM_BATTLEFIELD_ENTRY (its
    * UPDATE_BATTLEFIELD_STATUS handler, BattlefieldFrame.lua:21/289) — is listening now. Without it
-   * the native «Войти в бой» row keeps the invitation even while the other dialogs are stock's.
+   * the native "Enter battle" («Войти в бой») row keeps the invitation even while the other dialogs are stock's.
    */
   battlefieldEntry?(): boolean;
-  /** The native «Разрушить»: the item onto the stock cursor, then DELETE_ITEM/DELETE_GOOD_ITEM asks. */
+  /** The native "Destroy" («Разрушить»): the item onto the stock cursor, then DELETE_ITEM/DELETE_GOOD_ITEM asks. */
   destroyItem?(bag: number, slot: number): boolean;
   /** An item on the stock cursor dropped outside every frame: DELETE_ITEM_CONFIRM, as the client. */
   dropCursorItem?(): boolean;
@@ -68,7 +68,7 @@ export function frameXmlPopupsTalentUiLoaded(): boolean | undefined {
 /**
  * Server questions the stock dialogs cannot ask honestly — CONFIRM_TALENT_WIPE while Blizzard_TalentUI
  * could not be loaded for UIParent's TalentFrame_LoadUI, INSTANCE_LOCK while the DungeonEncounter table
- * is unknown (its «Убито боссов: %d/%d» would be invented) — which the native prompts therefore keep
+ * is unknown (its «Убито боссов: %d/%d» (bosses killed) would be invented) — which the native prompts therefore keep
  * even while the stock owner is published. Keyed by the world's request object: a /reload or a remount
  * does not move a question between owners, and a new packet is a new question.
  */
@@ -105,7 +105,7 @@ export function frameXmlPopupsOwnBattlefieldEntry(): boolean {
 }
 
 /**
- * The native item menu's «Разрушить» asks here first: true when stock took it (the item is on the
+ * The native item menu's "Destroy" («Разрушить») asks here first: true when stock took it (the item is on the
  * stock cursor and DELETE_ITEM/DELETE_GOOD_ITEM is up), false to keep the native confirmation.
  */
 export function frameXmlPopupsDestroyItem(bag: number, slot: number): boolean {
@@ -132,7 +132,7 @@ export function frameXmlPopupsDropCursorItem(): boolean {
 export interface FrameXmlQuitIntent {
   /** The logout the server is counting was asked for by Quit(). */
   quitting(): boolean;
-  /** «Выйти сейчас»: leave for the login screen now. */
+  /** «Выйти сейчас» (exit now): leave for the login screen now. */
   forceQuit(): void;
 }
 

@@ -126,7 +126,7 @@ test("the professions window lists owned professions with an opener each", async
     const opener = rows[0].children.find((child) => child.tagName === "BUTTON");
     assert.equal(opener.textContent, "Открыть");
 
-    // The skills pane is repainted on every drained world frame; the «Открыть» button has to be
+    // The skills pane is repainted on every drained world frame; the "Open" («Открыть») button has to be
     // the same node across those repaints, or a click between pointer-down and pointer-up is lost.
     showProfessions();
     const firstSection = characterSkillsPane.children[0];

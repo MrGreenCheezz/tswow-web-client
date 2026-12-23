@@ -225,7 +225,7 @@ test("group, guild, friend and ignore calls take a name, a unit token or the tar
 test("the unit menus' LEAVE and PROMOTE, /promote and the instance-reset popup reach their packets", () => {
   // UnitPopup.lua:1272 `LeaveParty()`, :1248 `PromoteToLeader(unit, 1)`, ChatFrame.lua:1478
   // `PromoteToLeader(msg)`, StaticPopup.lua:418 `ResetInstances()`: all three answered from the stub
-  // floor before, so «Покинуть группу» closed its menu and sent nothing.
+  // floor before, so «Покинуть группу» (Leave Party) closed its menu and sent nothing.
   const world = fakeWorld();
   const { call, notices } = install(world);
   call("LeaveParty");
@@ -336,7 +336,7 @@ test("the who query language reaches CMSG_WHO's fields", () => {
   assert.deepEqual(frameXmlWhoRequest("Bob"), { name: "Bob" }, "one bare word is a name, as native /who has it");
   assert.deepEqual(frameXmlWhoRequest("80"), { levelMin: 80, levelMax: 80 });
   // A race or class is CMSG_WHO's mask, bit 1 << id as the core tests it (MiscHandler.cpp:403-411):
-  // its free words match only name, guild and zone (:443-450). Маг is class 8.
+  // its free words match only name, guild and zone (:443-450). «Маг» (Mage) is class 8.
   assert.deepEqual(frameXmlWhoRequest('z-"Элвиннский лес" c-Маг 70 - 80'),
     { levelMin: 70, levelMax: 80, classMask: 1 << 8, words: ["Элвиннский лес"] });
   assert.deepEqual(frameXmlWhoRequest("a b c d e"), { words: ["a", "b", "c", "d"] }, "four words at most");
@@ -875,7 +875,7 @@ test("legacy live world doubles without chatLog still attach, while channel chan
   events.emit("CHANNEL_CHANGED", { channel: "Общий" });
   assert.deepEqual(fired, [["UPDATE_CHAT_WINDOWS"]]);
   // A count or roster change leaves GetChatWindowChannels as it was: no second update, which
-  // would re-show «Общий» over a selected «Журнал боя».
+  // would re-show «Общий» (General) over a selected «Журнал боя» (Combat Log).
   world.channels.get("Общий").count = 2;
   events.emit("CHANNEL_CHANGED", { channel: "Общий" });
   assert.deepEqual(fired, [["UPDATE_CHAT_WINDOWS"]]);

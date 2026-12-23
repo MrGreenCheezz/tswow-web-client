@@ -37,7 +37,7 @@
  *   deliver a frame before the character's own allowance — while a stun must not reach UIParent's
  *   handler, which would close the bags at every stun.
  * * {@link frameXmlHasFullControl} — in control, not stunned, and moving the character itself rather
- *   than a vehicle or a possessed unit: the work plan's «страх, контроль, оглушение, подчинение» for
+ *   than a vehicle or a possessed unit: the work plan's "fear, control, stun, subjugation" for
  *   the menu rows (TradeHandler.cpp:648 refuses a trade in flight as well).
  *
  * wowee answers `HasFullControl` with a constant true («nothing here charms, fears or confuses

@@ -12,7 +12,7 @@ export interface PanelHost {
    *
    * Optional because nothing needed it until module windows: every built-in panel is built once
    * and hidden from then on, so the layout's list of windows only ever grew. A module window is
-   * rebuilt whenever its file changes (М6's hot reload polls every two seconds while the editor is
+   * rebuilt whenever its file changes (M-6's hot reload polls every two seconds while the editor is
    * open), and a layout that kept the discarded ones would grow a list, a resize handler's worth of
    * work and a `MutationObserver` per rebuild for as long as the session lasted.
    */

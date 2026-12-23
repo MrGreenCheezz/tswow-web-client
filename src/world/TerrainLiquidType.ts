@@ -1,5 +1,5 @@
 /**
- * 12.10 7.31: «зеленая скверна стала красной магмой» — which `LiquidType` row a terrain chunk's
+ * 12.10 7.31: "green fel has become red magma" — which `LiquidType` row a terrain chunk's
  * liquid is, where the map file and Wow.exe disagree.
  *
  * Outland's ADTs carry no MH2O at all: every one of its 386 tiles with liquid holds the old MCLQ

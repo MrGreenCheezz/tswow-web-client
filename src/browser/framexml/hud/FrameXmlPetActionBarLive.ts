@@ -177,7 +177,7 @@ export class FrameXmlPetActionBarLive implements FrameXmlPetActionBar {
    */
   wordCooldown(word: number): FrameXmlPetActionCooldown {
     const pump = this.#pump;
-    // 3.37(г): the page reads its spell as 0x005a80e0 does — a vehicle's slot states 8…15 too, which
+    // 3.37(d): the page reads its spell as 0x005a80e0 does — a vehicle's slot states 8…15 too, which
     // the pet bar's own word test turns away (the vehicle's sweeps on 121–126 never showed).
     const spellId = frameXmlPetWordSpell(word);
     if (!pump || spellId === 0) return FRAMEXML_PET_ACTION_IDLE_COOLDOWN;
@@ -257,7 +257,7 @@ export class FrameXmlPetActionBarLive implements FrameXmlPetActionBar {
    * The rows are SMSG_PET_SPELLS' spell list in the order the realm sent it — `PetSpellInitialize`
    * walks the pet's spell map and writes each learned spell with its ACT_* state — so a temporary
    * pet, whose packet has none, has no book. The tab is «Демон» for a demon (its creature template's
-   * type) and «Питомец» otherwise, including while the template has not been answered yet.
+   * type) and «Питомец» (pet) otherwise, including while the template has not been answered yet.
    */
   book(): FrameXmlPetBook | undefined {
     const bar = this.#bar();

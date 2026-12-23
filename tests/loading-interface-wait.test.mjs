@@ -1,4 +1,4 @@
-// Owner, 09.12 («Да, держать»): the curtain of a world entry waits for the stock interface, within a limit.
+// Owner, 09.12 ("Yes, hold it"): the curtain of a world entry waits for the stock interface, within a limit.
 import assert from "node:assert/strict";
 import test from "node:test";
 import { game } from "../dist/code/browser/game/Context.js";

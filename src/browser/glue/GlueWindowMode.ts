@@ -1,11 +1,12 @@
 import { isFullscreen, setFullscreen } from "../app/Fullscreen.js";
 
 /**
- * 10.28 (11.11): the login screen's «Оконный режим» (GlueXML VideoOptionsPanels.xml: `VideoOptionsResolutionPanelWindowed`,
- * `cvar = "gxWindow"`) is the page's full screen, as the world's check box is (FrameXmlSettingsCVar.ts): the glue
- * keeps its own CVar table, so the same live mapping is answered here — "1" in a window, "0" filling the screen. The
- * stock panel writes the value through `SetCVar` from its «Окей» (VideoOptionsPanel_Okay → the control's SetValue),
- * a click, which is the user gesture full screen needs; a write of the value it already has changes nothing.
+ * 10.28 (11.11): the login screen's «Оконный режим» (windowed mode) (GlueXML VideoOptionsPanels.xml:
+ * `VideoOptionsResolutionPanelWindowed`, `cvar = "gxWindow"`) is the page's full screen, as the world's check box is
+ * (FrameXmlSettingsCVar.ts): the glue keeps its own CVar table, so the same live mapping is answered here — "1" in a
+ * window, "0" filling the screen. The stock panel writes the value through `SetCVar` from its «Окей» (okay)
+ * (VideoOptionsPanel_Okay → the control's SetValue), a click, which is the user gesture full screen needs; a write of
+ * the value it already has changes nothing.
  */
 
 export function isGlueWindowCVar(name: string): boolean {

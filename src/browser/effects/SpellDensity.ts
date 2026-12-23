@@ -2,8 +2,8 @@ import type { WvmParticleEmitter } from "../models/Wvm.js";
 import { PARTICLE_FLAG_SPAWN_ON_GROUND, PARTICLE_FLAG_XY_QUAD } from "./Particles.js";
 
 /**
- * 26.10 (6.27, test version for the owner: «подумай как улучшить заклинания по визуалу и сделай тестовую версию»):
- * «Плотные эффекты заклинаний».
+ * 26.10 (6.27, test version for the owner: "think how to improve the look of spells and make a test version"):
+ * "Dense spell effects" («Плотные эффекты заклинаний»).
  *
  * A 2008 spell effect is a handful of large sprites a second: Seal of Righteousness's sparks, a Frostbolt's trail and
  * a Fireball's flame read as separate cards that pop in and out. This makes a spell's own emitters spawn

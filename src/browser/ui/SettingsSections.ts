@@ -18,7 +18,7 @@ export interface SettingSection {
 }
 
 /**
- * «Эффекты» holds some thirty switches. The sections follow what a player looks for: the light and
+ * "Effects" («Эффекты») holds some thirty switches. The sections follow what a player looks for: the light and
  * the air, the water, shadows and relief, and the weather with its wind and sounds.
  */
 export const SETTING_SECTIONS: Readonly<Partial<Record<SettingGroup, readonly SettingSection[]>>> = Object.freeze({

@@ -36,7 +36,7 @@ import { setProfessionWindows } from "./HtmlWindowHosts.js";
  * What the skills pane drew last, so an unchanged pane is not torn down every drained frame.
  *
  * `showWorldState` calls this for as long as packets keep arriving, and `replaceChildren` between a
- * player's pointer-down and pointer-up detaches the «Открыть» button that was pressed — the click
+ * player's pointer-down and pointer-up detaches the "Open" («Открыть») button that was pressed — the click
  * is then never dispatched and the profession never opens. The same guard covers the `<details>`
  * sections, whose open/closed state the player owns.
  */
@@ -253,7 +253,7 @@ function drawProfessionList(): void {
   }
   const professions = currentProfessions();
   // Rebuild the rows only when what they show changed. `refreshProfessionWindows` runs on every
-  // drained frame, and replacing the pressed «Открыть» button mid-click is what made the open
+  // drained frame, and replacing the pressed "Open" («Открыть») button mid-click is what made the open
   // silently do nothing. A world change invalidates outright, for the reason `skillsSignature` says.
   if (game.world !== professionListWorld) {
     professionListWorld = game.world;

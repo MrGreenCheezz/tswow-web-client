@@ -182,7 +182,7 @@ test("every native social entry point reaches the stock FriendsFrame first, and 
     social.openSocialPanel("ignore");
     social.openSocialPanel("who");
     assert.deepEqual(stock.calls.slice(-2), [["show", "ignore"], ["show", "who"]]);
-    // /gw and the native menu's «Гильдия».
+    // /gw and the native menu's "Guild" («Гильдия»).
     guild.openGuildWindow();
     assert.deepEqual(stock.calls.at(-1), ["show", "guild"]);
     assert.deepEqual(world.calls, [], "the stock Guild tab asks for its roster itself");
@@ -233,7 +233,7 @@ test("/roster and the native channel roster reach the stock Chat tab first, on t
   stock.selectChannel = function (name) { this.calls.push(["select", name]); return true; };
   const release = controller.publishFrameXmlFriends(stock);
   try {
-    // Chat.ts's `/roster стражи` and the native channel menu's roster entry.
+    // Chat.ts's `/roster стражи` ("guards") and the native channel menu's roster entry.
     roster.toggleChannelRoster("стражи");
     assert.deepEqual(stock.calls, [["show", "channel"], ["select", "стражи"]]);
     assert.equal(roster.channelRosterOpen(), false, "the native #channel-roster window stays closed");

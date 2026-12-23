@@ -6,7 +6,7 @@ import test from "node:test";
 // IsAttackSpell 0x00541420, IsConsumableSpell 0x005419f0, GetSpellCount 0x00540df0, IsAutoRepeatSpell 0x005415d0 — and
 // the item twins ItemHasRange 0x0051c870, IsHelpfulItem 0x005171f0, IsHarmfulItem 0x005172e0
 // (src/browser/framexml/spells/FrameXmlSpellQueries.ts, FrameXmlRangeQueries.ts). The spell rows are this dataset's
-// (/dbc/spells?v=23, the columns the questions read); item 118 «Малое лечебное зелье» with its on-use spell 439 as
+// (/dbc/spells?v=23, the columns the questions read); item 118 «Малое лечебное зелье» (Minor Healing Potion) with its on-use spell 439 as
 // tests/framexml-item.test.mjs has it.
 
 const { LiveWorldSeam } = await import("../dist/code/browser/framexml/runtime/LiveWorldSeam.js");

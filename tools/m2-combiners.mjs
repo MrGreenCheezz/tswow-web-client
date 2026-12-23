@@ -21,7 +21,7 @@
 // batch's shader id, texture count, texture combo and transform combo, chained; the same pass also
 // fuses an opaque batch with a following one-texture sphere-mapped layer into the 0x8000 effects)
 // is **not** emulated: the 05.10 census found it changes 4 batches in one model (`kiljaeden.m2`,
-// transform combo only). Recorded in docs/implementation/line-A7a.ru.md, 6.22.
+// transform combo only). Recorded in docs/implementation/line-A7a.md, 6.22.
 
 /** `texture_combiner_combos` operations, in the order the client's table uses them. */
 export const COMBINER_OPS = ["Opaque", "Mod", "Decal", "Add", "Mod2x", "Fade", "Mod2xNA", "AddNA"];

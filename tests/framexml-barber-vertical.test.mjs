@@ -133,7 +133,7 @@ test("the selectors price the look with the core's formula and the haircut sends
     lua(boot, "BarberShopFrameSelector3Next:Click() BarberShopFrameSelector4Prev:Click()", 0);
     assert.deepEqual(lua(boot, "return GetBarberShopTotalCost()"), [Math.trunc(base * 0.5 + base * 0.75 + base * 0.75)]);
     lua(boot, "BarberShopFrameOkayButton:Click()", 0);
-    // Horns 744 (current), colour 1, facial «Коса» 757, fur 1122 (data 2).
+    // Horns 744 (current), colour 1, facial «Коса» (braid) 757, fur 1122 (data 2).
     assert.deepEqual(world.applied, [[744, 1, 757, 1122]]);
     world.answer(0);
     seam.barber.tick();

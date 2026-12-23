@@ -80,9 +80,9 @@ export const FRAMEXML_GAME_MENU_EXTRAS: readonly FrameXmlGameMenuExtra[] = Objec
 ]);
 
 /**
- * The extras this page shows: «Диагностика» and «GM-консоль» only with the developer flag (WORK_PLAN 4.11,
- * DeveloperMode.ts) — without it the button is never created, so the menu keeps the stock height plus
- * the one extra. The install and the gate read the same list.
+ * The extras this page shows: "Diagnostics" («Диагностика») and "GM console" («GM-консоль») only with the developer
+ * flag (WORK_PLAN 4.11, DeveloperMode.ts) — without it the button is never created, so the menu keeps the stock height
+ * plus the one extra. The install and the gate read the same list.
  */
 export function frameXmlGameMenuExtras(developer: boolean = developerMode()): readonly FrameXmlGameMenuExtra[] {
   return developer ? FRAMEXML_GAME_MENU_EXTRAS

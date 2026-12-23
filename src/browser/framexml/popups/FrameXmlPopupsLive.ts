@@ -50,7 +50,7 @@ export function frameXmlLiveDungeonEncounters(mapId: number, difficulty: number)
 
 /** The popup model's context over a live world. */
 export function frameXmlPopupsLiveContext(host: FrameXmlPopupsLiveHost): FrameXmlPopupsContext {
-  // 2.09: the boss table INSTANCE_LOCK's «Убито боссов: %d/%d» counts against, asked once per world
+  // 2.09: the boss table INSTANCE_LOCK's «Убито боссов: %d/%d» (bosses killed) counts against, asked once per world
   // mount (a cycle that gave up starts again here) so it is in hand before a lock question arrives.
   dungeonEncounterClient(game.gatewayOrigin)?.retry();
   return {

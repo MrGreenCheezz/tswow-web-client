@@ -121,5 +121,5 @@ test("toggle without a channel and without an active tab says how to open it", a
   const roster = await isolatedRoster({ world }, { systemLine: (text) => lines.push(text) });
   roster.toggleChannelRoster();
   assert.equal(roster.channelRosterOpen(), false);
-  assert.ok(lines.some((line) => line.includes("/roster")), "usage hints at /roster Название");
+  assert.ok(lines.some((line) => line.includes("/roster")), "usage hints at /roster «Название» (name)");
 });

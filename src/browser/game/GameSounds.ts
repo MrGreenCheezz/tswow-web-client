@@ -20,7 +20,7 @@ import type { SoundChannel } from "../sound/Sound.js";
  * reach for first — `InterfaceError`, `igMapOpen`, `PickUpGold`, `PutDownGold` — are not in this
  * client's table at all, so what is here is what was actually found in it.
  *
- * Н1а vendored `UISoundLookups` and `SoundIndex.named` falls back to it, which brings two of those
+ * N-1a vendored `UISoundLookups` and `SoundIndex.named` falls back to it, which brings two of those
  * four within reach under the client's own spelling: `CURSORGRABOBJECT` (902,
  * `uSpellIconPickup.wav`) and `CURSORDROPOBJECT` (903, `uSpellIconDrop.wav`), the noises of taking
  * something onto the cursor and putting it down. They are deliberately not listed here yet. A name

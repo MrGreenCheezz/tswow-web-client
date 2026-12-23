@@ -134,7 +134,7 @@ export interface GmQuickGroup {
   readonly actions?: readonly GmAction[];
 }
 
-/** The «Быстрые» tab. Switches get both halves, because the server never says which state a cheat is in. */
+/** The "Quick" («Быстрые») tab. Switches get both halves, because the server never says which state a cheat is in. */
 export const GM_QUICK_GROUPS: readonly GmQuickGroup[] = Object.freeze([
   {
     title: "Режим ГМ",
@@ -191,7 +191,7 @@ export const GM_QUICK_GROUPS: readonly GmQuickGroup[] = Object.freeze([
   },
 ]);
 
-/** The «Цель» tab's buttons: all act on the selected unit (yourself when nothing is selected). */
+/** The "Target" («Цель») tab's buttons: all act on the selected unit (yourself when nothing is selected). */
 export const GM_TARGET_ACTIONS: readonly GmAction[] = Object.freeze([
   { label: "Инфо NPC", command: ".npc info" }, // cs_npc.cpp
   { label: "Убить", command: ".die" }, // cs_misc.cpp HandleDieCommand

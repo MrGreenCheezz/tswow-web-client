@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 // Settings.ts's side of the stock options frames: the audio switches the stock Sound panel writes,
-// the route `/settings` and the native menu's «Настройки» ask first, and the presets the «WebClient»
+// the route `/settings` and the native menu's "Settings" («Настройки») ask first, and the presets the "WebClient"
 // category shares with the native window's footer.
 
 // Settings.ts reaches the page through its imports (Dom.ts resolves handles at import time); the
@@ -91,7 +91,7 @@ test("the audio switches silence their channel at its own slider, and ambience h
     assert.equal(calls.get("ambience"), 0.25, "no longer the music slider's value");
     settingsStore.set({ ...settingsStore.value, soundEnabled: false, musicEnabled: false });
     applySoundVolumes();
-    assert.equal(calls.get("master"), 0, "«Включить звук» off is silence");
+    assert.equal(calls.get("master"), 0, "«Включить звук» (Enable Sound) off is silence");
     assert.equal(calls.get("music"), 0);
     assert.equal(calls.get("effects"), 1, "a channel left on keeps its level");
     settingsStore.set({ ...settingsStore.value, soundEnabled: true, soundEffectsEnabled: false, ambienceEnabled: false });
@@ -114,7 +114,7 @@ test("the presets are the native footer's own profiles, through the one store", 
   settingsStore.set(defaultSettings());
 });
 
-test("/settings and «Настройки» open the stock category once published; the settings route counts and closes it", () => {
+test("/settings and 'Settings' («Настройки») open the stock category once published; the settings route counts and closes it", () => {
   const calls = [];
   let open = false;
   const cleanup = controller.publishFrameXmlOptions({

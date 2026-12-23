@@ -9,7 +9,7 @@ import ts from "typescript";
  * client not to toggle off a spell that already runs: an Auto Shot that repeats keeps repeating instead of
  * being cancelled by every press of a macro that also casts something else. This client's /cast
  * (ui/CombatCommands.ts, the native path and the stock CastSpellByName both) looked the name up with the
- * "!" in it — «заклинание не найдено» — so the macro did nothing at all. The autoRangedCombat controller,
+ * "!" in it — "spell not found" («заклинание не найдено») — so the macro did nothing at all. The autoRangedCombat controller,
  * on by default since L18, wants the same shot: with "!" a press never cancels it.
  *
  * CombatCommands is transpiled from its source with its page-bound imports replaced, as

@@ -186,7 +186,7 @@ export function showGuildBank(): void {
       itemName,
       (itemId) => world.itemTemplate(itemId)?.quality ?? client?.get(itemId)?.quality,
       (itemId, count) => () => itemTooltipFor(itemId, { count, footer: ["Нажмите для действий"] })));
-    // Names for anything the client has not seen before, so the tooltips stop saying «Предмет N».
+    // Names for anything the client has not seen before, so the tooltips stop saying «Предмет N» (item N).
     const wanted = (world.guildBank?.items ?? []).map((item) => item.itemId).filter((id) => id > 0 && !client?.get(id));
     if (client && wanted.length > 0) {
       void client.load(wanted).then((changed) => { if (changed && game.itemMetadata === client) showGuildBank(); }).catch(() => {});

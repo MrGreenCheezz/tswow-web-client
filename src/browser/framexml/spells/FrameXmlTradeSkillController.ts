@@ -3,7 +3,7 @@
  * windows (`ui/Professions.ts`).
  *
  * Every route into a profession — the opener spell from either spellbook or an action button, the
- * native skills pane's «Открыть», the profession list — ends in `openProfession`, which asks here
+ * native skills pane's "Open" («Открыть»), the profession list — ends in `openProfession`, which asks here
  * first. Every answer is false while nothing is published (or the owner declines a line), which
  * leaves the native craft window in charge.
  */

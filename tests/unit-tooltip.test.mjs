@@ -21,7 +21,7 @@ const STRINGS = {
 };
 setStringSource((key) => STRINGS[key]);
 
-// L1 (3.23): type 1 reads CreatureType.dbc's «Животное» (tests/creature-type-names), not «Зверь».
+// L1 (3.23): type 1 reads CreatureType.dbc's «Животное» (Beast, tests/creature-type-names), not «Зверь» (its other word).
 const base = {
   name: "Кабан", isPlayer: false, level: 5, playerLevel: 10, dead: false, reaction: REACTION_HOSTILE,
   canAttack: true, pvpFlagged: false, pvpLine: false, creatureType: 1, rank: 0, boss: false,

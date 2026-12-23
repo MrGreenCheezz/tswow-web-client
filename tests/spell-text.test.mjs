@@ -40,7 +40,7 @@ function spell(fields = {}) {
   };
 }
 
-test("Ж3.1 an effect's number is the roll, not the number in the table", () => {
+test("ZH-3.1 an effect's number is the roll, not the number in the table", () => {
   // Fireball rank 1 stores 13 and 9 and reads 14 to 22 on the real tooltip: an effect gives
   // `EffectBasePoints + 1` through `EffectBasePoints + EffectDieSides`. Printing the stored number
   // would be off by one on every spell in the game and wrong by nine on this one.
@@ -55,7 +55,7 @@ test("Ж3.1 an effect's number is the roll, not the number in the table", () => 
   assert.deepEqual(effectRange(spell({ effectBasePoints: [-51, 0, 0] }), 0), { min: 50, max: 50 });
 });
 
-test("Ж3.2 the markers a description is made of are filled in", () => {
+test("ZH-3.2 the markers a description is made of are filled in", () => {
   const frostbolt = spell({ effectBasePoints: [999, 0, 0], effectDieSides: [1, 0, 0] });
   assert.equal(
     formatSpellDescription("Наносит противнику $s1 ед. урона от магии льда.", frostbolt),
@@ -70,7 +70,7 @@ test("Ж3.2 the markers a description is made of are filled in", () => {
   assert.equal(formatSpellDescription("$s2 ед. урона", immolate), "8 ед. урона");
 });
 
-test("Ж3.2 a periodic effect adds up over its own duration", () => {
+test("ZH-3.2 a periodic effect adds up over its own duration", () => {
   // Corruption rank 1: ten a tick, every three seconds, for twelve — which is 40, and is what the
   // real tooltip says. This is the only marker that needs two other columns to answer.
   const corruption = spell({
@@ -87,11 +87,11 @@ test("Ж3.2 a periodic effect adds up over its own duration", () => {
   assert.equal(effectTicks(spell({ duration: 5000 }), 0), 1);
 });
 
-test("Ж3.2 a duration is written in the client's own words", withGlobalStrings, () => {
+test("ZH-3.2 a duration is written in the client's own words", withGlobalStrings, () => {
   assert.equal(formatDuration(0), "");
   assert.equal(formatDuration(3000), "3 сек");
   // 12.10: not whole in its unit, Wow.exe writes SPELL_DURATION_<unit>'s `%.2f` (0x0061aee0) — the
-  // «2.50 сек» and «1.50 мин» of the real tooltips, not a rounded «3 сек» or «90 сек».
+  // «2.50 сек» (sec) and «1.50 мин» (min) of the real tooltips, not a rounded «3 сек» or «90 сек».
   assert.equal(formatDuration(2500), "2.50 сек");
   assert.equal(formatDuration(60_000), "1 мин");
   assert.equal(formatDuration(90_000), "1.50 мин");
@@ -114,7 +114,7 @@ const floatWord = (value) => {
   return view.getUint32(0, true);
 };
 
-test("Ж3.2 braces are arithmetic, over the names Wow.exe's table has", () => {
+test("ZH-3.2 braces are arithmetic, over the names Wow.exe's table has", () => {
   const numbers = spell({ effectBasePoints: [9, 0, 0], effectDieSides: [1, 0, 0] });
   const live = { player: player() };
   assert.equal(formatSpellDescription("${$m1*3}", numbers, live), "30");
@@ -125,7 +125,7 @@ test("Ж3.2 braces are arithmetic, over the names Wow.exe's table has", () => {
   assert.equal(formatSpellDescription("${$42208m1*8}", numbers, live), "$");
 });
 
-test("Ж3.2 WotLK named formulas and cross-spell durations are resolved", () => {
+test("ZH-3.2 WotLK named formulas and cross-spell durations are resolved", () => {
   // Exact ruRU Spell.dbc text for Seal of Righteousness base row 21084. `$21084d` is a real
   // self-reference here, while MWS/AP/SPH are the player's own update fields.
   const seal = spell({ id: 21084, duration: 1_800_000, maxDuration: 1_800_000 });
@@ -153,7 +153,7 @@ test("Ж3.2 WotLK named formulas and cross-spell durations are resolved", () => 
   assert.equal(formatSpellDescription("Урон: $1{1}", seal, { player: paladin }), "Урон: ${1}");
 });
 
-test("Ж3.2 SpellDescriptionVariables named formulas strip their authored braces", () => {
+test("ZH-3.2 SpellDescriptionVariables named formulas strip their authored braces", () => {
   const spell136 = spell({ id: 136, effectBasePoints: [9, 0, 0], effectDieSides: [1, 0, 0],
     descriptionVariables: "$total=${$m1*5}" });
   assert.equal(formatSpellDescription("Урон: $<total>", spell136, { player: player() }), "Урон: 50");
@@ -167,7 +167,7 @@ test("12.10 without an active player every name in a block reads 0, as 0x005782d
   assert.equal(formatSpellDescription("${$<talentBonus>+2} / $<talentBonus>", seal), "2 / $<talentBonus>");
 });
 
-test("Ж3.2 attack-power operands include signed modifiers and the float multiplier", () => {
+test("ZH-3.2 attack-power operands include signed modifiers and the float multiplier", () => {
   const bits = new ArrayBuffer(4);
   new DataView(bits).setFloat32(0, 0.5, true);
   const object = { fields: new Map([
@@ -178,7 +178,7 @@ test("Ж3.2 attack-power operands include signed modifiers and the float multipl
   assert.equal(attackPower(object), 165, "(100 - 20 + 30) * (1 + 0.5)");
 });
 
-test("Ж3.2 what Wow.exe's writer cannot answer, it writes as the client does", () => {
+test("ZH-3.2 what Wow.exe's writer cannot answer, it writes as the client does", () => {
   const plain = spell();
   // 12.10: a row the client lacks: 0x00579e50 fails after reading the id, and 0x0057aaf0 writes `$`
   // and goes on from the letter — «$s1» is what the original tooltip shows for such a row.
@@ -193,7 +193,7 @@ test("Ж3.2 what Wow.exe's writer cannot answer, it writes as the client does", 
   assert.equal(formatSpellDescription("$s1 урона", undefined), "$s1 урона");
 });
 
-test("Ж3.2 a block is worked out whole, its `$<name>` included", () => {
+test("ZH-3.2 a block is worked out whole, its `$<name>` included", () => {
   // Frostbolt's `${$m2*$<mult>}`, its SpellDescriptionVariables row #167 cut down to one rank of each
   // talent: no talent known, both factors 1.
   const frostbolt = spell({
@@ -209,7 +209,7 @@ test("Ж3.2 a block is worked out whole, its `$<name>` included", () => {
     "наносящую 19 ед. и снижающую скорость на 40% на 5 сек.");
 });
 
-test("Ж3.2 `$b1` is not a line break, and neither is `$b`", () => {
+test("ZH-3.2 `$b1` is not a line break, and neither is `$b`", () => {
   // `$b<n>` is the points an effect gains per combo point, which is what Eviscerate's five lines
   // are built out of. 12.10: so is `$b` alone — 0x00579e50's `b` case writes EffectPointsPerCombo
   // of the first effect, truncated; it is never a line break in a spell description.
@@ -220,7 +220,7 @@ test("Ж3.2 `$b1` is not a line break, and neither is `$b`", () => {
   assert.equal(formatSpellDescription("первая$bвторая", eviscerate), "первая6вторая");
 });
 
-test("Ж3.2 the plural", () => {
+test("ZH-3.2 the plural", () => {
   const one = spell({ effectBasePoints: [0, 0, 0], effectDieSides: [1, 0, 0] });
   const many = spell({ effectBasePoints: [4, 0, 0], effectDieSides: [1, 0, 0] });
   assert.equal(formatSpellDescription("$s1 $lсекунду:секунд;", one), "1 секунду");
@@ -235,7 +235,7 @@ const HUNTER = {
 };
 const HUNTRESS = { ...HUNTER, name: "Сильвана", gender: 1, declined: undefined };
 
-test("Ж3.3 a greeting is written for whoever is reading it", () => {
+test("ZH-3.3 a greeting is written for whoever is reading it", () => {
   // Two markers of a dozen were read before this: the name and the line break. In the base world
   // dump the ones that were not are 1,646 occurrences in `npc_text` alone.
   assert.equal(formatNpcText("Приветствую, $N.", HUNTER), "Приветствую, Тралл.");
@@ -243,7 +243,7 @@ test("Ж3.3 a greeting is written for whoever is reading it", () => {
   assert.equal(formatNpcText("первая$bвторая", HUNTER), "первая\nвторая");
 });
 
-test("Ж3.3 the gender marker takes the segment that fits, in both of its spellings", () => {
+test("ZH-3.3 the gender marker takes the segment that fits, in both of its spellings", () => {
   assert.equal(formatNpcText("Слушай, $gдруг:подруга;.", HUNTER), "Слушай, друг.");
   assert.equal(formatNpcText("Слушай, $gдруг:подруга;.", HUNTRESS), "Слушай, подруга.");
   // The dump's spacing is not tidy — `$g lad : lass;` is a real row — so the segments are trimmed.
@@ -252,7 +252,7 @@ test("Ж3.3 the gender marker takes the segment that fits, in both of its spelli
   assert.equal(formatNpcText("$gдоблестный:доблестная:c;", HUNTRESS), "доблестная");
 });
 
-test("Ж3.3 a declension uses the name query's own cases, and nothing else", () => {
+test("ZH-3.3 a declension uses the name query's own cases, and nothing else", () => {
   // Case 2 is the dative, which the name query carries when the player filled it in.
   assert.equal(formatNpcText("Отдай это |3-2($N).", HUNTER), "Отдай это Траллу.");
   // A player who never filled them in keeps the nominative, exactly as the original client does.
@@ -261,7 +261,7 @@ test("Ж3.3 a declension uses the name query's own cases, and nothing else", () 
   assert.equal(formatNpcText("Слышишь зов охоты, |3-6($c)?", HUNTER), "Слышишь зов охоты, Охотник?");
 });
 
-test("Ж3.3 the escapes that are not substitutions come out", () => {
+test("ZH-3.3 the escapes that are not substitutions come out", () => {
   assert.equal(formatNpcText("|cff00ff00зелёный|r текст", HUNTER), "зелёный текст");
   assert.equal(formatNpcText("Принеси |Hitem:2589:0:0|hПолотно|h мне.", HUNTER), "Принеси Полотно мне.");
   // And a marker nothing here understands stays visible rather than leaving a hole.

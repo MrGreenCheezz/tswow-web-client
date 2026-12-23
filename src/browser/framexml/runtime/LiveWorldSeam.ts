@@ -985,7 +985,7 @@ export class LiveWorldSeam implements FrameXmlWorldSeam {
   /**
    * The mount builds this seam without `locale` (it hands `clientLocale()` only to FrameXmlBoot),
    * so the fallback is the same configured client locale rather than a fixed ruRU: an enUS client
-   * must hear «Common», not «всеобщий», and GetDefaultLanguage must match its own chat lines.
+   * must hear "Common", not «всеобщий», and GetDefaultLanguage must match its own chat lines.
    */
   get locale(): string { return this.#context.locale ?? clientLocale(); }
   #pump: FrameXmlSeamPump | undefined;
@@ -1254,7 +1254,7 @@ export class LiveWorldSeam implements FrameXmlWorldSeam {
       playerLevel: () => this.unitLevel("player") ?? 0,
       spellName: (id) => context.spell(id)?.name,
       // DELETE_ITEM_CONFIRM names the stock cursor's item as #itemLink does (the realm's template,
-      // else the client metadata); the native «Разрушить» picks a bag item up onto the same cursor,
+      // else the client metadata); the native "Destroy" («Разрушить») picks a bag item up onto the same cursor,
       // unless the letter or the trade holds it (pickupContainerItem's rule).
       cursorItem: () => {
         const source = this.#cursorSource();
@@ -1883,7 +1883,7 @@ export class LiveWorldSeam implements FrameXmlWorldSeam {
     this.#pump = pump;
     // 3.43 (15.11): macro and item buttons for the multi-cast cost (0x005a8c30, ui/SpellTextActionSpell.ts).
     this.#unsubscribe.push(installSpellTextActionSpell((wire) => this.#costActionSpell(wire)));
-    // A new FrameXML load starts from the dock's default selection, «Общий».
+    // A new FrameXML load starts from the dock's default selection, «Общий» (general).
     this.#chatWindowShown.clear();
     this.chatWindows.reset();
     // The chat cache's colours before anything can print a line (FrameXmlChatColors.ts).
@@ -3124,9 +3124,9 @@ export class LiveWorldSeam implements FrameXmlWorldSeam {
    * its own notice is filtered against.
    *
    * A join that replaced the zone channel of the same id (`ChannelNotify.replacedChannel`) is the
-   * client's `YOU_CHANGED` («Смена канала: [1. Общий: Западный край]», GlobalStrings.lua:1611).
-   * Its id and number are the old channel's; the list is re-read ahead of it only when the name
-   * stock lists has changed (`#chatWindowsUpdated`).
+   * client's `YOU_CHANGED` («Смена канала: [1. Общий: Западный край]», changed channel: [1. General: Westfall],
+   * GlobalStrings.lua:1611). Its id and number are the old channel's; the list is re-read ahead of it only when the
+   * name stock lists has changed (`#chatWindowsUpdated`).
    *
    * False — and the caller writes the native system line as before — when stock has no sentence
    * for the code, or the notice is about a channel the player is not in: stock shows a channel
@@ -3200,15 +3200,15 @@ export class LiveWorldSeam implements FrameXmlWorldSeam {
    * ChatFrame.lua:2506-2508), while nothing in stock re-hides the dock's unselected frames
    * afterwards. The client itself raises this event only when chat settings load, so window 1's
    * `shown` is the chat cache's flag ChatFrame1 wrote from its own OnShow/OnHide
-   * ({@link frameXmlGeneralWindowInfo}): with «Журнал боя» selected it is false and the update only
+   * ({@link frameXmlGeneralWindowInfo}): with «Журнал боя» (combat log) selected it is false and the update only
    * re-reads the lists. Before that, measured on the stock corpus, one update left ChatFrame1 and
-   * ChatFrame2 both shown until «Общий» was clicked. A member count or a roster, which change
+   * ChatFrame2 both shown until «Общий» (general) was clicked. A member count or a roster, which change
    * nothing stock reads, still raise nothing.
    *
    * A zone channel swapped in its slot still does when its name changes, as the dataset's
-   * «Общий: %s» does (ChatChannels.dbc): stock matches a channel only while the incoming «N. name»
-   * is longer than the listed name (ChatFrame.lua:2708), so a stale «Общий: Элвиннский лес» on the
-   * list would swallow every line of a shorter «Общий: Даларан».
+   * «Общий: %s» (General) does (ChatChannels.dbc): stock matches a channel only while the incoming "N. name"
+   * is longer than the listed name (ChatFrame.lua:2708), so a stale «Общий: Элвиннский лес» (General: Elwynn Forest) on
+   * the list would swallow every line of a shorter «Общий: Даларан».
    */
   #chatWindowsUpdated(pump: FrameXmlSeamPump, force = false): void {
     const signature = JSON.stringify(this.chatWindowChannels(1));
@@ -3402,7 +3402,7 @@ export class LiveWorldSeam implements FrameXmlWorldSeam {
       .sort(([left], [right]) => left - right)
       .map(([spellId, snapshot]) => `${spellId}:${snapshot.startedAt}:${snapshot.duration}:${snapshot.endsAt}`)
       .join(",");
-    // 3.37(а): the book greys a held spell too (`GetSpellCooldown` 0,0,0 with the spell refused), so
+    // 3.37(a): the book greys a held spell too (`GetSpellCooldown` 0,0,0 with the spell refused), so
     // a hold's release repaints it even when no timer starts.
     const holds = world.cooldownHolds;
     if (!holds || holds.size === 0) return timers;
@@ -3787,14 +3787,14 @@ export class LiveWorldSeam implements FrameXmlWorldSeam {
     const now = this.#context.monotonic();
     let signature = "";
     for (const button of world.actionButtons) {
-      // 3.37(в): an item slot runs on its use spell's timer (`#itemCooldown`), under the same rule.
+      // 3.37(c): an item slot runs on its use spell's timer (`#itemCooldown`), under the same rule.
       const template = button.type === ACTION_BUTTON_ITEM ? this.#itemTemplate(world, button.action) : undefined;
       const spellId = button.type === ACTION_BUTTON_SPELL ? button.action
         : button.type === ACTION_BUTTON_ITEM ? itemUseSpellId(template) : undefined;
       if (spellId === undefined) continue;
       // 3.39 (12.10): an item slot is asked under the item's own category (`#itemCooldown`).
       const category = template === undefined ? undefined : itemUseSpellCategory(template, spellId);
-      // 3.37(а): a hold is no timer, yet its release is an edge: the icon greyed by `IsUsableAction`
+      // 3.37(a): a hold is no timer, yet its release is an edge: the icon greyed by `IsUsableAction`
       // comes back only on ACTIONBAR_UPDATE_USABLE, and a release may start no timer at all. 3.39 (12.10):
       // an item slot's too (a potion drunk in combat).
       if (world.isSpellOnHold?.(spellId, category)) {
@@ -6935,7 +6935,8 @@ export class LiveWorldSeam implements FrameXmlWorldSeam {
   /** `UnitReaction`'s stock index from the FactionTemplate relation this seam already resolves. */
   unitReaction(left: string, right: string): number | undefined {
     // 3.12 (13.10): a unit's view of the player is its ReputationRank + 1 (0x0060d280 → 0x007251c0), so a
-    // reputation faction reads «Уважение»… in the colour-blind line, not only 2/4/5 (game/UnitStandingRank.ts).
+    // reputation faction reads «Уважение» (honored)… in the colour-blind line, not only 2/4/5
+    // (game/UnitStandingRank.ts).
     const viewer = this.#context.unitRankToPlayer ? this.#unit(left) : undefined;
     if (viewer && viewer.guid !== this.#selfGuid() && this.#unit(right)?.guid === this.#selfGuid()) {
       const rank = this.#context.unitRankToPlayer!(viewer);
@@ -8050,7 +8051,7 @@ export class LiveWorldSeam implements FrameXmlWorldSeam {
   }
 
   unitPvpName(unit: string): string | undefined {
-    // The worn title around the name («Рядовой Игрок»), from any player object's public
+    // The worn title around the name («Рядовой Игрок», Private Player), from any player object's public
     // PLAYER_CHOSEN_TITLE and sex byte; the bare name until the CharTitles catalog lands, and for
     // anything that is not a player. Nil only without a name: CharacterFrame would print "nil".
     const name = this.unitName(unit);
@@ -8067,8 +8068,8 @@ export class LiveWorldSeam implements FrameXmlWorldSeam {
    *
    * The token is the dataset's, not a compiled ten: a TSWoW class (HERO is id 13, ARCHAEOLOGIST
    * id 12 on this dataset) answered nil before, and stock PaperDollFrame_SetStat's unguarded
-   * `strupper` (PaperDollFrame.lua:268-269) aborted the stat pane after «Сила» and printed
-   * «Человек, nil 80-го уровня». The dataset's own FrameXML carries rows for both tokens
+   * `strupper` (PaperDollFrame.lua:268-269) aborted the stat pane after «Сила» (strength) and printed
+   * «Человек, nil 80-го уровня» ("Human, level 80 nil"). The dataset's own FrameXML carries rows for both tokens
    * (Constants.lua:54-97 RAID_CLASS_COLORS, CLASS_SORT_ORDER, CLASS_ICON_TCOORDS; WorldStateFrame.lua
    * CLASS_BUTTONS), so the real client with this dataset answers exactly these strings.
    * `ensureFrameXmlCreationNames` learns the list before the world boot; until it is learned a
@@ -8583,7 +8584,7 @@ export class LiveWorldSeam implements FrameXmlWorldSeam {
   /**
    * `GetNumRaidMembers` counts the player, as the client does: stock walks `raid1..N` and
    * `GetRaidRosterInfo(1..N)` expecting to meet the player there (PlayerFrame.lua:473-491, the
-   * «Группа N» indicator). SMSG_GROUP_LIST never lists its receiver (Group::SendUpdateToPlayer), so
+   * «Группа N» (group N) indicator). SMSG_GROUP_LIST never lists its receiver (Group::SendUpdateToPlayer), so
    * the player is the one after the listed members — FrameXmlRaid's row order and `raid<N>` here.
    */
   raidMemberCount(): number {
@@ -8781,7 +8782,7 @@ export class LiveWorldSeam implements FrameXmlWorldSeam {
    * 5.20, Wow.exe 0x00542263: learning a spell whose first effect is STEAL_BENEFICIAL_BUFF (126)
    * aimed at an enemy (ImplicitTargetA 6) sets the player's steal mask to the SpellDispelType row's
    * Mask for its misc value, or `1 << misc` when that Mask is 0 — on this dataset only row 7
-   * («Все», Mask 0x1e) has one; «Похищение заклинания» (30449) names 1, Magic, so the mask is 2.
+   * («Все», "all", Mask 0x1e) has one; Spellsteal (30449) names 1, Magic, so the mask is 2.
    * Zero for everyone else, which makes isStealable false for them (0x0053d680 tests it first).
    * Cached by the world's knownSpells array (replaced, never mutated) once every row has arrived.
    */
@@ -9408,7 +9409,7 @@ export class LiveWorldSeam implements FrameXmlWorldSeam {
       : status.status === STATUS_WAIT_JOIN ? "confirm"
         : status.status === STATUS_IN_PROGRESS ? "active" : "none";
     // teamSize is the packet's arena type (BattlegroundMgr.cpp:206), 0 for a battleground: stock
-    // reads non-zero as an arena, renames the queue ARENA_CASUAL/ARENA_RATED_MATCH "(N против N)"
+    // reads non-zero as an arena, renames the queue ARENA_CASUAL/ARENA_RATED_MATCH "(N против N)" (N vs N)
     // (BattlefieldFrame.lua:242-248) and disables the entry dialog's Leave Queue (StaticPopup.lua:492).
     // That rename hides an arena's own name, which the seven-row catalog lacks; stock still
     // concatenates it unguarded (BattlefieldFrame.lua:431), so it is the invited map's Map.dbc name,
@@ -10593,7 +10594,7 @@ export class LiveWorldSeam implements FrameXmlWorldSeam {
   /**
    * `GetDefaultLanguage`: stock ChatFrame compares every line's `arg3` with it and hides the
    * bracket for the player's own language (ChatFrame.lua:2901) — a Human no longer sees
-   * «[всеобщий]» on every SAY line.
+   * «[всеобщий]» ([Common]) on every SAY line.
    */
   defaultLanguage(): string | undefined {
     const id = this.#defaultLanguageId();

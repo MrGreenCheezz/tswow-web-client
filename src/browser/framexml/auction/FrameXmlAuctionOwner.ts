@@ -212,7 +212,7 @@ export function frameXmlAuctionGate(
  * The runtime also fires OnTextChanged only for typed input, where the client fires it for
  * EditBox:SetNumber/SetText too. The stock stack-size boxes' OnTextChanged is exactly
  * ValidateAuction + UpdateMaximumButtons + UpdateDeposit (Blizzard_AuctionUI.xml:1518-1522), and the
- * three programmatic setters that rely on it — the two «Максимум» buttons and the price-type menu —
+ * three programmatic setters that rely on it — the two «Максимум» (maximum) buttons and the price-type menu —
  * get it as a post-hook. Retire that once SetText fires OnTextChanged(self, false).
  *
  * AuctionProgressBar inherits CastingBarFrameTemplate and blanks its OnEvent/OnShow/OnUpdate with

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test, { after } from "node:test";
 
-// MPQ-backed: the stock player menu's «Покинуть группу» (UnitPopup.lua:1271-1272) through the real
+// MPQ-backed: the stock player menu's «Покинуть группу» (Leave Party) (UnitPopup.lua:1271-1272) through the real
 // corpus. On 2026-09-28 it reached the stub floor — offered for a dungeon-finder group of four bots,
 // the click closed the menu, counted one stub call and sent nothing. The chat API is installed over
 // the loaded VM the way the world mount installs it, against a recording world.

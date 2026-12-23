@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-// 11.10: the owner's tooltips showed «формулы чисел вместо реального числа». Wow.exe's description
+// 11.10: the owner's tooltips showed "number formulas instead of the real number". Wow.exe's description
 // parser (0x00579e50, SpellTextWowRules.ts) answers the forms SpellText.ts left as written.
 
 const { formatSpellDescription, spellDescriptionReferences } = await import("../dist/code/browser/ui/SpellText.js");
@@ -24,8 +24,8 @@ function spell(fields = {}) {
 }
 
 test("11.10 `$/N;` and `$*N;` scale the value markers", () => {
-  // The dataset's own rows: 13741 «Улучшенный парализующий удар» (499 + 1 ms), 11069 (-101 + 1),
-  // 100 «Рывок» (89 + 1 tenths of rage).
+  // The dataset's own rows: 13741 «Улучшенный парализующий удар» (Improved Gouge, 499 + 1 ms), 11069 (-101 + 1),
+  // 100 «Рывок» (Charge, 89 + 1 tenths of rage).
   const gouge = spell({ id: 13741, effectBasePoints: [499, 0, 0] });
   assert.equal(formatSpellDescription("на $/1000;S1 сек.", gouge), "на 0.5 сек.");
   const fireball = spell({ id: 11069, effectBasePoints: [-101, 0, 0] });
@@ -68,10 +68,10 @@ test("11.10 the factor itself: atoi's number, 0 is 1, a negative N a negative fa
 });
 
 test("11.10 `$d` without a duration, `$q`, `$r` and `$a` without a radius", () => {
-  // 1753 «Съеживание»: DurationIndex 0; 13741: SpellDuration -1. Both are «до отмены» in the client.
+  // 1753 «Съеживание» (shrinking): DurationIndex 0; 13741: SpellDuration -1. Both are «до отмены» (until cancelled) in the client.
   assert.equal(formatSpellDescription("в течение $d.", spell({ duration: 0 })), "в течение до отмены.");
   assert.equal(formatSpellDescription("на $d", spell({ duration: -1 })), "на до отмены");
-  // 2006 «Воскрешение»: EffectMiscValue 135 is the mana.
+  // 2006 «Воскрешение» (Resurrection): EffectMiscValue 135 is the mana.
   assert.equal(formatSpellDescription("и $q1 ед. маны", spell({ effectMiscValue: [135, 0, 0] })), "и 135 ед. маны");
   assert.equal(formatSpellDescription("$r1 м", spell({ rangeMax: 30 })), "30 м");
   assert.equal(formatSpellDescription("$r м", spell({ rangeMax: 5.5 })), "6 м");
@@ -147,7 +147,7 @@ test("11.10 no factor marker is left in a stock description whose rows exist", {
   }
   assert.ok(scaled > 500, `the dataset carries factor markers (${scaled})`);
   assert.deepEqual(left, []);
-  // 587 «Сотворение пищи» rank 1: two cakes, and the mage's own pronoun.
+  // 587 «Сотворение пищи» (Conjure Food) rank 1: two cakes, and the mage's own pronoun.
   assert.match(formatSpellDescription(rows.get(587).description, rows.get(587), { female: false }),
     /^Создает 2 кекса, чтобы обеспечить мага и его союзников едой\./);
 });

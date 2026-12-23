@@ -450,7 +450,7 @@ test("L18-review: at the reach boundary the controller switches on each crossing
 });
 
 for (const [who, spells] of [["warrior", [ATTACK]], ["wand user", [ATTACK, SHOOT]]]) {
-  test(`L18-review: a ${who}'s fight is byte for byte the same with «Ближний/дальний бой» on and off`, async () => {
+  test(`L18-review: a ${who}'s fight is byte for byte the same with «Ближний/дальний бой» (Auto Attack/Auto Shot) on and off`, async () => {
     const runs = [];
     for (const settings of [defaultSettings(), { ...defaultSettings(), autoRangedCombat: false }]) {
       const { client, connection, timer } = await fighter({ spells, controllerSpells: [], settings });

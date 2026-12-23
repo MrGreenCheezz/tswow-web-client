@@ -1,5 +1,5 @@
-// 10.18 (L10) — the crowd pose worker's state is shown in the diagnostics window ("Состояние
-// клиента", O) beside the frame times, and recorded with a freeze capture: a player on plain http
+// 10.18 (L10) — the crowd pose worker's state is shown in the diagnostics window ("Client
+// state", «Состояние клиента», O) beside the frame times, and recorded with a freeze capture: a player on plain http
 // runs crowd poses on the main thread, and the panel now says so and why.
 import assert from "node:assert/strict";
 import test from "node:test";

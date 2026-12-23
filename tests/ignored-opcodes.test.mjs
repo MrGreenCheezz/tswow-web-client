@@ -43,7 +43,7 @@ async function loggedIn() {
   return { client, connection };
 }
 
-// 05.10-A7a-H: SMSG_MIRRORIMAGE_DATA, the planned example here until 6.11б gave it its effect, is
+// 05.10-A7a-H: SMSG_MIRRORIMAGE_DATA, the planned example here until 6.11b gave it its effect, is
 // replaced by an unplanned one (SMSG_UPDATE_LAST_INSTANCE, a u32 map id); no planned entry is left.
 test("5.29 an unplanned-but-ignored packet is counted with its reason, not as unhandled", async () => {
   const { client, connection } = await loggedIn();
@@ -60,7 +60,7 @@ test("5.29 an unplanned-but-ignored packet is counted with its reason, not as un
   client.close();
 });
 
-test("05.10-A7a-H 6.11б a mirror image reply is kept for the unit, not counted as ignored", async () => {
+test("05.10-A7a-H 6.11b a mirror image reply is kept for the unit, not counted as ignored", async () => {
   const { client, connection } = await loggedIn();
   const mirror = new PacketWriter().u64(0xf130000000000001n).u32(49).u8(1).u8(0).u8(8).u8(0).u8(0).u8(0).u8(0).u8(0)
     .u32(0).toUint8Array();

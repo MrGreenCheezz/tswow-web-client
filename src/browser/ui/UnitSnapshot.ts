@@ -174,7 +174,7 @@ const learnedClassSpellFamilies = new Map<number, number>();
  * through: the frames, the nameplates, the guild roster and the character list all print these,
  * none of them has a gateway client of its own, and a name is the same answer for all of them. A
  * row with an empty name is ignored rather than learned, so a half-filled custom row falls back to
- * `Класс 14` instead of showing nothing at all.
+ * `Класс 14` (class 14) instead of showing nothing at all.
  */
 export function learnCreationNames(
   races: ReadonlyArray<{
@@ -315,8 +315,8 @@ export function raceBaseLanguage(raceId: number | undefined): number | undefined
 /**
  * The eight raid marks, in the order the server numbers them: star first, skull last.
  *
- * The last two were an X and a plus the wrong way round — `RAID_TARGET_NAMES` calls slot 6 «Крест»
- * and slot 7 «Череп», and a raid told to kill the skull would have been looking for a cross.
+ * The last two were an X and a plus the wrong way round — `RAID_TARGET_NAMES` calls slot 6 «Крест» (cross)
+ * and slot 7 «Череп» (skull), and a raid told to kill the skull would have been looking for a cross.
  */
 export const RAID_MARKS = ["★", "◯", "◆", "▲", "☾", "■", "✖", "☠"];
 

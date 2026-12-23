@@ -691,8 +691,8 @@ test("an unknown spell does not dismount the player", () => {
   client.close();
 });
 
-test("Ж0 CMSG_CAST_SPELL names no unit, so the server may choose one", () => {
-  // «лечение и баффы не применяются, когда в цели враг»: the client wrote TARGET_FLAG_UNIT and the
+test("ZH-0 CMSG_CAST_SPELL names no unit, so the server may choose one", () => {
+  // "heals and buffs do not apply when an enemy is targeted": the client wrote TARGET_FLAG_UNIT and the
   // selected guid unconditionally, and an explicit target the server cannot use is a failed cast,
   // not a redirected one. With no unit flag `Spell.cpp:687-707` takes the server's own selection,
   // `CheckExplicitTarget` (`:695`) judges it, and `:703-704` puts the caster there when it refuses.
@@ -719,7 +719,7 @@ test("Ж0 CMSG_CAST_SPELL names no unit, so the server may choose one", () => {
   item.assertFinished();
 });
 
-test("Ж0 CMSG_CAST_SPELL still names the point, so a ground spell keeps its target", () => {
+test("ZH-0 CMSG_CAST_SPELL still names the point, so a ground spell keeps its target", () => {
   // The review's blocker on the empty block. Dropping the unit guid is what lets the server pick
   // the target; dropping the *point* with it moved every area spell to the caster's own feet.
   // `SpellCastTargets::Read` returns on `Spell.cpp:148-149` when the mask is zero, so
@@ -744,7 +744,7 @@ test("Ж0 CMSG_CAST_SPELL still names the point, so a ground spell keeps its tar
   reader.assertFinished();
 });
 
-test("Ж0 the point a cast names is the selection's, and the caster's own with nothing selected", async () => {
+test("ZH-0 the point a cast names is the selection's, and the caster's own with nothing selected", async () => {
   const guid = 0x1234n;
   const victim = 0x5678n;
   const login = new PacketWriter().u32(0).f32(1).f32(2).f32(3).f32(0).toUint8Array();
@@ -1143,10 +1143,10 @@ test("initial spells and spell casts match TrinityCore layouts", () => {
   });
 
   // Ten bytes when the caller knows no position at all, and the last four are the empty target
-  // block Ж0 replaced the guid with: castCount, spellId little-endian, castFlags, mask. It used to
+  // block ZH-0 replaced the guid with: castCount, spellId little-endian, castFlags, mask. It used to
   // be thirteen — mask 2 (`TARGET_FLAG_UNIT`) and the packed guid `3, 2, 1` — and that explicit
   // target is what stopped a heal landing while an enemy was selected. `WorldClient.castSpell`
-  // does know one and sends the twenty-three byte form; see the two Ж0 tests above.
+  // does know one and sends the twenty-three byte form; see the two ZH-0 tests above.
   assert.deepEqual(
     [...buildCastSpell(133, 7)],
     [7, 133, 0, 0, 0, 0, 0, 0, 0, 0],
@@ -1769,13 +1769,13 @@ function creatureCreateBlock(guid, entries) {
   return writer.toUint8Array();
 }
 
-test("Л1 a creature already dead when it came into view is a body, with no health slot to say so", () => {
+test("L-1 a creature already dead when it came into view is a body, with no health slot to say so", () => {
   // `Object::BuildValuesUpdate` puts a mask bit in a CREATE block only where the word is non-zero —
   // `updateType == UPDATETYPE_VALUES ? _changesMask.GetBit(index) : m_uint32Values[index]`,
   // `Object.cpp:490` — so a body whose health is zero arrives with **no** UNIT_FIELD_HEALTH at all,
   // and `readValues` writes only the slots the mask named. Comparing a missing slot against zero
   // said «alive», and everything downstream believed it: no bag under the cursor, no dot on the
-  // minimap, no «Обыскать» on the target frame, and Tab offering the body ahead of real corpses.
+  // minimap, no "Loot" («Обыскать») on the target frame, and Tab offering the body ahead of real corpses.
   // It is the state after login, after a teleport, and on walking up to somebody else's camp.
   const guid = 0xf130000000009911n;
   const state = new WorldState();
@@ -1818,7 +1818,7 @@ test("Л1 a creature already dead when it came into view is a body, with no heal
   assert.equal(isWorldObjectDead(silent.objects.get(0xf130000000009914n)), false);
 });
 
-test("П1 the three mount packets are announced instead of being parsed and dropped", async () => {
+test("P-1 the three mount packets are announced instead of being parsed and dropped", async () => {
   // All three were read to the last byte and the result thrown on the floor. None of them is the
   // cause of anything — dismounting arrives a second time as MOUNTDISPLAYID going to zero — but
   // they are the only *moments* in the whole of mounting: the field is a level and these are edges,

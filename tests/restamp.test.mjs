@@ -387,7 +387,7 @@ test("a sidecar torn in half is written again, not skipped because a file of tha
   // losing power in the middle of one of tens of thousands of them leaves a sidecar that parses as
   // nothing. `ensureCurrent` reads that as "no stamp" and serves the entry as it stands, which is
   // right; what it also used to do was rebuild the entry, which is what repaired the sidecar, and
-  // Д0б took that away. So a pass that trusted the mere existence of the file would leave a torn
+  // D-0b took that away. So a pass that trusted the mere existence of the file would leave a torn
   // stamp torn for the life of the cache, and the entry unwatched behind it.
   const box = await machine();
   try {
